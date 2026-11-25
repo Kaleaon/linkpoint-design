@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
-import LinkpointLogo from "../components/LinkpointLogo.jsx";
+import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 
@@ -99,7 +99,7 @@ export default function Login() {
             <span>{animatedLogo ? "ANIMATED" : "STATIC"}</span>
           </div>
 
-          <LinkpointLogo
+          <LinkpointCanvasLogo
             animated={animatedLogo}
             showTitle={true}
             width="100%"

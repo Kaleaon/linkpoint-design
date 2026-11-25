@@ -16,18 +16,18 @@
       "ornate"
     ],
     "createdAt": "2026-04-27T00:00:00.000Z",
-    "updatedAt": "2026-04-27T00:00:00.000Z"
+    "updatedAt": "2026-11-25T00:00:00.000Z"
   },
   "darkMode": true,
   "colorScheme": {
-    "error": "#C46462",
+    "error": "#C66866",
     "onError": "#2A0A0A",
     "errorContainer": "#6B1F1F",
     "onErrorContainer": "#FFD9D9",
     "primary": "#C4A062",
     "onPrimary": "#0B1B2E",
     "primaryContainer": "#8A6E3D",
-    "onPrimaryContainer": "#FFF1D6",
+    "onPrimaryContainer": "#FFF9ED",
     "secondary": "#6FCFE8",
     "onSecondary": "#001E2B",
     "secondaryContainer": "#1A4E66",
