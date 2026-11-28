@@ -47,8 +47,8 @@ src/
                               (flR/flDrag/flFocus/flToggle/flClose, hudDrag/
                               toggleHud, T/D/navMode, cf/cTap/cHold/cPress, …)
   theme/
-    layouts.js                LAYOUTS (6 packs, ported verbatim)
-    palettes.js                PALETTES (24 packs) + LEGACY_PALETTES + FAMILIES
+    layouts.js                LAYOUTS (9 variations, ported verbatim)
+    palettes.js                PALETTES (27 live) + LEGACY_PALETTES (7) + FAMILIES
     dialogs.js                 DIALOGS (the 6 SL system moments)
     constants.js               DEVICES, FLOATERS, FMENU, SCREENS, CBTN, CSUB,
                                 CPAD/CPADR, HUDS, TARGETS, STATES (loading/empty/error copy)
@@ -98,16 +98,21 @@ bundle was also smoke-tested with a headless Chromium (Playwright): all 13
 screens, all 6 layout packs, a spread of colour packs, all 5 devices, all 6
 system dialogs (open + close), and the loading/empty/error states were
 clicked through with **zero console errors and zero page errors**.
+(Counts are as of that run — 13 screens, 6 layout packs then; the port
+has since grown to 22 screens / 9 variations, see Feature coverage
+above. The run has not been repeated at the current counts.)
 Interaction spot-checks (friend request accept, inventory folder collapse,
 settings toggle, desktop floaters) all produced the expected visual result.
 
 ## Feature coverage
 
-- All 20 screens render real content: Chat, Friends, Radar, Map, 3D View,
+- All 22 screens render real content: Chat, Friends, Radar, Map, 3D View,
   Inventory, Profile, Groups, Notices, Teleport, Outfits, Objects, Parcel,
-  Transactions, Mute List, Settings, Cache, Diagnostics, Login, Search.
-- All 6 layout packs (Ink Terminal, Sweep Console, Metro Tiles, Aero Glass,
-  Rule & Rail, Press) and all 24 colour packs are selectable from Settings
+  Transactions, Mute List, Settings, Cache, Diagnostics, Offline Grid,
+  Grid Console, Login, Search.
+- All 9 layout packs (Ink Terminal, LCARS Console, Metro Tiles, Frutiger Aero,
+  Art Deco, Press, Modern Glass, Material3, Cyberpunk) and all 24 colour packs
+  are selectable from Settings
   and use the exact hex/radius/spacing tokens from the source.
 - The form factor follows the browser viewport automatically: phone, foldable,
   tablet and desktop navigation switch without shipping the mockup's manual

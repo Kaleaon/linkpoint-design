@@ -121,7 +121,7 @@ file_map:
     react: "src/theme/computeTheme.js, src/theme/color.js (ink()/contrast), src/hooks/useAppState.js's T()/D()/navMode()/cf()"
   render_vals_screen_content:
     dc: "the per-screen branches of renderVals() (isChat/isFriends/isRadar/... blocks, and the CARDS table)"
-    react: "src/screens/*.jsx for the screens with bespoke layouts; src/data/content.js's buildCards() + src/components/CardList.jsx for the card-list screens (see screens map below)"
+    react: "src/screens/*.jsx for the screens with bespoke layouts — every one of the 22 screens is bespoke now (ScreenBody.jsx imports all 22); src/data/content.js's buildCards() + src/components/CardList.jsx survive only as the fallback path (CARD_SCREENS is empty in ScreenBody.jsx, so no screen renders through it — see screens map below)"
   screens:
     Chat: docs/react/src/screens/Chat.jsx
     Radar: docs/react/src/screens/Radar.jsx
@@ -131,18 +131,20 @@ file_map:
     Profile: docs/react/src/screens/Profile.jsx
     Login: docs/react/src/screens/Login.jsx
     Search: docs/react/src/screens/Search.jsx
-    Friends: "generic card list — data/content.js buildCards() + components/CardList.jsx + components/Card.jsx"
-    Groups: "same generic card list as Friends"
-    Notices: "same generic card list as Friends"
-    Teleport: "same generic card list as Friends"
-    Outfits: "same generic card list as Friends"
-    Objects: "same generic card list as Friends"
-    Parcel: "same generic card list as Friends"
-    Transactions: "same generic card list as Friends"
-    "Mute List": "same generic card list as Friends"
-    Settings: "same generic card list as Friends"
-    Cache: "same generic card list as Friends"
-    Diagnostics: "same generic card list as Friends"
+    Friends: docs/react/src/screens/Friends.jsx
+    Groups: docs/react/src/screens/Groups.jsx
+    Notices: docs/react/src/screens/Notices.jsx
+    Teleport: docs/react/src/screens/Teleport.jsx
+    Outfits: docs/react/src/screens/Outfits.jsx
+    Objects: docs/react/src/screens/Objects.jsx
+    Parcel: docs/react/src/screens/Parcel.jsx
+    Transactions: docs/react/src/screens/Transactions.jsx
+    "Mute List": docs/react/src/screens/MuteList.jsx
+    Settings: docs/react/src/screens/Settings.jsx
+    Cache: docs/react/src/screens/Cache.jsx
+    Diagnostics: docs/react/src/screens/Diagnostics.jsx
+    "Offline Grid": docs/react/src/screens/OfflineGrid.jsx
+    "Grid Console": docs/react/src/screens/GridConsole.jsx
   shell_chrome:
     sweep_console_frame: docs/react/src/components/ConsoleFrame.jsx
     desktop_floaters: docs/react/src/components/FloatersDesktop.jsx
