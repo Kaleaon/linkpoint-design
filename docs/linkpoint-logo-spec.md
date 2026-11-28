@@ -159,6 +159,21 @@ mid ×10/×6, near ×16/×9 logical px).
   the title at y 531, height 2, width 44 + 84·open, horizontal gradient
   transparent → `pri` @ 0.9 → transparent (via `sec2` end stop).
 
+## LCARS frame option (2026-11-28)
+
+`frame: "lcars"` (frame option / component prop) draws Sweep-console
+framing at z −1, theme roles only, enclosing the mark area (lockup sits
+below it in the full variant): left rail x 10–40 as seven segments
+(heights 58/34/92/48/76/40/56 from y 44, gap 4; colours pri, sec2, sec,
+priC lightened ×0.3, sec2, pri, sec); elbow arcs centre (40,40) /
+(40,472), r 22.5, lineWidth 15, pri (top) / sec2 (bottom); top bar
+x 40–502, y 10, h 15, pri with a sec2 segment x 318–436; bottom bar
+y 472, sec2 with a pri segment x 40–158; right stub pills x 478–502 at
+y 118 (sec2) and y 330 (pri), h 54, radius 10, α 0.9; panel labels in
+bg: "LINKPOINT" (54, 21.5, 700 10px), "47-A" right-aligned (428, 21.5),
+"SYS · OK" (170, 483, 700 9px). All other themes: `frame` omitted —
+frameless is their identity.
+
 ## Theme adaptation guards (2026-11-28, all-theme pass)
 
 Verified against **every** theme representation in linkpoint-design +
