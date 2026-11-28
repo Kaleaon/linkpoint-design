@@ -304,3 +304,18 @@ Verified: 528 core frames incl. framed option, framed renders for all
 67 themes, and the regenerated contact sheets show the frame on the
 lcars + lcars-tng tiles only. The preview's Frame:auto mode applies it
 to LCARS themes automatically.
+
+## 10. Elbow correction (2026-11-28, Joe's call)
+
+Joe: "the circle cutout is not to LCARS standards" — correct. The first
+frame drew the elbows as circular arc strokes (uniform-thickness round
+cutout). The Sweep standard (Ktheme layouts.v1.json frame rule +
+lcarsFrameGeometry) makes the elbow the band between a quarter ELLIPSE
+(outer radii = inner+rail across, inner+bar down) and a quarter CIRCLE
+(the inner radius), sharing one centre — rail-thick horizontally,
+bar-thick vertically. Fixed in the canvas core (inner 14, rail 30,
+bar 15 → outer radii (44, 29), centres (54, 39) / (54, 458)) and in the
+PIL contact-sheet port; rail segment heights rebalanced to the new
+elbow centres (54/30/84/44/70/36/69 from y 43). Re-verified: 528 core
+frames, 804 theme frames, sheets regenerated — the LCARS tile now
+shows the elongated elliptical sweep at both corners.

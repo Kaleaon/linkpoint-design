@@ -505,24 +505,38 @@ export function drawLinkpointLogoFrame(
       ctx.restore();
     };
     const segCols = [V.pri, V.sec2, V.sec, shadeColor(rgbV.priC, 0.3), V.sec2, V.pri, V.sec];
-    const segH = [58, 34, 92, 48, 76, 40, 56];
-    let sy = 44;
+    const segH = [54, 30, 84, 44, 70, 36, 69];
+    let sy = 43;
     for (let i = 0; i < segH.length; i++) {
       rr(10, sy, 30, segH[i], 3, segCols[i]);
       sy += segH[i] + 4;
     }
-    // Elbows: thick quarter arcs connecting rail to bars.
-    ctx.save();
-    ctx.strokeStyle = V.pri;
-    ctx.lineWidth = 15;
-    ctx.beginPath();
-    ctx.arc(40, 40, 22.5, Math.PI, Math.PI * 1.5);
-    ctx.stroke();
-    ctx.strokeStyle = V.sec2;
-    ctx.beginPath();
-    ctx.arc(40, 472, 22.5, Math.PI * 0.5, Math.PI);
-    ctx.stroke();
-    ctx.restore();
+    // Elbows — the LCARS standard, NOT a circular arc: the elbow is the
+    // band between a quarter ELLIPSE (outer radii = inner+rail across,
+    // inner+bar down) and a quarter CIRCLE (the inner radius), the two
+    // sharing one centre (Sweep frame rule: "inner + rail horizontally;
+    // inner + bar vertically"). The band is therefore rail-thick
+    // horizontally and bar-thick vertically. Logo scale: inner 14,
+    // rail 30, bar 15 -> outer radii (44, 29), centres (54, 39) top and
+    // (54, 458) bottom.
+    const drawElbow = (cx: number, cy: number, flipY: 1 | -1, fill: string): void => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, flipY);
+      ctx.beginPath();
+      // Outer quarter ellipse: top point (0,-29) -> left point (-44,0),
+      // the short way through the top-left quadrant.
+      ctx.ellipse(0, 0, 44, 29, 0, -Math.PI / 2, Math.PI, true);
+      // In to the inner circle's left point, back along it to its top.
+      ctx.lineTo(-14, 0);
+      ctx.arc(0, 0, 14, Math.PI, -Math.PI / 2, false);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    };
+    drawElbow(54, 39, 1, V.pri);
+    drawElbow(54, 458, -1, V.sec2);
     // Top bar: pri with a sec2 data segment + panel label in bg colour.
     rr(40, 10, 462, 15, 7, V.pri);
     rr(318, 10, 118, 15, 7, V.sec2);

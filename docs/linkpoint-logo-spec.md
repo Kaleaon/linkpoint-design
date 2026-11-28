@@ -164,15 +164,24 @@ mid ×10/×6, near ×16/×9 logical px).
 `frame: "lcars"` (frame option / component prop) draws Sweep-console
 framing at z −1, theme roles only, enclosing the mark area (lockup sits
 below it in the full variant): left rail x 10–40 as seven segments
-(heights 58/34/92/48/76/40/56 from y 44, gap 4; colours pri, sec2, sec,
-priC lightened ×0.3, sec2, pri, sec); elbow arcs centre (40,40) /
-(40,472), r 22.5, lineWidth 15, pri (top) / sec2 (bottom); top bar
-x 40–502, y 10, h 15, pri with a sec2 segment x 318–436; bottom bar
-y 472, sec2 with a pri segment x 40–158; right stub pills x 478–502 at
-y 118 (sec2) and y 330 (pri), h 54, radius 10, α 0.9; panel labels in
-bg: "LINKPOINT" (54, 21.5, 700 10px), "47-A" right-aligned (428, 21.5),
-"SYS · OK" (170, 483, 700 9px). All other themes: `frame` omitted —
-frameless is their identity.
+(heights 54/30/84/44/70/36/69 from y 43, gap 4; colours pri, sec2, sec,
+priC lightened ×0.3, sec2, pri, sec); top bar x 40–502, y 10, h 15, pri
+with a sec2 segment x 318–436; bottom bar y 472, sec2 with a pri
+segment x 40–158; right stub pills x 478–502 at y 118 (sec2) and y 330
+(pri), h 54, radius 10, α 0.9; panel labels in bg: "LINKPOINT"
+(54, 21.5, 700 10px), "47-A" right-aligned (428, 21.5), "SYS · OK"
+(170, 483, 700 9px). All other themes: `frame` omitted — frameless is
+their identity.
+
+**Elbows (the standard, not a circle):** per the Sweep frame rule
+("outer radius = inner + rail horizontally, inner + bar vertically",
+Ktheme `lcarsFrameGeometry`), each elbow is the band between a quarter
+**ellipse** and a quarter **circle** sharing one centre — outer radii
+(inner+rail, inner+bar), inner radius = inner. At logo scale:
+inner 14, rail 30, bar 15 → outer radii (44, 29), centres (54, 39) top
+(pri) and (54, 458) bottom (sec2, drawn Y-flipped). The band is thus
+30 thick into the rail and 15 thick into the bar. A circular arc elbow
+(uniform thickness, round cutout) is explicitly NOT to standard.
 
 ## Theme adaptation guards (2026-11-28, all-theme pass)
 

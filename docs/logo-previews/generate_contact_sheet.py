@@ -106,13 +106,18 @@ def draw_static_logo(V, scale=1.0, tid=''):
     # LCARS Sweep frame (mirrors the canvas core) for lcars themes
     if 'lcars' in tid:
         seg_cols = [V['pri'], V['sec2'], V['sec'], V['priC'], V['sec2'], V['pri'], V['sec']]
-        seg_h = [58, 34, 92, 48, 76, 40, 56]
-        sy = 44
+        seg_h = [54, 30, 84, 44, 70, 36, 69]
+        sy = 43
         for i, hh in enumerate(seg_h):
             d.rectangle([10, sy, 40, sy+hh], fill=A(seg_cols[i], 1))
             sy += hh + 4
-        d.arc([17.5, 17.5, 62.5, 62.5], 180, 270, fill=A(V['pri'], 1), width=15)
-        d.arc([17.5, 449.5, 62.5, 494.5], 90, 180, fill=A(V['sec2'], 1), width=15)
+        # Standard elbow: band between quarter ellipse (outer radii
+        # inner+rail, inner+bar) and quarter circle (inner radius),
+        # sharing one centre — NOT a circular arc.
+        d.pieslice([10, 10, 98, 68], 180, 270, fill=A(V['pri'], 1))
+        d.pieslice([40, 25, 68, 53], 180, 270, fill=A(V['bg'], 1))
+        d.pieslice([10, 429, 98, 487], 90, 180, fill=A(V['sec2'], 1))
+        d.pieslice([40, 444, 68, 472], 90, 180, fill=A(V['bg'], 1))
         d.rounded_rectangle([40, 10, 502, 25], radius=7, fill=A(V['pri'], 1))
         d.rounded_rectangle([318, 10, 436, 25], radius=7, fill=A(V['sec2'], 1))
         d.rounded_rectangle([40, 472, 502, 487], radius=7, fill=A(V['sec2'], 1))
