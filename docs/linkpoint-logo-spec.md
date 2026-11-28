@@ -162,13 +162,15 @@ mid ×10/×6, near ×16/×9 logical px).
 ## LCARS frame option (2026-11-28)
 
 `frame: "lcars"` (frame option / component prop) draws Sweep-console
-framing at z −1, theme roles only, enclosing the mark area (lockup sits
+framing at z 0.5 — above the aura/background glow, below the mark (the
+glow circle stays in the background, behind the bars) — theme roles
+only, enclosing the mark area (lockup sits
 below it in the full variant): left rail x 10–40 as seven segments
 (heights 54/30/84/44/70/36/69 from y 43, gap 4; colours pri, sec2, sec,
 priC lightened ×0.3, sec2, pri, sec); top bar x 40–502, y 10, h 15, pri
 with a sec2 segment x 318–436; bottom bar y 472, sec2 with a pri
 segment x 40–158; right stub pills x 478–502 at y 118 (sec2) and y 330
-(pri), h 54, radius 10, α 0.9; panel labels in bg: "LINKPOINT"
+(pri), h 54, radius 10, α 0.9; panel labels in bg: "LINKPOINT · 4010"
 (54, 21.5, 700 10px), "47-A" right-aligned (428, 21.5), "SYS · OK"
 (170, 483, 700 9px). All other themes: `frame` omitted — frameless is
 their identity.
