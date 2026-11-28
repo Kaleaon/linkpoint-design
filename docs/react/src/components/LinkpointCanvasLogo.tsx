@@ -489,7 +489,32 @@ export function drawLinkpointLogoFrame(
     coreRot = Math.PI * 2;
   }
 
-  // Optional LCARS Sweep-console frame (z -1, behind everything): a left
+  // Enhancement factors from the cycle: how open the crystal is, and how
+  // contracted (charged) the core is. Both are pure functions of t.
+  const openF = gap / 86; // 0 closed .. 1 fully open
+  const chargeF = 1 - (coreScale - 0.6) / 0.4; // 0 at rest .. 1 fully contracted
+
+  // Z-Order 0: ambient aura + ground shadow. The aura swells as the core
+  // charges; the shadow tightens and darkens as the halves separate.
+  if (glow > 0) {
+    const aura = ctx.createRadialGradient(256, 256, 10, 256, 256, 245);
+    aura.addColorStop(0, rgba(V.pri, (0.1 + 0.12 * chargeF + 0.05 * openF) * glow));
+    aura.addColorStop(0.55, rgba(V.sec, 0.06 * glow));
+    aura.addColorStop(1, rgba(V.sec, 0));
+    ctx.fillStyle = aura;
+    ctx.fillRect(11, 11, 490, 490);
+    ctx.save();
+    ctx.translate(parMid.x, parMid.y);
+    ctx.beginPath();
+    ctx.ellipse(256, 336 + gap * 0.12, 168 - gap * 0.18, 26 - gap * 0.05, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.28 + 0.14 * openF})`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // LCARS Sweep-console frame (z 0.5: above the aura/background glow,
+  // below the mark — the frame bars are furniture, the glow stays behind
+  // them): a left
   // rail of role-coloured segments joined by thick elbow arcs to top and
   // bottom bars, per the Sweep geometry contract (bar ~14, gap 4, generous
   // elbow radius), all in theme roles on the theme's pure-black field.
@@ -551,35 +576,10 @@ export function drawLinkpointLogoFrame(
     ctx.fillStyle = V.bg;
     ctx.textAlign = "left";
     ctx.font = '700 10px "Inter", sans-serif';
-    ctx.fillText("LINKPOINT", 54, 21.5);
-    ctx.textAlign = "right";
-    ctx.fillText("47-A", 428, 21.5);
+    ctx.fillText("LINKPOINT \u00B7 4010", 54, 21.5);
     ctx.textAlign = "left";
     ctx.font = '700 9px "Inter", sans-serif';
     ctx.fillText("SYS · OK", 170, 483);
-    ctx.restore();
-  }
-
-  // Enhancement factors from the cycle: how open the crystal is, and how
-  // contracted (charged) the core is. Both are pure functions of t.
-  const openF = gap / 86; // 0 closed .. 1 fully open
-  const chargeF = 1 - (coreScale - 0.6) / 0.4; // 0 at rest .. 1 fully contracted
-
-  // Z-Order 0: ambient aura + ground shadow. The aura swells as the core
-  // charges; the shadow tightens and darkens as the halves separate.
-  if (glow > 0) {
-    const aura = ctx.createRadialGradient(256, 256, 10, 256, 256, 245);
-    aura.addColorStop(0, rgba(V.pri, (0.1 + 0.12 * chargeF + 0.05 * openF) * glow));
-    aura.addColorStop(0.55, rgba(V.sec, 0.06 * glow));
-    aura.addColorStop(1, rgba(V.sec, 0));
-    ctx.fillStyle = aura;
-    ctx.fillRect(11, 11, 490, 490);
-    ctx.save();
-    ctx.translate(parMid.x, parMid.y);
-    ctx.beginPath();
-    ctx.ellipse(256, 336 + gap * 0.12, 168 - gap * 0.18, 26 - gap * 0.05, 0, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(0, 0, 0, ${0.28 + 0.14 * openF})`;
-    ctx.fill();
     ctx.restore();
   }
 

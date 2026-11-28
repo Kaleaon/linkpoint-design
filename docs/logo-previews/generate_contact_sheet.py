@@ -103,6 +103,10 @@ def draw_static_logo(V, scale=1.0, tid=''):
                                fill=A(stroke, alpha), width=width)
         else:
             d.line(pts, fill=A(stroke, alpha), width=width, joint='curve')
+    # enhancement z0: ambient aura (t=0: charge 0, open 0 -> pri @ 0.10)
+    for r in range(245, 8, -3):
+        a = 0.10 * (1 - r/245) ** 1.6
+        d.ellipse([256-r, 256-r, 256+r, 256+r], fill=A(V['pri'], a))
     # LCARS Sweep frame (mirrors the canvas core) for lcars themes
     if 'lcars' in tid:
         seg_cols = [V['pri'], V['sec2'], V['sec'], V['priC'], V['sec2'], V['pri'], V['sec']]
@@ -124,12 +128,7 @@ def draw_static_logo(V, scale=1.0, tid=''):
         d.rounded_rectangle([40, 472, 158, 487], radius=7, fill=A(V['pri'], 1))
         d.rounded_rectangle([478, 118, 502, 172], radius=10, fill=A(V['sec2'], 0.9))
         d.rounded_rectangle([478, 330, 502, 384], radius=10, fill=A(V['pri'], 0.9))
-        d.text((54, 13), 'LINKPOINT', font=font(11, True), fill=A(V['bg'], 1))
-        d.text((398, 13), '47-A', font=font(11, True), fill=A(V['bg'], 1))
-    # enhancement z0: ambient aura (t=0: charge 0, open 0 -> pri @ 0.10)
-    for r in range(245, 8, -6):
-        a = 0.10 * (1 - r/245) ** 1.6
-        d.ellipse([256-r, 256-r, 256+r, 256+r], fill=A(V['pri'], a))
+        d.text((54, 13), 'LINKPOINT \u00B7 4010', font=font(11, True), fill=A(V['bg'], 1))
     # far motes
     for m in motes:
         x = 256 + m['rx']*math.cos(m['off']); y = 256 + m['ry']*math.sin(m['off'])

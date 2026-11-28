@@ -319,3 +319,19 @@ PIL contact-sheet port; rail segment heights rebalanced to the new
 elbow centres (54/30/84/44/70/36/69 from y 43). Re-verified: 528 core
 frames, 804 theme frames, sheets regenerated — the LCARS tile now
 shows the elongated elliptical sweep at both corners.
+
+## 11. Frame z-order + labelling correction (2026-11-28, Joe's call)
+
+Joe rechecked the LCARS tile: "your circle should be in background,
+behind the bars." The aura (the circular glow) was painting OVER the
+frame — its stepped edge visibly crossed the elbow corner. Fixed:
+the frame now draws at z 0.5, above the aura/ground-shadow layer and
+below the mark, in both the canvas core and the PIL port (whose aura
+steps were also smoothed). The elbow cutout is now clean background
+with the bars solid over the glow. Same pass, per Joe's LCARS
+labelling rule from the TNG panels study: the frame's flavour labels
+were replaced with correct ones — top bar title is now
+"LINKPOINT · 4010" (4010 = LOGIN in the canonical screen-code table;
+the logo heads the login screen), the "47-A" filler code and
+"SYS · OK" are gone, and the bottom bar carries the real brand readout
+"SECONDLIFE COMMUNICATOR".
