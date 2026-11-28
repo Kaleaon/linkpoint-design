@@ -80,6 +80,12 @@ export interface LogoFrameOptions {
   progress?: number;
   /** Pointer parallax in -1..1; layers shift by depth. Omit/0 = centred. */
   parallax?: { x: number; y: number };
+  /**
+   * Decorative frame around the mark. "lcars" = Sweep-console framing
+   * (left rail of role-coloured segments, elbowed top/bottom bars, panel
+   * label) for the LCARS themes. Omit/"none" = frameless (all other themes).
+   */
+  frame?: "none" | "lcars";
 }
 
 export const LOGO_FULL_HEIGHT = 580;
@@ -483,6 +489,63 @@ export function drawLinkpointLogoFrame(
     coreRot = Math.PI * 2;
   }
 
+  // Optional LCARS Sweep-console frame (z -1, behind everything): a left
+  // rail of role-coloured segments joined by thick elbow arcs to top and
+  // bottom bars, per the Sweep geometry contract (bar ~14, gap 4, generous
+  // elbow radius), all in theme roles on the theme's pure-black field.
+  if (opts.frame === "lcars") {
+    const rr = (x: number, y: number, w: number, h: number, r: number, fill: string, alpha = 1): void => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r);
+      else ctx.rect(x, y, w, h);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    };
+    const segCols = [V.pri, V.sec2, V.sec, shadeColor(rgbV.priC, 0.3), V.sec2, V.pri, V.sec];
+    const segH = [58, 34, 92, 48, 76, 40, 56];
+    let sy = 44;
+    for (let i = 0; i < segH.length; i++) {
+      rr(10, sy, 30, segH[i], 3, segCols[i]);
+      sy += segH[i] + 4;
+    }
+    // Elbows: thick quarter arcs connecting rail to bars.
+    ctx.save();
+    ctx.strokeStyle = V.pri;
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.arc(40, 40, 22.5, Math.PI, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.strokeStyle = V.sec2;
+    ctx.beginPath();
+    ctx.arc(40, 472, 22.5, Math.PI * 0.5, Math.PI);
+    ctx.stroke();
+    ctx.restore();
+    // Top bar: pri with a sec2 data segment + panel label in bg colour.
+    rr(40, 10, 462, 15, 7, V.pri);
+    rr(318, 10, 118, 15, 7, V.sec2);
+    // Bottom bar: sec2 with a pri segment.
+    rr(40, 472, 462, 15, 7, V.sec2);
+    rr(40, 472, 118, 15, 7, V.pri);
+    // Right-edge stub pills.
+    rr(478, 118, 24, 54, 10, V.sec2, 0.9);
+    rr(478, 330, 24, 54, 10, V.pri, 0.9);
+    // Panel labels (bg-coloured text on the bars, LCARS style).
+    ctx.save();
+    ctx.fillStyle = V.bg;
+    ctx.textAlign = "left";
+    ctx.font = '700 10px "Inter", sans-serif';
+    ctx.fillText("LINKPOINT", 54, 21.5);
+    ctx.textAlign = "right";
+    ctx.fillText("47-A", 428, 21.5);
+    ctx.textAlign = "left";
+    ctx.font = '700 9px "Inter", sans-serif';
+    ctx.fillText("SYS · OK", 170, 483);
+    ctx.restore();
+  }
+
   // Enhancement factors from the cycle: how open the crystal is, and how
   // contracted (charged) the core is. Both are pure functions of t.
   const openF = gap / 86; // 0 closed .. 1 fully open
@@ -755,6 +818,8 @@ export interface LinkpointCanvasLogoProps {
   glow?: number;
   /** Pointer parallax depth effect (default true; off when static/reduced). */
   interactive?: boolean;
+  /** "lcars" frames the mark in Sweep-console framing (LCARS themes). */
+  frame?: "none" | "lcars";
   width?: string | number;
   height?: string | number;
   className?: string;
@@ -811,6 +876,7 @@ export default function LinkpointCanvasLogo({
   progress,
   glow = 1,
   interactive = true,
+  frame = "none",
   width = "100%",
   height = "auto",
   className = "",
@@ -841,6 +907,8 @@ export default function LinkpointCanvasLogo({
   plateRef.current = plate;
   const progressRef = useRef(progress);
   progressRef.current = progress;
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
   const glowRef = useRef(glow);
   glowRef.current = glow;
   // Pointer parallax: target is set by pointer events; the loop eases the
@@ -867,6 +935,7 @@ export default function LinkpointCanvasLogo({
         plate: plateRef.current,
         glow: glowRef.current,
         progress: progressRef.current,
+        frame: frameRef.current,
       });
 
     const reducedMotion = window.matchMedia(
@@ -900,6 +969,7 @@ export default function LinkpointCanvasLogo({
           plate: plateRef.current,
           glow: glowRef.current,
           progress: progressRef.current,
+          frame: frameRef.current,
           parallax: { ...cur },
         },
       );
@@ -953,8 +1023,9 @@ export default function LinkpointCanvasLogo({
       plate,
       glow,
       progress,
+      frame,
     });
-  }, [colours, isStatic, resolvedVariant, plate, glow, progress]);
+  }, [colours, isStatic, resolvedVariant, plate, glow, progress, frame]);
 
   const renderHeight =
     resolvedVariant === "full" ? LOGO_FULL_HEIGHT : LOGO_MARK_HEIGHT;

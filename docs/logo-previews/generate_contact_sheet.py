@@ -69,7 +69,7 @@ def gradient_polygon(size, p1, p2, colA, colB, poly):
                     px[x, y] = tuple(round(colA[i]+(colB[i]-colA[i])*u) for i in range(3)) + (255,)
     return grad
 
-def draw_static_logo(V, scale=1.0):
+def draw_static_logo(V, scale=1.0, tid=''):
     """The logo static frame on a transparent 512x580 canvas, PIL port."""
     W, H = 512, 580
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -103,6 +103,24 @@ def draw_static_logo(V, scale=1.0):
                                fill=A(stroke, alpha), width=width)
         else:
             d.line(pts, fill=A(stroke, alpha), width=width, joint='curve')
+    # LCARS Sweep frame (mirrors the canvas core) for lcars themes
+    if 'lcars' in tid:
+        seg_cols = [V['pri'], V['sec2'], V['sec'], V['priC'], V['sec2'], V['pri'], V['sec']]
+        seg_h = [58, 34, 92, 48, 76, 40, 56]
+        sy = 44
+        for i, hh in enumerate(seg_h):
+            d.rectangle([10, sy, 40, sy+hh], fill=A(seg_cols[i], 1))
+            sy += hh + 4
+        d.arc([17.5, 17.5, 62.5, 62.5], 180, 270, fill=A(V['pri'], 1), width=15)
+        d.arc([17.5, 449.5, 62.5, 494.5], 90, 180, fill=A(V['sec2'], 1), width=15)
+        d.rounded_rectangle([40, 10, 502, 25], radius=7, fill=A(V['pri'], 1))
+        d.rounded_rectangle([318, 10, 436, 25], radius=7, fill=A(V['sec2'], 1))
+        d.rounded_rectangle([40, 472, 502, 487], radius=7, fill=A(V['sec2'], 1))
+        d.rounded_rectangle([40, 472, 158, 487], radius=7, fill=A(V['pri'], 1))
+        d.rounded_rectangle([478, 118, 502, 172], radius=10, fill=A(V['sec2'], 0.9))
+        d.rounded_rectangle([478, 330, 502, 384], radius=10, fill=A(V['pri'], 0.9))
+        d.text((54, 13), 'LINKPOINT', font=font(11, True), fill=A(V['bg'], 1))
+        d.text((398, 13), '47-A', font=font(11, True), fill=A(V['bg'], 1))
     # enhancement z0: ambient aura (t=0: charge 0, open 0 -> pri @ 0.10)
     for r in range(245, 8, -6):
         a = 0.10 * (1 - r/245) ** 1.6
@@ -206,7 +224,7 @@ def sheet(entries, title, out_name):
     for idx, (tid, name, V, note) in enumerate(entries):
         x0, y0 = (idx % cols)*cw, 60 + (idx//cols)*chh
         plate = Image.new('RGB', (cw-16, 340), hx(V['bg']))
-        logo = draw_static_logo(V, scale=0.62)
+        logo = draw_static_logo(V, scale=0.62, tid=tid)
         plate.paste(logo, ((cw-16-logo.width)//2, 6), logo)
         img.paste(plate, (x0+8, y0+8))
         d = ImageDraw.Draw(img)

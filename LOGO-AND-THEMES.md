@@ -284,3 +284,23 @@ missing roles.
   now reads the snapshot instead of the old runtime-resources path.
 - The standalone build + live preview were regenerated from the same
   core; the preview now carries all 67 themes as switcher chips.
+
+## 9. LCARS frame (2026-11-28, Joe's call)
+
+Joe: LCARS needs a frame around the logo like the Sweep console — right.
+A bare mark on black is only half of LCARS; the framing IS the identity.
+Landed as a frame option in the logo core (`frame: "lcars"` / component
+`frame` prop), drawn at z −1 in theme roles only, following the Sweep
+geometry contract at logo scale: left rail (x 10–40) of seven
+role-coloured segments (heights 58/34/92/48/76/40/56, gap 4, colours
+pri/sec2/sec/lightened priC), thick elbow arcs (lineWidth 15, r 22.5)
+joining the rail to top and bottom bars (height 15, rounded ends), a
+sec2 data segment on the top bar, pri segment on the bottom bar,
+right-edge stub pills, and bg-coloured panel labels (LINKPOINT / 47-A /
+SYS · OK). The frame encloses the mark area; the lockup text sits below
+it in the full variant. All other themes stay frameless by design
+(Metro's flat field, Paper's plate, etc. are their identities).
+Verified: 528 core frames incl. framed option, framed renders for all
+67 themes, and the regenerated contact sheets show the frame on the
+lcars + lcars-tng tiles only. The preview's Frame:auto mode applies it
+to LCARS themes automatically.
