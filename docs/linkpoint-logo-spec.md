@@ -159,6 +159,28 @@ mid ×10/×6, near ×16/×9 logical px).
   the title at y 531, height 2, width 44 + 84·open, horizontal gradient
   transparent → `pri` @ 0.9 → transparent (via `sec2` end stop).
 
+## Theme adaptation guards (2026-11-28, all-theme pass)
+
+Verified against **every** theme representation in linkpoint-design +
+Ktheme: 33 Ktheme JSON themes, 27 mockup palettes, 7 legacy palettes
+(67 total; TS presets are parity duplicates of the JSON ids). All 67
+supply all nine roles and render cleanly. Three in-core guards make the
+mark legible on the extremes without touching theme values:
+
+- **Face-edge separation halo:** faces are stroked bg @ 0.5, width 3,
+  under the ink stroke — several themes' gradients pass through a stop
+  close to ink (pale `tertiary` on dark themes, dark `primary` on light
+  themes), where a bare ink stroke would vanish.
+- **Core diamond outline:** bg @ 0.55, width 1 (dark themes' ink is
+  near-white against the white-hot core centre).
+- **Title/arc legibility:** when `contrast(pri, bg) < 3.5` the title is
+  outlined (width 4) in whichever of ink/bg separates from pri best;
+  when `< 3.0` the progress arc gets an ink underlay (width 8 @ 0.85).
+  This triggers only on the legacy/fixture sets (legacy aero,
+  migrated-theme, legacy-v0, legacy-no-schema — pri/bg 1.8–2.1); all
+  shipped themes pass unaided. `surf` sits ~1.1:1 on `bg` in every theme
+  by design — the base-cap rim stroke carries the floor's definition.
+
 ## Behaviour requirements (all platforms)
 
 - Pause animation when the surface is hidden or off-screen

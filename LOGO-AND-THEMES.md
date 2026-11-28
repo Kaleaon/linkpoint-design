@@ -255,3 +255,32 @@ nine roles, 6 s cycle totalling exactly π, live theme recolour):
   parallax/plate), 0 failures, determinism check passes. The JS port
   generated from the same core (type-stripped) loads and runs, and is
   what the HTML preview embeds — one source, three surfaces.
+
+## 8. All-theme logo pass (2026-11-28, Joe's order)
+
+Every theme in the workspace was collected and mapped onto the logo's
+nine roles (snapshot: docs/logo-previews/logo-themes.json): **33 Ktheme
+JSON themes** (docs/, ktheme-pr community, Ktheme examples/community/
+resources — deduped by id; the TS presets are parity duplicates of these
+ids), **27 mockup palettes**, **7 legacy palettes** — 67 entries, zero
+missing roles.
+
+- **Rendering:** enhanced core mock-rendered for all 67 × both variants
+  × 6 cycle times × plate+progress — 804 frames, 0 failures.
+- **Visibility audit** (per-theme ratios in
+  docs/logo-previews/theme-logo-report.json): every shipped theme passes
+  title ≥ 3.0, subtitle ≥ 4.5, face/mote/ring visibility unaided.
+- **Fixes landed in the logo, not the themes** (theme values were
+  already WCAG-fixed on Nov 25): a bg separation halo under face strokes
+  (gradients that pass near the ink colour), a bg outline on the core
+  diamond, and a conditional title outline + progress-arc underlay that
+  engages only when pri/bg < 3.5 / < 3.0 — in practice only the
+  legacy/fixture sets (aero legacy, migrated-theme, legacy-v0,
+  legacy-no-schema). Verified: the outline fires for exactly those and
+  no others.
+- **Contact sheets regenerated** with the enhanced static frame:
+  logo-themes-contact-sheet.png (33) and logo-palettes-contact-sheet.png
+  (34 incl. legacy), from the updated generate_contact_sheet.py, which
+  now reads the snapshot instead of the old runtime-resources path.
+- The standalone build + live preview were regenerated from the same
+  core; the preview now carries all 67 themes as switcher chips.

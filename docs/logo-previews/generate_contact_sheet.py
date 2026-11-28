@@ -8,16 +8,20 @@ plus key contrast ratios. Pure PIL port for preview purposes — the canvas
 component remains the canonical implementation (see ../linkpoint-logo-spec.md).
 
 Usage: python3 generate_contact_sheet.py
-Outputs: logo-themes-contact-sheet.png (34 Ktheme JSON themes),
-         logo-palettes-contact-sheet.png (27 design-mockup palettes).
+Inputs: logo-themes.json (snapshot of EVERY theme representation in
+linkpoint-design + Ktheme, mapped onto the logo's nine roles by
+logo-verify/collect-themes.mjs).
+Outputs: logo-themes-contact-sheet.png (Ktheme JSON themes),
+         logo-palettes-contact-sheet.png (mockup palettes + legacy set).
+The static frame includes the 2026-11-28 enhancement layer as it appears
+at t=0: aura, 3-stop faces with bg separation halo, core halo rings,
+inner jewel, ring node dots.
 """
 import json, math, pathlib
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).parent
-WORK = HERE.parents[2]  # linkpoint-design-work/
-RUNTIME_THEMES = WORK/'Ktheme/libs/ktheme-runtime/src/main/resources/themes'
-PALETTES_DUMP = pathlib.Path('/tmp/kt-audit/palettes.json')
+THEMES_SNAPSHOT = HERE/'logo-themes.json'
 
 def hx(c):
     c = str(c).strip().lstrip('#')
@@ -37,8 +41,14 @@ def mix(a, b, t):
     ca, cb = hx(a), hx(b)
     return tuple(round(ca[i]+(cb[i]-ca[i])*t) for i in range(3))
 
+def shade(col, t):
+    target = 255 if t >= 0 else 0
+    k = abs(t)
+    return tuple(round(c + (target - c) * k) for c in col)
+
 def gradient_polygon(size, p1, p2, colA, colB, poly):
-    """RGBA image of `poly` filled with a linear gradient p1->p2 (colA->colB)."""
+    """RGBA image of `poly` filled with the enhanced 3-stop gradient:
+    apex lightened toward white -> colA at 0.45 -> colB at the base edge."""
     img = Image.new('RGBA', size, (0, 0, 0, 0))
     mask = Image.new('L', size, 0)
     ImageDraw.Draw(mask).polygon(poly, fill=255)
@@ -51,7 +61,12 @@ def gradient_polygon(size, p1, p2, colA, colB, poly):
         for x in range(max(0, int(min(xs))), min(size[0], int(max(xs))+1)):
             if mask.getpixel((x, y)):
                 t = max(0.0, min(1.0, ((x-p1[0])*dx + (y-p1[1])*dy)/denom))
-                px[x, y] = tuple(round(colA[i]+(colB[i]-colA[i])*t) for i in range(3)) + (255,)
+                if t < 0.45:
+                    la = shade(colA, 0.38); u = t/0.45
+                    px[x, y] = tuple(round(la[i]+(colA[i]-la[i])*u) for i in range(3)) + (255,)
+                else:
+                    u = (t-0.45)/0.55
+                    px[x, y] = tuple(round(colA[i]+(colB[i]-colA[i])*u) for i in range(3)) + (255,)
     return grad
 
 def draw_static_logo(V, scale=1.0):
@@ -88,6 +103,10 @@ def draw_static_logo(V, scale=1.0):
                                fill=A(stroke, alpha), width=width)
         else:
             d.line(pts, fill=A(stroke, alpha), width=width, joint='curve')
+    # enhancement z0: ambient aura (t=0: charge 0, open 0 -> pri @ 0.10)
+    for r in range(245, 8, -6):
+        a = 0.10 * (1 - r/245) ** 1.6
+        d.ellipse([256-r, 256-r, 256+r, 256+r], fill=A(V['pri'], a))
     # far motes
     for m in motes:
         x = 256 + m['rx']*math.cos(m['off']); y = 256 + m['ry']*math.sin(m['off'])
@@ -121,6 +140,7 @@ def draw_static_logo(V, scale=1.0):
                 g = gradient_polygon((W, H), apex, mid, hx(pal[i][0]), hx(pal[i][1]), face)
                 img.alpha_composite(g)
                 d = ImageDraw.Draw(img, 'RGBA')
+                d.polygon(face, outline=A(V['bg'], 0.5), width=4)
                 d.polygon(face, outline=A(V['ink'], 1), width=2)
     # core (scale 1, opacity 0.8 at rest)
     core = Image.new('RGBA', (90, 90), (0, 0, 0, 0))
@@ -134,7 +154,22 @@ def draw_static_logo(V, scale=1.0):
                 cp[x, y] = col + (round(255*0.8*(1-r*0.35)),)
     img.alpha_composite(core, (256-45, 256-45))
     d = ImageDraw.Draw(img, 'RGBA')
-    d.polygon([(242, 256), (256, 242), (270, 256), (256, 270)], fill=A(V['ink'], 0.8))
+    # enhancement: core halo rings (t=0 dash offsets)
+    for rr, col, al, dash in ((57, V['pri'], 0.4, (3, 9)), (68, V['sec2'], 0.26, (12, 18))):
+        a = 0
+        while a < 360:
+            seg = math.radians(dash[0]/(dash[0]+dash[1])*360/ (360/ (2*math.pi*rr) * (dash[0]+dash[1])) ) if False else None
+            a += 1
+            break
+        # simpler: step around the circle in dash-length arc increments
+        circ = 2*math.pi*rr
+        pos = 0.0
+        while pos < circ:
+            a0 = pos/circ*360; a1 = (pos+dash[0])/circ*360
+            d.arc([256-rr, 256-rr, 256+rr, 256+rr], a0, a1, fill=A(col, al), width=2)
+            pos += dash[0]+dash[1]
+    d.polygon([(242, 256), (256, 242), (270, 256), (256, 270)], fill=A(V['ink'], 0.8), outline=A(V['bg'], 0.55), width=1)
+    d.polygon([(250.5, 256), (256, 250.5), (261.5, 256), (256, 261.5)], fill=A(V['pri'], 0.8))
     # near motes
     for m in motes:
         x = 256 + m['rx']*math.cos(m['off']); y = 256 + m['ry']*math.sin(m['off'])
@@ -147,6 +182,8 @@ def draw_static_logo(V, scale=1.0):
     ellipse_half(210, 84, V['outv'], 1, 1.0, False)
     polyline([(406, 256), (256, 322), (106, 256)], V['outv'], 2, 0.6)
     polyline([(430, 256), (256, 332), (82, 256)], V['outv'], 2, 0.6)
+    for nx in (106, 406, 82, 430):
+        d.ellipse([nx-2.5, 253.5, nx+2.5, 258.5], fill=A(V['sec2'], 0.8))
     if scale != 1.0:
         img = img.resize((round(W*scale), round(H*scale)), Image.LANCZOS)
     return img
@@ -176,9 +213,9 @@ def sheet(entries, title, out_name):
         ty = y0 + 356
         d.text((x0+12, ty), name, font=font(17, True), fill=(240, 240, 240))
         d.text((x0+12, ty+24), tid, font=font(13), fill=(170, 170, 180))
-        # lockup sample in theme colours
-        d.text((x0+150, ty+2), 'LINKPOINT', font=font(15, True), fill=hx(V['pri']))
-        d.text((x0+150, ty+24), 'SECONDLIFE COMMUNICATOR', font=font(9), fill=hx(V['ink2']))
+        # lockup sample in theme colours, right-aligned block
+        d.text((x0+208, ty+2), 'LINKPOINT', font=font(15, True), fill=hx(V['pri']))
+        d.text((x0+208, ty+24), 'SECONDLIFE COMMUNICATOR', font=font(9), fill=hx(V['ink2']))
         # swatches
         sw = (cw - 24) // len(ROLES)
         for j, role in enumerate(ROLES):
@@ -189,27 +226,18 @@ def sheet(entries, title, out_name):
     img.save(HERE/out_name)
     print('wrote', out_name, img.size)
 
-# Ktheme JSON themes (spec mapping: pri<-primary, priC<-primaryContainer,
-# sec<-secondary, sec2<-tertiary, outv<-outline, surf<-surface,
-# ink<-onSurface, ink2<-onSurfaceVariant, bg<-background)
-entries = []
-for f in sorted(RUNTIME_THEMES.glob('*.json')):
-    data = json.loads(f.read_text())
-    cs = data['colorScheme']
-    V = dict(pri=cs['primary'], priC=cs['primaryContainer'], sec=cs['secondary'],
-             sec2=cs['tertiary'], outv=cs['outline'], surf=cs['surface'],
-             ink=cs['onSurface'], ink2=cs['onSurfaceVariant'], bg=cs['background'])
-    note = f"ink/surf {ratio(cs['onSurface'], cs['surface']):.1f}:1 · pri/bg {ratio(cs['primary'], cs['background']):.1f}:1 · {'dark' if data.get('darkMode') else 'light'}"
-    entries.append((data['metadata']['id'], data['metadata']['name'], V, note))
-sheet(entries, f'Linkpoint logo x Ktheme — {len(entries)} themes, static frame', 'logo-themes-contact-sheet.png')
+# All themes from the snapshot (every representation, logo roles pre-mapped)
+all_themes = json.loads(THEMES_SNAPSHOT.read_text())
+def entries_for(prefixes):
+    out = []
+    for t in all_themes:
+        if not any(t['source'].startswith(p) for p in prefixes): continue
+        V = t['V']
+        note = f"pri/bg {ratio(V['pri'], V['bg']):.1f}:1 · ink2/bg {ratio(V['ink2'], V['bg']):.1f}:1 · sec2/bg {ratio(V['sec2'], V['bg']):.1f}:1"
+        out.append((t['id'], t['name'], V, note))
+    return out
 
-# Mockup palettes (V tokens direct)
-pal = json.loads(PALETTES_DUMP.read_text())
-entries = []
-for pid, p in sorted(pal['palettes'].items()):
-    c = p['c']
-    V = dict(pri=c['pri'], priC=c['priC'], sec=c['sec'], sec2=c['sec2'], outv=c['outv'],
-             surf=c['surf'], ink=c['ink'], ink2=c['ink2'], bg=c['bg'])
-    note = f"ink/surf {ratio(c['ink'], c['surf']):.1f}:1 · pri/bg {ratio(c['pri'], c['bg']):.1f}:1 · {'light' if p['light'] else 'dark'}"
-    entries.append((pid, p['name'], V, note))
-sheet(entries, f'Linkpoint logo x mockup palettes — {len(entries)} palettes, static frame', 'logo-palettes-contact-sheet.png')
+e = entries_for(['ktheme-json'])
+sheet(e, f'Linkpoint logo (enhanced) x Ktheme JSON — {len(e)} themes, static frame', 'logo-themes-contact-sheet.png')
+e = entries_for(['mockup-palettes', 'mockup-legacy'])
+sheet(e, f'Linkpoint logo (enhanced) x mockup palettes — {len(e)} palettes incl. legacy, static frame', 'logo-palettes-contact-sheet.png')

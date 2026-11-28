@@ -121,6 +121,20 @@ export function lerpColor(c1: Rgb, c2: Rgb, t: number): string {
   );
 }
 
+/** WCAG contrast ratio between two hex colours (theme-adaptation checks). */
+export function contrastRatio(a: string, b: string): number {
+  const lum = (hex: string): number => {
+    const { r, g, b } = hexToRgb(hex);
+    const f = (v: number): number => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
 /** Mix a colour toward white (t=1) or black (negative t) for highlight/shade stops. */
 export function shadeColor(c: Rgb, t: number): string {
   const target = t >= 0 ? 255 : 0;
@@ -391,6 +405,14 @@ export function drawLinkpointLogoFrame(
           ctx.lineJoin = "round";
           ctx.stroke();
         }
+        // Separation halo: a bg-coloured under-stroke guarantees the edge
+        // reads on EVERY theme — including ones whose face gradients pass
+        // through a stop close to the ink colour (pale sec2 on dark themes,
+        // dark pri on light themes), where a bare ink stroke would vanish.
+        ctx.strokeStyle = rgba(V.bg, 0.5);
+        ctx.lineWidth = 3;
+        ctx.lineJoin = "round";
+        ctx.stroke();
         ctx.strokeStyle = V.ink;
         ctx.lineWidth = 1.5;
         ctx.lineJoin = "round";
@@ -571,7 +593,9 @@ export function drawLinkpointLogoFrame(
   ctx.shadowColor = V.pri;
   ctx.fill();
   ctx.shadowBlur = 0;
-  drawPolygon([[-14, 0], [0, -14], [14, 0], [0, 14]], V.ink, null, 0, 1);
+  // Diamond carries a faint bg outline so it separates from the white-hot
+  // core centre on dark themes (where ink itself is near-white).
+  drawPolygon([[-14, 0], [0, -14], [14, 0], [0, 14]], V.ink, rgba(V.bg, 0.55), 1, 1);
   // Inner jewel: a small pri diamond counter-set in the core diamond.
   ctx.save();
   ctx.rotate(-coreRot * 2);
@@ -639,6 +663,16 @@ export function drawLinkpointLogoFrame(
     if (p > 0) {
       const start = -Math.PI / 2;
       const end = start + p * Math.PI * 2;
+      // On themes where pri sits close to bg, an ink underlay keeps the
+      // arc legible (the arc is functional, not just decorative).
+      if (contrastRatio(V.pri, V.bg) < 3) {
+        ctx.beginPath();
+        ctx.arc(256, 256, 236, start, end);
+        ctx.strokeStyle = rgba(V.ink, 0.85);
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
       ctx.beginPath();
       ctx.arc(256, 256, 236, start, end);
       ctx.strokeStyle = V.pri;
@@ -666,6 +700,21 @@ export function drawLinkpointLogoFrame(
     if (glow > 0) {
       ctx.shadowBlur = 14 * glow;
       ctx.shadowColor = V.pri;
+    }
+    // Legibility guard: on the rare theme whose pri sits close to its bg
+    // (mid-blue on white in the legacy/fixture sets), outline the title in
+    // whichever of ink/bg separates from pri best, behind the fill.
+    if (contrastRatio(V.pri, V.bg) < 3.5) {
+      const outline = contrastRatio(V.ink, V.pri) >= contrastRatio(V.bg, V.pri) ? V.ink : V.bg;
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
+      ctx.strokeText("LINKPOINT", 256, 522);
+      if (glow > 0) {
+        ctx.shadowBlur = 14 * glow;
+        ctx.shadowColor = V.pri;
+      }
     }
     ctx.fillText("LINKPOINT", 256, 522);
     ctx.shadowBlur = 0;

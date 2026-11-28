@@ -1,0 +1,1149 @@
+[
+ {
+  "id": "palette:ink",
+  "name": "Ink Terminal",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 14.89,
+   "sub": 10.56,
+   "ink": 16.42,
+   "sec2": 10.65,
+   "outv": 4.01,
+   "faceBest": 14.89,
+   "surf": 1.08,
+   "inkVsFaces": 1.1
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:lcars",
+  "name": "LCARS Amber",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 10.38,
+   "sub": 11.27,
+   "ink": 17.91,
+   "sec2": 7.16,
+   "outv": 4.8,
+   "faceBest": 10.38,
+   "surf": 1.18,
+   "inkVsFaces": 1.73
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:lcars_blue",
+  "name": "LCARS Okuda Blue",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 7.39,
+   "sub": 11.13,
+   "ink": 17.47,
+   "sec2": 9.81,
+   "outv": 4.11,
+   "faceBest": 9.81,
+   "surf": 1.13,
+   "inkVsFaces": 1.78
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:metro",
+  "name": "Metro Cyan",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 8.3,
+   "sub": 12.46,
+   "ink": 19.58,
+   "sec2": 10.32,
+   "outv": 6.93,
+   "faceBest": 10.35,
+   "surf": 1.35,
+   "inkVsFaces": 1.89
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:metro_zune",
+  "name": "Metro Zune Orange",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.55,
+   "sub": 13.08,
+   "ink": 21,
+   "sec2": 7.58,
+   "outv": 5.1,
+   "faceBest": 9.95,
+   "surf": 1.35,
+   "inkVsFaces": 2.11
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:metro_magenta",
+  "name": "Metro Magenta",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.41,
+   "sub": 10.02,
+   "ink": 21,
+   "sec2": 6.52,
+   "outv": 4.37,
+   "faceBest": 6.52,
+   "surf": 1.14,
+   "inkVsFaces": 3.22
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:aero",
+  "name": "Frutiger Aero",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 3.15,
+   "sub": 7.12,
+   "ink": 10.91,
+   "sec2": 5.07,
+   "outv": 3.27,
+   "faceBest": 5.07,
+   "surf": 1.06,
+   "inkVsFaces": 2.15
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:navy",
+  "name": "Navy Gold",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 8.53,
+   "sub": 10.32,
+   "ink": 14.02,
+   "sec2": 6.88,
+   "outv": 4.63,
+   "faceBest": 8.53,
+   "surf": 1.2,
+   "inkVsFaces": 1.64
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:paper",
+  "name": "Paper & Ink",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 12.22,
+   "sub": 8.39,
+   "ink": 12.22,
+   "sec2": 4.87,
+   "outv": 3.23,
+   "faceBest": 12.22,
+   "surf": 1.09,
+   "inkVsFaces": 1
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:deco",
+  "name": "Art Deco",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.4,
+   "sub": 10.63,
+   "ink": 16.26,
+   "sec2": 7.93,
+   "outv": 3.84,
+   "faceBest": 16.17,
+   "surf": 1.07,
+   "inkVsFaces": 1.01
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:noir",
+  "name": "Neo-Noir Neon",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.66,
+   "sub": 10.91,
+   "ink": 16.48,
+   "sec2": 6.04,
+   "outv": 3.81,
+   "faceBest": 10.88,
+   "surf": 1.08,
+   "inkVsFaces": 1.51
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:emerald",
+  "name": "Emerald Silver",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 6.86,
+   "sub": 9.26,
+   "ink": 11.09,
+   "sec2": 8.37,
+   "outv": 5.65,
+   "faceBest": 8.37,
+   "surf": 1.44,
+   "inkVsFaces": 1.33
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:amber",
+  "name": "Midnight Amber",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 10.84,
+   "sub": 10.24,
+   "ink": 15.34,
+   "sec2": 8.14,
+   "outv": 4.41,
+   "faceBest": 10.84,
+   "surf": 1.09,
+   "inkVsFaces": 1.42
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:crimson",
+  "name": "Obsidian Crimson",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 3.97,
+   "sub": 12.84,
+   "ink": 18.16,
+   "sec2": 6.56,
+   "outv": 4.48,
+   "faceBest": 6.56,
+   "surf": 1.07,
+   "inkVsFaces": 2.77
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:nouveau",
+  "name": "Art Nouveau",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 5.68,
+   "sub": 7.89,
+   "ink": 13.73,
+   "sec2": 5.67,
+   "outv": 3.79,
+   "faceBest": 5.75,
+   "surf": 1.07,
+   "inkVsFaces": 2.39
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:aurora",
+  "name": "Aurora Glass Night",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 13.01,
+   "sub": 10.94,
+   "ink": 16.27,
+   "sec2": 15.25,
+   "outv": 4.13,
+   "faceBest": 15.25,
+   "surf": 1.1,
+   "inkVsFaces": 1.07
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:burgundy",
+  "name": "Burgundy Rose Gold",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.62,
+   "sub": 10.69,
+   "ink": 14.89,
+   "sec2": 7.29,
+   "outv": 4.78,
+   "faceBest": 7.29,
+   "surf": 1.12,
+   "inkVsFaces": 2.04
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:calm",
+  "name": "Calm Clinical",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.64,
+   "sub": 6.39,
+   "ink": 11.45,
+   "sec2": 5.16,
+   "outv": 3.41,
+   "faceBest": 5.19,
+   "surf": 1.05,
+   "inkVsFaces": 2.21
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:charcoal",
+  "name": "Charcoal Champagne",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 13.56,
+   "sub": 10.69,
+   "ink": 15.12,
+   "sec2": 9.62,
+   "outv": 4.65,
+   "faceBest": 13.56,
+   "surf": 1.15,
+   "inkVsFaces": 1.11
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:deep",
+  "name": "Deep Purple Platinum",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 14.35,
+   "sub": 10.74,
+   "ink": 15.66,
+   "sec2": 10.41,
+   "outv": 4.51,
+   "faceBest": 14.35,
+   "surf": 1.09,
+   "inkVsFaces": 1.09
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:forest",
+  "name": "Forest Copper",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.54,
+   "sub": 11.2,
+   "ink": 15.31,
+   "sec2": 8.23,
+   "outv": 5.52,
+   "faceBest": 8.23,
+   "surf": 1.12,
+   "inkVsFaces": 1.86
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:rose",
+  "name": "Rose Gold",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.74,
+   "sub": 10.38,
+   "ink": 12.07,
+   "sec2": 7.38,
+   "outv": 4.87,
+   "faceBest": 7.38,
+   "surf": 1.25,
+   "inkVsFaces": 1.64
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:royalb",
+  "name": "Royal Bronze",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 5.91,
+   "sub": 9.98,
+   "ink": 15.46,
+   "sec2": 6.31,
+   "outv": 4.25,
+   "faceBest": 6.31,
+   "surf": 1.06,
+   "inkVsFaces": 2.45
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:royals",
+  "name": "Royal Silver",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.6,
+   "sub": 10.02,
+   "ink": 14.99,
+   "sec2": 6.82,
+   "outv": 4.51,
+   "faceBest": 9.6,
+   "surf": 1.07,
+   "inkVsFaces": 1.56
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:slatec",
+  "name": "Slate Cyan",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.77,
+   "sub": 9.84,
+   "ink": 14.39,
+   "sec2": 8.2,
+   "outv": 5.48,
+   "faceBest": 9.77,
+   "surf": 1.13,
+   "inkVsFaces": 1.47
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:slateg",
+  "name": "Slate Gunmetal",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 5.84,
+   "sub": 9.35,
+   "ink": 13.76,
+   "sec2": 8.03,
+   "outv": 5.4,
+   "faceBest": 8.03,
+   "surf": 1.16,
+   "inkVsFaces": 1.71
+  },
+  "issues": []
+ },
+ {
+  "id": "palette:solarpunk",
+  "name": "Solarpunk Civic",
+  "source": "mockup-palettes",
+  "renderOk": true,
+  "ratios": {
+   "title": 3.14,
+   "sub": 6.27,
+   "ink": 11.77,
+   "sec2": 5,
+   "outv": 3.35,
+   "faceBest": 5.06,
+   "surf": 1.05,
+   "inkVsFaces": 2.32
+  },
+  "issues": []
+ },
+ {
+  "id": "legacy:ink",
+  "name": "Ink Terminal",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 14.89,
+   "sub": 10.56,
+   "ink": 16.42,
+   "sec2": 10.65,
+   "outv": 4.01,
+   "faceBest": 14.89,
+   "surf": 1.08,
+   "inkVsFaces": 1.1
+  },
+  "issues": []
+ },
+ {
+  "id": "legacy:rail",
+  "name": "Rail Console",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.48,
+   "sub": 10.29,
+   "ink": 16.36,
+   "sec2": 6.54,
+   "outv": 4.39,
+   "faceBest": 9.48,
+   "surf": 1.07,
+   "inkVsFaces": 1.73
+  },
+  "issues": []
+ },
+ {
+  "id": "legacy:metro",
+  "name": "Metro Tiles",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 6.94,
+   "sub": 10.42,
+   "ink": 16.37,
+   "sec2": 8.63,
+   "outv": 5.8,
+   "faceBest": 8.66,
+   "surf": 1.13,
+   "inkVsFaces": 1.89
+  },
+  "issues": []
+ },
+ {
+  "id": "legacy:aero",
+  "name": "Frutiger Aero",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 2.11,
+   "sub": 7.12,
+   "ink": 10.91,
+   "sec2": 5.07,
+   "outv": 3.27,
+   "faceBest": 5.07,
+   "surf": 1.06,
+   "inkVsFaces": 2.15
+  },
+  "issues": [
+   "NOTE title pri/bg 2.11 < 3.0 (in-core outline guard applies)"
+  ]
+ },
+ {
+  "id": "legacy:navy",
+  "name": "Navy Gold",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 8.53,
+   "sub": 10.32,
+   "ink": 14.02,
+   "sec2": 6.88,
+   "outv": 4.63,
+   "faceBest": 8.53,
+   "surf": 1.2,
+   "inkVsFaces": 1.64
+  },
+  "issues": []
+ },
+ {
+  "id": "legacy:paper",
+  "name": "Paper & Ink",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 12.22,
+   "sub": 8.39,
+   "ink": 12.22,
+   "sec2": 4.87,
+   "outv": 3.23,
+   "faceBest": 12.22,
+   "surf": 1.09,
+   "inkVsFaces": 1
+  },
+  "issues": []
+ },
+ {
+  "id": "legacy:deco",
+  "name": "Art Deco",
+  "source": "mockup-legacy",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.4,
+   "sub": 10.63,
+   "ink": 16.26,
+   "sec2": 7.93,
+   "outv": 3.84,
+   "faceBest": 16.17,
+   "surf": 1.07,
+   "inkVsFaces": 1.01
+  },
+  "issues": []
+ },
+ {
+  "id": "json:art-deco",
+  "name": "Art Deco",
+  "source": "ktheme-json:art-deco.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.4,
+   "sub": 10.63,
+   "ink": 16.26,
+   "sec2": 3.09,
+   "outv": 5.9,
+   "faceBest": 16.17,
+   "surf": 1.07,
+   "inkVsFaces": 1.01
+  },
+  "issues": []
+ },
+ {
+  "id": "json:art-nouveau",
+  "name": "Art Nouveau",
+  "source": "ktheme-json:art-nouveau.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 5.68,
+   "sub": 7.89,
+   "ink": 13.73,
+   "sec2": 3.08,
+   "outv": 3.9,
+   "faceBest": 5.68,
+   "surf": 1.07,
+   "inkVsFaces": 2.42
+  },
+  "issues": []
+ },
+ {
+  "id": "json:aurora-glass-night",
+  "name": "Aurora Glass Night",
+  "source": "ktheme-json:aurora-glass-night.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 13.01,
+   "sub": 10.94,
+   "ink": 16.27,
+   "sec2": 15.25,
+   "outv": 6.94,
+   "faceBest": 15.25,
+   "surf": 1.1,
+   "inkVsFaces": 1.07
+  },
+  "issues": []
+ },
+ {
+  "id": "json:burgundy-rose-gold",
+  "name": "Burgundy Rose Gold",
+  "source": "ktheme-json:burgundy-rose-gold.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.62,
+   "sub": 10.69,
+   "ink": 14.89,
+   "sec2": 7.29,
+   "outv": 5.94,
+   "faceBest": 7.29,
+   "surf": 1.12,
+   "inkVsFaces": 2.04
+  },
+  "issues": []
+ },
+ {
+  "id": "json:calm-clinical",
+  "name": "Calm Clinical",
+  "source": "ktheme-json:calm-clinical.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.64,
+   "sub": 6.39,
+   "ink": 11.45,
+   "sec2": 3.11,
+   "outv": 3.64,
+   "faceBest": 4.64,
+   "surf": 1.05,
+   "inkVsFaces": 2.46
+  },
+  "issues": []
+ },
+ {
+  "id": "json:charcoal-champagne",
+  "name": "Charcoal Champagne",
+  "source": "ktheme-json:charcoal-champagne.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 13.56,
+   "sub": 10.69,
+   "ink": 15.12,
+   "sec2": 9.62,
+   "outv": 5.86,
+   "faceBest": 13.56,
+   "surf": 1.15,
+   "inkVsFaces": 1.11
+  },
+  "issues": []
+ },
+ {
+  "id": "json:deep-purple-platinum",
+  "name": "Deep Purple Platinum",
+  "source": "ktheme-json:deep-purple-platinum.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 14.35,
+   "sub": 10.74,
+   "ink": 15.66,
+   "sec2": 10.41,
+   "outv": 5.84,
+   "faceBest": 14.35,
+   "surf": 1.09,
+   "inkVsFaces": 1.09
+  },
+  "issues": []
+ },
+ {
+  "id": "json:emerald-silver",
+  "name": "Emerald Silver",
+  "source": "ktheme-json:emerald-silver.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 6.86,
+   "sub": 9.26,
+   "ink": 11.09,
+   "sec2": 4.79,
+   "outv": 7.66,
+   "faceBest": 6.86,
+   "surf": 1.44,
+   "inkVsFaces": 1.62
+  },
+  "issues": []
+ },
+ {
+  "id": "json:forest-copper",
+  "name": "Forest Copper",
+  "source": "ktheme-json:forest-copper.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.54,
+   "sub": 11.2,
+   "ink": 15.31,
+   "sec2": 6.66,
+   "outv": 5.54,
+   "faceBest": 6.66,
+   "surf": 1.12,
+   "inkVsFaces": 2.3
+  },
+  "issues": []
+ },
+ {
+  "id": "json:frutiger-aero",
+  "name": "Frutiger Aero",
+  "source": "ktheme-json:frutiger-aero.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 3.09,
+   "sub": 7.12,
+   "ink": 10.91,
+   "sec2": 3.11,
+   "outv": 3.42,
+   "faceBest": 3.15,
+   "surf": 1.06,
+   "inkVsFaces": 3.47
+  },
+  "issues": []
+ },
+ {
+  "id": "json:ink-terminal-modern",
+  "name": "Ink Terminal Modern",
+  "source": "ktheme-json:ink-terminal-modern.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 14.89,
+   "sub": 10.56,
+   "ink": 16.42,
+   "sec2": 10.65,
+   "outv": 5.26,
+   "faceBest": 14.89,
+   "surf": 1.08,
+   "inkVsFaces": 1.1
+  },
+  "issues": []
+ },
+ {
+  "id": "json:migrated-theme",
+  "name": "Migrated Theme",
+  "source": "ktheme-json:layout-variations.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 1.81,
+   "sub": 12.71,
+   "ink": 15.12,
+   "sec2": 3.42,
+   "outv": 3.87,
+   "faceBest": 3.73,
+   "surf": 1.06,
+   "inkVsFaces": 4.06
+  },
+  "issues": [
+   "NOTE title pri/bg 1.81 < 3.0 (in-core outline guard applies)"
+  ]
+ },
+ {
+  "id": "json:lcars",
+  "name": "LCARS",
+  "source": "ktheme-json:lcars.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 10.38,
+   "sub": 11.27,
+   "ink": 17.91,
+   "sec2": 7.28,
+   "outv": 3.64,
+   "faceBest": 10.38,
+   "surf": 1.18,
+   "inkVsFaces": 1.73
+  },
+  "issues": []
+ },
+ {
+  "id": "json:midnight-amber",
+  "name": "Midnight Amber",
+  "source": "ktheme-json:midnight-amber.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 10.84,
+   "sub": 10.24,
+   "ink": 15.34,
+   "sec2": 8.14,
+   "outv": 3.38,
+   "faceBest": 10.84,
+   "surf": 1.09,
+   "inkVsFaces": 1.42
+  },
+  "issues": []
+ },
+ {
+  "id": "json:navy-gold",
+  "name": "Navy Gold",
+  "source": "ktheme-json:navy-gold.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 8.53,
+   "sub": 10.32,
+   "ink": 14.02,
+   "sec2": 5.32,
+   "outv": 8.45,
+   "faceBest": 8.53,
+   "surf": 1.2,
+   "inkVsFaces": 1.64
+  },
+  "issues": []
+ },
+ {
+  "id": "json:neo-noir-neon",
+  "name": "Neo-Noir Neon",
+  "source": "ktheme-json:neo-noir-neon.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.66,
+   "sub": 10.91,
+   "ink": 16.48,
+   "sec2": 6.04,
+   "outv": 8.19,
+   "faceBest": 10.88,
+   "surf": 1.08,
+   "inkVsFaces": 1.51
+  },
+  "issues": []
+ },
+ {
+  "id": "json:obsidian-crimson",
+  "name": "Obsidian Crimson",
+  "source": "ktheme-json:obsidian-crimson.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 3.97,
+   "sub": 12.84,
+   "ink": 18.16,
+   "sec2": 3.73,
+   "outv": 5.73,
+   "faceBest": 3.97,
+   "surf": 1.07,
+   "inkVsFaces": 4.58
+  },
+  "issues": []
+ },
+ {
+  "id": "json:paper-ink",
+  "name": "Paper & Ink",
+  "source": "ktheme-json:paper-ink.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 12.22,
+   "sub": 8.39,
+   "ink": 12.22,
+   "sec2": 4.66,
+   "outv": 12.9,
+   "faceBest": 12.22,
+   "surf": 1.09,
+   "inkVsFaces": 1
+  },
+  "issues": []
+ },
+ {
+  "id": "json:rose-gold",
+  "name": "Rose Gold",
+  "source": "ktheme-json:rose-gold.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 4.74,
+   "sub": 10.38,
+   "ink": 12.07,
+   "sec2": 6.81,
+   "outv": 9.32,
+   "faceBest": 6.81,
+   "surf": 1.25,
+   "inkVsFaces": 1.77
+  },
+  "issues": []
+ },
+ {
+  "id": "json:royal-bronze",
+  "name": "Royal Bronze",
+  "source": "ktheme-json:royal-bronze.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 5.91,
+   "sub": 9.98,
+   "ink": 15.46,
+   "sec2": 4.73,
+   "outv": 3.3,
+   "faceBest": 5.91,
+   "surf": 1.06,
+   "inkVsFaces": 2.62
+  },
+  "issues": []
+ },
+ {
+  "id": "json:royal-silver",
+  "name": "Royal Silver",
+  "source": "ktheme-json:royal-silver.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.6,
+   "sub": 10.02,
+   "ink": 14.99,
+   "sec2": 6.82,
+   "outv": 3.32,
+   "faceBest": 9.6,
+   "surf": 1.07,
+   "inkVsFaces": 1.56
+  },
+  "issues": []
+ },
+ {
+  "id": "json:slate-cyan",
+  "name": "Slate Cyan",
+  "source": "ktheme-json:slate-cyan.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.77,
+   "sub": 9.84,
+   "ink": 14.39,
+   "sec2": 6.08,
+   "outv": 5.54,
+   "faceBest": 9.77,
+   "surf": 1.13,
+   "inkVsFaces": 1.47
+  },
+  "issues": []
+ },
+ {
+  "id": "json:slate-gunmetal",
+  "name": "Slate Gunmetal",
+  "source": "ktheme-json:slate-gunmetal.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 5.84,
+   "sub": 9.35,
+   "ink": 13.76,
+   "sec2": 6.91,
+   "outv": 5.47,
+   "faceBest": 6.91,
+   "surf": 1.16,
+   "inkVsFaces": 1.99
+  },
+  "issues": []
+ },
+ {
+  "id": "json:solarpunk-civic",
+  "name": "Solarpunk Civic",
+  "source": "ktheme-json:solarpunk-civic.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 3.11,
+   "sub": 6.27,
+   "ink": 10.51,
+   "sec2": 3.12,
+   "outv": 3.68,
+   "faceBest": 3.12,
+   "surf": 1.05,
+   "inkVsFaces": 3.36
+  },
+  "issues": []
+ },
+ {
+  "id": "json:windows-phone-metro",
+  "name": "Windows Phone Metro",
+  "source": "ktheme-json:windows-phone-metro.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 8.3,
+   "sub": 12.46,
+   "ink": 19.58,
+   "sec2": 10.44,
+   "outv": 7.01,
+   "faceBest": 10.44,
+   "surf": 1.1,
+   "inkVsFaces": 1.88
+  },
+  "issues": []
+ },
+ {
+  "id": "json:lcars-tng",
+  "name": "LCARS — TNG",
+  "source": "ktheme-json:lcars-tng.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.48,
+   "sub": 10.29,
+   "ink": 16.36,
+   "sec2": 6.64,
+   "outv": 9.48,
+   "faceBest": 9.48,
+   "surf": 1.07,
+   "inkVsFaces": 1.73
+  },
+  "issues": []
+ },
+ {
+  "id": "json:metro-cyan",
+  "name": "Metro Cyan",
+  "source": "ktheme-json:metro-cyan.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 6.94,
+   "sub": 10.42,
+   "ink": 16.37,
+   "sec2": 8.23,
+   "outv": 7.56,
+   "faceBest": 8.23,
+   "surf": 1.13,
+   "inkVsFaces": 1.99
+  },
+  "issues": []
+ },
+ {
+  "id": "json:stargate-atlantis",
+  "name": "Stargate Atlantis",
+  "source": "ktheme-json:stargate-atlantis.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 7.06,
+   "sub": 7.64,
+   "ink": 14.97,
+   "sec2": 12.13,
+   "outv": 7.06,
+   "faceBest": 12.13,
+   "surf": 1.35,
+   "inkVsFaces": 1.23
+  },
+  "issues": []
+ },
+ {
+  "id": "json:stargate-sg1",
+  "name": "Stargate SG-1",
+  "source": "ktheme-json:stargate-sg1.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 11.61,
+   "sub": 8.66,
+   "ink": 16.77,
+   "sec2": 5.3,
+   "outv": 7.77,
+   "faceBest": 11.98,
+   "surf": 1.29,
+   "inkVsFaces": 1.4
+  },
+  "issues": []
+ },
+ {
+  "id": "json:linkpoint-cobalt",
+  "name": "Linkpoint Cobalt",
+  "source": "ktheme-json:linkpoint-cobalt.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.4,
+   "sub": 7.93,
+   "ink": 19.27,
+   "sec2": 5.48,
+   "outv": 6.21,
+   "faceBest": 9.4,
+   "surf": 1.13,
+   "inkVsFaces": 2.05
+  },
+  "issues": []
+ },
+ {
+  "id": "json:linkpoint-gold",
+  "name": "Linkpoint Gold",
+  "source": "ktheme-json:linkpoint-gold.json",
+  "renderOk": true,
+  "ratios": {
+   "title": 9.24,
+   "sub": 7.65,
+   "ink": 17.66,
+   "sec2": 9.07,
+   "outv": 5.26,
+   "faceBest": 9.24,
+   "surf": 1.09,
+   "inkVsFaces": 1.91
+  },
+  "issues": []
+ },
+ {
+  "id": "json:legacy-no-schema",
+  "name": "Legacy Theme",
+  "source": "ktheme-json-extra",
+  "renderOk": true,
+  "ratios": {
+   "title": 1.81,
+   "sub": 12.71,
+   "ink": 15.12,
+   "sec2": 3.42,
+   "outv": 3.87,
+   "faceBest": 3.73,
+   "surf": 1.06,
+   "inkVsFaces": 4.06
+  },
+  "issues": [
+   "NOTE title pri/bg 1.81 < 3.0 (in-core outline guard applies)"
+  ]
+ },
+ {
+  "id": "json:legacy-v0",
+  "name": "Legacy Theme v0",
+  "source": "ktheme-json-extra",
+  "renderOk": true,
+  "ratios": {
+   "title": 1.81,
+   "sub": 12.71,
+   "ink": 15.12,
+   "sec2": 3.42,
+   "outv": 3.87,
+   "faceBest": 3.73,
+   "surf": 1.06,
+   "inkVsFaces": 4.06
+  },
+  "issues": [
+   "NOTE title pri/bg 1.81 < 3.0 (in-core outline guard applies)"
+  ]
+ }
+]
