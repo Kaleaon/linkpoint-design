@@ -159,31 +159,49 @@ mid ×10/×6, near ×16/×9 logical px).
   the title at y 531, height 2, width 44 + 84·open, horizontal gradient
   transparent → `pri` @ 0.9 → transparent (via `sec2` end stop).
 
-## LCARS frame option (2026-11-28)
+## LCARS frame (Sweep console)
 
 `frame: "lcars"` (frame option / component prop) draws Sweep-console
 framing at z 0.5 — above the aura/background glow, below the mark (the
 glow circle stays in the background, behind the bars) — theme roles
-only, enclosing the mark area (lockup sits
-below it in the full variant): left rail x 10–40 as seven segments
-(heights 54/30/84/44/70/36/69 from y 43, gap 4; colours pri, sec2, sec,
-priC lightened ×0.3, sec2, pri, sec); top bar x 40–502, y 10, h 15, pri
-with a sec2 segment x 318–436; bottom bar y 472, sec2 with a pri
-segment x 40–158; right stub pills x 478–502 at y 118 (sec2) and y 330
-(pri), h 54, radius 10, α 0.9; panel labels in bg: "LINKPOINT · 4010"
-(54, 21.5, 700 10px), "47-A" right-aligned (428, 21.5), "SYS · OK"
-(170, 483, 700 9px). All other themes: `frame` omitted — frameless is
-their identity.
+only, enclosing the mark area (lockup sits below it, outside the frame).
+Geometry follows `Ktheme/src/standards/layouts.v1.json` (sweep frame)
+scaled to the 512 box: rail x 10 w 30, bars h 15, gap 4, inner radius
+14. Drawn only when requested; other themes stay frameless by design.
 
-**Elbows (the standard, not a circle):** per the Sweep frame rule
-("outer radius = inner + rail horizontally, inner + bar vertically",
-Ktheme `lcarsFrameGeometry`), each elbow is the band between a quarter
-**ellipse** and a quarter **circle** sharing one centre — outer radii
-(inner+rail, inner+bar), inner radius = inner. At logo scale:
-inner 14, rail 30, bar 15 → outer radii (44, 29), centres (54, 39) top
-(pri) and (54, 458) bottom (sec2, drawn Y-flipped). The band is thus
-30 thick into the rail and 15 thick into the bar. A circular arc elbow
-(uniform thickness, round cutout) is explicitly NOT to standard.
+**Elbows (the standard, not a circular arc):** each corner elbow is the
+band between a quarter **ellipse** — outer radii = inner+rail across
+(44) and inner+bar down (29) — and a quarter **circle** of the inner
+radius (14), the two sharing one centre: (54, 39) top in pri, (54, 458)
+bottom in sec2. The band is rail-thick (30) horizontally and bar-thick
+(15) vertically. A uniform-thickness circular arc is explicitly NOT to
+standard.
+
+**Labelling (Sweep contract `frame.labelling` — every filled segment
+carries a visible label naming a real screen/data; only pure frame may
+go unlabelled):**
+- Rail, seven flat segments (heights 54/30/84/44/70/36/69 from y 43,
+  gap 4; colours pri, sec2, sec, priC, sec2, pri, sec), each labelled
+  rotated, reading bottom-up: 3D VIEW, MAP, INVENTORY, RADAR, FRIENDS,
+  CHAT, SETTINGS — canonical screen names from the TNG panels study.
+- Top bar (pri field): title "LINKPOINT" left-aligned at (54, 21.5);
+  flat sec2 segment x 318 w 118 labelled "LOGIN" centred (377, 21.5).
+- Bottom bar (sec2 field): flat pri segment x 40 w 118 labelled "CHAT"
+  centred (99, 483); field readout "SECONDLIFE COMMUNICATOR" at
+  (170, 483).
+- Right-edge segments (x 478 w 24 h 54, square): sec2 at y 118 labelled
+  "SEARCH", pri at y 330 labelled "PROFILE", rotated.
+- Labels are bg-coloured text in the condensed LCARS face (Antonio;
+  Inter fallback in canvas, Noto Sans Condensed Bold in the PIL port).
+- **The logo lockup carries no screen code.** Codes name screens; a
+  brand mark must not collide with one (4010 is LOGIN). Earlier drafts
+  carried "LINKPOINT · 4010", "47-A" and "SYS · OK" — all removed
+  (wrong code / flavour text).
+
+**Flatness and corners:** segments are flat, opaque palette colours
+(no alpha, no derived shades). Rail and edge segments and bar segments
+are square-cornered blocks separated by black gaps; rounding (7.5)
+appears on bar outer end caps only.
 
 ## Theme adaptation guards (2026-11-28, all-theme pass)
 
