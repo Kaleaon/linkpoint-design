@@ -646,6 +646,23 @@
   "dark": true
  },
  {
+  "id": "json:cleverferret_gold",
+  "name": "CleverFerret Gold",
+  "source": "ktheme-json:cleverferret-gold.json",
+  "V": {
+   "pri": "#E5A00D",
+   "priC": "#59410C",
+   "sec": "#B8860B",
+   "sec2": "#77B80B",
+   "outv": "#7F7C7E",
+   "surf": "#2A2A2A",
+   "ink": "#E6E1E5",
+   "ink2": "#CAC4D0",
+   "bg": "#1E1E1E"
+  },
+  "dark": true
+ },
+ {
   "id": "json:deep-purple-platinum",
   "name": "Deep Purple Platinum",
   "source": "ktheme-json:deep-purple-platinum.json",
@@ -676,6 +693,23 @@
    "ink": "#E8F5E8",
    "ink2": "#C9E4D9",
    "bg": "#0D3B2E"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:firestorm",
+  "name": "Firestorm Viewer",
+  "source": "ktheme-json:firestorm.json",
+  "V": {
+   "pri": "#E85D00",
+   "priC": "#5A2907",
+   "sec": "#FFB366",
+   "sec2": "#E5FF66",
+   "outv": "#7F7F7F",
+   "surf": "#1E1E1E",
+   "ink": "#F5F5F5",
+   "ink2": "#BDBDBD",
+   "bg": "#121212"
   },
   "dark": true
  },
@@ -731,19 +765,19 @@
   "dark": true
  },
  {
-  "id": "json:migrated-theme",
-  "name": "Migrated Theme",
-  "source": "ktheme-json:layout-variations.json",
+  "id": "json:lcars-tng",
+  "name": "LCARS — TNG",
+  "source": "ktheme-json:lcars-tng.json",
   "V": {
-   "pri": "#1E3A8A",
-   "priC": "#1E40AF",
-   "sec": "#B45309",
-   "sec2": "#0F766E",
-   "outv": "#6B7280",
-   "surf": "#111827",
-   "ink": "#E5E7EB",
-   "ink2": "#D1D5DB",
-   "bg": "#0B1220"
+   "pri": "#FF9900",
+   "priC": "#FFCC99",
+   "sec": "#CC99CC",
+   "sec2": "#CC6699",
+   "outv": "#FF9900",
+   "surf": "#000000",
+   "ink": "#FFCC99",
+   "ink2": "#000000",
+   "bg": "#000000"
   },
   "dark": true
  },
@@ -752,15 +786,83 @@
   "name": "LCARS",
   "source": "ktheme-json:lcars.json",
   "V": {
-   "pri": "#F2A65A",
+   "pri": "#FF9900",
    "priC": "#CC7A2B",
-   "sec": "#C5678D",
-   "sec2": "#A485F7",
+   "sec": "#CC6699",
+   "sec2": "#CC99CC",
    "outv": "#795A89",
    "surf": "#1C132A",
    "ink": "#F3E9FF",
    "ink2": "#D0B3E6",
    "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:linkpoint-cobalt",
+  "name": "Linkpoint Cobalt",
+  "source": "ktheme-json:linkpoint-cobalt.json",
+  "V": {
+   "pri": "#38BDF8",
+   "priC": "#0369A1",
+   "sec": "#818CF8",
+   "sec2": "#F43F5E",
+   "outv": "#8090A9",
+   "surf": "#111827",
+   "ink": "#F9FAFB",
+   "ink2": "#9CA3AF",
+   "bg": "#030712"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:linkpoint_default",
+  "name": "Linkpoint Blue",
+  "source": "ktheme-json:linkpoint-default.json",
+  "V": {
+   "pri": "#1A79D7",
+   "priC": "#103252",
+   "sec": "#00BCD4",
+   "sec2": "#2354FF",
+   "outv": "#8C8C8C",
+   "surf": "#2D2D2D",
+   "ink": "#FFFFFF",
+   "ink2": "#B4B4B4",
+   "bg": "#1A1A1A"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:linkpoint-gold",
+  "name": "Linkpoint Gold",
+  "source": "ktheme-json:linkpoint-gold.json",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#818CF8",
+   "sec2": "#38BDF8",
+   "outv": "#7586A2",
+   "surf": "#141722",
+   "ink": "#F3F4F6",
+   "ink2": "#9CA3AF",
+   "bg": "#0A0D14"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:metro-cyan",
+  "name": "Metro Cyan",
+  "source": "ktheme-json:metro-cyan.json",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#2D89EF",
+   "sec2": "#00CC6A",
+   "outv": "#AAAAAA",
+   "surf": "#002448",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#001A33"
   },
   "dark": true
  },
@@ -901,6 +1003,23 @@
   "dark": true
  },
  {
+  "id": "json:sl_classic",
+  "name": "Second Life Viewer",
+  "source": "ktheme-json:sl-classic.json",
+  "V": {
+   "pri": "#4AA3DF",
+   "priC": "#194663",
+   "sec": "#7FB3D5",
+   "sec2": "#847FD5",
+   "outv": "#7C8794",
+   "surf": "#263548",
+   "ink": "#E6ECF2",
+   "ink2": "#AEBECF",
+   "bg": "#1B2430"
+  },
+  "dark": true
+ },
+ {
   "id": "json:slate-cyan",
   "name": "Slate Cyan",
   "source": "ktheme-json:slate-cyan.json",
@@ -952,57 +1071,6 @@
   "dark": false
  },
  {
-  "id": "json:windows-phone-metro",
-  "name": "Windows Phone Metro",
-  "source": "ktheme-json:windows-phone-metro.json",
-  "V": {
-   "pri": "#00AEEF",
-   "priC": "#0078D7",
-   "sec": "#9DB2C4",
-   "sec2": "#4DC3F5",
-   "outv": "#8897A4",
-   "surf": "#0F0F0F",
-   "ink": "#F0F8FF",
-   "ink2": "#B8CAD6",
-   "bg": "#000000"
-  },
-  "dark": true
- },
- {
-  "id": "json:lcars-tng",
-  "name": "LCARS — TNG",
-  "source": "ktheme-json:lcars-tng.json",
-  "V": {
-   "pri": "#F2A65A",
-   "priC": "#CC7A2B",
-   "sec": "#A485F7",
-   "sec2": "#A485F7",
-   "outv": "#F2A65A",
-   "surf": "#1C132A",
-   "ink": "#F3E9FF",
-   "ink2": "#D0B3E6",
-   "bg": "#120C1C"
-  },
-  "dark": true
- },
- {
-  "id": "json:metro-cyan",
-  "name": "Metro Cyan",
-  "source": "ktheme-json:metro-cyan.json",
-  "V": {
-   "pri": "#00AEEF",
-   "priC": "#0078D7",
-   "sec": "#2D89EF",
-   "sec2": "#00CC6A",
-   "outv": "#AAAAAA",
-   "surf": "#002448",
-   "ink": "#F0F8FF",
-   "ink2": "#B8CAD6",
-   "bg": "#001A33"
-  },
-  "dark": true
- },
- {
   "id": "json:stargate-atlantis",
   "name": "Stargate Atlantis",
   "source": "ktheme-json:stargate-atlantis.json",
@@ -1037,36 +1105,36 @@
   "dark": true
  },
  {
-  "id": "json:linkpoint-cobalt",
-  "name": "Linkpoint Cobalt",
-  "source": "ktheme-json:linkpoint-cobalt.json",
+  "id": "json:windows-phone-metro",
+  "name": "Windows Phone Metro",
+  "source": "ktheme-json:windows-phone-metro.json",
   "V": {
-   "pri": "#38BDF8",
-   "priC": "#0369A1",
-   "sec": "#818CF8",
-   "sec2": "#F43F5E",
-   "outv": "#8090A9",
-   "surf": "#111827",
-   "ink": "#F9FAFB",
-   "ink2": "#9CA3AF",
-   "bg": "#030712"
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#9DB2C4",
+   "sec2": "#4DC3F5",
+   "outv": "#8897A4",
+   "surf": "#0F0F0F",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#000000"
   },
   "dark": true
  },
  {
-  "id": "json:linkpoint-gold",
-  "name": "Linkpoint Gold",
-  "source": "ktheme-json:linkpoint-gold.json",
+  "id": "json:migrated-theme",
+  "name": "Migrated Theme",
+  "source": "ktheme-json:layout-variations.json",
   "V": {
-   "pri": "#D4AF37",
-   "priC": "#856D34",
-   "sec": "#818CF8",
-   "sec2": "#38BDF8",
-   "outv": "#7586A2",
-   "surf": "#141722",
-   "ink": "#F3F4F6",
-   "ink2": "#9CA3AF",
-   "bg": "#0A0D14"
+   "pri": "#1E3A8A",
+   "priC": "#1E40AF",
+   "sec": "#B45309",
+   "sec2": "#0F766E",
+   "outv": "#6B7280",
+   "surf": "#111827",
+   "ink": "#E5E7EB",
+   "ink2": "#D1D5DB",
+   "bg": "#0B1220"
   },
   "dark": true
  },

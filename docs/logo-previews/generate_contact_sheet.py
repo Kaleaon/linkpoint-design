@@ -107,28 +107,51 @@ def draw_static_logo(V, scale=1.0, tid=''):
     for r in range(245, 8, -3):
         a = 0.10 * (1 - r/245) ** 1.6
         d.ellipse([256-r, 256-r, 256+r, 256+r], fill=A(V['pri'], a))
-    # LCARS Sweep frame (mirrors the canvas core) for lcars themes
+    # LCARS Sweep frame (mirrors the canvas core exactly) for lcars themes:
+    # flat opaque segments, square corners, end-cap rounding on bars only,
+    # every segment labelled with a real screen name, condensed face
+    # (Noto Sans Condensed Bold stands in for Antonio in this port).
     if 'lcars' in tid:
+        from PIL import ImageFont as _IF
+        def cfont(sz):
+            return _IF.truetype('/usr/share/fonts/truetype/noto/NotoSans-CondensedBold.ttf', sz)
+        def vlabel(text, cx, cy, sz=13):
+            tl = Image.new('RGBA', (90, 20), (0, 0, 0, 0))
+            td = ImageDraw.Draw(tl)
+            td.text((45, 10), text, font=cfont(sz), fill=A(V['bg'], 1), anchor='mm')
+            tl = tl.rotate(90, expand=True)
+            img.alpha_composite(tl, (round(cx - tl.width / 2), round(cy - tl.height / 2)))
         seg_cols = [V['pri'], V['sec2'], V['sec'], V['priC'], V['sec2'], V['pri'], V['sec']]
         seg_h = [54, 30, 84, 44, 70, 36, 69]
+        seg_names = ['3D VIEW', 'MAP', 'INVENTORY', 'RADAR', 'FRIENDS', 'CHAT', 'SETTINGS']
         sy = 43
         for i, hh in enumerate(seg_h):
-            d.rectangle([10, sy, 40, sy+hh], fill=A(seg_cols[i], 1))
+            d.rectangle([10, sy, 40, sy + hh], fill=A(seg_cols[i], 1))
+            vlabel(seg_names[i], 25, sy + hh / 2)
             sy += hh + 4
-        # Standard elbow: band between quarter ellipse (outer radii
-        # inner+rail, inner+bar) and quarter circle (inner radius),
-        # sharing one centre — NOT a circular arc.
+        # Elbows to the Sweep standard: band between a quarter ELLIPSE
+        # (outer radii inner+rail x inner+bar) and a quarter CIRCLE
+        # (inner radius), one centre — outer pieslice, then the inner
+        # circle cut back out in bg.
         d.pieslice([10, 10, 98, 68], 180, 270, fill=A(V['pri'], 1))
         d.pieslice([40, 25, 68, 53], 180, 270, fill=A(V['bg'], 1))
         d.pieslice([10, 429, 98, 487], 90, 180, fill=A(V['sec2'], 1))
         d.pieslice([40, 444, 68, 472], 90, 180, fill=A(V['bg'], 1))
-        d.rounded_rectangle([40, 10, 502, 25], radius=7, fill=A(V['pri'], 1))
-        d.rounded_rectangle([318, 10, 436, 25], radius=7, fill=A(V['sec2'], 1))
-        d.rounded_rectangle([40, 472, 502, 487], radius=7, fill=A(V['sec2'], 1))
-        d.rounded_rectangle([40, 472, 158, 487], radius=7, fill=A(V['pri'], 1))
-        d.rounded_rectangle([478, 118, 502, 172], radius=10, fill=A(V['sec2'], 0.9))
-        d.rounded_rectangle([478, 330, 502, 384], radius=10, fill=A(V['pri'], 0.9))
-        d.text((54, 13), 'LINKPOINT \u00B7 4010', font=font(11, True), fill=A(V['bg'], 1))
+        def bar(y, col):
+            d.rectangle([40, y, 495, y + 15], fill=A(col, 1))
+            d.ellipse([487, y, 502, y + 15], fill=A(col, 1))
+        bar(10, V['pri'])
+        d.rectangle([318, 10, 436, 25], fill=A(V['sec2'], 1))
+        d.text((54, 12), 'LINKPOINT', font=cfont(15), fill=A(V['bg'], 1))
+        d.text((377, 12), 'LOGIN', font=cfont(13), fill=A(V['bg'], 1), anchor='ma')
+        bar(472, V['sec2'])
+        d.rectangle([40, 472, 158, 487], fill=A(V['pri'], 1))
+        d.text((99, 474), 'CHAT', font=cfont(13), fill=A(V['bg'], 1), anchor='ma')
+        d.text((170, 474), 'SECONDLIFE COMMUNICATOR', font=cfont(13), fill=A(V['bg'], 1))
+        d.rectangle([478, 118, 502, 172], fill=A(V['sec2'], 1))
+        vlabel('SEARCH', 490, 145, 12)
+        d.rectangle([478, 330, 502, 384], fill=A(V['pri'], 1))
+        vlabel('PROFILE', 490, 357, 12)
     # far motes
     for m in motes:
         x = 256 + m['rx']*math.cos(m['off']); y = 256 + m['ry']*math.sin(m['off'])
@@ -237,7 +260,7 @@ def sheet(entries, title, out_name):
         d.text((x0+12, ty+24), tid, font=font(13), fill=(170, 170, 180))
         # lockup sample in theme colours, right-aligned block
         d.text((x0+208, ty+2), 'LINKPOINT', font=font(15, True), fill=hx(V['pri']))
-        d.text((x0+208, ty+24), 'SECONDLIFE COMMUNICATOR', font=font(9), fill=hx(V['ink2']))
+        d.text((x0+208, ty+24), 'SECONDLIFE COMMUNICATOR', font=font(9), fill=hx(V['ink2'] if ratio(V['ink2'], V['bg']) >= 4.5 else V['ink']))
         # swatches
         sw = (cw - 24) // len(ROLES)
         for j, role in enumerate(ROLES):

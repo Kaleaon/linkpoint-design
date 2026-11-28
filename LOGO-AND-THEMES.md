@@ -335,3 +335,36 @@ were replaced with correct ones — top bar title is now
 the logo heads the login screen), the "47-A" filler code and
 "SYS · OK" are gone, and the bottom bar carries the real brand readout
 "SECONDLIFE COMMUNICATOR".
+
+## 12. LCARS frame correction pass (2026-11-28, theming-chat audit)
+
+Seven audit findings against the frame, all applied; spec, core and
+contact sheet now agree:
+1. **Labelling** — every filled segment now carries a real screen
+   label: rail = 3D VIEW / MAP / INVENTORY / RADAR / FRIENDS / CHAT /
+   SETTINGS (rotated), top-bar segment LOGIN, bottom-bar segment CHAT,
+   right-edge segments SEARCH / PROFILE. Only elbows and bar fields
+   are unlabelled (pure frame).
+2. **Code collision removed** — "LINKPOINT · 4010" implied the brand
+   owns LOGIN's code; the lockup now carries no code (documented rule
+   in the spec). "47-A" / "SYS · OK" flavour text gone everywhere,
+   spec included.
+3. **Spec drift fixed** — spec frame section rewritten to match code.
+4. **Snapshot refreshed from canonical sources** — the collector now
+   reads Ktheme runtime resources BEFORE community copies (the
+   ktheme-pr community lcars-tng is still stale dark-violet #120C1C —
+   flagged for the theming side; the runtime copy is the corrected
+   pure-black canonical one). Set is now 71 entries; lcars-tng renders
+   #FF9900 on #000000.
+5. **Contact sheet mirrors the core** — PIL port rewritten to the same
+   geometry/labels/flat colours; subtitle fallback matches too.
+6. **Flatness** — stub pills opaque, priC segment flat (no derived
+   shade) in both implementations; labels in the condensed face
+   (Antonio; Noto Sans Condensed Bold in the PIL port).
+7. **Corners** — rail/edge/bar segments square; rounding only on bar
+   outer end caps.
+
+New guard found by the refreshed snapshot: lcars-tng's corrected
+onSurfaceVariant is #000000 on its #000000 background, so the logo
+subtitle now falls back ink2 -> ink when ink2 fails on bg (14.35:1
+effective). Flagged upstream as a likely theme-data error.

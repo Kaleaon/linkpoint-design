@@ -514,26 +514,58 @@ export function drawLinkpointLogoFrame(
 
   // LCARS Sweep-console frame (z 0.5: above the aura/background glow,
   // below the mark — the frame bars are furniture, the glow stays behind
-  // them): a left
-  // rail of role-coloured segments joined by thick elbow arcs to top and
-  // bottom bars, per the Sweep geometry contract (bar ~14, gap 4, generous
-  // elbow radius), all in theme roles on the theme's pure-black field.
+  // them). Per the Sweep contract (layouts.v1.json frame + labelling):
+  // every filled segment carries a visible label naming a real screen;
+  // only pure frame (elbows, bar fields) goes unlabelled. Segments are
+  // flat, opaque palette colours with square corners; rounding lives on
+  // bar end caps only. Labels use the condensed LCARS face (Antonio).
+  // The logo lockup carries NO screen code — codes name screens, and a
+  // brand mark must not collide with one (4010 is LOGIN).
   if (opts.frame === "lcars") {
-    const rr = (x: number, y: number, w: number, h: number, r: number, fill: string, alpha = 1): void => {
+    const LF = '"Antonio", "Inter", sans-serif';
+    const rr = (x: number, y: number, w: number, h: number, r: number | number[], fill: string): void => {
       ctx.save();
-      ctx.globalAlpha = alpha;
       ctx.beginPath();
-      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r);
+      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r as number);
       else ctx.rect(x, y, w, h);
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.restore();
     };
-    const segCols = [V.pri, V.sec2, V.sec, shadeColor(rgbV.priC, 0.3), V.sec2, V.pri, V.sec];
+    const labelH = (text: string, x: number, y: number, size = 9): void => {
+      ctx.save();
+      ctx.fillStyle = V.bg;
+      ctx.textAlign = "left";
+      ctx.font = `700 ${size}px ${LF}`;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    };
+    const labelC = (text: string, cx: number, y: number, size = 9): void => {
+      ctx.save();
+      ctx.fillStyle = V.bg;
+      ctx.textAlign = "center";
+      ctx.font = `700 ${size}px ${LF}`;
+      ctx.fillText(text, cx, y);
+      ctx.restore();
+    };
+    const labelV = (text: string, cx: number, cy: number, size = 9): void => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = V.bg;
+      ctx.textAlign = "center";
+      ctx.font = `700 ${size}px ${LF}`;
+      ctx.fillText(text, 0, 3);
+      ctx.restore();
+    };
+    // Rail: seven flat segments, each labelled with a real screen name.
+    const segCols = [V.pri, V.sec2, V.sec, V.priC, V.sec2, V.pri, V.sec];
     const segH = [54, 30, 84, 44, 70, 36, 69];
+    const segNames = ["3D VIEW", "MAP", "INVENTORY", "RADAR", "FRIENDS", "CHAT", "SETTINGS"];
     let sy = 43;
     for (let i = 0; i < segH.length; i++) {
-      rr(10, sy, 30, segH[i], 3, segCols[i]);
+      rr(10, sy, 30, segH[i], 0, segCols[i]);
+      labelV(segNames[i], 25, sy + segH[i] / 2);
       sy += segH[i] + 4;
     }
     // Elbows — the LCARS standard, NOT a circular arc: the elbow is the
@@ -549,10 +581,7 @@ export function drawLinkpointLogoFrame(
       ctx.translate(cx, cy);
       ctx.scale(1, flipY);
       ctx.beginPath();
-      // Outer quarter ellipse: top point (0,-29) -> left point (-44,0),
-      // the short way through the top-left quadrant.
       ctx.ellipse(0, 0, 44, 29, 0, -Math.PI / 2, Math.PI, true);
-      // In to the inner circle's left point, back along it to its top.
       ctx.lineTo(-14, 0);
       ctx.arc(0, 0, 14, Math.PI, -Math.PI / 2, false);
       ctx.closePath();
@@ -562,25 +591,23 @@ export function drawLinkpointLogoFrame(
     };
     drawElbow(54, 39, 1, V.pri);
     drawElbow(54, 458, -1, V.sec2);
-    // Top bar: pri with a sec2 data segment + panel label in bg colour.
-    rr(40, 10, 462, 15, 7, V.pri);
-    rr(318, 10, 118, 15, 7, V.sec2);
-    // Bottom bar: sec2 with a pri segment.
-    rr(40, 472, 462, 15, 7, V.sec2);
-    rr(40, 472, 118, 15, 7, V.pri);
-    // Right-edge stub pills.
-    rr(478, 118, 24, 54, 10, V.sec2, 0.9);
-    rr(478, 330, 24, 54, 10, V.pri, 0.9);
-    // Panel labels (bg-coloured text on the bars, LCARS style).
-    ctx.save();
-    ctx.fillStyle = V.bg;
-    ctx.textAlign = "left";
-    ctx.font = '700 10px "Inter", sans-serif';
-    ctx.fillText("LINKPOINT \u00B7 4010", 54, 21.5);
-    ctx.textAlign = "left";
-    ctx.font = '700 9px "Inter", sans-serif';
-    ctx.fillText("SYS · OK", 170, 483);
-    ctx.restore();
+    // Top bar: pri field, rounded right end cap only; title left-aligned
+    // (no code); a flat sec2 segment labelled with its screen, LOGIN.
+    rr(40, 10, 462, 15, [0, 7.5, 7.5, 0], V.pri);
+    rr(318, 10, 118, 15, 0, V.sec2);
+    labelH("LINKPOINT", 54, 21.5, 10);
+    labelC("LOGIN", 377, 21.5);
+    // Bottom bar: sec2 field; flat pri segment labelled CHAT; the brand
+    // readout as the bar's field text.
+    rr(40, 472, 462, 15, [0, 7.5, 7.5, 0], V.sec2);
+    rr(40, 472, 118, 15, 0, V.pri);
+    labelC("CHAT", 99, 483);
+    labelH("SECONDLIFE COMMUNICATOR", 170, 483);
+    // Right-edge segments: flat, square, labelled like rail segments.
+    rr(478, 118, 24, 54, 0, V.sec2);
+    labelV("SEARCH", 490, 145, 8.5);
+    rr(478, 330, 24, 54, 0, V.pri);
+    labelV("PROFILE", 490, 357, 8.5);
   }
 
   // Z-Order 1: far motes (behind the crystal, y < 256), with short trails.
@@ -803,7 +830,10 @@ export function drawLinkpointLogoFrame(
     barGrad.addColorStop(1, rgba(V.sec2, 0));
     ctx.fillStyle = barGrad;
     ctx.fillRect(256 - barW / 2, 531, barW, 2);
-    ctx.fillStyle = V.ink2;
+    // Subtitle guard: if the theme's ink2 fails on its own bg (lcars-tng's
+    // onSurfaceVariant is #000000 on #000000), fall back to ink, the role
+    // the theme guarantees for text on the background.
+    ctx.fillStyle = contrastRatio(V.ink2, V.bg) >= 4.5 ? V.ink2 : V.ink;
     ctx.font = '500 13px "Inter", sans-serif';
     if (typeof spaced.letterSpacing === "string") spaced.letterSpacing = "5px";
     ctx.fillText("SECONDLIFE COMMUNICATOR", 256, 550);
