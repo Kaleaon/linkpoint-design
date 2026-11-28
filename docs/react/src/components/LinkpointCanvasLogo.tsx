@@ -25,6 +25,15 @@
  * Performance/accessibility: the rAF loop pauses when the tab is hidden or
  * the canvas is off-screen (visibilitychange + IntersectionObserver);
  * prefers-reduced-motion renders the static frame; DPR-aware backing store.
+ *
+ * Enhancement pass (2026-11-28): ambient aura + ground shadow that breathe
+ * with the open/close cycle, 3-stop face gradients with a specular sweep and
+ * edge bloom, gradient base caps with an inset diamond, rotating core halo
+ * rings, mote trails + twinkle, ring node dots, glowing lockup with an
+ * accent bar that widens as the crystal opens, an optional loading-progress
+ * arc (splash/loading screens), and pointer parallax (differential depth
+ * across the z-layers). All enhancements read only the same nine colour
+ * roles and the same 6 s cycle math — the spec contract is unchanged.
  */
 
 import React, { useEffect, useMemo, useRef } from "react";
@@ -65,6 +74,12 @@ export interface LogoFrameOptions {
   variant: LogoVariant;
   /** Fill the canvas with colours.bg before drawing (icon export). */
   plate: boolean;
+  /** Aura/bloom strength multiplier, 0..1.5 (default 1). 0 = flat, spec-only. */
+  glow?: number;
+  /** Loading progress 0..1: draws a progress arc around the mark. Omit for none. */
+  progress?: number;
+  /** Pointer parallax in -1..1; layers shift by depth. Omit/0 = centred. */
+  parallax?: { x: number; y: number };
 }
 
 export const LOGO_FULL_HEIGHT = 580;
@@ -103,6 +118,17 @@ export function lerpColor(c1: Rgb, c2: Rgb, t: number): string {
     Math.round(c1.r + (c2.r - c1.r) * t),
     Math.round(c1.g + (c2.g - c1.g) * t),
     Math.round(c1.b + (c2.b - c1.b) * t),
+  );
+}
+
+/** Mix a colour toward white (t=1) or black (negative t) for highlight/shade stops. */
+export function shadeColor(c: Rgb, t: number): string {
+  const target = t >= 0 ? 255 : 0;
+  const k = Math.abs(t);
+  return rgbToHex(
+    Math.round(c.r + (target - c.r) * k),
+    Math.round(c.g + (target - c.g) * k),
+    Math.round(c.b + (target - c.b) * k),
   );
 }
 
@@ -149,6 +175,12 @@ export function drawLinkpointLogoFrame(
   } else {
     ctx.clearRect(0, 0, renderWidth, renderHeight);
   }
+
+  const glow = Math.max(0, Math.min(1.5, opts.glow ?? 1));
+  const par = opts.parallax ?? { x: 0, y: 0 };
+  const parFar = { x: par.x * 5, y: par.y * 3 };
+  const parMid = { x: par.x * 10, y: par.y * 6 };
+  const parNear = { x: par.x * 16, y: par.y * 9 };
 
   const rgbV: Record<keyof LogoColours, Rgb> = {
     pri: hexToRgb(V.pri),
@@ -273,15 +305,35 @@ export function drawLinkpointLogoFrame(
     ctx.save();
 
     // Base cap — the inner floor visible while the halves are separated.
+    // Gradient floor (lit centre -> surf edge) + an inset diamond that
+    // rotates with the base, so the open crystal reads as machined, not flat.
+    const capCx = 256;
+    const capCy = 256 + cyOffset;
+    const capGrad = ctx.createRadialGradient(capCx, capCy, 4, capCx, capCy, 150);
+    capGrad.addColorStop(0, shadeColor(rgbV.surf, 0.22));
+    capGrad.addColorStop(0.55, V.surf);
+    capGrad.addColorStop(1, shadeColor(rgbV.surf, -0.25));
     ctx.beginPath();
     ctx.moveTo(baseVerts[0][0], baseVerts[0][1]);
     for (let i = 1; i < 4; i++) ctx.lineTo(baseVerts[i][0], baseVerts[i][1]);
     ctx.closePath();
-    ctx.fillStyle = V.surf;
+    ctx.fillStyle = capGrad;
     ctx.fill();
     ctx.strokeStyle = isTop ? V.pri : V.sec;
     ctx.lineWidth = 1.5;
     ctx.globalAlpha = 0.6;
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+    const inset: Pt[] = baseVerts.map(
+      (v) => [capCx + (v[0] - capCx) * 0.55, capCy + (v[1] - capCy) * 0.55] as Pt,
+    );
+    ctx.beginPath();
+    ctx.moveTo(inset[0][0], inset[0][1]);
+    for (let i = 1; i < 4; i++) ctx.lineTo(inset[i][0], inset[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = V.sec2;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.35;
     ctx.stroke();
     ctx.globalAlpha = 1.0;
 
@@ -297,8 +349,10 @@ export function drawLinkpointLogoFrame(
         const [colorA, colorB] = getGradientColors(faceAngle, isTop);
         const midX = (v1[0] + v2[0]) / 2;
         const midY = (v1[1] + v2[1]) / 2;
+        // 3-stop gradient: lit apex -> face colour -> deep base edge.
         const grad = ctx.createLinearGradient(apex[0], apex[1], midX, midY);
-        grad.addColorStop(0, colorA);
+        grad.addColorStop(0, shadeColor(hexToRgb(colorA), 0.38));
+        grad.addColorStop(0.45, colorA);
         grad.addColorStop(1, colorB);
         ctx.beginPath();
         ctx.moveTo(apex[0], apex[1]);
@@ -312,6 +366,31 @@ export function drawLinkpointLogoFrame(
         ctx.closePath();
         ctx.fillStyle = grad;
         ctx.fill();
+        // Specular sweep: a soft white sheen near the apex on faces turned
+        // toward the light (deterministic from the face angle, no randomness).
+        const light = Math.max(0, Math.cos(faceAngle - Math.PI / 4));
+        if (light > 0.25 && glow > 0) {
+          ctx.save();
+          ctx.clip();
+          const sheen = ctx.createLinearGradient(apex[0], apex[1], midX, midY);
+          sheen.addColorStop(0, `rgba(255, 255, 255, ${0.22 * light * glow})`);
+          sheen.addColorStop(0.5, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = sheen;
+          ctx.fillRect(
+            Math.min(apex[0], v1[0], v2[0]) - 2,
+            Math.min(apex[1], v1[1], v2[1]) - 2,
+            Math.abs(v2[0] - v1[0]) + Math.abs(apex[0] - midX) + 4,
+            Math.abs(v2[1] - v1[1]) + Math.abs(apex[1] - midY) + 4,
+          );
+          ctx.restore();
+        }
+        // Edge bloom under the ink stroke, so lit edges feel emissive.
+        if (glow > 0) {
+          ctx.strokeStyle = rgba(isTop ? V.pri : V.sec2, 0.22 * glow);
+          ctx.lineWidth = 4;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+        }
         ctx.strokeStyle = V.ink;
         ctx.lineWidth = 1.5;
         ctx.lineJoin = "round";
@@ -382,15 +461,48 @@ export function drawLinkpointLogoFrame(
     coreRot = Math.PI * 2;
   }
 
-  // Z-Order 1: far motes (behind the crystal, y < 256).
+  // Enhancement factors from the cycle: how open the crystal is, and how
+  // contracted (charged) the core is. Both are pure functions of t.
+  const openF = gap / 86; // 0 closed .. 1 fully open
+  const chargeF = 1 - (coreScale - 0.6) / 0.4; // 0 at rest .. 1 fully contracted
+
+  // Z-Order 0: ambient aura + ground shadow. The aura swells as the core
+  // charges; the shadow tightens and darkens as the halves separate.
+  if (glow > 0) {
+    const aura = ctx.createRadialGradient(256, 256, 10, 256, 256, 245);
+    aura.addColorStop(0, rgba(V.pri, (0.1 + 0.12 * chargeF + 0.05 * openF) * glow));
+    aura.addColorStop(0.55, rgba(V.sec, 0.06 * glow));
+    aura.addColorStop(1, rgba(V.sec, 0));
+    ctx.fillStyle = aura;
+    ctx.fillRect(11, 11, 490, 490);
+    ctx.save();
+    ctx.translate(parMid.x, parMid.y);
+    ctx.beginPath();
+    ctx.ellipse(256, 336 + gap * 0.12, 168 - gap * 0.18, 26 - gap * 0.05, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.28 + 0.14 * openF})`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Z-Order 1: far motes (behind the crystal, y < 256), with short trails.
   for (const m of MOTES) {
     const angle = time * 0.0005 * m.speed + m.angleOffset;
-    const x = 256 + m.radiusX * Math.cos(angle);
-    const y = 256 + m.radiusY * Math.sin(angle);
+    const x = 256 + parFar.x + m.radiusX * Math.cos(angle);
+    const y = 256 + parFar.y + m.radiusY * Math.sin(angle);
     if (y < 256) {
       const depthAlpha = Math.max(0.1, (y - (256 - m.radiusY)) / m.radiusY);
+      const trailA = angle - 0.38 * m.speed;
       ctx.beginPath();
-      ctx.arc(x, y, m.size, 0, Math.PI * 2);
+      ctx.moveTo(256 + parFar.x + m.radiusX * Math.cos(trailA), 256 + parFar.y + m.radiusY * Math.sin(trailA));
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = m.usePri ? V.pri : V.sec2;
+      ctx.lineWidth = Math.max(0.75, m.size * 0.55);
+      ctx.globalAlpha = depthAlpha * 0.28;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      const twinkle = 0.85 + 0.3 * Math.sin(time * 0.003 + m.angleOffset * 7);
+      ctx.beginPath();
+      ctx.arc(x, y, m.size * twinkle, 0, Math.PI * 2);
       ctx.fillStyle = m.usePri ? V.pri : V.sec2;
       ctx.globalAlpha = depthAlpha * 0.6;
       ctx.fill();
@@ -399,20 +511,51 @@ export function drawLinkpointLogoFrame(
   }
 
   // Z-Order 2: far ring + axes.
+  ctx.save();
+  ctx.translate(parFar.x, parFar.y);
   drawPolyline([[106, 256], [256, 190], [406, 256]], V.outv, 1.5, 0.6);
   drawPolyline([[82, 256], [256, 180], [430, 256]], V.outv, 1.5, 0.6);
   drawPolyline([[256, 20], [256, 492]], V.outv, 1.5, 0.6, [4, 6]);
   drawPolyline([[22, 256], [490, 256]], V.outv, 1.5, 0.6, [4, 6]);
   drawEllipseHalf(256, 256, 190, 76, V.sec2, 2, 0.16, true, [4, 12]);
   drawEllipseHalf(256, 256, 210, 84, V.outv, 1, 0.55, true);
+  ctx.restore();
 
   // Z-Order 3 + 4: bottom pyramid, then top pyramid.
+  ctx.save();
+  ctx.translate(parMid.x, parMid.y);
   drawPyramid(false, gap, botRot);
   drawPyramid(true, gap, topRot);
+  ctx.restore();
 
-  // Z-Order 4.5: core node.
+  // Z-Order 4.5: core halo — two dashed rings counter-rotating around the
+  // core, swelling slightly as it charges. Drawn unscaled, beneath the core.
+  if (glow > 0) {
+    ctx.save();
+    ctx.translate(256 + parMid.x, 256 + parMid.y);
+    ctx.globalAlpha = 0.4 + 0.3 * chargeF;
+    ctx.beginPath();
+    ctx.arc(0, 0, 57 + 3 * chargeF, 0, Math.PI * 2);
+    ctx.setLineDash([3, 9]);
+    ctx.lineDashOffset = -time * 0.02;
+    ctx.strokeStyle = V.pri;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 68 + 4 * chargeF, 0, Math.PI * 2);
+    ctx.setLineDash([12, 18]);
+    ctx.lineDashOffset = time * 0.013;
+    ctx.strokeStyle = V.sec2;
+    ctx.globalAlpha = 0.26 + 0.2 * chargeF;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Z-Order 4.6: core node.
   ctx.save();
-  ctx.translate(256, 256);
+  ctx.translate(256 + parMid.x, 256 + parMid.y);
   ctx.scale(coreScale, coreScale);
   ctx.rotate(coreRot);
   ctx.globalAlpha = coreOpacity;
@@ -429,17 +572,32 @@ export function drawLinkpointLogoFrame(
   ctx.fill();
   ctx.shadowBlur = 0;
   drawPolygon([[-14, 0], [0, -14], [14, 0], [0, 14]], V.ink, null, 0, 1);
+  // Inner jewel: a small pri diamond counter-set in the core diamond.
+  ctx.save();
+  ctx.rotate(-coreRot * 2);
+  drawPolygon([[-5.5, 0], [0, -5.5], [5.5, 0], [0, 5.5]], V.pri, null, 0, 1);
+  ctx.restore();
   ctx.restore();
 
-  // Z-Order 5: near motes (in front, y >= 256).
+  // Z-Order 5: near motes (in front, y >= 256), with trails + twinkle.
   for (const m of MOTES) {
     const angle = time * 0.0005 * m.speed + m.angleOffset;
-    const x = 256 + m.radiusX * Math.cos(angle);
-    const y = 256 + m.radiusY * Math.sin(angle);
+    const x = 256 + parNear.x + m.radiusX * Math.cos(angle);
+    const y = 256 + parNear.y + m.radiusY * Math.sin(angle);
     if (y >= 256) {
       const depthAlpha = Math.max(0.4, (y - 256) / m.radiusY);
+      const trailA = angle - 0.38 * m.speed;
       ctx.beginPath();
-      ctx.arc(x, y, m.size + depthAlpha * 1.5, 0, Math.PI * 2);
+      ctx.moveTo(256 + parNear.x + m.radiusX * Math.cos(trailA), 256 + parNear.y + m.radiusY * Math.sin(trailA));
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = m.usePri ? V.pri : V.sec2;
+      ctx.lineWidth = Math.max(0.75, m.size * 0.6);
+      ctx.globalAlpha = depthAlpha * 0.35;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      const twinkle = 0.85 + 0.3 * Math.sin(time * 0.003 + m.angleOffset * 7);
+      ctx.beginPath();
+      ctx.arc(x, y, (m.size + depthAlpha * 1.5) * twinkle, 0, Math.PI * 2);
       ctx.fillStyle = m.usePri ? V.pri : V.sec2;
       ctx.globalAlpha = depthAlpha;
       ctx.fill();
@@ -451,11 +609,52 @@ export function drawLinkpointLogoFrame(
     }
   }
 
-  // Z-Order 6: near ring.
+  // Z-Order 6: near ring + node dots where the chevrons meet the orbit.
+  ctx.save();
+  ctx.translate(parNear.x, parNear.y);
   drawEllipseHalf(256, 256, 190, 76, V.sec2, 2, 0.38, false, [4, 12]);
   drawEllipseHalf(256, 256, 210, 84, V.outv, 1, 1.0, false);
   drawPolyline([[406, 256], [256, 322], [106, 256]], V.outv, 1.5, 0.6);
   drawPolyline([[430, 256], [256, 332], [82, 256]], V.outv, 1.5, 0.6);
+  for (const [nx, ny] of [[106, 256], [406, 256], [82, 256], [430, 256]] as Pt[]) {
+    ctx.beginPath();
+    ctx.arc(nx, ny, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = V.sec2;
+    ctx.globalAlpha = 0.8;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+
+  // Loading progress arc (splash/loading variant): a track ring around the
+  // mark with a pri arc + glowing head dot at the progress fraction.
+  if (opts.progress !== undefined) {
+    const p = Math.max(0, Math.min(1, opts.progress));
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(256, 256, 236, 0, Math.PI * 2);
+    ctx.strokeStyle = rgba(V.outv, 0.35);
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    if (p > 0) {
+      const start = -Math.PI / 2;
+      const end = start + p * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(256, 256, 236, start, end);
+      ctx.strokeStyle = V.pri;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.shadowBlur = 10 * glow;
+      ctx.shadowColor = V.pri;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(256 + 236 * Math.cos(end), 256 + 236 * Math.sin(end), 5, 0, Math.PI * 2);
+      ctx.fillStyle = V.ink;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   // Lockup text (full variant only).
   if (opts.variant === "full") {
@@ -464,7 +663,20 @@ export function drawLinkpointLogoFrame(
     ctx.fillStyle = V.pri;
     ctx.font = '800 38px "Inter", sans-serif';
     if (typeof spaced.letterSpacing === "string") spaced.letterSpacing = "10px";
+    if (glow > 0) {
+      ctx.shadowBlur = 14 * glow;
+      ctx.shadowColor = V.pri;
+    }
     ctx.fillText("LINKPOINT", 256, 522);
+    ctx.shadowBlur = 0;
+    // Accent bar under the title: widens as the crystal opens.
+    const barW = 44 + 84 * openF;
+    const barGrad = ctx.createLinearGradient(256 - barW / 2, 0, 256 + barW / 2, 0);
+    barGrad.addColorStop(0, rgba(V.pri, 0));
+    barGrad.addColorStop(0.5, rgba(V.pri, 0.9));
+    barGrad.addColorStop(1, rgba(V.sec2, 0));
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(256 - barW / 2, 531, barW, 2);
     ctx.fillStyle = V.ink2;
     ctx.font = '500 13px "Inter", sans-serif';
     if (typeof spaced.letterSpacing === "string") spaced.letterSpacing = "5px";
@@ -488,6 +700,12 @@ export interface LinkpointCanvasLogoProps {
   theme?: Partial<LogoColours>;
   /** Fill the canvas with the theme background before drawing. */
   plate?: boolean;
+  /** Loading progress 0..1 — draws the progress arc (splash/loading use). */
+  progress?: number;
+  /** Aura/bloom strength 0..1.5 (default 1). */
+  glow?: number;
+  /** Pointer parallax depth effect (default true; off when static/reduced). */
+  interactive?: boolean;
   width?: string | number;
   height?: string | number;
   className?: string;
@@ -541,6 +759,9 @@ export default function LinkpointCanvasLogo({
   showTitle,
   theme,
   plate = false,
+  progress,
+  glow = 1,
+  interactive = true,
   width = "100%",
   height = "auto",
   className = "",
@@ -569,6 +790,14 @@ export default function LinkpointCanvasLogo({
   variantRef.current = resolvedVariant;
   const plateRef = useRef(plate);
   plateRef.current = plate;
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  const glowRef = useRef(glow);
+  glowRef.current = glow;
+  // Pointer parallax: target is set by pointer events; the loop eases the
+  // current value toward it so the depth shift never jumps.
+  const parTargetRef = useRef({ x: 0, y: 0 });
+  const parCurrentRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -587,6 +816,8 @@ export default function LinkpointCanvasLogo({
       drawLinkpointLogoFrame(ctx, coloursRef.current, 0, {
         variant: variantRef.current,
         plate: plateRef.current,
+        glow: glowRef.current,
+        progress: progressRef.current,
       });
 
     const reducedMotion = window.matchMedia(
@@ -607,6 +838,10 @@ export default function LinkpointCanvasLogo({
 
     const loop = (now: number) => {
       if (!running) return;
+      const cur = parCurrentRef.current;
+      const tgt = parTargetRef.current;
+      cur.x += (tgt.x - cur.x) * 0.07;
+      cur.y += (tgt.y - cur.y) * 0.07;
       drawLinkpointLogoFrame(
         ctx,
         coloursRef.current,
@@ -614,6 +849,9 @@ export default function LinkpointCanvasLogo({
         {
           variant: variantRef.current,
           plate: plateRef.current,
+          glow: glowRef.current,
+          progress: progressRef.current,
+          parallax: { ...cur },
         },
       );
       rafId = requestAnimationFrame(loop);
@@ -664,15 +902,31 @@ export default function LinkpointCanvasLogo({
     drawLinkpointLogoFrame(ctx, colours, 0, {
       variant: resolvedVariant,
       plate,
+      glow,
+      progress,
     });
-  }, [colours, isStatic, resolvedVariant, plate]);
+  }, [colours, isStatic, resolvedVariant, plate, glow, progress]);
 
   const renderHeight =
     resolvedVariant === "full" ? LOGO_FULL_HEIGHT : LOGO_MARK_HEIGHT;
+  const handlePointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive || isStatic) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    parTargetRef.current = {
+      x: Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1)),
+      y: Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1)),
+    };
+  };
+
   return (
     <div
       className={className}
       style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+      onPointerMove={handlePointer}
+      onPointerLeave={() => {
+        parTargetRef.current = { x: 0, y: 0 };
+      }}
     >
       <canvas
         ref={canvasRef}

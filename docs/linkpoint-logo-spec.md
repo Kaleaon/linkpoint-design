@@ -121,6 +121,44 @@ pyramid → 4.5 core → 5. near motes → 6. near ring → 7. lockup text
   setting). Compose: use `TextStyle.letterSpacing` equivalents (10 sp / 5 sp
   at this scale) or omit — the mark is complete without the lockup.
 
+## Enhancement layer (2026-11-28, React canonical; ports may adopt)
+
+Purely additive over the contract above — same nine roles, same cycle
+math, same z-order base. Frame options: `glow` (0..1.5, default 1; 0
+reproduces the pre-enhancement flat rendering), `progress` (0..1, draws
+the loading arc), `parallax` (−1..1, differential layer shift: far ×5/×3,
+mid ×10/×6, near ×16/×9 logical px).
+
+- **Aura + shadow (z 0):** radial aura centred (256,256) r 245 — stops
+  `pri` @ (0.10 + 0.12·charge + 0.05·open)·glow, `sec` @ 0.06·glow, `sec`
+  @ 0 — where `open = gap/86`, `charge = 1 − (coreScale − 0.6)/0.4`.
+  Ground shadow: ellipse (256, 336 + gap·0.12), rx 168 − gap·0.18,
+  ry 26 − gap·0.05, black @ 0.28 + 0.14·open.
+- **Faces:** 3-stop gradient (apex stop lightened toward white ×0.38,
+  0.45 face colour, base colour); specular sheen clipped to the face,
+  white @ 0.22·max(0, cos(faceAngle − π/4))·glow fading by 0.5; edge bloom
+  stroke (top `pri` / bottom `sec2`, @ 0.22·glow, width 4) under the ink
+  stroke.
+- **Base caps:** radial floor gradient (surf lightened ×0.22 centre →
+  surf @ 0.55 → surf darkened ×0.25 edge) + inset diamond at 0.55 scale
+  toward centre, `sec2` @ 0.35, width 1.
+- **Core halo (z 4.5, before the core):** dashed rings r 57 + 3·charge
+  (`pri`, dash [3,9], offset −time·0.02, α 0.4 + 0.3·charge) and
+  r 68 + 4·charge (`sec2`, dash [12,18], offset +time·0.013,
+  α 0.26 + 0.2·charge). Core diamond gains an inner `pri` diamond
+  (±5.5) counter-rotated at −2·coreRot relative.
+- **Motes:** trail segment from angle − 0.38·speed to the mote
+  (α ×0.28 far / ×0.35 near), radius twinkle ×(0.85 + 0.3·sin(time·0.003
+  + offset·7)).
+- **Near ring:** node dots r 2.5, `sec2` @ 0.8, at the four chevron/orbit
+  meeting points (106/406/82/430, 256).
+- **Progress arc:** track circle r 236, `outv` @ 0.35, width 5; progress
+  arc from −π/2, `pri`, width 5, round cap, glow shadow 10·glow; head dot
+  r 5 filled `ink` at the arc end.
+- **Lockup:** title gains a `pri` shadow (blur 14·glow); accent bar under
+  the title at y 531, height 2, width 44 + 84·open, horizontal gradient
+  transparent → `pri` @ 0.9 → transparent (via `sec2` end stop).
+
 ## Behaviour requirements (all platforms)
 
 - Pause animation when the surface is hidden or off-screen

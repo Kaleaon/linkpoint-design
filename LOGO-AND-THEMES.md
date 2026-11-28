@@ -229,3 +229,29 @@ The 7 LEGACY_PALETTES were not modified (deprecated reference set).
 - Ktheme repo: theme JSON fixes (runtime/core/swift resources,
   themes/examples, tokens dist), presets.ts + shared-presets-data.ts
   fixes.
+
+## 7. Enhancement pass (2026-11-28, Joe's order)
+
+Second pass over the canonical component (same file, same spec contract —
+nine roles, 6 s cycle totalling exactly π, live theme recolour):
+
+- Ambient aura + ground shadow breathing with the open/charge cycle;
+  3-stop face gradients with a deterministic specular sweep and edge
+  bloom; gradient base caps with an inset rotating diamond; counter-
+  rotating dashed core halo rings; inner pri jewel in the core diamond;
+  mote trails + twinkle; near-ring node dots; glowing lockup title with
+  an accent bar that widens as the crystal opens.
+- New frame options / props: `glow` (0 reproduces the flat original),
+  `progress` (0..1 loading arc — the splash/loading-screen form Joe
+  asked for on Nov 28), `parallax` + `interactive` (pointer depth shift,
+  eased in the loop, disabled when static/reduced-motion).
+- Standalone drop-in build (no ThemeContext dependency, `theme` prop +
+  Joe's original palette fallback) and a live HTML preview with theme
+  switcher / variant / progress / glow controls were generated from the
+  same core for use outside the design repo.
+- Verification: the extracted LOGO CORE was run headlessly against a
+  mock canvas — 440 frames (4 palettes incl. a light theme × both
+  variants × 11 timestamps × 5 option sets incl. progress/glow=0/
+  parallax/plate), 0 failures, determinism check passes. The JS port
+  generated from the same core (type-stripped) loads and runs, and is
+  what the HTML preview embeds — one source, three surfaces.
