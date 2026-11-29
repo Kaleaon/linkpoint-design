@@ -2,8 +2,8 @@ window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["modern_glass"] = {
   name: "Modern Glass",
   nav: "TABS",
-  font: '"Nunito Sans",sans-serif',
-  dfont: '"Nunito Sans",sans-serif',
+  font: '"SF Pro",-apple-system,system-ui,sans-serif',
+  dfont: '"SF Pro",-apple-system,system-ui,sans-serif',
   s: {
     rs: "14px",
     rl: "22px",
