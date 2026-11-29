@@ -13,23 +13,23 @@
       "console"
     ],
     "createdAt": "2026-02-16T11:46:58.141Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z"
+    "updatedAt": "2026-11-28T00:00:00.000Z"
   },
   "darkMode": true,
   "colorScheme": {
-    "error": "#CF6679",
-    "onError": "#1F1F1F",
-    "errorContainer": "#93000A",
-    "onErrorContainer": "#FFDAD6",
-    "primary": "#F2A65A",
+    "error": "#FF0000",
+    "onError": "#000000",
+    "errorContainer": "#000000",
+    "onErrorContainer": "#FF6666",
+    "primary": "#FF9900",
     "onPrimary": "#1B0E24",
     "primaryContainer": "#CC7A2B",
     "onPrimaryContainer": "#3D1F00",
-    "secondary": "#C5678D",
+    "secondary": "#CC6699",
     "onSecondary": "#2B1224",
     "secondaryContainer": "#220D40",
     "onSecondaryContainer": "#F0E6FF",
-    "tertiary": "#A485F7",
+    "tertiary": "#CC99CC",
     "onTertiary": "#170F2E",
     "tertiaryContainer": "#775D48",
     "onTertiaryContainer": "#F0E6D9",
@@ -59,10 +59,10 @@
       "intensity": 0
     },
     "shadows": {
-      "enabled": true,
-      "elevation": 4,
-      "blur": 8,
-      "color": "#00000066"
+      "enabled": false,
+      "elevation": 0,
+      "blur": 0,
+      "color": "#00000000"
     }
   },
   "adaptation": {

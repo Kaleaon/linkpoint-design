@@ -2,7 +2,7 @@
   "metadata": {
     "id": "metro-cyan",
     "name": "Metro Cyan",
-    "description": "High-contrast Windows Phone Metro variant on a deep navy field with vivid cyan tile accent",
+    "description": "High-contrast Windows Phone Metro variant on a pure black field with vivid cyan tile accent",
     "author": "Linkpoint",
     "version": "1.0.0",
     "tags": [
@@ -14,7 +14,7 @@
       "modern"
     ],
     "createdAt": "2026-04-27T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z"
+    "updatedAt": "2026-11-28T00:00:00.000Z"
   },
   "darkMode": true,
   "colorScheme": {
@@ -34,9 +34,9 @@
     "onTertiary": "#001A0D",
     "tertiaryContainer": "#007A40",
     "onTertiaryContainer": "#D9FFEC",
-    "background": "#001A33",
+    "background": "#000000",
     "onBackground": "#F0F8FF",
-    "surface": "#002448",
+    "surface": "#0F0F0F",
     "onSurface": "#F0F8FF",
     "surfaceVariant": "#3D4854",
     "onSurfaceVariant": "#B8CAD6",
@@ -127,7 +127,7 @@
       {
         "selector": ".tile-grid",
         "styles": {
-          "gap": 14,
+          "gap": 8,
           "grid-auto-rows": 92
         }
       },
