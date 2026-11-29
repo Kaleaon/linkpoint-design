@@ -141,8 +141,8 @@ item, and counted Floaters Desktop as a variation — it is not one
 | **Modern Glass** (`modern_glass`) | TABS | ROUNDED (`14–22px`) | STANDARD | EXPRESSIVE | Nunito Sans / Nunito Sans | soft / stack / fill |
 | **Art Deco** (`art_deco`) | RAIL | SHARP (`0px`) | COMPACT | STANDARD | Jost / Jost | rule / rule / text |
 | **Cyberpunk** (`cyberpunk`) | RAIL | SHARP (`0px`) | COMPACT | EXPRESSIVE | JetBrains Mono / JetBrains Mono | chamfer / sweep / fill |
-| **LCARS** (`lcars`) | SWEEP | PILLED (`999px`) | COMPACT | STANDARD | Antonio, Jost / Antonio | cap / sweep / fill |
-| **Metro** (`metro`) | TILES | SHARP (`0px`) | COMFORTABLE | STANDARD | Open Sans, Segoe UI / Open Sans, Segoe UI | flat / pivot / pivot |
+| **LCARS** (`lcars`) | SWEEP | PILLED (`999px`) | COMPACT | STANDARD | Nunito Sans / Antonio | cap / sweep / fill |
+| **Metro** (`metro`) | TILES | SHARP (`0px`) | COMFORTABLE | STANDARD | Segoe UI, Open Sans / Segoe UI, Open Sans | flat / pivot / pivot |
 
 ### 4.1 TABS variations — Terminal, Press, Material3, Frutiger Aero, Modern Glass
 

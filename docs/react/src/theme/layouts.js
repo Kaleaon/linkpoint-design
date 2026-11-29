@@ -30,7 +30,7 @@ export const LAYOUTS = {
     id: "lcars",
     name: "LCARS Console",
     nav: "SWEEP",
-    font: '"Antonio","Jost",sans-serif',
+    font: '"Nunito Sans",sans-serif',
     dfont: '"Antonio",sans-serif',
     s: {
       rs: "999px",
@@ -54,8 +54,8 @@ export const LAYOUTS = {
     id: "metro",
     name: "Metro Tiles",
     nav: "TILES",
-    font: '"Open Sans","Segoe UI",sans-serif',
-    dfont: '"Open Sans","Segoe UI",sans-serif',
+    font: '"Segoe UI","Open Sans",sans-serif',
+    dfont: '"Segoe UI","Open Sans",sans-serif',
     s: {
       rs: "0px",
       rl: "0px",
