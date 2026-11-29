@@ -79,25 +79,36 @@ Any colour pack can be applied over any layout variation
 3. **METAL & JEWEL** (9): `navy-gold` (Navy Gold), `art-deco` (Art Deco), `emerald-silver` (Emerald Silver), `royal-silver` (Royal Silver), `deep-purple-platinum` (Deep Purple Platinum), `charcoal-champagne` (Charcoal Champagne), `slate-gunmetal` (Slate Gunmetal), `rose-gold` (Rose Gold), `burgundy-rose-gold` (Burgundy Rose Gold).
 4. **DAYLIGHT** (5): `frutiger-aero` (Frutiger Aero), `paper-ink` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` (Art Nouveau), `calm-clinical` (Calm Clinical), `solarpunk-civic` (Solarpunk Civic).
 
-### 3.1 Mockup-only variants (no standalone Ktheme file)
+### 3.1 The React mockup's live palette set (33 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 27 entries — the 24 above plus three variants that
-share a Ktheme file id and have no standalone Ktheme JSON:
+`PALETTES`) has 33 entries — the 24 above, plus two mockup-only variants
+that share a Ktheme file id and have no standalone Ktheme JSON, plus
+seven packs that are Ktheme presets in their own right:
 
 - `lcars_blue` — "LCARS Okuda Blue" (shares id `lcars`).
-- `metro_zune` — "Metro Zune Orange" (shares id `windows-phone-metro`).
 - `metro_magenta` — "Metro Magenta" (shares id `windows-phone-metro`).
+- `metro_zune` — "Metro Zune Orange", minted as its own Ktheme file,
+  `metro-zune.json` ("Metro Zune") — a full-Zune refinement (black field,
+  Segoe light lowercase pivot headers, single orange accent), specified in
+  `Ktheme/docs/metro-zune-study.md`. The mockup palette entry maps to
+  that file rather than sharing `windows-phone-metro`. (Joe's direction,
+  2026-11-28.)
+- `cobalt` — "Linkpoint Cobalt" (`linkpoint-cobalt.json`), `gold` —
+  "Linkpoint Gold" (`linkpoint-gold.json`), `lcars_tng` — "LCARS — TNG"
+  (`lcars-tng.json`), `metro_cyan` — "Metro Cyan" (`metro-cyan.json`),
+  `stargate_atlantis` — "Stargate Atlantis" (`stargate-atlantis.json`),
+  `stargate_sg1` — "Stargate SG-1" (`stargate-sg1.json`): six canonical
+  Ktheme themes added to the mockup's palette set 2026-11-29 (queue D3),
+  synced from Ktheme's PALETTES table. The four promoted at K13
+  (`lcars-tng`, `metro-cyan`, `stargate-atlantis`, `stargate-sg1`) and
+  the two app themes (`cobalt`, `gold`) are canonical files in
+  `Ktheme/themes/examples/`; they are deliberately not mirrored into
+  `docs/` here, so the "24 presets" count in §3 above still counts the
+  `docs/*.json` files only.
 
-These three are selectable in the mockup and the React port but were not
-Ktheme presets. **Update (Joe's direction, 2026-11-28):** `metro_zune`
-is minted as its own Ktheme file, `metro-zune.json` ("Metro Zune") —
-a full-Zune refinement (black field, Segoe light lowercase pivot
-headers, single orange accent), specified in
-`Ktheme/docs/metro-zune-study.md`. The mockup palette entry now maps to
-that file rather than sharing `windows-phone-metro`. `lcars_blue` and
-`metro_magenta` remain mockup-only and open; do not count them as
-Ktheme presets.
+`lcars_blue` and `metro_magenta` remain mockup-only and open; do not
+count them as Ktheme presets.
 
 ---
 
