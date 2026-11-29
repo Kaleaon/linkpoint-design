@@ -136,7 +136,7 @@ item, and counted Floaters Desktop as a variation — it is not one
 | --- | --- | --- | --- | --- | --- | --- |
 | **Terminal** (`terminal`) | TABS | SHARP (`4px`) | COMPACT | STANDARD | JetBrains Mono / JetBrains Mono | box / stack / fill |
 | **Press** (`press`) | TABS | SHARP (`2px`) | COMFORTABLE | STANDARD | Source Serif 4 / Jost | quiet / editorial / text |
-| **Material3** (`material3`) | TABS | ROUNDED (`12–24px`) | STANDARD | STANDARD | system-ui / system-ui | tonal / stack / fill |
+| **Material3** (`material3`) | TABS | ROUNDED (`12–24px`) | STANDARD | STANDARD | Roboto / Roboto | tonal / stack / fill |
 | **Frutiger Aero** (`frutiger_aero`) | TABS | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD | Nunito Sans / Nunito Sans | soft / stack / fill |
 | **Modern Glass** (`modern_glass`) | TABS | ROUNDED (`14–22px`) | STANDARD | EXPRESSIVE | Nunito Sans / Nunito Sans | soft / stack / fill |
 | **Art Deco** (`art_deco`) | RAIL | SHARP (`0px`) | COMPACT | STANDARD | Jost / Jost | rule / rule / text |

@@ -174,8 +174,8 @@ export const LAYOUTS = {
     id: "material3",
     name: "Material3",
     nav: "TABS",
-    font: "system-ui,-apple-system,sans-serif",
-    dfont: "system-ui,-apple-system,sans-serif",
+    font: '"Roboto",system-ui,sans-serif',
+    dfont: '"Roboto",system-ui,sans-serif',
     s: {
       rs: "12px",
       rl: "24px",
