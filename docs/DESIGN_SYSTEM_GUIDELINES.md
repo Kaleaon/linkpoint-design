@@ -41,6 +41,14 @@ The Ktheme design system defines 24 standardized color palette presets grouped i
    - `calm-clinical` (Calm Clinical): Low-stress healthcare cyan/green (light-first).
    - `solarpunk-civic` (Solarpunk Civic): Daylight green and civic clarity (light-first).
 
+The live mockup palette set is 37 entries, not 24: the 24 above plus
+eleven packs documented in `DESIGN_LANGUAGE.md` §3.1 (the four promoted
+at K13, the two Linkpoint app themes, the Metro Zune variant, and the
+Material Design 3 + Liquid Glass pairs) and two mockup-only variants
+(`lcars_blue`, `metro_magenta`). Their family placements follow the
+mockup tables' FAMILIES, recorded in §3.1 — this section stays the
+authority for the 24 `docs/*.json` files only.
+
 ---
 
 ## 2. Structural Layout Variations (9 Variations)

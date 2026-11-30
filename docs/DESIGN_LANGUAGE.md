@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are not yet codified as design tokens — they live per layout variation (`font` / `displayFont` / `motionProfile` in `layout-variations.json`); see §2.3.
-- **Interchangeable layout variations** — 9 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 24 palettes (§3) applies over any variation (9 × 24 = 216 combinations).
+- **Interchangeable layout variations** — 9 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 37 palettes (§3–§3.1) applies over any variation (9 × 37 = 333 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -72,7 +72,7 @@ layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(9 × 24 = 216 combinations).
+(9 × 37 = 333 combinations across the live palette set, §3.1).
 
 1. **TERMINAL & NEON** (5): `ink-terminal-modern` (Ink Terminal Modern), `neo-noir-neon` (Neo-Noir Neon), `windows-phone-metro` (Windows Phone Metro — the mockup's "Metro Cyan" display name), `aurora-glass-night` (Aurora Glass Night), `slate-cyan` (Slate Cyan).
 2. **CONSOLE & AMBER** (5): `lcars` (LCARS — the mockup's "LCARS Amber" display name), `midnight-amber` (Midnight Amber), `royal-bronze` (Royal Bronze), `forest-copper` (Forest Copper), `obsidian-crimson` (Obsidian Crimson).
@@ -118,7 +118,15 @@ eleven packs that are Ktheme presets in their own right:
   K12 from Apple's published HIG system colours (June 9, 2025).
 
 `lcars_blue` and `metro_magenta` remain mockup-only and open; do not
-count them as Ktheme presets.
+count them as Ktheme presets. In the mockup tables' FAMILIES they sit in
+CONSOLE & AMBER (`lcars_blue`) and TERMINAL & NEON (`metro_magenta`).
+
+Family placements for the eleven packs above follow the mockup tables'
+FAMILIES (React `palettes.js` and vanilla `index.html`, identical):
+TERMINAL & NEON takes `metro_cyan`, `metro_zune`,
+`material_design_dark`, `liquid_glass_dark`; CONSOLE & AMBER takes
+`lcars_tng`, `stargate_atlantis`, `stargate_sg1`; METAL & JEWEL takes
+`cobalt`, `gold`; DAYLIGHT takes `material_design`, `liquid_glass`.
 
 ---
 
