@@ -4257,7 +4257,7 @@ downloadConsoleLogsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e
       breakpoints: [
         { name: "Phone", range: "< 600dp", rule: "bottom tabs (6 slots: 5 destinations + MORE overflow), single pane, sheets for every action, FAB compose" },
         { name: "Foldable open", range: "600–839dp", rule: "nav rail, list+detail split at 56/44, keyboard shortcuts active" },
-        { name: "Tablet landscape", range: "≥ 840dp", rule: "rail + split, persistent radar/map pane, ⌘↩ send, ⌘K scope switch" },
+        { name: "Tablet landscape", range: "≥ 840dp", rule: "rail + split (56/44 list+detail on Chat/Inventory/Radar)" },
         { name: "Pack override", range: "any", rule: "Metro Tiles forces a tile strip; Rule \u0026 Rail forces the rail above 700dp; Sweep Console forces its elbow rail at every width; Desktop resolves every pack to floaters" },
       ],
     };
