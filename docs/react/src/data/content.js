@@ -1748,7 +1748,7 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         icon: "droplets",
         title: "Colour pack",
         right: paletteName,
-        body: "33 Ktheme palettes grouped by family; any pack drops into any layout (264 combinations).",
+        body: "37 Ktheme palettes grouped by family; any pack drops into any layout (296 combinations).",
         actions: [
           { label: "BROWSE PACKS", pick: () => actions.cyclePalette() },
           { label: "SYSTEM MATCH", pick: () => actions.setPalette("ink") },

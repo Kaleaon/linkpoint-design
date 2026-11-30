@@ -160,7 +160,7 @@ settings toggle, desktop floaters) all produced the expected visual result.
   simplification: the sheets are anchored to the 3D view's own container.
 - **`LEGACY_PALETTES` is ported but unused**, exactly matching the source:
   the mockup declares this 7-pack legacy table but its `render()` only ever
-  reads from `PALETTES` (33 packs). It's kept in `theme/palettes.js` purely
+  reads from `PALETTES` (37 packs). It's kept in `theme/palettes.js` purely
   for reference/completeness.
 - **Module-spec documentation panel ("1b") not ported.** The `.dc.html`
   canvas includes a second static documentation panel next to the live

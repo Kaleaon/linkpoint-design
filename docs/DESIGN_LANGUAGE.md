@@ -79,12 +79,12 @@ Any colour pack can be applied over any layout variation
 3. **METAL & JEWEL** (9): `navy-gold` (Navy Gold), `art-deco` (Art Deco), `emerald-silver` (Emerald Silver), `royal-silver` (Royal Silver), `deep-purple-platinum` (Deep Purple Platinum), `charcoal-champagne` (Charcoal Champagne), `slate-gunmetal` (Slate Gunmetal), `rose-gold` (Rose Gold), `burgundy-rose-gold` (Burgundy Rose Gold).
 4. **DAYLIGHT** (5): `frutiger-aero` (Frutiger Aero), `paper-ink` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` (Art Nouveau), `calm-clinical` (Calm Clinical), `solarpunk-civic` (Solarpunk Civic).
 
-### 3.1 The React mockup's live palette set (33 entries)
+### 3.1 The React mockup's live palette set (37 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 33 entries — the 24 above, plus two mockup-only variants
+`PALETTES`) has 37 entries — the 24 above, plus two mockup-only variants
 that share a Ktheme file id and have no standalone Ktheme JSON, plus
-seven packs that are Ktheme presets in their own right:
+eleven packs that are Ktheme presets in their own right:
 
 - `lcars_blue` — "LCARS Okuda Blue" (shares id `lcars`).
 - `metro_magenta` — "Metro Magenta" (shares id `windows-phone-metro`).
@@ -106,6 +106,16 @@ seven packs that are Ktheme presets in their own right:
   `Ktheme/themes/examples/`; they are deliberately not mirrored into
   `docs/` here, so the "24 presets" count in §3 above still counts the
   `docs/*.json` files only.
+
+- `material_design` — "Material Design 3" (`material-design.json`),
+  `material_design_dark` — "Material Design 3 Dark"
+  (`material-design-dark.json`), `liquid_glass` — "Liquid Glass"
+  (`liquid-glass.json`), `liquid_glass_dark` — "Liquid Glass Dark"
+  (`liquid-glass-dark.json`): four canonical Ktheme themes added to the
+  mockup's palette set 2026-11-29 (queue D13), synced from Ktheme's
+  PALETTES table. The M3 pair was minted at K11 from the published
+  Google design tokens v0.192 (seed #6750A4); the Liquid Glass pair at
+  K12 from Apple's published HIG system colours (June 9, 2025).
 
 `lcars_blue` and `metro_magenta` remain mockup-only and open; do not
 count them as Ktheme presets.
