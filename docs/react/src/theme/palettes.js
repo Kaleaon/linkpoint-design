@@ -289,6 +289,48 @@ const mkPal = (name, c, note, light) => {
   c.surfaceContainerHigh = c.surfaceContainerHigh || c.surf2 || c.surf;
   c.surfaceContainerHighest = c.surfaceContainerHighest || c.surf2 || c.surf;
 
+  // Scene tokens (sky1/sky2/gnd/gnd2) are per-palette design values in the
+  // vanilla mockup; the getters below are fallbacks for palettes that do
+  // not carry them explicitly. An explicit value always wins — an
+  // unconditional defineProperties would silently replace it (D19: the
+  // derived fallback differed from the vanilla tint on all 37 palettes).
+  const sceneProps = {};
+  if (!("sky1" in c)) {
+    sceneProps.sky1 = {
+      get() {
+        return this.surfaceContainerHighest || this.surfaceContainerHigh;
+      },
+      enumerable: true,
+      configurable: true,
+    };
+  }
+  if (!("sky2" in c)) {
+    sceneProps.sky2 = {
+      get() {
+        return this.surfaceContainerHigh || this.surfaceContainer;
+      },
+      enumerable: true,
+      configurable: true,
+    };
+  }
+  if (!("gnd" in c)) {
+    sceneProps.gnd = {
+      get() {
+        return this.surfaceContainerLow || this.surfaceContainerLowest;
+      },
+      enumerable: true,
+      configurable: true,
+    };
+  }
+  if (!("gnd2" in c)) {
+    sceneProps.gnd2 = {
+      get() {
+        return this.surfaceDim || this.bg;
+      },
+      enumerable: true,
+      configurable: true,
+    };
+  }
   Object.defineProperties(c, {
     surf2: {
       get() {
@@ -297,34 +339,7 @@ const mkPal = (name, c, note, light) => {
       enumerable: true,
       configurable: true,
     },
-    sky1: {
-      get() {
-        return this.surfaceContainerHighest || this.surfaceContainerHigh;
-      },
-      enumerable: true,
-      configurable: true,
-    },
-    sky2: {
-      get() {
-        return this.surfaceContainerHigh || this.surfaceContainer;
-      },
-      enumerable: true,
-      configurable: true,
-    },
-    gnd: {
-      get() {
-        return this.surfaceContainerLow || this.surfaceContainerLowest;
-      },
-      enumerable: true,
-      configurable: true,
-    },
-    gnd2: {
-      get() {
-        return this.surfaceDim || this.bg;
-      },
-      enumerable: true,
-      configurable: true,
-    },
+    ...sceneProps,
   });
 
   return { name, note, light: isLight, c };
@@ -360,6 +375,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1B2A2D",
       surfaceContainerHighest: "#223539",
       surfaceBright: "#2A3F44",
+      sky1: "#1c4a5c",
+      sky2: "#12333a",
+      gnd: "#10241d",
+      gnd2: "#0a1112",
     },
     "ink-terminal-modern, phosphor green on near-black"
   ),
@@ -392,6 +411,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#34224E",
       surfaceContainerHighest: "#3D1F5C",
       surfaceBright: "#4A2B6B",
+      sky1: "#3D1F5C",
+      sky2: "#241338",
+      gnd: "#1C132A",
+      gnd2: "#120C1C",
     },
     "lcars, amber + mauve + lilac on black"
   ),
@@ -424,6 +447,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#281E3D",
       surfaceContainerHighest: "#32264C",
       surfaceBright: "#3D305C",
+      sky1: "#24305C",
+      sky2: "#121838",
+      gnd: "#181228",
+      gnd2: "#0C0814",
     },
     "lcars, Okuda ice blue + pale purple + gold on dark aubergine"
   ),
@@ -456,6 +483,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1F3D61",
       surfaceContainerHighest: "#2A486C",
       surfaceBright: "#1F1F1F",
+      sky1: "#0a3a63",
+      sky2: "#04263f",
+      gnd: "#062033",
+      gnd2: "#001a33",
     },
     "windows-phone-metro, flat cyan on black"
   ),
@@ -488,6 +519,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#242424",
       surfaceContainerHighest: "#3E3E3E",
       surfaceBright: "#484848",
+      sky1: "#3a1a10",
+      sky2: "#24120b",
+      gnd: "#201510",
+      gnd2: "#181818",
     },
     "metro-zune, Zune orange on black with neutral greys"
   ),
@@ -520,6 +555,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#282828",
       surfaceContainerHighest: "#333333",
       surfaceBright: "#3E3E3E",
+      sky1: "#3a081a",
+      sky2: "#1f040e",
+      gnd: "#1a050d",
+      gnd2: "#000000",
     },
     "windows-phone-metro, Windows Phone magenta on pitch black"
   ),
@@ -552,6 +591,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#E0F1FD",
       surfaceContainerHighest: "#DDF1FF",
       surfaceBright: "#F7FCFF",
+      sky1: "#BEEBFF",
+      sky2: "#DAF0FF",
+      gnd: "#79D87E",
+      gnd2: "#3f8f57",
     },
     "frutiger-aero, sky and nature, light-first",
     true
@@ -585,6 +628,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#2A3655",
       surfaceContainerHighest: "#333E5D",
       surfaceBright: "#3D4766",
+      sky1: "#16305c",
+      sky2: "#0e1f3f",
+      gnd: "#141f38",
+      gnd2: "#0a1630",
     },
     "navy-gold, metallic gold on navy"
   ),
@@ -617,6 +664,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#EBEAE4",
       surfaceContainerHighest: "#E5E4DE",
       surfaceBright: "#FAF9F6",
+      sky1: "#d9d9d2",
+      sky2: "#eceae3",
+      gnd: "#cfcec6",
+      gnd2: "#bfbeb6",
     },
     "paper-ink, hueless, maximum legibility",
     true
@@ -650,6 +701,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#232124",
       surfaceContainerHighest: "#2C2A2D",
       surfaceBright: "#353336",
+      sky1: "#1d1a14",
+      sky2: "#12100c",
+      gnd: "#191712",
+      gnd2: "#0b0a0a",
     },
     "art-deco, gold hairlines on ivory-black"
   ),
@@ -682,6 +737,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1C2130",
       surfaceContainerHighest: "#23293B",
       surfaceBright: "#2B3246",
+      sky1: "#2a1140",
+      sky2: "#12132a",
+      gnd: "#141827",
+      gnd2: "#090a10",
     },
     "neo-noir-neon, violet and cyan glow"
   ),
@@ -714,6 +773,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#2A6554",
       surfaceContainerHighest: "#336E5D",
       surfaceBright: "#3E7867",
+      sky1: "#14584a",
+      sky2: "#0d3b2e",
+      gnd: "#123f33",
+      gnd2: "#0a2e24",
     },
     "emerald-silver, silver on deep emerald"
   ),
@@ -746,6 +809,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#253447",
       surfaceContainerHighest: "#2E3E53",
       surfaceBright: "#38495F",
+      sky1: "#16324a",
+      sky2: "#0c1824",
+      gnd: "#132234",
+      gnd2: "#0c1824",
     },
     "midnight-amber, amber on midnight blue"
   ),
@@ -778,6 +845,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#2D2D2D",
       surfaceContainerHighest: "#383838",
       surfaceBright: "#424242",
+      sky1: "#241014",
+      sky2: "#12100f",
+      gnd: "#1a1414",
+      gnd2: "#0a0a0a",
     },
     "obsidian-crimson, crimson on obsidian"
   ),
@@ -810,6 +881,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#EFE6DA",
       surfaceContainerHighest: "#E7D8C7",
       surfaceBright: "#FFF8EE",
+      sky1: "#c4af99",
+      sky2: "#fbf4ea",
+      gnd: "#fcf6ec",
+      gnd2: "#F6F0E6",
     },
     "art-nouveau, organic curves, botanical accents, and decorative linework with a warm natural palette",
     true
@@ -843,6 +918,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1D2B4A",
       surfaceContainerHighest: "#253557",
       surfaceBright: "#2E3F64",
+      sky1: "#2b4d6b",
+      sky2: "#0d172c",
+      gnd: "#0e192f",
+      gnd2: "#0A1224",
     },
     "aurora-glass-night, night-first glass aesthetic with aurora accents and disciplined blur"
   ),
@@ -875,6 +954,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#5C2A3D",
       surfaceContainerHighest: "#6B344A",
       surfaceBright: "#7B3F57",
+      sky1: "#6c3648",
+      sky2: "#351220",
+      gnd: "#381322",
+      gnd2: "#2D0F1A",
     },
     "burgundy-rose-gold, rich burgundy with elegant rose gold metallic accents"
   ),
@@ -907,6 +990,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#EDF4F9",
       surfaceContainerHighest: "#E5EEF4",
       surfaceBright: "#FFFFFF",
+      sky1: "#aecadb",
+      sky2: "#fafdfe",
+      gnd: "#fcfefe",
+      gnd2: "#F5FAFD",
     },
     "calm-clinical, low-stress healthcare/admin palette with clear status readability",
     true
@@ -940,6 +1027,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D3D3D",
       surfaceContainerHighest: "#484848",
       surfaceBright: "#525252",
+      sky1: "#5e5c57",
+      sky2: "#252525",
+      gnd: "#272727",
+      gnd2: "#1F1F1F",
     },
     "charcoal-champagne, sophisticated charcoal gray with warm champagne accents"
   ),
@@ -972,6 +1063,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D2A5C",
       surfaceContainerHighest: "#48346B",
       surfaceBright: "#543F7A",
+      sky1: "#5b4b74",
+      sky2: "#1f1236",
+      gnd: "#211339",
+      gnd2: "#1A0F2E",
     },
     "deep-purple-platinum, deep purple background with luxurious platinum metallic accents"
   ),
@@ -1004,6 +1099,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#2A4D2A",
       surfaceContainerHighest: "#345C34",
       surfaceBright: "#3E6B3E",
+      sky1: "#44542c",
+      sky2: "#112411",
+      gnd: "#132613",
+      gnd2: "#0D1F0D",
     },
     "forest-copper, deep forest green with warm copper metallic accents"
   ),
@@ -1036,6 +1135,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#5D3F4B",
       surfaceContainerHighest: "#6B4C58",
       surfaceBright: "#795965",
+      sky1: "#6d4753",
+      sky2: "#452733",
+      gnd: "#482a36",
+      gnd2: "#3D1F2B",
     },
     "rose-gold, warm and elegant rose gold with burgundy undertones"
   ),
@@ -1068,6 +1171,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D1F5C",
       surfaceContainerHighest: "#4A286B",
       surfaceBright: "#58327A",
+      sky1: "#573054",
+      sky2: "#1e0c38",
+      gnd: "#200c3b",
+      gnd2: "#1A0A30",
     },
     "royal-bronze, regal deep purple with luxurious bronze metallic accents"
   ),
@@ -1100,6 +1207,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D2F5C",
       surfaceContainerHighest: "#493B6B",
       surfaceBright: "#56467A",
+      sky1: "#55496e",
+      sky2: "#1e183b",
+      gnd: "#1f193d",
+      gnd2: "#1A1535",
     },
     "royal-silver, royal purple background with elegant silver metallic accents"
   ),
@@ -1132,6 +1243,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D4854",
       surfaceContainerHighest: "#475462",
       surfaceBright: "#526070",
+      sky1: "#326273",
+      sky2: "#1f242a",
+      gnd: "#20262c",
+      gnd2: "#1A1F24",
     },
     "slate-cyan, cool modern slate gray with vibrant cyan metallic accents"
   ),
@@ -1164,6 +1279,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D4854",
       surfaceContainerHighest: "#475462",
       surfaceBright: "#526070",
+      sky1: "#4c5763",
+      sky2: "#1f2631",
+      gnd: "#202834",
+      gnd2: "#1A2029",
     },
     "slate-gunmetal, industrial slate gray with gunmetal metallic accents"
   ),
@@ -1196,6 +1315,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#EBF6EE",
       surfaceContainerHighest: "#E2F2E8",
       surfaceBright: "#FBFFFC",
+      sky1: "#acdec0",
+      sky2: "#f7fdf8",
+      gnd: "#f8fefa",
+      gnd2: "#F2FBF4",
     },
     "solarpunk-civic, optimistic civic palette with daylight greens and trust-building clarity",
     true
@@ -1229,6 +1352,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1F2937",
       surfaceContainerHighest: "#1F2937",
       surfaceBright: "#1F2937",
+      sky1: "#123a6b",
+      sky2: "#0a2038",
+      gnd: "#0e1626",
+      gnd2: "#030712",
     },
     "linkpoint-cobalt, deep cobalt blue metallic on near-black"
   ),
@@ -1261,6 +1388,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1F293D",
       surfaceContainerHighest: "#1F293D",
       surfaceBright: "#1F293D",
+      sky1: "#16305c",
+      sky2: "#0e1f3f",
+      gnd: "#121a2e",
+      gnd2: "#0A0D14",
     },
     "linkpoint-gold, metallic gold on deep navy obsidian"
   ),
@@ -1293,6 +1424,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1F1F3D",
       surfaceContainerHighest: "#1F1F3D",
       surfaceBright: "#1F1F3D",
+      sky1: "#333366",
+      sky2: "#1F1F3D",
+      gnd: "#1a1a33",
+      gnd2: "#000000",
     },
     "lcars-tng, canonical TNG Okuda palette on pure black"
   ),
@@ -1325,6 +1460,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#3D4854",
       surfaceContainerHighest: "#3D4854",
       surfaceBright: "#3D4854",
+      sky1: "#0f3a5c",
+      sky2: "#081f33",
+      gnd: "#0d1a26",
+      gnd2: "#000000",
     },
     "metro-cyan, vivid cyan tiles on black"
   ),
@@ -1357,6 +1496,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1A4068",
       surfaceContainerHighest: "#1A4068",
       surfaceBright: "#1A4068",
+      sky1: "#1a4068",
+      sky2: "#0e2a44",
+      gnd: "#10283f",
+      gnd2: "#0b1b2e",
     },
     "stargate-atlantis, Atlantean blue glass and bronze"
   ),
@@ -1389,6 +1532,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#143A52",
       surfaceContainerHighest: "#143A52",
       surfaceBright: "#143A52",
+      sky1: "#143a52",
+      sky2: "#0a2536",
+      gnd: "#0e2c3e",
+      gnd2: "#04141c",
     },
     "stargate-sg1, iris-bronze and event-horizon teal"
   ),
@@ -1421,6 +1568,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#E7E0EC",
       surfaceContainerHighest: "#E7E0EC",
       surfaceBright: "#FEF7FF",
+      sky1: "#EADDFF",
+      sky2: "#D0BCFF",
+      gnd: "#E6E0E9",
+      gnd2: "#DED8E1",
     },
     "material-design, M3 baseline light scheme, seed #6750A4",
     true
@@ -1454,6 +1605,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#49454F",
       surfaceContainerHighest: "#49454F",
       surfaceBright: "#49454F",
+      sky1: "#4F378B",
+      sky2: "#381E72",
+      gnd: "#211F26",
+      gnd2: "#141218",
     },
     "material-design-dark, M3 baseline dark scheme, seed #6750A4"
   ),
@@ -1486,6 +1641,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#F2F2F7",
       surfaceContainerHighest: "#F2F2F7",
       surfaceBright: "#FFFFFF",
+      sky1: "#E4EEFE",
+      sky2: "#C7DBFC",
+      gnd: "#F2F2F7",
+      gnd2: "#E5E5EA",
     },
     "liquid-glass, Apple Liquid Glass light, HIG system colours",
     true
@@ -1519,6 +1678,10 @@ export const PALETTES = {
       surfaceContainerHigh: "#1C1C1E",
       surfaceContainerHighest: "#1C1C1E",
       surfaceBright: "#1C1C1E",
+      sky1: "#002C4C",
+      sky2: "#000000",
+      gnd: "#2C2C2E",
+      gnd2: "#000000",
     },
     "liquid-glass-dark, Apple Liquid Glass dark, HIG system colours"
   ),
