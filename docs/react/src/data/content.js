@@ -23,7 +23,8 @@ export const NAV_ALL = [
   { id: "Mute List", label: "MUTED", tile: "muted", icon: "volume-x" },
   { id: "Settings", label: "MORE", tile: "settings", icon: "settings" },
 ];
-// TABS nav (Ink Terminal, Aero Glass, Press) drops Inventory; rail/tiles/sweep keep all 7.
+// TABS nav keeps 6 of 12 (Chat, Friends, Radar, Map, 3D View, Settings/MORE);
+// rail/tiles/sweep keep all 12.
 export const TABS_NAV_IDS = [
   "Chat",
   "Friends",

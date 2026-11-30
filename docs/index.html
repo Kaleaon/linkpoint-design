@@ -4255,10 +4255,10 @@ downloadConsoleLogsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e
         { name: "HUD", spec: "grip bar 26px · 1px primary frame · body grid per kind · drag anywhere on the panel · x closes" },
       ],
       breakpoints: [
-        { name: "Phone", range: "< 600dp", rule: "bottom tabs (5 max), single pane, sheets for every action, FAB compose" },
-        { name: "Foldable open", range: "600–840dp", rule: "nav rail, list+detail split at 56/44, keyboard shortcuts active" },
+        { name: "Phone", range: "< 600dp", rule: "bottom tabs (6 slots: 5 destinations + MORE overflow), single pane, sheets for every action, FAB compose" },
+        { name: "Foldable open", range: "600–839dp", rule: "nav rail, list+detail split at 56/44, keyboard shortcuts active" },
         { name: "Tablet landscape", range: "≥ 840dp", rule: "rail + split, persistent radar/map pane, ⌘↩ send, ⌘K scope switch" },
-        { name: "Pack override", range: "any", rule: "Metro Tiles forces a tile strip; Rule \u0026 Rail forces the rail above 700dp; Sweep Console forces its elbow rail at every width" },
+        { name: "Pack override", range: "any", rule: "Metro Tiles forces a tile strip; Rule \u0026 Rail forces the rail above 700dp; Sweep Console forces its elbow rail at every width; Desktop resolves every pack to floaters" },
       ],
     };
   }
