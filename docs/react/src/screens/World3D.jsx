@@ -287,13 +287,13 @@ export default function World3D() {
       >
         {isAdvanced ? (
           <>
-            Da Boom &lt;128,128,26&gt;
+            Heliotrope &lt;128,64,42&gt;
             <br />
             draw 96m · 34 fps
           </>
         ) : (
           <>
-            Da Boom (Center)
+            Heliotrope (Center)
             <br />
             View distance 96m · Smooth (34 fps)
           </>

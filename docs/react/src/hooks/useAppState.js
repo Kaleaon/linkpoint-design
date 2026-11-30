@@ -1252,15 +1252,22 @@ export function useAppState() {
       wide = !!d.split && !d.desk;
     const gap = 4,
       cur = wide ? 64 : 40;
+    const bar = wide ? 104 : 70,
+      foot = wide ? 36 : 30;
     return {
       gap,
       cur,
       rad: cur - gap,
       rail: wide ? 132 : 84,
-      bar: wide ? 104 : 70,
+      bar,
       dock: wide ? 58 : 52,
-      foot: wide ? 36 : 30,
+      foot,
       wide,
+      // Rail column height (top bar underside to footer top edge). The
+      // console rail fits its segments into this budget — see fitRail in
+      // ConsoleFrame.jsx; without it the wide pattern overflowed the
+      // tablet/fold column and pushed the bottom segments off-device.
+      availH: d.h - bar - foot - gap,
     };
   }, [D]);
 

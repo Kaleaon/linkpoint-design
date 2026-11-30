@@ -253,14 +253,17 @@ export function computeThemeRuntime(state, cf, tokens) {
   const norm = !stateBlockActive;
   const bare = ["3D View", "Login", "Search"].includes(scr);
   const immersive = scr === "3D View" && norm;
+  // Metro exception: the pivot header IS how you tab through screens, so
+  // 3D View keeps its top bar in pivot layouts instead of going bare —
+  // without it there was no pivot title and no tab-through from 3D.
+  const layoutHead = tokens ? tokens.LK.head : L.look?.head;
+  const keepPivotBar = scr === "3D View" && norm && layoutHead === "pivot";
   const headLook =
-    bare || isFloat
+    (bare && !keepPivotBar) || isFloat
       ? "none"
       : nav === "sweep"
         ? "sweep"
-        : tokens
-          ? tokens.LK.head
-          : L.look.head;
+        : layoutHead;
 
   return {
     d,

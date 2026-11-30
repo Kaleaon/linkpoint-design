@@ -256,9 +256,12 @@ design rules, elevating beyond base Ktheme's flat rail treatment:
    - **Upper Swoop & Tangent Elbow**: Frame thickness never repeats at the next turn; the upper horizontal bar (`cfBar`) swoops with a top-left pill curvature, bridges across a uniform 4px gap (`cfBarGap`) into a dedicated end cap pill (`cfBarEnd`) with registry plate (`cfPlate`).
    - **Concentric Arc Tangency**: The inner elbow curve (`cfCurveFill` + `cfCurveCut`) and the inner content frame share a mathematically exact center with uniform 4px spacing (`C.cur - C.rad = C.gap`).
    - **Dedicated Elbow Arm (`cfArm`)**: Displays the primary console registry code (`LCARS 4701`).
-   - **Flush Rail Sub-Segments**: Buttons are fixed-height bars (`sweepH`) whose thickness varies at every turn (never below 44px touch targets) with rounded caps only at bar terminations.
-   - **Okuda Three-Tier Typography Scale**: Bold Main Title (`Antonio` condensed 24-36px), Normal supporting telemetry strip (`PING`, `SPEED`, `LAG` or `LOC`, `HEIGHT`, `RESPONSE`), and micro alphanumeric status codes (`01-4471`, `02-4488`).
-   - **Parallax 3D Viewport**: In-world interactive Firestorm dock buttons with long-press edit mode and movement pad.
+   - **Flush Rail Sub-Segments**: Buttons are bars whose thickness varies at every turn with rounded caps only at bar terminations.
+   - **Adaptive Rail Fit** (Nov 30, 2026): the rail must fit its column at every device size. The natural wide pattern totals ~904px against a ~690px tablet column — L$, MUTED and MORE rendered off-device and unreachable. `fitRail`/`fitRailHeights` now scale the pattern's heights together into the column budget (`cf().availH`), preserving the *relative* thickness variation; gaps shrink 4→2px and the arm 42→28px only if scaling alone is not enough, and the terminator absorbs slack with `minHeight: 0` instead of adding a fixed 26px. Floors: 36px per segment (30px last resort), 24px per sub-segment (22px last resort) — below the 44px touch ideal, a deliberate trade: a slightly shorter segment you can reach beats a 44px segment rendered off-screen. Where the pattern fits naturally (phones), it renders untouched.
+   - **Fixed Registry Plate**: the plate (`4471-00`) is a fixed identifier, vertically centred in its end cap and layered above the scene. It was previously derived from the telemetry tick (renumbering every second) and bottom-anchored (digits half-clipped by the scene panel).
+   - **Okuda Three-Tier Typography Scale**: Bold Main Title (`Antonio` condensed 24-36px), Normal supporting telemetry strip (`PING`, `SPEED`, `LAG` or `LOC`, `HEIGHT`, `RESPONSE`), and micro alphanumeric status codes (`01-4471`, `02-4488`) at ≥85% opacity — at 55% they washed out on light segments.
+   - **Bounded Parallax 3D Viewport**: two hill layers move at two rates (0.45× far, 1× near) from a heading wrapped to [-180, 180) and scaled to ±40px (`parShift`), so the scene starts near centre and can never slide past the layers' overhang. The previous `-cHdg × 0.9` formula started the scene ~193px off-centre and accumulated without bound. In-world interactive Firestorm dock buttons with long-press edit mode and movement pad.
+   - **Light-Palette Overlay Rule**: in-scene controls (region chip, move pad, dock) must survive light palettes (Paper & Ink, Solarpunk Civic) whose sky/ground sit a shade off `surf2`. The region chip inverts (`ink` ground, `bg` text) and pad/dock bases take the saturated frame tints (`sec`/`sec2`) when the palette is light-flagged.
    - **Desktop Floater Integration (`isSweepDesk`)**: Window headers feature the asymmetric LCARS cap badge (`LCARS` / `SYS`) and `22px 22px 14px 14px` corner radii.
 
 ### 4.4 TILES variation — Metro
@@ -266,6 +269,8 @@ design rules, elevating beyond base Ktheme's flat rail treatment:
 Flat, zero-radius tile navigation grid (`rs: 0px`) with live tile
 unread badges, lowercase pivot headers with horizontal next-screen
 peeking, and spacious typography. (Windows Phone Metro / Zune.)
+
+   - **Top Bar in 3D** (Nov 30, 2026): the pivot header is how you tab through screens, so 3D View keeps it in pivot layouts instead of going bare/immersive — previously 3D had no pivot title, no next-screen peek, and no tab-through (only the hamburger drawer). The next-screen title is tappable and advances to that screen. Other packs keep the bare immersive 3D; Sweep keeps its console top bar. The 3D scene's region is Heliotrope <128,64,42> everywhere (console, desktop menu, World3D chip) — the chip previously named a different region (Da Boom) for the same position.
 
 ### 4.5 Floaters Desktop is a desktop mode, not a variation
 

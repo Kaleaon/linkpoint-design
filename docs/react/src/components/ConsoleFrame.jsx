@@ -53,6 +53,57 @@ const useMotionTokens =
 const SIM_NAME = "Heliotrope";
 const SIM_COORD = { x: 128, y: 64, z: 42 };
 
+// Bounded scene parallax. The old formula translated the horizon layers
+// by -cHdg * 0.9 with cHdg starting at 214 and accumulating without bound:
+// the layers began ~193px off-centre (past their overhang, so the scene
+// read as an empty gradient) and wandered further with every drag. Now
+// the heading wraps to [-180, 180) and scales so the shift can never
+// exceed the layers' overhang, and pitch scales down with it.
+export function parShift(hdg, pitch) {
+  const wh = (((hdg + 180) % 360) + 360) % 360 - 180;
+  const p = Math.max(-70, Math.min(70, pitch || 0));
+  return { x: -wh * 0.22, y: p * 0.18 };
+}
+
+// Fit the console rail into its column. Segment heights keep their
+// varying-thickness pattern (LCARS: thickness changes at every turn) but
+// scale down together when the pattern's natural total exceeds the
+// column height for this device — previously the wide pattern totalled
+// ~924px against a ~690px tablet column, pushing L$, MUTED and MORE
+// off-device and unreachable. Floors keep segments tappable; the
+// terminator absorbs whatever slack remains (minHeight 0).
+export function fitRailHeights(availH, armH, navHs, subH, subCount, gap) {
+  let gapPx = gap,
+    arm = armH;
+  // navHs is the repeating thickness pattern; the column holds 12 items.
+  const NAV_COUNT = 12;
+  const count = 1 + NAV_COUNT + subCount + 1; // arm + nav + subs + terminator
+  const navSum = (hs) =>
+    Array.from({ length: NAV_COUNT }, (_, i) => hs[i % hs.length]).reduce(
+      (x, y) => x + y,
+      0
+    );
+  const total = (g, a, hs, sh) =>
+    a + navSum(hs) + sh * subCount + g * (count - 1);
+  let hs = navHs.slice(),
+    sh = subH;
+  if (total(gapPx, arm, hs, sh) <= availH)
+    return { gapPx, armH: arm, navHs: hs, subH: sh };
+  const scale =
+    (availH - arm - gapPx * (count - 1)) / (navSum(navHs) + subH * subCount);
+  hs = navHs.map((h) => Math.max(36, Math.round(h * scale)));
+  sh = Math.max(24, Math.round(subH * scale));
+  if (total(gapPx, arm, hs, sh) > availH) gapPx = 2;
+  if (total(gapPx, arm, hs, sh) > availH) arm = Math.min(arm, 28);
+  if (total(gapPx, arm, hs, sh) > availH) {
+    const s2 =
+      (availH - arm - gapPx * (count - 1)) / (navSum(hs) + sh * subCount);
+    hs = hs.map((h) => Math.max(30, Math.round(h * s2)));
+    sh = Math.max(22, Math.round(sh * s2));
+  }
+  return { gapPx, armH: arm, navHs: hs, subH: sh };
+}
+
 // Ported from the `isConsole` block (lines ~140-222 of the source template)
 // plus the matching `cf*`/`consoleNav`/`cdock`/`cfPad`/`cfFly` computations in
 // renderVals(). This is the LCARS-manifesto "sweep console" frame: the swept
@@ -65,6 +116,19 @@ export default function ConsoleFrame() {
   const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
   const tick = useTelemetryTick();
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
+  const railSubCount = NAV_ALL.some((n) => navActive(state.screen, n.id))
+    ? (CSUB[state.screen] || []).length
+    : 0;
+  const railFit = fitRailHeights(
+    C.availH,
+    C.wide ? 42 : 32,
+    C.wide
+      ? [94, 56, 70, 46, 58, 46, 52, 46]
+      : [58, 46, 52, 46, 48, 46, 50, 46],
+    C.wide ? 34 : 30,
+    railSubCount,
+    C.gap
+  );
 
   const cfBar = {
     position: "absolute",
@@ -120,10 +184,14 @@ export default function ConsoleFrame() {
     font: "700 " + (C.wide ? 36 : 24) + "px/1 " + t.dfont,
     letterSpacing: ".05em",
     overflow: "hidden",
+    zIndex: 3,
     color: ink(V.pri, [V.bg, V.onpri, V.ink]),
     textTransform: "uppercase",
     whiteSpace: "nowrap",
   };
+  // The plate is the frame's fixed identifier: centred in its end cap
+  // (bottom-anchoring left its digits half-clipped against the scene
+  // panel) and layered above the scene so nothing can paint over it.
   const cfPlate = {
     position: "absolute",
     right: 0,
@@ -131,9 +199,9 @@ export default function ConsoleFrame() {
     height: C.bar + "px",
     width: (C.wide ? 104 : 66) + "px",
     display: "flex",
-    alignItems: "flex-end",
+    alignItems: "center",
     justifyContent: "center",
-    paddingBottom: (C.wide ? 12 : 8) + "px",
+    zIndex: 3,
     overflow: "hidden",
     font: "500 " + (C.wide ? 13 : 10) + "px/1 " + t.font,
     color: ink(V.sec2, [V.bg, V.onsec, V.ink]),
@@ -249,12 +317,12 @@ export default function ConsoleFrame() {
     bottom: C.foot + C.gap + "px",
     display: "flex",
     flexDirection: "column",
-    gap: C.gap + "px",
+    gap: railFit.gapPx + "px",
   };
   const cfArm = {
     flex: "none",
     boxSizing: "border-box",
-    height: (C.wide ? 42 : 32) + "px",
+    height: railFit.armH + "px",
     width: C.rail + "px",
     background: V.pri,
     color: ink(V.pri, [V.bg, V.onpri, V.ink]),
@@ -274,6 +342,7 @@ export default function ConsoleFrame() {
     ink,
     motion,
     reducedMotion,
+    railFit,
   });
 
   const shellStyle = consoleScene
@@ -313,9 +382,9 @@ export default function ConsoleFrame() {
         ))}
       </div>
       <div style={cfTitle}>{cfTitleText}</div>
-      <div style={cfPlate}>
-        {String(4471 + (tick % 29)) + "-" + String(tick % 97).padStart(2, "0")}
-      </div>
+      {/* Fixed frame identifier — it used to be derived from the telemetry
+          tick, so the "plate" renumbered itself every second. */}
+      <div style={cfPlate}>4471-00</div>
       <div style={cfCurveFill} />
       <div style={cfCurveCut} />
 
@@ -365,11 +434,20 @@ export default function ConsoleFrame() {
               const b = CBTN[k],
                 lit = !!state.cTog[k],
                 dis = !!b.off;
-              const bg = dis ? V.surf : lit ? V.pri : V.surf2;
+              const bg = dis
+                ? V.surf
+                : lit
+                  ? V.pri
+                  : P.light
+                    ? V.sec2
+                    : V.surf2;
               return (
                 <A11yControl
                   key={k}
                   onClick={() => actions.cPress(k)}
+                  onMouseDown={actions.holdStart}
+                  onMouseUp={actions.holdEnd}
+                  onMouseLeave={actions.holdEnd}
                   disabled={dis}
                   aria-label={k}
                   style={{
@@ -596,10 +674,13 @@ function buildConsoleNav({
   ink,
   motion,
   reducedMotion,
+  railFit,
 }) {
-  const hs = C.wide
-    ? [94, 56, 70, 46, 58, 46, 52, 46]
-    : [58, 46, 52, 46, 48, 46, 50, 46];
+  const hs =
+    railFit?.navHs ||
+    (C.wide
+      ? [94, 56, 70, 46, 58, 46, 52, 46]
+      : [58, 46, 52, 46, 48, 46, 50, 46]);
   const tint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.sec, V.surf2, V.sec];
   const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
   const navTransition = isReduced
@@ -630,7 +711,7 @@ function buildConsoleNav({
         top: "5px",
         font: "500 8px/1 " + t.font,
         color: ink(bg, [V.bg, V.ink]),
-        opacity: 0.55,
+        opacity: 0.85,
       },
       style: {
         position: "relative",
@@ -667,13 +748,13 @@ function buildConsoleNav({
         top: "4px",
         font: "500 7.5px/1 " + t.font,
         color: ink(sbg, [V.ink2, V.bg]),
-        opacity: 0.8,
+        opacity: 0.9,
       },
       style: {
         position: "relative",
         flex: "none",
         boxSizing: "border-box",
-        height: (C.wide ? 34 : 30) + "px",
+        height: (railFit?.subH || (C.wide ? 34 : 30)) + "px",
         width: C.rail - 26 + "px",
         marginLeft: "26px",
         background: sbg,
@@ -697,8 +778,10 @@ function buildConsoleNav({
       on: false,
       codeStyle: { display: "none" },
       style: {
-        flex: "none",
-        height: "26px",
+        // Absorbs whatever slack the fit left; never the reason the rail
+        // overflows (it used to be a fixed 26px on top of a full column).
+        flex: "1 1 auto",
+        minHeight: "0px",
         width: C.rail + "px",
         background: V.outv,
         borderRadius: "0 0 0 " + C.rad + "px",
@@ -743,7 +826,7 @@ function ConsoleScene() {
       ? "none"
       : motion?.transition
         ? motion.transition(
-            "transform",
+            "left",
             "var(--ktheme-motion-duration, " +
               (motion.duration || "300ms") +
               ")",
@@ -751,19 +834,37 @@ function ConsoleScene() {
               (motion.easing || "cubic-bezier(0, 0, 0.58, 1)") +
               ")"
           )
-        : "transform var(--ktheme-motion-duration, 300ms) var(--ktheme-motion-easing-decelerated, cubic-bezier(0, 0, 0.58, 1))";
-  const cfParallax = {
+        : "left var(--ktheme-motion-duration, 300ms) var(--ktheme-motion-easing-decelerated, cubic-bezier(0, 0, 0.58, 1))";
+  // Two hill layers at two rates = real parallax, offsets bounded by
+  // parShift to inside each layer's overhang (far 140% wide at -20%,
+  // near 120% at -10%), so the scene can never expose a flat edge.
+  const par = reducedMotion ? { x: 0, y: 0 } : parShift(state.cHdg, state.cPitch);
+  const cfHillFar = {
     position: "absolute",
-    inset: 0,
-    transform: reducedMotion
-      ? "none"
-      : "translate(" +
-        (-state.cHdg * 0.9).toFixed(1) +
-        "px," +
-        (state.cPitch * 0.8).toFixed(1) +
-        "px)",
+    left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
+    bottom: "34%",
+    width: "140%",
+    height: "96px",
+    background: V.surf,
+    clipPath:
+      "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
+    transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
     transition: parallaxTransition,
   };
+  const cfHillNear = {
+    position: "absolute",
+    left: "calc(-10% + " + par.x.toFixed(1) + "px)",
+    bottom: "37%",
+    width: "120%",
+    height: "70px",
+    background: V.gnd2,
+    opacity: 0.9,
+    clipPath:
+      "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    transform: "translateY(" + par.y.toFixed(1) + "px)",
+    transition: parallaxTransition,
+  };
+  const palLight = !!(PALETTES[state.palette] || {}).light;
   // The console scene has one readout strip, so 3D View's CAM/GFX sub-views swap
   // what it reports rather than adding a second strip to the LCARS frame.
   const regionRead =
@@ -828,33 +929,8 @@ function ConsoleScene() {
       onMouseLeave={actions.sceneUp}
       style={cfScene}
     >
-      <div style={cfParallax}>
-        <div
-          style={{
-            position: "absolute",
-            left: "-14%",
-            bottom: "34%",
-            width: "128%",
-            height: "96px",
-            background: V.surf,
-            clipPath:
-              "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: "-6%",
-            bottom: "37%",
-            width: "112%",
-            height: "70px",
-            background: V.gnd2,
-            opacity: 0.9,
-            clipPath:
-              "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
-          }}
-        />
-      </div>
+      <div style={cfHillFar} />
+      <div style={cfHillNear} />
       <div
         style={{
           position: "absolute",
@@ -888,11 +964,16 @@ function ConsoleScene() {
           alignItems: "center",
           height: "26px",
           padding: "0 12px",
-          background: V.surf,
-          color: V.ink2,
+          // Light palettes put a near-white sky behind this chip, so the
+          // chip inverts (ink ground, bg text) to stay readable.
+          background: palLight ? V.ink : V.surf,
+          color: palLight ? V.bg : V.ink2,
           font: "500 " + (C.wide ? 12 : 10) + "px/1 " + t.font,
           letterSpacing: ".08em",
           borderLeft: "6px solid " + V.sec2,
+          maxWidth: "calc(100% - 32px)",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
         }}
       >
         {regionRead}
@@ -926,7 +1007,9 @@ function ConsoleScene() {
                   />
                 );
               const active = p.k === "cam" ? false : state.cHeld === p.k;
-              const base = p.k === "cam" ? V.sec : V.surf2;
+              // Light palettes: surf2 sits a shade off the pale sky/ground
+              // and the pad washed out — sec2 is the saturated frame tint.
+              const base = p.k === "cam" ? V.sec : palLight ? V.sec2 : V.surf2;
               const bg = active ? V.pri : base;
               return (
                 <div
@@ -1047,7 +1130,7 @@ function ConsoleScene() {
                   <A11yControl
                     onClick={actions.toggleRun}
                     aria-label="Toggle run"
-                    style={mk(state.cRun, V.surf2)}
+                    style={mk(state.cRun, palLight ? V.sec : V.surf2)}
                   >
                     RUN
                   </A11yControl>

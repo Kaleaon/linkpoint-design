@@ -225,10 +225,8 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
 
       <sc-if value="{{ consoleScene }}" hint-placeholder-val="{{ true }}">
       <div onMouseDown="{{ sceneDown }}" onMouseMove="{{ sceneMove }}" onMouseUp="{{ sceneUp }}" onMouseLeave="{{ sceneUp }}" style="{{ cfScene }}">
-        <div style="{{ cfParallax }}">
-          <div style="position:absolute;left:-14%;bottom:34%;width:128%;height:96px;background:var(--surf,#1C132A);clip-path:polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)"></div>
-          <div style="position:absolute;left:-6%;bottom:37%;width:112%;height:70px;background:var(--gnd2,#120C1C);opacity:.9;clip-path:polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)"></div>
-        </div>
+        <div style="{{ cfHillFar }}"></div>
+        <div style="{{ cfHillNear }}"></div>
         <div style="position:absolute;left:50%;top:55%;width:14px;height:34px;margin-left:-7px;background:var(--pri,#F2A65A);border-radius:7px"></div>
         <div style="position:absolute;left:50%;top:55%;width:62px;height:10px;margin:26px 0 0 -31px;background:rgba(0,0,0,.36);border-radius:50%"></div>
         <div style="{{ cfRegion }}">{{ cfRegionRead }}</div>
@@ -261,7 +259,7 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
       <sc-if value="{{ consoleScene }}" hint-placeholder-val="{{ true }}">
       <div onMouseDown="{{ holdStart }}" onMouseUp="{{ holdEnd }}" onMouseLeave="{{ holdEnd }}" style="{{ cfDock }}">
         <sc-for list="{{ cdock }}" as="b" hint-placeholder-count="8">
-          <div onClick="{{ b.press }}" style="{{ b.style }}">
+          <div onClick="{{ b.press }}" onMouseDown="{{ holdStart }}" onMouseUp="{{ holdEnd }}" onMouseLeave="{{ holdEnd }}" style="{{ b.style }}">
             <i data-lucide="{{ b.icon }}" style="width:19px;height:19px"></i>
             <sc-if value="{{ b.label }}" hint-placeholder-val="{{ false }}"><span style="{{ b.labelStyle }}">{{ b.label }}</span></sc-if>
             <sc-if value="{{ b.badge }}" hint-placeholder-val="{{ false }}"><span onClick="{{ b.remove }}" onKeyDown="{{ b.removeKeyDown }}" role="button" tabindex="0" aria-label="Remove {{ b.label }}" style="{{ b.badgeStyle }}">&minus;</span></sc-if>
@@ -291,6 +289,10 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
     <sc-if value="{{ isFloat }}" hint-placeholder-val="{{ false }}">
     <div onMouseDown="{{ sceneDown }}" onMouseMove="{{ sceneMove }}" onMouseUp="{{ sceneUp }}" onMouseLeave="{{ sceneUp }}" onClick="{{ closeMenu }}" style="{{ flScene }}">
       <div style="{{ flHorizon }}"></div>
+      <div style="{{ flHillFar }}"></div>
+      <div style="{{ flHillNear }}"></div>
+      <div style="{{ flAvatar }}"></div>
+      <div style="{{ flAvatarShadow }}"></div>
       <div style="{{ flRegionRead }}">{{ cfRegionRead }}</div>
       <sc-if value="{{ showCamHud }}" hint-placeholder-val="{{ true }}">
       <div onClick="{{ stopProp }}" onMouseDown="{{ stopProp }}" style="{{ camHudOverlayStyle }}">
@@ -417,7 +419,7 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
           <sc-if value="{{ isPivotHead }}" hint-placeholder-val="{{ false }}">
           <div style="flex:none;padding:14px 0 2px 16px;display:flex;align-items:baseline;gap:22px;overflow:hidden">
             <span style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink,#F0F8FF)">{{ pivotTitle }}</span>
-            <span style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4">{{ pivotNext }}</span>
+            <span onClick="{{ pivotNextPick }}" onKeyDown="{{ pivotNextKeyDown }}" role="button" tabindex="0" aria-label="Next screen" style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4;cursor:pointer">{{ pivotNext }}</span>
           </div>
           <div style="flex:none;padding:2px 16px 10px;font:300 12px/1.4 var(--font,'Open Sans');color:var(--ink2,#B8CAD6)">{{ subtitle }}</div>
           </sc-if>
@@ -681,7 +683,7 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
               <div style="position:absolute;left:37%;top:52%;width:19px;height:42px;background:var(--pri,#6CFF9A);opacity:.85"></div>
               <div style="position:absolute;left:70%;top:56%;width:17px;height:38px;background:var(--sec2,#C5678D);opacity:.85"></div>
               <div style="position:absolute;left:50%;top:44%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid var(--pri,#6CFF9A);border-radius:50%;opacity:.8"></div>
-              <div style="position:absolute;left:70px;top:12px;padding:6px 8px;background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Da Boom &lt;128,128,26&gt;<br>draw 96m · 34 fps</div>
+              <div style="position:absolute;left:70px;top:12px;padding:6px 8px;background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Heliotrope &lt;128,64,42&gt;<br>draw 96m · 34 fps</div>
               <div onClick="{{ openNavPeek }}" onKeyDown="{{ openNavPeekKeyDown }}" style="{{ navPeekBtn }}" role="button" aria-label="Open navigation menu" tabindex="0"><i data-lucide="menu" style="width:21px;height:21px"></i></div>
               <sc-if value="{{ navPeek }}" hint-placeholder-val="{{ false }}">
                 <div onClick="{{ closeNavPeek }}" style="position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:9"></div>
@@ -2365,8 +2367,55 @@ class Component extends DCLogic {
     // (rail width, bar height, elbow radius) stays at the compact scale there.
     const d = this.D(), wide = !!d.split && !d.desk;
     const gap = 4, cur = wide ? 64 : 40;
-    return { gap, cur, rad: cur - gap, rail: wide ? 132 : 84, bar: wide ? 104 : 70,
-             dock: wide ? 58 : 52, foot: wide ? 36 : 30, wide };
+    const bar = wide ? 104 : 70, foot = wide ? 36 : 30;
+    // Rail column height: from the top bar's underside to the footer's top
+    // edge. The rail MUST fit inside it at every device size — the fit pass
+    // in consoleNav scales segment heights to this budget (see fitRail).
+    return { gap, cur, rad: cur - gap, rail: wide ? 132 : 84, bar,
+             dock: wide ? 58 : 52, foot, wide, availH: d.h - bar - foot - gap };
+  }
+
+  // Bounded scene parallax. The old formula translated the horizon layers
+  // by -cHdg * 0.9 with cHdg starting at 214 and accumulating without bound:
+  // the layers began ~193px off-centre (past their overhang, so the scene
+  // read as an empty gradient) and wandered further with every drag. Now the
+  // heading is wrapped to [-180, 180) and scaled so the shift can never
+  // exceed the layers' overhang, and pitch is scaled down with it — the
+  // reset heading (214) sits near centre like any other heading.
+  parShift(hdg, pitch) {
+    const wh = (((hdg + 180) % 360) + 360) % 360 - 180;
+    const p = Math.max(-70, Math.min(70, pitch || 0));
+    return { x: -wh * 0.22, y: p * 0.18 };
+  }
+
+  // Fit the console rail into its column. Segment heights keep their
+  // varying-thickness pattern (LCARS: thickness changes at every turn) but
+  // scale down together when the pattern's natural total exceeds the
+  // column height for this device — previously the wide pattern totalled
+  // ~924px against a ~690px tablet column, pushing L$, MUTED and MORE
+  // off-device and unreachable. Floors keep segments tappable; the
+  // terminator absorbs whatever slack remains (minHeight 0, never the
+  // reason the rail overflows).
+  fitRail(availH, armH, navHs, subH, subCount, gap) {
+    let gapPx = gap, arm = armH;
+    // navHs is the repeating thickness pattern; the column holds 12 items.
+    const NAV_COUNT = 12;
+    const count = 1 + NAV_COUNT + subCount + 1; // arm + nav + subs + terminator
+    const navSum = hs => Array.from({ length: NAV_COUNT }, (_, i) => hs[i % hs.length]).reduce((x, y) => x + y, 0);
+    const total = (g, a, hs, sh) => a + navSum(hs) + sh * subCount + g * (count - 1);
+    let hs = navHs.slice(), sh = subH;
+    if (total(gapPx, arm, hs, sh) <= availH) return { gapPx, armH: arm, navHs: hs, subH: sh };
+    const scale = (availH - arm - gapPx * (count - 1)) / (navSum(navHs) + subH * subCount);
+    hs = navHs.map(h => Math.max(36, Math.round(h * scale)));
+    sh = Math.max(24, Math.round(subH * scale));
+    if (total(gapPx, arm, hs, sh) > availH) { gapPx = 2; }
+    if (total(gapPx, arm, hs, sh) > availH) { arm = Math.min(arm, 28); }
+    if (total(gapPx, arm, hs, sh) > availH) {
+      const s2 = (availH - arm - gapPx * (count - 1)) / (navSum(hs) + sh * subCount);
+      hs = hs.map(h => Math.max(30, Math.round(h * s2)));
+      sh = Math.max(22, Math.round(sh * s2));
+    }
+    return { gapPx, armH: arm, navHs: hs, subH: sh };
   }
 
   cTap(id) {
@@ -3206,7 +3255,13 @@ class Component extends DCLogic {
     // ---- header grammar per layout pack ----------------------------------
     const bare = ["3D View", "Login", "Search"].includes(scr);
     const immersive = scr === "3D View" && norm;
-    const headLook = bare || isFloat ? "none" : nav === "sweep" ? "sweep" : LK.head;
+    // Metro exception: the pivot header IS how you tab through screens, so
+    // 3D View keeps its top bar in pivot layouts instead of going bare —
+    // without it there was no pivot title, no next screen, no tab-through
+    // (only the hamburger drawer). Other packs keep the bare immersive 3D;
+    // Sweep keeps its console top bar either way.
+    const keepPivotBar = scr === "3D View" && norm && LK.head === "pivot";
+    const headLook = (bare && !keepPivotBar) || isFloat ? "none" : nav === "sweep" ? "sweep" : LK.head;
     const nextScr = SCREENS[(SCREENS.indexOf(scr) + 1) % SCREENS.length];
     const cardListStyle = { flex: 1, minHeight: 0, overflowY: "auto", padding: LK.card === "flat" ? "0 12px 18px 0" : "2px 16px 18px",
       display: "flex", flexDirection: "column", gap: LK.gap, maxWidth: LK.measure || "none", boxSizing: "border-box" };
@@ -3291,6 +3346,16 @@ class Component extends DCLogic {
         });
     })();
 
+    // Rail fit for THIS screen on THIS device: sub-segments only exist when
+    // the active screen is a rail item, so they only then count against the
+    // column budget. par = bounded parallax shift for the 3D scenes.
+    const railSubCount = nvAll.some(n => sel(n.id)) ? (CSUB[scr] || []).length : 0;
+    const railFit = this.fitRail(C.availH, C.wide ? 42 : 32,
+      C.wide ? [94, 56, 70, 46, 58, 46, 52, 46] : [58, 46, 52, 46, 48, 46, 50, 46],
+      C.wide ? 34 : 30, railSubCount, C.gap);
+    const par = this.parShift(s.cHdg, s.cPitch);
+    const palLight = !!(PALETTES[s.palette] && PALETTES[s.palette].light);
+
     return {
       themeVars,
       isFloat,
@@ -3351,9 +3416,26 @@ class Component extends DCLogic {
       flScene: { position: "absolute", inset: 0, overflow: "hidden", cursor: s.cDrag ? "grabbing" : "grab",
         background: "linear-gradient(180deg," + V.sky1 + " 0%," + V.sky2 + " 52%," + V.gnd + " 52%," + V.gnd2 + " 100%)" },
       flHorizon: { position: "absolute", inset: "-20% -40%",
-        transform: "translate(" + (-s.cHdg * 0.9).toFixed(1) + "px," + (s.cPitch * 0.8).toFixed(1) + "px)",
+        transform: "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
         transition: s.cDrag ? "none" : "transform .35s ease-out", opacity: .45,
         backgroundImage: "repeating-linear-gradient(90deg," + V.outv + " 0 1px,transparent 1px 104px)" },
+      // The desktop scene was a bare gradient — no horizon forms, no avatar.
+      // Same layered hills + centred avatar as the console scene, same
+      // bounded shift, so desktop reads as the same world.
+      flHillFar: { position: "absolute", left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)", bottom: "34%",
+        width: "140%", height: "110px", background: V.surf,
+        clipPath: "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
+        transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
+        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+      flHillNear: { position: "absolute", left: "calc(-10% + " + par.x.toFixed(1) + "px)", bottom: "37%",
+        width: "120%", height: "80px", background: V.gnd2, opacity: .9,
+        clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+        transform: "translateY(" + par.y.toFixed(1) + "px)",
+        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+      flAvatar: { position: "absolute", left: "50%", top: "55%", width: "14px", height: "34px", marginLeft: "-7px",
+        background: V.pri, borderRadius: "7px" },
+      flAvatarShadow: { position: "absolute", left: "50%", top: "55%", width: "62px", height: "10px",
+        margin: "26px 0 0 -31px", background: "rgba(0,0,0,.36)", borderRadius: "50%" },
       stopProp: (e) => e && e.stopPropagation && e.stopPropagation(),
       flQuickMsg: s.flQuickMsg || "",
       flQuickChange: (e) => this.set("flQuickMsg", e.target.value),
@@ -3520,25 +3602,44 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       cfBarEnd: { position: "absolute", right: 0, top: 0, width: (C.wide ? 104 : 66) + "px", height: C.bar + "px", background: V.sec2, borderRadius: "0 " + Math.round(C.bar * 0.66) + "px " + Math.round(C.bar * 0.66) + "px 0" },
       cfBarGap: { position: "absolute", right: (C.wide ? 108 : 70) + "px", top: 0, width: C.gap + "px", height: C.bar + "px", background: V.bg },
       cfTitleText: consoleScene ? SIM_NAME : title,
-      cfTitle: { position: "absolute", right: (C.wide ? 128 : 84) + "px", top: 0, height: C.bar + "px",
-        display: "flex", alignItems: "flex-end", paddingBottom: (C.wide ? 11 : 7) + "px",
-        font: "700 " + (C.wide ? 36 : 24) + "px/1 " + t.dfont, letterSpacing: ".05em",
+      cfTitle: { position: "absolute", left: (C.rail + C.gap) + "px", right: (C.wide ? 128 : 84) + "px", top: 0, height: C.bar + "px",
+        display: "flex", alignItems: "flex-end", justifyContent: "flex-end", paddingBottom: (C.wide ? 11 : 7) + "px",
+        font: "700 " + (C.wide ? 36 : 24) + "px/1 " + t.dfont, letterSpacing: ".05em", overflow: "hidden", zIndex: 3,
         color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), textTransform: "uppercase", whiteSpace: "nowrap" },
+      // The plate is the frame's fixed identifier: centred in its end cap
+      // (bottom-anchoring left its digits half-clipped against the scene
+      // panel) and layered above the scene so nothing can paint over it.
       cfPlate: { position: "absolute", right: 0, top: 0, height: C.bar + "px", width: (C.wide ? 104 : 66) + "px",
-        display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: (C.wide ? 12 : 8) + "px",
+        display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3,
         font: "500 " + (C.wide ? 13 : 10) + "px/1 " + t.font, color: this.ink(V.sec2, [V.bg, V.onsec, V.ink]) },
       cfCurveFill: { position: "absolute", left: C.rail + "px", top: C.bar + "px", width: C.cur + "px", height: C.cur + "px", background: V.pri },
       cfCurveCut: { position: "absolute", left: C.rail + "px", top: C.bar + "px", width: C.cur + "px", height: C.cur + "px", background: V.bg, borderRadius: C.cur + "px 0 0 0" },
-      cfRailCol: { position: "absolute", left: 0, top: C.bar + "px", width: C.rail + "px", bottom: (C.foot + C.gap) + "px", display: "flex", flexDirection: "column", gap: C.gap + "px" },
+      cfRailCol: { position: "absolute", left: 0, top: C.bar + "px", width: C.rail + "px", bottom: (C.foot + C.gap) + "px", display: "flex", flexDirection: "column", gap: railFit.gapPx + "px" },
       cfScene: { position: "absolute", left: (C.rail + C.gap) + "px", top: (C.bar + C.gap) + "px", right: C.gap + "px",
         bottom: (consoleScene ? C.foot + C.dock + C.gap * 3 : C.foot + C.gap * 2) + "px", borderRadius: C.rad + "px 0 0 0", overflow: "hidden", cursor: "grab",
         background: "linear-gradient(180deg," + V.sky1 + " 0%," + V.sky2 + " 46%," + V.gnd + " 46%," + V.gnd2 + " 100%)" },
-      cfParallax: { position: "absolute", inset: 0,
-        transform: "translate(" + (-s.cHdg * 0.9).toFixed(1) + "px," + (s.cPitch * 0.8).toFixed(1) + "px)",
-        transition: s.cDrag ? "none" : "transform .35s ease-out" },
+      // Two hill layers at two rates = real parallax. Offsets move the
+      // layers' `left` (bounded by parShift to inside their overhang:
+      // far layer is 140% wide at -20%, near layer 120% at -10%), so the
+      // scene can never slide far enough to expose a flat edge.
+      cfHillFar: { position: "absolute", left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)", bottom: "34%",
+        width: "140%", height: "96px", background: V.surf,
+        clipPath: "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
+        transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
+        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+      cfHillNear: { position: "absolute", left: "calc(-10% + " + par.x.toFixed(1) + "px)", bottom: "37%",
+        width: "120%", height: "70px", background: V.gnd2, opacity: .9,
+        clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+        transform: "translateY(" + par.y.toFixed(1) + "px)",
+        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+      // Light palettes put a near-white sky behind this chip, so the chip
+      // inverts (ink ground, bg text) — a dark chip on a dark sky and a
+      // dark chip on a white sky both stay readable; a white chip on a
+      // white sky did not.
       cfRegion: { position: "absolute", left: (C.wide ? 28 : 16) + "px", top: "16px", display: "flex", alignItems: "center",
-        height: "26px", padding: "0 12px", background: V.surf, color: V.ink2,
-        font: "500 " + (C.wide ? 12 : 10) + "px/1 " + t.font, letterSpacing: ".08em", borderLeft: "6px solid " + V.sec2 },
+        height: "26px", padding: "0 12px", background: palLight ? V.ink : V.surf, color: palLight ? V.bg : V.ink2,
+        font: "500 " + (C.wide ? 12 : 10) + "px/1 " + t.font, letterSpacing: ".08em", borderLeft: "6px solid " + V.sec2,
+        maxWidth: "calc(100% - 32px)", whiteSpace: "nowrap", overflow: "hidden" },
       // The console scene has one readout strip, so 3D View's CAM/GFX sub-views
       // swap what it reports rather than adding a second strip to the LCARS frame.
       cfRegionRead: (scr === "3D View" && curSub === "GFX")
@@ -3553,11 +3654,11 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         this.setState(st => ({ cHdg: st.cHdg + dx * 0.35, cPitch: Math.max(-70, Math.min(70, st.cPitch + dy * 0.5)) }));
       },
       sceneUp: () => { if (this.state.cDrag) this.setState({ cDrag: false }); },
-      cfArm: { flex: "none", boxSizing: "border-box", height: (C.wide ? 42 : 32) + "px", width: C.rail + "px", background: V.pri,
+      cfArm: { flex: "none", boxSizing: "border-box", height: railFit.armH + "px", width: C.rail + "px", background: V.pri,
         color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), display: "flex", alignItems: "center",
         padding: "0 0 0 10px", font: "700 " + (C.wide ? 12 : 10) + "px/1.05 " + t.dfont, letterSpacing: ".14em" },
       consoleNav: (() => {
-        const hs = C.wide ? [94, 56, 70, 46, 58, 46, 52, 46] : [58, 46, 52, 46, 48, 46, 50, 46];
+        const hs = railFit.navHs;
         const tint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.sec, V.surf2, V.sec];
         const items = nvAll.map((n, i) => {
           const on = sel(n.id);
@@ -3565,7 +3666,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
           return { label: n.label, code: "0" + (i + 1) + "-" + (4471 + i * 17), pick: () => this.cTap(n.id), on,
             pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.cTap(n.id); } },
             codeStyle: { position: "absolute", left: "8px", top: "5px", font: "500 8px/1 " + t.font,
-              color: this.ink(bg, [V.bg, V.ink]), opacity: .55 },
+              color: this.ink(bg, [V.bg, V.ink]), opacity: .85 },
             style: { position: "relative", flex: "none", boxSizing: "border-box", height: hs[i % hs.length] + "px",
               width: C.rail + "px", background: bg, color: this.ink(bg, [V.bg, V.onpri, V.ink]),
               display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "0 8px 5px 0",
@@ -3583,21 +3684,21 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
             pick: () => this.setSub(scr, label),
             pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setSub(scr, label); } },
             codeStyle: { position: "absolute", left: "7px", top: "4px", font: "500 7.5px/1 " + t.font,
-              color: this.ink(sbg, [V.ink2, V.bg]), opacity: .8 },
-            style: { position: "relative", flex: "none", boxSizing: "border-box", height: (C.wide ? 34 : 30) + "px",
+              color: this.ink(sbg, [V.ink2, V.bg]), opacity: .9 },
+            style: { position: "relative", flex: "none", boxSizing: "border-box", height: railFit.subH + "px",
               width: (C.rail - 26) + "px", marginLeft: "26px", background: sbg, color: this.ink(sbg, [V.ink, V.bg]),
               display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "0 7px 4px 0",
               cursor: "pointer", font: "700 8.5px/1 " + t.dfont, letterSpacing: ".08em" } };
         });
         if (at >= 0 && sub.length) items.splice(at + 1, 0, ...sub);
         return items.concat([{ label: "", code: "", pick: () => {}, on: false, codeStyle: { display: "none" },
-          style: { flex: "1 1 auto", minHeight: "26px", width: C.rail + "px", background: V.outv, borderRadius: "0 0 0 " + C.rad + "px" } }]);
+          style: { flex: "1 1 auto", minHeight: "0px", width: C.rail + "px", background: V.outv, borderRadius: "0 0 0 " + C.rad + "px" } }]);
       })(),
       cfDock: { position: "absolute", left: (C.rail + C.gap) + "px", right: C.gap + "px", bottom: (C.foot + C.gap * 2) + "px",
         height: C.dock + "px", display: "flex", gap: C.gap + "px", zIndex: s.cEdit ? 6 : 1 },
       cdock: s.cDock.map((k, i) => {
         const b = CBTN[k], lit = !!(s.cTog || {})[k], dis = !!b.off;
-        const bg = dis ? V.surf : (lit ? V.pri : V.surf2);
+        const bg = dis ? V.surf : (lit ? V.pri : (palLight ? V.sec2 : V.surf2));
         return { label: C.wide ? b.label : "", icon: b.icon, badge: s.cEdit,
           press: () => this.cPress(k),
           remove: (e) => { if (e) e.stopPropagation(); this.setState(st => ({ cDock: st.cDock.filter(x => x !== k) })); },
@@ -3624,7 +3725,9 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         font: "500 " + (C.wide ? 11.5 : 9.5) + "px/1 " + t.font, letterSpacing: ".05em", overflow: "hidden", whiteSpace: "nowrap" },
       cfStatus: s.cReason || ("SIM " + (21.4 + (tick % 13) * 0.1).toFixed(1) + "ms \u00b7 PKT " + ((tick % 7) * 0.1).toFixed(1) + "% \u00b7 FPS " + (58 - (tick % 5))),
       cfTail: "AGENTS " + (11 + (tick % 4)),
-      cfPlateCode: String(4471 + (tick % 29)) + "-" + String(tick % 97).padStart(2, "0"),
+      // Fixed frame identifier — it used to be derived from the telemetry
+      // tick, so the "plate" renumbered itself every second.
+      cfPlateCode: "4471-00",
       // Telemetry row, LCARS-style, following the manifesto's three-tier
       // font scale (lcars-terminal.de/tutorial/guideline/font_size.gif):
       // Main Title size is the big bold cfTitle above (sim name on 3D View,
@@ -3672,7 +3775,10 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       cfPad: CPAD.map((p, i) => {
         if (!p.k) return { icon: "", label: "", down: () => {}, up: () => {}, style: { background: "transparent", pointerEvents: "none" } };
         const active = p.k === "cam" ? false : s.cHeld === p.k;
-        const base = p.k === "cam" ? V.sec : V.surf2;
+        // Light palettes: surf2 sits a shade off the pale sky/ground and the
+        // pad washed out against it — sec2 is the palette's saturated frame
+        // tint, the same family the rail segments use.
+        const base = p.k === "cam" ? V.sec : (palLight ? V.sec2 : V.surf2);
         const bg = active ? V.pri : base;
         return { icon: p.icon, label: p.k === "cam" ? (s.cCam === "ORBIT" ? "ORBIT" : "MOUSE") : "",
           down: () => this.cHold(p.k), up: () => this.setState({ cHeld: "" }),
@@ -3690,7 +3796,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
           font: "700 12px/1 " + t.dfont, letterSpacing: ".14em" });
         return { up: Object.assign(mk("up", s.cHeld === "up", V.sec), { borderRadius: "0 " + C.rad + "px 0 0" }),
                  dn: mk("dn", s.cHeld === "dn", V.sec),
-                 run: mk("run", s.cRun, V.surf2),
+                 run: mk("run", s.cRun, palLight ? V.sec : V.surf2),
                  hide: Object.assign(mk("hide", false, V.sec2), { borderRadius: "0 0 " + C.rad + "px 0", font: "700 10px/1 " + t.dfont }) };
       })(),
       cfPadShow: { position: "absolute", left: (C.wide ? 24 : 14) + "px", bottom: (C.wide ? 24 : 14) + "px", display: "flex",
@@ -3733,7 +3839,9 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         }
       },
       hasSeg: !!segTabs && norm,      isPivotHead: headLook === "pivot", isRuleHead: headLook === "rule", isPressHead: headLook === "editorial",
-      pivotTitle: (title || "").toLowerCase(), pivotNext: nextScr.toLowerCase(),
+      pivotTitle: (title || scr).toLowerCase(), pivotNext: nextScr.toLowerCase(),
+      pivotNextPick: () => this.set("screen", nextScr),
+      pivotNextKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("screen", nextScr); } },
       condList: [["normal", "NORMAL"], ["loading", "LOADING"], ["empty", "EMPTY"], ["error", "ERROR"]].map(([k, n]) => ({
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",

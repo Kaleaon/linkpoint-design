@@ -14,6 +14,7 @@ import {
   buildCards,
 } from "../data/content.js";
 import Icon from "./Icon.jsx";
+import { parShift } from "./ConsoleFrame.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu from "./RadialPieMenu.jsx";
@@ -114,16 +115,14 @@ export default function FloatersDesktop() {
       V.gnd2 +
       " 100%)",
   };
+  // Bounded parallax (see parShift in ConsoleFrame.jsx): the heading is
+  // wrapped and the shift capped, so the layers start near centre and
+  // can never slide far enough to expose a flat edge.
+  const par = reducedMotion ? { x: 0, y: 0 } : parShift(state.cHdg, state.cPitch);
   const flHorizon = {
     position: "absolute",
     inset: "-20% -40%",
-    transform: reducedMotion
-      ? "none"
-      : "translate(" +
-        (-state.cHdg * 0.9).toFixed(1) +
-        "px," +
-        (state.cPitch * 0.8).toFixed(1) +
-        "px)",
+    transform: "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
     transition:
       reducedMotion || state.cDrag ? "none" : "transform .35s ease-out",
     opacity: 0.45,
@@ -131,6 +130,56 @@ export default function FloatersDesktop() {
       "repeating-linear-gradient(90deg," +
       V.outv +
       " 0 1px,transparent 1px 104px)",
+  };
+  // The desktop scene was a bare gradient — no horizon forms, no avatar.
+  // Same layered hills + centred avatar as the console scene, so desktop
+  // reads as the same world.
+  const flHillFar = {
+    position: "absolute",
+    left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
+    bottom: "34%",
+    width: "140%",
+    height: "110px",
+    background: V.surf,
+    clipPath:
+      "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
+    transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
+    transition:
+      reducedMotion || state.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out",
+  };
+  const flHillNear = {
+    position: "absolute",
+    left: "calc(-10% + " + par.x.toFixed(1) + "px)",
+    bottom: "37%",
+    width: "120%",
+    height: "80px",
+    background: V.gnd2,
+    opacity: 0.9,
+    clipPath:
+      "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    transform: "translateY(" + par.y.toFixed(1) + "px)",
+    transition:
+      reducedMotion || state.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out",
+  };
+  const flAvatar = {
+    position: "absolute",
+    left: "50%",
+    top: "55%",
+    width: "14px",
+    height: "34px",
+    marginLeft: "-7px",
+    background: V.pri,
+    borderRadius: "7px",
+  };
+  const flAvatarShadow = {
+    position: "absolute",
+    left: "50%",
+    top: "55%",
+    width: "62px",
+    height: "10px",
+    margin: "26px 0 0 -31px",
+    background: "rgba(0,0,0,.36)",
+    borderRadius: "50%",
   };
   const regionRead =
     "HELIOTROPE · 128,64,42 · HDG " +
@@ -176,6 +225,10 @@ export default function FloatersDesktop() {
         style={flScene}
       >
         <div style={flHorizon} />
+        <div style={flHillFar} />
+        <div style={flHillNear} />
+        <div style={flAvatar} />
+        <div style={flAvatarShadow} />
         <div
           style={{
             position: "absolute",
