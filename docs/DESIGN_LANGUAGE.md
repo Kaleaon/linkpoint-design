@@ -7,7 +7,7 @@
 By establishing a single, coherent reference frame, all client implementations share:
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
-- **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are not yet codified as design tokens — they live per layout variation (`font` / `displayFont` / `motionProfile` in `layout-variations.json`); see §2.3.
+- **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `4289c2b7e`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
 - **Interchangeable layout variations** — 9 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 37 palettes (§3–§3.1) applies over any variation (9 × 37 = 333 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
@@ -48,19 +48,75 @@ Linkpoint Design utilizes a semantic token hierarchy that maps directly to the a
 | `V.pad`  | Content padding module                        | `10px` – `14px` standard baseline grid                          |
 | `V.tls`  | Title letter spacing (tracking)               | `.0em` (Metro) – `.35em` (Art Deco)                             |
 
-### 2.3 Typography & motion — not yet tokenised (open gap)
+### 2.3 Typography & motion — drafted in the K19 token standard (v1)
 
-No typography or motion tokens exist in this spec yet: there is no
-type scale, no font-role token, and no motion/duration token. What
-exists today lives per layout variation in `layout-variations.json` —
-each of the 9 variations names its own `font`, `displayFont`, and
-`motionProfile` (STANDARD or EXPRESSIVE; see §4). The LCARS pack
-additionally fixes its own three-tier type scale in §4.3
-(Antonio 24–36px titles, telemetry strip, micro status codes), and
-Press fixes its serif body (`Source Serif 4`). Until a type/motion
-token table is written, do not claim the token framework covers
-typography or motion — an earlier revision called this a "4-Token"
-framework without ever defining the four groups.
+Typography and motion are now drafted as design tokens in the Ktheme
+contract: top-level `typeScale` and `motion` in
+`src/standards/layouts.v1.json` (Ktheme main `4289c2b7e`, K19,
+2026-11-30; contract version stays 1 — the addition is additive),
+written up in Ktheme `docs/universal-layout-standards.md` ("Type
+scale and motion tokens (v1 draft — K19)"). CleverFerret's mirror of
+the contract re-mirrored to the same head (D16). What follows is the
+downstream reading of that draft; the contract is the authority.
+
+**Type scale — settled.** Four size rungs — `small`, `medium`,
+`large`, `xlarge` — and four weight rungs — `light`, `regular`,
+`medium`, `bold`. These are not invented: they are the exact rung
+names all 17 typography-carrying canonical themes already use in
+their `typography.fontSize` / `typography.fontWeight` blocks. Two
+platform precedents, verbatim from their canonical theme files:
+Material Design 3 — 12 / 14 / 16 / 22, line height 1.5 (Google design
+tokens v0.192); Apple Liquid Glass — 12 / 15 / 17 / 22, line height
+1.29 (HIG, June 9, 2025). These are precedents, not a single mandated
+scale: the two platforms disagree at `medium` / `large`, so the
+contract records both rather than minting a false consensus. The
+floor: metadata and label text renders at no less than the layout's
+`typography.minimumMetadata` — 20 logical units (WP7 UI Design &
+Interaction Guide v2.0, p. 40: avoid type smaller than 15 pt; 15 pt =
+20 px at the guide's 96-dpi logical scale; K12), restated as
+`typeScale.floor`.
+
+**Motion — settled.** One settled token: settle, 280 ms ease-out
+`cubic-bezier(0.1, 0.9, 0.2, 1)`, ~200 ms on a fast flick — already
+implemented in the pivot renderer (`pivot-header.jsx`,
+`PIVOT_SETTLE_MS`); no bounce or fade on settle. Profiles:
+`STANDARD` / `EXPRESSIVE` — the two motion profiles named per layout
+variation in `layout-variations.json`. Reduced motion:
+respect-system (the system setting disables or shortens motion).
+
+**Motion — proposed, not settled.** Press: 80–150 ms ease (the range
+observed in code, not a value any source publishes). Reflow: 200 ms
+(from the preview renderers' 0.2 s). Screen transitions: do not mint
+— built-in screen transitions are system-reserved (WP7 Guide v2.0,
+p. 64), so the standard defines no screen-transition duration token.
+
+**What is NOT settled.** Theme `fontSize.small` (12–13 across the
+canonical themes) sits below the 20-unit floor: the small rung is a
+theme-scale rung for body and display text from each theme's published
+source, and it does not satisfy the metadata floor — a renderer must
+not render metadata or labels from it. The preview renderers'
+hardcoded 10–13 px labels are likewise below the floor at 1:1 scale;
+whether the preview's scale exempts them is adoption scope. The
+LCARS three-tier display scale in §4.3 (Antonio 24–36px titles,
+telemetry strip, micro status codes) stays a sweep-layout precedent,
+not a shared rung, and its micro codes carry no published size there —
+whether they clear the floor is adoption scope. Renderer adoption is
+the K19 follow-up (K21), not part of this section.
+
+**Per-variation values — checked against the draft (D17).** All 9
+`motionProfile` values in `layout-variations.json` are draft profiles
+(7 STANDARD, 2 EXPRESSIVE — Modern Glass and Cyberpunk), and all 9
+`font` / `displayFont` pairs match the draft's per-layout body stacks
+(Segoe-first for Metro, Nunito Sans / Antonio for LCARS, Nunito Sans
+for Frutiger Aero, Jost for Art Deco, JetBrains Mono for Terminal,
+Roboto for Material3, Source Serif 4 / Jost for Press). Two
+documented exceptions, both deliberate: Modern Glass leads with SF Pro
+per the Liquid Glass platform precedent (D12), and Cyberpunk has no
+canonical counterpart. No `layout-variations.json` change was owed by
+this item, and the §4 table matches the JSON. An earlier revision
+called this a "4-Token" framework without ever defining the four
+groups; the framework now covers colour (§2.1), geometry (§2.2), and
+the drafted type/motion tables here.
 
 ---
 
