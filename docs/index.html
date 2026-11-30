@@ -1585,7 +1585,7 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
     </div>
 
     <sc-if value="{{ isTabs }}" hint-placeholder-val="{{ true }}">
-    <div style="flex:none;display:flex;background:var(--surf,#101A1C);border-top:1px solid var(--outv,#365047);padding:6px 0 10px">
+    <div style="{{ tabBarStyle }}">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
         <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.label }}" style="{{ n.tabStyle }}">
           <i data-lucide="{{ n.icon }}" style="width:22px;height:22px"></i>
@@ -2431,6 +2431,13 @@ class Component extends DCLogic {
     const nvList = nav === "tabs" ? nvAll.filter(n => ["Chat","Friends","Radar","Map","3D View","Settings"].includes(n.id)) : nvAll;
     const railBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", padding: "10px 4px", cursor: "pointer", borderRadius: V.navr, color: V.ink2 };
     const tabBase = { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", padding: "6px 0", cursor: "pointer", color: V.ink2, position: "relative" };
+    // D14: Modern Glass + a Liquid Glass colour pack renders the tab bar as an
+    // inset floating capsule (HIG; Ktheme docs/liquid-glass.md), not the flat
+    // top-ruled bar — a renderer treatment, same condition as React BottomTabs.
+    const isCapsuleTabs = s.layout === "modern_glass" && (s.palette === "liquid_glass" || s.palette === "liquid_glass_dark");
+    const tabBarStyle = isCapsuleTabs
+      ? { flex: "none", display: "flex", background: V.surf, border: "1px solid " + V.outv, borderRadius: "999px", margin: "0 12px 12px", padding: "6px 4px 10px", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", boxShadow: "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)" }
+      : { flex: "none", display: "flex", background: V.surf, borderTop: "1px solid " + V.outv, padding: "6px 0 10px" };
     const tileBase = { flex: 1, height: "62px", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "7px", cursor: "pointer", background: V.surf, color: V.ink };
     const navItems = nvList.map(n => ({
       label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge, pick: () => this.set("screen", n.id),
@@ -3798,6 +3805,7 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       // the scene is never boxed in by a rail or a tab bar.
       navItems, sweepNav,
       isTabs: nav === "tabs" && !immersive, isRail: nav === "rail" && !immersive,
+      isCapsuleTabs, tabBarStyle,
       isTiles: nav === "tiles" && !immersive, isSweep: nav === "sweep" && !immersive && !isConsole,
       immersive, navPeek: s.navPeek,
       openNavPeek: () => this.set("navPeek", true),

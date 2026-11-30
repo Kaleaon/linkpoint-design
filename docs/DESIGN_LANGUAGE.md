@@ -167,7 +167,15 @@ Frutiger Aero uses translucent, blurred glass panels with soft
 rounded corners (`12–18px`), specular inset highlights, and sunlit
 sky/grass horizon rendering in 3D; Modern Glass is the deeper-curvature
 (`14–22px`), expressive-motion sibling of Frutiger Aero, with
-frosted glass, subtle glowing borders, and fluid animations.
+frosted glass, subtle glowing borders, and fluid animations. When
+Modern Glass pairs with a Liquid Glass colour pack (`liquid_glass` /
+`liquid_glass_dark`), the bottom tab bar renders as an inset floating
+capsule instead of the flat top-ruled bar — pill ends, 12px insets,
+20px blur per the theme — because the HIG puts the tab bar in the
+functional layer, floating above content. The capsule is a renderer
+treatment in both the React (`BottomTabs.jsx`) and vanilla
+(`docs/index.html`, `tabBarStyle`) tab bars, not a layout token:
+`navr` stays rail-only.
 
 ### 4.2 RAIL variations — Art Deco, Cyberpunk
 

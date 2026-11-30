@@ -7,6 +7,16 @@ import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 
 // Ported from the `isTabs` <sc-if> block — bottom tab bar (Ink Terminal,
 // Aero Glass, Press packs).
+//
+// D14: when Modern Glass pairs with a Liquid Glass colour pack, the HIG
+// renders the tab bar as an inset floating capsule (Ktheme
+// docs/liquid-glass.md — "tab bar as an inset floating capsule", functional
+// layer, floating above content; blur radius 20 from the theme's
+// effects.blur.radius). A renderer treatment, not a token: navr stays
+// rail-only, and no layout value is retargeted. Any other layout/palette
+// pairing keeps the flat top-ruled bar.
+const LIQUID_GLASS_PALETTES = ["liquid_glass", "liquid_glass_dark"];
+
 export default function BottomTabs({ children, style }) {
   const { state, actions } = useApp();
   const { V, t, nav, immersive } = useTheme();
@@ -21,6 +31,10 @@ export default function BottomTabs({ children, style }) {
     }
   };
 
+  const isCapsuleTabs =
+    state.layout === "modern_glass" &&
+    LIQUID_GLASS_PALETTES.includes(state.palette);
+
   return (
     <nav
       aria-label="Bottom Tabs Navigation"
@@ -28,8 +42,26 @@ export default function BottomTabs({ children, style }) {
         flex: "none",
         display: "flex",
         background: V.surf,
-        borderTop: "1px solid " + V.outv,
-        padding: "6px 0 10px",
+        ...(isCapsuleTabs
+          ? {
+              // Inset floating capsule: pill ends, 12px off the frame edges
+              // (the layout's own 12px gap), a full 1px outline instead of
+              // the flat bar's top rule, the theme's 20px blur, and the
+              // layout's soft-card lift + specular edge so it reads as
+              // floating glass.
+              border: "1px solid " + V.outv,
+              borderRadius: "999px",
+              margin: "0 12px 12px",
+              padding: "6px 4px 10px",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
+              boxShadow:
+                "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
+            }
+          : {
+              borderTop: "1px solid " + V.outv,
+              padding: "6px 0 10px",
+            }),
         ...style,
       }}
     >
