@@ -99,7 +99,7 @@ export default function GridConsole() {
             onChange={(e) => actions.setConsoleQuery(e.target.value)}
             placeholder="filter logs..."
             style={{
-              height: "28px",
+              height: "44px",
               padding: "0 8px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -111,6 +111,10 @@ export default function GridConsole() {
           <KInteractive
             onClick={actions.copyConsoleLogs}
             style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               padding: "6px 10px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -126,6 +130,10 @@ export default function GridConsole() {
           <KInteractive
             onClick={actions.downloadConsoleLogs}
             style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               padding: "6px 10px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -141,6 +149,10 @@ export default function GridConsole() {
           <KInteractive
             onClick={actions.clearConsoleLogs}
             style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               padding: "6px 10px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
