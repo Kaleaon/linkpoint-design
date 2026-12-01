@@ -109,8 +109,13 @@ export default function World3D() {
     const parentRect = container
       ? container.getBoundingClientRect()
       : e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - parentRect.left;
-    const y = e.clientY - parentRect.top;
+    // D42: keyboard activation carries no pointer position (clientX/Y are 0),
+    // so centre the menu on the figure itself instead of clamping to (115,115).
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = e.clientX || rect.left + rect.width / 2;
+    const py = e.clientY || rect.top + rect.height / 2;
+    const x = px - parentRect.left;
+    const y = py - parentRect.top;
     setPieMenu({
       target,
       x: Math.max(115, Math.min(parentRect.width - 115, x)),
@@ -185,7 +190,16 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Sunset Lamp v3", type: "object" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Sunset Lamp v3"
+        title="Tap, right-click, or press Enter for pie menu: Sunset Lamp v3"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Sunset Lamp v3"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Sunset Lamp v3", type: "object" }, e);
+          }
+        }}
         className="world-pick"
         style={{
           position: "absolute",
@@ -206,7 +220,16 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Roof Access Door", type: "object" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Roof Access Door"
+        title="Tap, right-click, or press Enter for pie menu: Roof Access Door"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Roof Access Door"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Roof Access Door", type: "object" }, e);
+          }
+        }}
         style={{
           position: "absolute",
           left: "56%",
@@ -223,7 +246,16 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Nyx Vaher", type: "avatar" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Nyx Vaher"
+        title="Tap, right-click, or press Enter for pie menu: Nyx Vaher"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Nyx Vaher"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Nyx Vaher", type: "avatar" }, e);
+          }
+        }}
         className="world-pick"
         style={{
           position: "absolute",
@@ -244,7 +276,16 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Kit Sandalwood", type: "avatar" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Kit Sandalwood"
+        title="Tap, right-click, or press Enter for pie menu: Kit Sandalwood"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Kit Sandalwood"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Kit Sandalwood", type: "avatar" }, e);
+          }
+        }}
         className="world-pick"
         style={{
           position: "absolute",
@@ -265,7 +306,16 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Sim Center Beacon", type: "object" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Sim Center Beacon"
+        title="Tap, right-click, or press Enter for pie menu: Sim Center Beacon"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Sim Center Beacon"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Sim Center Beacon", type: "object" }, e);
+          }
+        }}
         className="world-pick"
         style={{
           position: "absolute",
