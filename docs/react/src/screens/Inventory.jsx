@@ -422,7 +422,7 @@ export default function Inventory() {
                 <Icon
                   name={n.icon}
                   size={16}
-                  style={{ color: V.sec2, flexShrink: 0 }}
+                  style={{ color: n.isSelected ? V.onpriC : V.sec2, flexShrink: 0 }}
                 />
                 <span
                   style={{

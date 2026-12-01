@@ -792,7 +792,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                     </sc-if>
                   </sc-if>
                   <i data-lucide="{{ n.chev }}" style="width:16px;height:16px;color:{{ n.iconColor }};flex-shrink:0"></i>
-                  <i data-lucide="{{ n.icon }}" style="width:16px;height:16px;color:var(--sec2,#C5678D);flex-shrink:0"></i>
+                  <i data-lucide="{{ n.icon }}" style="width:16px;height:16px;color:{{ n.itemIconColor }};flex-shrink:0"></i>
                   <span style="flex:1;font:400 13px/1.2 var(--font,'JetBrains Mono');color:{{ n.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ n.name }}</span>
                   <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:{{ n.verColor }}">{{ n.ver }}</span>
                 </div>
@@ -2888,6 +2888,7 @@ class Component extends DCLogic {
         selectMode: !!s.invSelectMode,
         selectIcon: isSelected ? "check-square" : "square",
         iconColor: isSelected ? "var(--onpriC,#D7FFE4)" : "var(--pri,#6CFF9A)",
+        itemIconColor: isSelected ? "var(--onpriC,#D7FFE4)" : "var(--sec2,#C5678D)",
         nameColor: isSelected ? "var(--onpriC,#D7FFE4)" : "var(--ink,#D7F5E6)",
         verColor: isSelected ? "var(--onpriC,#D7FFE4)" : "var(--ink2,#A7C8BC)",
         down: () => {
