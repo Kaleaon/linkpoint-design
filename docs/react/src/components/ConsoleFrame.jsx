@@ -629,7 +629,7 @@ export default function ConsoleFrame() {
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              height: "28px",
+              height: "44px",
               padding: "0 14px",
               background: V.surf,
               color: V.ink2,
@@ -644,6 +644,9 @@ export default function ConsoleFrame() {
               aria-label="Finish editing dock"
               style={{
                 marginLeft: "auto",
+                height: "44px",
+                display: "flex",
+                alignItems: "center",
                 padding: "5px 16px",
                 background: V.pri,
                 color: ink(V.pri, [V.bg, V.onpri, V.ink]),
