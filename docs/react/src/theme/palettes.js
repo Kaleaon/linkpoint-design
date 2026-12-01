@@ -1668,7 +1668,7 @@ export const PALETTES = {
       info: "#008198",
       outv: "#C7C7CC",
       ok: "#1E6EF4",
-      err: "#E9152D",
+      err: "#D9142A",
       warn: "#92400E",
       surfaceDim: "#F2F2F7",
       surfaceContainerLowest: "#FFFFFF",
