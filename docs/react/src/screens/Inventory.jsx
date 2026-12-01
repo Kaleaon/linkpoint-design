@@ -428,6 +428,7 @@ export default function Inventory() {
                   style={{
                     flex: 1,
                     font: "400 13px/1.2 " + t.font,
+                    color: n.isSelected ? V.onpriC : V.ink,
                     overflow: "hidden",
                     whiteSpace: "nowrap",
                     textOverflow: "ellipsis",
@@ -435,7 +436,12 @@ export default function Inventory() {
                 >
                   {n.name}
                 </span>
-                <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                <span
+                  style={{
+                    font: "400 10px/1 " + t.font,
+                    color: n.isSelected ? V.onpriC : V.ink2,
+                  }}
+                >
                   {n.ver}
                 </span>
               </KInteractive>
