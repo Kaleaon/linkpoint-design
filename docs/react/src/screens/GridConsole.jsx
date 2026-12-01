@@ -64,7 +64,7 @@ export default function GridConsole() {
             style={{
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
-              background: "rgba(255,176,32,0.15)",
+              background: "color-mix(in srgb, var(--ktheme-warn) 15%, transparent)",
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
               color: "var(--ktheme-warn)",
             }}
