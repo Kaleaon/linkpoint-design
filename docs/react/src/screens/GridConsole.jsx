@@ -1,10 +1,12 @@
 import React from "react";
 import { useApp } from "../context/AppContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import FormInput from "../components/FormInput.jsx";
 
 export default function GridConsole() {
   const { state, actions } = useApp();
+  const { V } = useTheme();
 
   const logs = (state.consoleLogs || []).filter((entry) => {
     if (state.consoleQuery) {
@@ -64,9 +66,9 @@ export default function GridConsole() {
             style={{
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
-              background: "color-mix(in srgb, var(--ktheme-warn) 15%, transparent)",
+              background: V.warn,
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              color: "var(--ktheme-warn)",
+              color: V.onwarn || "var(--onwarn, #1F1F1F)",
             }}
           >
             WARN: {warnCount}
@@ -77,9 +79,9 @@ export default function GridConsole() {
               borderRadius: "var(--ktheme-rs)",
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
               background:
-                errorCount > 0 ? "color-mix(in srgb, var(--ktheme-err) 25%, transparent)" : "var(--ktheme-surf2)",
+                errorCount > 0 ? V.err : "var(--ktheme-surf2)",
               color:
-                errorCount > 0 ? "var(--ktheme-err)" : "var(--ktheme-ink2)",
+                errorCount > 0 ? V.onerr || "var(--onerr, #fff)" : "var(--ktheme-ink2)",
             }}
           >
             ERRORS: {errorCount}
