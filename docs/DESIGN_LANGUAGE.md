@@ -80,20 +80,25 @@ Interaction Guide v2.0, p. 40: avoid type smaller than 15 pt; 15 pt =
 
 **Motion — settled.** Three settled tokens. Settle, 280 ms ease-out
 `cubic-bezier(0.1, 0.9, 0.2, 1)`, ~200 ms on a fast flick — implemented
-in the pivot renderer (`pivot-header.jsx`, `PIVOT_SETTLE_MS`) and wired
-to the contract at K21 (both the React component and the vanilla port in
-`themes/examples/iconic-previews.html` cite `motion.tokens.settle`); no
-bounce or fade on settle. Press settled as the 80–150 ms ease range
-(K23) — the range is the token: the four durations in code (80/100/120/
-150 ms) are all legitimate per-control feedback, no single value is the
-consensus and no published source gives one, so every duration in the
-range is in-token. Reflow settled as the single 200 ms ease value (K23)
-— the one observed reflow duration. Both wired the K21 way at K23
-(renderers cite `motion.tokens.press` / `motion.tokens.reflow`, no
-duration value changed). Profiles: `STANDARD` / `EXPRESSIVE` — the two
-motion profiles named per layout variation in `layout-variations.json`.
-Reduced motion: respect-system (the system setting disables or shortens
-motion).
+in the React pivot renderer (`PivotHeader.jsx`, `PIVOT_SETTLE_MS`),
+which cites `motion.tokens.settle` (D61); the vanilla mockup has no
+pivot renderer and cites no settle token, and the `themes/examples/
+iconic-previews.html` vanilla port this paragraph used to name is not
+in this repo (no such file, never in its git history). No bounce or
+fade on settle. Press settled as the 80–150 ms ease range (K23) — the
+range is the token: the four durations in code (80/100/120/150 ms) are
+all legitimate per-control feedback, no single value is the consensus
+and no published source gives one, so every duration in the range is
+in-token; the React console frame cites `motion.tokens.press`
+(`ConsoleFrame.jsx`, D61) and the vanilla rail durations sit at 150 ms
+(D61) but cite no token. Reflow settled as the single 200 ms ease value
+(K23) — the one observed reflow duration — but it is implemented in
+neither renderer and cited nowhere: no 200 ms reflow transition exists
+in vanilla or React (the only `.2s` durations are meter-fill width
+transitions), so wiring reflow is open work, not a K23 fact. Profiles:
+`STANDARD` / `EXPRESSIVE` — the two motion profiles named per layout
+variation in `layout-variations.json`. Reduced motion: respect-system
+(the system setting disables or shortens motion).
 
 **Motion — not minted.** Screen transitions: do not mint — built-in
 screen transitions are system-reserved (WP7 Guide v2.0, p. 64), so the
