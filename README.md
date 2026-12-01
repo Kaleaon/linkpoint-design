@@ -4,6 +4,8 @@ Design mockup for **Linkpoint**, a mobile Second Life/OpenSim viewer —
 20 screens × 6 layout packs × 24 colour packs × 5 device sizes, plus the
 Second Life system dialogs (permissions, teleport lures, pay, etc.).
 
+**Current Linkpoint release: [v2.0.0.11 (Android)](https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11)** · [All Android releases](https://github.com/Kaleaon/Linkpoint-Android/releases) · [linkpoint-design releases](https://github.com/Kaleaon/linkpoint-design/releases) (none yet — this repo is the design source, not an app)
+
 - **[`docs/index.html`](docs/index.html)** — the mockup: one HTML file,
   open it directly or serve `docs/` and browse to it. See
   [`docs/ROADMAP.md`](docs/ROADMAP.md) for what it covers and its history.
