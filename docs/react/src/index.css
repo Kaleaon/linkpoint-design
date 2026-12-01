@@ -99,6 +99,19 @@ select:focus-visible {
   border-radius: 50%;
 }
 
+/* D40: the login logo-animation toggle keeps its ~85x19 visual pill, but the
+   hit area is expanded to ~85x45 via ::after (house 44px floor). The toggle
+   is position:absolute in both renderers, so the ::after has its containing
+   block; the halo spills 13px above/below into non-interactive space
+   (decorative gradient strips above, the role=img logo below) and 0px
+   sideways. Skill: accessibility (WCAG 2.2) — 24x24px minimum, 44x44pt
+   native floor; house floor 44px. */
+[aria-label="Toggle logo animation"]::after {
+  content: "";
+  position: absolute;
+  inset: -13px 0;
+}
+
 /* Accessible skip navigation link */
 .skip-link {
   position: absolute;
