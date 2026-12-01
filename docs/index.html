@@ -2930,7 +2930,7 @@ class Component extends DCLogic {
         },
         indent: bleed
           ? { display: "flex", alignItems: "center", gap: "8px", padding: pad + " 12px", paddingLeft: (10 + depth * 16) + "px",
-              background: isSelected ? V.priC : V.surf, borderLeft: "4px solid " + (isSelected ? V.pri : depth === 0 ? V.pri : depth === 1 ? V.sec2 : "transparent"), cursor: "pointer" }
+              background: isSelected ? V.priC : V.surf, borderLeft: "4px solid " + (isSelected ? V.onpriC : depth === 0 ? V.pri : depth === 1 ? V.sec2 : "transparent"), cursor: "pointer" }
           : { display: "flex", alignItems: "center", gap: "8px", padding: pad + " 16px", paddingLeft: (16 + depth * 18) + "px",
               background: isSelected ? V.priC : "transparent", borderBottom: "1px solid " + V.outv, cursor: "pointer" }
       };

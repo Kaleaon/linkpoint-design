@@ -370,7 +370,7 @@ export default function Inventory() {
                   borderLeft:
                     "4px solid " +
                     (n.isSelected
-                      ? V.pri
+                      ? V.onpriC
                       : n.depth === 0
                         ? V.pri
                         : n.depth === 1
