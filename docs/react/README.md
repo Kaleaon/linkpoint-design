@@ -111,7 +111,7 @@ settings toggle, desktop floaters) all produced the expected visual result.
   Transactions, Mute List, Settings, Cache, Diagnostics, Offline Grid,
   Grid Console, Login, Search.
 - All 9 layout packs (Ink Terminal, LCARS Console, Metro Tiles, Frutiger Aero,
-  Art Deco, Press, Modern Glass, Material3, Cyberpunk) and all 24 colour packs
+  Art Deco, Press, Modern Glass, Material3, Cyberpunk) and all 37 colour packs
   are selectable from Settings
   and use the exact hex/radius/spacing tokens from the source.
 - The form factor follows the browser viewport automatically: phone, foldable,
