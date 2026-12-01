@@ -77,7 +77,7 @@ export default function GridConsole() {
               borderRadius: "var(--ktheme-rs)",
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
               background:
-                errorCount > 0 ? "rgba(255,85,85,0.25)" : "var(--ktheme-surf2)",
+                errorCount > 0 ? "color-mix(in srgb, var(--ktheme-err) 25%, transparent)" : "var(--ktheme-surf2)",
               color:
                 errorCount > 0 ? "var(--ktheme-err)" : "var(--ktheme-ink2)",
             }}

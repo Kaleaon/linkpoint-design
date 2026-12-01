@@ -50,7 +50,7 @@ export class GlobalErrorBoundary extends Component {
               flex: "none",
               borderRadius: "12px",
               border: "1px solid var(--err, #FF6C6C)",
-              background: "rgba(255,108,108,0.1)",
+              background: "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

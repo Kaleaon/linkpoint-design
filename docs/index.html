@@ -4205,7 +4205,7 @@ clearOfflineCacheKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.p
       consoleTotalCount: (s.consoleLogs || []).length,
       consoleWarnCount: (s.consoleLogs || []).filter(e => e.level === "WARN").length,
       consoleErrorCount: (s.consoleLogs || []).filter(e => e.level === "ERROR" || e.level === "FATAL").length,
-      consoleErrorBadgeStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10px/1 " + t.font, background: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? "rgba(255,85,85,0.25)" : "var(--surf2,#1B2A2D)", color: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? "#FF5555" : "var(--ink2,#A7C8BC)" },
+      consoleErrorBadgeStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10px/1 " + t.font, background: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? "color-mix(in srgb, " + (V.err || "#CF6679") + " 25%, transparent)" : "var(--surf2,#1B2A2D)", color: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? (V.err || "#CF6679") : "var(--ink2,#A7C8BC)" },
       consoleQuery: s.consoleQuery || "",
       onConsoleQueryChange: (e) => this.setState({ consoleQuery: e.target.value }),
       consoleLogs: (s.consoleLogs || []).filter(entry => {
@@ -4218,7 +4218,7 @@ clearOfflineCacheKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.p
         let col = V.ink2;
         if (entry.level === "INFO") col = V.sec2 || V.pri;
         if (entry.level === "WARN") col = "#FFB020";
-        if (entry.level === "ERROR" || entry.level === "FATAL") col = "#FF5555";
+        if (entry.level === "ERROR" || entry.level === "FATAL") col = V.err || "#CF6679";
         return { ...entry, style: "font:400 11px/1.5 " + t.font + ";color:" + col + ";display:flex;gap:8px;padding:2px 0;border-bottom:1px solid " + V.surf2 };
       }),
       clearConsoleLogs: () => { this.setState({ consoleLogs: [] }); this.notify("Grid Console Logs Cleared."); },
