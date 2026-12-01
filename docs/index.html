@@ -95,6 +95,10 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
 .lpld-core{transform-origin:60px 60px;animation:lpldCore 2.6s cubic-bezier(.4,0,.2,1) infinite}
 .lpld-ring{transform-origin:60px 60px;animation:lpldRing 2.6s cubic-bezier(.4,0,.2,1) infinite}
 @media (prefers-reduced-motion:reduce){.lpld-top,.lpld-bot,.lpld-core,.lpld-ring{animation:none}.lpld-top{transform:translateY(-15px)}.lpld-bot{transform:translateY(15px)}}
+/* D69: the radar ping is an inline style, so the media rule needs !important
+   to beat it — same surface React gates in Radar.jsx:193. Static frame is the
+   solid 10px dot, which already sits beside it as the "you are here" marker. */
+@media (prefers-reduced-motion:reduce){.r-ping{animation:none!important}}
 @keyframes wig{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
 </style></helmet>
 
@@ -602,7 +606,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                   <div style="{{ g.row }}"><span style="{{ g.dot }}"></span>{{ g.label }}</div>
                 </sc-for>
               </div>
-              <div style="position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;background:var(--pri,#6CFF9A);animation:ping 2.6s ease-out infinite"></div>
+              <div class="r-ping" style="position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;background:var(--pri,#6CFF9A);animation:ping 2.6s ease-out infinite"></div>
               <div style="position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:5px;background:var(--pri,#6CFF9A)"></div>
               <sc-for list="{{ rBlips }}" as="b" hint-placeholder-count="6">
                 <div onClick="{{ b.pick }}" style="{{ b.style }}"></div>
@@ -1046,6 +1050,15 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                         .lp-core-anim {
                           transform-origin: 256px 256px;
                           animation: lp-corePulse 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+                        }
+
+                        /* D69: prefers-reduced-motion renders the static frame —
+                           halves open at translateY(0), core at scale(1) — the
+                           vanilla mirror of React LinkpointCanvasLogo's static
+                           frame; the ANIMATED/STATIC toggle still works, the OS
+                           preference just wins over it. */
+                        @media (prefers-reduced-motion: reduce){
+                          .lp-top-crystal,.lp-bot-crystal,.lp-core-anim{animation:none}
                         }
 
                         @keyframes lp-topClose {
@@ -2446,6 +2459,11 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state, t = this.T(), d = this.D(), nav = this.navMode();
+    // D69: prefers-reduced-motion, read fresh every render (the 1s tick
+    // re-renders, so an OS toggle lands within a second) — the vanilla
+    // mirror of React's usePrefersReducedMotion hook. Gated surfaces below
+    // match React's exactly: parallax + rail transitions, edit-mode wig.
+    const reducedMotion = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
     const M = (base, extra) => Object.assign({}, base, extra || {});
     const V = t.v, pad = s.dense ? "8px" : V.pad;
     const C = this.cf(), tick = s.tick || 0;
@@ -2526,7 +2544,7 @@ class Component extends DCLogic {
           alignSelf: "flex-start",
           background: bg, color: inkFor(bg),
           borderRadius: i === nvAll.length - 1 ? "0 22px 22px 0" : "0",
-          font: "600 12px/1 " + t.dfont, letterSpacing: ".08em", transition: "background .15s ease",
+          font: "600 12px/1 " + t.dfont, letterSpacing: ".08em", transition: reducedMotion ? "none" : "background .15s ease",
         },
       };
     });
@@ -3363,7 +3381,7 @@ class Component extends DCLogic {
     const railFit = this.fitRail(C.availH, C.wide ? 42 : 32,
       C.wide ? [94, 56, 70, 46, 58, 46, 52, 46] : [58, 46, 52, 46, 48, 46, 50, 46],
       C.wide ? 34 : 30, railSubCount, C.gap);
-    const par = this.parShift(s.cHdg, s.cPitch);
+    const par = reducedMotion ? { x: 0, y: 0 } : this.parShift(s.cHdg, s.cPitch);
     const palLight = !!(PALETTES[s.palette] && PALETTES[s.palette].light);
 
     return {
@@ -3427,7 +3445,7 @@ class Component extends DCLogic {
         background: "linear-gradient(180deg," + V.sky1 + " 0%," + V.sky2 + " 52%," + V.gnd + " 52%," + V.gnd2 + " 100%)" },
       flHorizon: { position: "absolute", inset: "-20% -40%",
         transform: "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
-        transition: s.cDrag ? "none" : "transform .35s ease-out", opacity: .45,
+        transition: (reducedMotion || s.cDrag) ? "none" : "transform .35s ease-out", opacity: .45,
         backgroundImage: "repeating-linear-gradient(90deg," + V.outv + " 0 1px,transparent 1px 104px)" },
       // The desktop scene was a bare gradient — no horizon forms, no avatar.
       // Same layered hills + centred avatar as the console scene, same
@@ -3436,12 +3454,12 @@ class Component extends DCLogic {
         width: "140%", height: "110px", background: V.surf,
         clipPath: "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
         transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
-        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+        transition: (reducedMotion || s.cDrag) ? "none" : "left .35s ease-out, transform .35s ease-out" },
       flHillNear: { position: "absolute", left: "calc(-10% + " + par.x.toFixed(1) + "px)", bottom: "37%",
         width: "120%", height: "80px", background: V.gnd2, opacity: .9,
         clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
         transform: "translateY(" + par.y.toFixed(1) + "px)",
-        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+        transition: (reducedMotion || s.cDrag) ? "none" : "left .35s ease-out, transform .35s ease-out" },
       flAvatar: { position: "absolute", left: "50%", top: "55%", width: "14px", height: "34px", marginLeft: "-7px",
         background: V.pri, borderRadius: "7px" },
       flAvatarShadow: { position: "absolute", left: "50%", top: "55%", width: "62px", height: "10px",
@@ -3636,12 +3654,12 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         width: "140%", height: "96px", background: V.surf,
         clipPath: "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
         transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
-        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+        transition: (reducedMotion || s.cDrag) ? "none" : "left .35s ease-out, transform .35s ease-out" },
       cfHillNear: { position: "absolute", left: "calc(-10% + " + par.x.toFixed(1) + "px)", bottom: "37%",
         width: "120%", height: "70px", background: V.gnd2, opacity: .9,
         clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
         transform: "translateY(" + par.y.toFixed(1) + "px)",
-        transition: s.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out" },
+        transition: (reducedMotion || s.cDrag) ? "none" : "left .35s ease-out, transform .35s ease-out" },
       // Light palettes put a near-white sky behind this chip, so the chip
       // inverts (ink ground, bg text) — a dark chip on a dark sky and a
       // dark chip on a white sky both stay readable; a white chip on a
@@ -3681,7 +3699,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
               width: C.rail + "px", background: bg, color: this.ink(bg, [V.bg, V.onpri, V.ink]),
               display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "0 8px 5px 0",
               cursor: "pointer", font: "700 " + (C.wide ? 11 : 10) + "px/1 " + t.dfont,
-              letterSpacing: ".1em", transition: "background .15s ease" } };
+              letterSpacing: ".1em", transition: reducedMotion ? "none" : "background .15s ease" } };
         });
         // Sub-segments belong to the active area, indented off the spine like real LCARS sub-nav.
         const at = items.findIndex(x => x.on);
@@ -3721,7 +3739,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
             color: dis ? V.ink2 : this.ink(bg, [V.bg, V.onpri, V.ink]),
             opacity: dis ? .72 : 1, cursor: dis ? "not-allowed" : "pointer",
             borderRadius: i === 0 ? C.rad + "px 0 0 " + C.rad + "px" : (i === s.cDock.length - 1 && !s.cEdit ? "0 " + C.rad + "px " + C.rad + "px 0" : "0"),
-            animation: s.cEdit ? "wig .42s ease-in-out infinite" : "none", animationDelay: (i % 4) * 0.07 + "s" } };
+            animation: s.cEdit ? (reducedMotion ? "none" : "wig .42s ease-in-out infinite") : "none", animationDelay: (i % 4) * 0.07 + "s" } };
       }),
       cfAdd: { flex: "0 0 " + (C.wide ? 84 : 56) + "px", display: "flex", alignItems: "center", justifyContent: "center",
         background: V.surf, border: "2px dashed " + V.outv, color: V.ink2, cursor: "pointer",
