@@ -3497,7 +3497,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
         const isSweepDesk = isFloat && (s.layout === "sweep" || t.nav === "SWEEP");
         return {
           title: f.title, icon: f.icon, isSweep: isSweepDesk,
-          elbowCapStyle: { display: "flex", alignItems: "center", height: "100%", padding: "0 8px", background: act ? V.sec : V.sec2, color: act ? V.bg : V.onsec, borderRadius: "18px 0 10px 0", font: "700 9.5px/1 " + t.dfont, letterSpacing: ".1em", flex: "none", marginRight: "4px" },
+          elbowCapStyle: { display: "flex", alignItems: "center", height: "100%", padding: "0 8px", background: act ? V.sec : V.sec2, color: act ? V.onsec : this.ink(V.sec2, [V.bg, V.onsec, V.ink]), borderRadius: "18px 0 10px 0", font: "700 9.5px/1 " + t.dfont, letterSpacing: ".1em", flex: "none", marginRight: "4px" },
           elbowText: act ? "LCARS" : "SYS",
           rows: act ? null : (FBODY[f.id] || []).map(x => ({ a: x.a, b: x.b, style: fRow,
             aStyle: { flex: 1, minWidth: 0, font: "400 11.5px/1.2 " + t.font, color: V.ink,

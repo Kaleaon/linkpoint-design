@@ -517,7 +517,9 @@ export default function FloatersDesktop() {
                     height: "100%",
                     padding: "0 8px",
                     background: act ? V.sec : V.sec2,
-                    color: act ? V.bg : V.onsec,
+                    color: act
+                      ? V.onsec
+                      : ink(V.sec2, [V.bg, V.onsec, V.ink]),
                     borderRadius: "18px 0 10px 0",
                     font: "700 9.5px/1 " + t.dfont,
                     letterSpacing: ".1em",
