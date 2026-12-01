@@ -67,6 +67,20 @@ select:focus-visible {
   inset: -10px -2px;
 }
 
+/* D37: 3D-scene pick targets keep their rendered size, but the hit area is
+   expanded to the 44px house floor via ::after (WCAG 2.2 §2.5.8, house
+   44px floor). Each target sets --pick-inset so its effective box reaches
+   44px in each dimension: Lamp 36x82 -> 44x82 (0 -4px), Nyx 19x42 ->
+   45x44 (-1px -13px), Kit 17x38 -> 45x44 (-3px -14px), Beacon 26x26 ->
+   44x44 (-9px -4px -9px -14px; the right side is -4px not -9px so the
+   halo clears the Roof Access Door 6% away on narrow scenes). The
+   vanilla figures are decorative (no handlers), so no vanilla change. */
+.world-pick::after {
+  content: "";
+  position: absolute;
+  inset: var(--pick-inset, -9px);
+}
+
 /* Accessible skip navigation link */
 .skip-link {
   position: absolute;

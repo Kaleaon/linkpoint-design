@@ -186,12 +186,14 @@ export default function World3D() {
           openPieMenu({ name: "Sunset Lamp v3", type: "object" }, e)
         }
         title="Tap or Right-Click for Pie Menu: Sunset Lamp v3"
+        className="world-pick"
         style={{
           position: "absolute",
           left: "20%",
           top: "36%",
           width: "36px",
           height: "82px",
+          "--pick-inset": "0 -4px",
           background: V.surf2,
           border: "1px solid " + V.outv,
           cursor: "pointer",
@@ -222,12 +224,14 @@ export default function World3D() {
           openPieMenu({ name: "Nyx Vaher", type: "avatar" }, e)
         }
         title="Tap or Right-Click for Pie Menu: Nyx Vaher"
+        className="world-pick"
         style={{
           position: "absolute",
           left: "37%",
           top: "52%",
           width: "19px",
           height: "42px",
+          "--pick-inset": "-1px -13px",
           background: V.pri,
           opacity: 0.85,
           cursor: "pointer",
@@ -241,12 +245,14 @@ export default function World3D() {
           openPieMenu({ name: "Kit Sandalwood", type: "avatar" }, e)
         }
         title="Tap or Right-Click for Pie Menu: Kit Sandalwood"
+        className="world-pick"
         style={{
           position: "absolute",
           left: "70%",
           top: "56%",
           width: "17px",
           height: "38px",
+          "--pick-inset": "-3px -14px",
           background: V.sec2,
           opacity: 0.85,
           cursor: "pointer",
@@ -260,6 +266,7 @@ export default function World3D() {
           openPieMenu({ name: "Sim Center Beacon", type: "object" }, e)
         }
         title="Tap or Right-Click for Pie Menu: Sim Center Beacon"
+        className="world-pick"
         style={{
           position: "absolute",
           left: "50%",
@@ -267,6 +274,7 @@ export default function World3D() {
           width: "26px",
           height: "26px",
           margin: "-13px 0 0 -13px",
+          "--pick-inset": "-9px -4px -9px -14px",
           border: "1px solid " + V.pri,
           borderRadius: "50%",
           opacity: 0.8,
