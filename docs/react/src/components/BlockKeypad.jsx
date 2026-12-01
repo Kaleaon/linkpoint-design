@@ -229,8 +229,8 @@ export default function BlockKeypad({
             as="button"
             onClick={onCancel}
             style={{
-              width: "36px",
-              height: "36px",
+              width: "44px",
+              height: "44px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -312,7 +312,9 @@ export default function BlockKeypad({
                 onClick={() => handlePreset(p)}
                 style={{
                   flex: 1,
-                  height: "32px",
+                  minHeight:
+                    V.touchTargetMinMobile ||
+                    "var(--ktheme-touch-target-min-mobile, 44px)",
                   background: Number(value) === p ? V.pri : V.surf2,
                   color:
                     Number(value) === p
