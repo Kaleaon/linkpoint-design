@@ -1160,7 +1160,7 @@ function ConsoleScene() {
             bottom: (C.wide ? 24 : 14) + "px",
             display: "flex",
             alignItems: "center",
-            height: "34px",
+            height: "44px",
             padding: "0 14px",
             background: V.surf2,
             color: ink(V.surf2, [V.ink, V.bg]),
