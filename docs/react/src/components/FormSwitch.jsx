@@ -49,7 +49,7 @@ const FormSwitch = forwardRef(function FormSwitch(
   const defaultTrackBg =
     isOn === false ? V.surf2 || "#1B2A2D" : V.priC || "#1F6640";
   const defaultKnobBg =
-    isOn === false ? V.ink2 || "#A7C8BC" : V.pri || "#6CFF9A";
+    isOn === false ? V.ink2 || "#A7C8BC" : V.onpriC || "#D7FFE4";
 
   return (
     <span

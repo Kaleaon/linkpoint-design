@@ -411,13 +411,13 @@ export default function Inventory() {
                   <Icon
                     name={n.isSelected ? "check-square" : "square"}
                     size={16}
-                    style={{ color: V.pri, flexShrink: 0 }}
+                    style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
                   />
                 )}
                 <Icon
                   name={n.chev}
                   size={16}
-                  style={{ color: V.pri, flexShrink: 0 }}
+                  style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
                 />
                 <Icon
                   name={n.icon}

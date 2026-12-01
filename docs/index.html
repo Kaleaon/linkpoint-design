@@ -788,10 +788,10 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                 <div onClick="{{ n.pick }}" onMouseDown="{{ n.down }}" onMouseUp="{{ n.up }}" onTouchStart="{{ n.down }}" onTouchEnd="{{ n.up }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.name }}" style="{{ n.indent }}">
                   <sc-if value="{{ n.selectMode }}">
                     <sc-if value="{{ !n.isFolder }}">
-                      <i data-lucide="{{ n.selectIcon }}" style="width:16px;height:16px;color:var(--pri,#6CFF9A);flex-shrink:0"></i>
+                      <i data-lucide="{{ n.selectIcon }}" style="width:16px;height:16px;color:{{ n.iconColor }};flex-shrink:0"></i>
                     </sc-if>
                   </sc-if>
-                  <i data-lucide="{{ n.chev }}" style="width:16px;height:16px;color:var(--pri,#6CFF9A);flex-shrink:0"></i>
+                  <i data-lucide="{{ n.chev }}" style="width:16px;height:16px;color:{{ n.iconColor }};flex-shrink:0"></i>
                   <i data-lucide="{{ n.icon }}" style="width:16px;height:16px;color:var(--sec2,#C5678D);flex-shrink:0"></i>
                   <span style="flex:1;font:400 13px/1.2 var(--font,'JetBrains Mono');overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ n.name }}</span>
                   <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ n.ver }}</span>
@@ -2887,6 +2887,7 @@ class Component extends DCLogic {
         open, isFolder, isSelected,
         selectMode: !!s.invSelectMode,
         selectIcon: isSelected ? "check-square" : "square",
+        iconColor: isSelected ? "var(--onpriC,#D7FFE4)" : "var(--pri,#6CFF9A)",
         down: () => {
           if (isFolder) return;
           this.invHoldFired = false;
@@ -3193,7 +3194,7 @@ class Component extends DCLogic {
         background: c.meter > .9 ? V.err : c.meter > .7 ? V.sec2 : V.pri, transition: "width .2s ease" },
       style: c.sect ? sectStyle : M(M(cardBase, accentOn(c.style && c.style.borderColor)), cardTap(c) ? { cursor: "pointer" } : null),
       toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: c.on === false ? V.surf2 : V.priC },
-      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: c.on === false ? "3px" : "21px", background: c.on === false ? V.ink2 : V.pri, transition: "left .18s ease" },
+      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: c.on === false ? "3px" : "21px", background: c.on === false ? V.ink2 : V.onpriC, transition: "left .18s ease" },
       toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (c.togglePick) c.togglePick(); } },
       bigStyle: M({ font: "700 46px/1 " + t.font, color: V.ok, marginTop: "6px" }, c.bigStyle),
       actions: (c.actions || []).map(a => ({ label: a.label, pick: a.pick, pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (a.pick) a.pick(); } },
@@ -4036,9 +4037,9 @@ invGridToggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preve
       mapTeleport: () => { this.setState({ screen: "Map" }); this.notify("Teleporting to Da Boom — <1000, 1000>"); },
       mapStar: () => { this.pin("daBoom"); this.notify(s.pinned.daBoom ? "Da Boom — LANDMARK REMOVED" : "Da Boom — LANDMARK SAVED"); },
 mapStarKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.pin("daBoom"); this.notify(this.state.pinned.daBoom ? "Da Boom — LANDMARK REMOVED" : "Da Boom — LANDMARK SAVED"); } },
-      mapStarStyle: { width: "46px", height: "46px", border: "1px solid " + (s.pinned.daBoom ? V.pri : V.outv), borderRadius: V.rs,
+      mapStarStyle: { width: "46px", height: "46px", border: "1px solid " + (s.pinned.daBoom ? V.onpriC : V.outv), borderRadius: V.rs,
         display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-        background: s.pinned.daBoom ? V.priC : "transparent", color: V.pri },
+        background: s.pinned.daBoom ? V.priC : "transparent", color: s.pinned.daBoom ? V.onpriC : V.pri },
       tileLayer: s.tileOk ? React.createElement("img", { src: "https://secondlife-maps-cdn.akamaized.net/map-1-1000-1000-objects.jpg", alt: "", onError: () => this.set("tileOk", false), style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: .9 } }) : null,
       tileNote: mapMini
         ? "minimap · north up · draw distance " + s.prefs.draw
@@ -4123,7 +4124,7 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
         label: g.label, pick: () => this.setLoginGrid(g.key),
         pickKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setLoginGrid(g.key); } },
         style: { flex: "1 1 80px", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "7px 4px", border: "1px solid " + (s.loginGrid === g.key ? V.pri : V.outv), borderRadius: V.rs,
-          font: "600 10px/1 " + t.font, letterSpacing: ".04em", color: s.loginGrid === g.key ? V.pri : V.ink2, background: s.loginGrid === g.key ? V.priC : "transparent", cursor: "pointer" },
+          font: "600 10px/1 " + t.font, letterSpacing: ".04em", color: s.loginGrid === g.key ? V.onpriC : V.ink2, background: s.loginGrid === g.key ? V.priC : "transparent", cursor: "pointer" },
       })).concat([{
         label: "+ CUSTOM", pick: () => this.openAddGrid(),
         pickKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openAddGrid(); } },

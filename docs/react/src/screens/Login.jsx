@@ -209,7 +209,7 @@ export default function Login() {
                         borderRadius: V.rs,
                         font: "600 10px/1 " + t.font,
                         letterSpacing: ".04em",
-                        color: active ? V.pri : V.ink2,
+                        color: active ? V.onpriC : V.ink2,
                         background: active ? V.priC : "transparent",
                         cursor: "pointer",
                       }}
