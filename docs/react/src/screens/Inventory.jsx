@@ -560,10 +560,9 @@ export default function Inventory() {
               style={{
                 flex: 1,
                 height: "44px",
-                border: "1px solid " + V.outv,
                 borderRadius: V.rs,
-                background: "rgba(207,102,121,0.15)",
-                color: V.err || "var(--md-sys-color-error, var(--ktheme-err))",
+                background: V.err || "#FF6C6C",
+                color: V.onerr || "var(--onerr, #fff)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

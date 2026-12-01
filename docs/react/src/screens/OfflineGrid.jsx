@@ -105,7 +105,7 @@ export default function OfflineGrid() {
               borderRadius: V.rs,
               font: "700 10.5px/1 " + t.font,
               background: isRunning ? V.priC : V.surf2,
-              color: isRunning ? V.pri : V.err,
+              color: isRunning ? V.onpriC : V.err,
             }}
           >
             {isRunning ? "ONLINE · 127.0.0.1:9000" : "OFFLINE · Server stopped"}
@@ -177,14 +177,14 @@ export default function OfflineGrid() {
                   state.recoveryState === "recovered"
                     ? V.priC
                     : state.recoveryState === "failed"
-                      ? "rgba(255,108,108,0.2)"
-                      : "rgba(255,191,0,0.2)",
-                color:
-                  state.recoveryState === "recovered"
-                    ? V.pri
-                    : state.recoveryState === "failed"
                       ? V.err || "#FF6C6C"
                       : V.warn || "#FFC107",
+                color:
+                  state.recoveryState === "recovered"
+                    ? V.onpriC
+                    : state.recoveryState === "failed"
+                      ? V.onerr || "var(--onerr, #fff)"
+                      : V.onwarn || "var(--onwarn, #1F1F1F)",
               }}
             >
               {state.recoveryState === "reconnecting"

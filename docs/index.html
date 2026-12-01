@@ -808,7 +808,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                 <div style="display:flex;gap:8px">
                   <div onClick="{{ invWearBtn }}" onKeyDown="{{ invWearBtnKeyDown }}" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="shirt" style="width:16px;height:16px"></i>WEAR</div>
                   <div onClick="{{ invMoveBtn }}" onKeyDown="{{ invMoveBtnKeyDown }}" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink,#D7F5E6);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="folder-input" style="width:16px;height:16px"></i>MOVE TO…</div>
-                  <div onClick="{{ invDeleteBtn }}" onKeyDown="{{ invDeleteBtnKeyDown }}" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:rgba(255,108,108,0.15);color:#FF6C6C;display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="trash-2" style="width:16px;height:16px"></i>DELETE</div>
+                  <div onClick="{{ invDeleteBtn }}" onKeyDown="{{ invDeleteBtnKeyDown }}" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--err,#FF6C6C);color:var(--onerr,#FFFFFF);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="trash-2" style="width:16px;height:16px"></i>DELETE</div>
                 </div>
               </div>
             </sc-if>
@@ -4156,7 +4156,7 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
       offlineStopped: s.offlineRunning === false,
       offlineUserFullName: ((s.offlineUser && s.offlineUser.firstName) || "Jane") + " " + ((s.offlineUser && s.offlineUser.lastName) || "Doe"),
       offlineStatusText: s.offlineRunning !== false ? "ONLINE · 127.0.0.1:9000" : "OFFLINE · Server stopped",
-      offlineStatusStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10.5px/1 " + t.font, background: s.offlineRunning !== false ? V.priC : "rgba(255,108,108,0.15)", color: s.offlineRunning !== false ? V.pri : "#FF6C6C" },
+      offlineStatusStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10.5px/1 " + t.font, background: s.offlineRunning !== false ? V.priC : (V.err || "#FF6C6C"), color: s.offlineRunning !== false ? (V.onpriC || "#FFFFFF") : (V.onerr || "#FFFFFF") },
       toggleOfflineGrid: () => {
         const next = !s.offlineRunning;
         this.setState({ offlineRunning: next });
