@@ -429,7 +429,7 @@ export const PALETTES = {
       ink2: "#C5B5E6",
       pri: "#5599FF",
       onpri: "#0C0814",
-      priC: "#3366CC",
+      priC: "#3164CA",
       onpriC: "#F0E6FF",
       sec: "#CC99FF",
       onsec: "#0C0814",
