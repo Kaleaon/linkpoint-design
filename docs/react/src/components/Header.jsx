@@ -244,7 +244,7 @@ function SweepHead({ title, subtitle, scr }) {
               height: "18px",
               padding: "0 8px",
               background: V.ok,
-              color: V.bg,
+              color: V.onok || V.bg,
               borderRadius: "9px",
               font: "700 9px/1 " + t.dfont,
               letterSpacing: ".12em",
