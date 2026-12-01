@@ -130,7 +130,16 @@ in the React registry only (`computeTheme` `typography`, D63): `base` 15 —
 the Liquid Glass body precedent — and `h1` 28 — the Apple title precedent;
 both were already live as BlockKeypad fallbacks, so the minting registers
 the names and changes no size. They are not in the contract's four-rung
-`typeScale`, and whether the contract adopts them is open.
+`typeScale`, and whether the contract adopts them is open. The floor itself
+is now minted downstream in `layout-variations.json` as top-level
+`typography.minimumMetadata: 20` (D64) — a downstream record of the §2.3
+value, not a contract rung; no layout carries a per-layout typography block,
+and no renderer reads the key yet. The D17 menuBar item closes with it: the
+floor does not govern desktop chrome — the 28px menu bar cannot hold
+20-unit type, 11px uppercase letterspaced is OS-chrome scale, and no
+renderer reads `menuBar.fontSize` (zero references in vanilla or React,
+D64) — so 11 stands as a dormant spec value on all 25 JSONs, not a floor
+violation.
 
 **Per-variation values — checked against the draft (D17, re-checked at
 D20 against the K23 contract — values unchanged, no
