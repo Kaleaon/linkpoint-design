@@ -1456,6 +1456,7 @@ export function VirtualJoystick() {
       />
       <KInteractive
         label="Move forward"
+        className="dpad-btn"
         aria-label="Move forward"
         role="button"
         tabIndex={0}
@@ -1515,6 +1516,7 @@ export function VirtualJoystick() {
       </KInteractive>
       <KInteractive
         label="Move backward"
+        className="dpad-btn"
         aria-label="Move backward"
         role="button"
         tabIndex={0}
@@ -1574,6 +1576,7 @@ export function VirtualJoystick() {
       </KInteractive>
       <KInteractive
         label="Move left"
+        className="dpad-btn"
         aria-label="Move left"
         role="button"
         tabIndex={0}
@@ -1633,6 +1636,7 @@ export function VirtualJoystick() {
       </KInteractive>
       <KInteractive
         label="Move right"
+        className="dpad-btn"
         aria-label="Move right"
         role="button"
         tabIndex={0}

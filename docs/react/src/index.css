@@ -81,6 +81,24 @@ select:focus-visible {
   inset: var(--pick-inset, -9px);
 }
 
+/* D39: VirtualJoystick direction chevrons keep their 32px visual, but the
+   hit area is expanded to the 44px house floor via ::after (WCAG 2.2
+   §2.5.8, house 44px floor; skill: threejs-game-ui-designer — "touch
+   targets around 44 CSS pixels; adjacent controls separated enough to
+   prevent mispresses"). The ::after is a 44px CIRCLE (border-radius 50%,
+   which clips hit-testing to the disc): the four chevron centres sit
+   49.5px apart diagonally (35px on each axis), so 44px discs never
+   overlap — no mis-tap corner, unlike square 44px halos, which would
+   overlap 9x9 in each diagonal corner. The vanilla chevrons are
+   decorative (no handlers, index.html:759-762) and the vanilla move-pad
+   grid cells are already 52/46px, so no vanilla change. */
+.dpad-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
 /* Accessible skip navigation link */
 .skip-link {
   position: absolute;
