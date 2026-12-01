@@ -48,6 +48,7 @@ button.k-interactive:disabled {
 
 button:focus-visible,
 [role="button"]:focus-visible,
+[role="switch"]:focus-visible,
 .k-interactive:focus-visible,
 [role="tab"]:focus-visible,
 input:focus-visible,
@@ -55,6 +56,15 @@ select:focus-visible {
   outline: 2px solid var(--k-focus-ring, currentColor);
   outline-offset: 2px;
   box-shadow: 0 0 0 1px var(--k-focus-ring-shadow, rgba(0, 0, 0, 0.6));
+}
+
+/* D36: the FormSwitch track keeps its 42x24 visual, but the hit area is
+   expanded to 46x44 via ::after (house 44px floor); the track itself stays
+   the focusable element, so the focus ring stays on it. */
+[role="switch"]::after {
+  content: "";
+  position: absolute;
+  inset: -10px -2px;
 }
 
 /* Accessible skip navigation link */
