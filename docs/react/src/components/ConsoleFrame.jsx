@@ -686,6 +686,8 @@ function buildConsoleNav({
       : [58, 46, 52, 46, 48, 46, 50, 46]);
   const tint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.sec, V.surf2, V.sec];
   const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
+  // motion.tokens.press (DESIGN_LANGUAGE §2.3): per-control feedback, 80–150ms
+  // range — the 150ms fallback below is the top of the range.
   const navTransition = isReduced
     ? "none"
     : motion?.transition

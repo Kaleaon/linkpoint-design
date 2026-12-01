@@ -2526,7 +2526,7 @@ class Component extends DCLogic {
           alignSelf: "flex-start",
           background: bg, color: inkFor(bg),
           borderRadius: i === nvAll.length - 1 ? "0 22px 22px 0" : "0",
-          font: "600 12px/1 " + t.dfont, letterSpacing: ".08em", transition: "background .18s ease",
+          font: "600 12px/1 " + t.dfont, letterSpacing: ".08em", transition: "background .15s ease",
         },
       };
     });
@@ -3681,7 +3681,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
               width: C.rail + "px", background: bg, color: this.ink(bg, [V.bg, V.onpri, V.ink]),
               display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "0 8px 5px 0",
               cursor: "pointer", font: "700 " + (C.wide ? 11 : 10) + "px/1 " + t.dfont,
-              letterSpacing: ".1em", transition: "background .16s ease" } };
+              letterSpacing: ".1em", transition: "background .15s ease" } };
         });
         // Sub-segments belong to the active area, indented off the spine like real LCARS sub-nav.
         const at = items.findIndex(x => x.on);
