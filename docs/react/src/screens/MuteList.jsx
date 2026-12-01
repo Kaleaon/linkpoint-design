@@ -428,6 +428,7 @@ export default function MuteList() {
                           gap: "6px",
                           cursor: "pointer",
                           userSelect: "none",
+                          minHeight: "44px",
                         }}
                       >
                         <input
