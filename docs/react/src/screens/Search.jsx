@@ -311,8 +311,8 @@ export default function Search() {
           tabIndex={0}
           aria-label="Go back"
           style={{
-            width: "36px",
-            height: "36px",
+            width: "44px",
+            height: "44px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
