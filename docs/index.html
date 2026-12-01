@@ -4013,7 +4013,7 @@ invGridToggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preve
         }
       },
       mapSearchInputStyle: {
-        width: "100%", height: "36px", paddingLeft: "12px", paddingRight: "10px",
+        width: "100%", height: "44px", paddingLeft: "12px", paddingRight: "10px",
         borderRadius: V.rs, border: "1px solid " + V.outv, background: V.surf,
         color: V.ink, font: "400 11.5px/1 " + t.font, outline: "none", boxShadow: "0 2px 8px rgba(0,0,0,0.25)"
       },
@@ -4127,7 +4127,7 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
       addGrid: s.addGrid,
       addGridNameVal: s.addGridName, addGridNamePick: (e) => this.set("addGridName", e.target.value),
       addGridHostVal: s.addGridHost, addGridHostPick: (e) => this.set("addGridHost", e.target.value),
-      addGridInputStyle: { minHeight: "36px", height: "36px", width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.bg, font: "400 12px/1 " + t.font, color: V.ink, marginTop: "4px" },
+      addGridInputStyle: { minHeight: "44px", height: "44px", width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.bg, font: "400 12px/1 " + t.font, color: V.ink, marginTop: "4px" },
       saveCustomGrid: () => this.saveCustomGrid(), cancelAddGrid: () => this.cancelAddGrid(),
       saveCustomGridKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.saveCustomGrid(); } },
       cancelAddGridKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.cancelAddGrid(); } },

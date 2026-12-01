@@ -267,7 +267,7 @@ export default function Map() {
               aria-label="Search map region or coordinates"
               style={{
                 width: "100%",
-                height: "36px",
+                height: "44px",
                 paddingLeft: "30px",
                 paddingRight: query ? "28px" : "10px",
                 borderRadius: "var(--ktheme-rs)",

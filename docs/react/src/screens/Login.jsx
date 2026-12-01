@@ -270,8 +270,8 @@ export default function Login() {
                       onChange={(e) => actions.setAddGridName(e.target.value)}
                       placeholder="grid name"
                       style={{
-                        minHeight: "36px",
-                        height: "36px",
+                        minHeight: "44px",
+                        height: "44px",
                         width: "100%",
                         boxSizing: "border-box",
                         display: "flex",
@@ -294,8 +294,8 @@ export default function Login() {
                       onChange={(e) => actions.setAddGridHost(e.target.value)}
                       placeholder="login URI (e.g. login.example.com:8002)"
                       style={{
-                        minHeight: "36px",
-                        height: "36px",
+                        minHeight: "44px",
+                        height: "44px",
                         width: "100%",
                         boxSizing: "border-box",
                         display: "flex",
