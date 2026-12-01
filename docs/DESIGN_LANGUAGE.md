@@ -125,7 +125,12 @@ renderer reads the small rung (only exporters emit it as a token). One
 open item the adoption audit did not resolve:
 `adaptation.desktopAdaptation.menuBar.fontSize` in
 `layout-variations.json` is 11, below the floor — desktop chrome, not
-layout typography, noted at D17.
+layout typography, noted at D17. Two further rungs are minted downstream
+in the React registry only (`computeTheme` `typography`, D63): `base` 15 —
+the Liquid Glass body precedent — and `h1` 28 — the Apple title precedent;
+both were already live as BlockKeypad fallbacks, so the minting registers
+the names and changes no size. They are not in the contract's four-rung
+`typeScale`, and whether the contract adopts them is open.
 
 **Per-variation values — checked against the draft (D17, re-checked at
 D20 against the K23 contract — values unchanged, no

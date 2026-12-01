@@ -346,6 +346,11 @@ describe("Split Theme Context Architecture", () => {
     expect(tokens.typography.fontSizeSmall).toContain(
       "--ktheme-font-size-small"
     );
+    // D63: base/h1 are downstream-minted rungs (BlockKeypad live fallbacks).
+    expect(tokens.typography.fontSizeBase).toContain(
+      "--ktheme-font-size-base"
+    );
+    expect(tokens.typography.fontSizeH1).toContain("--ktheme-font-size-h1");
     expect(tokens.typography.fontWeightBold).toContain(
       "--ktheme-font-weight-bold"
     );

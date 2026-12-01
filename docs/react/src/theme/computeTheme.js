@@ -89,6 +89,11 @@ export function computeThemeTokens(state) {
     fontSizeMedium: "var(--ktheme-font-size-medium, 14px)",
     fontSizeLarge: "var(--ktheme-font-size-large, 18px)",
     fontSizeXLarge: "var(--ktheme-font-size-xlarge, 24px)",
+    // Downstream-minted rungs (D63): base is the Liquid Glass body size,
+    // h1 the Apple title size. Both were already live as BlockKeypad
+    // fallbacks; minting them here registers the names, it changes no size.
+    fontSizeBase: "var(--ktheme-font-size-base, 15px)",
+    fontSizeH1: "var(--ktheme-font-size-h1, 28px)",
     fontWeightLight: "var(--ktheme-font-weight-light, 300)",
     fontWeightRegular: "var(--ktheme-font-weight-regular, 400)",
     fontWeightMedium: "var(--ktheme-font-weight-medium, 500)",
