@@ -282,6 +282,7 @@ export default function Settings() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
                   font: "500 12px/1 " + t.font,
@@ -301,6 +302,7 @@ export default function Settings() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
                   font: "500 12px/1 " + t.font,
@@ -400,6 +402,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-voice"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
@@ -423,6 +428,7 @@ export default function Settings() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
                   font: "500 12px/1 " + t.font,
@@ -625,6 +631,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-rlv"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
@@ -700,6 +709,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-dense"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
@@ -734,6 +746,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-largetype"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
