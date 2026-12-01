@@ -3339,7 +3339,7 @@ class Component extends DCLogic {
           return {
             name: n, id: n.toLowerCase().replace(/\s+/g, "-").slice(0, 8), label,
             pick: (!isFriend && !st) ? () => this.searchAdd(n) : () => {},
-            style: { display: "flex", alignItems: "center", gap: "6px", height: "36px", padding: "0 12px", borderRadius: V.rs,
+            style: { display: "flex", alignItems: "center", gap: "6px", height: "44px", padding: "0 12px", borderRadius: V.rs,
               border: "1px solid " + (pillOn ? V.ok : V.pri), background: pillOn ? "transparent" : V.pri, color: pillOn ? V.ok : V.onpri,
               font: "700 10.5px/1 " + t.font, letterSpacing: ".14em", cursor: (!isFriend && !st) ? "pointer" : "default" },
           };
