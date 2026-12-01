@@ -252,7 +252,7 @@ export default function OfflineGrid() {
               }}
               style={{
                 flex: 1,
-                height: "34px",
+                height: "44px",
                 borderRadius: V.rs,
                 background: V.pri,
                 color: V.onpri,
@@ -282,7 +282,7 @@ export default function OfflineGrid() {
                 }}
                 style={{
                   padding: "0 12px",
-                  height: "34px",
+                  height: "44px",
                   borderRadius: V.rs,
                   border: "1px solid " + V.outv,
                   display: "flex",
@@ -333,7 +333,7 @@ export default function OfflineGrid() {
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  height: "34px",
+                  height: "44px",
                   padding: "0 8px",
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
@@ -352,7 +352,7 @@ export default function OfflineGrid() {
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  height: "34px",
+                  height: "44px",
                   padding: "0 8px",
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
@@ -372,7 +372,7 @@ export default function OfflineGrid() {
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  height: "34px",
+                  height: "44px",
                   padding: "0 8px",
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
@@ -393,7 +393,7 @@ export default function OfflineGrid() {
                 }}
                 style={{
                   flex: 1,
-                  height: "36px",
+                  height: "44px",
                   borderRadius: V.rs,
                   background: V.pri,
                   color: V.onpri,
@@ -420,7 +420,7 @@ export default function OfflineGrid() {
                 }}
                 style={{
                   flex: 1,
-                  height: "36px",
+                  height: "44px",
                   borderRadius: V.rs,
                   border: "1px solid " + V.outv,
                   display: "flex",
@@ -495,7 +495,7 @@ export default function OfflineGrid() {
             }
           }}
           style={{
-            height: "38px",
+            height: "44px",
             borderRadius: V.rs,
             border: "1px solid " + V.outv,
             background: V.surf2,
@@ -544,7 +544,7 @@ export default function OfflineGrid() {
             placeholder="Asset title..."
             style={{
               flex: 2,
-              height: "34px",
+              height: "44px",
               padding: "0 8px",
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
@@ -560,7 +560,7 @@ export default function OfflineGrid() {
             placeholder="Type..."
             style={{
               flex: 1,
-              height: "34px",
+              height: "44px",
               padding: "0 8px",
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
@@ -579,7 +579,7 @@ export default function OfflineGrid() {
             }}
             style={{
               padding: "0 12px",
-              height: "34px",
+              height: "44px",
               borderRadius: V.rs,
               background: V.pri,
               color: V.onpri,
@@ -743,7 +743,7 @@ export default function OfflineGrid() {
             }
           }}
           style={{
-            height: "36px",
+            height: "44px",
             borderRadius: V.rs,
             border: "1px solid " + V.outv,
             background: V.surf2,
