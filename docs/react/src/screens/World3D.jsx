@@ -1204,7 +1204,7 @@ export default function World3D() {
               aria-label="Fly up"
               style={{
                 width: "44px",
-                height: "36px",
+                height: "44px",
                 background: state.cHeld === "up" ? V.pri : V.surf,
                 color:
                   state.cHeld === "up"
@@ -1232,7 +1232,7 @@ export default function World3D() {
               aria-label="Fly down"
               style={{
                 width: "44px",
-                height: "36px",
+                height: "44px",
                 background: state.cHeld === "dn" ? V.pri : V.surf,
                 color:
                   state.cHeld === "dn"
@@ -1257,7 +1257,7 @@ export default function World3D() {
               aria-label="Toggle run"
               style={{
                 width: "44px",
-                height: "36px",
+                height: "44px",
                 background: state.cRun ? V.ok || "#22c55e" : V.surf,
                 color: state.cRun
                   ? V.onok || V.onpri || "var(--onok, #fff)"
@@ -1280,7 +1280,7 @@ export default function World3D() {
               aria-label="Hide touch movement controls"
               style={{
                 width: "44px",
-                height: "26px",
+                height: "44px",
                 background: V.surf2,
                 color: V.ink2,
                 border: "1px solid " + V.outv,
@@ -1304,7 +1304,7 @@ export default function World3D() {
             position: "absolute",
             left: "14px",
             bottom: "14px",
-            height: "34px",
+            height: "44px",
             padding: "0 12px",
             background: "rgba(0,0,0,0.65)",
             border: "1px solid " + V.outv,
