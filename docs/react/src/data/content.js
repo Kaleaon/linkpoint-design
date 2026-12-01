@@ -122,6 +122,16 @@ export function parseSlurl(text, explicitUrl, explicitTitle) {
   };
 }
 
+// Ported from the mockup's Component.REPLIES (index.html:2319) — the canned
+// replies sendChat answers with after the typing pause.
+export const CHAT_REPLIES = [
+  "got it, heading over now",
+  "sounds good 👍",
+  "on it — give me a sec",
+  "lol yeah saw that",
+  "can you drop a landmark?",
+];
+
 export const LOCAL_MSGS = [
   {
     ts: "14:21",

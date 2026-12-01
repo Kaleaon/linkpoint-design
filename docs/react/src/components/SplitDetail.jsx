@@ -131,7 +131,7 @@ export default function SplitDetail() {
             color: V.ink2,
           }}
         >
-          reply · ⌘↩ sends
+          reply · ↩ sends
         </div>
         <div
           style={{

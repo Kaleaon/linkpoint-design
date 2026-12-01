@@ -312,6 +312,7 @@ export default function Chat() {
 
   const [rosterOpen, setRosterOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
+  const [composeText, setComposeText] = useState("");
 
   const curTab = state.tabs.Chat;
   const chipList =
@@ -323,6 +324,26 @@ export default function Chat() {
       : curTab === "GROUP"
         ? GROUP_THREADS[activeChip]
         : LOCAL_MSGS;
+  // Channel key + replier mirror the mockup (index.html:2664-2667); sent
+  // messages append to the base thread exactly as the mockup does (2669).
+  const channelKey =
+    curTab === "LOCAL" || !curTab ? "LOCAL" : curTab + ":" + activeChip;
+  const chatReplier =
+    curTab === "IM"
+      ? activeChip
+      : curTab === "GROUP"
+        ? (source.find((m) => !m.me && !m.sys) || {}).sender ||
+          "Marlowe Quill"
+        : "Nyx Vaher";
+  const messages = source.concat(state.chatSent?.[channelKey] || []);
+
+  // Plain Enter sends, like the mockup's composeKeyDown (index.html:3583);
+  // whitespace-only stays in the box, as the mockup's sendChat does.
+  const sendCompose = () => {
+    if (!composeText.trim()) return;
+    actions.sendChat(channelKey, chatReplier, composeText);
+    setComposeText("");
+  };
 
   const activeGroup = GROUPS_DATA.find((g) => g.name === activeChip) || {
     name: activeChip,
@@ -513,7 +534,7 @@ export default function Chat() {
           }
           style={chatBodyStyle}
         >
-          {source.map((m, i) => {
+          {messages.map((m, i) => {
             const acc = m.sys ? V.info : m.me ? V.pri : V.sec2;
             const align = bleed
               ? { display: "flex", width: "100%" }
@@ -599,16 +620,20 @@ export default function Chat() {
               </div>
             );
           })}
-          <div
-            style={{
-              font: "400 12px/1.4 " + t.font,
-              color: V.ink2,
-              padding: bleed ? "6px 10px" : "4px 2px",
-            }}
-          >
-            &gt; Nyx is typing
-            <span style={{ animation: "blink 1s steps(1) infinite" }}>_</span>
-          </div>
+          {state.chatTyping ? (
+            <div
+              style={{
+                font: "400 12px/1.4 " + t.font,
+                color: V.ink2,
+                padding: bleed ? "6px 10px" : "4px 2px",
+              }}
+            >
+              &gt; {state.chatTypingWho} is typing
+              <span style={{ animation: "blink 1s steps(1) infinite" }}>
+                _
+              </span>
+            </div>
+          ) : null}
         </TabPanel>
 
         {curTab === "GROUP" && rosterOpen && (
@@ -1077,9 +1102,31 @@ export default function Chat() {
       <div style={composerStyle}>
         <div style={composerFieldStyle}>
           <Icon name="smile" size={16} style={{ opacity: 0.55 }} />
-          <span style={{ font: "400 13px/1 " + t.font, color: V.ink2 }}>
-            say to local…
-          </span>
+          <input
+            value={composeText}
+            onChange={(e) => setComposeText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                sendCompose();
+              }
+            }}
+            placeholder={
+              curTab === "LOCAL" || !curTab
+                ? "say to local…"
+                : "message " + activeChip + "…"
+            }
+            aria-label="Chat message"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              border: "none",
+              background: "transparent",
+              outline: "none",
+              font: "400 13px/1 " + t.font,
+              color: V.ink,
+            }}
+          />
           <span
             style={{
               marginLeft: "auto",
@@ -1092,6 +1139,16 @@ export default function Chat() {
           </span>
         </div>
         <div
+          onClick={sendCompose}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              sendCompose();
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label="Send message"
           style={{
             width: "48px",
             height: "44px",

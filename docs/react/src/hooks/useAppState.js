@@ -10,7 +10,7 @@ import {
   CBTN,
   GRIDS,
 } from "../theme/constants.js";
-import { CACHE_ROWS, INVENTORY_SOURCE } from "../data/content.js";
+import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -56,6 +56,16 @@ export const unobscureToken = (token) => {
   } catch {
     return token;
   }
+};
+
+// Ported from the mockup's clock() (index.html:2318): "HH:MM" message stamps.
+const chatClock = () => {
+  const d = new Date();
+  return (
+    String(d.getHours()).padStart(2, "0") +
+    ":" +
+    String(d.getMinutes()).padStart(2, "0")
+  );
 };
 
 const DEFAULT_STORED_ACCOUNTS = [
@@ -117,6 +127,11 @@ export function useAppState() {
   const [dismissed, setDismissed] = useState({});
   const [pinned, setPinned] = useState({});
   const [lureState, setLureState] = useState({});
+  // Chat composer — ported from the mockup's sendChat (index.html:2320):
+  // sent messages per channel key, plus the simulated reply typing state.
+  const [chatSent, setChatSent] = useState({});
+  const [chatTyping, setChatTyping] = useState(false);
+  const [chatTypingWho, setChatTypingWho] = useState("");
   const [toggles, setToggles] = useState({
     largeType: false,
     push: true,
@@ -390,6 +405,8 @@ export function useAppState() {
   const searchTimerRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const chatTypingTimerRef = useRef(null); // sendChat typing-pause timeout
+  const chatReplyTimerRef = useRef(null); // sendChat simulated-reply timeout
   const pollTimerRef = useRef(null);
 
   useEffect(
@@ -839,6 +856,45 @@ export function useAppState() {
       setScreen("Map");
     },
     [loginMode, notify]
+  );
+  const sendChat = useCallback((channelKey, replier, text) => {
+    // Ported from the mockup's sendChat(channelKey, replier) (index.html:2320):
+    // plain Enter sends (composeKeyDown, index.html:3583). The "⌘↩ sends"
+    // label was wrong in both renderers — no modifier is checked anywhere —
+    // so the label now reads "↩ sends".
+    const trimmed = (text || "").trim();
+    if (!trimmed) return;
+    setChatSent((s) => ({
+      ...s,
+      [channelKey]: (s[channelKey] || []).concat([
+        { ts: chatClock(), sender: "Ruth Resident", text: trimmed, me: true },
+      ]),
+    }));
+    clearTimeout(chatTypingTimerRef.current);
+    clearTimeout(chatReplyTimerRef.current);
+    chatTypingTimerRef.current = setTimeout(() => {
+      setChatTyping(true);
+      setChatTypingWho(replier);
+      chatReplyTimerRef.current = setTimeout(() => {
+        const reply =
+          CHAT_REPLIES[Math.floor(Math.random() * CHAT_REPLIES.length)];
+        setChatTyping(false);
+        setChatSent((s) => ({
+          ...s,
+          [channelKey]: (s[channelKey] || []).concat([
+            { ts: chatClock(), sender: replier, text: reply },
+          ]),
+        }));
+      }, 1300);
+    }, 550);
+  }, []);
+
+  useEffect(
+    () => () => {
+      clearTimeout(chatTypingTimerRef.current);
+      clearTimeout(chatReplyTimerRef.current);
+    },
+    []
   );
   const saveLandmark = useCallback(
     (name) => {
@@ -1670,6 +1726,9 @@ export function useAppState() {
       dismissed,
       pinned,
       lureState,
+      chatSent,
+      chatTyping,
+      chatTypingWho,
       toggles,
       cond,
       hudOn,
@@ -1787,6 +1846,7 @@ export function useAppState() {
       toggleSetting,
       pin,
       respondLure,
+      sendChat,
       teleportToRegion,
       saveLandmark,
       cycleLayout,
