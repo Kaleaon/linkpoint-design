@@ -10,7 +10,7 @@ The Ktheme design system defines 24 standardized color palette presets grouped i
 
    - `ink-terminal-modern` (Ink Terminal): Phosphor green on near-black.
    - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
-   - `windows-phone-metro` (Metro Cyan): Flat cyan on deep blue/black.
+   - `windows-phone-metro` (Windows Phone Metro): Flat cyan on deep blue/black.
    - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
    - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
 

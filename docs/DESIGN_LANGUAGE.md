@@ -175,10 +175,19 @@ that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
 (9 × 37 = 333 combinations across the live palette set, §3.1).
 
-1. **TERMINAL & NEON** (5): `ink-terminal-modern` (Ink Terminal Modern), `neo-noir-neon` (Neo-Noir Neon), `windows-phone-metro` (Windows Phone Metro — the mockup's "Metro Cyan" display name), `aurora-glass-night` (Aurora Glass Night), `slate-cyan` (Slate Cyan).
-2. **CONSOLE & AMBER** (5): `lcars` (LCARS — the mockup's "LCARS Amber" display name), `midnight-amber` (Midnight Amber), `royal-bronze` (Royal Bronze), `forest-copper` (Forest Copper), `obsidian-crimson` (Obsidian Crimson).
-3. **METAL & JEWEL** (9): `navy-gold` (Navy Gold), `art-deco` (Art Deco), `emerald-silver` (Emerald Silver), `royal-silver` (Royal Silver), `deep-purple-platinum` (Deep Purple Platinum), `charcoal-champagne` (Charcoal Champagne), `slate-gunmetal` (Slate Gunmetal), `rose-gold` (Rose Gold), `burgundy-rose-gold` (Burgundy Rose Gold).
-4. **DAYLIGHT** (5): `frutiger-aero` (Frutiger Aero), `paper-ink` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` (Art Nouveau), `calm-clinical` (Calm Clinical), `solarpunk-civic` (Solarpunk Civic).
+Each file maps to one mockup palette key (`PALETTES` in
+`docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
+its `metadata.id`, which equals the file slug and the first comma-part
+of the palette's `mkPal` note; the key follows the file id in each
+entry below. Two slugs are shared by a sibling variant with no JSON of
+its own — `lcars` (`lcars` + `lcars_blue`) and `windows-phone-metro`
+(`metro` + `metro_magenta`) — and resolve to the canonical key; the
+thirteen keys with no JSON are listed in §3.1.
+
+1. **TERMINAL & NEON** (5): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan).
+2. **CONSOLE & AMBER** (5): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson).
+3. **METAL & JEWEL** (9): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold).
+4. **DAYLIGHT** (5): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic).
 
 ### 3.1 The React mockup's live palette set (37 entries)
 
