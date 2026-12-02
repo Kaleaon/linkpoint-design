@@ -1290,13 +1290,29 @@ export function useAppState() {
       const up = () => {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
       };
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
       e.preventDefault();
     },
     [hudPos]
   );
+  // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
+  // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
+  const hudNudge = useCallback((id, e) => {
+    const step = e.shiftKey ? 1 : 10;
+    const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const def = HUDS.find((h) => h.id === id) || {};
+    setHudPos((s) => {
+      const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
+      return { ...s, [id]: { x: cur.x + d[0], y: cur.y + d[1] } };
+    });
+  }, []);
   const toggleHud = useCallback(
     (id) => setHudOn((s) => ({ ...s, [id]: !s[id] })),
     []
@@ -1860,6 +1876,7 @@ export function useAppState() {
       flToggleShade,
       flClose,
       hudDrag,
+      hudNudge,
       toggleHud,
       setHudPicker,
       setTarget,

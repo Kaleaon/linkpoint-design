@@ -733,6 +733,10 @@ export default function World3D() {
           <div
             key={h.id}
             onPointerDown={(e) => actions.hudDrag(h.id, e)}
+            onKeyDown={(e) => actions.hudNudge(h.id, e)}
+            tabIndex={0}
+            role="group"
+            aria-label={h.name + " panel — arrow keys move it"}
             style={{
               position: "absolute",
               left: p.x + "px",
@@ -1024,8 +1028,8 @@ export default function World3D() {
                 marginBottom: "6px",
               }}
             >
-              Tick a HUD to paint it over the world view. Drag its title bar to
-              move it.
+              Tick a HUD to paint it over the world view. Drag anywhere on the panel
+              — or focus it and use the arrow keys — to move it.
             </div>
             {HUDS.map((h) => {
               const on = !!state.hudOn[h.id];

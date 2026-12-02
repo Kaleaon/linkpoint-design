@@ -772,7 +772,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                 </sc-if>
               </div>
               <sc-for list="{{ hudPanels }}" as="hp" hint-placeholder-count="2">
-                <div style="{{ hp.style }}" onPointerDown="{{ hp.down }}">
+                <div style="{{ hp.style }}" onPointerDown="{{ hp.down }}" onKeyDown="{{ hp.keyDown }}" tabindex="0" role="group" aria-label="{{ hp.label }}">
                   <div style="{{ hp.barStyle }}">
                     <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
                     <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ hp.name }}</span>
@@ -1571,7 +1571,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
               <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">WORN HUDS</span>
               <span onClick="{{ closeHudPicker }}" onKeyDown="{{ closeHudPickerKeyDown }}" role="button" tabindex="0" aria-label="Done picking HUDs" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">DONE</span>
             </div>
-            <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:6px">Tick a HUD to paint it over the world view. Drag its title bar to move it.</div>
+            <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:6px">Tick a HUD to paint it over the world view. Drag anywhere on the panel — or focus it and use the arrow keys — to move it.</div>
             <sc-for list="{{ hudList }}" as="hl" hint-placeholder-count="5">
               <div onClick="{{ hl.pick }}" style="{{ hl.rowStyle }}">
                 <span style="{{ hl.boxStyle }}"><sc-if value="{{ hl.on }}" hint-placeholder-val="{{ false }}"><i data-lucide="check" style="width:14px;height:14px"></i></sc-if></span>
@@ -2115,9 +2115,22 @@ class Component extends DCLogic {
     const start = this.state.hudPos[id] || { x: (HUDS.find(h => h.id === id) || {}).x || 12, y: (HUDS.find(h => h.id === id) || {}).y || 90 };
     const sx = e.clientX, sy = e.clientY;
     const move = (ev) => this.setState(s => ({ hudPos: { ...s.hudPos, [id]: { x: start.x + (ev.clientX - sx), y: start.y + (ev.clientY - sy) } } }));
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
-    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     e.preventDefault();
+  }
+  // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
+  // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
+  hudNudge(id, e) {
+    const step = e.shiftKey ? 1 : 10;
+    const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    const def = HUDS.find(h => h.id === id) || {};
+    this.setState(s => {
+      const cur = s.hudPos[id] || { x: def.x || 12, y: def.y || 90 };
+      return { hudPos: { ...s.hudPos, [id]: { x: cur.x + d[0], y: cur.y + d[1] } } };
+    });
   }
   toggleHud(id) { this.setState(s => ({ hudOn: { ...s.hudOn, [id]: !s.hudOn[id] } })); }
 
@@ -3425,6 +3438,8 @@ class Component extends DCLogic {
       return {
         name: h.name,
         down: (e) => this.hudDrag(h.id, e),
+        keyDown: (e) => this.hudNudge(h.id, e),
+        label: h.name + " panel — arrow keys move it",
         hide: (e) => { e.stopPropagation(); this.toggleHud(h.id); },
         hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleHud(h.id); } },
         style: { position: "absolute", left: p.x + "px", top: p.y + "px", width: h.w + "px", zIndex: 6,
