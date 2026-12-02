@@ -92,8 +92,8 @@ function StandaloneThemeStudio() {
           </label>
           <div className="theme-colors">
             {EDITABLE_THEME_TOKENS.map(([key, label]) => {
-              // D81/D82: an imported/saved theme may predate an optional token
-              // (onerr, onok). The effective value is the base palette's — the
+              // D81/D82/D85: an imported/saved theme may predate an optional token
+              // (onerr, onok, onwarn). The effective value is the base palette's — the
               // runtime merge fills a missing key from it — so the editor
               // shows that until the user picks a colour, instead of
               // crashing on theme.colors[key].toUpperCase().

@@ -173,6 +173,36 @@ describe("validateThemeJson", () => {
     expect(result.errors.some((e) => e.includes("onok"))).toBe(true);
   });
 
+  // D85: onwarn is optional for the same reason as onerr (D81) and onok
+  // (D82) — a v1 theme saved before it existed stays valid; the base
+  // palette supplies it.
+  it("accepts a v1 theme that predates the optional onwarn token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.onwarn).toBeUndefined();
+  });
+
+  it("normalizes a present optional onwarn token", () => {
+    const withOnwarn = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onwarn: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withOnwarn));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.onwarn).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional onwarn token", () => {
+    const badOnwarn = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onwarn: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badOnwarn));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("onwarn"))).toBe(true);
+  });
+
   it("rejects malformed hex color codes", () => {
     const badHex = {
       ...VALID_THEME_OBJ,
