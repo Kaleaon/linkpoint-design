@@ -3304,6 +3304,7 @@ class Component extends DCLogic {
         name: h.name,
         down: (e) => this.hudDrag(h.id, e),
         hide: (e) => { e.stopPropagation(); this.toggleHud(h.id); },
+        hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleHud(h.id); } },
         style: { position: "absolute", left: p.x + "px", top: p.y + "px", width: h.w + "px", zIndex: 6,
           background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
           boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
