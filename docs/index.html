@@ -1598,14 +1598,14 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
 
     <sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
     <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
-      <div style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+      <div role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
         <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
           <i data-lucide="{{ dialog.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
           <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ dialog.kind }}</span>
           <span onClick="{{ closeDialog }}" role="button" tabindex="0" onKeyDown="{{ closeDialogKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
         </div>
-        <div style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ dialog.title }}</div>
-        <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ dialog.body }}</div>
+        <div id="dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ dialog.title }}</div>
+        <div id="dialog-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ dialog.body }}</div>
         <sc-if value="{{ dialog.meta }}" hint-placeholder-val="{{ false }}">
           <div style="margin-top:10px;border:1px dashed var(--outv,#365047);border-radius:var(--rs,4px);padding:9px;font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ dialog.meta }}</div>
         </sc-if>
@@ -2370,8 +2370,15 @@ class Component extends DCLogic {
     }, 550);
   }
 
-  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); }
+  // D75: Escape dismisses the system-moment dialog. Vanilla had no Escape
+  // handling anywhere (React's AccessibleDialogPortal closes on Escape via a
+  // window keydown listener, capture phase, "Escape" || "Esc"). The handler is
+  // a class-field arrow so the same reference registers in componentDidMount
+  // and unregisters in componentWillUnmount. Focus trap + return focus are
+  // still open (D74 follow-up a) — this closes Escape + dialog semantics only.
+  dialogEscapeKeyDown = (e) => { if ((e.key === "Escape" || e.key === "Esc") && this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); } };
+  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogEscapeKeyDown, true); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogEscapeKeyDown, true); }
   componentDidUpdate() { this.icons(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
