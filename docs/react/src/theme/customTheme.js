@@ -18,13 +18,17 @@ export const EDITABLE_THEME_TOKENS = [
   // A saved theme that predates it stays valid; the runtime merge fills
   // the missing key from the active base palette (see OPTIONAL_THEME_TOKENS).
   ["onerr", "Danger text"],
+  // D82: "Success text" (onok) is optional for the same reason — it
+  // postdates v1 themes; the D25 mint put it on 15 palettes and this
+  // cycle mints it on the remaining 22, so every base palette carries it.
+  ["onok", "Success text"],
 ];
 
 // Tokens added after v1 themes shipped. The validator treats a missing
 // optional token as valid — the base palette supplies it at runtime via
 // the {...base.c, ...custom.colors} merge in computeThemeTokens — while
 // a present-but-malformed one is still rejected.
-export const OPTIONAL_THEME_TOKENS = new Set(["onerr"]);
+export const OPTIONAL_THEME_TOKENS = new Set(["onerr", "onok"]);
 
 export function sanitizeTheme(input) {
   const result = validateThemeJson(input);

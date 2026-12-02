@@ -144,6 +144,35 @@ describe("validateThemeJson", () => {
     expect(result.errors.some((e) => e.includes("onerr"))).toBe(true);
   });
 
+  // D82: onok is optional for the same reason as onerr (D81) — a v1 theme
+  // saved before it existed stays valid; the base palette supplies it.
+  it("accepts a v1 theme that predates the optional onok token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.onok).toBeUndefined();
+  });
+
+  it("normalizes a present optional onok token", () => {
+    const withOnok = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onok: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withOnok));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.onok).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional onok token", () => {
+    const badOnok = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onok: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badOnok));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("onok"))).toBe(true);
+  });
+
   it("rejects malformed hex color codes", () => {
     const badHex = {
       ...VALID_THEME_OBJ,
