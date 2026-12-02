@@ -6,12 +6,13 @@ Grounded against `memory/PRD.md` and `frontend/` in `Kaleaon1/Linkpoint-redux`
 ## Current state
 
 `docs/index.html` — the single mockup page (see "One HTML page" below) —
-already covers all 13 screens the mockup set out to build, across 6 layout
-packs × 24 colour packs × 4 device sizes:
+already covers all 22 screens the mockup set out to build, across 9 layout
+packs × 37 colour packs (333 combinations) × 5 form factors:
 
 Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices,
 Teleport, Settings, Diagnostics, Login — plus Outfits, Objects, Parcel,
-Transactions, Mute List, Search and (since 2026-09-21) Cache.
+Transactions, Mute List, Search and (since 2026-09-21) Cache, Offline Grid
+and Grid Console.
 
 Comparing screen-by-screen against the real app's PRD, the mockup already
 models most of what the real app does or plans to do: LINK badge (circuit
