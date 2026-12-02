@@ -106,6 +106,7 @@ export default function Card({ c }) {
         ) : null}
         {c.select ? (
           <select
+            aria-label={c.title || "Select option"}
             value={c.value}
             onChange={(e) => {
               // <option value> is always a string, so hand the card back the

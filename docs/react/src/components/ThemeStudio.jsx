@@ -133,6 +133,8 @@ function StandaloneThemeStudio() {
             className="visually-hidden"
             type="file"
             accept="application/json,.json"
+            aria-label="Import theme JSON file"
+            tabIndex={-1}
             onChange={importFile}
           />
           <p className="theme-hint">

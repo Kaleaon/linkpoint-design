@@ -744,6 +744,7 @@ export default function OfflineGrid() {
         </div>
         <input
           type="range"
+          aria-label="Cache Allocation"
           min="256"
           max="100000"
           value={cacheSize}

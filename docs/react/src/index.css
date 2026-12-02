@@ -409,3 +409,20 @@ select:focus-visible {
 .theme-studio-alert-dismiss:hover {
   color: #ffffff;
 }
+
+/* D94: the class ThemeStudio's file input relies on — it had no rule
+   anywhere in docs/, so the "hidden" input rendered as a visible file
+   picker. Standard clip pattern, same values Skeletons renders inline
+   for its sr-only status text. The input itself stays focusable only
+   via its IMPORT trigger (tabIndex -1), so this hides it visually. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
