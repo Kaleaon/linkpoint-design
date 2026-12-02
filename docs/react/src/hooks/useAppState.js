@@ -1241,6 +1241,23 @@ export function useAppState() {
     [flR, flFocus]
   );
 
+  // Keyboard resize for a floater (D104): the 15x15 grip is mouse-only
+  // otherwise (WCAG 2.1.1), so arrows resize 10px, Shift+arrows 1px,
+  // clamped to flDrag's size mins (w >= 216, h >= 96).
+  const flResize = useCallback(
+    (id, e) => {
+      const step = e.shiftKey ? 1 : 10;
+      const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const r = flR(id);
+      setFlRect((st) => ({ ...st, [id]: { x: r.x, y: r.y, w: Math.max(216, r.w + d[0]), h: Math.max(96, r.h + d[1]) } }));
+      flFocus(id);
+    },
+    [flR, flFocus]
+  );
+
   const flToggle = useCallback(
     (id) => {
       setFlOpen((open) => {
@@ -1871,6 +1888,7 @@ export function useAppState() {
       setMenu,
       flR,
       flDrag,
+      flResize,
       flFocus,
       flToggle,
       flToggleShade,

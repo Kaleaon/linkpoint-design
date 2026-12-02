@@ -368,7 +368,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
           </sc-for>
         </div>
         </sc-if>
-        <div onMouseDown="{{ f.resize }}" style="{{ f.gripStyle }}"></div>
+        <div onMouseDown="{{ f.resize }}" onKeyDown="{{ f.resizeKey }}" role="button" tabindex="0" aria-label="Resize {{ f.title }} window — arrow keys resize it" style="{{ f.gripStyle }}"></div>
       </div>
     </sc-for>
     <div style="{{ flTaskbar }}">
@@ -2083,6 +2083,18 @@ class Component extends DCLogic {
     window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
     this.flFocus(id);
   }
+  // Keyboard resize for a floater (D104): the 15x15 grip is mouse-only
+  // otherwise (WCAG 2.1.1), so arrows resize 10px, Shift+arrows 1px,
+  // clamped to flDrag's size mins (w >= 216, h >= 96).
+  flResizeKey(id, e) {
+    const step = e.shiftKey ? 1 : 10;
+    const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = this.flR(id);
+    this.setState(st => ({ flRect: { ...st.flRect, [id]: { x: r.x, y: r.y, w: Math.max(216, r.w + d[0]), h: Math.max(96, r.h + d[1]) } } }));
+    this.flFocus(id);
+  }
   flFocus(id) {
     if (id !== "Inventory") {
       this.setState({ invSelectMode: false, invSelected: [], invMoveModal: false });
@@ -3619,6 +3631,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
           focus: () => this.flFocus(f.id),
           drag: (e) => this.flDrag(f.id, e, "move"),
           resize: (e) => this.flDrag(f.id, e, "size"),
+          resizeKey: (e) => this.flResizeKey(f.id, e),
           min: (e) => { e.stopPropagation(); this.dispatchIntent("FLOATER_MINIMIZE", { id: f.id }); },
           minKey: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.dispatchIntent("FLOATER_MINIMIZE", { id: f.id }); } },
           close: (e) => { e.stopPropagation(); this.dispatchIntent("FLOATER_CLOSE", { id: f.id }); },

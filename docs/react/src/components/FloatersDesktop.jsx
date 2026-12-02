@@ -688,6 +688,10 @@ export default function FloatersDesktop() {
                 )}
                 <div
                   onMouseDown={(e) => actions.flDrag(f.id, e, "size")}
+                  onKeyDown={(e) => actions.flResize(f.id, e)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Resize ${f.title} window — arrow keys resize it`}
                   style={{
                     position: "absolute",
                     right: 0,
