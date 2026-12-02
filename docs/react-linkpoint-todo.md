@@ -14,8 +14,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-11-25T06:14:41Z — upstream read through [`67ea26d`](https://github.com/Kaleaon/react-linkpoint/commit/67ea26df795721a1a3f021843e5b818fda81d751)
-- **Open:** 571 · **Completed:** 2
+- **Last change:** 2026-12-02T06:18:41Z — upstream read through [`0bb92e0`](https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508)
+- **Open:** 573 · **Completed:** 2
 
 ## Open
 
@@ -751,6 +751,10 @@ Mirror into: `docs/index.html` — the `render()` view-model · `docs/react/src/
 
 Mirror into: `docs/ROADMAP.md` — decide whether the mockup has to model this surface yet
 
+- [ ] **`dcd580c`** build(web): bump Filament matc pin to 1.81.0 and rebuild materials
+  - 2026-12-01 · Kaleaon · [commit](https://github.com/Kaleaon/react-linkpoint/commit/dcd580c37b655dff7cfe4b1f0012b27b10bbfc64)
+  - 4 files: `scripts/build-materials.mjs`, `src/linkpoint/renderer/materials/sky.filamat`, `src/linkpoint/renderer/materials/terrain.filamat`, `src/linkpoint/renderer/materials/water.filamat`
+  - also touches: Build & platform
 - [ ] **`ed7138b`** feat(contacts): add dual-scope friendship termination modal and reliable UDP dispatch
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/ed7138bf7023a6b3dfe80587a78037d5692cc379)
   - 9 files: `core/viewer-api.cjs`, `core/viewer-session.cjs`, `src/linkpoint/__tests__/contacts-screen.test.tsx`, `src/linkpoint/__tests__/terminate-friendship.test.tsx`, `src/linkpoint/phase2/friends-extended.ts`, `src/linkpoint/sl-bridge.ts` _(+3 more)_
@@ -1869,6 +1873,9 @@ Mirror into: `docs/ROADMAP.md` · `docs/github.md` · `docs/mockup-to-react.yaml
 
 Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json`
 
+- [ ] **`0bb92e0`** build(android-kotlin): bump Filament to 1.81.0, rebuild materials, migrate Scene.removeEntity
+  - 2026-12-01 · Kaleaon · [commit](https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508)
+  - 13 files: `android-kotlin/app/src/main/assets/materials/flat.filamat`, `android-kotlin/app/src/main/assets/materials/particle.filamat`, `android-kotlin/app/src/main/assets/materials/particle_add.filamat`, `android-kotlin/app/src/main/assets/materials/prim.filamat`, `android-kotlin/app/src/main/assets/materials/prim_blend.filamat`, `android-kotlin/app/src/main/assets/materials/sky.filamat` _(+7 more)_
 - [ ] **`d5a283c`** feat(android): centralize secondary loading states with LinkpointLoadingState
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/d5a283ca92315cb7ba65f4f9ace6565bd357bd43)
   - 5 files: `android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/ErrorRecoveryComponents.kt`, `android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/InfoScreens.kt`, `android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/components/LinkpointLoadingState.kt`, `android-kotlin/app/src/main/res/values/strings.xml`, `android-kotlin/app/src/test/kotlin/app/linkpoint/viewer/ui/components/LinkpointLoadingStateTest.kt`
@@ -2115,7 +2122,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-11-25T06:14:41Z",
+ "generated": "2026-12-02T06:18:41Z",
  "items": [
   {
    "also": [
@@ -14860,9 +14867,54 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
    "short": "3b2c66b",
    "subject": "fix(building): bind derez confirmation modal to ThemeContext tokens",
    "url": "https://github.com/Kaleaon/react-linkpoint/commit/3b2c66b97e370a68fbdbcca5c5b81e0a61c7a619"
+  },
+  {
+   "also": [
+    "platform"
+   ],
+   "area": "viewer",
+   "author": "Kaleaon",
+   "date": "2026-12-01",
+   "done": false,
+   "files": [
+    "scripts/build-materials.mjs",
+    "src/linkpoint/renderer/materials/sky.filamat",
+    "src/linkpoint/renderer/materials/terrain.filamat",
+    "src/linkpoint/renderer/materials/water.filamat"
+   ],
+   "sha": "dcd580c37b655dff7cfe4b1f0012b27b10bbfc64",
+   "short": "dcd580c",
+   "subject": "build(web): bump Filament matc pin to 1.81.0 and rebuild materials",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/dcd580c37b655dff7cfe4b1f0012b27b10bbfc64"
+  },
+  {
+   "also": [],
+   "area": "other",
+   "author": "Kaleaon",
+   "date": "2026-12-01",
+   "done": false,
+   "files": [
+    "android-kotlin/app/src/main/assets/materials/flat.filamat",
+    "android-kotlin/app/src/main/assets/materials/particle.filamat",
+    "android-kotlin/app/src/main/assets/materials/particle_add.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim_blend.filamat",
+    "android-kotlin/app/src/main/assets/materials/sky.filamat",
+    "android-kotlin/app/src/main/assets/materials/terrain.filamat",
+    "android-kotlin/app/src/main/assets/materials/water.filamat",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/EnvironmentRenderer.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Particles.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Terrain.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/WorldRenderer.kt",
+    "android-kotlin/gradle/libs.versions.toml"
+   ],
+   "sha": "0bb92e0b303885e153201a8850a2571cf1f85508",
+   "short": "0bb92e0",
+   "subject": "build(android-kotlin): bump Filament to 1.81.0, rebuild materials, migrate Scene.removeEntity",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508"
   }
  ],
- "last_sha": "67ea26df795721a1a3f021843e5b818fda81d751",
+ "last_sha": "0bb92e0b303885e153201a8850a2571cf1f85508",
  "upstream": {
   "branch": "main",
   "url": "https://github.com/Kaleaon/react-linkpoint"
