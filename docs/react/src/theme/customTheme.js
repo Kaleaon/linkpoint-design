@@ -14,7 +14,17 @@ export const EDITABLE_THEME_TOKENS = [
   ["ok", "Success"],
   ["warn", "Warning"],
   ["err", "Danger"],
+  // D81: "Danger text" (onerr) is optional — it postdates v1 themes.
+  // A saved theme that predates it stays valid; the runtime merge fills
+  // the missing key from the active base palette (see OPTIONAL_THEME_TOKENS).
+  ["onerr", "Danger text"],
 ];
+
+// Tokens added after v1 themes shipped. The validator treats a missing
+// optional token as valid — the base palette supplies it at runtime via
+// the {...base.c, ...custom.colors} merge in computeThemeTokens — while
+// a present-but-malformed one is still rejected.
+export const OPTIONAL_THEME_TOKENS = new Set(["onerr"]);
 
 export function sanitizeTheme(input) {
   const result = validateThemeJson(input);

@@ -1,4 +1,7 @@
-import { EDITABLE_THEME_TOKENS } from "./customTheme.js";
+import {
+  EDITABLE_THEME_TOKENS,
+  OPTIONAL_THEME_TOKENS,
+} from "./customTheme.js";
 
 export const MAX_THEME_FILE_SIZE = 500 * 1024; // 500 KB
 
@@ -99,11 +102,16 @@ export function validateThemeJson(jsonInput, options = {}) {
   ) {
     errors.push("Theme payload is missing a valid 'colors' object.");
   } else {
-    // Check required tokens and format
+    // Check required tokens and format. Optional tokens (D81) may be
+    // absent — a saved theme that predates them stays valid and the base
+    // palette supplies the value at runtime; a present one is still
+    // format-checked below.
     for (const [key, label] of EDITABLE_THEME_TOKENS) {
       const val = parsed.colors[key];
       if (val === undefined || val === null) {
-        errors.push(`Missing required color token "${key}" (${label}).`);
+        if (!OPTIONAL_THEME_TOKENS.has(key)) {
+          errors.push(`Missing required color token "${key}" (${label}).`);
+        }
       } else if (typeof val !== "string") {
         errors.push(
           `Color token "${key}" must be a string, got ${typeof val}.`
@@ -124,10 +132,14 @@ export function validateThemeJson(jsonInput, options = {}) {
     };
   }
 
-  // Normalize tokens
+  // Normalize tokens. Optional tokens absent from the payload stay absent
+  // (D81) — the runtime merge fills them from the base palette.
   const normalizedColors = {};
   for (const [key] of EDITABLE_THEME_TOKENS) {
-    normalizedColors[key] = normalizeHexColor(parsed.colors[key]);
+    const val = parsed.colors[key];
+    if (val !== undefined && val !== null) {
+      normalizedColors[key] = normalizeHexColor(val);
+    }
   }
 
   const themeName =

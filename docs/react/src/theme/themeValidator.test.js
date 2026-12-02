@@ -114,6 +114,36 @@ describe("validateThemeJson", () => {
     ).toBe(true);
   });
 
+  // D81: onerr is optional — a v1 theme saved before it existed (the
+  // 11-token shape above) stays valid, and the base palette supplies the
+  // value at runtime via the computeThemeTokens merge.
+  it("accepts a v1 theme that predates the optional onerr token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.onerr).toBeUndefined();
+  });
+
+  it("normalizes a present optional onerr token", () => {
+    const withOnerr = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onerr: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withOnerr));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.onerr).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional onerr token", () => {
+    const badOnerr = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onerr: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badOnerr));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("onerr"))).toBe(true);
+  });
+
   it("rejects malformed hex color codes", () => {
     const badHex = {
       ...VALID_THEME_OBJ,
