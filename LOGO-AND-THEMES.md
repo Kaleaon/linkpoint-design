@@ -368,3 +368,41 @@ New guard found by the refreshed snapshot: lcars-tng's corrected
 onSurfaceVariant is #000000 on its #000000 background, so the logo
 subtitle now falls back ink2 -> ink when ink2 fails on bg (14.35:1
 effective). Flagged upstream as a likely theme-data error.
+
+## 10. Snapshot refresh (2026-12-02, design check D90)
+
+The D58/D80-queued snapshot re-run, done with the collector itself
+(`logo-verify/collect-themes.mjs` — the Nov 28 tool, run from its own
+folder; the snapshot is regenerated from canonical sources, never
+hand-edited). The Nov 28 snapshot had gone stale across the K18 minting,
+the K20 metro-zune canonicalisation, the D24–D60 token lifts and the D80
+legacy-deco removal.
+
+- **Census: 71 → 87 entries** — 44 Ktheme JSON themes (42 + 2 extra),
+  37 mockup palettes, 6 legacy palettes; zero missing logo roles.
+  Added: the 10 mockup palettes minted since Nov 28 (cobalt, gold,
+  lcars_tng, metro_cyan, stargate_atlantis, stargate_sg1,
+  material_design, material_design_dark, liquid_glass,
+  liquid_glass_dark) + 7 Ktheme JSON themes (lcars-blue, liquid-glass,
+  liquid-glass-dark, material-design, material-design-dark,
+  metro-magenta, metro-zune). Removed: legacy:deco (D80 deleted the
+  entry it mirrored). Changed: 29 entries, every value verified
+  against vanilla mkPal + React PALETTES (mockup/legacy) or the cited
+  source JSON (Ktheme) on all nine logo roles — including deco sec2
+  #B8A17A → #63636F (D58), metro_zune pri #D83B01 → #F09609 (K20),
+  and the metro palette renamed "Windows Phone Metro" to make room
+  for metro_cyan.
+- **Visibility check** (`check-themes.mjs`, 87 themes × both variants ×
+  6 times = 1044 frames, 0 render failures): 10 NOTE-level issues, no
+  hard failures. The Nov 28 lcars-tng subtitle note is CLOSED — the
+  runtime ink2 is now #FFCC99 (sub 10.29). The 4 title-guard notes are
+  unchanged (legacy:aero + the three legacy JSON fixtures — the exact
+  four the in-core outline guard exists for). New: 6 "rings faint"
+  notes (outv/bg < 1.5) — paper, emerald, rose from outv value changes
+  since Nov 28, plus cobalt, gold, metro_cyan among the new palettes;
+  whether outv gets a lift on those six is a token question for a
+  later cycle, not a snapshot defect (the snapshot records reality).
+- **Contact sheets regenerated** from the fresh snapshot
+  (`generate_contact_sheet.py`); the repo's theme-logo-report.json was
+  also stale (67 entries, pre-Nov-28) and is now the fresh 87-entry
+  report.

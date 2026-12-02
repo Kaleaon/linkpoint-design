@@ -6,9 +6,9 @@
   "V": {
    "pri": "#6CFF9A",
    "priC": "#1F6640",
-   "sec": "#7B92A8",
+   "sec": "#536373",
    "sec2": "#8AD0B0",
-   "outv": "#537B6D",
+   "outv": "#365047",
    "surf": "#101A1C",
    "ink": "#D7F5E6",
    "ink2": "#A7C8BC",
@@ -20,11 +20,11 @@
   "name": "LCARS Amber",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#F2A65A",
+   "pri": "#FF9900",
    "priC": "#CC7A2B",
-   "sec": "#A485F7",
-   "sec2": "#CE7F9F",
-   "outv": "#9765B0",
+   "sec": "#CC6699",
+   "sec2": "#CC99CC",
+   "outv": "#4D2F5C",
    "surf": "#1C132A",
    "ink": "#F3E9FF",
    "ink2": "#D0B3E6",
@@ -37,27 +37,27 @@
   "source": "mockup-palettes",
   "V": {
    "pri": "#5599FF",
-   "priC": "#3366CC",
+   "priC": "#3164CA",
    "sec": "#CC99FF",
    "sec2": "#FF9900",
-   "outv": "#7861AD",
+   "outv": "#3D305C",
    "surf": "#161024",
    "ink": "#F0E6FF",
    "ink2": "#C5B5E6",
-   "bg": "#000000"
+   "bg": "#0C0814"
   }
  },
  {
   "id": "palette:metro",
-  "name": "Metro Cyan",
+  "name": "Windows Phone Metro",
   "source": "mockup-palettes",
   "V": {
    "pri": "#00AEEF",
-   "priC": "#0070ca",
-   "sec": "#85BAF6",
-   "sec2": "#23C3FF",
-   "outv": "#8796A4",
-   "surf": "#002448",
+   "priC": "#0078D7",
+   "sec": "#9DB2C4",
+   "sec2": "#4DC3F5",
+   "outv": "#4D5A66",
+   "surf": "#0F0F0F",
    "ink": "#F0F8FF",
    "ink2": "#B8CAD6",
    "bg": "#000000"
@@ -68,12 +68,12 @@
   "name": "Metro Zune Orange",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#D83B01",
-   "priC": "#A02B00",
-   "sec": "#F0A30A",
-   "sec2": "#FF7014",
-   "outv": "#7D7D7D",
-   "surf": "#242424",
+   "pri": "#F09609",
+   "priC": "#9F6306",
+   "sec": "#CCCCCC",
+   "sec2": "#999999",
+   "outv": "#333333",
+   "surf": "#000000",
    "ink": "#FFFFFF",
    "ink2": "#CCCCCC",
    "bg": "#000000"
@@ -86,9 +86,9 @@
   "V": {
    "pri": "#E0115F",
    "priC": "#A00040",
-   "sec": "#FF3FA5",
-   "sec2": "#F25691",
-   "outv": "#727272",
+   "sec": "#D80073",
+   "sec2": "#E0115F",
+   "outv": "#404040",
    "surf": "#141414",
    "ink": "#FFFFFF",
    "ink2": "#B3B3B3",
@@ -100,11 +100,11 @@
   "name": "Frutiger Aero",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#1093D1",
+   "pri": "#1895CF",
    "priC": "#A9E6FF",
-   "sec": "#247B28",
-   "sec2": "#0A6FA0",
-   "outv": "#528EB4",
+   "sec": "#3F9D44",
+   "sec2": "#1D8BFF",
+   "outv": "#A9C7DA",
    "surf": "#F7FCFF",
    "ink": "#173A52",
    "ink2": "#34566E",
@@ -117,10 +117,10 @@
   "source": "mockup-palettes",
   "V": {
    "pri": "#D4AF37",
-   "priC": "#715f33",
-   "sec": "#6BA4E7",
-   "sec2": "#AE9E8A",
-   "outv": "#7D8472",
+   "priC": "#856D34",
+   "sec": "#4A90E2",
+   "sec2": "#9C8970",
+   "outv": "#44483E",
    "surf": "#1A2645",
    "ink": "#E8E3D8",
    "ink2": "#C9C4B9",
@@ -133,10 +133,10 @@
   "source": "mockup-palettes",
   "V": {
    "pri": "#2C2C2C",
-   "priC": "#EBEAE4",
+   "priC": "#454545",
    "sec": "#595959",
-   "sec2": "#686868",
-   "outv": "#858585",
+   "sec2": "#6B6B6B",
+   "outv": "#C9C9C9",
    "surf": "#FAF9F6",
    "ink": "#2C2C2C",
    "ink2": "#454545",
@@ -149,10 +149,10 @@
   "source": "mockup-palettes",
   "V": {
    "pri": "#D4AF37",
-   "priC": "#977b2f",
+   "priC": "#8F7121",
    "sec": "#F4E7CF",
-   "sec2": "#B8A17A",
-   "outv": "#796C51",
+   "sec2": "#63636F",
+   "outv": "#4B4332",
    "surf": "#141314",
    "ink": "#F3E8D0",
    "ink2": "#C9BDA2",
@@ -164,11 +164,11 @@
   "name": "Neo-Noir Neon",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#aa43ff",
+   "pri": "#AA43FF",
    "priC": "#4B1D73",
    "sec": "#00D1FF",
    "sec2": "#FF3D9E",
-   "outv": "#606C91",
+   "outv": "#363D52",
    "surf": "#111420",
    "ink": "#E7EAF7",
    "ink2": "#B9C0D8",
@@ -182,9 +182,9 @@
   "V": {
    "pri": "#C0C0C0",
    "priC": "#505050",
-   "sec": "#A1E2B7",
-   "sec2": "#CAD7C9",
-   "outv": "#A0B3A7",
+   "sec": "#50C878",
+   "sec2": "#8BA888",
+   "outv": "#3E4E44",
    "surf": "#1A5544",
    "ink": "#E8F5E8",
    "ink2": "#C9E4D9",
@@ -200,7 +200,7 @@
    "priC": "#CC9900",
    "sec": "#D4A76A",
    "sec2": "#D4A76A",
-   "outv": "#6D8095",
+   "outv": "#3D4854",
    "surf": "#15202E",
    "ink": "#E8EEF5",
    "ink2": "#B8C5D6",
@@ -214,9 +214,9 @@
   "V": {
    "pri": "#DC143C",
    "priC": "#B00F30",
-   "sec": "#C4838A",
-   "sec2": "#C4838A",
-   "outv": "#787878",
+   "sec": "#A8505A",
+   "sec2": "#A8505A",
+   "outv": "#3D3D3D",
    "surf": "#141414",
    "ink": "#F5F5F5",
    "ink2": "#D0D0D0",
@@ -230,9 +230,9 @@
   "V": {
    "pri": "#7B5737",
    "priC": "#D9C2A9",
-   "sec": "#4E6441",
-   "sec2": "#8A502E",
-   "outv": "#947455",
+   "sec": "#71915D",
+   "sec2": "#C3764B",
+   "outv": "#CBB8A5",
    "surf": "#FFF8EE",
    "ink": "#2C2218",
    "ink2": "#584638",
@@ -246,9 +246,9 @@
   "V": {
    "pri": "#6DE8FF",
    "priC": "#2A6F85",
-   "sec": "#9384FF",
+   "sec": "#8C7CFF",
    "sec2": "#7CFFD8",
-   "outv": "#5C76AC",
+   "outv": "#334364",
    "surf": "#101C33",
    "ink": "#E7F0FF",
    "ink2": "#B5C7E9",
@@ -262,9 +262,9 @@
   "V": {
    "pri": "#B76E79",
    "priC": "#93575F",
-   "sec": "#DA91A8",
+   "sec": "#8C5869",
    "sec2": "#C99BA5",
-   "outv": "#AF7587",
+   "outv": "#6D3F4D",
    "surf": "#3D1525",
    "ink": "#FFE6ED",
    "ink2": "#E6C0CC",
@@ -276,11 +276,11 @@
   "name": "Calm Clinical",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#38779e",
+   "pri": "#38779E",
    "priC": "#C4DFF2",
-   "sec": "#387557",
-   "sec2": "#506D86",
-   "outv": "#648CA7",
+   "sec": "#4B9D75",
+   "sec2": "#7292AC",
+   "outv": "#B5C8D5",
    "surf": "#FFFFFF",
    "ink": "#1F394B",
    "ink2": "#445F72",
@@ -294,9 +294,9 @@
   "V": {
    "pri": "#F7E7CE",
    "priC": "#C5B8A5",
-   "sec": "#A8A8A8",
+   "sec": "#6B6B6B",
    "sec2": "#D4C4A8",
-   "outv": "#888888",
+   "outv": "#4D4D4D",
    "surf": "#2A2A2A",
    "ink": "#F5F5F5",
    "ink2": "#D0D0D0",
@@ -310,9 +310,9 @@
   "V": {
    "pri": "#E5E4E2",
    "priC": "#B8B7B5",
-   "sec": "#AB8FDA",
+   "sec": "#6F5B92",
    "sec2": "#C8BFE0",
-   "outv": "#8775AF",
+   "outv": "#4D3F6D",
    "surf": "#24153D",
    "ink": "#F0EBFF",
    "ink2": "#D0C0E6",
@@ -326,9 +326,9 @@
   "V": {
    "pri": "#B87333",
    "priC": "#935E29",
-   "sec": "#77C577",
-   "sec2": "#A5B99E",
-   "outv": "#6F9D6F",
+   "sec": "#4E724E",
+   "sec2": "#8FA886",
+   "outv": "#3D5A3D",
    "surf": "#152915",
    "ink": "#E8F5E8",
    "ink2": "#B8D9B8",
@@ -340,11 +340,11 @@
   "name": "Rose Gold",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#c1818b",
+   "pri": "#C1818B",
    "priC": "#7D4A52",
-   "sec": "#D7ACAC",
-   "sec2": "#CEB1B1",
-   "outv": "#AB8D93",
+   "sec": "#D4A5A5",
+   "sec2": "#C9A9A9",
+   "outv": "#4E3A3E",
    "surf": "#4D2F3B",
    "ink": "#F5E5E8",
    "ink2": "#E5D5D8",
@@ -357,10 +357,10 @@
   "source": "mockup-palettes",
   "V": {
    "pri": "#CD7F32",
-   "priC": "#975929",
-   "sec": "#AA85DF",
-   "sec2": "#AE917A",
-   "outv": "#9765B0",
+   "priC": "#A86428",
+   "sec": "#705893",
+   "sec2": "#9B7A5F",
+   "outv": "#4D2F5C",
    "surf": "#220D40",
    "ink": "#F0E6FF",
    "ink2": "#D0B3E6",
@@ -374,9 +374,9 @@
   "V": {
    "pri": "#C0C0C0",
    "priC": "#9A9A9A",
-   "sec": "#A597D7",
+   "sec": "#6C6192",
    "sec2": "#A89BC9",
-   "outv": "#8B79AC",
+   "outv": "#4D3F66",
    "surf": "#211A40",
    "ink": "#F0EBFF",
    "ink2": "#C8BFE6",
@@ -390,9 +390,9 @@
   "V": {
    "pri": "#00D9FF",
    "priC": "#00A8CC",
-   "sec": "#ABB7C5",
-   "sec2": "#93BDCB",
-   "outv": "#8796A4",
+   "sec": "#636C76",
+   "sec2": "#6BA5B8",
+   "outv": "#4D5A66",
    "surf": "#232930",
    "ink": "#E8F0F5",
    "ink2": "#B8CAD6",
@@ -405,10 +405,10 @@
   "source": "mockup-palettes",
   "V": {
    "pri": "#8F9CA8",
-   "priC": "#7d8a94",
-   "sec": "#AAB7C6",
-   "sec2": "#ACB7C1",
-   "outv": "#8796A4",
+   "priC": "#6F7D87",
+   "sec": "#616D79",
+   "sec2": "#9DAAB6",
+   "outv": "#4D5A66",
    "surf": "#232C38",
    "ink": "#E6ECF2",
    "ink2": "#B8C5D6",
@@ -420,15 +420,175 @@
   "name": "Solarpunk Civic",
   "source": "mockup-palettes",
   "V": {
-   "pri": "#32A05E",
+   "pri": "#26A258",
    "priC": "#BFEFD0",
-   "sec": "#1470AA",
-   "sec2": "#90630D",
-   "outv": "#5B9473",
+   "sec": "#3595D2",
+   "sec2": "#BD8211",
+   "outv": "#B3D0BF",
    "surf": "#FBFFFC",
-   "ink": "#1E3A27",
+   "ink": "#224231",
    "ink2": "#456355",
    "bg": "#F2FBF4"
+  }
+ },
+ {
+  "id": "palette:cobalt",
+  "name": "Linkpoint Cobalt",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#38BDF8",
+   "priC": "#0369A1",
+   "sec": "#818CF8",
+   "sec2": "#F43F5E",
+   "outv": "#1F2937",
+   "surf": "#111827",
+   "ink": "#F9FAFB",
+   "ink2": "#9CA3AF",
+   "bg": "#030712"
+  }
+ },
+ {
+  "id": "palette:gold",
+  "name": "Linkpoint Gold",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#818CF8",
+   "sec2": "#38BDF8",
+   "outv": "#1F293D",
+   "surf": "#141722",
+   "ink": "#F3F4F6",
+   "ink2": "#9CA3AF",
+   "bg": "#0A0D14"
+  }
+ },
+ {
+  "id": "palette:lcars_tng",
+  "name": "LCARS — TNG",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#FF9900",
+   "priC": "#FFCC99",
+   "sec": "#CC99CC",
+   "sec2": "#CC6699",
+   "outv": "#CC99CC",
+   "surf": "#000000",
+   "ink": "#FFCC99",
+   "ink2": "#FFCC99",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:metro_cyan",
+  "name": "Metro Cyan",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#2D89EF",
+   "sec2": "#00CC6A",
+   "outv": "#222222",
+   "surf": "#0F0F0F",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:stargate_atlantis",
+  "name": "Stargate Atlantis",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#C4A062",
+   "priC": "#8A6E3D",
+   "sec": "#6FCFE8",
+   "sec2": "#E8D7A3",
+   "outv": "#1F4E7A",
+   "surf": "#133355",
+   "ink": "#E8EFF7",
+   "ink2": "#8FB0CC",
+   "bg": "#0B1B2E"
+  }
+ },
+ {
+  "id": "palette:stargate_sg1",
+  "name": "Stargate SG-1",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#FFC15A",
+   "priC": "#B07820",
+   "sec": "#4FE0FF",
+   "sec2": "#B85AFF",
+   "outv": "#1A4359",
+   "surf": "#0E2C3E",
+   "ink": "#E8F4FF",
+   "ink2": "#94B5C9",
+   "bg": "#04141C"
+  }
+ },
+ {
+  "id": "palette:material_design",
+  "name": "Material Design 3",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#6750A4",
+   "priC": "#EADDFF",
+   "sec": "#625B71",
+   "sec2": "#7D5260",
+   "outv": "#CAC4D0",
+   "surf": "#FEF7FF",
+   "ink": "#1D1B20",
+   "ink2": "#49454F",
+   "bg": "#FEF7FF"
+  }
+ },
+ {
+  "id": "palette:material_design_dark",
+  "name": "Material Design 3 Dark",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#D0BCFF",
+   "priC": "#4F378B",
+   "sec": "#CCC2DC",
+   "sec2": "#EFB8C8",
+   "outv": "#49454F",
+   "surf": "#141218",
+   "ink": "#E6E0E9",
+   "ink2": "#CAC4D0",
+   "bg": "#141218"
+  }
+ },
+ {
+  "id": "palette:liquid_glass",
+  "name": "Liquid Glass",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#1E6EF4",
+   "priC": "#E4EEFE",
+   "sec": "#564ADE",
+   "sec2": "#008198",
+   "outv": "#C7C7CC",
+   "surf": "#FFFFFF",
+   "ink": "#000000",
+   "ink2": "#3C3C43",
+   "bg": "#FFFFFF"
+  }
+ },
+ {
+  "id": "palette:liquid_glass_dark",
+  "name": "Liquid Glass Dark",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#0091FF",
+   "priC": "#002C4C",
+   "sec": "#6D7CFF",
+   "sec2": "#00D2E0",
+   "outv": "#2C2C2E",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#EBEBF5",
+   "bg": "#000000"
   }
  },
  {
@@ -525,22 +685,6 @@
    "ink": "#2C2C2C",
    "ink2": "#454545",
    "bg": "#F0F0EB"
-  }
- },
- {
-  "id": "legacy:deco",
-  "name": "Art Deco",
-  "source": "mockup-legacy",
-  "V": {
-   "pri": "#D4AF37",
-   "priC": "#8F7121",
-   "sec": "#F4E7CF",
-   "sec2": "#B8A17A",
-   "outv": "#796C51",
-   "surf": "#141314",
-   "ink": "#F3E8D0",
-   "ink2": "#C9BDA2",
-   "bg": "#0B0A0A"
   }
  },
  {
@@ -765,6 +909,23 @@
   "dark": true
  },
  {
+  "id": "json:lcars-blue",
+  "name": "LCARS Okuda Blue",
+  "source": "ktheme-json:lcars-blue.json",
+  "V": {
+   "pri": "#5599FF",
+   "priC": "#3164CA",
+   "sec": "#CC99FF",
+   "sec2": "#FF9900",
+   "outv": "#7A6AA8",
+   "surf": "#161024",
+   "ink": "#F0E6FF",
+   "ink2": "#C5B5E6",
+   "bg": "#0C0814"
+  },
+  "dark": true
+ },
+ {
   "id": "json:lcars-tng",
   "name": "LCARS — TNG",
   "source": "ktheme-json:lcars-tng.json",
@@ -776,7 +937,7 @@
    "outv": "#FF9900",
    "surf": "#000000",
    "ink": "#FFCC99",
-   "ink2": "#000000",
+   "ink2": "#FFCC99",
    "bg": "#000000"
   },
   "dark": true
@@ -850,6 +1011,74 @@
   "dark": true
  },
  {
+  "id": "json:liquid-glass-dark",
+  "name": "Liquid Glass Dark",
+  "source": "ktheme-json:liquid-glass-dark.json",
+  "V": {
+   "pri": "#0091FF",
+   "priC": "#002C4C",
+   "sec": "#6D7CFF",
+   "sec2": "#00D2E0",
+   "outv": "#636366",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#EBEBF5",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:liquid-glass",
+  "name": "Liquid Glass",
+  "source": "ktheme-json:liquid-glass.json",
+  "V": {
+   "pri": "#1E6EF4",
+   "priC": "#E4EEFE",
+   "sec": "#564ADE",
+   "sec2": "#008198",
+   "outv": "#8E8E93",
+   "surf": "#FFFFFF",
+   "ink": "#000000",
+   "ink2": "#3C3C43",
+   "bg": "#FFFFFF"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:material-design-dark",
+  "name": "Material Design 3 Dark",
+  "source": "ktheme-json:material-design-dark.json",
+  "V": {
+   "pri": "#D0BCFF",
+   "priC": "#4F378B",
+   "sec": "#CCC2DC",
+   "sec2": "#EFB8C8",
+   "outv": "#938F99",
+   "surf": "#141218",
+   "ink": "#E6E0E9",
+   "ink2": "#CAC4D0",
+   "bg": "#141218"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:material-design",
+  "name": "Material Design 3",
+  "source": "ktheme-json:material-design.json",
+  "V": {
+   "pri": "#6750A4",
+   "priC": "#EADDFF",
+   "sec": "#625B71",
+   "sec2": "#7D5260",
+   "outv": "#79747E",
+   "surf": "#FEF7FF",
+   "ink": "#1D1B20",
+   "ink2": "#49454F",
+   "bg": "#FEF7FF"
+  },
+  "dark": false
+ },
+ {
   "id": "json:metro-cyan",
   "name": "Metro Cyan",
   "source": "ktheme-json:metro-cyan.json",
@@ -859,10 +1088,44 @@
    "sec": "#2D89EF",
    "sec2": "#00CC6A",
    "outv": "#AAAAAA",
-   "surf": "#002448",
+   "surf": "#0F0F0F",
    "ink": "#F0F8FF",
    "ink2": "#B8CAD6",
-   "bg": "#001A33"
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:metro-magenta",
+  "name": "Metro Magenta",
+  "source": "ktheme-json:metro-magenta.json",
+  "V": {
+   "pri": "#E0115F",
+   "priC": "#A00040",
+   "sec": "#D80073",
+   "sec2": "#E0115F",
+   "outv": "#A66A80",
+   "surf": "#141414",
+   "ink": "#FFFFFF",
+   "ink2": "#B3B3B3",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:metro-zune",
+  "name": "Metro Zune",
+  "source": "ktheme-json:metro-zune.json",
+  "V": {
+   "pri": "#F09609",
+   "priC": "#9F6306",
+   "sec": "#CCCCCC",
+   "sec2": "#999999",
+   "outv": "#7D7D7D",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#CCCCCC",
+   "bg": "#000000"
   },
   "dark": true
  },
