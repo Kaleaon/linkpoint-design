@@ -1609,7 +1609,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
 
     <sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
     <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
-      <div role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+      <div role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" tabindex="-1" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
         <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
           <i data-lucide="{{ dialog.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
           <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ dialog.kind }}</span>
@@ -1622,7 +1622,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
         </sc-if>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
           <sc-for list="{{ dialog.buttons }}" as="db" hint-placeholder-count="3">
-            <div onClick="{{ db.pick }}" role="button" tabindex="0" onKeyDown="{{ db.pickKeyDown }}" style="{{ db.style }}">{{ db.label }}</div>
+            <div onClick="{{ db.pick }}" role="button" tabindex="0" onKeyDown="{{ db.pickKeyDown }}" data-primary="{{ db.primary }}" style="{{ db.style }}">{{ db.label }}</div>
           </sc-for>
         </div>
       </div>
@@ -2010,6 +2010,11 @@ const DIALOGS = {
     body:"Da Boom will restart for maintenance. You will be moved to your home location if you stay.", buttons:[{label:"TELEPORT HOME",primary:true},{label:"STAY"},{label:"DISMISS",dim:true}] },
 };
 
+// D78: focusable selector for the system-moment dialog trap + scheduling.
+// Mirrors React's FOCUSABLE_SELECTOR (AccessibleDialogPortal.jsx +
+// useFocusTrap.js) verbatim, so both renderers trap the same set.
+const DIALOG_FOCUSABLE_SELECTOR = "a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"]),[role=\"button\"]:not([tabindex=\"-1\"])";
+
 class Component extends DCLogic {
   state = { layout: "terminal", palette: "ink", device: "ios", screen: "Chat", dialog: null, dense: false, tabs: { Chat: "LOCAL", Friends: "ALL", Diagnostics: "AGNI" }, chip: "Nyx Vaher", tileOk: true, invOpen: { Objects: true },
     dismissed: {}, pinned: {}, lureState: {},
@@ -2385,16 +2390,98 @@ class Component extends DCLogic {
   // handling anywhere (React's AccessibleDialogPortal closes on Escape via a
   // window keydown listener, capture phase, "Escape" || "Esc"). The handler is
   // a class-field arrow so the same reference registers in componentDidMount
-  // and unregisters in componentWillUnmount. Focus trap + return focus are
-  // still open (D74 follow-up a) — this closes Escape + dialog semantics only.
+  // and unregisters in componentWillUnmount.
   // D77: the same listener also dismisses the offline account modal (its own
   // Enter/Space handlers never covered Escape, in either renderer). The
   // system dialog is the overlay, so it wins when both are open; the modal
   // closes via its own close path (setState, like closeOfflineAccountModal).
-  dialogEscapeKeyDown = (e) => { if (e.key === "Escape" || e.key === "Esc") { if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); } else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); } } };
-  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogEscapeKeyDown, true); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogEscapeKeyDown, true); }
-  componentDidUpdate() { this.icons(); }
+  // D78: the same listener now also traps Tab inside the dialog (D74
+  // follow-up a) — vanilla has no sentinel support in its template, so the
+  // trap lives here instead of in React's start/end sentinel divs, using
+  // useFocusTrap's capture-phase Tab-cycle pattern verbatim: Tab on the last
+  // focusable wraps to the first, Shift+Tab on the first wraps to the last,
+  // and Tab with focus outside the dialog pulls it back in (covers the
+  // moment before initial focus lands, and a tick re-render dropping focus).
+  // The offline modal gets NO trap — it is an inline panel in the screen
+  // flow, not an overlay sheet (D77), so Tab must keep flowing through the
+  // screen; only its return focus is handled, in dialogFocusSync below.
+  dialogKeyDown = (e) => {
+    if (e.key === "Escape" || e.key === "Esc") {
+      if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
+      else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
+      return;
+    }
+    if (e.key === "Tab" && this.state.dialog) {
+      const dlg = document.querySelector('[role="dialog"]');
+      if (!dlg) return;
+      const focusables = this.dialogFocusables(dlg);
+      if (focusables.length === 0) { e.preventDefault(); return; }
+      const firstEl = focusables[0];
+      const lastEl = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === firstEl || !dlg.contains(document.activeElement)) { e.preventDefault(); lastEl.focus(); }
+      } else {
+        if (document.activeElement === lastEl || !dlg.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); }
+      }
+    }
+  };
+  // D78: the dialog's focusable set, mirroring React's getFocusableElements
+  // (aria-hidden + display/visibility filter; the template's dialog buttons
+  // are role=button divs with tabindex 0, so the [tabindex] limb carries them).
+  dialogFocusables(dlg) {
+    if (!dlg) return [];
+    return Array.from(dlg.querySelectorAll(DIALOG_FOCUSABLE_SELECTOR)).filter((el) => {
+      if (el.getAttribute("aria-hidden") === "true") return false;
+      const style = (typeof window !== "undefined") ? window.getComputedStyle(el) : null;
+      return !style || (style.display !== "none" && style.visibility !== "hidden");
+    });
+  }
+  // D78: focus scheduling + return focus for the system-moment dialog, and
+  // return focus for the offline account modal. Mirrors React:
+  // AccessibleDialogPortal schedules initial focus (data-primary, else first
+  // focusable, else the container) and FocusStackContext returns focus to the
+  // recorded trigger (triggerElement || document.activeElement). The dialog
+  // container carries tabindex="-1" as the fallback target (portal parity).
+  // componentDidUpdate runs after every setState — including the 1s tick —
+  // so the two WasOpen flags make the open/close transitions fire once; the
+  // rAF callback re-checks the dialog is still open before focusing, so a
+  // close in between cannot focus a detached node. A trigger that unmounted
+  // while the dialog was open (screen change) is left alone — focus stays
+  // where the close left it instead of throwing at a dead node.
+  dialogFocusSync() {
+    const dialogOpen = !!this.state.dialog;
+    const modalOpen = !!this.state.offlineAccountModal;
+    if (dialogOpen && !this.__dialogWasOpen) {
+      this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
+      const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        if (!this.state.dialog) return;
+        const dlg = document.querySelector('[role="dialog"]');
+        if (!dlg) return;
+        const primaryEl = dlg.querySelector('[data-primary="true"]');
+        const focusables = this.dialogFocusables(dlg);
+        if (primaryEl && typeof primaryEl.focus === "function") primaryEl.focus();
+        else if (focusables.length > 0 && typeof focusables[0].focus === "function") focusables[0].focus();
+        else if (typeof dlg.focus === "function") dlg.focus();
+      });
+    } else if (!dialogOpen && this.__dialogWasOpen) {
+      const t = this.__dialogTrigger;
+      this.__dialogTrigger = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+    if (modalOpen && !this.__modalWasOpen) {
+      this.__modalTrigger = (typeof document !== "undefined") ? document.activeElement : null;
+    } else if (!modalOpen && this.__modalWasOpen) {
+      const t = this.__modalTrigger;
+      this.__modalTrigger = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+    this.__dialogWasOpen = dialogOpen;
+    this.__modalWasOpen = modalOpen;
+  }
+  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -3272,7 +3359,7 @@ class Component extends DCLogic {
 
     const dlg = s.dialog && DIALOGS[s.dialog];
     const dbBase = { flex: "1 1 40%", minHeight: "46px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, font: "700 11px/1 " + t.font, letterSpacing: ".14em", color: V.ink, textAlign: "center", padding: "0 8px", cursor: "pointer" };
-    const dialog = dlg ? { ...dlg, buttons: dlg.buttons.map(b => ({ label: b.label,
+    const dialog = dlg ? { ...dlg, buttons: dlg.buttons.map(b => ({ label: b.label, primary: !!b.primary,
       pick: () => this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }),
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }); } },
       style: M(dbBase, b.primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : b.dim ? { color: V.ink2 } : null) })) } : null;
