@@ -1658,7 +1658,7 @@ export const PALETTES = {
       bdg: "#CCC2DC",
       onbdg: "#332D41",
       info: "#EFB8C8",
-      outv: "#49454F",
+      outv: "#676270",
       ok: "#D0BCFF",
       onok: "#1F1F1F",
       err: "#F2B8B5",
