@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
@@ -37,6 +37,23 @@ export default function OfflineGrid() {
       window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [state.offlineAccountModal, actions.setOfflineAccountModal]);
+
+  // D87: return focus to the ACCOUNT SETUP trigger when the offline account
+  // modal closes — the vanilla dialogFocusSync modal branch (D78) does this;
+  // React had no equivalent, so SAVE/CANCEL/Escape dropped focus to body.
+  // Inline panel, so no trap and no initial-focus move (D77/D78 reasons);
+  // the skill's useRestoreFocus pattern, plus the D78 document.contains
+  // guard so a trigger that unmounted while the modal was open is left alone.
+  const offlineModalTriggerRef = useRef(null);
+  useEffect(() => {
+    if (state.offlineAccountModal) {
+      offlineModalTriggerRef.current = document.activeElement;
+    } else if (offlineModalTriggerRef.current) {
+      const t = offlineModalTriggerRef.current;
+      offlineModalTriggerRef.current = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+  }, [state.offlineAccountModal]);
 
   return (
     <div
