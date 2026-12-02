@@ -119,10 +119,23 @@ select:focus-visible {
    CLOSE 45x53 (JetBrains Mono 0.6em advance at 11px). The halo spills 17px
    above/below into non-interactive space — top edge lands 2px inside the
    16px sheet padding, bottom edge covers ~8px of the description's first
-   line on the right side only. The script-dialog CLOSE carries no
-   aria-label, so it is not caught by this rule (its own item). */
+   line on the right side only. The script-dialog CLOSE carries its own
+   aria-label now — see the D74 rule below. */
 [aria-label="Done picking HUDs"]::after,
 [aria-label="Close target picker"]::after {
+  content: "";
+  position: absolute;
+  inset: -17px -10px;
+}
+
+/* D74: the script-dialog CLOSE keeps its 11px micro-label visual, but the hit
+   area is expanded to 45x53 via ::after (house 44px floor) — the D73 item,
+   now caught by its own aria-label. The label is position:relative, so the
+   ::after has its containing block; inset -17px -10px. The halo spills 17px
+   above/below into non-interactive space — top edge lands 4.5px inside the
+   sheet's 18px top padding, bottom edge covers ~3.5px of the dialog title's
+   first line at the right edge only. */
+[aria-label="Close dialog"]::after {
   content: "";
   position: absolute;
   inset: -17px -10px;
