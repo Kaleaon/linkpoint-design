@@ -1008,6 +1008,7 @@ export default function World3D() {
                 onClick={() => actions.setHudPicker(false)}
                 label="Done picking HUDs"
                 style={{
+                  position: "relative",
                   font: "400 11px/1 " + t.font,
                   color: V.ink2,
                   cursor: "pointer",
@@ -1108,6 +1109,7 @@ export default function World3D() {
                 onClick={() => actions.setTargetPicker(false)}
                 label="Close target picker"
                 style={{
+                  position: "relative",
                   font: "400 11px/1 " + t.font,
                   color: V.ink2,
                   cursor: "pointer",

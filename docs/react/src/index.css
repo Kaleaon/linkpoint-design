@@ -112,6 +112,22 @@ select:focus-visible {
   inset: -13px 0;
 }
 
+/* D73: the worn-HUD picker DONE and target-picker CLOSE labels keep their
+   11px micro-label visuals, but the hit area is expanded to >=44x44 via
+   ::after (house 44px floor). The labels are position:relative spans, so the
+   ::after has its containing block; inset -17px -10px gives DONE 45x46.4 and
+   CLOSE 45x53 (JetBrains Mono 0.6em advance at 11px). The halo spills 17px
+   above/below into non-interactive space — top edge lands 2px inside the
+   16px sheet padding, bottom edge covers ~8px of the description's first
+   line on the right side only. The script-dialog CLOSE carries no
+   aria-label, so it is not caught by this rule (its own item). */
+[aria-label="Done picking HUDs"]::after,
+[aria-label="Close target picker"]::after {
+  content: "";
+  position: absolute;
+  inset: -17px -10px;
+}
+
 /* Accessible skip navigation link */
 .skip-link {
   position: absolute;
