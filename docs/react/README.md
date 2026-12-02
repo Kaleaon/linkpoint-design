@@ -139,13 +139,12 @@ settings toggle, desktop floaters) all produced the expected visual result.
   `Card.jsx` had no `select` branch at all. It does now, so the expanded
   preferences screen and the Cache screen render identically on both sides.
 
-- **Dead `isSweep` branch omitted.** In the source, `isConsole` is defined
-  as `nav === "sweep"` and the separate `isSweep` flag is defined as
-  `nav === "sweep" && !isConsole` — which is _always false_, so the
-  decorative left "sweepNav" sidebar markup (a plain nav list with a
-  wordmark, distinct from the LCARS console frame) can never render in the
-  original either. This port skips reproducing that unreachable markup
-  rather than adding a dead code path.
+- **Dead `isSweep` branch removed from the source (D101).** It was always
+  false (`isConsole` is `nav === "sweep"`, so `isSweep` —
+  `nav === "sweep" && !isConsole` — could never render), and this port
+  never reproduced it. The decorative left "sweepNav" sidebar markup (a
+  plain nav list with a wordmark, distinct from the LCARS console frame)
+  is gone from both sides now; the console frame owns every Sweep screen.
 - **System dialog buttons close the sheet and post a toast**, matching
   `index.html`'s current `dialog.buttons` mapping. (An earlier version of
   the mockup — and an earlier version of this port — left them decorative,

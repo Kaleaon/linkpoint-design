@@ -408,19 +408,6 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
       </div>
       </sc-if>
 
-      <sc-if value="{{ isSweep }}" hint-placeholder-val="{{ false }}">
-      <div style="flex:none;width:112px;display:flex;flex-direction:column;gap:4px;padding:0">
-        <div style="height:72px;background:var(--pri,#F2A65A);border-radius:26px 0 0 0;position:relative;flex:none">
-          <div style="position:absolute;right:0;bottom:0;width:44px;height:26px;background:var(--bg,#120C1C);border-radius:18px 0 0 0"></div>
-          <div style="position:absolute;left:16px;top:12px;font:700 12px/1.05 var(--dfont,'Antonio');letter-spacing:.1em;color:var(--onpri,#1B0E24)">LINK<br>POINT</div>
-        </div>
-        <sc-for list="{{ sweepNav }}" as="n" hint-placeholder-count="7">
-          <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.label }}" style="{{ n.sweepStyle }}">{{ n.label }}</div>
-        </sc-for>
-        <div style="flex:1;min-height:14px;width:68px;background:var(--surf2,#3D1F5C);border-radius:0 0 0 26px"></div>
-      </div>
-      </sc-if>
-
       <div style="flex:1;min-width:0;display:flex;position:relative">
 
         <div style="flex:1;min-width:0;display:flex;flex-direction:column">
@@ -2654,36 +2641,6 @@ class Component extends DCLogic {
       tileStyle: M(tileBase, sel(n.id) ? { background: V.pri, color: V.onpri } : null),
     }));
 
-    // LCARS rules: frame thickness never repeats at the next turn; segments ARE the buttons;
-    // rounded cap terminates a bar; labels bottom-right; 3 hues + tints, fills only.
-    const sweepH = [58, 44, 50, 44, 54, 46, 44]; // thickness changes at every turn, never below the 44px touch minimum
-    const sweepTint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.surf2, V.sec];
-    const inkFor = (bg) => this.ink(bg, [V.ink, V.onpri, V.ink2, V.bg]);
-    const sweepNav = nvAll.map((n, i) => {
-      const tint = sweepTint[i % sweepTint.length];
-      const bg = sel(n.id) ? V.pri : tint;
-      return {
-        label: n.label, pick: () => this.set("screen", n.id),
-        sweepStyle: {
-          // LCARS segments are sized bars, not stretched blocks — fixed thickness,
-          // varying turn to turn; the terminator below absorbs the leftover height.
-          height: sweepH[i % sweepH.length] + "px", flex: "none", cursor: "pointer", display: "flex",
-          alignItems: "flex-end", justifyContent: "flex-end", padding: "0 7px 4px 0",
-          font: "700 9px/1 " + t.dfont, letterSpacing: ".08em",
-          // border-box so 68px IS the rendered width: every segment lands on the
-          // same spine as the elbow notch and the terminator. Selection is fill only.
-          boxSizing: "border-box", width: "68px",
-          // The elbow's inner curve is the spine: every segment starts at the rail's
-          // left edge and stops on that same vertical, so the notch above lines up
-          // with the whole nav column beneath it.
-          alignSelf: "flex-start",
-          background: bg, color: inkFor(bg),
-          borderRadius: i === nvAll.length - 1 ? "0 22px 22px 0" : "0",
-          font: "600 12px/1 " + t.dfont, letterSpacing: ".08em", transition: reducedMotion ? "none" : "background .15s ease",
-        },
-      };
-    });
-
     // Cache totals are read by the Cache screen, its Settings row and the header,
     // so they are derived once here rather than three times from three tables.
     const cacheUsed = this.cacheUsed();
@@ -4077,10 +4034,10 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       closeDialogKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dialog", null); } },
       // The world view gets the whole frame: nav collapses to a floating button so
       // the scene is never boxed in by a rail or a tab bar.
-      navItems, sweepNav,
+      navItems,
       isTabs: nav === "tabs" && !immersive, isRail: nav === "rail" && !immersive,
       isCapsuleTabs, tabBarStyle,
-      isTiles: nav === "tiles" && !immersive, isSweep: nav === "sweep" && !immersive && !isConsole,
+      isTiles: nav === "tiles" && !immersive,
       immersive, navPeek: s.navPeek,
       openNavPeek: () => this.set("navPeek", true),
 openNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("navPeek", true); } }, closeNavPeek: () => this.set("navPeek", false),
