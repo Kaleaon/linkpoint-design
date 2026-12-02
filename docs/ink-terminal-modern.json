@@ -1,4 +1,5 @@
 {
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
   "metadata": {
     "id": "ink-terminal-modern",
     "name": "Ink Terminal Modern",
