@@ -788,7 +788,7 @@ export default function World3D() {
                 role="button"
                 tabIndex={0}
                 aria-label="Close panel"
-                style={{ cursor: "pointer", display: "flex" }}
+                style={{ cursor: "pointer", display: "flex", position: "relative" }}
               >
                 <Icon name="x" size={12} />
               </KInteractive>

@@ -98,6 +98,17 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
    sheet's 18px top padding, bottom edge covers ~3.5px of the dialog title's
    first line at the right edge only. */
 [aria-label="Close dialog"]::after{content:"";position:absolute;inset:-17px -10px}
+/* D76: the worn-HUD panel close × keeps its 12px icon in the ~20px title bar,
+   but the hit area is expanded to 44x44 via an ASYMMETRIC ::after (house 44px
+   floor) — the D72-queued item. A symmetric halo would spill 16px over the
+   interactive 3D scene above and beside the floating panel, so inset is
+   -4px 0 -28px -32px: up stops exactly at the bar's top edge, right stops 5px
+   inside the panel (bar padding), down stops exactly at the smallest panel's
+   bottom edge (Combat Meter h=40 -> panel h.h+4=44), left covers only the
+   non-interactive title text. The span is position:relative, so the ::after
+   has its containing block; the body cells under the downward spill are
+   display-only spans. */
+[aria-label="Close panel"]::after{content:"";position:absolute;inset:-4px 0 -28px -32px}
 @media(max-width:760px){.dv-turn{padding-top:22px}.dv-opts>*,.dv-opt,.dv-opt>div{max-width:calc(100vw - 32px)}.dv-opt>div{overflow-x:auto}.dv-thd{flex-wrap:wrap}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes ping{0%{transform:scale(.5);opacity:.85}100%{transform:scale(2.4);opacity:0}}
@@ -765,7 +776,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                   <div style="{{ hp.barStyle }}">
                     <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
                     <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ hp.name }}</span>
-                    <span onClick="{{ hp.hide }}" onKeyDown="{{ hp.hideKeyDown }}" style="cursor:pointer;display:flex" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ hp.hide }}" onKeyDown="{{ hp.hideKeyDown }}" style="cursor:pointer;display:flex;position:relative" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
                   </div>
                   <div style="{{ hp.bodyStyle }}">
                     <sc-for list="{{ hp.cells }}" as="hc" hint-placeholder-count="4"><span style="{{ hc }}"></span></sc-for>

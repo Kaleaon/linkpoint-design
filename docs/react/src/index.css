@@ -141,6 +141,22 @@ select:focus-visible {
   inset: -17px -10px;
 }
 
+/* D76: the worn-HUD panel close × keeps its 12px icon in the ~20px title bar,
+   but the hit area is expanded to 44x44 via an ASYMMETRIC ::after (house 44px
+   floor) — the D72-queued item. A symmetric halo would spill 16px over the
+   interactive 3D scene above and beside the floating panel, so inset is
+   -4px 0 -28px -32px: up stops exactly at the bar's top edge, right stops 5px
+   inside the panel (bar padding), down stops exactly at the smallest panel's
+   bottom edge (Combat Meter h=40 -> panel h.h+4=44), left covers only the
+   non-interactive title text. The KInteractive span is position:relative, so
+   the ::after has its containing block; the body cells under the downward
+   spill are display-only spans. */
+[aria-label="Close panel"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0 -28px -32px;
+}
+
 /* Accessible skip navigation link */
 .skip-link {
   position: absolute;
