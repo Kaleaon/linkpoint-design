@@ -1000,7 +1000,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
               <div style="flex:1;min-height:0;overflow-y:auto;padding:10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:#050B0C;font-family:'JetBrains Mono',monospace">
                 <sc-for list="{{ consoleLogs }}" as="cl" hint-placeholder-count="5">
                   <div style="{{ cl.style }}">
-                    <span style="opacity:.6;flex:none">[{{ cl.ts }}]</span>
+                    <span style="flex:none">[{{ cl.ts }}]</span>
                     <span style="font-weight:700;flex:none;width:52px">{{ cl.level }}</span>
                     <span style="color:var(--pri,#6CFF9A);flex:none">{{ cl.tag }}</span>
                     <span style="flex:1">{{ cl.msg }}</span>
