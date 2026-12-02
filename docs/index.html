@@ -2387,7 +2387,11 @@ class Component extends DCLogic {
   // a class-field arrow so the same reference registers in componentDidMount
   // and unregisters in componentWillUnmount. Focus trap + return focus are
   // still open (D74 follow-up a) — this closes Escape + dialog semantics only.
-  dialogEscapeKeyDown = (e) => { if ((e.key === "Escape" || e.key === "Esc") && this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); } };
+  // D77: the same listener also dismisses the offline account modal (its own
+  // Enter/Space handlers never covered Escape, in either renderer). The
+  // system dialog is the overlay, so it wins when both are open; the modal
+  // closes via its own close path (setState, like closeOfflineAccountModal).
+  dialogEscapeKeyDown = (e) => { if (e.key === "Escape" || e.key === "Esc") { if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); } else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); } } };
   componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogEscapeKeyDown, true); }
   componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogEscapeKeyDown, true); }
   componentDidUpdate() { this.icons(); }

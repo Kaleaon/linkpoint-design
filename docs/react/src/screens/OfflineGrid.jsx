@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
@@ -17,6 +17,26 @@ export default function OfflineGrid() {
     ((state.offlineUser && state.offlineUser.lastName) || "Doe");
   const cacheSize = state.offlineCacheSize || 1024;
   const gaugePercent = Math.min(100, Math.max(5, (cacheSize / 100000) * 100));
+
+  // D77: Escape closes the offline account modal — the AccessibleDialogPortal
+  // pattern (capture-phase window keydown, "Escape" || "Esc"), gated on the
+  // modal being open. Vanilla's dialogEscapeKeyDown covers the same modal.
+  useEffect(() => {
+    if (!state.offlineAccountModal) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        e.stopPropagation();
+        actions.setOfflineAccountModal(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [state.offlineAccountModal, actions.setOfflineAccountModal]);
 
   return (
     <div
