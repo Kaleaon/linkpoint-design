@@ -1335,6 +1335,24 @@ export function useAppState() {
     []
   );
 
+  // Keyboard move for a floater (D105): the panel div is mouse-only
+  // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
+  // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
+  // same as a pointer drag (D96 design call).
+  const flMove = useCallback(
+    (id, e) => {
+      const step = e.shiftKey ? 1 : 10;
+      const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const r = flR(id);
+      setFlRect((st) => ({ ...st, [id]: { x: Math.max(0, r.x + d[0]), y: Math.max(0, r.y + d[1]), w: r.w, h: r.h } }));
+      flFocus(id);
+    },
+    [flR, flFocus]
+  );
+
   // ---- console frame geometry (cf()) -------------------------------------
   const cf = useCallback(() => {
     const d = D(),
@@ -1889,6 +1907,7 @@ export function useAppState() {
       flR,
       flDrag,
       flResize,
+      flMove,
       flFocus,
       flToggle,
       flToggleShade,

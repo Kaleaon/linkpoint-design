@@ -461,6 +461,10 @@ export default function FloatersDesktop() {
           <div
             key={f.id}
             onMouseDown={() => actions.flFocus(f.id)}
+            onKeyDown={(e) => actions.flMove(f.id, e)}
+            tabIndex={0}
+            role="group"
+            aria-label={`Move ${f.title} window — arrow keys move it`}
             style={{
               position: "absolute",
               left: r.x + "px",
