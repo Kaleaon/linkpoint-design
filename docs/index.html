@@ -373,7 +373,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
     </sc-for>
     <div style="{{ flTaskbar }}">
       <div style="display:flex;align-items:center;gap:4px;min-width:240px;max-width:320px">
-        <input value="{{ flQuickMsg }}" onChange="{{ flQuickChange }}" onKeyDown="{{ flQuickKeyDown }}" placeholder="Nearby Chat..." style="{{ flQuickInputStyle }}" />
+        <input value="{{ flQuickMsg }}" onChange="{{ flQuickChange }}" onKeyDown="{{ flQuickKeyDown }}" placeholder="Nearby Chat..." aria-label="Nearby chat message" style="{{ flQuickInputStyle }}" />
         <button type="button" onClick="{{ flQuickSend }}" style="{{ flQuickBtnStyle }}">SAY</button>
       </div>
       <div style="{{ flDividerStyle }}"></div>
@@ -610,7 +610,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
             <div style="{{ composerStyle }}">
               <div style="{{ composerFieldStyle }}">
                 <i data-lucide="smile" style="width:16px;height:16px;opacity:.55"></i>
-                <input value="{{ composeText }}" onChange="{{ composeChange }}" onKeyDown="{{ composeKeyDown }}" placeholder="{{ composePlaceholder }}" style="{{ composeInputStyle }}" />
+                <input value="{{ composeText }}" onChange="{{ composeChange }}" onKeyDown="{{ composeKeyDown }}" placeholder="{{ composePlaceholder }}" aria-label="Chat message" style="{{ composeInputStyle }}" />
                 <span style="margin-left:auto;font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);letter-spacing:.1em">/1</span>
               </div>
               <div onClick="{{ sendChat }}" onKeyDown="{{ sendChatKeyDown }}" style="{{ composerSendStyle }}" role="button" aria-label="Send message" tabindex="0"><i data-lucide="send" style="width:19px;height:19px"></i></div>
@@ -809,7 +809,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
 
           <sc-if value="{{ isTree }}" hint-placeholder-val="{{ false }}">
             <div style="{{ invToolStyle }}">
-              <div style="flex:1;height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)"><i data-lucide="search" style="width:15px;height:15px;opacity:.55"></i><input value="{{ invFilter }}" onChange="{{ invFilterChange }}" placeholder="filter inventory…" style="{{ invFilterInputStyle }}" /></div>
+              <div style="flex:1;height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)"><i data-lucide="search" style="width:15px;height:15px;opacity:.55"></i><input value="{{ invFilter }}" onChange="{{ invFilterChange }}" placeholder="filter inventory…" aria-label="Filter inventory" style="{{ invFilterInputStyle }}" /></div>
               <div onClick="{{ invSelectToggle }}" onKeyDown="{{ invSelectToggleKeyDown }}" style="{{ invSelectToggleStyle }}" role="button" aria-label="Toggle selection mode" tabindex="0"><i data-lucide="check-square" style="width:17px;height:17px"></i></div>
               <div onClick="{{ invGridToggle }}" onKeyDown="{{ invGridToggleKeyDown }}" style="width:44px;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);display:flex;align-items:center;justify-content:center;color:var(--pri,#6CFF9A);cursor:pointer" role="button" aria-label="Toggle grid view" tabindex="0"><i data-lucide="{{ invGridIcon }}" style="width:17px;height:17px"></i></div>
             </div>
@@ -949,8 +949,8 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
               <div style="border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);padding:14px">
                 <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A);margin-bottom:8px">LOCAL ASSET & SL UPLOAD CENTER</div>
                 <div style="display:flex;gap:8px;margin-bottom:10px">
-                  <input value="{{ assetName }}" onChange="{{ onAssetNameChange }}" placeholder="Asset title..." style="flex:2;height:44px;padding:0 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
-                  <input value="{{ assetType }}" onChange="{{ onAssetTypeChange }}" placeholder="Type (Texture, Sound...)" style="flex:1;height:44px;padding:0 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 11px/1 var(--font,'JetBrains Mono')" />
+                  <input value="{{ assetName }}" onChange="{{ onAssetNameChange }}" placeholder="Asset title..." aria-label="Asset title" style="flex:2;height:44px;padding:0 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+                  <input value="{{ assetType }}" onChange="{{ onAssetTypeChange }}" placeholder="Type (Texture, Sound...)" aria-label="Asset type" style="flex:1;height:44px;padding:0 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 11px/1 var(--font,'JetBrains Mono')" />
                   <div onClick="{{ addLocalAsset }}" onKeyDown="{{ addLocalAssetKeyDown }}" style="padding:0 12px;height:44px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.12em;cursor:pointer" role="button" aria-label="Add local asset" tabindex="0">ADD</div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px">
@@ -990,7 +990,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                   <span style="{{ consoleErrorBadgeStyle }}">ERRORS: {{ consoleErrorCount }}</span>
                 </div>
                 <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
-                  <input value="{{ consoleQuery }}" onChange="{{ onConsoleQueryChange }}" placeholder="filter logs..." style="height:44px;padding:0 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 11px/1 var(--font,'JetBrains Mono')" />
+                  <input value="{{ consoleQuery }}" onChange="{{ onConsoleQueryChange }}" placeholder="filter logs..." aria-label="Filter console logs" style="height:44px;padding:0 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 11px/1 var(--font,'JetBrains Mono')" />
                   <div onClick="{{ copyConsoleLogs }}" onKeyDown="{{ copyConsoleLogsKeyDown }}" style="height:44px;display:flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);font:700 10px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);cursor:pointer" role="button" aria-label="Copy logs" tabindex="0">COPY</div>
                   <div onClick="{{ downloadConsoleLogs }}" onKeyDown="{{ downloadConsoleLogsKeyDown }}" style="height:44px;display:flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);font:700 10px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);cursor:pointer" role="button" aria-label="Download logs" tabindex="0">DOWNLOAD</div>
                   <div onClick="{{ clearConsoleLogs }}" onKeyDown="{{ clearConsoleLogsKeyDown }}" style="height:44px;display:flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);font:700 10px/1 var(--font,'JetBrains Mono');color:var(--err,#FF6C6C);cursor:pointer" role="button" aria-label="Clear logs" tabindex="0">CLEAR</div>
@@ -1477,8 +1477,8 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
                       <sc-if value="{{ addGrid }}" hint-placeholder-val="{{ false }}">
                         <div style="margin-top:8px;border:1px dashed var(--outv,#365047);border-radius:var(--rs,4px);padding:8px">
                           <div style="font:400 9.5px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;color:var(--ink2,#A7C8BC)">ADD CUSTOM GRID</div>
-                          <input value="{{ addGridNameVal }}" onChange="{{ addGridNamePick }}" placeholder="grid name" style="{{ addGridInputStyle }}" />
-                          <input value="{{ addGridHostVal }}" onChange="{{ addGridHostPick }}" placeholder="login URI (e.g. login.example.com:8002)" style="{{ addGridInputStyle }}" />
+                          <input value="{{ addGridNameVal }}" onChange="{{ addGridNamePick }}" placeholder="grid name" aria-label="Grid name" style="{{ addGridInputStyle }}" />
+                          <input value="{{ addGridHostVal }}" onChange="{{ addGridHostPick }}" placeholder="login URI (e.g. login.example.com:8002)" aria-label="Login URI" style="{{ addGridInputStyle }}" />
                           <div style="display:flex;gap:6px;margin-top:8px">
                             <div onClick="{{ cancelAddGrid }}" onKeyDown="{{ cancelAddGridKeyDown }}" role="button" tabindex="0" aria-label="Cancel adding grid" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 0;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC);cursor:pointer">CANCEL</div>
                             <div onClick="{{ saveCustomGrid }}" onKeyDown="{{ saveCustomGridKeyDown }}" role="button" tabindex="0" aria-label="Save custom grid" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 0;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">ADD GRID</div>
@@ -1520,7 +1520,7 @@ button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible
               </div>
               <div style="flex:none;margin:0 16px 10px;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)">
                 <i data-lucide="search" style="width:16px;height:16px;color:var(--ink2,#A7C8BC)"></i>
-                <input value="{{ searchQuery }}" sc-camel-on-input="{{ searchQueryPick }}" placeholder="resident name (min 2 chars)" style="flex:1;min-width:0;border:none;background:transparent;font:400 13px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)" />
+                <input value="{{ searchQuery }}" sc-camel-on-input="{{ searchQueryPick }}" placeholder="resident name (min 2 chars)" aria-label="Filter or search residents by name" style="flex:1;min-width:0;border:none;background:transparent;font:400 13px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)" />
               </div>
               <div style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px">
                 <sc-for list="{{ searchResults }}" as="sr" hint-placeholder-count="4">
