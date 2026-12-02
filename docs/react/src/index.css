@@ -49,6 +49,7 @@ button.k-interactive:disabled {
 button:focus-visible,
 [role="button"]:focus-visible,
 [role="switch"]:focus-visible,
+[role="group"]:focus-visible,
 .k-interactive:focus-visible,
 [role="tab"]:focus-visible,
 input:focus-visible,
