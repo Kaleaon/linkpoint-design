@@ -804,6 +804,12 @@ export default function World3D() {
                 gap: "3px",
                 padding: "5px",
                 height: h.h - 26 + "px",
+                // D115: the mockup renders this body content-box (no global
+                // box-sizing rule), so its box is h-16 and the panel h+6;
+                // the app's global `* { box-sizing: border-box; }` made it
+                // h-26 / h-4 here — every panel 10px shorter than vanilla,
+                // and the D76 close-x halo spilled 8px past the meter panel.
+                boxSizing: "content-box",
               }}
             >
               {Array.from({ length: n }, (_, i) => (
