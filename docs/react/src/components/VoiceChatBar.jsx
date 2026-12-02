@@ -79,7 +79,7 @@ export default function VoiceChatBar({
         <Icon
           name={isSpeaking ? "mic" : voiceMode === "ptt" ? "radio" : "mic-off"}
           size={16}
-          style={{ color: modeColor }}
+          style={{ color: isSpeaking ? V.onpriC : modeColor }}
         />
         <span style={{ font: "700 10px/1 " + t.dfont, letterSpacing: ".1em" }}>
           {modeLabel}

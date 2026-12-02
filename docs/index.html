@@ -2755,7 +2755,7 @@ class Component extends DCLogic {
       name: n, pick: () => this.set("chip", n), badge: n === "Kit Sandalwood" ? 2 : 0,
       ariaLabel: "Chat with " + n,
       pickKey: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("chip", n); } },
-      dot: { width: "8px", height: "8px", borderRadius: "4px", flex: "none", background: n === "Nyx Vaher" ? V.ok : V.ink2 },
+      dot: { width: "8px", height: "8px", borderRadius: "4px", flex: "none", background: n === "Nyx Vaher" ? V.ok : V.ink2, ...(activeChip === n ? { boxShadow: "0 0 0 1px " + V.onpriC } : null) },
       style: M(chipBase, activeChip === n ? { borderColor: V.pri, background: V.priC, color: V.onpriC } : null),
     })).concat([{
       name: "ALL (" + allContacts + ")", pick: () => this.openSearch("Chat"), badge: 0,
