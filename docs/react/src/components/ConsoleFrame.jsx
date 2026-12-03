@@ -283,7 +283,6 @@ export default function ConsoleFrame() {
         labelStyle: {
           font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.font,
           letterSpacing: ".14em",
-          opacity: 0.8,
         },
         valStyle: {
           font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont,
@@ -719,7 +718,6 @@ function buildConsoleNav({
         top: "5px",
         font: "500 8px/1 " + t.font,
         color: ink(bg, [V.bg, V.ink]),
-        opacity: 0.85,
       },
       style: {
         position: "relative",
@@ -756,7 +754,6 @@ function buildConsoleNav({
         top: "4px",
         font: "500 7.5px/1 " + t.font,
         color: ink(sbg, [V.ink2, V.bg]),
-        opacity: 0.9,
       },
       style: {
         position: "relative",
@@ -1052,7 +1049,6 @@ function ConsoleScene() {
                     cursor: "pointer",
                     background: bg,
                     color: ink(bg, [V.bg, V.onpri, V.ink]),
-                    opacity: 0.92,
                     borderRadius: CPADR[i] || "0",
                     font: "700 8px/1 " + t.dfont,
                     letterSpacing: ".08em",
@@ -1075,7 +1071,6 @@ function ConsoleScene() {
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                opacity: 0.92,
                 background: on ? V.pri : bg,
                 color: ink(on ? V.pri : bg, [V.bg, V.onpri, V.ink]),
                 font: "700 12px/1 " + t.dfont,

@@ -577,7 +577,6 @@ export default function Login() {
               font: "700 12px/1 " + t.font,
               letterSpacing: ".22em",
               cursor: "pointer",
-              opacity: state.loginBusy ? 0.7 : 1,
             }}
           >
             <Icon name="power" size={16} />

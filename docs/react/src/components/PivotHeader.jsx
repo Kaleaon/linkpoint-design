@@ -47,7 +47,8 @@ export const PIVOT_SECTIONS = [
 const PIVOT_SETTLE_MS = 280; // motion.tokens.settle (DESIGN_LANGUAGE §2.3): 280ms ease-out, no bounce or fade
 const PIVOT_SETTLE_EASE = "cubic-bezier(0.1, 0.9, 0.2, 1)";
 const PIVOT_MAX_SECTIONS = 5; // tiles.pivot.maxSections
-const PIVOT_UNSELECTED_OPACITY = 0.52; // tiles.pivot.selectedState, proposed 45-60%
+const PIVOT_UNSELECTED_OPACITY = 0.75; // tiles.pivot.selectedState — D155: 0.71 is the
+// contrast floor over all 37 palettes (worst 5.11 at 0.75); the proposed 45-60% fails 10/37.
 
 // "full" geometry from Ktheme's pivot-header.jsx: the mockup's header slot
 // is a phone-width surface, same scale as the Ktheme sample (44px labels).

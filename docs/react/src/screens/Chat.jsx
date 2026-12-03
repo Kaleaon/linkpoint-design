@@ -70,7 +70,6 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               justifyContent: "center",
               gap: "4px",
               color: V.pri,
-              opacity: 0.9,
             }}
           >
             <Icon name="map-pin" size={22} />
