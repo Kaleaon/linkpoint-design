@@ -990,11 +990,48 @@ async function taskA11yAudit() {
             };
           }
 
-          function getContrastRatio(fgStr, bgStr) {
+          // Effective background: composite the element's own background
+          // with every translucent ancestor background over the first
+          // opaque ancestor (D143 — the old code compared text against
+          // the raw rgba() string, so a 10%-white pill read as white and
+          // a transparent bg fell back to dark slate, flagging 5 pairs
+          // that pass on their true rendered background). The dark-slate
+          // fallback survives only when no opaque ancestor exists at all.
+          function getEffectiveBackground(el) {
+            const layers = [];
+            let node = el;
+            let base = null;
+            while (node && node !== document.documentElement) {
+              const bg = parseRgb(
+                window.getComputedStyle(node).backgroundColor
+              );
+              if (bg) {
+                layers.push(bg);
+                if (bg.a >= 0.99) {
+                  base = bg;
+                  break;
+                }
+              }
+              node = node.parentElement;
+            }
+            let out = base
+              ? { r: base.r, g: base.g, b: base.b }
+              : { r: 15, g: 17, b: 23 };
+            for (let i = layers.length - 2; i >= 0; i--) {
+              const layer = layers[i];
+              out = {
+                r: layer.r * layer.a + out.r * (1 - layer.a),
+                g: layer.g * layer.a + out.g * (1 - layer.a),
+                b: layer.b * layer.a + out.b * (1 - layer.a),
+              };
+            }
+            return out;
+          }
+
+          function getContrastRatio(fgStr, el) {
             const fg = parseRgb(fgStr);
-            let bg = parseRgb(bgStr);
             if (!fg) return null;
-            if (!bg || bg.a < 0.1) bg = { r: 15, g: 17, b: 23, a: 1 }; // default dark slate fallback if transparent
+            const bg = getEffectiveBackground(el);
 
             const l1 = getLuminance(fg.r, fg.g, fg.b);
             const l2 = getLuminance(bg.r, bg.g, bg.b);
@@ -1070,9 +1107,8 @@ async function taskA11yAudit() {
             auditedNodes++;
             const style = window.getComputedStyle(el);
             const fgColor = style.color;
-            const bgColor = style.backgroundColor;
 
-            const ratio = getContrastRatio(fgColor, bgColor);
+            const ratio = getContrastRatio(fgColor, el);
             if (ratio !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =
