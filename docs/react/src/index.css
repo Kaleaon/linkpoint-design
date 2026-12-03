@@ -46,6 +46,19 @@ button.k-interactive:disabled {
   cursor: not-allowed;
 }
 
+/* D153: the picker column's panel/row/tag rules were never ported from the
+   mockup (docs/index.html:70-75) — the panels had no background and the
+   <button> rows rendered with the UA buttonface, so the hardcoded white
+   labels sat on light grey instead of the designed #171614 panel. Ported
+   verbatim from the mockup, scoped to .sidepanels; the <button> rows also
+   need the UA chrome removed because the mockup uses <div>s. */
+.sidepanels .pnl { border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:14px; background:#171614; }
+.sidepanels .pnlh { font:600 10px/1 "JetBrains Mono",monospace; letter-spacing:.26em; color:rgba(255,255,255,.75); margin-bottom:10px; }
+.sidepanels .pick { padding:7px 9px; border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:9px; background:transparent; border:none; appearance:none; -webkit-appearance:none; font:inherit; color:inherit; text-align:inherit; }
+.sidepanels .pick:hover { background:rgba(255,255,255,.07); }
+.sidepanels .tag { padding:6px 9px; border:1px solid rgba(255,255,255,.16); border-radius:5px; cursor:pointer; font:500 10.5px/1 "JetBrains Mono",monospace; color:rgba(255,255,255,.78); background:transparent; appearance:none; -webkit-appearance:none; }
+.sidepanels .tag:hover { border-color:#6CFF9A; color:#6CFF9A; }
+
 button:focus-visible,
 [role="button"]:focus-visible,
 [role="switch"]:focus-visible,

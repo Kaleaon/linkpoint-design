@@ -76,7 +76,7 @@ export default function ControlPanels() {
                   style={{
                     font: "600 9px/1 'JetBrains Mono',monospace",
                     letterSpacing: ".14em",
-                    color: "rgba(255,255,255,.35)",
+                    color: "rgba(255,255,255,.5)",
                   }}
                 >
                   {x.nav}
@@ -96,7 +96,7 @@ export default function ControlPanels() {
                 style={{
                   font: "600 9px/1 'JetBrains Mono',monospace",
                   letterSpacing: ".18em",
-                  color: "rgba(255,255,255,.4)",
+                  color: "rgba(255,255,255,.5)",
                   margin: "9px 0 3px",
                 }}
               >
@@ -172,7 +172,7 @@ export default function ControlPanels() {
               <span
                 style={{
                   font: "400 9.5px/1 'JetBrains Mono',monospace",
-                  color: "rgba(255,255,255,.35)",
+                  color: "rgba(255,255,255,.5)",
                 }}
               >
                 {x.dims}

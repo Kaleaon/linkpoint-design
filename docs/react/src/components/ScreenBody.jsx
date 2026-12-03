@@ -1,5 +1,5 @@
 import { useApp } from "../context/AppContext.jsx";
-import { useThemeRuntime } from "../context/ThemeContext.jsx";
+import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
 import { LAYOUTS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { buildCards } from "../data/content.js";
@@ -42,6 +42,7 @@ const CARD_SCREENS = [];
 // sits beside it on tablet/foldable devices.
 export default function ScreenBody() {
   const { state, actions } = useApp();
+  const { V } = useTheme();
   const { norm, scr } = useThemeRuntime();
 
   const isLoading = state?.cond === "loading";
@@ -126,6 +127,7 @@ export default function ScreenBody() {
             }}
           >
             <GlobalErrorBoundary
+              ink2={V.ink2}
               onReset={() => actions.setCond && actions.setCond("normal")}
             >
               {isLoading && !customLoadingScreen && scr !== "Login" && (
