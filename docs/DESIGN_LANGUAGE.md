@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
-- **Interchangeable layout variations** — 9 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 38 palettes (§3–§3.1) applies over any variation (9 × 38 = 342 combinations).
+- **Interchangeable layout variations** — 10 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 38 palettes (§3–§3.1) applies over any variation (10 × 38 = 380 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -202,7 +202,7 @@ layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(9 × 38 = 342 combinations across the live palette set, §3.1).
+(10 × 38 = 380 combinations across the live palette set, §3.1).
 
 Each file maps to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -280,7 +280,7 @@ looks — providing full adaptability across mobile screens, tablets,
 foldables, and desktop displays. Colour is orthogonal (§3): any
 palette applies over any variation.
 
-The 9 variations sit on 4 navigation models — TABS (5 variations),
+The 10 variations sit on 4 navigation models — TABS (6 variations),
 RAIL (2), SWEEP (1), TILES (1). Do not confuse the two axes: the
 nav model is *how you move* (tabs / rail / sweep / tiles); the
 variation is the *named look* (Terminal, LCARS, Metro, …). An
@@ -292,6 +292,7 @@ item, and counted Floaters Desktop as a variation — it is not one
 | Variation | Nav model | Corner | Density | Motion | Font / display font | Card / head / segment |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Terminal** (`terminal`) | TABS | SHARP (`4px`) | COMPACT | STANDARD | JetBrains Mono / JetBrains Mono | box / stack / fill |
+| **Pip-Boy** (`pipboy`) | TABS | SHARP (`2px`) | COMFORTABLE | STANDARD | Share Tech Mono / Share Tech Mono | box / stack / fill |
 | **Press** (`press`) | TABS | SHARP (`2px`) | COMFORTABLE | STANDARD | Source Serif 4 / Jost | quiet / editorial / text |
 | **Material3** (`material3`) | TABS | ROUNDED (`12–24px`) | STANDARD | STANDARD | Roboto / Roboto | tonal / stack / fill |
 | **Frutiger Aero** (`frutiger_aero`) | TABS | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD | Nunito Sans / Nunito Sans | soft / stack / fill |
@@ -301,11 +302,16 @@ item, and counted Floaters Desktop as a variation — it is not one
 | **LCARS** (`lcars`) | SWEEP | PILLED (`999px`) | COMPACT | STANDARD | Nunito Sans / Antonio | cap / sweep / fill |
 | **Metro** (`metro`) | TILES | SHARP (`0px`) | COMFORTABLE | STANDARD | Segoe UI, Open Sans / Segoe UI, Open Sans | flat / pivot / pivot |
 
-### 4.1 TABS variations — Terminal, Press, Material3, Frutiger Aero, Modern Glass
+### 4.1 TABS variations — Terminal, Pip-Boy, Press, Material3, Frutiger Aero, Modern Glass
 
 Bottom navigation bar with top app header. High versatility across
 compact handheld viewports. Terminal uses monospaced telemetry
-(JetBrains Mono, dense, prompt indicators); Press uses editorial
+(JetBrains Mono, dense, prompt indicators); Pip-Boy is the
+wrist-terminal sibling — the same mono/box grammar loosened for a
+small worn screen: chunky segmented bottom tabs in the
+STAT / INV / DATA / MAP / RADIO manner, 2px corners, deep 14px
+bezel padding, .18em tracking, built for one-thumb use and paired
+with the Pip-Boy Phosphor colour pack (§3); Press uses editorial
 serif body typography (`Source Serif 4`), 2px micro-radii, 1px column
 and headline rules, and generous leading for bright daylight;
 Material3 uses rounded pill containers (`12–24px`), tonal surface
@@ -361,7 +367,7 @@ Floaters Desktop is the window-manager paradigm for desktop: N
 draggable/resizable floater windows, menu bar, taskbar/dock, and
 camera HUD, dynamically inheriting the active variation's corner
 styles and title-bar grammar. It has no entry in
-`layout-variations.json` and is not counted among the 9 variations;
+`layout-variations.json` and is not counted among the 10 variations;
 its chrome rules live in §5 (`adaptation.desktopAdaptation`).
 
 ---

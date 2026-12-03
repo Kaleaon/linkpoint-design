@@ -1740,7 +1740,7 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         icon: "palette",
         title: "Layout pack",
         right: layoutName,
-        body: "9 layout packs: geometry, nav model, type and density. Colour is a separate pack.",
+        body: "10 layout packs: geometry, nav model, type and density. Colour is a separate pack.",
         actions: [{ label: "PREVIEW ALL", pick: () => actions.cycleLayout() }],
       },
       {

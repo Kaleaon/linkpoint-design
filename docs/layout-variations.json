@@ -126,6 +126,20 @@
       "headLook": "editorial",
       "segLook": "text",
       "description": "Editorial layout with high-legibility serif body typography, 2px micro-radii, and generous leading for bright sunlight and reading mode."
+    },
+    {
+      "id": "pipboy",
+      "name": "Pip-Boy",
+      "navModel": "TABS",
+      "cornerProfile": "SHARP",
+      "densityProfile": "COMFORTABLE",
+      "motionProfile": "STANDARD",
+      "font": "\"Share Tech Mono\", \"JetBrains Mono\", monospace",
+      "displayFont": "\"Share Tech Mono\", monospace",
+      "cardLook": "box",
+      "headLook": "stack",
+      "segLook": "fill",
+      "description": "Wrist-mounted terminal layout with a chunky segmented bottom tab bar, monospaced typography, 2px corners, and deep bezel padding for one-thumb use on a small screen."
     }
   ],
   "schemaVersion": 2,

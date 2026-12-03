@@ -52,7 +52,7 @@ authority for the 25 `docs/*.json` files only.
 
 ---
 
-## 2. Structural Layout Variations (9 Variations)
+## 2. Structural Layout Variations (10 Variations)
 
 Ktheme layout variations control geometry, navigation patterns, card treatments, typography scale, and motion profiles independently of color palette:
 
@@ -63,6 +63,7 @@ Ktheme layout variations control geometry, navigation patterns, card treatments,
 | **Frutiger Aero** | TABS      | ROUNDED (`12-18px`) | COMFORTABLE     | Soft      | Stack     | Glossy Aero layout with 12-18px curved corners, comfortable padding, soft translucent panels, and sky/grass horizons.                          |
 | **Art Deco**      | RAIL      | SHARP (`0px`)       | COMPACT         | Rule      | Rule      | Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing (`.35em`).                                  |
 | **Terminal**      | TABS      | SHARP (`4px`)       | COMPACT         | Box       | Stack     | Dense command terminal grid with monospaced typography, tight line heights, and prompt indicators (`>`).                                       |
+| **Pip-Boy**       | TABS      | SHARP (`2px`)       | COMFORTABLE     | Box       | Stack     | Wrist-mounted terminal layout with a chunky segmented bottom tab bar, monospaced typography, 2px corners, and deep bezel padding for one-thumb use on a small screen. |
 | **Press**         | TABS      | SHARP (`2px`)       | COMFORTABLE     | Quiet     | Editorial | High-legibility editorial layout with serif body typography, 2px micro-radii, and generous leading for bright sunlight.                        |
 | **Modern Glass**  | TABS      | ROUNDED (`14-22px`) | STANDARD        | Soft      | Stack     | Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations.                                                 |
 | **Material3**     | TABS      | ROUNDED (`12-24px`) | STANDARD        | Tonal     | Stack     | Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic surface tinting.                                |
