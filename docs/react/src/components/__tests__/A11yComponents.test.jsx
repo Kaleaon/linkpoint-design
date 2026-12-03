@@ -201,7 +201,7 @@ describe("Keyboard Accessibility in Refactored Controls", () => {
 
   it("FloatersDesktop HUD close button and window controls respond to keyboard focus and keypresses", () => {
     const { actions } = renderComponent(<FloatersDesktop />);
-    const closeHudBtn = screen.getByRole("button", { name: "Close HUD" });
+    const closeHudBtn = screen.getByRole("button", { name: "Close Camera HUD" });
     expect(closeHudBtn.getAttribute("tabindex")).toBe("0");
 
     fireEvent.keyDown(closeHudBtn, { key: "Enter" });

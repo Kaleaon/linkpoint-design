@@ -292,8 +292,8 @@ export default function FloatersDesktop() {
               <KInteractive
                 as="button"
                 onClick={() => setShowCamHud(false)}
-                label="Close HUD"
-                aria-label="Close HUD"
+                label="Close Camera HUD"
+                aria-label="Close Camera HUD"
                 style={{
                   width:
                     V.touchTargetMinDesktop ||
