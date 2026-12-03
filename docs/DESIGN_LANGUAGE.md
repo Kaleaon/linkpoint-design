@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
-- **Interchangeable layout variations** — 10 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 38 palettes (§3–§3.1) applies over any variation (10 × 38 = 380 combinations).
+- **Interchangeable layout variations** — 13 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (13 × 45 = 585 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -202,7 +202,7 @@ layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(10 × 38 = 380 combinations across the live palette set, §3.1).
+(13 × 45 = 585 combinations across the live palette set, §3.1).
 
 Each file maps to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -284,7 +284,7 @@ The seven packs added 2026-12-03 place as: TERMINAL & NEON takes
 
 ## 4. Navigation & Layout Variations
 
-Linkpoint Design defines 9 named layout variations
+Linkpoint Design defines 13 named layout variations
 (`layout-variations.json`; the same table is in
 `DESIGN_SYSTEM_GUIDELINES.md` §2 and in `docs/react/README.md`
 "Feature coverage"). A variation is a complete look — navigation
@@ -293,8 +293,8 @@ looks — providing full adaptability across mobile screens, tablets,
 foldables, and desktop displays. Colour is orthogonal (§3): any
 palette applies over any variation.
 
-The 10 variations sit on 4 navigation models — TABS (6 variations),
-RAIL (2), SWEEP (1), TILES (1). Do not confuse the two axes: the
+The 13 variations sit on 4 navigation models — TABS (8 variations),
+RAIL (3), SWEEP (1), TILES (1). Do not confuse the two axes: the
 nav model is *how you move* (tabs / rail / sweep / tiles); the
 variation is the *named look* (Terminal, LCARS, Metro, …). An
 earlier revision of this section listed 9 items that mixed the two
@@ -310,12 +310,15 @@ item, and counted Floaters Desktop as a variation — it is not one
 | **Material3** (`material3`) | TABS | ROUNDED (`12–24px`) | STANDARD | STANDARD | Roboto / Roboto | tonal / stack / fill |
 | **Frutiger Aero** (`frutiger_aero`) | TABS | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD | Nunito Sans / Nunito Sans | soft / stack / fill |
 | **Modern Glass** (`modern_glass`) | TABS | ROUNDED (`14–22px`) | STANDARD | EXPRESSIVE | SF Pro / SF Pro | soft / stack / fill |
+| **Brutalist** (`brutalist`) | TABS | SHARP (`0px`) | COMPACT | STANDARD | Arial / Courier New | box / stack / text |
+| **Skeuomorph** (`skeuomorph`) | TABS | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD | Helvetica Neue / Helvetica Neue | soft / stack / fill |
 | **Art Deco** (`art_deco`) | RAIL | SHARP (`0px`) | COMPACT | STANDARD | Jost / Jost | rule / rule / text |
 | **Cyberpunk** (`cyberpunk`) | RAIL | SHARP (`0px`) | COMPACT | EXPRESSIVE | JetBrains Mono / JetBrains Mono | chamfer / sweep / fill |
+| **Swiss Grid** (`swiss`) | RAIL | SHARP (`0px`) | STANDARD | STANDARD | Helvetica Neue / Helvetica Neue | rule / stack / text |
 | **LCARS** (`lcars`) | SWEEP | PILLED (`999px`) | COMPACT | STANDARD | Nunito Sans / Antonio | cap / sweep / fill |
 | **Metro** (`metro`) | TILES | SHARP (`0px`) | COMFORTABLE | STANDARD | Segoe UI, Open Sans / Segoe UI, Open Sans | flat / pivot / pivot |
 
-### 4.1 TABS variations — Terminal, Pip-Boy, Press, Material3, Frutiger Aero, Modern Glass
+### 4.1 TABS variations — Terminal, Pip-Boy, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
 
 Bottom navigation bar with top app header. High versatility across
 compact handheld viewports. Terminal uses monospaced telemetry
@@ -333,7 +336,13 @@ Frutiger Aero uses translucent, blurred glass panels with soft
 rounded corners (`12–18px`), specular inset highlights, and sunlit
 sky/grass horizon rendering in 3D; Modern Glass is the deeper-curvature
 (`14–22px`), expressive-motion sibling of Frutiger Aero, with
-frosted glass, subtle glowing borders, and fluid animations. When
+frosted glass, subtle glowing borders, and fluid animations.
+Brutalist strips all of it back out — hard 1px boxes, no rounding,
+no shadows, system type with a mono display face; the structure is
+the decoration. Skeuomorph goes the other way, back to pre-flat
+mobile chrome: deep rounded corners (`10–18px`), filled segmented
+controls, and soft physical surfaces that look like things you
+press. When
 Modern Glass pairs with a Liquid Glass colour pack (`liquid_glass` /
 `liquid_glass_dark`), the bottom tab bar renders as an inset floating
 capsule instead of the flat top-ruled bar — pill ends, 12px insets,
@@ -343,13 +352,16 @@ treatment in both the React (`BottomTabs.jsx`) and vanilla
 (`docs/index.html`, `tabBarStyle`) tab bars, not a layout token:
 `navr` stays rail-only.
 
-### 4.2 RAIL variations — Art Deco, Cyberpunk
+### 4.2 RAIL variations — Art Deco, Cyberpunk, Swiss Grid
 
 Vertical navigation rail docked to the left edge. Optimal for tablet
 and landscape mobile viewports. Art Deco uses gold hairlines and
 stepped architectural styling with wide letter-spacing (`.35em`);
 Cyberpunk uses wireframe borders, 45-degree chamfered cuts,
-high-contrast neon accents, and HUD telemetry rails.
+high-contrast neon accents, and HUD telemetry rails. Swiss Grid is
+the International Typographic Style: a strict column grid, grotesque
+type, hairline rules, one accent colour, and zero rounding — content
+ordered by the grid, nothing decorative.
 
 ### 4.3 SWEEP variation — LCARS
 
@@ -380,7 +392,7 @@ Floaters Desktop is the window-manager paradigm for desktop: N
 draggable/resizable floater windows, menu bar, taskbar/dock, and
 camera HUD, dynamically inheriting the active variation's corner
 styles and title-bar grammar. It has no entry in
-`layout-variations.json` and is not counted among the 10 variations;
+`layout-variations.json` and is not counted among the 13 variations;
 its chrome rules live in §5 (`adaptation.desktopAdaptation`).
 
 ---

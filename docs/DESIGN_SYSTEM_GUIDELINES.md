@@ -59,7 +59,7 @@ authority for the 32 `docs/*.json` files only.
 
 ---
 
-## 2. Structural Layout Variations (10 Variations)
+## 2. Structural Layout Variations (13 Variations)
 
 Ktheme layout variations control geometry, navigation patterns, card treatments, typography scale, and motion profiles independently of color palette:
 
@@ -75,6 +75,9 @@ Ktheme layout variations control geometry, navigation patterns, card treatments,
 | **Modern Glass**  | TABS      | ROUNDED (`14-22px`) | STANDARD        | Soft      | Stack     | Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations.                                                 |
 | **Material3**     | TABS      | ROUNDED (`12-24px`) | STANDARD        | Tonal     | Stack     | Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic surface tinting.                                |
 | **Cyberpunk**     | RAIL      | SHARP (`0px`)       | COMPACT         | Chamfer   | Sweep     | High-tech dystopian cyberpunk layout with 45° chamfered cuts, wireframe borders, neon accents, and HUD telemetry rails.                        |
+| **Swiss Grid**    | RAIL      | SHARP (`0px`)       | STANDARD        | Rule      | Stack     | International Typographic Style: strict column grid, grotesque type, hairline rules, one accent colour, zero rounding.                         |
+| **Brutalist**     | TABS      | SHARP (`0px`)       | COMPACT         | Box       | Stack     | Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type with mono display — the structure is the decoration.                 |
+| **Skeuomorph**    | TABS      | ROUNDED (`10-18px`) | COMFORTABLE     | Soft      | Stack     | Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press.         |
 
 ---
 

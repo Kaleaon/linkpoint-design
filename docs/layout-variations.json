@@ -140,6 +140,48 @@
       "headLook": "stack",
       "segLook": "fill",
       "description": "Wrist-mounted terminal layout with a chunky segmented bottom tab bar, monospaced typography, 2px corners, and deep bezel padding for one-thumb use on a small screen."
+    },
+    {
+      "id": "swiss",
+      "name": "Swiss Grid",
+      "navModel": "RAIL",
+      "cornerProfile": "SHARP",
+      "densityProfile": "STANDARD",
+      "motionProfile": "STANDARD",
+      "font": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "displayFont": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "cardLook": "rule",
+      "headLook": "stack",
+      "segLook": "text",
+      "description": "International Typographic Style layout: strict column grid on a left rail, grotesque type, hairline rules, one accent colour, and zero rounding."
+    },
+    {
+      "id": "brutalist",
+      "name": "Brutalist",
+      "navModel": "TABS",
+      "cornerProfile": "SHARP",
+      "densityProfile": "COMPACT",
+      "motionProfile": "STANDARD",
+      "font": "Arial, \"Helvetica Neue\", sans-serif",
+      "displayFont": "\"Courier New\", monospace",
+      "cardLook": "box",
+      "headLook": "stack",
+      "segLook": "text",
+      "description": "Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type with mono display — the structure is the decoration."
+    },
+    {
+      "id": "skeuomorph",
+      "name": "Skeuomorph",
+      "navModel": "TABS",
+      "cornerProfile": "ROUNDED",
+      "densityProfile": "COMFORTABLE",
+      "motionProfile": "STANDARD",
+      "font": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "displayFont": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "cardLook": "soft",
+      "headLook": "stack",
+      "segLook": "fill",
+      "description": "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press."
     }
   ],
   "schemaVersion": 2,

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linkpoint - Next-Gen Metaverse Client</title>
-<meta name="description" content="Linkpoint design system — a live prototype of the next-gen metaverse client: 22 screens, 10 layout packs × 38 colour packs (380 combinations), 5 form factors.">
+<meta name="description" content="Linkpoint design system — a live prototype of the next-gen metaverse client: 22 screens, 13 layout packs × 45 colour packs (585 combinations), 5 form factors.">
 <meta name="theme-color" content="#100f0e">
 <link rel="icon" type="image/svg+xml" href="./linkpoint-logo-static.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Linkpoint - Next-Gen Metaverse Client">
-<meta property="og:description" content="Live design prototype: 22 screens, 10 layout packs × 38 colour packs (380 combinations), 5 form factors.">
+<meta property="og:description" content="Live design prototype: 22 screens, 13 layout packs × 45 colour packs (585 combinations), 5 form factors.">
 <meta property="og:url" content="https://kaleaon.github.io/linkpoint-design/">
 <meta property="og:image" content="https://kaleaon.github.io/linkpoint-design/linkpoint-logo-static.svg">
 <script>
@@ -31,6 +31,9 @@
 <script src="./material3.js"></script>
 <script src="./cyberpunk.js"></script>
 <script src="./pipboy.js"></script>
+<script src="./swiss.js"></script>
+<script src="./brutalist.js"></script>
+<script src="./skeuomorph.js"></script>
 <script src="./support.js"></script>
 <script type="module" src="./shared/eventBus.js"></script>
 </head>
@@ -145,7 +148,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 </style></helmet>
 
 <section class="dv-turn" id="t1">
-<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Linkpoint — 22 screens, 10 layout packs × 38 colour packs (380 combinations), 5 form factors</span></div>
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Linkpoint — 22 screens, 13 layout packs × 45 colour packs (585 combinations), 5 form factors</span></div>
 <div class="dv-opts">
 
 <div class="dv-opt" id="1a">
@@ -1729,7 +1732,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 </div>
 
 </div>
-<p class="dv-next">Try next: "show all 10 layout packs side by side on Chat" · "tablet split for inventory" · "make the Sweep Console pack bolder" · "differentiate the card lists"</p>
+<p class="dv-next">Try next: "show all 13 layout packs side by side on Chat" · "tablet split for inventory" · "make the Sweep Console pack bolder" · "differentiate the card lists"</p>
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1240,&quot;height&quot;:1180}}">
@@ -3216,9 +3219,9 @@ class Component extends DCLogic {
           actions: [{ label: "DISCONNECT", dim: true, pick: () => this.goScreen("Login") }] },
 
         { sect: true, title: "APPEARANCE" },
-        { icon: "palette", title: "Layout pack", right: lObj.name, body: "10 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(LAYOUTS, "layout") }] },
+        { icon: "palette", title: "Layout pack", right: lObj.name, body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(LAYOUTS, "layout") }] },
         { icon: "layout", title: "Nav layout", body: "Tabs, rail, tiles, sweep console or desktop floaters — set by the pack.", select: true, options: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => ({ label: LAYOUTS[k].name, value: k })), value: s.layout, onChange: (v) => this.set("layout", v) },
-        { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "38 Ktheme palettes grouped by family; any pack drops into any layout (380 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
+        { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "45 Ktheme palettes grouped by family; any pack drops into any layout (585 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
         { icon: "droplet", title: "Colour palette", body: "Pick a palette directly instead of cycling through them.", select: true, options: Object.keys(PALETTES).map(k => ({ label: PALETTES[k].name, value: k })), value: s.palette, onChange: (v) => this.set("palette", v) },
         { icon: "type", title: "Large type & high contrast", body: "Scales body to 18px, forces AA contrast, disables shimmer", toggle: true, on: s.toggles.largeType, togglePick: () => this.toggleSetting("largeType") },
         { icon: "rows-3", title: "Compact density", body: s.dense ? "ON \u00b7 Lumiya-style dense rows" : "OFF \u00b7 comfortable rows", toggle: true, on: s.dense, togglePick: () => this.set("dense", !s.dense),
