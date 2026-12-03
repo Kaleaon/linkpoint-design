@@ -66,7 +66,7 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
       ? {
           flex: "none",
           display: "flex",
-          margin: nav === "sweep" ? "12px 12px 10px 4px" : "2px 16px 10px",
+          margin: nav === "sweep" ? "12px 12px 10px 16px" : "2px 16px 10px",
           border: "1px solid " + V.outv,
           borderRadius: V.rs,
           overflow: "hidden",

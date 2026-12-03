@@ -987,7 +987,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 
           <sc-if value="{{ isGridConsole }}" hint-placeholder-val="{{ false }}">
             <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10px">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf,#101A1C)">
                 <div style="display:flex;gap:6px;align-items:center">
                   <span style="padding:4px 8px;border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);font:700 10px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">ENTRIES: {{ consoleTotalCount }}</span>
                   <span style="padding:4px 8px;border-radius:var(--rs,4px);background:var(--warn,#FFB020);font:700 10px/1 var(--font,'JetBrains Mono');color:var(--onwarn,#1F1F1F)">WARN: {{ consoleWarnCount }}</span>
@@ -1001,7 +1001,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </div>
 
-              <div style="flex:1;min-height:0;overflow-y:auto;padding:10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:#050B0C;font-family:'JetBrains Mono',monospace">
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:10px;border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:#050B0C;font-family:'JetBrains Mono',monospace">
                 <sc-for list="{{ consoleLogs }}" as="cl" hint-placeholder-count="5">
                   <div style="{{ cl.style }}">
                     <span style="flex:none">[{{ cl.ts }}]</span>
@@ -2737,9 +2737,12 @@ class Component extends DCLogic {
       // Groups and Notices are only ~196px wide, so it flows and drops the outer gutter.
       ? { flex: "none", display: "flex", flexWrap: "wrap", margin: 0, borderBottom: "1px solid " + V.outv, background: V.surf }
       : segLook === "fill"
-      // Sweep's tab row hangs off the elbow: flush to the inner corner on the left,
-      // not indented to the body gutter like the other packs.
-      ? { flex: "none", display: "flex", margin: nav === "sweep" ? "2px 12px 10px 4px" : "2px 16px 10px", border: "1px solid " + V.outv, borderRadius: V.rs, overflow: "hidden" }
+      // Sweep's tab row hangs off the elbow: near the inner corner on the
+      // left, not indented to the body gutter like the other packs — but it
+      // must clear the shell's elbow arc (36px radius: ~11px of intrusion
+      // 10px below the shell top), so the sweep margin is 10px top / 16px
+      // left; at the old 2px/4px the arc clipped the first pill's end.
+      ? { flex: "none", display: "flex", margin: nav === "sweep" ? "10px 12px 10px 16px" : "2px 16px 10px", border: "1px solid " + V.outv, borderRadius: V.rs, overflow: "hidden" }
       : { flex: "none", display: "flex", margin: "0 16px 8px", borderBottom: segLook === "text" ? "1px solid " + V.outv : "none", overflowX: "auto" };
     const curTab = s.tabs[scr];
     // The sub-view every body below filters on. One value, two renderings: this
@@ -3781,7 +3784,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       cfBarEnd: { position: "absolute", right: 0, top: 0, width: (C.wide ? 104 : 66) + "px", height: C.bar + "px", background: V.sec2, borderRadius: "0 " + Math.round(C.bar * 0.66) + "px " + Math.round(C.bar * 0.66) + "px 0" },
       cfBarGap: { position: "absolute", right: (C.wide ? 108 : 70) + "px", top: 0, width: C.gap + "px", height: C.bar + "px", background: V.bg },
       cfTitleText: consoleScene ? SIM_NAME : title,
-      cfTitle: { position: "absolute", left: (C.rail + C.gap) + "px", right: (C.wide ? 128 : 84) + "px", top: 0, height: C.bar + "px",
+      cfTitle: { position: "absolute", left: (C.rail + C.gap) + "px", right: (C.wide ? 128 : 84) + "px", top: 0, height: C.bar + "px", boxSizing: "border-box",
         display: "flex", alignItems: "flex-end", justifyContent: "flex-end", paddingBottom: (C.wide ? 11 : 7) + "px",
         font: "700 " + (C.wide ? 36 : 24) + "px/1 " + t.dfont, letterSpacing: ".05em", overflow: "hidden", zIndex: 3,
         color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), textTransform: "uppercase", whiteSpace: "nowrap" },
@@ -3918,7 +3921,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       // corners per segment. Sits above the title; both are edge-anchored
       // inside the same taller bar so neither can collide with a long
       // screen title.
-      cfNetWrap: { position: "absolute", left: (C.rail + C.gap * 3) + "px", right: (C.gap * 3) + "px", top: (C.wide ? 10 : 6) + "px",
+      cfNetWrap: { position: "absolute", left: (C.rail + C.gap * 3) + "px", right: ((C.wide ? 104 : 66) + C.gap * 3) + "px", top: (C.wide ? 10 : 6) + "px",
         height: (C.wide ? 22 : 16) + "px", display: "flex", overflow: "hidden" },
       cfNet: (() => {
         // On 3D View the sim name is already the big title above, so this

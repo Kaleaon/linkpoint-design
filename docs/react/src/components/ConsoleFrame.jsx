@@ -177,6 +177,7 @@ export default function ConsoleFrame() {
     left: C.rail + C.gap + "px",
     top: 0,
     height: C.bar + "px",
+    boxSizing: "border-box",
     display: "flex",
     alignItems: "flex-end",
     justifyContent: "flex-end",
@@ -219,7 +220,7 @@ export default function ConsoleFrame() {
   const cfNetWrap = {
     position: "absolute",
     left: C.rail + C.gap * 3 + "px",
-    right: C.gap * 3 + "px",
+    right: (C.wide ? 104 : 66) + C.gap * 3 + "px",
     top: (C.wide ? 10 : 6) + "px",
     height: (C.wide ? 22 : 16) + "px",
     display: "flex",

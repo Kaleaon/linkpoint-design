@@ -46,7 +46,7 @@ export default function GridConsole() {
           gap: "8px",
           padding: "10px",
           border: "1px solid var(--ktheme-outv)",
-          borderRadius: "var(--ktheme-rs)",
+          borderRadius: "var(--ktheme-rp)",
           background: "var(--ktheme-surf)",
         }}
       >
@@ -177,7 +177,7 @@ export default function GridConsole() {
           overflowY: "auto",
           padding: "10px",
           border: "1px solid var(--ktheme-outv)",
-          borderRadius: "var(--ktheme-rs)",
+          borderRadius: "var(--ktheme-rp)",
           background: "var(--ktheme-bg)",
           fontFamily: "var(--ktheme-font, 'JetBrains Mono', monospace)",
         }}
