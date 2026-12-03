@@ -1,15 +1,18 @@
 # Ktheme Design System Guidelines
 
-This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (25 total), and structural layout variations across Linkpoint client applications.
+This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (32 total), and structural layout variations across Linkpoint client applications.
 
-## 1. Unified Color Palettes (25 Presets)
+## 1. Unified Color Palettes (32 Presets)
 
-The Ktheme design system defines 25 standardized color palette presets grouped into four families:
+The Ktheme design system defines 32 standardized color palette presets grouped into four families:
 
 1. **TERMINAL & NEON**
 
    - `ink-terminal-modern` (Ink Terminal): Phosphor green on near-black.
    - `pipboy` (Pip-Boy Phosphor): Wrist-terminal monochrome green phosphor on black-green.
+   - `pipboy-amber` (Pip-Boy Amber): The amber phosphor variant of the wrist terminal.
+   - `vaporwave` (Vaporwave): Sunset-grid retro-future: hot pink and cyan over deep purple.
+   - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
    - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
    - `windows-phone-metro` (Windows Phone Metro): Flat cyan on deep blue/black.
    - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
@@ -22,6 +25,8 @@ The Ktheme design system defines 25 standardized color palette presets grouped i
    - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
    - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
    - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
+   - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
+   - `vault-tec` (Vault-Tec): Vault blue and safety yellow: corporate post-apocalypse.
 
 3. **METAL & JEWEL**
 
@@ -41,14 +46,16 @@ The Ktheme design system defines 25 standardized color palette presets grouped i
    - `art-nouveau` (Art Nouveau): Organic curves and botanical tones (light-first).
    - `calm-clinical` (Calm Clinical): Low-stress healthcare cyan/green (light-first).
    - `solarpunk-civic` (Solarpunk Civic): Daylight green and civic clarity (light-first).
+   - `bauhaus` (Bauhaus): Primary geometry: red, blue and yellow on cream, black rules (light-first).
+   - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
 
-The live mockup palette set is 38 entries, not 25: the 25 above plus
+The live mockup palette set is 45 entries, not 32: the 32 above plus
 eleven packs documented in `DESIGN_LANGUAGE.md` §3.1 (the four promoted
 at K13, the two Linkpoint app themes, the Metro Zune variant, and the
 Material Design 3 + Liquid Glass pairs) and two mockup-only variants
 (`lcars_blue`, `metro_magenta`). Their family placements follow the
 mockup tables' FAMILIES, recorded in §3.1 — this section stays the
-authority for the 25 `docs/*.json` files only.
+authority for the 32 `docs/*.json` files only.
 
 ---
 

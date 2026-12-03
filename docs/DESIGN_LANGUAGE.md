@@ -194,9 +194,9 @@ the drafted type/motion tables here.
 
 ---
 
-## 3. Palette Families (25 Ktheme Presets)
+## 3. Palette Families (32 Ktheme Presets)
 
-The 25 colour packs are the Ktheme JSON files in `docs/*.json` — one
+The 32 colour packs are the Ktheme JSON files in `docs/*.json` — one
 file per preset (`layout-variations.json` in the same directory is a
 layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
@@ -213,15 +213,15 @@ its own — `lcars` (`lcars` + `lcars_blue`) and `windows-phone-metro`
 (`metro` + `metro_magenta`) — and resolve to the canonical key; the
 thirteen keys with no JSON are listed in §3.1.
 
-1. **TERMINAL & NEON** (6): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan).
-2. **CONSOLE & AMBER** (5): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson).
+1. **TERMINAL & NEON** (9): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan).
+2. **CONSOLE & AMBER** (7): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec).
 3. **METAL & JEWEL** (9): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold).
-4. **DAYLIGHT** (5): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic).
+4. **DAYLIGHT** (7): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century).
 
-### 3.1 The React mockup's live palette set (38 entries)
+### 3.1 The React mockup's live palette set (45 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 38 entries — the 25 above, plus two mockup-only variants
+`PALETTES`) has 45 entries — the 32 above, plus two mockup-only variants
 that share a Ktheme file id and have no standalone Ktheme JSON, plus
 eleven packs that are Ktheme presets in their own right:
 
@@ -256,6 +256,16 @@ eleven packs that are Ktheme presets in their own right:
   Google design tokens v0.192 (seed #6750A4); the Liquid Glass pair at
   K12 from Apple's published HIG system colours (June 9, 2025).
 
+- `pipboy_amber` — "Pip-Boy Amber" (`pipboy-amber.json`), `vaporwave` —
+  "Vaporwave" (`vaporwave.json`), `retro_os` — "Retro OS"
+  (`retro-os.json`), `cassette` — "Cassette Futurism"
+  (`cassette-futurism.json`), `vaulttec` — "Vault-Tec"
+  (`vault-tec.json`), `bauhaus` — "Bauhaus" (`bauhaus.json`),
+  `midcentury` — "Mid-Century" (`mid-century.json`): seven classic
+  design languages added 2026-12-03 at Joe's direction, each a full
+  Ktheme preset in `docs/` plus a mockup entry in both renderers, all
+  text pairs pre-verified at 4.5:1 or better before landing.
+
 `lcars_blue` and `metro_magenta` remain mockup-only and open; do not
 count them as Ktheme presets. In the mockup tables' FAMILIES they sit in
 CONSOLE & AMBER (`lcars_blue`) and TERMINAL & NEON (`metro_magenta`).
@@ -266,6 +276,9 @@ TERMINAL & NEON takes `metro_cyan`, `metro_zune`,
 `material_design_dark`, `liquid_glass_dark`; CONSOLE & AMBER takes
 `lcars_tng`, `stargate_atlantis`, `stargate_sg1`; METAL & JEWEL takes
 `cobalt`, `gold`; DAYLIGHT takes `material_design`, `liquid_glass`.
+The seven packs added 2026-12-03 place as: TERMINAL & NEON takes
+`pipboy_amber`, `vaporwave`, `retro_os`; CONSOLE & AMBER takes
+`cassette`, `vaulttec`; DAYLIGHT takes `bauhaus`, `midcentury`.
 
 ---
 

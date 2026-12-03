@@ -1,0 +1,126 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "pipboy-amber",
+    "name": "Pip-Boy Amber",
+    "description": "The amber phosphor variant of the wrist terminal",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "terminal",
+      "retro",
+      "dark",
+      "mono",
+      "phosphor",
+      "amber"
+    ],
+    "createdAt": "2026-12-03T21:00:00.000Z",
+    "updatedAt": "2026-12-03T21:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF7A59",
+    "onError": "#2B0D04",
+    "errorContainer": "#7A2E14",
+    "onErrorContainer": "#FFDAD0",
+    "primary": "#FFB52E",
+    "onPrimary": "#1F1200",
+    "primaryContainer": "#7A4D00",
+    "onPrimaryContainer": "#FFE9BE",
+    "secondary": "#755A24",
+    "onSecondary": "#FFF3D6",
+    "secondaryContainer": "#54400F",
+    "onSecondaryContainer": "#FFEFC4",
+    "tertiary": "#E8B96A",
+    "onTertiary": "#241A00",
+    "tertiaryContainer": "#6B4A14",
+    "onTertiaryContainer": "#FFE9BE",
+    "background": "#140B02",
+    "onBackground": "#FFD9A0",
+    "surface": "#2A1804",
+    "onSurface": "#FFD9A0",
+    "surfaceVariant": "#3A2208",
+    "onSurfaceVariant": "#E8B96A",
+    "outline": "#8A6A2A",
+    "outlineVariant": "#6B4A14",
+    "scrim": "#000000",
+    "inverseSurface": "#FFD9A0",
+    "inverseOnSurface": "#140B02",
+    "inversePrimary": "#7A4D00"
+  },
+  "effects": {
+    "metallic": {
+      "enabled": false,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0
+    },
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "typography": {
+    "fontFamily": "\"Share Tech Mono\", \"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+    "fontSize": {
+      "small": 12,
+      "medium": 16,
+      "large": 20,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": 1.55,
+    "letterSpacing": 0
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "terminal-bar",
+        "cornerStyle": "sharp",
+        "panelRadius": 4,
+        "controlRadius": 4,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 4,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 4,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 4
+      },
+      "cameraHud": {
+        "panelRadius": 4,
+        "buttonRadius": 4,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+      },
+      "sweep": {
+        "elbowWidth": 28,
+        "titleCapRadius": "4px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

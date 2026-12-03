@@ -1,0 +1,125 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "retro-os",
+    "name": "Retro OS",
+    "description": "1995 desktop: bevelled silver panels and title-bar navy on muted teal",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "retro",
+      "light",
+      "desktop",
+      "90s",
+      "silver"
+    ],
+    "createdAt": "2026-12-03T21:00:00.000Z",
+    "updatedAt": "2026-12-03T21:00:00.000Z"
+  },
+  "darkMode": false,
+  "colorScheme": {
+    "error": "#A80000",
+    "onError": "#FFFFFF",
+    "errorContainer": "#7A0000",
+    "onErrorContainer": "#FFDAD2",
+    "primary": "#000080",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#000080",
+    "onPrimaryContainer": "#FFFFFF",
+    "secondary": "#3A6EA5",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#2B4A6B",
+    "onSecondaryContainer": "#D8E6F4",
+    "tertiary": "#404040",
+    "onTertiary": "#FFFFFF",
+    "tertiaryContainer": "#5A5A5A",
+    "onTertiaryContainer": "#F0F0F0",
+    "background": "#5FA8A0",
+    "onBackground": "#101010",
+    "surface": "#C3C7CB",
+    "onSurface": "#101010",
+    "surfaceVariant": "#D6D3CE",
+    "onSurfaceVariant": "#3D3D3D",
+    "outline": "#7B7B7B",
+    "outlineVariant": "#9A9A9A",
+    "scrim": "#000000",
+    "inverseSurface": "#101010",
+    "inverseOnSurface": "#C3C7CB",
+    "inversePrimary": "#3A6EA5"
+  },
+  "effects": {
+    "metallic": {
+      "enabled": false,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0
+    },
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "typography": {
+    "fontFamily": "\"Tahoma\", \"Segoe UI\", sans-serif",
+    "fontSize": {
+      "small": 12,
+      "medium": 16,
+      "large": 20,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": 1.55,
+    "letterSpacing": 0
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "terminal-bar",
+        "cornerStyle": "sharp",
+        "panelRadius": 4,
+        "controlRadius": 4,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 4,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 4,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 4
+      },
+      "cameraHud": {
+        "panelRadius": 4,
+        "buttonRadius": 4,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+      },
+      "sweep": {
+        "elbowWidth": 28,
+        "titleCapRadius": "4px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "vaporwave",
+    "name": "Vaporwave",
+    "description": "Sunset-grid retro-future: hot pink and cyan over deep purple",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "retro",
+      "neon",
+      "dark",
+      "synthwave",
+      "80s"
+    ],
+    "createdAt": "2026-12-03T21:00:00.000Z",
+    "updatedAt": "2026-12-03T21:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF6B81",
+    "onError": "#2B050D",
+    "errorContainer": "#7A1225",
+    "onErrorContainer": "#FFD9DE",
+    "primary": "#FF71CE",
+    "onPrimary": "#2B0A1E",
+    "primaryContainer": "#7A1E5C",
+    "onPrimaryContainer": "#FFD6F2",
+    "secondary": "#01CDFE",
+    "onSecondary": "#04222B",
+    "secondaryContainer": "#0B4A63",
+    "onSecondaryContainer": "#C9F2FF",
+    "tertiary": "#B967FF",
+    "onTertiary": "#1E0533",
+    "tertiaryContainer": "#4A2380",
+    "onTertiaryContainer": "#EBD9FF",
+    "background": "#1A0B2E",
+    "onBackground": "#F5E9FF",
+    "surface": "#241040",
+    "onSurface": "#F5E9FF",
+    "surfaceVariant": "#2E1854",
+    "onSurfaceVariant": "#C9A8E8",
+    "outline": "#8A6BB8",
+    "outlineVariant": "#5B3A8E",
+    "scrim": "#000000",
+    "inverseSurface": "#F5E9FF",
+    "inverseOnSurface": "#1A0B2E",
+    "inversePrimary": "#7A1E5C"
+  },
+  "effects": {
+    "metallic": {
+      "enabled": false,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0
+    },
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "typography": {
+    "fontFamily": "\"Segoe UI\", \"Hiragino Sans\", sans-serif",
+    "fontSize": {
+      "small": 12,
+      "medium": 16,
+      "large": 20,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": 1.55,
+    "letterSpacing": 0
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "terminal-bar",
+        "cornerStyle": "sharp",
+        "panelRadius": 4,
+        "controlRadius": 4,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 4,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 4,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 4
+      },
+      "cameraHud": {
+        "panelRadius": 4,
+        "buttonRadius": 4,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+      },
+      "sweep": {
+        "elbowWidth": 28,
+        "titleCapRadius": "4px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}
