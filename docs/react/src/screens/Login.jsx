@@ -388,14 +388,16 @@ export default function Login() {
             <FormField
               label="SAVED PROFILE"
               description="Select a saved avatar profile"
+              id="pref-saved-profile"
             >
               <div
                 style={{ display: "flex", gap: "6px", alignItems: "center" }}
               >
                 <select
+                  id="pref-saved-profile"
+                  aria-describedby="pref-saved-profile-desc"
                   value={state.selectedAccountId || ""}
                   onChange={(e) => actions.selectAccountProfile(e.target.value)}
-                  aria-label="Select saved account profile"
                   style={{
                     flex: 1,
                     minHeight: "44px",

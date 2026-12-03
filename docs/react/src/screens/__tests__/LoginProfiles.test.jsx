@@ -51,7 +51,7 @@ describe("LocalStorage Account Manager & Login Profile Selector", () => {
 
     render(<LoginHarness />);
 
-    const selectEl = screen.getByLabelText("Select saved account profile");
+    const selectEl = screen.getByLabelText("SAVED PROFILE");
     expect(selectEl).toBeTruthy();
     expect(screen.getByText("Alt Resident (OSGrid)")).toBeTruthy();
   });
@@ -77,7 +77,7 @@ describe("LocalStorage Account Manager & Login Profile Selector", () => {
 
     render(<LoginHarness />);
 
-    const selectEl = screen.getByLabelText("Select saved account profile");
+    const selectEl = screen.getByLabelText("SAVED PROFILE");
     const avatarInput = screen.getByLabelText("Avatar Name");
     const passwordInput = screen.getByLabelText("Password");
 
