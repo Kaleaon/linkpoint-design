@@ -1,3 +1,11 @@
+# NOTE (D147): this suite needs Python playwright, which is not installed in
+# the design-check sandbox — run the equivalent instead:
+#   node tools/ci-runner.mjs --dialog --port 18778
+# tools/ci-runner.mjs taskDialogTest() replicates both probes below (Space on
+# CLOSE, Enter on ALLOW ONCE) plus the dialog contract, Escape, focus return
+# and the Tab trap — and it closes with a REAL Enter keypress, where this file
+# dispatches a synthetic keydown because Playwright press("Enter") sometimes
+# fails on custom divs. Keep the two in step when the dialog contract changes.
 from playwright.sync_api import sync_playwright
 import time
 
