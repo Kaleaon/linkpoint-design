@@ -46,6 +46,7 @@ let runSchema = args.includes("--schema");
 let runPalette = args.includes("--palette");
 let runA11y = args.includes("--a11y");
 let runVisual = args.includes("--visual");
+let runDialog = args.includes("--dialog");
 const updateSnapshots =
   args.includes("--update-snapshots") || args.includes("--update");
 const helpFlag = args.includes("--help") || args.includes("-h");
@@ -71,6 +72,9 @@ ${colors.bold}FLAGS:${colors.reset}
   --palette           Run static WCAG 2.2 AA color palette contrast audit
   --a11y              Run automated WCAG 2.1 AA accessibility auditing
   --visual            Run Playwright visual snapshot regression suite
+  --dialog            Run dialog keyboard test (Space / Enter / Escape on the
+                      Permissions dialog — the node replication of
+                      test_page_eval.py, D147)
   --update-snapshots, --update  Update visual baseline snapshots
   --port <number>     Specify static server port override
   --help, -h          Show this help message
@@ -89,7 +93,8 @@ if (
   !runSchema &&
   !runPalette &&
   !runA11y &&
-  !runVisual
+  !runVisual &&
+  !runDialog
 ) {
   runApp = true;
   runUnit = true;
@@ -1195,6 +1200,211 @@ async function taskA11yAudit() {
   }
 }
 
+// TASK 6: Dialog Keyboard Test (D147 — node replication of test_page_eval.py)
+// The Python suite cannot run here (no Python playwright; installing it plus
+// browser binaries is a download blocked by the disk floor), so the repo's
+// own node harness carries the same steps with real key presses: Space
+// closes via the CLOSE span, Enter closes via ALLOW ONCE, Escape closes
+// (D75). The modal-accessibility skill's remaining checks ride along as
+// probes: the dialog contract (role=dialog, aria-modal, labelledby) and
+// focus return to the trigger plus the Tab trap. The two probes are
+// reported but do not flip the task — the task asserts exactly what the
+// Python test asserted, plus Escape.
+async function taskDialogTest() {
+  log("Running Dialog Keyboard Test (Space / Enter / Escape)...", "header");
+
+  let server;
+  const docsIndex = path.join(cwd, "docs/index.html");
+  if (!fs.existsSync(docsIndex)) {
+    log("No docs/index.html to run the dialog keyboard test.", "warn");
+    return true;
+  }
+  server = await startServerHarness(cwd, customPort);
+  const targetUrl = `${server.url}/docs/index.html`;
+
+  const results = [];
+  const probe = (name, ok, detail) => {
+    results.push({ name, ok, detail: detail || "" });
+    log(
+      `${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`,
+      ok ? "success" : "error"
+    );
+  };
+
+  let browser;
+  try {
+    browser = await getPlaywrightBrowser();
+    if (!browser) return false;
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+    });
+    const pageErrors = [];
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    await navigateWithRetry(page, targetUrl, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.waitForTimeout(1000);
+
+    const dialog = page.locator('[role="dialog"]');
+    const openDialog = async () => {
+      const tag = page.locator(".tag", { hasText: "Permissions" });
+      const count = await tag.count();
+      if (count !== 1)
+        throw new Error(
+          `expected exactly 1 Permissions tag, found ${count}`
+        );
+      await tag.first().click();
+      await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
+      await page.waitForTimeout(300);
+    };
+    const dialogClosed = async () => {
+      await page.waitForTimeout(500);
+      return (await dialog.count()) === 0;
+    };
+    const describeActive = () =>
+      page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el) return "null";
+        return `${el.tagName}.${String(el.className || "")} :: ${(
+          el.textContent || ""
+        )
+          .trim()
+          .slice(0, 40)}`;
+      });
+
+    // 0. Static dialog contract (modal-accessibility skill: role, aria-modal,
+    // aria-labelledby pointing at a real title, aria-describedby real too).
+    await openDialog();
+    const contract = await page.evaluate(() => {
+      const d = document.querySelector('[role="dialog"]');
+      if (!d) return null;
+      const lb = d.getAttribute("aria-labelledby");
+      const db = d.getAttribute("aria-describedby");
+      return {
+        role: d.getAttribute("role"),
+        modal: d.getAttribute("aria-modal"),
+        labelledby: lb,
+        labelledbyResolves: !!lb && !!document.getElementById(lb),
+        describedbyResolves: !!db && !!document.getElementById(db),
+      };
+    });
+    probe(
+      "dialog contract role=dialog + aria-modal + labelledby/describedby resolve",
+      !!contract &&
+        contract.role === "dialog" &&
+        contract.modal === "true" &&
+        contract.labelledbyResolves &&
+        contract.describedbyResolves,
+      contract ? JSON.stringify(contract) : "no dialog"
+    );
+
+    // 1. Space on CLOSE closes (test_page_eval.py step 1, real key press).
+    const closeBtn = page.locator(
+      '[role="dialog"] span[role="button"][aria-label="Close dialog"]'
+    );
+    await closeBtn.focus();
+    await page.keyboard.press("Space");
+    probe("Space on CLOSE closes dialog", await dialogClosed());
+    // Focus-return probe: the trigger tag should regain focus (D78).
+    const returnedToTrigger = await page.evaluate(() => {
+      const el = document.activeElement;
+      return (
+        !!el &&
+        el.classList &&
+        el.classList.contains("tag") &&
+        (el.textContent || "").trim() === "Permissions"
+      );
+    });
+    probe(
+      "focus returns to Permissions tag after close",
+      returnedToTrigger,
+      returnedToTrigger ? "" : `activeElement is ${await describeActive()}`
+    );
+
+    // 2. Enter on ALLOW ONCE closes (test_page_eval.py step 2, real key
+    // press first — the Python test dispatched a synthetic event because
+    // "Playwright press('Enter') sometimes fails on custom divs"; a real
+    // key that fails here is a finding, so the synthetic path is only a
+    // fallback and is reported as such).
+    await openDialog();
+    const allowOnce = page.locator(
+      '[role="dialog"] div[role="button"]:has-text("ALLOW ONCE")'
+    );
+    await allowOnce.focus();
+    await page.keyboard.press("Enter");
+    let closedByEnter = await dialogClosed();
+    let enterPath = "real Enter";
+    if (!closedByEnter) {
+      await allowOnce.evaluate((el) => {
+        el.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+      });
+      closedByEnter = await dialogClosed();
+      enterPath = "synthetic dispatch only (real Enter did NOT close it)";
+    }
+    probe("Enter on ALLOW ONCE closes dialog", closedByEnter, enterPath);
+
+    // 3. Escape closes (D75; modal-accessibility skill: keyboard dismissal).
+    await openDialog();
+    await page.keyboard.press("Escape");
+    probe("Escape closes dialog", await dialogClosed());
+
+    // 4. Tab-trap probe: Tab from the last focusable wraps inside the dialog.
+    await openDialog();
+    const trapSetup = await page.evaluate(() => {
+      const dlg = document.querySelector('[role="dialog"]');
+      if (!dlg) return { ok: false, detail: "no dialog" };
+      const focusables = Array.from(
+        dlg.querySelectorAll(
+          'button, [role="button"], a[href], input, select, textarea, [tabindex]'
+        )
+      ).filter(
+        (el) =>
+          el.offsetParent !== null && el.getAttribute("tabindex") !== "-1"
+      );
+      if (focusables.length === 0)
+        return { ok: false, detail: "no focusables" };
+      focusables[focusables.length - 1].focus();
+      return { ok: true, detail: `${focusables.length} focusables` };
+    });
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(200);
+    const stillInside = await page.evaluate(() => {
+      const dlg = document.querySelector('[role="dialog"]');
+      return !!dlg && dlg.contains(document.activeElement);
+    });
+    probe(
+      "Tab from last focusable stays inside dialog (trap)",
+      trapSetup.ok && stillInside,
+      trapSetup.detail +
+        (stillInside ? "" : ` — focus escaped to ${await describeActive()}`)
+    );
+    await page.keyboard.press("Escape");
+    await dialogClosed();
+
+    if (pageErrors.length > 0) {
+      log(
+        `Page errors during dialog test: ${pageErrors.slice(0, 3).join(" | ")}`,
+        "warn"
+      );
+    }
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length === 0) {
+      log("Dialog keyboard test passed!", "success");
+      return true;
+    }
+    log(`Dialog keyboard test failed (${failed.length} check(s)).`, "error");
+    return false;
+  } catch (err) {
+    log(`Dialog keyboard test error: ${err.message}`, "error");
+    return false;
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+    if (server) await server.close();
+  }
+}
+
 // TASK 4: Playwright Visual Snapshot Regression Suite
 async function taskVisualSuite() {
   log("Running Playwright Visual Snapshot Regression Testing...", "header");
@@ -1379,6 +1589,7 @@ Active Tasks: ${[
     runPalette && "Palette",
     runA11y && "A11y",
     runVisual && "Visual",
+    runDialog && "Dialog",
   ]
     .filter(Boolean)
     .join(", ")}
@@ -1414,6 +1625,10 @@ Active Tasks: ${[
 
   if (runVisual) {
     results.visual = await taskVisualSuite();
+  }
+
+  if (runDialog) {
+    results.dialog = await taskDialogTest();
   }
 
   console.log(`
