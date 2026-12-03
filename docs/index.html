@@ -120,7 +120,8 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
    has its containing block; the body cells under the downward spill are
    display-only spans. */
 [aria-label="Close panel"]::after{content:"";position:absolute;inset:-4px 0 -28px -32px}
-@media(max-width:760px){.dv-turn{padding-top:22px}.dv-opts>*,.dv-opt,.dv-opt>div{max-width:calc(100vw - 32px)}.dv-opt>div{overflow-x:auto}.dv-thd{flex-wrap:wrap}}
+@media(max-width:760px){.dv-turn{padding-top:22px}.dv-thd{flex-wrap:wrap}}
+.dv-opts>*,.dv-opt,.dv-opt>div{max-width:100%}.dv-opt>div{overflow-x:auto}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes ping{0%{transform:scale(.5);opacity:.85}100%{transform:scale(2.4);opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1666,7 +1667,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 
 <div class="dv-opt" id="1b">
 <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Module spec — icons, shape/density tokens, component anatomy, breakpoints</div>
-<div style="width:760px;display:flex;flex-direction:column;gap:14px;background:#141312;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:22px">
+<div style="width:806px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;background:#141312;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:22px">
   <div style="font:700 15px/1.2 'JetBrains Mono',monospace;letter-spacing:.14em;color:#6CFF9A">MODULAR DESIGN POINTS</div>
   <div style="font:400 11.5px/1.7 'JetBrains Mono',monospace;color:rgba(255,255,255,.55)">Every screen above is one layout tree driven by four token groups. A skin swaps tokens; the tree never changes. Icons come from Lucide (the family Ktheme's Theme Creator uses) at three modules and three weights.</div>
 
