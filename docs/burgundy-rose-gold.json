@@ -20,7 +20,7 @@
     "onError": "#690005",
     "errorContainer": "#93000A",
     "onErrorContainer": "#FFDAD6",
-    "primary": "#B76E79",
+    "primary": "#CB979E",
     "onPrimary": "#2D0F1A",
     "primaryContainer": "#93575F",
     "onPrimaryContainer": "#F4E5E7",
@@ -50,7 +50,7 @@
       "enabled": true,
       "variant": "ROSE_GOLD",
       "gradient": {
-        "base": "#B76E79",
+        "base": "#CB979E",
         "highlight": "#E5BE8A",
         "shadow": "#7D4A52",
         "shimmer": "#F5D5D8"
