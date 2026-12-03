@@ -73,7 +73,7 @@ a{color:#6CFF9A}a:hover{color:#a9ffc7}
 .pick:hover{background:rgba(255,255,255,.07)}
 .tag{padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:5px;cursor:pointer;font:500 10.5px/1 "JetBrains Mono",monospace;color:rgba(255,255,255,.78)}
 .tag:hover{border-color:#6CFF9A;color:#6CFF9A}
-button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible,[role="group"]:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--k-focus-ring, currentColor);outline-offset:2px;box-shadow:0 0 0 1px var(--k-focus-ring-shadow, rgba(0,0,0,0.6))}
+a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible,[role="group"]:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--k-focus-ring, currentColor);outline-offset:2px;box-shadow:0 0 0 1px var(--k-focus-ring-shadow, rgba(0,0,0,0.6))}
 /* D36: the card-list toggle switch keeps its 42x24 visual track, but the
    hit area is expanded to 46x44 via ::after (house 44px floor) and the
    track itself is the focusable element, so the focus ring stays on it. */
@@ -4165,7 +4165,7 @@ invGridToggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preve
       mapSearchInputStyle: {
         width: "100%", height: "44px", paddingLeft: "12px", paddingRight: "10px",
         borderRadius: V.rs, border: "1px solid " + V.outv, background: V.surf,
-        color: V.ink, font: "400 11.5px/1 " + t.font, outline: "none", boxShadow: "0 2px 8px rgba(0,0,0,0.25)"
+        color: V.ink, font: "400 11.5px/1 " + t.font, boxShadow: "0 2px 8px rgba(0,0,0,0.25)"
       },
       mapViewportStyle: {
         position: "absolute", inset: 0,

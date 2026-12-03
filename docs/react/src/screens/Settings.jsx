@@ -38,7 +38,6 @@ export default function Settings() {
     color: V.ink,
     border: "1px solid " + V.outv,
     font: "600 12px/1 " + t.font,
-    outline: "none",
     cursor: "pointer",
   };
 

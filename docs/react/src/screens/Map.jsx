@@ -275,7 +275,6 @@ export default function Map() {
                 background: "var(--ktheme-surf)",
                 color: "var(--ktheme-ink)",
                 font: "400 11.5px/1 var(--ktheme-font, system-ui, sans-serif)",
-                outline: "none",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
               }}
             />

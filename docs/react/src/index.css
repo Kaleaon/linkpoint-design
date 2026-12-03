@@ -50,8 +50,10 @@ button:focus-visible,
 [role="button"]:focus-visible,
 [role="switch"]:focus-visible,
 [role="group"]:focus-visible,
+[role="region"]:focus-visible,
 .k-interactive:focus-visible,
 [role="tab"]:focus-visible,
+[role="tabpanel"]:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--k-focus-ring, currentColor);

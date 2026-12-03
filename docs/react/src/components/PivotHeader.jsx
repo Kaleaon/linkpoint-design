@@ -264,7 +264,7 @@ export default function PivotHeader({ subtitle = "" }) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        style={{ position: "relative", overflow: "hidden", outline: "none" }}
+        style={{ position: "relative", overflow: "hidden" }}
       >
         <div
           role="tablist"

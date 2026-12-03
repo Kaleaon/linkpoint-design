@@ -1122,7 +1122,6 @@ export default function Chat() {
               minWidth: 0,
               border: "none",
               background: "transparent",
-              outline: "none",
               font: "400 13px/1 " + t.font,
               color: V.ink,
             }}

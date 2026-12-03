@@ -359,7 +359,6 @@ export default function Objects() {
                   style={{
                     background: "transparent",
                     border: "none",
-                    outline: "none",
                     color: V.ink,
                     font: "400 12px/1.4 " + t.font,
                     width: "150px",

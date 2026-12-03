@@ -266,7 +266,6 @@ export default function MuteList() {
             flex: 1,
             background: "transparent",
             border: "none",
-            outline: "none",
             color: V.ink,
             font: "400 12.5px/1.4 " + t.font,
           }}

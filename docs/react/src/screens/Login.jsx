@@ -409,7 +409,6 @@ export default function Login() {
                     background: V.bg,
                     font: "400 12px/1 " + t.font,
                     color: V.ink,
-                    outline: "none",
                     cursor: "pointer",
                   }}
                 >

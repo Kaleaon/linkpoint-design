@@ -546,7 +546,6 @@ export default function Parcel() {
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   font: "400 11.5px/1 " + t.font,
-                  outline: "none",
                 }}
               />
             </div>
@@ -663,7 +662,6 @@ export default function Parcel() {
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   font: "400 11.5px/1 " + t.font,
-                  outline: "none",
                 }}
               />
             </div>
