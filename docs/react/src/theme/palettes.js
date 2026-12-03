@@ -358,6 +358,45 @@ export const PALETTES = {
     },
     "ink-terminal-modern, phosphor green on near-black"
   ),
+  pipboy: mkPal(
+    "Pip-Boy Phosphor",
+    {
+      bg: "#021207",
+      surf: "#062613",
+      surf2: "#0A381C",
+      ink: "#A8FFBE",
+      ink2: "#6FE38C",
+      pri: "#2BFF6A",
+      onpri: "#02150A",
+      priC: "#14532D",
+      onpriC: "#C9FFD6",
+      sec: "#256B41",
+      onsec: "#D9FFE2",
+      sec2: "#6FE38C",
+      bdg: "#2BFF6A",
+      onbdg: "#02150A",
+      info: "#6FE38C",
+      outv: "#1E5C36",
+      ok: "#2BFF6A",
+      onok: "#02150A",
+      err: "#FF8577",
+      onerr: "#1F0500",
+      warn: "#FFB84D",
+      onwarn: "#1F1200",
+      surfaceDim: "#021207",
+      surfaceContainerLowest: "#031A0C",
+      surfaceContainerLow: "#062613",
+      surfaceContainer: "#0A381C",
+      surfaceContainerHigh: "#0E4524",
+      surfaceContainerHighest: "#12522C",
+      surfaceBright: "#1A6B3C",
+      sky1: "#0D3B24",
+      sky2: "#062A18",
+      gnd: "#0A381C",
+      gnd2: "#021207",
+    },
+    "pipboy, wrist-terminal phosphor green on black-green"
+  ),
   lcars: mkPal(
     "LCARS Amber",
     {
@@ -1771,12 +1810,13 @@ export const PALETTES = {
   ),
 };
 
-// Colour packs grouped by family — 37 packs grouped by aesthetic family.
+// Colour packs grouped by family — 38 packs grouped by aesthetic family.
 export const FAMILIES = [
   {
     name: "TERMINAL & NEON",
     keys: [
       "ink",
+      "pipboy",
       "noir",
       "metro",
       "metro_cyan",

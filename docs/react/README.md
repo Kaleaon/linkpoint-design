@@ -48,7 +48,7 @@ src/
                               toggleHud, T/D/navMode, cf/cTap/cHold/cPress, …)
   theme/
     layouts.js                LAYOUTS (9 variations, ported verbatim)
-    palettes.js                PALETTES (37 live) + LEGACY_PALETTES (6) + FAMILIES
+    palettes.js                PALETTES (38 live) + LEGACY_PALETTES (6) + FAMILIES
     dialogs.js                 DIALOGS (the 6 SL system moments)
     constants.js               DEVICES, FLOATERS, FMENU, SCREENS, CBTN, CSUB,
                                 CPAD/CPADR, HUDS, TARGETS, STATES (loading/empty/error copy)
@@ -111,7 +111,7 @@ settings toggle, desktop floaters) all produced the expected visual result.
   Transactions, Mute List, Settings, Cache, Diagnostics, Offline Grid,
   Grid Console, Login, Search.
 - All 9 layout packs (Ink Terminal, LCARS Console, Metro Tiles, Frutiger Aero,
-  Art Deco, Press, Modern Glass, Material3, Cyberpunk) and all 37 colour packs
+  Art Deco, Press, Modern Glass, Material3, Cyberpunk) and all 38 colour packs
   are selectable from Settings
   and use the exact hex/radius/spacing tokens from the source.
 - The form factor follows the browser viewport automatically: phone, foldable,
@@ -159,7 +159,7 @@ settings toggle, desktop floaters) all produced the expected visual result.
   simplification: the sheets are anchored to the 3D view's own container.
 - **`LEGACY_PALETTES` is ported but unused**, exactly matching the source:
   the mockup declares this 6-pack legacy table but its `render()` only ever
-  reads from `PALETTES` (37 packs). It's kept in `theme/palettes.js` purely
+  reads from `PALETTES` (38 packs). It's kept in `theme/palettes.js` purely
   for reference/completeness.
 - **Module-spec documentation panel ("1b") not ported.** The `.dc.html`
   canvas includes a second static documentation panel next to the live

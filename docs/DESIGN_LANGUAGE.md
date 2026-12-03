@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
-- **Interchangeable layout variations** — 9 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 37 palettes (§3–§3.1) applies over any variation (9 × 37 = 333 combinations).
+- **Interchangeable layout variations** — 9 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 38 palettes (§3–§3.1) applies over any variation (9 × 38 = 342 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -194,15 +194,15 @@ the drafted type/motion tables here.
 
 ---
 
-## 3. Palette Families (24 Ktheme Presets)
+## 3. Palette Families (25 Ktheme Presets)
 
-The 24 colour packs are the Ktheme JSON files in `docs/*.json` — one
+The 25 colour packs are the Ktheme JSON files in `docs/*.json` — one
 file per preset (`layout-variations.json` in the same directory is a
 layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(9 × 37 = 333 combinations across the live palette set, §3.1).
+(9 × 38 = 342 combinations across the live palette set, §3.1).
 
 Each file maps to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -213,15 +213,15 @@ its own — `lcars` (`lcars` + `lcars_blue`) and `windows-phone-metro`
 (`metro` + `metro_magenta`) — and resolve to the canonical key; the
 thirteen keys with no JSON are listed in §3.1.
 
-1. **TERMINAL & NEON** (5): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan).
+1. **TERMINAL & NEON** (6): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan).
 2. **CONSOLE & AMBER** (5): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson).
 3. **METAL & JEWEL** (9): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold).
 4. **DAYLIGHT** (5): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic).
 
-### 3.1 The React mockup's live palette set (37 entries)
+### 3.1 The React mockup's live palette set (38 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 37 entries — the 24 above, plus two mockup-only variants
+`PALETTES`) has 38 entries — the 25 above, plus two mockup-only variants
 that share a Ktheme file id and have no standalone Ktheme JSON, plus
 eleven packs that are Ktheme presets in their own right:
 

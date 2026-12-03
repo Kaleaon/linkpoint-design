@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linkpoint - Next-Gen Metaverse Client</title>
-<meta name="description" content="Linkpoint design system — a live prototype of the next-gen metaverse client: 22 screens, 9 layout packs × 37 colour packs (333 combinations), 5 form factors.">
+<meta name="description" content="Linkpoint design system — a live prototype of the next-gen metaverse client: 22 screens, 9 layout packs × 38 colour packs (342 combinations), 5 form factors.">
 <meta name="theme-color" content="#100f0e">
 <link rel="icon" type="image/svg+xml" href="./linkpoint-logo-static.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Linkpoint - Next-Gen Metaverse Client">
-<meta property="og:description" content="Live design prototype: 22 screens, 9 layout packs × 37 colour packs (333 combinations), 5 form factors.">
+<meta property="og:description" content="Live design prototype: 22 screens, 9 layout packs × 38 colour packs (342 combinations), 5 form factors.">
 <meta property="og:url" content="https://kaleaon.github.io/linkpoint-design/">
 <meta property="og:image" content="https://kaleaon.github.io/linkpoint-design/linkpoint-logo-static.svg">
 <script>
@@ -144,7 +144,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 </style></helmet>
 
 <section class="dv-turn" id="t1">
-<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Linkpoint — 22 screens, 9 layout packs × 37 colour packs (333 combinations), 5 form factors</span></div>
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Linkpoint — 22 screens, 9 layout packs × 38 colour packs (342 combinations), 5 form factors</span></div>
 <div class="dv-opts">
 
 <div class="dv-opt" id="1a">
@@ -1791,6 +1791,7 @@ window.LAYOUT_ALIASES = LAYOUT_ALIASES;
 const mkPal = (name, c, note, light) => ({ name, note, light: !!light, c });
 const PALETTES = {
   ink: mkPal("Ink Terminal", { bg:"#0A1112", surf:"#101A1C", surf2:"#1B2A2D", ink:"#D7F5E6", ink2:"#A7C8BC", pri:"#6CFF9A", onpri:"#03240F", priC:"#1F6640", onpriC:"#D7FFE4", sec:"#536373", onsec:"#EAF3FF", sec2:"#8AD0B0", bdg:"#8AD0B0", onbdg:"#0E3021", info:"#8AD0B0", outv:"#365047", ok:"#6CFF9A", onok:"#1F1F1F", err:"#D37283", onerr:"#1F1F1F", warn:"#FFC98A", onwarn:"#000000", sky1:"#1c4a5c", sky2:"#12333a", gnd:"#10241d", gnd2:"#0a1112" }, "ink-terminal-modern, phosphor green on near-black"),
+  pipboy: mkPal("Pip-Boy Phosphor", { bg:"#021207", surf:"#062613", surf2:"#0A381C", ink:"#A8FFBE", ink2:"#6FE38C", pri:"#2BFF6A", onpri:"#02150A", priC:"#14532D", onpriC:"#C9FFD6", sec:"#256B41", onsec:"#D9FFE2", sec2:"#6FE38C", bdg:"#2BFF6A", onbdg:"#02150A", info:"#6FE38C", outv:"#1E5C36", ok:"#2BFF6A", onok:"#02150A", err:"#FF8577", onerr:"#1F0500", warn:"#FFB84D", onwarn:"#1F1200", sky1:"#0D3B24", sky2:"#062A18", gnd:"#0A381C", gnd2:"#021207" }, "pipboy, wrist-terminal phosphor green on black-green"),
   lcars: mkPal("LCARS Amber", { bg:"#000000", surf:"#1C132A", surf2:"#3D1F5C", ink:"#F3E9FF", ink2:"#D0B3E6", pri:"#FF9900", onpri:"#1B0E24", priC:"#CC7A2B", onpriC:"#3D1F00", sec:"#CC6699", onsec:"#2B1224", sec2:"#CC99CC", bdg:"#CC6699", onbdg:"#2B1224", info:"#CC99CC", outv:"#4D2F5C", ok:"#FF9900", onok:"#1F1F1F", err:"#FF5F5F", onerr:"#000000", warn:"#FFC46B", onwarn:"#000000", sky1:"#3D1F5C", sky2:"#241338", gnd:"#1C132A", gnd2:"#120C1C" }, "lcars, amber + mauve + lilac on black"),
   lcars_blue: mkPal("LCARS Okuda Blue", { bg:"#0C0814", surf:"#161024", surf2:"#281E3D", ink:"#F0E6FF", ink2:"#C5B5E6", pri:"#5599FF", onpri:"#0C0814", priC:"#3164CA", onpriC:"#F0E6FF", sec:"#CC99FF", onsec:"#0C0814", sec2:"#FF9900", bdg:"#5599FF", onbdg:"#0C0814", info:"#CC99FF", outv:"#3D305C", ok:"#5599FF", onok:"#1F1F1F", err:"#FF4444", onerr:"#000000", warn:"#FF9900", onwarn:"#000000", sky1:"#24305C", sky2:"#121838", gnd:"#181228", gnd2:"#0C0814" }, "lcars, Okuda ice blue + pale purple + gold on dark aubergine"),
   metro: mkPal("Windows Phone Metro", { bg:"#000000", surf:"#0F0F0F", surf2:"#1F1F1F", ink:"#F0F8FF", ink2:"#B8CAD6", pri:"#00AEEF", onpri:"#00151F", priC:"#0078D7", onpriC:"#000508", sec:"#9DB2C4", onsec:"#001A33", sec2:"#4DC3F5", bdg:"#9DB2C4", onbdg:"#001A33", info:"#00AEEF", outv:"#4D5A66", ok:"#00AEEF", onok:"#1F1F1F", err:"#CF6679", onerr:"#1F1F1F", warn:"#FFC300", onwarn:"#000000", sky1:"#0a3a63", sky2:"#04263f", gnd:"#062033", gnd2:"#001a33" }, "windows-phone-metro, flat cyan on black"),
@@ -1829,9 +1830,9 @@ const PALETTES = {
   liquid_glass_dark: mkPal("Liquid Glass Dark", { bg:"#000000", surf:"#000000", surf2:"#1C1C1E", ink:"#FFFFFF", ink2:"#EBEBF5", pri:"#0091FF", onpri:"#000000", priC:"#002C4C", onpriC:"#5CB8FF", sec:"#6D7CFF", onsec:"#000000", sec2:"#00D2E0", bdg:"#6D7CFF", onbdg:"#000000", info:"#00D2E0", outv:"#2C2C2E", ok:"#0091FF", onok:"#1F1F1F", err:"#FF4245", onerr:"#000000", warn:"#F59E0B", onwarn:"#000000", sky1:"#002C4C", sky2:"#000000", gnd:"#2C2C2E", gnd2:"#000000" }, "liquid-glass-dark, Apple Liquid Glass dark, HIG system colours"),
 };
 
-// Colour packs grouped by family — 37 packs is too many for a flat column.
+// Colour packs grouped by family — 38 packs is too many for a flat column.
 const FAMILIES = [
-  { name: "TERMINAL & NEON", keys: ["ink", "noir", "metro", "metro_cyan", "metro_zune", "metro_magenta", "material_design_dark", "liquid_glass_dark", "aurora", "slatec"] },
+  { name: "TERMINAL & NEON", keys: ["ink", "pipboy", "noir", "metro", "metro_cyan", "metro_zune", "metro_magenta", "material_design_dark", "liquid_glass_dark", "aurora", "slatec"] },
   { name: "CONSOLE & AMBER", keys: ["lcars", "lcars_blue", "lcars_tng", "amber", "royalb", "forest", "crimson", "stargate_atlantis", "stargate_sg1"] },
   { name: "METAL & JEWEL",   keys: ["navy", "cobalt", "gold", "deco", "emerald", "royals", "deep", "charcoal", "slateg", "rose", "burgundy"] },
   { name: "DAYLIGHT",        keys: ["aero", "paper", "nouveau", "calm", "solarpunk", "material_design", "liquid_glass"] },
@@ -3209,7 +3210,7 @@ class Component extends DCLogic {
         { sect: true, title: "APPEARANCE" },
         { icon: "palette", title: "Layout pack", right: lObj.name, body: "9 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(LAYOUTS, "layout") }] },
         { icon: "layout", title: "Nav layout", body: "Tabs, rail, tiles, sweep console or desktop floaters — set by the pack.", select: true, options: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => ({ label: LAYOUTS[k].name, value: k })), value: s.layout, onChange: (v) => this.set("layout", v) },
-        { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "37 Ktheme palettes grouped by family; any pack drops into any layout (333 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
+        { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "38 Ktheme palettes grouped by family; any pack drops into any layout (342 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
         { icon: "droplet", title: "Colour palette", body: "Pick a palette directly instead of cycling through them.", select: true, options: Object.keys(PALETTES).map(k => ({ label: PALETTES[k].name, value: k })), value: s.palette, onChange: (v) => this.set("palette", v) },
         { icon: "type", title: "Large type & high contrast", body: "Scales body to 18px, forces AA contrast, disables shimmer", toggle: true, on: s.toggles.largeType, togglePick: () => this.toggleSetting("largeType") },
         { icon: "rows-3", title: "Compact density", body: s.dense ? "ON \u00b7 Lumiya-style dense rows" : "OFF \u00b7 comfortable rows", toggle: true, on: s.dense, togglePick: () => this.set("dense", !s.dense),

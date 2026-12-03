@@ -1,14 +1,15 @@
 # Ktheme Design System Guidelines
 
-This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (24 total), and structural layout variations across Linkpoint client applications.
+This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (25 total), and structural layout variations across Linkpoint client applications.
 
-## 1. Unified Color Palettes (24 Presets)
+## 1. Unified Color Palettes (25 Presets)
 
-The Ktheme design system defines 24 standardized color palette presets grouped into four families:
+The Ktheme design system defines 25 standardized color palette presets grouped into four families:
 
 1. **TERMINAL & NEON**
 
    - `ink-terminal-modern` (Ink Terminal): Phosphor green on near-black.
+   - `pipboy` (Pip-Boy Phosphor): Wrist-terminal monochrome green phosphor on black-green.
    - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
    - `windows-phone-metro` (Windows Phone Metro): Flat cyan on deep blue/black.
    - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
@@ -41,13 +42,13 @@ The Ktheme design system defines 24 standardized color palette presets grouped i
    - `calm-clinical` (Calm Clinical): Low-stress healthcare cyan/green (light-first).
    - `solarpunk-civic` (Solarpunk Civic): Daylight green and civic clarity (light-first).
 
-The live mockup palette set is 37 entries, not 24: the 24 above plus
+The live mockup palette set is 38 entries, not 25: the 25 above plus
 eleven packs documented in `DESIGN_LANGUAGE.md` §3.1 (the four promoted
 at K13, the two Linkpoint app themes, the Metro Zune variant, and the
 Material Design 3 + Liquid Glass pairs) and two mockup-only variants
 (`lcars_blue`, `metro_magenta`). Their family placements follow the
 mockup tables' FAMILIES, recorded in §3.1 — this section stays the
-authority for the 24 `docs/*.json` files only.
+authority for the 25 `docs/*.json` files only.
 
 ---
 

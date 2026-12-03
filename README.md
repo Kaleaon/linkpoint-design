@@ -1,7 +1,7 @@
 # linkpoint-design
 
 Design mockup for **Linkpoint**, a mobile Second Life/OpenSim viewer —
-22 screens × 9 layout packs × 37 colour packs × 5 device sizes, plus the
+22 screens × 9 layout packs × 38 colour packs × 5 device sizes, plus the
 Second Life system dialogs (permissions, teleport lures, pay, etc.).
 
 - **[`docs/index.html`](docs/index.html)** — the mockup: one HTML file,
