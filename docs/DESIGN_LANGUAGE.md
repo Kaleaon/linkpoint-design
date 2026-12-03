@@ -94,7 +94,7 @@ in the range is in-token; the React console frame cites
 durations sit at 150 ms (D61) but cite no token. The toggle slide runs at
 180 ms in both renderers (vanilla `knobStyle`, React `FormSwitch.jsx`) — a
 state-transition slide, not per-control press feedback, so the press range
-does not govern it; 180 ms is an observed value, not a contract rung (D132). Reflow settled as the single 200 ms ease value
+does not govern it; 180 ms is an observed value, not a contract rung (D132); the knob slides on `transform` (translateX 18 px), not `left` (D136). Reflow settled as the single 200 ms ease value
 (K23) — the one observed reflow duration — but it is implemented in
 neither renderer and cited nowhere: no 200 ms reflow transition exists
 in vanilla or React (the only `.2s` durations are meter-fill width

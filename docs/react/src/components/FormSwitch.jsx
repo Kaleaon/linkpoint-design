@@ -93,9 +93,10 @@ const FormSwitch = forwardRef(function FormSwitch(
           width: "18px",
           height: "18px",
           borderRadius: "9px",
-          left: isOn === false ? "3px" : "21px",
+          left: "3px",
+          transform: isOn === false ? "translateX(0)" : "translateX(18px)",
           background: defaultKnobBg,
-          transition: "left .18s ease",
+          transition: "transform .18s ease",
         }}
       />
     </span>

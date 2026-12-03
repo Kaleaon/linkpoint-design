@@ -3344,7 +3344,7 @@ class Component extends DCLogic {
         background: c.meter > .9 ? V.err : c.meter > .7 ? V.sec2 : V.pri, transition: "width .2s ease" },
       style: c.sect ? sectStyle : M(M(cardBase, accentOn(c.style && c.style.borderColor)), cardTap(c) ? { cursor: "pointer" } : null),
       toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: c.on === false ? V.surf2 : V.priC },
-      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: c.on === false ? "3px" : "21px", background: c.on === false ? V.ink2 : V.onpriC, transition: "left .18s ease" },
+      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: c.on === false ? "translateX(0)" : "translateX(18px)", background: c.on === false ? V.ink2 : V.onpriC, transition: "transform .18s ease" },
       toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (c.togglePick) c.togglePick(); } },
       bigStyle: M({ font: "700 46px/1 " + t.font, color: V.ok, marginTop: "6px" }, c.bigStyle),
       actions: (c.actions || []).map(a => ({ label: a.label, pick: a.pick, pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (a.pick) a.pick(); } },
