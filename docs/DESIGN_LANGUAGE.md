@@ -103,6 +103,32 @@ transitions), so wiring reflow is open work, not a K23 fact. Profiles:
 variation in `layout-variations.json`. Reduced motion: respect-system
 (the system setting disables or shortens motion).
 
+**Motion — downstream record (D135).** The React registry also carries a
+`motion` object (`computeTheme`,
+`docs/react/src/theme/computeTheme.js:128–135`): `duration` 300 ms,
+`durationFast` 150 ms, `durationSlow` 500 ms, `durationReduced` 0 ms,
+`easing` cubic-bezier(0.25, 0.1, 0.25, 1.0), `easingReduced` linear —
+three of them pinned by `splitTheme.test.js:74–77` (duration,
+durationFast, easing). These are observed values, not contract rungs:
+the contract's `motion` table names settle/press/reflow only, and
+whether it adopts this object is open. What is live:
+`duration`/`easing` feed the console nav transition as the fallbacks of
+`--ktheme-motion-duration-fast` / `--ktheme-motion-easing`
+(`ConsoleFrame.jsx:694–703`, via `motion.transition`), and reduced motion
+disables transitions outright (`none`, D69); `durationFast` 150 ms is the
+top of the settled press range, though the 150 ms in the `ConsoleFrame`
+comment is the undefined-fallback — the live nav duration is 300 ms,
+since `motion.duration` is defined. What is dormant: `durationSlow` has
+no consumer anywhere, and `durationReduced`/`easingReduced` are read by
+nothing — the fallback's `transition()` short-circuits to `none` before
+touching its local 0 ms / linear copies — and
+`--ktheme-motion-duration` is set nowhere in this repo, so the 300 ms
+fallback is the live general value. Against the motion-principles bands
+for a productivity shell, 150 ms fast feedback sits inside the press
+range, 300 ms general sits at the top edge of the under-300 ms band, and
+500 ms slow sits at the top edge of the 200–500 ms polish band — and
+vanilla carries no motion object at all; its durations are literals.
+
 **Motion — not minted.** Screen transitions: do not mint — built-in
 screen transitions are system-reserved (WP7 Guide v2.0, p. 64), so the
 standard defines no screen-transition duration token.
