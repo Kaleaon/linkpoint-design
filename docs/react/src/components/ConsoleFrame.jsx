@@ -686,8 +686,11 @@ function buildConsoleNav({
       : [58, 46, 52, 46, 48, 46, 50, 46]);
   const tint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.sec, V.surf2, V.sec];
   const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
-  // motion.tokens.press (DESIGN_LANGUAGE §2.3): per-control feedback, 80–150ms
-  // range — the 150ms fallback below is the top of the range.
+  // Nav transition runs on the general motion duration (300ms), not the
+  // §2.3 press range (80–150ms): motion.duration is always defined, so
+  // the 150ms below is only the undefined-fallback, and the literal
+  // 150ms in the no-transition branch is the defensive fallback — the
+  // live value is 300ms (D135).
   const navTransition = isReduced
     ? "none"
     : motion?.transition
