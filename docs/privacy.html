@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Linkpoint</title>
+<meta name="description" content="How the Linkpoint viewer handles your grid account, login, crash reports, update checks and local cache.">
+<link rel="icon" type="image/svg+xml" href="./linkpoint-logo-static.svg">
+<style>
+  body{margin:0;background:#100f0e;color:#e8e5df;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 3rem;line-height:1.6}
+  h1{font-size:1.6rem;letter-spacing:.02em;margin:.5rem 0}
+  h2{font-size:1.15rem;margin:2rem 0 .5rem;color:#6CFF9A}
+  p,li{color:rgba(232,229,223,.88)}
+  a{color:#6CFF9A}a:hover{color:#a9ffc7}
+  .meta{color:rgba(232,229,223,.6);font-size:.9rem}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Linkpoint</a></p>
+  <h1>Linkpoint Privacy Policy</h1>
+  <p class="meta"><strong>Effective date:</strong> December 3, 2026<br>
+  <strong>Applies to:</strong> Linkpoint Viewer for Android, and to other Linkpoint shells
+  (Windows PC; iOS/macOS/Linux in development) where a section says so.</p>
+
+  <p>Linkpoint is an open-source third-party viewer for Second Life and OpenSimulator
+  grids. It is not made by, affiliated with, or endorsed by Linden Lab.</p>
+
+  <h2>1. Your grid account and login</h2>
+  <ul>
+    <li>You log in with the avatar name and password of the grid <strong>you choose</strong>
+    (Second Life, or an OpenSimulator grid, including a custom grid you add).</li>
+    <li>Your password is sent <strong>only to that grid's login service</strong>, in the hashed
+    form the grid login protocol requires (<code>$1$</code> + MD5 of the first 16 characters
+    of the password). Linkpoint operates no login proxy and never receives your password itself.</li>
+    <li><strong>Saving a password is opt-in, per account, off by default</strong>
+    (the login screen's "Save password (encrypted)" checkbox). A saved password — and the MFA
+    device hash described below — is stored <strong>only on your device</strong>, encrypted with
+    AES-256-GCM using a key held in the Android Keystore. There is no plaintext fallback: if the
+    Keystore fails, the secret is not kept. You can clear one saved password on the login screen,
+    or all of them in Settings → Storage, Caches &amp; Credentials.</li>
+    <li>If you do not opt in, your password exists only in memory for the login
+    attempt and is not saved on the device. The login screen says so in plain
+    text under the form.</li>
+    <li><strong>Multi-factor authentication:</strong> if your grid account uses MFA, the code you
+    enter is sent to the grid. After a successful MFA login the grid may return a
+    device hash so you are not challenged again; Linkpoint stores that hash the
+    same encrypted way as a saved password.</li>
+    <li><strong>Install identifier:</strong> Linkpoint generates a random identifier for the
+    install. Only MD5 hashes derived from it are sent at login
+    (the protocol's <code>mac</code> / <code>id0</code> fields); the identifier itself is never sent raw.</li>
+    <li>Your avatar name can be remembered on the device ("Remember my name") so you
+    don't retype it; that is a name only, not a credential.</li>
+  </ul>
+
+  <h2>2. What the viewer exchanges while you are logged in</h2>
+  <p>To work as a viewer, Linkpoint exchanges the normal viewer protocol traffic
+  with the grid and region simulators you connect to: your avatar's movements and
+  actions, chat and instant messages you send, inventory operations, object and
+  asset data, and similar session traffic. That traffic goes between your device
+  and the grid/simulator — it is governed by that grid's own policies (for Second
+  Life, Linden Lab's). Linkpoint adds no recipient of its own to session traffic.</p>
+
+  <h2>3. Crash and bug reports</h2>
+  <p>Linkpoint can capture crash and error reports <strong>on the device</strong>. What happens
+  depends on the shell:</p>
+  <p><strong>Android (shipping behaviour):</strong></p>
+  <ul>
+    <li>Automatic <em>capture</em> is on by default and can be turned off in Settings.
+    Capture is <strong>local</strong>: a report is written to the app's private <code>bug_reports</code> folder on your device.</li>
+    <li>Automatic <em>upload</em> is <strong>off by default</strong> and there is <strong>no pre-filled upload endpoint</strong>. A report
+    leaves your device only if (a) you turn upload on <strong>and</strong> set an HTTPS
+    endpoint yourself, or (b) you manually share/export a report.</li>
+    <li>Before any report is stored or sent, it is sanitized on the device:
+    passwords, tokens, MFA hashes/tokens, secrets, API keys, authorization/Bearer headers,
+    cookies, session IDs, circuit codes, email addresses, and IP addresses
+    (other than loopback) are redacted.</li>
+    <li>A report contains: the error title and message, a stack trace, the app
+    version, sanitized diagnostic breadcrumbs (recent app events, not chat
+    content), and session context such as region name and connection state.
+    Chat and IM content is not put into reports.</li>
+    <li>After a crash, the app shows you the captured report; you can review it, add
+    notes, dismiss it, or delete it (Bug Report UI).</li>
+  </ul>
+  <p><strong>Shared core / other shells (linkpoint-base DiagnosticsReporter):</strong></p>
+  <ul>
+    <li>The shared core's reporter redacts the same classes of secrets before any
+    send (password/token/secret/session/API-key assignments
+    and authorization headers; context keys naming a secret are replaced whole).</li>
+    <li>Reports queued by the core are POSTed to the Linkpoint reports ingest
+    endpoint (<code>https://linkpoint-reports.vercel.app/report</code>), which forwards
+    them to the Linkpoint developer's private Telegram reports bot for triage.
+    The ingest holds its credentials server-side only; none are in the app.
+    Shells may override the endpoint in settings. This core path is disclosed
+    here so the policy is already truthful when the non-Android shells that wire
+    it ship; the Android app itself uses the local/opt-in behaviour above.</li>
+  </ul>
+
+  <h2>4. Update checks</h2>
+  <p>The Android app checks GitHub for a newer Linkpoint release at launch, at most
+  once every six hours (and when you tap "Check for updates"). That request goes
+  to GitHub and, like any HTTPS request, exposes your IP address to GitHub; it
+  carries no account name, credential, or usage data. Downloaded updates are
+  verified by size and SHA-256 before the installer is offered.</p>
+
+  <h2>5. Local storage and cache</h2>
+  <ul>
+    <li>Linkpoint caches grid content on your device so regions load faster:
+    textures, meshes, sounds, animations and downloads, in size-limited buckets.
+    The cache lives in app storage on the device (internal by default; app-private external cache if you choose).</li>
+    <li>You control it: total size limit, per-bucket on/off, and per-bucket clear in
+    Settings. Uninstalling the app removes its private storage.</li>
+    <li>Settings themselves (grid choice, remembered name, display/audio options,
+    custom grid list) are stored on the device only.</li>
+  </ul>
+
+  <h2>6. No analytics, no advertising, no sale of data</h2>
+  <ul>
+    <li>Linkpoint contains <strong>no analytics or telemetry SDK</strong> and no advertising.
+    Apart from the grid traffic in §2, the update check in §4, and a bug report <strong>you</strong>
+    choose to send under §3, Linkpoint sends your data nowhere.</li>
+    <li>Linkpoint does not sell, rent, or share personal data with third parties for
+    marketing. There is no Linkpoint account and no Linkpoint server that holds
+    your grid credentials or session.</li>
+  </ul>
+
+  <h2>7. Your choices</h2>
+  <ul>
+    <li>Don't save your password (the default), or clear saved passwords at any time.</li>
+    <li>Turn off automatic bug capture, leave upload off (the default), and review or
+    delete any captured report before anything is sent.</li>
+    <li>Set cache size to the minimum, disable buckets, or clear the cache.</li>
+    <li>Use a different grid, or none — the viewer only contacts grids you log into.</li>
+  </ul>
+
+  <h2>8. Contact</h2>
+  <p>Questions about this policy: <a href="mailto:kaleaon@gmail.com">kaleaon@gmail.com</a>, or the public support channels
+  (GitHub Discussions / Issues on
+  <a href="https://github.com/Kaleaon/Linkpoint-Android">Kaleaon/Linkpoint-Android</a>, and the Linkpoint Support Telegram group,
+  <a href="https://t.me/linkpoint_support">t.me/linkpoint_support</a>).</p>
+
+  <h2>9. Changes</h2>
+  <p>Changes to this policy will be posted at this URL with a new
+  effective date before they take effect.</p>
+</main>
+</body>
+</html>
