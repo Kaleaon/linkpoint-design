@@ -732,13 +732,27 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   thread list in the sidebar/source list, conversation beside it —
   using the port's existing `SplitDetail` pattern. The state tree
   is identical in both forms (A.3).
-- **Composer** (`Chat.jsx:1077`): on iOS it sits above the keyboard
-  with keyboard avoidance and the send control keeps a 44pt hit
-  area (the port's 19px send icon is the glyph, not the target).
-  On-screen-keyboard Return inserts a newline; sending is by the
-  send button. On macOS the composer is keyboard-first (A.5):
-  Return sends, Shift+Return inserts a newline, and ⌘F focuses
-  search from the chat screen.
+- **Composer** (`Chat.jsx:1077`): **the text box is ALWAYS above
+  the keyboard** (Joe's rule, 2026-12-03) — on every platform with
+  an on-screen keyboard and for every text-entry surface, not just
+  this composer: chat/IM entry, search fields, the SLURL bar,
+  login and rename fields. When the keyboard opens, the field
+  being edited and its send/commit controls stay fully visible
+  above the keyboard at all times; the layout reflows around the
+  keyboard (keyboard-inset / visual-viewport tracking), it never
+  lets the keyboard cover the field — a user must always be able
+  to see what they are typing. On iOS the composer sits above the
+  keyboard with keyboard avoidance and the send control keeps a
+  44pt hit area (the port's 19px send icon is the glyph, not the
+  target). On-screen-keyboard Return inserts a newline; sending is
+  by the send button. On macOS the composer is keyboard-first
+  (A.5): Return sends, Shift+Return inserts a newline, and ⌘F
+  focuses search from the chat screen. Status (2026-12-03): the
+  React port does not yet implement keyboard avoidance (no
+  visual-viewport/inset handling anywhere in `docs/react/src`),
+  and the vanilla mockup has no keyboard-open state — both are
+  queued in the design-check log; the rule above is the contract
+  they must land against.
 - **Group roster panel** (`rosterOpen`, `GROUP_PARTICIPANTS`): on
   iPhone it is a sheet; on iPad/macOS a side panel next to the
   conversation. Group moderation actions in the port
