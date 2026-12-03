@@ -293,14 +293,25 @@ const mkPal = (name, c, note, light) => {
       configurable: true,
     };
   }
-  Object.defineProperties(c, {
-    surf2: {
+  // surf2 is a per-palette design value in the vanilla mockup; the getter
+  // below is a fallback for palettes that do not carry it explicitly. An
+  // explicit value always wins — an unconditional defineProperties would
+  // silently replace it (D156: the derived fallback differed from the
+  // vanilla value on 6/37 palettes — lcars, metro, aero, nouveau, calm,
+  // solarpunk — because surfaceContainerHigh is an M3 token, not surf2;
+  // same defect D19 guarded for the scene tokens).
+  const surf2Props = {};
+  if (!("surf2" in c)) {
+    surf2Props.surf2 = {
       get() {
         return this.surfaceContainerHigh || this.surfaceContainer;
       },
       enumerable: true,
       configurable: true,
-    },
+    };
+  }
+  Object.defineProperties(c, {
+    ...surf2Props,
     ...sceneProps,
   });
 
