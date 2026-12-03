@@ -86,12 +86,15 @@ pivot renderer and cites no settle token, and the `themes/examples/
 iconic-previews.html` vanilla port this paragraph used to name is not
 in this repo (no such file, never in its git history). No bounce or
 fade on settle. Press settled as the 80–150 ms ease range (K23) — the
-range is the token: the four durations in code (80/100/120/150 ms) are
-all legitimate per-control feedback, no single value is the consensus
-and no published source gives one, so every duration in the range is
-in-token; the React console frame cites `motion.tokens.press`
-(`ConsoleFrame.jsx`, D61) and the vanilla rail durations sit at 150 ms
-(D61) but cite no token. Reflow settled as the single 200 ms ease value
+range is the token: the press durations in code (100/120/150 ms — no 80 ms duration exists in
+either renderer, D132) are all legitimate per-control feedback, no single
+value is the consensus and no published source gives one, so every duration
+in the range is in-token; the React console frame cites
+`motion.tokens.press` (`ConsoleFrame.jsx`, D61) and the vanilla rail
+durations sit at 150 ms (D61) but cite no token. The toggle slide runs at
+180 ms in both renderers (vanilla `knobStyle`, React `FormSwitch.jsx`) — a
+state-transition slide, not per-control press feedback, so the press range
+does not govern it; 180 ms is an observed value, not a contract rung (D132). Reflow settled as the single 200 ms ease value
 (K23) — the one observed reflow duration — but it is implemented in
 neither renderer and cited nowhere: no 200 ms reflow transition exists
 in vanilla or React (the only `.2s` durations are meter-fill width
