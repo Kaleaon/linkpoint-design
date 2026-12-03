@@ -38,7 +38,7 @@ import Diagnostics from "../screens/Diagnostics.jsx";
 const CARD_SCREENS = [];
 
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
-// -> chips -> the 13 screens' bodies), plus the split-view detail pane that
+// -> chips -> the 22 screens' bodies), plus the split-view detail pane that
 // sits beside it on tablet/foldable devices.
 export default function ScreenBody() {
   const { state, actions } = useApp();
