@@ -826,20 +826,17 @@ function ConsoleScene() {
       V.gnd2 +
       " 100%)",
   };
+  // Same literal as the floater hills (FloatersDesktop.jsx) and the vanilla
+  // console hills: left + transform at .35s ease-out. The motion token
+  // cannot express this — its duration is 300ms (pinned by splitTheme) and
+  // transition() takes a single property, so the tokenised form ran the
+  // hills at 300ms on `left` only while their vertical shift (translateY)
+  // snapped instantly on pitch changes. ease-out IS the token easing
+  // (cubic-bezier(0, 0, 0.58, 1)), so only duration + coverage change.
   const parallaxTransition =
     reducedMotion || state.cDrag
       ? "none"
-      : motion?.transition
-        ? motion.transition(
-            "left",
-            "var(--ktheme-motion-duration, " +
-              (motion.duration || "300ms") +
-              ")",
-            "var(--ktheme-motion-easing-decelerated, " +
-              (motion.easing || "cubic-bezier(0, 0, 0.58, 1)") +
-              ")"
-          )
-        : "left var(--ktheme-motion-duration, 300ms) var(--ktheme-motion-easing-decelerated, cubic-bezier(0, 0, 0.58, 1))";
+      : "left .35s ease-out, transform .35s ease-out";
   // Two hill layers at two rates = real parallax, offsets bounded by
   // parShift to inside each layer's overhang (far 140% wide at -20%,
   // near 120% at -10%), so the scene can never expose a flat edge.
