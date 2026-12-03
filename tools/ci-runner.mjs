@@ -1033,12 +1033,38 @@ async function taskA11yAudit() {
             return out;
           }
 
+          // D151 — the old code read the foreground at full strength even
+          // when its alpha (or the element's own opacity) dimmed it, so
+          // white-at-35% doc labels measured ~18:1 while rendering ~3.2:1
+          // (the probe census: 154 live texts with effective fg alpha < 1,
+          // 11 truly below 4.5). Composite the foreground over the effective
+          // background at its real alpha — color alpha x the element's
+          // opacity chain — the same compositing getEffectiveBackground
+          // does for backgrounds. An ancestor's opacity dims text and its
+          // local background together, which this model does not chase;
+          // no such case exists in the live page today (the probe's only
+          // sub-1.0 chains are the two status-bar spans at 0.9 on the
+          // element itself, both passing at 13.34).
           function getContrastRatio(fgStr, el) {
             const fg = parseRgb(fgStr);
             if (!fg) return null;
             const bg = getEffectiveBackground(el);
 
-            const l1 = getLuminance(fg.r, fg.g, fg.b);
+            let opacity = 1;
+            let node = el;
+            while (node && node !== document.documentElement) {
+              const o = parseFloat(window.getComputedStyle(node).opacity);
+              opacity *= Number.isNaN(o) ? 1 : o;
+              node = node.parentElement;
+            }
+            const a = fg.a * opacity;
+            const effFg = {
+              r: fg.r * a + bg.r * (1 - a),
+              g: fg.g * a + bg.g * (1 - a),
+              b: fg.b * a + bg.b * (1 - a),
+            };
+
+            const l1 = getLuminance(effFg.r, effFg.g, effFg.b);
             const l2 = getLuminance(bg.r, bg.g, bg.b);
             const lighter = Math.max(l1, l2);
             const darker = Math.min(l1, l2);
@@ -1114,6 +1140,14 @@ async function taskA11yAudit() {
             const fgColor = style.color;
 
             const ratio = getContrastRatio(fgColor, el);
+            // D151 — bgColor was referenced by the issue object below but
+            // never defined (the D143 fix deleted the old `style
+            // .backgroundColor` read when the call moved to (fgColor, el),
+            // and no pair failed afterwards, so the push never executed
+            // and the latent ReferenceError never fired). Report the
+            // effective background the ratio was actually measured against.
+            const bgEff = getEffectiveBackground(el);
+            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(bgEff.g)}, ${Math.round(bgEff.b)})`;
             if (ratio !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =
