@@ -211,6 +211,17 @@
     if (expr[0] === "(" && expr[expr.length - 1] === ")" && parensWrapWhole(expr)) {
       return resolve(vals, expr.slice(1, -1));
     }
+    // D168: top-level `||` (JS short-circuit: left if truthy, else right).
+    // The expression language had no `||`, so `{{ c.title || 'Select option' }}`
+    // fell through to resolvePath, which bailed at the space and returned
+    // undefined — silently dropping the aria-label on every Settings select
+    // and toggle switch. Split before the equality check: `||` binds looser
+    // than `==`, so `a === b || c` resolves the equality on the left side.
+    const or = findTopLevelOr(expr);
+    if (or >= 0) {
+      const lv = resolve(vals, expr.slice(0, or));
+      return lv || resolve(vals, expr.slice(or + 2));
+    }
     const eq = findTopLevelEquality(expr);
     if (eq) {
       const lv = resolve(vals, expr.slice(0, eq.index));
@@ -247,6 +258,25 @@
       }
     }
     return true;
+  }
+  // D168: index of the first top-level `||`, or -1. Skips `||` inside
+  // quotes (a literal may contain pipes) and inside []/() groups.
+  function findTopLevelOr(expr) {
+    let depth = 0;
+    let quote = null;
+    for (let i = 0; i < expr.length - 1; i++) {
+      const c = expr[i];
+      if (quote) {
+        if (c === "\\") { i++; continue; }
+        if (c === quote) quote = null;
+        continue;
+      }
+      if (c === "'" || c === '"') { quote = c; continue; }
+      if (c === "[" || c === "(") depth++;
+      else if (c === "]" || c === ")") depth--;
+      else if (depth === 0 && c === "|" && expr[i + 1] === "|") return i;
+    }
+    return -1;
   }
   function findTopLevelEquality(expr) {
     let depth = 0;
