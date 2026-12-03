@@ -245,6 +245,8 @@ keyboard rule: every text field stays above the keyboard):
    up before anything physical can move; B2 can be prototyped
    against desktop Intiface with no server at all. The research
    recommends B1 as the product path; B2 is the faster prototype.
+   **Decided (Joe, 2026-12-03): prototype B2 (Buttplug) first** —
+   no server needed; B1 remains the product-path backend.
 
 ## 11. First prototype steps (from the research)
 
