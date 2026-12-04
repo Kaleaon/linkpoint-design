@@ -139,7 +139,7 @@
       "cardLook": "box",
       "headLook": "stack",
       "segLook": "fill",
-      "description": "Wrist-mounted terminal layout with a chunky segmented bottom tab bar, monospaced typography, 2px corners, and deep bezel padding for one-thumb use on a small screen."
+      "description": "Wrist-mounted computer layout: olive metal casing with corner screws and a side tuning knob, a scanlined CRT screen, chunky raised selector keys with a lit lamp on the active key, monospaced type and 2px corners for one-thumb use on a small screen."
     },
     {
       "id": "swiss",
