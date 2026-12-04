@@ -37,6 +37,20 @@ Linkpoint Design utilizes a semantic token hierarchy that maps directly to the a
 | `V.err`         | `colorScheme.error`                      | Destructive / error states                  |
 | `V.warn`        | custom `warning`                         | Warning / alert highlights                  |
 
+**Note — `V.outv` is a decorative hairline, not a text token (D211, 2026-12-04).** It is never a text
+colour in either renderer (0 `color:` uses; its sites are 1px borders, 1px divider rules, the
+0.35-opacity background grid, SVG logo strokes, and the idle fill of the React voice-wave bars — whose
+meaningful speaking state is the mode colour plus animation). It is therefore judged under WCAG 2.1
+§1.4.11's identification test, not the 4.5:1 text bar: no bordered control depends on its `outv` border
+alone — every one carries a text label or an icon, selection rides `pri`/`onpriC` (D57), speaking rides
+the mode colour. Measured across all 45 palettes, vanilla == React with 0 drift: `outv`/`surf2` below 4.5
+on 44/45 and below 3:1 on 44/45 (min 1.21, LCARS Amber / Royal Bronze); `outv`/`surf` and `outv`/`bg`
+below 3:1 on 42/45; only `lcars_tng` clears either bar (6.81). The band stays as designed — lifting it
+would re-tint every hairline in the system into a visible stroke, against a tonal language whose
+`surf2`/`surf` step is itself below 3:1 on 45/45 (min 1.12). The React `computeTheme` outline-vs-surface
+audit still applies a 4.5 bar to this non-text pair and is read by no consumer (test-only shape
+assertion) — its threshold is a follow-up, not a live failure.
+
 ### 2.2 Geometry & Shape Tokens
 
 | Token    | Description                                   | Examples                                                        |
