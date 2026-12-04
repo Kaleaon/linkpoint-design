@@ -992,6 +992,10 @@ function buildFBody(state, cardsByScreen) {
       a: c.title,
       b: c.right || "",
     })),
+    Cache: (cardsByScreen.Cache || []).filter((c) => !c.sect).map((c) => ({
+      a: c.title,
+      b: c.right || "",
+    })),
     Diagnostics: (cardsByScreen.Diagnostics || []).map((c) => ({
       a: c.title,
       b: c.right || "",

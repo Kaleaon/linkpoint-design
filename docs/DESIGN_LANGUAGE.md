@@ -403,10 +403,11 @@ vanilla nulls `right` on select rows in the card map only — but both
 renderers' desktop floaters read the raw card data for their value
 column (vanilla `FBODY` reads raw `CARDS`; React `buildFBody` reads
 `cardsByScreen`), so `right` must stay in the data. Deleting a select
-row's `right` would blank its floater row. One asymmetry survives:
-React's `buildFBody` has no `Cache` key, so the React Cache floater
-renders no rows while vanilla's shows the Cache card list — a queued
-renderer-parity gap (D195), not a settled difference.
+row's `right` would blank its floater row. The one asymmetry the split
+used to carry is closed (D196): React's `buildFBody` now has the
+`Cache` key in vanilla's exact shape (`.filter(c => !c.sect)` over
+`cardsByScreen.Cache`), so the React Cache floater shows the Cache card
+list like vanilla's.
 
 ---
 
