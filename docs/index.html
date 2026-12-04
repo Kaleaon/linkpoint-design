@@ -726,7 +726,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div style="position:absolute;left:37%;top:52%;width:19px;height:42px;background:var(--pri,#6CFF9A);opacity:.85"></div>
               <div style="position:absolute;left:70%;top:56%;width:17px;height:38px;background:var(--sec2,#C5678D);opacity:.85"></div>
               <div style="position:absolute;left:50%;top:44%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid var(--pri,#6CFF9A);border-radius:50%;opacity:.8"></div>
-              <div style="position:absolute;left:70px;top:12px;padding:6px 8px;background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Heliotrope &lt;128,64,42&gt;<br>draw 96m · 34 fps</div>
+              <div style="position:absolute;left:70px;top:12px;padding:6px 8px;background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ regionRead1 }}<br>{{ regionRead2 }}</div>
               <div onClick="{{ openNavPeek }}" onKeyDown="{{ openNavPeekKeyDown }}" style="{{ navPeekBtn }}" role="button" aria-label="Open navigation menu" tabindex="0"><i data-lucide="menu" style="width:21px;height:21px"></i></div>
               <sc-if value="{{ navPeek }}" hint-placeholder-val="{{ false }}">
                 <div onClick="{{ closeNavPeek }}" style="position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:9"></div>
@@ -2036,7 +2036,7 @@ class Component extends DCLogic {
     // new preference is one entry here plus one card, not a new state key each time.
     prefs: { draw: "96 m", quality: "Balanced", fps: "60 fps", complexity: "80 000",
       volume: "70%", translate: "Off", maturity: "Moderate", bandwidth: "1 500 kbps",
-      cacheLimit: 512, cacheLoc: "Internal storage" },
+      cacheLimit: 512, cacheLoc: "Internal storage", telemetryVerbosity: "simple" },
     cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, target: null, targetPicker: false, navPeek: false,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
@@ -2665,6 +2665,9 @@ class Component extends DCLogic {
     // The 3D View's sim/location — shared by the in-scene region tag and
     // the console's own top bar so the two never disagree.
     const SIM_NAME = "Heliotrope", SIM_COORD = { x: 128, y: 64, z: 42 };
+    // Telemetry verbosity (D193): React's prefs.telemetryVerbosity port —
+    // "simple" renders plain-language labels, "advanced" raw protocol labels.
+    const teleAdv = (s.prefs.telemetryVerbosity || "simple") === "advanced";
     const isFloat = nav === "floaters";
     // Flush console rows: no card border, a 4px state bar on the left edge, gap-separated
     // on the page ground. Radar established it; Chat and Inventory now share it.
@@ -3250,6 +3253,7 @@ class Component extends DCLogic {
           actions: [{ label: s.dense ? "SWITCH TO COMFORTABLE" : "SWITCH TO COMPACT", primary: true, pick: () => this.set("dense", !s.dense) }] },
 
         { sect: true, title: "GRAPHICS & PERFORMANCE" },
+        { icon: "activity", title: "Telemetry verbosity", right: (s.prefs.telemetryVerbosity || "simple") === "advanced" ? "Advanced" : "Simple", body: "Choose plain-language labels or raw protocol telemetry for HUD overlays.", select: true, options: [{ label: "Simple (Friendly)", value: "simple" }, { label: "Advanced (Technical)", value: "advanced" }], value: s.prefs.telemetryVerbosity || "simple", onChange: (v) => this.setPref("telemetryVerbosity", v) },
         { icon: "eye", title: "Draw distance", right: s.prefs.draw, body: "How far objects and avatars stream in. Past 128 m mobile data and battery both suffer.", select: true, options: ["64 m", "96 m", "128 m", "192 m", "256 m"].map(v => ({ label: v, value: v })), value: s.prefs.draw, onChange: (v) => this.setPref("draw", v) },
         { icon: "gauge", title: "Graphics quality", right: s.prefs.quality, body: "Preset for LOD factor, particle count, reflections and terrain detail.", select: true, options: ["Low", "Balanced", "High", "Ultra"].map(v => ({ label: v, value: v })), value: s.prefs.quality, onChange: (v) => this.setPref("quality", v) },
         { icon: "activity", title: "Frame rate cap", right: s.prefs.fps, body: "Capping below the panel refresh is the single biggest battery win on mobile.", select: true, options: ["30 fps", "45 fps", "60 fps", "Uncapped"].map(v => ({ label: v, value: v })), value: s.prefs.fps, onChange: (v) => this.setPref("fps", v) },
@@ -3846,8 +3850,8 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       // The console scene has one readout strip, so 3D View's CAM/GFX sub-views
       // swap what it reports rather than adding a second strip to the LCARS frame.
       cfRegionRead: (scr === "3D View" && curSub === "GFX")
-        ? "GFX \u00b7 DRAW " + s.prefs.draw.toUpperCase() + " \u00b7 " + s.prefs.quality.toUpperCase() + " \u00b7 " + s.prefs.fps.toUpperCase()
-          + " \u00b7 SHADOWS " + (s.toggles.shadows ? "ON" : "OFF") + " \u00b7 " + (s.toggles.battery ? "SAVER" : "FULL")
+        ? "GFX \u00b7 " + (teleAdv ? "DRAW " : "VIEW DISTANCE ") + s.prefs.draw.toUpperCase() + " \u00b7 " + s.prefs.quality.toUpperCase() + " \u00b7 " + s.prefs.fps.toUpperCase()
+          + " \u00b7 SHADOWS " + (s.toggles.shadows ? (teleAdv ? "ON" : "ENABLED") : (teleAdv ? "OFF" : "DISABLED")) + " \u00b7 " + (s.toggles.battery ? (teleAdv ? "SAVER" : "SAVER MODE") : (teleAdv ? "FULL" : "FULL POWER"))
         : SIM_NAME.toUpperCase() + " \u00b7 " + SIM_COORD.x + "," + SIM_COORD.y + "," + SIM_COORD.z + " \u00b7 HDG " + String(Math.round(((s.cHdg % 360) + 360) % 360)).padStart(3, "0") + "\u00b0 " + (s.cPitch > 2 ? "DN" : (s.cPitch < -2 ? "UP" : "LVL")),
       sceneDown: (e) => { this.lx = e.clientX; this.ly = e.clientY; this.setState({ cDrag: true }); },
       sceneMove: (e) => {
@@ -3926,8 +3930,10 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         gap: "10px", padding: "0 12px", background: V.surf, color: V.ink2,
         borderRadius: "0 " + Math.round(C.foot / 2) + "px " + Math.round(C.foot / 2) + "px 0",
         font: "500 " + (C.wide ? 11.5 : 9.5) + "px/1 " + t.font, letterSpacing: ".05em", overflow: "hidden", whiteSpace: "nowrap" },
-      cfStatus: s.cReason || ("SIM " + (21.4 + (tick % 13) * 0.1).toFixed(1) + "ms \u00b7 PKT " + ((tick % 7) * 0.1).toFixed(1) + "% \u00b7 FPS " + (58 - (tick % 5))),
-      cfTail: "AGENTS " + (11 + (tick % 4)),
+      cfStatus: s.cReason || (teleAdv ? ("SIM " + (21.4 + (tick % 13) * 0.1).toFixed(1) + "ms \u00b7 PKT " + ((tick % 7) * 0.1).toFixed(1) + "% \u00b7 FPS " + (58 - (tick % 5))) : ("Server: " + (21.4 + (tick % 13) * 0.1).toFixed(1) + "ms \u00b7 Loss: " + ((tick % 7) * 0.1).toFixed(1) + "% \u00b7 FPS: " + (58 - (tick % 5)))),
+      cfTail: teleAdv ? "AGENTS " + (11 + (tick % 4)) : "Avatars: " + (11 + (tick % 4)),
+      regionRead1: teleAdv ? "Heliotrope <128,64,42>" : "Heliotrope (Center)",
+      regionRead2: teleAdv ? "draw 96m · 34 fps" : "View distance 96m · Smooth (34 fps)",
       // Fixed frame identifier — it used to be derived from the telemetry
       // tick, so the "plate" renumbered itself every second.
       cfPlateCode: "4471-00",
@@ -3949,15 +3955,23 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         // row carries the supporting world telemetry (location, height,
         // ping) instead of the generic grid-link stats every other screen
         // shows here.
-        const items = consoleScene ? [
+        const items = consoleScene ? (teleAdv ? [
           { label: "LOC", value: SIM_COORD.x + "," + SIM_COORD.y },
           { label: "HEIGHT", value: SIM_COORD.z + "M" },
           { label: "PING", value: (24 + (tick % 19)) + "MS" },
         ] : [
+          { label: "POSITION", value: SIM_COORD.x + "," + SIM_COORD.y },
+          { label: "ALTITUDE", value: SIM_COORD.z + "m" },
+          { label: "RESPONSE", value: "Good (" + (24 + (tick % 19)) + "ms)" },
+        ]) : (teleAdv ? [
           { label: "PING", value: (24 + (tick % 19)) + "MS" },
           { label: "SPEED", value: (1.1 + (tick % 8) * 0.15).toFixed(1) + "MB/S" },
           { label: "LAG", value: ((tick % 6) * 0.08).toFixed(2) + "S" },
-        ];
+        ] : [
+          { label: "RESPONSE", value: "Good (" + (24 + (tick % 19)) + "ms)" },
+          { label: "SPEED", value: (1.1 + (tick % 8) * 0.15).toFixed(1) + " MB/s" },
+          { label: "DELAY", value: ((tick % 6) * 0.08).toFixed(2) + "s" },
+        ]);
         const last = items.length - 1;
         return items.map((n, i) => {
           const bg = [V.sec2, V.surf2, V.sec][i % 3];
@@ -4269,17 +4283,17 @@ mapStarKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefa
       // GFX taps cycle the same preferences the Settings screen sets, so the two
       // surfaces can never drift apart.
       gfxStrip: [
-        ["DRAW", "draw", ["64 m", "96 m", "128 m", "192 m", "256 m"]],
-        ["QUALITY", "quality", ["Low", "Balanced", "High", "Ultra"]],
-        ["FPS", "fps", ["30 fps", "45 fps", "60 fps", "Uncapped"]],
+        [teleAdv ? "DRAW" : "VIEW DISTANCE", "draw", ["64 m", "96 m", "128 m", "192 m", "256 m"]],
+        [teleAdv ? "QUALITY" : "GRAPHICS", "quality", ["Low", "Balanced", "High", "Ultra"]],
+        [teleAdv ? "FPS" : "FRAME RATE", "fps", ["30 fps", "45 fps", "60 fps", "Uncapped"]],
       ].map(([label, key, opts]) => ({ label, value: s.prefs[key],
         pick: () => { const n = opts[(opts.indexOf(s.prefs[key]) + 1) % opts.length]; this.setPref(key, n); this.notify(label + " — " + n); },
         style: { padding: "6px 10px", borderRadius: V.rs, cursor: "pointer", display: "flex", flexDirection: "column",
           alignItems: "center", gap: "3px", background: "rgba(0,0,0,.42)", border: "1px solid " + V.outv },
         labelStyle: { font: "600 8px/1 " + t.font, letterSpacing: ".18em", color: V.ink2 },
         valueStyle: { font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.pri } })),
-      gfxShadows: [{ label: "SHADOWS", value: s.toggles.shadows ? "ON" : "OFF", pick: () => this.toggleSetting("shadows") },
-        { label: "BATTERY", value: s.toggles.battery ? "SAVER" : "FULL", pick: () => this.toggleSetting("battery") }]
+      gfxShadows: [{ label: "SHADOWS", value: s.toggles.shadows ? (teleAdv ? "ON" : "Enabled") : (teleAdv ? "OFF" : "Disabled"), pick: () => this.toggleSetting("shadows") },
+        { label: "BATTERY", value: s.toggles.battery ? (teleAdv ? "SAVER" : "Saver Mode") : (teleAdv ? "FULL" : "Full Power"), pick: () => this.toggleSetting("battery") }]
         .map(x => ({ ...x,
           style: { padding: "6px 10px", borderRadius: V.rs, cursor: "pointer", display: "flex", flexDirection: "column",
             alignItems: "center", gap: "3px", background: "rgba(0,0,0,.42)", border: "1px solid " + V.outv },
