@@ -93,6 +93,7 @@ export default function GridConsole() {
             display: "flex",
             alignItems: "center",
             gap: "6px",
+            maxWidth: "100%",
           }}
         >
           <FormInput
@@ -102,6 +103,7 @@ export default function GridConsole() {
             placeholder="filter logs..."
             style={{
               height: "44px",
+              minWidth: 0,
               padding: "0 8px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
