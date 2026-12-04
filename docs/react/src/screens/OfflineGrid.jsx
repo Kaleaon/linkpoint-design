@@ -632,7 +632,7 @@ export default function OfflineGrid() {
               cursor: "pointer",
             }}
             role="button"
-            aria-label="Add asset"
+            aria-label="Add local asset"
             tabIndex={0}
           >
             ADD
