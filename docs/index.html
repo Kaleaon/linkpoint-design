@@ -2760,7 +2760,11 @@ class Component extends DCLogic {
       // must clear the shell's elbow arc (36px radius: ~11px of intrusion
       // 10px below the shell top), so the sweep margin is 10px top / 16px
       // left; at the old 2px/4px the arc clipped the first pill's end.
-      ? { flex: "none", display: "flex", margin: nav === "sweep" ? "10px 12px 10px 16px" : "2px 16px 10px", border: "1px solid " + V.outv, borderRadius: V.rs, overflow: "hidden" }
+      // D201: the fill strip scrolls horizontally (overflowX auto, like the
+      // text/pivot branches) instead of clipping — the five Offline Grid
+      // pills' min-content widths exceed the strip under wide-font fill
+      // packs (LCARS 295 vs 271), so CACHE was cut with no way to reach it.
+      ? { flex: "none", display: "flex", margin: nav === "sweep" ? "10px 12px 10px 16px" : "2px 16px 10px", border: "1px solid " + V.outv, borderRadius: V.rs, overflowX: "auto", overflowY: "hidden" }
       : { flex: "none", display: "flex", margin: "0 16px 8px", borderBottom: segLook === "text" ? "1px solid " + V.outv : "none", overflowX: "auto" };
     const curTab = s.tabs[scr];
     // The sub-view every body below filters on. One value, two renderings: this

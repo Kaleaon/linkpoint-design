@@ -69,7 +69,12 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
           margin: nav === "sweep" ? "12px 12px 10px 16px" : "2px 16px 10px",
           border: "1px solid " + V.outv,
           borderRadius: V.rs,
-          overflow: "hidden",
+          // D201: scrolls horizontally (like the text/pivot branch) instead
+          // of clipping — the five Offline Grid pills' min-content widths
+          // exceed the strip under wide-font fill packs (LCARS 295 vs 271),
+          // so CACHE was cut with no way to reach it.
+          overflowX: "auto",
+          overflowY: "hidden",
           ...containerStyle,
         }
       : {
