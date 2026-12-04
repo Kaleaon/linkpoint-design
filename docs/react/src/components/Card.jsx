@@ -61,7 +61,11 @@ export default function Card({ c }) {
         >
           {c.title}
         </span>
-        {c.right != null && c.right !== "" && (
+        {/* A select row already displays its value in the <select> itself,
+            so a `right` on the same row would print the value twice. The
+            data keeps `right` — the floater path reads it straight from
+            buildCards — only this card renderer suppresses it. */}
+        {c.right != null && c.right !== "" && !c.select && (
           <span style={{ font: "400 10.5px/1 " + t.font, color: V.ink2 }}>
             {c.right}
           </span>

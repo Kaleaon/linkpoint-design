@@ -3373,6 +3373,12 @@ class Component extends DCLogic {
       // onClick) — an inline `e => …` arrow literal in the attribute never
       // actually runs, so the select's handler has to be precomputed here.
       selectChange: c.select ? (e) => c.onChange(e.target.value) : null,
+      // A select row already displays its value in the <select> itself, so
+      // a `right` on the same row prints the value twice ("512 MB" + a
+      // select holding "512 MB"). The template language has no `&&`, so
+      // the gate lives here, not in `{{ c.right }}`. Floaters read raw
+      // CARDS, not this map, so their `b: c.right` column is untouched.
+      right: c.select ? null : c.right,
       // Same rule for `{{ }}` bindings generally: no ternaries either, only
       // path lookups and top-level (in)equality — so "selected" needs a
       // precomputed boolean per option rather than an inline `? :`.
