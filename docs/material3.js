@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["material3"] = {
-  name: "Material 3",
+  name: "Material3",
   nav: "TABS",
   font: '"Roboto",system-ui,sans-serif',
   dfont: '"Roboto",system-ui,sans-serif',
