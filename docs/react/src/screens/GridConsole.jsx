@@ -207,7 +207,7 @@ export default function GridConsole() {
               <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
                 {cl.tag}
               </span>
-              <span style={{ flex: 1 }}>{cl.msg}</span>
+              <span style={{ flex: 1, minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
             </div>
           );
         })}
