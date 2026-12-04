@@ -1015,7 +1015,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           </sc-if>
 
           <sc-if value="{{ isCards }}" hint-placeholder-val="{{ false }}">
-            <div style="{{ cardListStyle }}">
+            <div id="card-list" style="{{ cardListStyle }}">
               <sc-for list="{{ cards }}" as="c" hint-placeholder-count="6">
                 <div onClick="{{ c.tap }}" style="{{ c.style }}">
                   <div style="display:flex;align-items:center;gap:9px">
@@ -2530,7 +2530,22 @@ class Component extends DCLogic {
   }
   componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); }
   componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); }
+  // Card screens share ONE scroll container (the isCards block) — React
+  // keeps the same DOM node across card->card switches, so its scrollTop
+  // is inherited (clamped to the new list's max) and a new screen opens
+  // mid-scroll: Cache opened at 1074, Diagnostics at 9 (D171 finding 7).
+  // Reset it on every actual screen change; the __lastScr guard (same
+  // WasOpen idiom as dialogFocusSync) keeps the 1s tick and same-screen
+  // re-renders from resetting while the user is reading.
+  scrollReset() {
+    const scr = this.state.screen;
+    if (this.__lastScr !== scr) {
+      this.__lastScr = scr;
+      const el = document.getElementById("card-list");
+      if (el) el.scrollTop = 0;
+    }
+  }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
