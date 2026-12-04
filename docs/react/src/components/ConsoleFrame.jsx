@@ -240,7 +240,7 @@ export default function ConsoleFrame() {
         : [
             { label: "POSITION", value: SIM_COORD.x + "," + SIM_COORD.y },
             { label: "ALTITUDE", value: SIM_COORD.z + "m" },
-            { label: "RESPONSE", value: "Good (" + (24 + (tick % 19)) + "ms)" },
+            { label: "RESPONSE", value: "Good" },
           ]
       : isAdvanced
         ? [
@@ -252,7 +252,7 @@ export default function ConsoleFrame() {
             { label: "LAG", value: ((tick % 6) * 0.08).toFixed(2) + "S" },
           ]
         : [
-            { label: "RESPONSE", value: "Good (" + (24 + (tick % 19)) + "ms)" },
+            { label: "RESPONSE", value: "Good" },
             {
               label: "SPEED",
               value: (1.1 + (tick % 8) * 0.15).toFixed(1) + " MB/s",
@@ -265,7 +265,9 @@ export default function ConsoleFrame() {
       return {
         ...n,
         style: {
-          flex: "none",
+          flex: "0 1 auto",
+          minWidth: "0",
+          overflow: "hidden",
           display: "flex",
           alignItems: "baseline",
           gap: "5px",
@@ -282,10 +284,19 @@ export default function ConsoleFrame() {
           color: ink(bg, [V.bg, V.onsec, V.ink]),
         },
         labelStyle: {
+          flex: "0 1 auto",
+          minWidth: "0",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
           font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.font,
           letterSpacing: ".14em",
         },
         valStyle: {
+          minWidth: "0",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
           font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont,
           letterSpacing: ".02em",
         },

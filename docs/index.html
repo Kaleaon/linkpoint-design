@@ -3962,13 +3962,13 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         ] : [
           { label: "POSITION", value: SIM_COORD.x + "," + SIM_COORD.y },
           { label: "ALTITUDE", value: SIM_COORD.z + "m" },
-          { label: "RESPONSE", value: "Good (" + (24 + (tick % 19)) + "ms)" },
+          { label: "RESPONSE", value: "Good" },
         ]) : (teleAdv ? [
           { label: "PING", value: (24 + (tick % 19)) + "MS" },
           { label: "SPEED", value: (1.1 + (tick % 8) * 0.15).toFixed(1) + "MB/S" },
           { label: "LAG", value: ((tick % 6) * 0.08).toFixed(2) + "S" },
         ] : [
-          { label: "RESPONSE", value: "Good (" + (24 + (tick % 19)) + "ms)" },
+          { label: "RESPONSE", value: "Good" },
           { label: "SPEED", value: (1.1 + (tick % 8) * 0.15).toFixed(1) + " MB/s" },
           { label: "DELAY", value: ((tick % 6) * 0.08).toFixed(2) + "s" },
         ]);
@@ -3976,14 +3976,14 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         return items.map((n, i) => {
           const bg = [V.sec2, V.surf2, V.sec][i % 3];
           return { label: n.label, value: n.value,
-            style: { flex: "none", display: "flex", alignItems: "baseline", gap: "5px",
+            style: { flex: "0 1 auto", minWidth: "0", overflow: "hidden", display: "flex", alignItems: "baseline", gap: "5px",
               height: (C.wide ? 22 : 16) + "px", padding: "0 " + (C.wide ? 10 : 7) + "px", background: bg,
               marginLeft: i === 0 ? 0 : "2px",
               borderRadius: i === 0 ? (C.wide ? 11 : 8) + "px 0 0 " + (C.wide ? 11 : 8) + "px"
                 : i === last ? "0 " + (C.wide ? 11 : 8) + "px " + (C.wide ? 11 : 8) + "px 0" : "0",
               color: this.ink(bg, [V.bg, V.onsec, V.ink]) },
-            labelStyle: { font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.font, letterSpacing: ".14em", opacity: .8 },
-            valStyle: { font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont, letterSpacing: ".02em" } };
+            labelStyle: { flex: "0 1 auto", minWidth: "0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.font, letterSpacing: ".14em", opacity: .8 },
+            valStyle: { minWidth: "0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont, letterSpacing: ".02em" } };
         });
       })(),
       cEdit: s.cEdit, cfPadOpen: s.cPad, cfPadShut: !s.cPad,
