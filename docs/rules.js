@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
-window.LAYOUTS["rules"] = {
-  name: "Rule & Rail",
+window.LAYOUTS["art_deco"] = {
+  name: "Art Deco",
   nav: "RAIL",
   font: '"Jost",system-ui,sans-serif',
   dfont: '"Jost",sans-serif',
@@ -22,4 +22,11 @@ window.LAYOUTS["rules"] = {
   },
   note: "Deco discipline: hairline rules instead of fills, sharp corners, 0.35em tracking, compact scale, rail nav.",
 };
-window.LAYOUTS["art_deco"] = window.LAYOUTS["rules"];
+// D186: "rules" is the legacy alias (LAYOUT_ALIASES maps rules -> art_deco,
+// as in React layouts.js) — the canonical pack is art_deco, named "Art Deco"
+// like layout-variations.json, DESIGN_LANGUAGE §4 and the React port. It was
+// previously registered the other way round (art_deco aliased to an object
+// carrying the pack's old pre-rename name), so the live mockup used the old
+// name in the nav-layout select, the Settings subtitle and the Layout-pack
+// card value.
+window.LAYOUTS["rules"] = window.LAYOUTS["art_deco"];
