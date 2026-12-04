@@ -581,6 +581,8 @@ export default function OfflineGrid() {
             placeholder="Asset title..."
             style={{
               flex: 2,
+              minWidth: "0",
+              boxSizing: "border-box",
               height: "44px",
               padding: "0 8px",
               border: "1px solid " + V.outv,
@@ -597,6 +599,8 @@ export default function OfflineGrid() {
             placeholder="Type..."
             style={{
               flex: 1,
+              minWidth: "0",
+              boxSizing: "border-box",
               height: "44px",
               padding: "0 8px",
               border: "1px solid " + V.outv,
