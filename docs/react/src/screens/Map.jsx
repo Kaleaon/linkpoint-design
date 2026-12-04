@@ -592,13 +592,17 @@ export default function Map() {
           </KInteractive>
         </div>
 
-        {/* Map Attribution and Zoom Status Note */}
+        {/* Map Attribution and Zoom Status Note — under the search field
+            in the full map (top:64), clear of the bottom-row region
+            labels it used to cover (D171); in MINI mode the readout
+            occupies the top, so it stays at the bottom where there are
+            no labels to cover (regions=[] there). */}
         <div
           className="map-control-overlay"
           style={{
             position: "absolute",
             left: "10px",
-            bottom: "10px",
+            ...(mini ? { bottom: "10px" } : { top: "64px" }),
             zIndex: 10,
             font: "400 9.5px/1.35 var(--ktheme-font, system-ui, sans-serif)",
             color: "var(--ktheme-ink2)",

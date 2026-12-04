@@ -709,7 +709,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div style="position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:10">
                 <sc-for list="{{ mapBtns }}" as="mb" hint-placeholder-count="3"><div onClick="{{ mb.pick }}" onKeyDown="{{ mb.pickKeyDown }}" style="width:44px;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);display:flex;align-items:center;justify-content:center;color:var(--ink,#D7F5E6);cursor:pointer" role="button" aria-label="{{ mb.label }}" tabindex="0"><i data-lucide="{{ mb.icon }}" style="width:16px;height:16px"></i></div></sc-for>
               </div>
-              <div style="position:absolute;left:10px;bottom:10px;font:400 9.5px/1.35 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);padding:4px 6px;max-width:74%;z-index:10">{{ tileNote }}</div>
+              <div style="{{ tileNoteStyle }}">{{ tileNote }}</div>
             </div>
             <div style="{{ mapFootStyle }}">
               <div onClick="{{ mapTeleport }}" style="flex:1;height:46px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center;gap:8px;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;cursor:pointer"><i data-lucide="zap" style="width:16px;height:16px"></i>TELEPORT</div>
@@ -4225,6 +4225,14 @@ mapStarKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefa
       tileNote: mapMini
         ? "minimap · north up · draw distance " + s.prefs.draw
         : s.tileOk ? "live SL map tile · zoom " + (s.mapZoom || 1.0).toFixed(2) + "x" : "tile CDN unreachable — themed vector grid fallback",
+      // The caption sits under the search field in the full map (top:64),
+      // clear of the bottom-row region labels it used to cover (D171);
+      // in MINI mode the readout occupies the top, so it stays at the
+      // bottom where there are no labels to cover (regions=[] there).
+      tileNoteStyle: { position: "absolute", left: "10px",
+        ...(mapMini ? { bottom: "10px" } : { top: "64px" }),
+        font: "400 9.5px/1.35 " + t.font, color: V.ink2, background: V.surf,
+        border: "1px solid " + V.outv, padding: "4px 6px", maxWidth: "74%", zIndex: 10 },
       mapMini,
       mapMiniRows: [["REGION", "Da Boom"], ["POSITION", "<128, 128, 26>"], ["HEADING", "214° · SW"], ["DRAW", s.prefs.draw]]
         .map(([k, v]) => ({ k, v })),
