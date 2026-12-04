@@ -203,7 +203,7 @@ export default function GridConsole() {
                 borderBottom: "1px solid var(--ktheme-surf2)",
               }}
             >
-              <span style={{ flex: "none" }}>[{cl.ts}]</span>
+              <span style={{ flex: "none", color: V.muted || V.ink2 }}>[{cl.ts}]</span>
               <span style={{ fontWeight: 700, flex: "none", width: "52px" }}>
                 {cl.level}
               </span>

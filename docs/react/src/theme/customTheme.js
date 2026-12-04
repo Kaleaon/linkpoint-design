@@ -29,13 +29,19 @@ export const EDITABLE_THEME_TOKENS = [
   // carries it; this only exposes it in the editor, like D81/D82 did
   // for onerr/onok.
   ["onwarn", "Warning text"],
+  // D207: "Timestamp text" (muted) is optional for the same reason —
+  // it postdates v1 themes. muted is minted on all 45 palettes
+  // (verified D207: muted-on-bg clears 4.5 on 45/45, and the Grid
+  // Console timestamp already renders with it), so every base
+  // palette carries it; this only exposes it in the editor.
+  ["muted", "Timestamp text"],
 ];
 
 // Tokens added after v1 themes shipped. The validator treats a missing
 // optional token as valid — the base palette supplies it at runtime via
 // the {...base.c, ...custom.colors} merge in computeThemeTokens — while
 // a present-but-malformed one is still rejected.
-export const OPTIONAL_THEME_TOKENS = new Set(["onerr", "onok", "onwarn"]);
+export const OPTIONAL_THEME_TOKENS = new Set(["onerr", "onok", "onwarn", "muted"]);
 
 export function sanitizeTheme(input) {
   const result = validateThemeJson(input);
