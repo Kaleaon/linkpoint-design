@@ -197,6 +197,7 @@ export default function GridConsole() {
                 font: "400 11px/1.5 var(--ktheme-font, system-ui, sans-serif)",
                 color: col,
                 display: "flex",
+                flexWrap: "wrap",
                 gap: "8px",
                 padding: "2px 0",
                 borderBottom: "1px solid var(--ktheme-surf2)",
@@ -209,7 +210,7 @@ export default function GridConsole() {
               <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
                 {cl.tag}
               </span>
-              <span style={{ flex: 1, minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
+              <span style={{ flex: "1 1 100px", minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
             </div>
           );
         })}
