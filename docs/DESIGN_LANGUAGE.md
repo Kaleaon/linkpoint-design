@@ -395,6 +395,19 @@ styles and title-bar grammar. It has no entry in
 `layout-variations.json` and is not counted among the 13 variations;
 its chrome rules live in §5 (`adaptation.desktopAdaptation`).
 
+Card data and card rendering are deliberately split, and the split is
+load-bearing (D173, D195): a select row's `right` value is dead in the
+main flow — React renders Settings and Cache through custom screens
+while `CARD_SCREENS` is empty, so `Card.jsx` never renders there, and
+vanilla nulls `right` on select rows in the card map only — but both
+renderers' desktop floaters read the raw card data for their value
+column (vanilla `FBODY` reads raw `CARDS`; React `buildFBody` reads
+`cardsByScreen`), so `right` must stay in the data. Deleting a select
+row's `right` would blank its floater row. One asymmetry survives:
+React's `buildFBody` has no `Cache` key, so the React Cache floater
+renders no rows while vanilla's shows the Cache card list — a queued
+renderer-parity gap (D195), not a settled difference.
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation
