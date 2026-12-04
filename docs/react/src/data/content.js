@@ -749,7 +749,7 @@ export const HEAD = (
   return {
     Chat: ["CHAT", "> Ruth Resident @ Da Boom"],
     Friends: ["FRIENDS", "> 3 online / 8 total · live · sync 14:32:07"],
-    Radar: ["RADAR", "> 6 avatars in region · 3 in chat range"],
+    Radar: ["RADAR", "> 6 avatars in region · 2 in chat range"],
     Map: ["WORLD MAP", "> Da Boom <1000, 1000> · 4 regions loaded"],
     Inventory: ["INVENTORY", "> 1 284 items · 42 folders · Ruth Resident"],
     Profile: ["PROFILE", "> resident record · nyx.vaher"],
