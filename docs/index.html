@@ -539,9 +539,9 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           </sc-if>
 
           <sc-if value="{{ hasSeg }}" hint-placeholder-val="{{ true }}">
-          <div style="{{ segWrap }}">
+          <div id="seg-strip" style="{{ segWrap }}">
             <sc-for list="{{ segTabs }}" as="c" hint-placeholder-count="3">
-              <div onClick="{{ c.pick }}" style="{{ c.style }}">
+              <div onClick="{{ c.pick }}" data-active="{{ c.active }}" style="{{ c.style }}">
                 <span style="font:inherit;letter-spacing:inherit">{{ c.label }}</span>
                 <sc-if value="{{ c.badge }}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--font,'JetBrains Mono')">{{ c.badge }}</span></sc-if>
               </div>
@@ -2651,7 +2651,28 @@ class Component extends DCLogic {
       if (el) el.scrollTop = 0;
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); }
+  // The strip scrolls horizontally (D201) but rests at scrollLeft 0, so a
+  // non-leading active pill — Offline Grid CACHE under LCARS, 295 vs 271 —
+  // can sit out of view when its screen opens. Scroll it into view on
+  // every actual screen/sub-view change; the __lastSegKey guard (same
+  // WasOpen idiom as scrollReset) keeps the 1s tick and same-screen
+  // re-renders from re-scrolling while the user reads. Instant, minimal
+  // (nearest): no animation, no scroll hijack — the strip moves only far
+  // enough to reveal the pill (scroll-experience).
+  scrollActiveTab() {
+    const scr = this.state.screen;
+    const curSub = this.subView(scr);
+    const key = scr + "|" + curSub;
+    if (this.__lastSegKey === key) return;
+    this.__lastSegKey = key;
+    const strip = document.getElementById("seg-strip");
+    if (!strip) return;
+    const active = strip.querySelector('[data-active="true"]');
+    if (active && typeof active.scrollIntoView === "function") {
+      active.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+    }
+  }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); this.scrollActiveTab(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -2894,6 +2915,9 @@ class Component extends DCLogic {
       (!CSUB[scr] || scr === "3D View") ? null
       : CSUB[scr].map(([label]) => ({
           label, badge: (SEG_BADGE[scr] || {})[label],
+          // D224: marks the active pill for scrollActiveTab — the hook
+          // finds it by [data-active="true"] instead of matching styles.
+          active: curSub === label,
           pick: () => this.setSub(scr, label),
             pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setSub(scr, label); } },
           style: M(M(segBase, curSub === label ? on2 : null), isFloat ? { minHeight: "24px", height: "24px", padding: "0 9px", flex: "none", borderRadius: 0, font: "600 9.5px/1 " + t.font, letterSpacing: ".1em" } : null),

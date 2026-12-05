@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { segLooks } from "../theme/look.js";
@@ -11,9 +12,29 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
   const { state, actions } = useApp();
   const { V, t, LK, nav, isFloat, norm, scr } = useTheme();
   const parentTabContext = useTabContext();
+  const curSub = subView(state, scr);
+
+  // D224: the fill strip scrolls horizontally (D201) but rests at
+  // scrollLeft 0, so a non-leading active pill — Offline Grid CACHE
+  // under LCARS, 295 vs 271 — can sit out of view when its screen opens.
+  // Keep the active pill in view on screen change and on tab selection.
+  // Instant, minimal (nearest): no animation, no scroll hijack — the
+  // strip moves only far enough to reveal the pill (scroll-experience).
+  // The hooks sit above the early returns so the hook order holds when
+  // a screen has no strip (3D View, Login); the effect no-ops then
+  // because no list rendered. The scrollIntoView guard is load-bearing
+  // in jsdom, which does not implement it.
+  const listRef = useRef(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const active = list.querySelector('[aria-selected="true"]');
+    if (active && typeof active.scrollIntoView === "function") {
+      active.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+    }
+  }, [scr, curSub]);
 
   if (!norm) return null;
-  const curSub = subView(state, scr);
   // 3D View is immersive with no header to hang a strip under — it carries its
   // CAM/GFX switch in-scene instead.
   if (!CSUB[scr] || scr === "3D View") return null;
@@ -134,10 +155,19 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
     </TabList>
   );
 
+  // The wrapper is display: contents, so it adds no box — the TabList
+  // stays a direct flex child of the TabGroup column — and the ref gives
+  // the D224 effect the strip to search for the active tab.
+  const tabListWithRef = (
+    <div ref={listRef} style={{ display: "contents" }}>
+      {tabListContent}
+    </div>
+  );
+
   if (parentTabContext) {
     return (
       <>
-        {tabListContent}
+        {tabListWithRef}
         {children}
       </>
     );
@@ -149,7 +179,7 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
       onSelect={handleSelect}
       as={null}
     >
-      {tabListContent}
+      {tabListWithRef}
       {children}
     </TabGroup>
   );

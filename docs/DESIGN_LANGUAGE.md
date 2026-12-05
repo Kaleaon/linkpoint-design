@@ -556,6 +556,24 @@ pane does not steal the Radar screen's list — `rOpen`/`rMenu` state is
 shared, so opening a blip in the pane opens its row when you return to
 Radar.
 
+### 4.8 Tab strip keeps the active pill in view (D224, 2026-12-05 — W14)
+
+The segmented tab strip scrolls horizontally (D201: `overflow-x: auto`
+on the fill branch, like the text/pivot branches) — but a scrollable
+strip rests at `scrollLeft 0`, so a non-leading active pill can sit out
+of view when its screen opens: Offline Grid's CACHE under LCARS measures
+295px of pills against a 271px strip, leaving CACHE 33/56px visible.
+On every screen change — and on tab selection — the active pill is
+scrolled into view in both renderers (vanilla: `scrollActiveTab()` in
+`componentDidUpdate`, guarded by screen + sub-view so the 1s tick never
+re-scrolls; React: an effect on `[scr, curSub]` in `SegmentedTabs`).
+The scroll is instant and minimal (`scrollIntoView` with
+`behavior: "auto"`, `inline: "nearest"`, `block: "nearest"`): no
+animation, so reduced-motion needs no special case, and the strip moves
+only far enough to reveal the pill — it never hijacks the user's own
+scrolling (scroll-experience). The active pill is found by
+`data-active="true"` in vanilla and `aria-selected="true"` in React.
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation
