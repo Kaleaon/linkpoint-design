@@ -161,6 +161,12 @@ export function useAppState() {
     showOnline: true,
     typingSent: true,
     cacheOnExit: false,
+    // D246 (A4 piece 1): hardware input — Android InputConfig
+    // (keyboardEnabled / gamepadEnabled / invertLookY / invertLookX).
+    keyboardEnabled: true,
+    gamepadEnabled: true,
+    invertLookY: false,
+    invertLookX: false,
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
@@ -186,6 +192,14 @@ export function useAppState() {
       cacheLimit: 512,
       cacheLoc: "Internal storage",
       telemetryVerbosity: savedVerbosity,
+      // D246 (A4 piece 1): controls — Android InputConfig defaults
+      // (GamepadPreset.SL_STANDARD, LeftStickMode.SL_STRAFE, deadzone 0.15,
+      // lookSensitivity 1.0, turnSpeed 2.1 rad/s), as stepped selects.
+      gamepadPreset: "SL Standard",
+      leftStickMode: "Twin-Stick (Move & Strafe)",
+      stickDeadzone: "15%",
+      lookSensitivity: "1.00×",
+      turnSpeed: "2.1 rad/s",
     };
   });
   const [cacheCleared, setCacheCleared] = useState({});

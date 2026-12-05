@@ -43,6 +43,7 @@ export default function Settings() {
 
   const categories = [
     "GRAPHICS",
+    "CONTROLS",
     "AUDIO & VOICE",
     "NETWORK",
     "GENERAL",
@@ -104,8 +105,8 @@ export default function Settings() {
                 marginTop: "2px",
               }}
             >
-              Configure rendering quality, audio mixing, network limits, and
-              privacy controls
+              Configure rendering quality, input controls, audio mixing,
+              network limits, and privacy controls
             </div>
           </div>
         </div>
@@ -319,6 +320,250 @@ export default function Settings() {
                   style={{ accentColor: V.pri, cursor: "pointer" }}
                 />
                 <span>Battery & Thermal Throttle Protection</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CONTROLS PREFERENCES — D246 (A4 piece 1): the Settings half of
+          Android's ControlsSettingsScreen (M1, 738b1860 / cb2c91d2).
+          Hardware input toggles, controller preset, left-stick mode and
+          axis tuning at the Android InputConfig defaults; the visual
+          controller diagram and the 24-row action list are follow-ups. */}
+      {activeCategory === "CONTROLS" && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: bleed ? "4px" : "8px",
+          }}
+        >
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              HARDWARE INPUT & AXIS TUNING
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                gap: "10px",
+              }}
+            >
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-gamepadPreset" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Controller Preset
+                </label>
+                <select
+                  id="pref-gamepadPreset"
+                  value={prefs.gamepadPreset}
+                  onChange={(e) => actions.setPref("gamepadPreset", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="SL Standard">SL Standard</option>
+                  <option value="SL Camera & Flycam">SL Camera &amp; Flycam</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-leftStickMode" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Left Stick Horizontal Axis
+                </label>
+                <select
+                  id="pref-leftStickMode"
+                  value={prefs.leftStickMode}
+                  onChange={(e) => actions.setPref("leftStickMode", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="Twin-Stick (Move & Strafe)">Twin-Stick (Move &amp; Strafe)</option>
+                  <option value="SL Classic (Move & Turn)">SL Classic (Move &amp; Turn)</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-stickDeadzone" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Stick Deadzone
+                </label>
+                <select
+                  id="pref-stickDeadzone"
+                  value={prefs.stickDeadzone}
+                  onChange={(e) => actions.setPref("stickDeadzone", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="4%">4% (Tight)</option>
+                  <option value="10%">10%</option>
+                  <option value="15%">15% (Default)</option>
+                  <option value="25%">25%</option>
+                  <option value="40%">40% (Loose)</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-lookSensitivity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Camera Look Sensitivity
+                </label>
+                <select
+                  id="pref-lookSensitivity"
+                  value={prefs.lookSensitivity}
+                  onChange={(e) => actions.setPref("lookSensitivity", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="0.25×">0.25× (Slow)</option>
+                  <option value="0.50×">0.50×</option>
+                  <option value="1.00×">1.00× (Default)</option>
+                  <option value="1.50×">1.50×</option>
+                  <option value="2.50×">2.50× (Fast)</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-turnSpeed" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Keyboard / Stick Turn Speed
+                </label>
+                <select
+                  id="pref-turnSpeed"
+                  value={prefs.turnSpeed}
+                  onChange={(e) => actions.setPref("turnSpeed", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="0.8 rad/s">0.8 rad/s (Slow)</option>
+                  <option value="1.5 rad/s">1.5 rad/s</option>
+                  <option value="2.1 rad/s">2.1 rad/s (Default)</option>
+                  <option value="3.0 rad/s">3.0 rad/s</option>
+                  <option value="4.0 rad/s">4.0 rad/s (Fast)</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              style={{
+                font: "400 11px/1.4 " + t.font,
+                color: V.ink2,
+              }}
+            >
+              {prefs.gamepadPreset === "SL Camera & Flycam"
+                ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera"
+                : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move"}
+              {" · "}
+              {prefs.leftStickMode === "SL Classic (Move & Turn)"
+                ? "Left stick moves & turns like W/A/S/D; Right stick orbits camera"
+                : "Left stick moves & strafes; Right stick rotates camera"}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                gap: "12px",
+                borderTop: "1px solid " + V.outv,
+                paddingTop: "10px",
+                flexWrap: "wrap",
+              }}
+            >
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.keyboardEnabled}
+                  onChange={() => actions.toggleSetting("keyboardEnabled")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Hardware Keyboard (SL Standard) — WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.gamepadEnabled}
+                  onChange={() => actions.toggleSetting("gamepadEnabled")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Game Controller (Second Life Twin-Stick) — Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.invertLookY}
+                  onChange={() => actions.toggleSetting("invertLookY")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Invert Look Y (Pitch) — Flip the right stick&apos;s up/down camera direction</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.invertLookX}
+                  onChange={() => actions.toggleSetting("invertLookX")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Invert Look X (Yaw) — Flip the right stick&apos;s left/right camera direction</span>
               </label>
             </div>
           </div>

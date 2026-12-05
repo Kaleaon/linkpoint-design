@@ -2472,18 +2472,18 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   card is the window's title area in a later pass — v1
   keeps it as the list's first section.
 
-### B.17 Settings (`Settings.jsx`, 752 lines) — viewer preferences
+### B.17 Settings (`Settings.jsx`, 1019 lines) — viewer preferences
 
-- **The five categories are native grouped sections, not
-  pills.** The port's category pills (GRAPHICS / AUDIO &
-  VOICE / NETWORK / GENERAL / UI & DENSITY) are
+- **The six categories are native grouped sections, not
+  pills.** The port's category pills (GRAPHICS / CONTROLS /
+  AUDIO & VOICE / NETWORK / GENERAL / UI & DENSITY) are
   in-component local state (`useState("GRAPHICS")`), not
   sub-views — `theme/constants.js` notes "Preferences and
   Cache are two screens, not two tabs", and Settings has
   no sub-view entry at all. On Apple the categories become
   grouped form sections: on iOS a single scrolling grouped
-  list with the five section headers in the port's order;
-  on iPad and macOS a sidebar with the five categories
+  list with the six section headers in the port's order;
+  on iPad and macOS a sidebar with the six categories
   (A.3) and a detail pane. The pills disappear — the
   sidebar *is* the category picker on regular width.
 - **There is no SAVE CHANGES button on Apple.** The port
@@ -2495,8 +2495,39 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   the port's actual behaviour, and the button is dropped.
   The header keeps the port's title and subtitle
   ("Viewer Preferences" / "Configure rendering quality,
-  audio mixing, network limits, and privacy controls") as
-  the screen's header text.
+  input controls, audio mixing, network limits, and
+  privacy controls") as the screen's header text.
+- **CONTROLS (D246, A4 piece 1): the Settings half of
+  Android's ControlsSettingsScreen (M1, `738b1860` /
+  `cb2c91d2`).** The port of the `InputConfig` defaults,
+  verbatim from `WorldInput.kt`: hardware keyboard on and
+  game controller on; controller preset SL Standard
+  ("Twin-stick movement & camera rotation, A Jump, B
+  Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move");
+  left-stick mode Twin-Stick / Move & Strafe ("Left stick
+  moves & strafes; Right stick rotates camera"); stick
+  deadzone 15% (Android slider range 4–40%); camera look
+  sensitivity 1.00× (0.25×–2.50×); keyboard / stick turn
+  speed 2.1 rad/s (0.8–4.0); invert look X and Y off. The
+  second preset is SL Camera & Flycam ("Left stick Move &
+  Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB
+  Mouselook, R3 Reset Camera") with left-stick mode SL
+  Classic / Move & Turn ("Left stick moves & turns like
+  W/A/S/D; Right stick orbits camera"). The design uses
+  stepped selects where Android uses sliders — same
+  defaults and endpoints, five steps each (deadzone 4 /
+  10 / 15 / 25 / 40%, look 0.25 / 0.50 / 1.00 / 1.50 /
+  2.50×, turn 0.8 / 1.5 / 2.1 / 3.0 / 4.0 rad/s) — because
+  the repo has no slider component; the values are
+  renderer settings, not design tokens. On Apple the
+  toggles are native switches and the selects are native
+  pickers, in the port's order. NOT in this landing: the
+  visual controller diagram (16-button twin-stick
+  silhouette with preset strip, shoulder row, D-pad /
+  face diamond / centre cluster, twin analog sticks with
+  live puck, left-stick mode radios) and the 24-row
+  action list (4 categories, key + gamepad chips, bind
+  dialog) are the A4 follow-up pieces.
 - **GRAPHICS: the four pickers are native pickers; the
   values are the port's.** Draw Distance 64 / 96 / 128 /
   256 / 512 m (with the port's parentheticals — "Indoor /
@@ -2578,7 +2609,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   every picker and switch supports keyboard navigation
   with Return to confirm. The port's horizontal-scroll
   pill row has no macOS analogue and is not carried over.
-- **visionOS:** settings is a window (A.6); the five
+- **visionOS:** settings is a window (A.6); the six
   categories are the window's sidebar in a later pass — v1
   keeps the single scrolling grouped list.
 
