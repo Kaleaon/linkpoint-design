@@ -930,9 +930,14 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   React Chat composer now implements keyboard avoidance (D225:
   `useKeyboardInset` tracks `visualViewport` and lifts the composer
   by the measured keyboard height while a text field is focused);
-  the vanilla mockup still has no keyboard-open state — queued as
-  the next W15 piece in the design-check log; the rule above is the
-  contract they must land against.
+  the vanilla mockup implements the same rule as a simulated
+  keyboard-open state (D226, W15 piece 2 — the DEVICE panel's
+  KEYBOARD toggle opens a 300px keyboard strip at the bottom of the
+  device frame on software-keyboard devices only, and the frame's
+  flex-column reflow lifts the Chat composer above it, verified
+  rendered; the Login screen's CONNECT button still slides under
+  the strip — queued as the next W15 piece; `data-keyboard-open`
+  on the frame and the composer marks the state for the visual QA).
 - **Group roster panel** (`rosterOpen`, `GROUP_PARTICIPANTS`): on
   iPhone it is a sheet; on iPad/macOS a side panel next to the
   conversation. Group moderation actions in the port

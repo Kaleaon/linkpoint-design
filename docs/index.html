@@ -194,6 +194,9 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
       <div class="tag" style="flex:1;text-align:center" onClick="{{ setComfortable }}" onKeyDown="{{ setComfortableKeyDown }}" role="button" tabindex="0">COMFORTABLE</div>
       <div class="tag" style="flex:1;text-align:center" onClick="{{ setCompact }}" onKeyDown="{{ setCompactKeyDown }}" role="button" tabindex="0">COMPACT</div>
     </div>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <div class="tag" style="{{ kbTagStyle }}" onClick="{{ toggleKeyboard }}" onKeyDown="{{ toggleKeyboardKeyDown }}" role="button" tabindex="0" aria-label="Simulate on-screen keyboard">KEYBOARD</div>
+    </div>
   </div>
   <div class="pnl">
     <div class="pnlh">SCREEN</div>
@@ -214,7 +217,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 <div style="display:flex;flex-direction:column;gap:10px;flex:none">
 <div style="{{ themeVars }}">
 <div style="{{ bezelStyle }}">
-  <div style="{{ frameStyle }}">
+  <div style="{{ frameStyle }}" data-keyboard-open="{{ kbOpen }}">
     <a href="#main-content" class="skip-link" onClick="{{ skipToMain }}" onKeyDown="{{ skipToMainKeyDown }}">Skip to main content</a>
 
     <div style="{{ statusStyle }}">
@@ -611,7 +614,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div style="{{ typingStyle }}">&gt; {{ chatTypingWho }} is typing<span style="animation:blink 1s steps(1) infinite">_</span></div>
               </sc-if>
             </div>
-            <div style="{{ composerStyle }}">
+            <div style="{{ composerStyle }}" data-keyboard-open="{{ kbOpen }}">
               <div style="{{ composerFieldStyle }}">
                 <i data-lucide="smile" style="width:16px;height:16px;opacity:.55"></i>
                 <input value="{{ composeText }}" onChange="{{ composeChange }}" onKeyDown="{{ composeKeyDown }}" placeholder="{{ composePlaceholder }}" aria-label="Chat message" style="{{ composeInputStyle }}" />
@@ -1709,6 +1712,49 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     <sc-if value="{{ isPipboy }}" hint-placeholder-val="{{ false }}">
       <div style="{{ pipScanStyle }}"></div>
     </sc-if>
+
+    <sc-if value="{{ kbOpen }}" hint-placeholder-val="{{ false }}">
+    <div data-kb-strip="true" aria-hidden="true" style="flex:none;height:300px;background:var(--surf2,#3D1F5C);border-top:1px solid var(--outv,#365047);display:flex;flex-direction:column;gap:6px;padding:10px 6px 12px;box-sizing:border-box">
+      <div style="display:flex;gap:6px;flex:1;min-height:0">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">Q</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">W</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">E</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">R</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">T</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">Y</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">U</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">I</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">O</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">P</div>
+      </div>
+      <div style="display:flex;gap:6px;flex:1;min-height:0">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">A</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">S</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">D</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">F</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">G</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">H</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">J</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">K</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">L</div>
+      </div>
+      <div style="display:flex;gap:6px;flex:1;min-height:0">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">Z</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">X</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">C</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">V</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">B</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">N</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);border-radius:6px;font:400 16px/1 var(--font,'JetBrains Mono')">M</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--surf,#101A1C);color:var(--ink2,#A7C8BC);border-radius:6px;font:400 13px/1 var(--font,'JetBrains Mono')">⌫</div>
+      </div>
+      <div style="display:flex;gap:6px;flex:1;min-height:0">
+        <div style="flex:1.5;display:flex;align-items:center;justify-content:center;background:var(--surf,#101A1C);color:var(--ink2,#A7C8BC);border-radius:6px;font:400 13px/1 var(--font,'JetBrains Mono')">123</div>
+        <div style="flex:5;display:flex;align-items:center;justify-content:center;background:var(--surf,#101A1C);color:var(--ink2,#A7C8BC);border-radius:6px;font:400 12px/1 var(--font,'JetBrains Mono')">space</div>
+        <div style="flex:2;display:flex;align-items:center;justify-content:center;background:var(--surf,#101A1C);color:var(--ink2,#A7C8BC);border-radius:6px;font:400 13px/1 var(--font,'JetBrains Mono')">return</div>
+      </div>
+    </div>
+    </sc-if>
   </div>
     <sc-if value="{{ isPipboy }}" hint-placeholder-val="{{ false }}">
       <sc-for list="{{ pipScrews }}" as="ps" hint-placeholder-count="4"><div style="{{ ps.style }}"></div></sc-for>
@@ -2099,6 +2145,10 @@ class Component extends DCLogic {
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
     // "map". Cycled by the pane header ⌘K chip and by the ⌘K shortcut.
     paneMode: "both",
+    // D226 (W15 piece 2): the vanilla device stage simulation of the
+    // on-screen keyboard — toggled from the DEVICE panel; the strip renders
+    // only on software-keyboard devices (not desktop / flip keypad).
+    keyboardOpen: false,
     cDock: ["fly", "sit", "snap", "mini", "inv", "home", "ao", "sun"],
     flOpen: { Chat: true, Radar: true, Friends: true, Inventory: true, Map: true }, flMin: {}, flRect: {},
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
@@ -3708,6 +3758,16 @@ class Component extends DCLogic {
     // position readout — hoisted so mapMiniRows and paneRows share one copy.
     const paneMiniRows = [["REGION", "Da Boom"], ["POSITION", "<128, 128, 26>"], ["HEADING", "214° · SW"], ["DRAW", s.prefs.draw]];
 
+    // D226 (W15 piece 2): vanilla keyboard-open state. The mockup runs in a
+    // desktop browser, so there is no real visualViewport shrink to measure
+    // (React useKeyboardInset reports 0 there); the stage simulates the
+    // keyboard instead — a 300px strip at the bottom of the frame, and the
+    // flex-column reflow lifts every bottom-anchored control
+    // above it. The strip renders only on software-keyboard devices:
+    // desktop and the flip keypad have physical keys, so the toggle is
+    // inert there — the tag never lights up, mirroring React 0-inset.
+    const kbOpen = s.keyboardOpen && !d.desk && !d.keypad;
+
     return {
       themeVars,
       isFloat,
@@ -4289,6 +4349,14 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       setCompact: () => this.set("dense", true), setComfortable: () => this.set("dense", false),
       setCompactKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dense", true); } },
       setComfortableKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dense", false); } },
+      // D226 (W15 piece 2): the DEVICE panel KEYBOARD toggle flips the
+      // simulated keyboard-open state; kbOpen (above) gates it to
+      // software-keyboard devices, so the tag lights up only where the
+      // strip can actually render.
+      kbOpen,
+      kbTagStyle: "flex:1;text-align:center" + (kbOpen ? ";border-color:#6CFF9A;color:#6CFF9A;background:rgba(108,255,154,.12)" : ""),
+      toggleKeyboard: () => this.set("keyboardOpen", !s.keyboardOpen),
+      toggleKeyboardKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("keyboardOpen", !s.keyboardOpen); } },
       closeDialog: () => this.set("dialog", null),
       closeDialogKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dialog", null); } },
       // The world view gets the whole frame: nav collapses to a floating button so
