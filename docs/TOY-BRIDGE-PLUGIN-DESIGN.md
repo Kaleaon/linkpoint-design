@@ -1,7 +1,8 @@
 # Toy Bridge — side-plugin design
 
-Status: design draft, 2026-12-03 (Joe's order). Working title
-"Toy Bridge" — the name is Joe's call. Grounded in the Lovense /
+Status: design draft, 2026-12-03 (Joe's order); §10 partly decided
+2026-12-05 (D233: name + signing decided, relay hosting held —
+see §10). Name adopted: "Toy Bridge". Grounded in the Lovense /
 multi-brand integration research of 2026-12-03
 (`~/workspace/research_notes/lovense-integration-research-20261203-2213/report.md`).
 
@@ -201,7 +202,8 @@ so no backend or HUD can bypass it:
 - **Package:** a single loadable bundle (manifest + code +
   assets) the viewer loads from a file or a URL; the manifest
   declares id, version, minimum viewer version, requested
-  permissions, and update feed.
+  permissions, update feed, and a `signature` field (reserved;
+  empty at v1 — see §10, decision 2).
 - **Permissions, declared and enforced:** the manifest must ask
   for (and the user must grant) exactly: network access to the
   named backend endpoints, the in-world channel listener, and
@@ -214,8 +216,9 @@ so no backend or HUD can bypass it:
   updates and carry their own version + update check.
 - **Distribution:** GitHub releases on the plugin's own repo
   (each Linkpoint model keeps its own repo), plus a registry
-  file the viewer's plugin browser can point at. Signing is an
-  open question (§10) — unsigned-with-checksum is the v1 floor.
+  file the viewer's plugin browser can point at. Signing:
+  checksum-only at v1, with the manifest `signature` field
+  reserved for a later signed format (§10, decision 2).
 
 ## 9. Screens the plugin adds
 
@@ -233,20 +236,90 @@ keyboard rule: every text field stays above the keyboard):
 - **Log:** recent command sources and stops (owner-visible
   only), so behaviour is auditable after the fact.
 
-## 10. Open questions for Joe
+## 10. Open questions — decisions (D233)
 
-1. **Relay hosting.** The bug-report ingest already proved the
-   pattern (a Vercel function forwarding to Tinker). Same
-   pattern for the Toy Bridge relay, or a different host?
-2. **Signing.** Signed plugin packages from day one, or
-   checksum-only while the plugin system itself is young?
-3. **Name.** "Toy Bridge" is a working title.
-4. **Grammar first or backend first.** B1 needs the relay stood
-   up before anything physical can move; B2 can be prototyped
-   against desktop Intiface with no server at all. The research
-   recommends B1 as the product path; B2 is the faster prototype.
-   **Decided (Joe, 2026-12-03): prototype B2 (Buttplug) first** —
-   no server needed; B1 remains the product-path backend.
+Decided 2026-12-05 under Joe's Dec 4 work-through directive
+("work through everything"), via the W21 queue direction, using
+the designing-architecture decision shape (context / options /
+decision / consequences). Two of the four are decided; relay
+hosting is HELD — see decision 1.
+
+### Decision 1 — Relay hosting: HELD, not decided
+
+**Context.** §3 (B1) needs a hosted relay: the Lovense
+developer token must never ship in a client, and the Lovense
+callback requires a public HTTPS URL. The queue direction
+recorded for this item named "the Vercel hosted-relay pattern
+already used by the bug-report ingest".
+
+**What verification found.** That premise is false as of
+2026-12-04: the Vercel bug-report ingest never deployed — it
+stayed blocked on Joe's Vercel reconnect (Dec 1–4), Joe then
+ordered Vercel removed entirely for bug reports, and
+`~/workspace/linkpoint-reports/` is deprecated. The live
+Linkpoint ingest pattern is a Cloudflare Worker relay —
+`https://bug-report-endpoint.kalaeon.workers.dev/report`
+(KV `bug-reports`), verified end-to-end Dec 4, with email to
+tinker-ai@muse.ai as fallback only.
+
+**Options.**
+1. Cloudflare Worker — the relay pattern the live ingest
+   actually uses (public HTTPS, KV store, pull-to-VM), already
+   connected on Joe's account.
+2. Vercel function — the pattern the queue direction named;
+   needs a fresh Vercel reconnect Joe has declined to complete,
+   and contradicts his Dec 4 Vercel-removal order for the
+   closely-related bug-report transport.
+
+**Decision.** HELD for Joe's fresh call. Recording a Vercel
+decision on a premise that does not hold would be guessing,
+and picking Cloudflare unilaterally would still be his call
+to make. The relay's duties (§3) are host-agnostic, so nothing
+else in this design blocks on the choice.
+
+### Decision 2 — Signing: checksum-only at v1, signature field reserved
+
+**Context.** §8: a plugin build must contain no credential that
+controls anyone's toy, and the load dialog shows the permission
+list before first run. Signing proves a package came from its
+publisher; a checksum proves only that it arrived intact.
+
+**Options.**
+1. Signed packages from day one — strongest provenance, but
+   needs a signing key, a verification path in the loader, and
+   a revocation story before any plugin exists to sign.
+2. Checksum-only at v1 with the manifest `signature` field
+   reserved — the v1 floor §8 already named; the field exists
+   from the first manifest so a signed format can land later
+   without a manifest version bump.
+
+**Decision.** Option 2. The plugin system itself is young and
+no plugin exists yet; the reserved field keeps the upgrade path
+open. **Consequences:** v1 packages ship with a SHA-256
+checksum the loader verifies before first run; `signature`
+stays empty and the loader must not treat an empty signature
+as a failure; a signed format is a later, separately-decided
+change.
+
+### Decision 3 — Name: "Toy Bridge" adopted
+
+**Context.** The working title needed a call before the plugin
+is referenced by other designs (the XR device-bridge host doc,
+W22, will point at it).
+
+**Decision.** The name is "Toy Bridge" — the working title is
+adopted as the name. **Consequences:** no rename anywhere in
+this doc (it already used "Toy Bridge" throughout); future
+docs cite it as "Toy Bridge".
+
+### 4. Grammar first or backend first — DECIDED (Joe, 2026-12-03)
+
+B1 needs the relay stood up before anything physical can move;
+B2 can be prototyped against desktop Intiface with no server at
+all. The research recommends B1 as the product path; B2 is the
+faster prototype. **Decided (Joe, 2026-12-03): prototype B2
+(Buttplug) first** — no server needed; B1 remains the
+product-path backend.
 
 ## 11. First prototype steps (from the research)
 
