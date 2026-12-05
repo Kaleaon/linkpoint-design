@@ -354,7 +354,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
       <div onClick="{{ stopProp }}" onMouseDown="{{ stopProp }}" style="{{ camHudOverlayStyle }}">
         <div style="{{ camHudHeaderStyle }}">
           <span>CAMERA CONTROLS</span>
-          <span onClick="{{ toggleCamHud }}" onKeyDown="{{ toggleCamHudKeyDown }}" style="cursor:pointer;font-size:12px;line-height:1" role="button" tabindex="0" aria-label="Close Camera HUD">&times;</span>
+          <span onClick="{{ toggleCamHud }}" onKeyDown="{{ toggleCamHudKeyDown }}" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;cursor:pointer;font-size:12px;line-height:1" role="button" tabindex="0" aria-label="Close Camera HUD">&times;</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3, 24px);gap:3px;justify-content:center">
           <button type="button" onClick="{{ camOrbitUp }}" style="{{ camHudGridBtnStyle }}" aria-label="Orbit Up">▲</button>
@@ -3754,7 +3754,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             padding: isSweepDesk ? "0 5px 0 0" : "0 5px 0 9px",
             background: act ? V.pri : V.surf2, color: act ? this.ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
             font: "700 10.5px/1 " + t.dfont, letterSpacing: ".14em", cursor: "move", userSelect: "none", touchAction: "none" },
-          btnStyle: { width: "17px", height: "17px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+          btnStyle: { width: "24px", height: "24px", boxSizing: "border-box", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
             border: "1px solid " + (isSweepDesk && act ? V.sec : "currentColor"),
             borderRadius: isSweepDesk ? "999px" : V.rs,
             background: isSweepDesk && act ? V.sec : "transparent",
