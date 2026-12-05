@@ -250,9 +250,9 @@ the drafted type/motion tables here.
 
 ---
 
-## 3. Palette Families (32 Ktheme Presets)
+## 3. Palette Families (43 Ktheme Presets)
 
-The 32 colour packs are the Ktheme JSON files in `docs/*.json` — one
+The 43 colour packs are the Ktheme JSON files in `docs/*.json` — one
 file per preset (`layout-variations.json` in the same directory is a
 layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
@@ -267,19 +267,18 @@ of the palette's `mkPal` note; the key follows the file id in each
 entry below. Two slugs are shared by a sibling variant with no JSON of
 its own — `lcars` (`lcars` + `lcars_blue`) and `windows-phone-metro`
 (`metro` + `metro_magenta`) — and resolve to the canonical key; the
-thirteen keys with no JSON are listed in §3.1.
+two mockup-only variants with no JSON are listed in §3.1.
 
-1. **TERMINAL & NEON** (9): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan).
-2. **CONSOLE & AMBER** (7): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec).
-3. **METAL & JEWEL** (9): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold).
-4. **DAYLIGHT** (7): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century).
+1. **TERMINAL & NEON** (13): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark).
+2. **CONSOLE & AMBER** (10): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1).
+3. **METAL & JEWEL** (11): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold).
+4. **DAYLIGHT** (9): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass).
 
 ### 3.1 The React mockup's live palette set (45 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 45 entries — the 32 above, plus two mockup-only variants
-that share a Ktheme file id and have no standalone Ktheme JSON, plus
-eleven packs that are Ktheme presets in their own right:
+`PALETTES`) has 45 entries — the 43 above, plus two mockup-only variants
+that share a Ktheme file id and have no standalone Ktheme JSON:
 
 - `lcars_blue` — "LCARS Okuda Blue" (shares id `lcars`).
 - `metro_magenta` — "Metro Magenta" (shares id `windows-phone-metro`).
@@ -288,7 +287,8 @@ eleven packs that are Ktheme presets in their own right:
   Segoe light lowercase pivot headers, single orange accent), specified in
   `Ktheme/docs/metro-zune-study.md`. The mockup palette entry maps to
   that file rather than sharing `windows-phone-metro`. (Joe's direction,
-  2026-11-28.)
+  2026-11-28.) The file landed in `docs/` at D220, with the other ten
+  packs below.
 - `cobalt` — "Linkpoint Cobalt" (`linkpoint-cobalt.json`), `gold` —
   "Linkpoint Gold" (`linkpoint-gold.json`), `lcars_tng` — "LCARS — TNG"
   (`lcars-tng.json`), `metro_cyan` — "Metro Cyan" (`metro-cyan.json`),
@@ -298,9 +298,8 @@ eleven packs that are Ktheme presets in their own right:
   synced from Ktheme's PALETTES table. The four promoted at K13
   (`lcars-tng`, `metro-cyan`, `stargate-atlantis`, `stargate-sg1`) and
   the two app themes (`cobalt`, `gold`) are canonical files in
-  `Ktheme/themes/examples/`; they are deliberately not mirrored into
-  `docs/` here, so the "24 presets" count in §3 above still counts the
-  `docs/*.json` files only.
+  `Ktheme/themes/examples/`; they were mirrored into `docs/` here at
+  D220, so §3 above now counts all 43 `docs/*.json` files.
 
 - `material_design` — "Material Design 3" (`material-design.json`),
   `material_design_dark` — "Material Design 3 Dark"
@@ -310,7 +309,8 @@ eleven packs that are Ktheme presets in their own right:
   mockup's palette set 2026-11-29 (queue D13), synced from Ktheme's
   PALETTES table. The M3 pair was minted at K11 from the published
   Google design tokens v0.192 (seed #6750A4); the Liquid Glass pair at
-  K12 from Apple's published HIG system colours (June 9, 2025).
+  K12 from Apple's published HIG system colours (June 9, 2025). All
+  four were mirrored into `docs/` here at D220.
 
 - `pipboy_amber` — "Pip-Boy Amber" (`pipboy-amber.json`), `vaporwave` —
   "Vaporwave" (`vaporwave.json`), `retro_os` — "Retro OS"
@@ -335,6 +335,35 @@ TERMINAL & NEON takes `metro_cyan`, `metro_zune`,
 The seven packs added 2026-12-03 place as: TERMINAL & NEON takes
 `pipboy_amber`, `vaporwave`, `retro_os`; CONSOLE & AMBER takes
 `cassette`, `vaulttec`; DAYLIGHT takes `bauhaus`, `midcentury`.
+
+**W11 minting rules (D220).** The eleven files minted at D220 share one
+uniform derivation from the mockup `mkPal` values, so vanilla, React and
+JSON agree exactly where the renderers can check. Fifteen `colorScheme`
+keys copy the `mkPal` token verbatim (background, surface,
+surfaceVariant, onSurface, onSurfaceVariant, onBackground, primary,
+onPrimary, primaryContainer, onPrimaryContainer, secondary, onSecondary,
+tertiary, error, onError). The other thirteen are derived: scrim is
+always `#000000`; inverseSurface is ink; outlineVariant is `outv`;
+inverseOnSurface is bg on dark themes and surf on light ones;
+inversePrimary is primaryContainer, except `lcars_tng`, whose
+primaryContainer `#FFCC99` collides exactly with its inverseSurface —
+it takes `#8A5F28`, the value `lcars.json` already ships for the same
+primary `#FF9900`; errorContainer/onErrorContainer are the M3 baseline
+pair per mode (dark `#93000A`/`#FFDAD6`, light `#FFDAD6`/`#410002`);
+secondaryContainer/tertiaryContainer keep the sec/sec2 hue and
+saturation with lightness fitted to the 32 pre-D220 files (dark: ×0.40
+/ ×0.65; light: lifted to L=80 / L=82, or +10 when achromatic); outline
+shifts `outv` lightness by ±25 (dark +, light −); the three on-*
+container keys pick the highest-WCAG-contrast value among onsec, ink,
+onpri, onpriC, `#FFFFFF` and `#1F1F1F`. Effects carry shadows only
+(`{enabled: true, elevation: 3, blur: 6, color: "#00000055"}`) and
+adaptation carries the default desktop builder (sharp corners for the
+two Metro packs, pill + rail for `lcars_tng`, rounded + tabs otherwise).
+The derived values are mint-time approximations fitted to the house
+files — `mkPal` carries no container values, so no live renderer can
+drift against them — and a future Ktheme sync may refine them. The
+mint script and its fit are `hidden_files/check.py` in the design-check
+goal workspace (not in this repo).
 
 ---
 

@@ -1,10 +1,10 @@
 # Ktheme Design System Guidelines
 
-This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (32 total), and structural layout variations across Linkpoint client applications.
+This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (43 total), and structural layout variations across Linkpoint client applications.
 
-## 1. Unified Color Palettes (32 Presets)
+## 1. Unified Color Palettes (43 Presets)
 
-The Ktheme design system defines 32 standardized color palette presets grouped into four families:
+The Ktheme design system defines 43 standardized color palette presets grouped into four families:
 
 1. **TERMINAL & NEON**
 
@@ -17,6 +17,10 @@ The Ktheme design system defines 32 standardized color palette presets grouped i
    - `windows-phone-metro` (Windows Phone Metro): Flat cyan on deep blue/black.
    - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
    - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
+   - `metro-cyan` (Metro Cyan): Vivid cyan tiles on black.
+   - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on black with neutral greys.
+   - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
+   - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
 
 2. **CONSOLE & AMBER**
 
@@ -27,6 +31,9 @@ The Ktheme design system defines 32 standardized color palette presets grouped i
    - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
    - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
    - `vault-tec` (Vault-Tec): Vault blue and safety yellow: corporate post-apocalypse.
+   - `lcars-tng` (LCARS — TNG): Canonical TNG Okuda palette on pure black.
+   - `stargate-atlantis` (Stargate Atlantis): Atlantean blue glass and bronze.
+   - `stargate-sg1` (Stargate SG-1): Iris-bronze and event-horizon teal.
 
 3. **METAL & JEWEL**
 
@@ -39,6 +46,8 @@ The Ktheme design system defines 32 standardized color palette presets grouped i
    - `slate-gunmetal` (Slate Gunmetal): Industrial slate gray with gunmetal accents.
    - `rose-gold` (Rose Gold): Warm rose gold with burgundy undertones.
    - `burgundy-rose-gold` (Burgundy Rose Gold): Rich burgundy with rose gold accents.
+   - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
+   - `linkpoint-gold` (Linkpoint Gold): Metallic gold on deep navy obsidian.
 
 4. **DAYLIGHT**
    - `frutiger-aero` (Frutiger Aero): Sky blue and nature green (light-first).
@@ -48,14 +57,12 @@ The Ktheme design system defines 32 standardized color palette presets grouped i
    - `solarpunk-civic` (Solarpunk Civic): Daylight green and civic clarity (light-first).
    - `bauhaus` (Bauhaus): Primary geometry: red, blue and yellow on cream, black rules (light-first).
    - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
+   - `material-design` (Material Design 3): M3 baseline light scheme, seed #6750A4.
+   - `liquid-glass` (Liquid Glass): Apple Liquid Glass light, HIG system colours.
 
-The live mockup palette set is 45 entries, not 32: the 32 above plus
-eleven packs documented in `DESIGN_LANGUAGE.md` §3.1 (the four promoted
-at K13, the two Linkpoint app themes, the Metro Zune variant, and the
-Material Design 3 + Liquid Glass pairs) and two mockup-only variants
-(`lcars_blue`, `metro_magenta`). Their family placements follow the
-mockup tables' FAMILIES, recorded in §3.1 — this section stays the
-authority for the 32 `docs/*.json` files only.
+The live mockup palette set is 45 entries, not 43: the 43 above plus
+two mockup-only variants (`lcars_blue`, `metro_magenta`), documented
+in `DESIGN_LANGUAGE.md` §3.1. This section stays the authority for the 43 `docs/*.json` files only.
 
 ---
 
