@@ -342,6 +342,8 @@ export default function OfflineGrid() {
 
       {state.offlineAccountModal && (
         <div
+          role="region"
+          aria-labelledby="offline-account-title"
           style={{
             border: "1px solid " + V.pri,
             borderRadius: V.rs,
@@ -351,6 +353,7 @@ export default function OfflineGrid() {
         >
           <Heading
             level={3}
+            id="offline-account-title"
             style={{
               font: "700 12px/1 " + t.font,
               letterSpacing: ".18em",
