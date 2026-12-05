@@ -1548,6 +1548,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 
         <sc-if value="{{ isSplit }}" hint-placeholder-val="{{ false }}">
         <div style="flex:none;width:44%;border-left:1px solid var(--outv,#365047);background:var(--surf,#101A1C);display:flex;flex-direction:column">
+          <sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ true }}">
           <div style="flex:none;padding:14px 16px 10px;border-bottom:1px solid var(--outv,#365047)">
             <div style="font:600 13px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ detailTitle }}</div>
             <div style="font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ detailSub }}</div>
@@ -1564,6 +1565,41 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <div style="flex:1;min-height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);font:400 12px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">reply · ↩ sends</div>
             <div style="width:44px;height:42px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center"><i data-lucide="send" style="width:18px;height:18px"></i></div>
           </div>
+          </sc-if>
+          <sc-if value="{{ isRadarMapPane }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none;padding:14px 16px 10px;border-bottom:1px solid var(--outv,#365047)">
+            <div style="font:600 13px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">RADAR · MAP</div>
+            <div style="font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ rCountText }}</div>
+          </div>
+          <div style="flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+            <div style="{{ rScope }}">
+              <div style="position:absolute;inset:0;background-image:linear-gradient(var(--outv,#365047) 1px,transparent 1px),linear-gradient(90deg,var(--outv,#365047) 1px,transparent 1px);background-size:24px 24px;opacity:.35"></div>
+              <sc-for list="{{ rRings }}" as="g" hint-placeholder-count="3">
+                <div style="{{ g.style }}"></div>
+              </sc-for>
+              <div style="{{ rLegendWrap }}">
+                <sc-for list="{{ rLegend }}" as="g" hint-placeholder-count="3">
+                  <div style="{{ g.row }}"><span style="{{ g.dot }}"></span>{{ g.label }}</div>
+                </sc-for>
+              </div>
+              <div class="r-ping" style="position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;background:var(--pri,#6CFF9A);animation:ping 2.6s ease-out infinite"></div>
+              <div style="position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:5px;background:var(--pri,#6CFF9A)"></div>
+              <sc-for list="{{ rBlips }}" as="b" hint-placeholder-count="6">
+                <div onClick="{{ b.pick }}" style="{{ b.style }}"></div>
+              </sc-for>
+              <div style="{{ rScopeNote }}">{{ rScopeLabel }}</div>
+            </div>
+            <sc-for list="{{ paneRows }}" as="dr" hint-placeholder-count="4">
+              <div style="border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);padding:10px;background:var(--bg,#0A1112)">
+                <div style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ dr.head }}</div>
+                <div style="font:400 12.5px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);margin-top:4px">{{ dr.body }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="flex:none;display:flex;gap:8px;padding:12px;border-top:1px solid var(--outv,#365047)">
+            <div style="flex:1;min-height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ paneCaption }}</div>
+          </div>
+          </sc-if>
         </div>
         </sc-if>
 
@@ -3607,6 +3643,10 @@ class Component extends DCLogic {
     const par = reducedMotion ? { x: 0, y: 0 } : this.parShift(s.cHdg, s.cPitch);
     const palLight = !!(PALETTES[s.palette] && PALETTES[s.palette].light);
 
+    // D221 (W12 piece 1): the persistent radar/map pane reuses the Map MINI
+    // position readout — hoisted so mapMiniRows and paneRows share one copy.
+    const paneMiniRows = [["REGION", "Da Boom"], ["POSITION", "<128, 128, 26>"], ["HEADING", "214° · SW"], ["DRAW", s.prefs.draw]];
+
     return {
       themeVars,
       isFloat,
@@ -4211,7 +4251,15 @@ closeNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
           borderRadius: V.rs, background: sel(n.id) ? V.pri : "transparent", color: sel(n.id) ? V.onpri : V.ink,
           font: "600 11px/1 " + t.font, letterSpacing: ".12em" },
       })),
-      isSplit: d.split && !isFloat && ["Chat", "Inventory", "Radar"].includes(scr),
+      // D221 (W12 piece 1): the 44% pane is persistent on split devices — it
+      // shows on every screen except Login (no grid session yet). Screens
+      // with detail data keep their detail rows; the rest get the radar/map
+      // pane (scope + MINI position readout).
+      isSplit: d.split && !isFloat && scr !== "Login",
+      hasDetail: !!detail[scr],
+      isRadarMapPane: !detail[scr],
+      paneRows: paneMiniRows.map(([head, body]) => ({ head, body })),
+      paneCaption: "minimap · north up · draw distance " + s.prefs.draw,
       detailTitle: dd.title, detailSub: dd.sub, detailRows: dd.rows.map(([head, body]) => ({ head, body })),
       title, subtitle: condPack ? (condPack.sub || null) : subtitle,
       hasHeader: headLook === "stack",
@@ -4327,8 +4375,7 @@ mapStarKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefa
         font: "400 9.5px/1.35 " + t.font, color: V.ink2, background: V.surf,
         border: "1px solid " + V.outv, padding: "4px 6px", maxWidth: "74%", zIndex: 10 },
       mapMini,
-      mapMiniRows: [["REGION", "Da Boom"], ["POSITION", "<128, 128, 26>"], ["HEADING", "214° · SW"], ["DRAW", s.prefs.draw]]
-        .map(([k, v]) => ({ k, v })),
+      mapMiniRows: paneMiniRows.map(([k, v]) => ({ k, v })),
       mapMiniWrap: { position: "absolute", left: "10px", top: "10px", display: "flex", flexDirection: "column", gap: "3px",
         background: V.surf, border: "1px solid " + V.outv, borderRadius: V.rs, padding: "8px 10px" },
       mapMiniRowStyle: { display: "flex", gap: "12px", font: "400 10px/1.4 " + t.font, color: V.ink2 },
@@ -4548,8 +4595,8 @@ downloadConsoleLogsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e
       breakpoints: [
         { name: "Flip phone", range: "< 400dp", rule: "keypad-driven (D-pad + soft keys, no touch gestures), single pane, lists page/step by key focus; bottom tabs" },
         { name: "Phone", range: "< 600dp", rule: "bottom tabs (6 slots: 5 destinations + MORE overflow), single pane, sheets for every action, FAB compose" },
-        { name: "Foldable open", range: "600–839dp", rule: "nav rail, list+detail split at 56/44, keyboard shortcuts active" },
-        { name: "Tablet landscape", range: "≥ 840dp", rule: "rail + split (56/44 list+detail on Chat/Inventory/Radar)" },
+        { name: "Foldable open", range: "600–839dp", rule: "nav rail, persistent 56/44 split — detail pane on the 8 detail screens, radar/map pane elsewhere (never Login), keyboard shortcuts active" },
+        { name: "Tablet landscape", range: "≥ 840dp", rule: "rail + persistent 56/44 split (detail pane on Chat/Inventory/Radar + Outfits/Objects/Parcel/Transactions/Mute List; radar/map pane on every other screen except Login)" },
         { name: "Pack override", range: "any", rule: "Metro forces a tile strip; Art Deco forces the rail above 700dp; LCARS forces its elbow rail at every width; Desktop resolves every pack to floaters" },
       ],
     };

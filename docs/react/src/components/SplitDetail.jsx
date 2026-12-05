@@ -1,18 +1,21 @@
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useApp } from "../context/AppContext.jsx";
-import { DETAIL } from "../data/content.js";
+import { DETAIL, RADAR_AVATARS } from "../data/content.js";
 import Icon from "./Icon.jsx";
+import RadarScope from "./RadarScope.jsx";
 import { SkeletonDetail } from "./Skeletons.jsx";
 import Heading from "./Heading.jsx";
 
 // Ported from the `isSplit` <sc-if> block — the 44% detail pane shown next to
-// Chat/Inventory/Radar on split (tablet/foldable) devices.
+// the main screen on split (tablet/foldable) devices. D221 (W12 piece 1):
+// the pane is persistent — every screen except Login (no grid session yet)
+// gets it. Screens with detail data keep their detail rows; the rest get
+// the radar/map pane (shared RadarScope + MINI position readout).
 export default function SplitDetail() {
   const { V, t, d, isFloat, scr } = useTheme();
   const { state } = useApp();
 
-  const isSplit =
-    d.split && !isFloat && ["Chat", "Inventory", "Radar"].includes(scr);
+  const isSplit = d.split && !isFloat && scr !== "Login";
   if (!isSplit) return null;
 
   const isLoading = state?.cond === "loading";
@@ -32,7 +35,124 @@ export default function SplitDetail() {
     );
   }
 
-  const dd = DETAIL[scr] || DETAIL.Chat;
+  const dd = DETAIL[scr];
+
+  if (!dd) {
+    // Radar/map pane: spatial awareness beside any screen without detail.
+    const inChat = RADAR_AVATARS.filter((a) => a.distance <= 20).length;
+    const countText =
+      RADAR_AVATARS.length + " avatars · " + inChat + " in chat range";
+    const draw = state?.prefs?.draw || "128m";
+    const rows = [
+      ["REGION", "Da Boom"],
+      ["POSITION", "<128, 128, 26>"],
+      ["HEADING", "214° · SW"],
+      ["DRAW", draw],
+    ];
+    return (
+      <div
+        style={{
+          flex: "none",
+          width: "44%",
+          minHeight: "320px",
+          borderLeft: "1px solid " + V.outv,
+          background: V.surf,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          style={{
+            flex: "none",
+            padding: "14px 16px 10px",
+            borderBottom: "1px solid " + V.outv,
+          }}
+        >
+          <Heading
+            level={2}
+            style={{ font: "600 13px/1.2 " + t.font, color: V.ink }}
+          >
+            RADAR · MAP
+          </Heading>
+          <div
+            style={{
+              font: "400 10.5px/1.4 " + t.font,
+              color: V.ink2,
+              marginTop: "4px",
+            }}
+          >
+            {countText}
+          </div>
+        </div>
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            padding: "12px 14px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+        >
+          <RadarScope />
+          {rows.map(([head, body], i) => (
+            <div
+              key={i}
+              style={{
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                padding: "10px",
+                background: V.bg,
+              }}
+            >
+              <Heading
+                level={3}
+                style={{ font: "400 10px/1.3 " + t.font, color: V.pri }}
+              >
+                {head}
+              </Heading>
+              <div
+                style={{
+                  font: "400 12.5px/1.5 " + t.font,
+                  color: V.ink,
+                  marginTop: "4px",
+                }}
+              >
+                {body}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div
+          style={{
+            flex: "none",
+            display: "flex",
+            gap: "8px",
+            padding: "12px",
+            borderTop: "1px solid " + V.outv,
+          }}
+        >
+          <div
+            style={{
+              flex: 1,
+              minHeight: "42px",
+              display: "flex",
+              alignItems: "center",
+              padding: "0 12px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.bg,
+              font: "400 10px/1.4 " + t.font,
+              color: V.ink2,
+            }}
+          >
+            {"minimap · north up · draw distance " + draw}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

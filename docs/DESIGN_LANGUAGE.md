@@ -509,6 +509,39 @@ this cycle lands the device + breakpoint row only, and the device is
 selectable in the page's device picker with all 13 packs × 45 palettes
 behind it (Joe's page-sampling rule, Dec 4, 2026).
 
+### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)
+
+On split devices (Foldable open 600–839dp, Tablet landscape ≥840dp, and
+Desktop in non-floater mode — i.e. `d.split && !isFloat`), the 56/44
+split's right-hand 44% pane is persistent: it shows on every screen
+except Login, which has no grid session yet and so no region to show.
+The pane has two contents, picked by screen, never by user toggle in
+this piece (a pane-mode toggle and the ⌘K scope switch are later W12
+pieces):
+
+- **Detail pane** — the eight screens with detail data (Chat, Inventory,
+  Radar, Outfits, Objects, Parcel, Transactions, Mute List) keep their
+  existing detail rows, header and composer-echo footer, unchanged.
+- **Radar/map pane** — every other screen gets spatial awareness beside
+  it: the header reads `RADAR · MAP` with the live count (`6 avatars ·
+  2 in chat range`), then the Radar scope itself (rings, blips, range
+  note — the same scope component the Radar screen renders, shared not
+  copied: `RadarScope.jsx` in React, the `rScope`/`rRings`/`rBlips`
+  template values in vanilla), then the Map MINI position readout
+  (REGION / POSITION / HEADING / DRAW), and a footer caption
+  (`minimap · north up · draw distance …`).
+
+The split-layout rule behind it (split-layout-technical): the two panels
+have distinct roles — the main screen is the informational panel, the
+pane is the spatial/atmospheric one — separated by the 1px `outv` frame
+line, with mono metadata throughout. On phones and the flip phone
+(`split: false`) there is no pane; on Desktop the floaters mode replaces
+the split entirely, so the pane never renders there. The scope's blips
+stay interactive in the pane (tap opens the same radar actions); the
+pane does not steal the Radar screen's list — `rOpen`/`rMenu` state is
+shared, so opening a blip in the pane opens its row when you return to
+Radar.
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation
