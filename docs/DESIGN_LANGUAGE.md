@@ -547,11 +547,107 @@ Tablet 12.9" landscape 1194×834, Foldable unfolded 840×880, Desktop
 Joe's TeleFlip spec — 480×800 physical px at 240dpi, a 1.5× density, so
 320×533 dp — the narrowest width in the set. The flip device carries
 `keypad: true`: D-pad + soft keys are its whole input model (no touch
-gestures); lists page/step by key focus. The keypad nav model itself
-(focus movement, Back-key and soft-key semantics) is a later F1 piece;
-this cycle lands the device + breakpoint row only, and the device is
-selectable in the page's device picker with all 13 packs × 45 palettes
-behind it (Joe's page-sampling rule, Dec 4, 2026).
+gestures); lists page/step by key focus. The device is selectable in the
+page's device picker with all 13 packs × 45 palettes behind it (Joe's
+page-sampling rule, Dec 4, 2026).
+
+### Keypad nav model (D235, 2026-12-05 — F1 piece 2)
+
+The model follows TeleFlip's established keypad map (flip-phone skill):
+the 5-way D-pad, LSK = options/menu, RSK = back, `1`–`9` quick actions,
+`*` symbols/mode, `#` text mode, `0` space, Call key = voice. Nothing
+here invents a second map — a flip Linkpoint build reuses that
+vocabulary, and the mockup's existing keyboard contract (interactive
+elements carry a keyboard path — `role=button` + `tabindex=0` with an
+Enter/Space `*KeyDown` handler, or a native input/select) is what the
+Center key activates against.
+
+**Key map.** Up/Down move focus one row within the current list or
+column; at the last visible row Down pages the list by one screenful
+(lists page, never trap — a long list never strands the D-pad).
+Left/Right move across a row of sibling controls: the 6 bottom tabs, a
+segment-tab strip, a pill row, the composer action row. Center (OK)
+activates the focused control. LSK opens the screen's context menu
+(OPTIONS); RSK is BACK everywhere (see below). `1`–`9` are reserved for
+per-screen quick actions and are unassigned in the mockup — a screen
+that claims one records it in its own section. Call starts voice input
+(record / push-to-talk on Chat — voice over typing; the flip minimum set
+is chat, groups, voice, nearby-object sit lookup, Joe's Dec 3 flip
+spec). End is handset behaviour (exit to the phone's home screen),
+outside the app.
+
+**Back (RSK) — the stack the mockup does not have yet.** Neither
+renderer has a back stack today: navigation sets the screen and closes
+any dialog (vanilla `goScreen`, React `screenPick`), and switching
+screens is tab-driven, so RSK semantics are specified here as the
+contract the flip build implements (mockup implementation is F1 piece
+3): 1. a dialog/modal is open → close it, focus returns to the control
+that opened it; 2. a sub-view or detail is open (a segment's detail,
+Objects INSPECT, the split-detail pane) → back to the parent list,
+focus on the row that opened it; 3. otherwise → the previous screen in
+the session's screen stack, bottoming out at Chat, the home screen; 4.
+Back on Chat with an empty stack → the handset's app-exit behaviour
+(the app never traps the user on a screen with no way back). After
+every Back, focus lands on a visible, labelled control — never nowhere.
+
+**Soft-key bar.** The flip build renders a persistent soft-key strip
+above the tab bar, 32px, labels 12px letterspaced: LSK label on the
+left, RSK label on the right, Center hint in the middle where a screen
+uses one. Labels by state: on a screen, LSK `OPTIONS` / RSK `BACK`; on
+a list row, LSK opens that row's menu (IM / OFFER TP / PROFILE …); in a
+dialog, LSK is the primary action's label (`SEND`, `SAVE`) and RSK is
+`CANCEL`; in text entry, LSK is `OPTIONS` (T9 mode / symbols) and RSK
+cancels the edit without committing — Center commits. The bar is a key
+legend, not a touch target; it is never the only way to do anything
+(every LSK action is also reachable by D-pad focus).
+
+**Focus.** Focus order is DOM order; every actionable element is
+reachable by D-pad alone in that order. Focus is the ONLY indication on
+flip — no hover, no press state — so the global `:focus-visible` rule
+(2px outline + offset + shadow, `--k-focus-ring`, both renderers, D26)
+is load-bearing here; the per-palette ring treatment (which packs stay
+legible with a focus-only indication at 320dp) is F2, not this piece.
+New controls must ship with the `*KeyDown` Enter/Space handler the
+mockup already uses everywhere — a control with `onClick` and no key
+handler does not exist for Joe.
+
+**Text entry.** T9 multi-tap via the TeleFlip `KeypadInputEngine`
+(500 ms commit timeout, D-pad commits, `#` cycles Abc/abc/ABC/123, `*`
+symbols, `0` space, `1` punctuation) — the design repo records the
+engine, it never re-specs it. The mockup's text fields take plain
+keyboard input and are the stand-in; the flip build swaps in the engine.
+
+**Per-pack nav on flip (measured from `navMode()`, identical in both
+renderers).** The flip device is 320dp, `split: false`, not desktop, so
+it resolves to tabs under TABS and RAIL packs (RAIL needs `d.w > 700`),
+to sweep under the SWEEP pack (LCARS), and to tiles under the TILES
+pack (Metro). Rail never renders on flip; floaters never render on flip.
+The 6-tab bar (Chat, Friends, Radar, Map, 3D View, MORE→Settings) is
+the screen switcher under tabs; the other 6 destinations (Inventory,
+Outfits, Objects, Parcel, Transactions, Mute List) have NO in-app path
+on flip today except one vanilla-only control: the pivot header's
+focusable "Next screen" title, which cycles all 22 screens in order —
+and only Metro carries a pivot head, so even that exists on 1 of 13
+packs, in one renderer only (React's pivot head is the Metro section
+stepper: it cycles sections *within* the current screen, never screens).
+Everywhere else the only in-app routes to those 6 are in-screen actions
+(e.g. Parcel → Map). The dev panel's screen picker is not an in-app
+path and does not count. That gap is why the LSK destination menu is
+specified, not optional: LSK on the tab bar / home opens one list of
+all 12 destinations. It is designed here and built in F1 piece 3.
+Sweep's console frame and the tiles grid on flip are measured in the
+visual pass, not assumed here.
+
+**3D View on flip.** Joe's minimum set has no full 3D graphics: on flip
+the 3D View screen is the static scene with its HUD overlay (HUD panels
+stay, camera drag does not ship — camera movement is a later piece if
+Joe wants it). All 22 screens still render in the mockup on the flip
+device for sampling; the flip *build* ships the minimum set first.
+
+**What stays queued (F1 piece 3):** implementing the soft-key bar, the
+screen stack, D-pad focus movement, and the LSK destination menu in both
+renderers, with the rendered flip probe proving each reachable. F2
+follows: per-palette focus-indication treatment at 320dp.
 
 ### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)
 

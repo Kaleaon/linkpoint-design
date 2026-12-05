@@ -4799,7 +4799,7 @@ downloadConsoleLogsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e
         { name: "HUD", spec: "grip bar 26px · 1px primary frame · body grid per kind · drag anywhere on the panel · x closes" },
       ],
       breakpoints: [
-        { name: "Flip phone", range: "< 400dp", rule: "keypad-driven (D-pad + soft keys, no touch gestures), single pane, lists page/step by key focus; bottom tabs" },
+        { name: "Flip phone", range: "< 400dp", rule: "keypad-driven (D-pad + soft keys, no touch gestures), single pane, lists page/step by key focus; bottom tabs — keypad nav model in DESIGN_LANGUAGE §4.6 (D235)" },
         { name: "Phone", range: "< 600dp", rule: "bottom tabs (6 slots: 5 destinations + MORE overflow), single pane, sheets for every action, FAB compose" },
         { name: "Foldable open", range: "600–839dp", rule: "nav rail, persistent 56/44 split — detail pane on the 8 detail screens, radar/map pane elsewhere (never Login), keyboard shortcuts active" },
         { name: "Tablet landscape", range: "≥ 840dp", rule: "rail + persistent 56/44 split (detail pane on Chat/Inventory/Radar + Outfits/Objects/Parcel/Transactions/Mute List; radar/map pane on every other screen except Login)" },
