@@ -1191,9 +1191,32 @@ export function useAppState() {
         w: 320,
         h: 240,
       };
-      return { ...f, ...(flRect[id] || {}) };
+      const custom = flRect[id];
+      if (custom) {
+        const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+        const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+        return {
+          x: Math.max(0, Math.min(custom.x, vw - 216)),
+          y: Math.max(32, Math.min(custom.y, vh - 96)),
+          w: Math.max(216, Math.min(custom.w, vw)),
+          h: Math.max(96, Math.min(custom.h, vh - 32)),
+        };
+      }
+      if (device === "desk" && id === screen) {
+        const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+        const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+        const w = Math.min(vw - 32, Math.max(f.w * 1.35, vw * 0.48));
+        const h = Math.min(vh - 96, Math.max(f.h * 1.25, vh * 0.62));
+        return {
+          x: Math.max(16, (vw - w) / 2),
+          y: Math.max(48, (vh - h) / 2 - 16),
+          w,
+          h,
+        };
+      }
+      return { ...f };
     },
-    [flRect]
+    [flRect, device, screen]
   );
 
   // Focusing a window has to open it as well: only five floaters start open, so

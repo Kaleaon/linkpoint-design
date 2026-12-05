@@ -8,8 +8,10 @@ import { AppContext } from "../context/AppContext.jsx";
 import { EDITABLE_THEME_TOKENS } from "../theme/customTheme.js";
 import { PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
+import { LAYOUTS } from "../theme/layouts.js";
+import Icon from "./Icon.jsx";
 
-function StandaloneThemeStudio() {
+function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
   const app = useContext(AppContext);
   if (!app) {
     const kthemeCtx = useContext(KthemeContext);
@@ -19,10 +21,29 @@ function StandaloneThemeStudio() {
 
   const state = app?.state || { customTheme: null };
   const actions = app?.actions || {};
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (value) => {
+    if (controlledOpen === undefined) setInternalOpen(value);
+    if (!value) onClose?.();
+  };
   const [importError, setImportError] = useState(null);
+  const [studioTab, setStudioTab] = useState("CUSTOMIZE");
   const fileRef = useRef(null);
   const theme = state?.customTheme;
+  const contrastWarnings = theme?.colors
+    ? [
+        ["Text on background", theme.colors.ink, theme.colors.bg],
+        ["Text on surface", theme.colors.ink, theme.colors.surf],
+        ["Muted text on background", theme.colors.ink2, theme.colors.bg],
+        ["Primary text on background", theme.colors.pri, theme.colors.bg],
+      ]
+        .map(([label, foreground, background]) => ({
+          label,
+          ratio: ratio(foreground, background),
+        }))
+        .filter((warning) => warning.ratio < 4.5)
+    : [];
 
   const importFile = async (event) => {
     const file = event.target.files?.[0];
@@ -56,20 +77,78 @@ function StandaloneThemeStudio() {
 
   return (
     <div className="theme-studio">
-      <button
-        className="theme-studio-trigger"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <span className="theme-studio-icon">◈</span>
-        <span>
-          <strong>THEME STUDIO</strong>
-          <small>{theme ? theme.name : "Make this palette your own"}</small>
-        </span>
-        <span aria-hidden="true">{open ? "−" : "+"}</span>
-      </button>
+      {controlledOpen === undefined && (
+        <button
+          className="theme-studio-trigger"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+        >
+          <span className="theme-studio-icon">◈</span>
+          <span>
+            <strong>THEME STUDIO</strong>
+            <small>{theme ? theme.name : "Make this palette your own"}</small>
+          </span>
+          <span aria-hidden="true">{open ? "−" : "+"}</span>
+        </button>
+      )}
       {open && theme && (
-        <div className="theme-studio-body">
+        <div
+          className="theme-studio-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Theme Studio"
+        >
+          <header className="theme-studio-appbar">
+            {controlledOpen !== undefined ? (
+              <button
+                type="button"
+                className="theme-studio-back"
+                onClick={() => setOpen(false)}
+                aria-label="Close Theme Studio"
+              >
+                <Icon name="chevron-left" size={20} />
+              </button>
+            ) : (
+              <span className="theme-studio-app-icon" aria-hidden="true">
+                ◈
+              </span>
+            )}
+            <div className="theme-studio-title">
+              <strong>Theme Studio</strong>
+              <small>{theme.name}</small>
+            </div>
+            {controlledOpen !== undefined ? (
+              <button
+                type="button"
+                className="theme-studio-save"
+                onClick={() => actions.saveTheme?.()}
+              >
+                Save
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="theme-studio-back"
+                onClick={() => setOpen(false)}
+                aria-label="Close Theme Studio"
+              >
+                ×
+              </button>
+            )}
+          </header>
+          <nav className="theme-studio-tabs" aria-label="Theme Studio sections">
+            {["CUSTOMIZE", "PALETTES", "LAYOUTS"].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                aria-selected={studioTab === tab}
+                onClick={() => setStudioTab(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </nav>
+          <div className="theme-studio-body">
           {importError && (
             <div className="theme-studio-alert" role="alert" aria-live="polite">
               <span className="theme-studio-alert-message">{importError}</span>
@@ -82,6 +161,54 @@ function StandaloneThemeStudio() {
               </button>
             </div>
           )}
+          {studioTab === "PALETTES" && (
+            <section className="theme-preset-section">
+              <h2>Colour palettes</h2>
+              <div className="theme-palette-grid">
+                {Object.entries(PALETTES).map(([key, palette]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={
+                      state.palette === key ? "theme-palette-active" : undefined
+                    }
+                    onClick={() => actions.setPalette?.(key)}
+                    aria-pressed={state.palette === key}
+                  >
+                    <span className="theme-palette-swatch" aria-hidden="true">
+                      <i style={{ background: palette.c.bg }} />
+                      <i style={{ background: palette.c.surf }} />
+                      <i style={{ background: palette.c.pri }} />
+                    </span>
+                    <span>{palette.name}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          {studioTab === "LAYOUTS" && (
+            <section className="theme-preset-section">
+              <h2>App layouts</h2>
+              <div className="theme-layout-grid">
+                {Object.entries(LAYOUTS).map(([key, layout]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={
+                      state.layout === key ? "theme-layout-active" : undefined
+                    }
+                    onClick={() => actions.setLayout?.(key)}
+                    aria-pressed={state.layout === key}
+                  >
+                    <strong>{layout.name}</strong>
+                    <span>{layout.nav}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          {studioTab === "CUSTOMIZE" && (
+            <>
           <label className="theme-name">
             THEME NAME
             <input
@@ -141,6 +268,22 @@ function StandaloneThemeStudio() {
             Changes preview instantly. Save keeps them in this browser; a link
             or JSON file can be shared with anyone.
           </p>
+          {contrastWarnings.length > 0 && (
+            <div className="theme-contrast-warning" role="status">
+              <strong>Low contrast</strong>
+              <span>
+                {contrastWarnings
+                  .map(
+                    (warning) =>
+                      `${warning.label}: ${warning.ratio.toFixed(1)}:1`
+                  )
+                  .join("; ")}
+              </span>
+            </div>
+          )}
+            </>
+          )}
+          </div>
         </div>
       )}
     </div>
@@ -149,7 +292,7 @@ function StandaloneThemeStudio() {
 
 export default function ThemeStudio(props) {
   const kctx = useContext(KthemeContext);
-  if (kctx) {
+  if (kctx && props.open === undefined) {
     return (
       <UnifiedThemeStudio
         embedded={false}

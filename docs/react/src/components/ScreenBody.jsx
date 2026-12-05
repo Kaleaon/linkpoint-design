@@ -86,7 +86,7 @@ export default function ScreenBody() {
       style={{
         flex: 1,
         minWidth: 0,
-        minHeight: "400px",
+        minHeight: 0,
         display: "flex",
         position: "relative",
       }}
@@ -98,7 +98,7 @@ export default function ScreenBody() {
         style={{
           flex: 1,
           minWidth: 0,
-          minHeight: "400px",
+          minHeight: 0,
           display: "flex",
           flexDirection: "column",
         }}

@@ -982,9 +982,9 @@ export default function LinkpointCanvasLogo({
         frame: frameRef.current,
       });
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isStatic || reducedMotion) {
       drawStatic();
       return;
@@ -1056,9 +1056,9 @@ export default function LinkpointCanvasLogo({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!isStatic && !reducedMotion) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

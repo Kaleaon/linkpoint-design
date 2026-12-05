@@ -116,6 +116,39 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("shows low-contrast text warnings for custom theme colors", () => {
+    const lowContrastTheme = {
+      ...mockTheme,
+      colors: {
+        ...mockTheme.colors,
+        bg: "#FFFFFF",
+        surf: "#FFFFFF",
+        ink: "#FFFFFF",
+        ink2: "#FFFFFF",
+        pri: "#FFFFFF",
+      },
+    };
+    const actions = {
+      resetTheme: vi.fn(),
+      saveTheme: vi.fn(),
+      shareTheme: vi.fn(),
+      downloadTheme: vi.fn(),
+      renameTheme: vi.fn(),
+      setThemeColor: vi.fn(),
+      importTheme: vi.fn().mockResolvedValue(true),
+    };
+    render(
+      <AppContext.Provider
+        value={{ state: { customTheme: lowContrastTheme }, actions }}
+      >
+        <ThemeStudio />
+      </AppContext.Provider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /THEME STUDIO/i }));
+    expect(screen.getByRole("status").textContent).toContain("Low contrast");
+  });
+
   it("successfully imports valid theme file and calls actions.importTheme", async () => {
     const user = userEvent.setup();
     const { actions, container } = renderThemeStudio();

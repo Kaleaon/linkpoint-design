@@ -46,6 +46,7 @@ export default function BottomTabs({ children, style }) {
       style={{
         flex: "none",
         display: "flex",
+        paddingBottom: "env(safe-area-inset-bottom, 0px)",
         background: isPipboy ? V.surf2 : V.surf,
         ...(isCapsuleTabs
           ? {
@@ -83,7 +84,7 @@ export default function BottomTabs({ children, style }) {
       >
         <TabList
           aria-label="Bottom Tabs Navigation"
-          style={{ flex: 1, display: "flex", gap: isPipboy ? "6px" : undefined }}
+          style={{ flex: 1, minHeight: "64px", display: "flex", gap: isPipboy ? "6px" : undefined }}
         >
           {items.map((n, index) => {
             const active = navActive(state.screen, n.id);
@@ -97,7 +98,8 @@ export default function BottomTabs({ children, style }) {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "4px",
-                  padding: isPipboy ? "8px 0 7px" : "6px 0",
+                  minHeight: "64px",
+                  padding: isPipboy ? "8px 0 7px" : "8px 0",
                   cursor: "pointer",
                   color: active ? V.pri : V.ink2,
                   position: "relative",

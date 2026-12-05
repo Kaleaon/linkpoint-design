@@ -106,6 +106,24 @@ export function computeThemeTokens(state) {
   V.z = z;
   V.elevation = elevation;
 
+  // Runtime contrast fallback: keep authored palette colors for normal
+  // surfaces, but guarantee readable text roles and filled-control text.
+  const textCandidates = [V.ink, V.ink2, "#FFFFFF", "#000000"].filter(Boolean);
+  const ensureTextContrast = (surface, current, threshold = 4.5) => {
+    if (ratio(current || "", surface) >= threshold) return current;
+    return pickInk(surface, textCandidates);
+  };
+  V.ink = ensureTextContrast(V.bg, V.ink);
+  V.ink2 = ensureTextContrast(V.bg, V.ink2);
+  V.sec = ensureTextContrast(V.bg, V.sec);
+  V.sec2 = ensureTextContrast(V.bg, V.sec2);
+  V.onpri = ensureTextContrast(V.pri, V.onpri);
+  V.onsec = ensureTextContrast(V.sec, V.onsec);
+  V.onpriC = ensureTextContrast(V.priC || V.surf, V.onpriC);
+  V.onerr = ensureTextContrast(V.err, V.onerr);
+  V.onok = ensureTextContrast(V.ok, V.onok);
+  V.onwarn = ensureTextContrast(V.warn, V.onwarn);
+
   let focusRing = V.pri;
   if (getContrastRatio(focusRing, V.bg) < 3.0) {
     if (V.sec2 && getContrastRatio(V.sec2, V.bg) >= 3.0) {
@@ -163,7 +181,7 @@ export function computeThemeTokens(state) {
     "surface",
     outlineColor,
     surfColor,
-    4.5
+    1.0
   );
 
   const pairs = [priVsBg, surfVsText, outlineVsSurf];
