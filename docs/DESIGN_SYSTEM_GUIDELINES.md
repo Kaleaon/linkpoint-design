@@ -1,10 +1,10 @@
 # Ktheme Design System Guidelines
 
-This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (43 total), and structural layout variations across Linkpoint client applications.
+This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (49 total), and structural layout variations across Linkpoint client applications.
 
-## 1. Unified Color Palettes (43 Presets)
+## 1. Unified Color Palettes (49 Presets)
 
-The Ktheme design system defines 43 standardized color palette presets grouped into four families:
+The Ktheme design system defines 49 standardized color palette presets grouped into four families:
 
 1. **TERMINAL & NEON**
 
@@ -21,6 +21,8 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on black with neutral greys.
    - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
    - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
+   - `cyber-violet` (Cyber Violet): Electric violet and cyan glow on deep obsidian-indigo.
+   - `phosphor-matrix` (Phosphor Matrix): Bright lime CRT phosphor on dark forest-graphite.
 
 2. **CONSOLE & AMBER**
 
@@ -34,6 +36,7 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `lcars-tng` (LCARS — TNG): Canonical TNG Okuda palette on pure black.
    - `stargate-atlantis` (Stargate Atlantis): Atlantean blue glass and bronze.
    - `stargate-sg1` (Stargate SG-1): Iris-bronze and event-horizon teal.
+   - `obsidian-copper` (Obsidian Copper): Warm burnished copper and titanium on dark obsidian.
 
 3. **METAL & JEWEL**
 
@@ -48,6 +51,7 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `burgundy-rose-gold` (Burgundy Rose Gold): Rich burgundy with rose gold accents.
    - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
    - `linkpoint-gold` (Linkpoint Gold): Metallic gold on deep navy obsidian.
+   - `celestial-sapphire` (Celestial Sapphire): Ice-blue and pale amethyst on midnight sapphire.
 
 4. **DAYLIGHT**
    - `frutiger-aero` (Frutiger Aero): Sky blue and nature green (light-first).
@@ -59,8 +63,10 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
    - `material-design` (Material Design 3): M3 baseline light scheme, seed #6750A4.
    - `liquid-glass` (Liquid Glass): Apple Liquid Glass light, HIG system colours.
+   - `nordic-frost` (Nordic Frost): Crisp glacial daylight surfaces with fjord cobalt and spruce (light-first).
+   - `parchment-warm` (Parchment Warm): Archival linen paper with sepia ink and terracotta accents (light-first).
 
-The live mockup palette set is 45 entries, not 43: the 43 above plus
+The live mockup palette set is 51 entries, not 49: the 49 above plus
 two mockup-only variants (`lcars_blue`, `metro_magenta`), documented
 in `DESIGN_LANGUAGE.md` §3.1. This section stays the authority for the 43 `docs/*.json` files only.
 

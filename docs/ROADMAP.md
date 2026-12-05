@@ -6,8 +6,8 @@ Grounded against `memory/PRD.md` and `frontend/` in `Kaleaon1/Linkpoint-redux`
 ## Current state
 
 `docs/index.html` — the single mockup page (see "One HTML page" below) —
-already covers all 22 screens the mockup set out to build, across 10 layout
-packs × 45 colour packs (585 combinations) × 5 form factors:
+already covers all 22 screens the mockup set out to build, across 13 layout
+packs × 51 colour packs (663 combinations) × 5 form factors:
 
 Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices,
 Teleport, Settings, Diagnostics, Login — plus Outfits, Objects, Parcel,

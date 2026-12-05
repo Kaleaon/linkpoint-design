@@ -1,0 +1,97 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "nordic-frost",
+    "name": "Nordic Frost",
+    "description": "Crisp glacial daylight surfaces with fjord cobalt and spruce",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "light",
+      "frost",
+      "nordic",
+      "blue",
+      "daylight"
+    ],
+    "createdAt": "2026-12-05T17:43:17.000Z",
+    "updatedAt": "2026-12-05T17:43:17.000Z"
+  },
+  "darkMode": false,
+  "colorScheme": {
+    "error": "#BA1A1A",
+    "onError": "#FFFFFF",
+    "errorContainer": "#FFDAD6",
+    "onErrorContainer": "#410002",
+    "primary": "#1D63B8",
+    "onPrimary": "#FAFCFF",
+    "primaryContainer": "#CFE2F7",
+    "onPrimaryContainer": "#172A3A",
+    "secondary": "#267A62",
+    "onSecondary": "#FAFCFF",
+    "secondaryContainer": "#B1E7D7",
+    "onSecondaryContainer": "#1F1F1F",
+    "tertiary": "#426C8A",
+    "onTertiary": "#FFFFFF",
+    "tertiaryContainer": "#C1D4E1",
+    "onTertiaryContainer": "#1F1F1F",
+    "background": "#EEF4FA",
+    "onBackground": "#172A3A",
+    "surface": "#FAFCFF",
+    "onSurface": "#172A3A",
+    "surfaceVariant": "#DDE8F3",
+    "onSurfaceVariant": "#3F586E",
+    "outline": "#5B84AE",
+    "outlineVariant": "#B0C4D8",
+    "scrim": "#000000",
+    "inverseSurface": "#172A3A",
+    "inverseOnSurface": "#FAFCFF",
+    "inversePrimary": "#CFE2F7"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "standard",
+        "cornerStyle": "rounded",
+        "panelRadius": 10,
+        "controlRadius": 8,
+        "borderWidth": 1,
+        "shadow": "0 10px 26px rgba(0,0,0,0.2)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.06em",
+        "textTransform": "none",
+        "dropdownRadius": 10,
+        "dropdownShadow": "0 8px 20px rgba(0,0,0,0.18)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 8,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 8
+      },
+      "cameraHud": {
+        "panelRadius": 10,
+        "buttonRadius": 8,
+        "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "10px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

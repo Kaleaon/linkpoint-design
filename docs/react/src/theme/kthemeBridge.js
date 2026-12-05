@@ -14,13 +14,13 @@
 //    @ktheme/react registry id where one exists. The registry (vendored
 //    @ktheme/react 1.0.0, DEFAULT_THEMES) holds exactly 7 themes; the
 //    mapping is the palette note's own leading id, e.g. ink's note opens
-//    "ink-terminal-modern, ...". The other 38 palettes have no registry
+//    "ink-terminal-modern, ...". The other 44 palettes have no registry
 //    themeId — minting them belongs to the Ktheme repo (a vendor bump),
 //    not this repo; they are carried by half 2, not by a wrong themeId.
 // 2. tokens — kthemeTokensForPalette translates the computed local theme
 //    values (V) into the provider's token shape and the ThemeProvider
 //    effect pushes it with setTokens, so every --ktheme-* var equals the
-//    picked palette exactly, on all 45 palettes. The long MD3 names are
+//    picked palette exactly, on all 51 palettes. The long MD3 names are
 //    set explicitly from V because tokensToCssVars reads them BEFORE the
 //    short aliases — pushing only the short keys would let a stale
 //    registry base shadow the local values (e.g. navy-gold primary
@@ -31,11 +31,11 @@
 // state.customTheme into V before the bridge sees it.
 //
 // The context's themeId names the registry base, not the palette: for the
-// 38 unmapped palettes it stays at the last mapped id while the tokens
+// 44 unmapped palettes it stays at the last mapped id while the tokens
 // are the local palette. Rendered proof of the sync stays queued for
 // Joe's PC run (no built React bundle in this repo); the code-level
 // verification is kthemeBridge.test.js + the check.py harness, which runs
-// the provider's own tokensToCssVars against all 45 palettes.
+// the provider's own tokensToCssVars against all 51 palettes.
 
 export const KTHEME_THEME_ID_BY_PALETTE = {
   ink: "ink-terminal-modern",
@@ -48,7 +48,7 @@ export const KTHEME_THEME_ID_BY_PALETTE = {
 };
 
 // Registry themeId for a palette key, or null when the registry holds no
-// theme for it (38 of 45 — carried by the token push, not the themeId).
+// theme for it (44 of 51 — carried by the token push, not the themeId).
 export function kthemeThemeIdForPalette(paletteKey) {
   return KTHEME_THEME_ID_BY_PALETTE[paletteKey] || null;
 }

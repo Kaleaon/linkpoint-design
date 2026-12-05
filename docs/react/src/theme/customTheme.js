@@ -23,15 +23,15 @@ export const EDITABLE_THEME_TOKENS = [
   // cycle mints it on the remaining 22, so every base palette carries it.
   ["onok", "Success text"],
   // D85: "Warning text" (onwarn) is optional for the same reason — it
-  // postdates v1 themes. onwarn is already minted on all 37 palettes
-  // (verified D85: onwarn-on-warn clears 4.5 on 37/37, and the WARN
+  // postdates v1 themes. onwarn is already minted on all 51 palettes
+  // (verified D85: onwarn-on-warn clears 4.5 on 37/37 at the time, re-verified D243 on 51/51, and the WARN
   // badge already renders filled with it), so every base palette
   // carries it; this only exposes it in the editor, like D81/D82 did
   // for onerr/onok.
   ["onwarn", "Warning text"],
   // D207: "Timestamp text" (muted) is optional for the same reason —
-  // it postdates v1 themes. muted is minted on all 45 palettes
-  // (verified D207: muted-on-bg clears 4.5 on 45/45, and the Grid
+  // it postdates v1 themes. muted is minted on all 51 palettes
+  // (verified D207: muted-on-bg clears 4.5 on 45/45, re-verified D243 on 51/51, and the Grid
   // Console timestamp already renders with it), so every base
   // palette carries it; this only exposes it in the editor.
   ["muted", "Timestamp text"],

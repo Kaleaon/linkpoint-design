@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
-- **Interchangeable layout variations** — 13 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (13 × 45 = 585 combinations).
+- **Interchangeable layout variations** — 13 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 51 palettes (§3–§3.1) applies over any variation (13 × 51 = 663 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -269,15 +269,15 @@ the drafted type/motion tables here.
 
 ---
 
-## 3. Palette Families (43 Ktheme Presets)
+## 3. Palette Families (49 Ktheme Presets)
 
-The 43 colour packs are the Ktheme JSON files in `docs/*.json` — one
+The 49 colour packs are the Ktheme JSON files in `docs/*.json` — one
 file per preset (`layout-variations.json` in the same directory is a
 layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(13 × 45 = 585 combinations across the live palette set, §3.1).
+(13 × 51 = 663 combinations across the live palette set, §3.1).
 
 Each file maps to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -288,15 +288,15 @@ its own — `lcars` (`lcars` + `lcars_blue`) and `windows-phone-metro`
 (`metro` + `metro_magenta`) — and resolve to the canonical key; the
 two mockup-only variants with no JSON are listed in §3.1.
 
-1. **TERMINAL & NEON** (13): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark).
-2. **CONSOLE & AMBER** (10): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1).
-3. **METAL & JEWEL** (11): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold).
-4. **DAYLIGHT** (9): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass).
+1. **TERMINAL & NEON** (15): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark), `cyber-violet` → `cyberv` (Cyber Violet), `phosphor-matrix` → `phosphor` (Phosphor Matrix).
+2. **CONSOLE & AMBER** (11): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1), `obsidian-copper` → `obsidian_copper` (Obsidian Copper).
+3. **METAL & JEWEL** (12): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold), `celestial-sapphire` → `celestial` (Celestial Sapphire).
+4. **DAYLIGHT** (11): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass), `nordic-frost` → `frost` (Nordic Frost), `parchment-warm` → `parchment` (Parchment Warm).
 
-### 3.1 The React mockup's live palette set (45 entries)
+### 3.1 The React mockup's live palette set (51 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 45 entries — the 43 above, plus two mockup-only variants
+`PALETTES`) has 51 entries — the 49 above, plus two mockup-only variants
 that share a Ktheme file id and have no standalone Ktheme JSON:
 
 - `lcars_blue` — "LCARS Okuda Blue" (shares id `lcars`).
@@ -340,6 +340,43 @@ that share a Ktheme file id and have no standalone Ktheme JSON:
   design languages added 2026-12-03 at Joe's direction, each a full
   Ktheme preset in `docs/` plus a mockup entry in both renderers, all
   text pairs pre-verified at 4.5:1 or better before landing.
+- `cyberv` — "Cyber Violet" (`cyber-violet.json`), `phosphor` —
+  "Phosphor Matrix" (`phosphor-matrix.json`), `obsidian_copper` —
+  "Obsidian Copper" (`obsidian-copper.json`), `celestial` — "Celestial
+  Sapphire" (`celestial-sapphire.json`), `frost` — "Nordic Frost"
+  (`nordic-frost.json`), `parchment` — "Parchment Warm"
+  (`parchment-warm.json`): six Android-only colour packs ported at
+  D243 (A2, Joe's Dec 4 Android → design intake) from
+  Linkpoint-Android `Palettes.kt` at `3616dcf`, values verbatim from
+  the Kotlin maps except the two lifts below. Family placements follow
+  the mockup tables' FAMILIES: TERMINAL & NEON takes `cyberv`,
+  `phosphor`; CONSOLE & AMBER takes `obsidian_copper`; METAL & JEWEL
+  takes `celestial`; DAYLIGHT takes `frost`, `parchment` (both light).
+
+**A2 minting rules (D243).** `muted` is the D207 solver (ink2 hue/sat,
+lightness moved until muted-on-bg lands 4.60–4.66); `onok`/`onerr`
+take the W-programme house values (`#1F1F1F` on dark packs, `#FFFFFF`
+on light packs — whichever clears 4.5 on the status colour) and
+`onwarn` takes `#000000` / `#FFFFFF` on the same rule (the D52/D85
+standard, not the tinted Dec-3 lineage). Two same-hue lightness
+lifts, both minimal darkening on light packs: frost `sec2` `#4C7C9E`
+→ `#426C8A` (sec2/surf 4.36 → 5.46, sec2/surf2 3.61 → 4.52) and
+parchment `sec2` `#8C6A32` → `#7E5F2D` (sec2/surf2 3.83 → 4.55);
+the design `sec2` values now differ from Android's `Palettes.kt`
+by those lifts — design is the truth, Android is the stale snapshot
+(C2). React's seven M3 surface keys are minted from the fitted
+mean-offset rule, not copied from anywhere: dark packs take
+surfaceDim = bg, lowest = bg +2.2 L, low = surf, container = surf
++3.6 L, high = surf2, highest = surf2 +4.2 L, bright = surf2 +7.2 L;
+light packs take dim = surf2 −3.7 L, lowest = surf2 +10.7 L (capped
+at white), low = surf, container = surf2 +3.3 L, high = surf2,
+highest = surf2 −3.5 L, bright = surf2 +8.4 L (offsets are lightness
+points fitted to the 45 shipped entries; the keys are consumed only
+via `look.js` with surf/surf2 fallbacks and are inert in the provider
+bridge, so these are mint-time approximations like the W11 containers
+— the ±1-LSB rounding note there applies here too). The six JSONs are
+minted by the W11 rules above; counts are now 49 Ktheme presets / 51
+live palettes / 13 × 51 = 663 combinations.
 
 `lcars_blue` and `metro_magenta` remain mockup-only and open; do not
 count them as Ktheme presets. In the mockup tables' FAMILIES they sit in
@@ -390,10 +427,10 @@ palette/layout/custom-theme change, `ThemeProvider`
 (`docs/react/src/context/ThemeContext.jsx`) pushes the picked palette
 into the provider via `docs/react/src/theme/kthemeBridge.js`. The
 registry `themeId` follows the picker where the registry holds the theme
-— 7 of 45 (`ink` → `ink-terminal-modern`, `lcars` → `lcars`, `metro` →
+— 7 of 51 (`ink` → `ink-terminal-modern`, `lcars` → `lcars`, `metro` →
 `windows-phone-metro`, `aero` → `frutiger-aero`, `navy` → `navy-gold`,
 `paper` → `paper-ink`, `deco` → `art-deco`; each mapping is the palette
-note's own leading id). The other 38 palettes have no registry themeId,
+note's own leading id). The other 44 palettes have no registry themeId,
 so they are carried by a full token push (`setTokens` with the computed
 `V` translated into the provider's token shape, long MD3 names first so
 a stale registry base cannot shadow the local values) — every
@@ -401,10 +438,10 @@ a stale registry base cannot shadow the local values) — every
 registry's own staleness (e.g. its `lcars` err predates the D24 lift)
 cannot leak through. The first-paint pin in `main.jsx` is the default
 palette's id (`ink-terminal-modern`), not `navy-gold`. Minting registry
-themes for the remaining 38 belongs to the Ktheme repo (a vendor bump),
+themes for the remaining 44 belongs to the Ktheme repo (a vendor bump),
 not this repo. Rendered proof of the sync is queued for Joe's PC run;
 the code-level verification runs the provider's own `tokensToCssVars`
-against all 45 palettes (`kthemeBridge.test.js` + the design-check
+against all 51 palettes (`kthemeBridge.test.js` + the design-check
 harness).
 
 ---
@@ -548,7 +585,7 @@ Joe's TeleFlip spec — 480×800 physical px at 240dpi, a 1.5× density, so
 320×533 dp — the narrowest width in the set. The flip device carries
 `keypad: true`: D-pad + soft keys are its whole input model (no touch
 gestures); lists page/step by key focus. The device is selectable in the
-page's device picker with all 13 packs × 45 palettes behind it (Joe's
+page's device picker with all 13 packs × 51 palettes behind it (Joe's
 page-sampling rule, Dec 4, 2026).
 
 ### Keypad nav model (D235, 2026-12-05 — F1 piece 2)
@@ -777,7 +814,7 @@ above are the truth, and Android's keys are aliases where they
 differ. Android's geometry numbers are recorded here as the
 Android-side geometry — they describe the Android shell's docked
 panels, not this repo's mockup, and they do not change the 13
-variations or the 13 × 45 = 585 count.
+variations or the 13 × 51 = 663 count.
 
 Sources, read at Linkpoint-Android `3616dcf` ("feat(layout): O1
 layout model + O5 layout-pack switcher", the commit that landed

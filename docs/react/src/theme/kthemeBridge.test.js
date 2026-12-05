@@ -25,10 +25,10 @@ describe("kthemeThemeIdForPalette", () => {
     }
   });
 
-  it("returns null for the 38 palettes with no registry theme", () => {
+  it("returns null for the 44 palettes with no registry theme", () => {
     const mapped = Object.keys(KTHEME_THEME_ID_BY_PALETTE);
     const unmapped = Object.keys(PALETTES).filter((k) => !mapped.includes(k));
-    expect(unmapped).toHaveLength(38);
+    expect(unmapped).toHaveLength(44);
     for (const key of unmapped) {
       expect(kthemeThemeIdForPalette(key)).toBeNull();
     }
