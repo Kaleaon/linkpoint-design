@@ -104,6 +104,25 @@ key yet — its schema (v2, `additionalProperties: false`) treats a new
 top-level key as a format change, so the JSON mirror needs a schema-v3
 file and version bump; queued, not done here.
 
+**Disabled-state dims — minted D231 (2026-12-05, W19).** The three deliberate
+dims from the D155 React opacity census, now named tokens — values unchanged.
+Inactive controls are exempt from WCAG's 4.5:1 text bar, and lifting the dims
+would change the disabled look, so they stay as designed (D155 measured
+dock-disabled 11/37, chat-offline 26/37, officer 36/37 palettes below 4.5 at
+the dim — expected, not a defect).
+
+| Token | Value | Consumers |
+| ----- | ----- | --------- |
+| `V.disabledDock` | 0.72 | Console-frame dock buttons when disabled (`dis`), both renderers |
+| `V.disabledChatOffline` | 0.7 | Chat TELEPORT / ACCEPT LURE buttons while offline, React only |
+| `V.disabledOfficer` | 0.5 | Group moderation Mute / Kick buttons when the viewer is not an officer, React only |
+
+The 0.7 and 0.5 tokens have no vanilla consumer yet: vanilla's Chat lure
+buttons carry no offline dim and vanilla has no officer moderation menu —
+that drift is queued, not wired here, because wiring it would add a dim
+where none exists. The tokens are global constants, not per-palette, so they
+do not belong in the custom-theme editor token list.
+
 ### 2.3 Typography & motion — the K19 token standard (v1), settled through K23
 
 Typography and motion are now drafted as design tokens in the Ktheme

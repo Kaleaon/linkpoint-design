@@ -136,7 +136,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               font: "600 10px/1 " + t.dfont,
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
-              opacity: isOffline ? 0.7 : 1,
+              opacity: isOffline ? V.disabledChatOffline : 1,
               display: "flex",
               alignItems: "center",
               gap: "4px",
@@ -274,7 +274,7 @@ function LureCard({ msg, state, actions, V, t }) {
               font: "600 10px/1 " + t.dfont,
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
-              opacity: isOffline ? 0.7 : 1,
+              opacity: isOffline ? V.disabledChatOffline : 1,
             }}
           >
             ACCEPT LURE
@@ -970,7 +970,7 @@ export default function Chat() {
                                 isOfficer && !member.isSelf
                                   ? "pointer"
                                   : "not-allowed",
-                              opacity: isOfficer && !member.isSelf ? 1 : 0.5,
+                              opacity: isOfficer && !member.isSelf ? 1 : V.disabledOfficer,
                               font: "600 10.5px/1 " + t.font,
                               textAlign: "left",
                             }}
@@ -1038,7 +1038,7 @@ export default function Chat() {
                                 isOfficer && !member.isSelf
                                   ? "pointer"
                                   : "not-allowed",
-                              opacity: isOfficer && !member.isSelf ? 1 : 0.5,
+                              opacity: isOfficer && !member.isSelf ? 1 : V.disabledOfficer,
                               font: "600 10.5px/1 " + t.font,
                               textAlign: "left",
                             }}

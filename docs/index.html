@@ -1895,6 +1895,14 @@ window.LAYOUT_ALIASES = LAYOUT_ALIASES;
 
 // Colour packs lifted from Ktheme's preset catalog. Any pack drops into any layout.
 const mkPal = (name, c, note, light) => ({ name, note, light: !!light, c });
+
+// Named disabled-state dims (D231 / W19): the three deliberate WCAG-exempt
+// dims from the D155 census — dock 0.72, chat-offline 0.7, officer 0.5.
+// Values unchanged; global constants, not per-palette. Only disabledDock has
+// a vanilla consumer (the console-frame dock); the other two are defined here
+// for vanilla==React token parity — vanilla's lure buttons carry no offline
+// dim and it has no officer moderation menu (queued follow-up, not wired here).
+const DISABLED = { disabledDock: 0.72, disabledChatOffline: 0.7, disabledOfficer: 0.5 };
 const PALETTES = {
   ink: mkPal("Ink Terminal", { bg:"#0A1112", surf:"#101A1C", surf2:"#1B2A2D", ink:"#D7F5E6", ink2:"#A7C8BC", muted:"#548774", pri:"#6CFF9A", onpri:"#03240F", priC:"#1F6640", onpriC:"#D7FFE4", sec:"#536373", onsec:"#EAF3FF", sec2:"#8AD0B0", bdg:"#8AD0B0", onbdg:"#0E3021", info:"#8AD0B0", outv:"#365047", ok:"#6CFF9A", onok:"#1F1F1F", err:"#D37283", onerr:"#1F1F1F", warn:"#FFC98A", onwarn:"#000000", sky1:"#1c4a5c", sky2:"#12333a", gnd:"#10241d", gnd2:"#0a1112" }, "ink-terminal-modern, phosphor green on near-black"),
   pipboy: mkPal("Pip-Boy Phosphor", { bg:"#021207", surf:"#062613", surf2:"#0A381C", ink:"#A8FFBE", ink2:"#6FE38C", muted:"#1C8F38", pri:"#2BFF6A", onpri:"#02150A", priC:"#14532D", onpriC:"#C9FFD6", sec:"#256B41", onsec:"#D9FFE2", sec2:"#6FE38C", bdg:"#2BFF6A", onbdg:"#02150A", info:"#6FE38C", outv:"#1E5C36", ok:"#2BFF6A", onok:"#02150A", err:"#FF8577", onerr:"#1F0500", warn:"#FFB84D", onwarn:"#1F1200", sky1:"#0D3B24", sky2:"#062A18", gnd:"#0A381C", gnd2:"#021207" }, "pipboy, wrist-terminal phosphor green on black-green"),
@@ -2340,7 +2348,7 @@ class Component extends DCLogic {
     const lKey = LAYOUTS[rawKey] ? rawKey : (LAYOUT_ALIASES[rawKey] && LAYOUTS[LAYOUT_ALIASES[rawKey]]) ? LAYOUT_ALIASES[rawKey] : "terminal";
     const L = LAYOUTS[lKey] || LAYOUTS.terminal, P = PALETTES[this.state.palette] || PALETTES.ink;
     return { name: L.name + " / " + P.name, nav: L.nav, font: L.font, dfont: L.dfont,
-      note: L.note + "   Colour pack: " + P.note + ".", v: { ...P.c, ...L.s } };
+      note: L.note + "   Colour pack: " + P.note + ".", v: { ...DISABLED, ...P.c, ...L.s } };
   }
   D() { return DEVICES[this.state.device]; }
   navMode() {
@@ -4195,7 +4203,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
           style: { position: "relative", flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column",
             alignItems: "center", justifyContent: "center", gap: "4px", background: bg,
             color: dis ? V.ink2 : this.ink(bg, [V.bg, V.onpri, V.ink]),
-            opacity: dis ? .72 : 1, cursor: dis ? "not-allowed" : "pointer",
+            opacity: dis ? V.disabledDock : 1, cursor: dis ? "not-allowed" : "pointer",
             borderRadius: i === 0 ? C.rad + "px 0 0 " + C.rad + "px" : (i === s.cDock.length - 1 && !s.cEdit ? "0 " + C.rad + "px " + C.rad + "px 0" : "0"),
             animation: s.cEdit ? (reducedMotion ? "none" : "wig .42s ease-in-out infinite") : "none", animationDelay: (i % 4) * 0.07 + "s" } };
       }),

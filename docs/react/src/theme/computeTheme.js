@@ -67,6 +67,16 @@ export function computeThemeTokens(state) {
     touchPaddingCompact: "var(--ktheme-touch-padding-compact, 4px)",
     touchPaddingCoarse: "var(--ktheme-touch-padding-coarse, 10px)",
   };
+  const disabledTokens = {
+    // Named disabled-state dims (D231 / W19): the three deliberate
+    // WCAG-exempt dims from the D155 census. Values unchanged — inactive
+    // controls are exempt from the 4.5:1 text bar, and lifting them would
+    // change the disabled look. Global constants, not per-palette: they do
+    // not belong in the custom-theme editor token list (customTheme.js).
+    disabledDock: 0.72,
+    disabledChatOffline: 0.7,
+    disabledOfficer: 0.5,
+  };
   const z = { ...Z_INDEX, ...(L.z || {}), ...(P.z || {}) };
   const elevation = {
     ...ELEVATION,
@@ -79,7 +89,7 @@ export function computeThemeTokens(state) {
     font: L.font,
     dfont: L.dfont,
     note: L.note + "   Colour pack: " + P.note + ".",
-    v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
+    v: { ...spatialTokens, ...disabledTokens, ...P.c, ...L.s, z, elevation },
   };
   const typography = {
     fontFamily: `var(--ktheme-font-family, ${

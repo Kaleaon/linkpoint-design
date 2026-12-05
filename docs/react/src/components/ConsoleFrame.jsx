@@ -472,7 +472,7 @@ export default function ConsoleFrame() {
                     gap: "4px",
                     background: bg,
                     color: dis ? V.ink2 : ink(bg, [V.bg, V.onpri, V.ink]),
-                    opacity: dis ? 0.72 : 1,
+                    opacity: dis ? V.disabledDock : 1,
                     cursor: dis ? "not-allowed" : "pointer",
                     borderRadius:
                       i === 0
