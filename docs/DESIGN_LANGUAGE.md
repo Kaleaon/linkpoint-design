@@ -62,6 +62,48 @@ assertion) — its threshold is a follow-up, not a live failure.
 | `V.pad`  | Content padding module                        | `10px` – `14px` standard baseline grid                          |
 | `V.tls`  | Title letter spacing (tracking)               | `.0em` (Metro) – `.35em` (Art Deco)                             |
 
+**Spacing scale — minted D218 (2026-12-04).** The live system runs on a
+de-facto 2px grid, measured by re-running the D68 audit at this head:
+559 vanilla / 1,187 React spacing values (gap/padding/margin only);
+86.2% / 91.7% even; the 0–16 step-2 core covers 81.9% / 89.0% of them.
+The scale below records that grid as named tokens — it documents what
+exists, it does not re-space the UI. Base unit 2px, not the 4px default
+the spacing skill prescribes: the house's own `V.pad` baseline (10–14px)
+already breaks a 4px grid, so 4px was never the house base (D68). New
+work should land on a rung; an off-grid value needs a per-pack or
+micro-chrome reason, recorded where it lives.
+
+| Token      | Value | Live use                                                                 |
+| ---------- | ----- | ------------------------------------------------------------------------ |
+| `space.0`  | 0px   | Flush / no gap (Press, Rules packs)                                      |
+| `space.1`  | 2px   | Tiles pack gap; form-field micro gaps                                    |
+| `space.2`  | 4px   | Cyberpunk pack gap                                                       |
+| `space.3`  | 6px   | Near-modal gap (65 vanilla / 180 React, second only to 8px); Sweep pack gap |
+| `space.4`  | 8px   | The modal value in both renderers (81 vanilla / 186 React)               |
+| `space.5`  | 10px  | `V.pad` low end; Material 3 pack gap                                     |
+| `space.6`  | 12px  | Modern Glass pack gap                                                    |
+| `space.7`  | 14px  | `V.pad` high end                                                         |
+| `space.8`  | 16px  | Utility `.gap16`                                                         |
+| `space.9`  | 20px  | Extended rung, attested in both renderers                                |
+| `space.10` | 24px  | Extended rung, attested vanilla; utility `.gap24`                        |
+| `space.11` | 32px  | Extended rung, attested React                                            |
+
+Named exceptions — live, deliberate, not rungs, and not to be "fixed"
+into the scale without touching their component: the shell pair 26px /
+34px (`StateBlock` padding `34px 26px`, both renderers; 26px is also the
+ConsoleFrame / floater margin); the per-pack gaps 9px (Terminal) and
+11px (Liquid Glass); micro-chrome 0.5px / 1.5px (StatusBar 1.5px
+signal/battery gaps; the single 0.5px is a vanilla `support.js`
+margin); tail values with few homes — 18 / 22 / 30 / 38 / 40 / 44px
+(e.g. 38px is one dialog padding at `index.html:3619`, 44px the
+demo-shell turn padding). The vanilla utility classes
+(`support.js:1403`: `.gap8/10/12/16/24`, `.mt/.mb 8/12/16`) are all
+on-scale but have no React equivalent — a follow-up, not a mint.
+Machine-readable mirror: `layout-variations.json` carries no `spacing`
+key yet — its schema (v2, `additionalProperties: false`) treats a new
+top-level key as a format change, so the JSON mirror needs a schema-v3
+file and version bump; queued, not done here.
+
 ### 2.3 Typography & motion — the K19 token standard (v1), settled through K23
 
 Typography and motion are now drafted as design tokens in the Ktheme
