@@ -67,7 +67,10 @@ export default function DeviceFrame() {
           style={{
             position: "absolute",
             right: state.device === "desk" ? "16px" : "12px",
-            top: state.device === "desk" ? "42px" : "calc(env(safe-area-inset-top, 0px) + 12px)",
+            top:
+              state.device === "desk"
+                ? "42px"
+                : "calc(env(safe-area-inset-top, 0px) + 12px)",
             zIndex: 1800,
             width: "48px",
             height: "48px",

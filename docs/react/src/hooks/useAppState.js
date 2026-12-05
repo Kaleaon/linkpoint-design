@@ -821,7 +821,9 @@ export function useAppState() {
   // D222 (W12 piece 2): cycle the persistent pane's scope
   // both → radar → map → both.
   const cyclePaneMode = useCallback(() => {
-    setPaneMode((m) => (m === "radar" ? "map" : m === "map" ? "both" : "radar"));
+    setPaneMode((m) =>
+      m === "radar" ? "map" : m === "map" ? "both" : "radar"
+    );
   }, []);
   const setPref = useCallback(
     (key, v) => {
@@ -1279,12 +1281,25 @@ export function useAppState() {
   const flResize = useCallback(
     (id, e) => {
       const step = e.shiftKey ? 1 : 10;
-      const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+      const d = {
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+      }[e.key];
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
       const r = flR(id);
-      setFlRect((st) => ({ ...st, [id]: { x: r.x, y: r.y, w: Math.max(216, r.w + d[0]), h: Math.max(96, r.h + d[1]) } }));
+      setFlRect((st) => ({
+        ...st,
+        [id]: {
+          x: r.x,
+          y: r.y,
+          w: Math.max(216, r.w + d[0]),
+          h: Math.max(96, r.h + d[1]),
+        },
+      }));
       flFocus(id);
     },
     [flR, flFocus]
@@ -1338,7 +1353,10 @@ export function useAppState() {
   };
   const hudClampPos = (x, y, b) =>
     b
-      ? { x: Math.min(Math.max(0, x), b.maxX), y: Math.min(Math.max(0, y), b.maxY) }
+      ? {
+          x: Math.min(Math.max(0, x), b.maxX),
+          y: Math.min(Math.max(0, y), b.maxY),
+        }
       : { x, y };
   // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
   // D216: clamped so the whole panel stays inside the scene.
@@ -1354,7 +1372,11 @@ export function useAppState() {
       const move = (ev) =>
         setHudPos((s) => ({
           ...s,
-          [id]: hudClampPos(start.x + (ev.clientX - sx), start.y + (ev.clientY - sy), b),
+          [id]: hudClampPos(
+            start.x + (ev.clientX - sx),
+            start.y + (ev.clientY - sy),
+            b
+          ),
         }));
       const up = () => {
         window.removeEventListener("pointermove", move);
@@ -1374,7 +1396,12 @@ export function useAppState() {
   // never push a panel off-screen either.
   const hudNudge = useCallback((id, e) => {
     const step = e.shiftKey ? 1 : 10;
-    const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+    const d = {
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+    }[e.key];
     if (!d) return;
     e.preventDefault();
     e.stopPropagation();
@@ -1397,12 +1424,25 @@ export function useAppState() {
   const flMove = useCallback(
     (id, e) => {
       const step = e.shiftKey ? 1 : 10;
-      const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+      const d = {
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+      }[e.key];
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
       const r = flR(id);
-      setFlRect((st) => ({ ...st, [id]: { x: Math.max(0, r.x + d[0]), y: Math.max(0, r.y + d[1]), w: r.w, h: r.h } }));
+      setFlRect((st) => ({
+        ...st,
+        [id]: {
+          x: Math.max(0, r.x + d[0]),
+          y: Math.max(0, r.y + d[1]),
+          w: r.w,
+          h: r.h,
+        },
+      }));
       flFocus(id);
     },
     [flR, flFocus]

@@ -70,9 +70,9 @@ export default function BottomTabs({ children, style }) {
                 padding: "10px 10px 12px",
               }
             : {
-              borderTop: "1px solid " + V.outv,
-              padding: "6px 0 10px",
-            }),
+                borderTop: "1px solid " + V.outv,
+                padding: "6px 0 10px",
+              }),
         ...style,
       }}
     >
@@ -84,7 +84,12 @@ export default function BottomTabs({ children, style }) {
       >
         <TabList
           aria-label="Bottom Tabs Navigation"
-          style={{ flex: 1, minHeight: "64px", display: "flex", gap: isPipboy ? "6px" : undefined }}
+          style={{
+            flex: 1,
+            minHeight: "64px",
+            display: "flex",
+            gap: isPipboy ? "6px" : undefined,
+          }}
         >
           {items.map((n, index) => {
             const active = navActive(state.screen, n.id);

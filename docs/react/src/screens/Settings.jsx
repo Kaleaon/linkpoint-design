@@ -198,7 +198,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-draw" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-draw"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Draw Distance
                 </label>
                 <select
@@ -218,7 +221,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-quality" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-quality"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Quality Preset
                 </label>
                 <select
@@ -237,7 +243,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-fps" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-fps"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Target Framerate
                 </label>
                 <select
@@ -256,7 +265,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-complexity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-complexity"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Max Avatar Complexity (ARC)
                 </label>
                 <select
@@ -368,7 +380,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-volume" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-volume"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Master Volume
                 </label>
                 <select
@@ -495,7 +510,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-bandwidth" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-bandwidth"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Maximum Bandwidth
                 </label>
                 <select
@@ -520,7 +538,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-cacheLimit" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-cacheLimit"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Disk Cache Capacity
                 </label>
                 <select
@@ -600,7 +621,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-maturity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-maturity"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Maturity Rating Access
                 </label>
                 <select
@@ -796,7 +820,13 @@ export default function Settings() {
               <div style={{ font: "700 14px/1.2 " + t.dfont, color: V.ink }}>
                 Appearance
               </div>
-              <div style={{ marginTop: "4px", font: "500 11px/1.4 " + t.font, color: V.ink2 }}>
+              <div
+                style={{
+                  marginTop: "4px",
+                  font: "500 11px/1.4 " + t.font,
+                  color: V.ink2,
+                }}
+              >
                 {state.customTheme?.name || "Current theme"}
               </div>
             </div>
