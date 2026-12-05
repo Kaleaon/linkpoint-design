@@ -1061,7 +1061,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <div style="flex:1;min-height:0;position:relative;overflow-y:auto">
               <div style="position:absolute;left:0;right:0;top:0;height:120px;background:repeating-linear-gradient(135deg,var(--surf2,#1B2A2D) 0 12px,var(--surf,#101A1C) 12px 24px)"></div>
               <div style="position:absolute;left:0;right:0;top:0;height:160px;background:linear-gradient(180deg,transparent 0%,var(--bg,#0A1112) 88%)"></div>
-              <div style="position:relative;padding:20px 16px 12px;display:flex;flex-direction:column;align-items:center">
+              <div style="position:relative;padding:20px 16px {{ loginPadBottom }};display:flex;flex-direction:column;align-items:center">
                 <!-- Refined Linkpoint Logo Section with Animated / Static Toggle -->
                 <div style="width:100%;max-width:240px;position:relative;display:flex;flex-direction:column;align-items:center">
                   <div style="position:absolute;right:0;top:-10px;display:flex;align-items:center;gap:4px;font:600 9px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;background:var(--surf,#101A1C);padding:4px 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);z-index:2" onClick="{{ toggleLogoAnim }}" onKeyDown="{{ toggleLogoAnimKeyDown }}" role="button" tabindex="0" aria-label="Toggle logo animation">
@@ -1503,7 +1503,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <sc-if value="{{ loginOfflineHint }}" hint-placeholder-val="{{ false }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ loginOfflineHint }}</div>
                   </sc-if>
-                  <div onClick="{{ loginBtnPick }}" onKeyDown="{{ loginBtnKeyDown }}" role="button" tabindex="0" aria-label="{{ loginBtnLabel }}" style="{{ loginBtnStyle }}"><i data-lucide="power" style="width:16px;height:16px"></i>{{ loginBtnLabel }}</div>
+                  <div onClick="{{ loginBtnPick }}" onKeyDown="{{ loginBtnKeyDown }}" role="button" tabindex="0" aria-label="{{ loginBtnLabel }}" data-login-connect="true" style="{{ loginBtnStyle }}"><i data-lucide="power" style="width:16px;height:16px"></i>{{ loginBtnLabel }}</div>
                   <div onClick="{{ loginSettingsPick }}" onKeyDown="{{ loginSettingsKeyDown }}" role="button" tabindex="0" aria-label="Open Settings" style="margin-top:6px;height:44px;border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;cursor:pointer"><i data-lucide="settings" style="width:16px;height:16px"></i>SETTINGS</div>
                   <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--err,#CF6679);margin-top:6px;border:1px solid var(--err,#CF6679);border-radius:var(--rs,4px);padding:6px">&gt; {{ loginError }}</div>
@@ -2722,7 +2722,35 @@ class Component extends DCLogic {
       active.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); this.scrollActiveTab(); }
+  // D227 (W15 piece 3): the Login form is a static column inside a scroll
+  // container, not a bottom-anchored flex child like the Chat composer, so
+  // the frame reflow cannot lift CONNECT above the keyboard strip — it
+  // slides 121px under it (D226 measurement). Scroll it into view when
+  // the keyboard opens on Login instead of restructuring the form: the
+  // baseline layout is untouched, and the scroll is instant + minimal
+  // (nearest) per the scroll-experience rule — the same idiom as
+  // scrollActiveTab. The key carries kbOpen + screen, so navigating to
+  // Login with the keyboard already open scrolls too; the guard keeps the
+  // 1s tick from re-scrolling while the user reads. The column's bottom
+  // padding grows by the strip height while kbOpen (loginPadBottom), so
+  // the scroll always has room to lift CONNECT fully clear. SETTINGS
+  // lands just clear too on iPhone (7px, incidental — the scroll targets
+  // CONNECT); the hint line below it stays under the strip until the user
+  // scrolls. CONNECT is the screen's one primary action (form-mobile),
+  // the rest is secondary.
+  scrollLoginConnect() {
+    const d = this.D();
+    const kbOpen = this.state.keyboardOpen && !d.desk && !d.keypad;
+    const key = (kbOpen ? "true" : "false") + "|" + this.state.screen;
+    if (this.__lastKbLoginKey === key) return;
+    this.__lastKbLoginKey = key;
+    if (!kbOpen || this.state.screen !== "Login") return;
+    const btn = document.querySelector('[data-login-connect="true"]');
+    if (btn && typeof btn.scrollIntoView === "function") {
+      btn.scrollIntoView({ behavior: "auto", block: "nearest" });
+    }
+  }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollLoginConnect(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -4354,6 +4382,11 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       // software-keyboard devices, so the tag lights up only where the
       // strip can actually render.
       kbOpen,
+      // D227 (W15 piece 3): Login reflow — the login column's bottom
+      // padding grows by the 300px strip height while kbOpen, so
+      // scrollLoginConnect always has room to lift CONNECT fully above
+      // the strip (the column otherwise ends ~70px below CONNECT).
+      loginPadBottom: kbOpen ? "312px" : "12px",
       kbTagStyle: "flex:1;text-align:center" + (kbOpen ? ";border-color:#6CFF9A;color:#6CFF9A;background:rgba(108,255,154,.12)" : ""),
       toggleKeyboard: () => this.set("keyboardOpen", !s.keyboardOpen),
       toggleKeyboardKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("keyboardOpen", !s.keyboardOpen); } },

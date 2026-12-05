@@ -935,8 +935,13 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   KEYBOARD toggle opens a 300px keyboard strip at the bottom of the
   device frame on software-keyboard devices only, and the frame's
   flex-column reflow lifts the Chat composer above it, verified
-  rendered; the Login screen's CONNECT button still slides under
-  the strip — queued as the next W15 piece; `data-keyboard-open`
+  rendered); the Login screen's CONNECT button stays visible too
+  (D227, W15 piece 3 — when the keyboard opens on Login, the form
+  scrolls CONNECT into view, instant + minimal, in both renderers:
+  the vanilla mockup scrolls it in componentDidUpdate and grows the
+  column's bottom padding by the strip height so the scroll has room,
+  verified rendered; the React port uses `useKeyboardInset` + the same
+  scroll-into-view effect, code-level only; `data-keyboard-open`
   on the frame and the composer marks the state for the visual QA).
 - **Group roster panel** (`rosterOpen`, `GROUP_PARTICIPANTS`): on
   iPhone it is a sheet; on iPad/macOS a side panel next to the

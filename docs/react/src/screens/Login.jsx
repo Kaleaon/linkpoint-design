@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useKeyboardInset } from "../hooks/useKeyboardInset.js";
 import Icon from "../components/Icon.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
@@ -16,6 +17,33 @@ export default function Login() {
   const hasSavedAccounts = Boolean(
     state.storedAccounts && state.storedAccounts.length > 0
   );
+
+  // D227 (W15 piece 3): Login reflow — the form is a static column, not a
+  // bottom-anchored flex child like the Chat composer, so the keyboard
+  // inset cannot lift CONNECT above the keyboard; scroll it into view
+  // when the keyboard opens instead of restructuring the form. The inner
+  // column's bottom padding grows by the inset so the scroll always has
+  // room; the effect fires once per keyboard-open transition (the ref
+  // guard is the WasOpen idiom), never on re-renders. Same treatment as
+  // the vanilla mockup's scrollLoginConnect; rendered proof stays with
+  // the mockup (no built bundle in the repo), code-level here.
+  const { keyboardInset, keyboardOpen } = useKeyboardInset();
+  const connectRef = useRef(null);
+  const prevKbOpenRef = useRef(false);
+  useEffect(() => {
+    if (
+      keyboardOpen &&
+      !prevKbOpenRef.current &&
+      connectRef.current &&
+      typeof connectRef.current.scrollIntoView === "function"
+    ) {
+      connectRef.current.scrollIntoView({
+        behavior: "auto",
+        block: "nearest",
+      });
+    }
+    prevKbOpenRef.current = keyboardOpen;
+  }, [keyboardOpen]);
 
   return (
     <div
@@ -50,7 +78,7 @@ export default function Login() {
       <div
         style={{
           position: "relative",
-          padding: "20px 16px 12px",
+          padding: "20px 16px " + (12 + keyboardInset) + "px",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -548,6 +576,7 @@ export default function Login() {
           ) : null}
 
           <div
+            ref={connectRef}
             onClick={actions.connectLogin}
             role="button"
             tabIndex={0}
