@@ -1288,6 +1288,28 @@ export function useAppState() {
   }, []);
 
   // ---- worn HUDs (hudDrag/toggleHud) -------------------------------------
+  // HUD panel clamp (D216): a dragged/nudged panel must stay fully inside
+  // the 3D scene — the scene clips overflow, so a panel dragged out is
+  // unreachable for the session (D96: single-flick loss on the phone,
+  // no reset control). Bounds are measured from the DOM (panel box vs
+  // its positioned scene container) so they hold on every device/pack;
+  // null when unmeasurable, and the caller then leaves the position as-is.
+  // DESIGN_LANGUAGE App. B.1 records the same rule for the Apple port
+  // ("clamped into the safe area, never clipped") — this is the mockup
+  // side of it, the scene in place of the safe area.
+  const hudClampBounds = (el) => {
+    if (!el || !el.offsetParent) return null;
+    return {
+      maxX: Math.max(0, el.offsetParent.clientWidth - el.offsetWidth),
+      maxY: Math.max(0, el.offsetParent.clientHeight - el.offsetHeight),
+    };
+  };
+  const hudClampPos = (x, y, b) =>
+    b
+      ? { x: Math.min(Math.max(0, x), b.maxX), y: Math.min(Math.max(0, y), b.maxY) }
+      : { x, y };
+  // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
+  // D216: clamped so the whole panel stays inside the scene.
   const hudDrag = useCallback(
     (id, e) => {
       const start = hudPos[id] || {
@@ -1296,13 +1318,11 @@ export function useAppState() {
       };
       const sx = e.clientX,
         sy = e.clientY;
+      const b = hudClampBounds(e.currentTarget);
       const move = (ev) =>
         setHudPos((s) => ({
           ...s,
-          [id]: {
-            x: start.x + (ev.clientX - sx),
-            y: start.y + (ev.clientY - sy),
-          },
+          [id]: hudClampPos(start.x + (ev.clientX - sx), start.y + (ev.clientY - sy), b),
         }));
       const up = () => {
         window.removeEventListener("pointermove", move);
@@ -1318,6 +1338,8 @@ export function useAppState() {
   );
   // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
+  // D216: clamped the same as a pointer drag, so a keyboard nudge can
+  // never push a panel off-screen either.
   const hudNudge = useCallback((id, e) => {
     const step = e.shiftKey ? 1 : 10;
     const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
@@ -1325,9 +1347,10 @@ export function useAppState() {
     e.preventDefault();
     e.stopPropagation();
     const def = HUDS.find((h) => h.id === id) || {};
+    const b = hudClampBounds(e.currentTarget);
     setHudPos((s) => {
       const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
-      return { ...s, [id]: { x: cur.x + d[0], y: cur.y + d[1] } };
+      return { ...s, [id]: hudClampPos(cur.x + d[0], cur.y + d[1], b) };
     });
   }, []);
   const toggleHud = useCallback(

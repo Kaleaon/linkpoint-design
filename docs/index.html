@@ -2159,26 +2159,48 @@ class Component extends DCLogic {
   }
   flClose(id) { this.setState(st => ({ flOpen: { ...st.flOpen, [id]: false }, menu: null })); }
 
+  // HUD panel clamp (D216): a dragged/nudged panel must stay fully inside
+  // the 3D scene — the scene clips overflow, so a panel dragged out is
+  // unreachable for the session (D96: single-flick loss on the phone,
+  // no reset control). Bounds are measured from the DOM (panel box vs
+  // its positioned scene container) so they hold on every device/pack;
+  // null when unmeasurable, and the caller then leaves the position as-is.
+  // DESIGN_LANGUAGE App. B.1 records the same rule for the Apple port
+  // ("clamped into the safe area, never clipped") — this is the mockup
+  // side of it, the scene in place of the safe area.
+  hudClampBounds(el) {
+    if (!el || !el.offsetParent) return null;
+    return { maxX: Math.max(0, el.offsetParent.clientWidth - el.offsetWidth),
+             maxY: Math.max(0, el.offsetParent.clientHeight - el.offsetHeight) };
+  }
+  hudClampPos(x, y, b) {
+    return b ? { x: Math.min(Math.max(0, x), b.maxX), y: Math.min(Math.max(0, y), b.maxY) } : { x, y };
+  }
   // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
+  // D216: clamped so the whole panel stays inside the scene.
   hudDrag(id, e) {
     const start = this.state.hudPos[id] || { x: (HUDS.find(h => h.id === id) || {}).x || 12, y: (HUDS.find(h => h.id === id) || {}).y || 90 };
     const sx = e.clientX, sy = e.clientY;
-    const move = (ev) => this.setState(s => ({ hudPos: { ...s.hudPos, [id]: { x: start.x + (ev.clientX - sx), y: start.y + (ev.clientY - sy) } } }));
+    const b = this.hudClampBounds(e.currentTarget);
+    const move = (ev) => this.setState(s => ({ hudPos: { ...s.hudPos, [id]: this.hudClampPos(start.x + (ev.clientX - sx), start.y + (ev.clientY - sy), b) } }));
     const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     e.preventDefault();
   }
   // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
+  // D216: clamped the same as a pointer drag, so a keyboard nudge can
+  // never push a panel off-screen either.
   hudNudge(id, e) {
     const step = e.shiftKey ? 1 : 10;
     const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
     if (!d) return;
     e.preventDefault(); e.stopPropagation();
     const def = HUDS.find(h => h.id === id) || {};
+    const b = this.hudClampBounds(e.currentTarget);
     this.setState(s => {
       const cur = s.hudPos[id] || { x: def.x || 12, y: def.y || 90 };
-      return { hudPos: { ...s.hudPos, [id]: { x: cur.x + d[0], y: cur.y + d[1] } } };
+      return { hudPos: { ...s.hudPos, [id]: this.hudClampPos(cur.x + d[0], cur.y + d[1], b) } };
     });
   }
   toggleHud(id) { this.setState(s => ({ hudOn: { ...s.hudOn, [id]: !s.hudOn[id] } })); }
