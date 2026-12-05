@@ -153,9 +153,55 @@ describe("Keyboard Accessibility in Refactored Controls", () => {
     expect(actions.setScreen).toHaveBeenCalledWith("Chat");
   });
 
+  // D14: Modern Glass + a Liquid Glass colour pack renders the tab bar as an
+  // inset floating capsule; every other layout/palette pairing keeps the flat
+  // top-ruled bar.
+  it("BottomTabs renders an inset floating capsule for Modern Glass + Liquid Glass", () => {
+    const { container } = renderComponent(
+      <BottomTabs />,
+      { layout: "modern_glass", palette: "liquid_glass" },
+      { nav: "tabs" }
+    );
+    const nav = container.querySelector("nav");
+    expect(nav.style.borderRadius).toBe("999px");
+    expect(nav.style.marginLeft).toBe("12px");
+    expect(nav.style.marginBottom).toBe("12px");
+  });
+
+  it("BottomTabs renders an inset floating capsule for Modern Glass + Liquid Glass Dark", () => {
+    const { container } = renderComponent(
+      <BottomTabs />,
+      { layout: "modern_glass", palette: "liquid_glass_dark" },
+      { nav: "tabs" }
+    );
+    expect(container.querySelector("nav").style.borderRadius).toBe("999px");
+  });
+
+  it("BottomTabs keeps the flat bar for Modern Glass with any other palette", () => {
+    const { container } = renderComponent(
+      <BottomTabs />,
+      { layout: "modern_glass", palette: "ink" },
+      { nav: "tabs" }
+    );
+    const nav = container.querySelector("nav");
+    expect(nav.style.borderRadius).toBe("");
+    expect(nav.style.marginBottom).toBe("");
+  });
+
+  it("BottomTabs keeps the flat bar for Liquid Glass on any other TABS layout", () => {
+    const { container } = renderComponent(
+      <BottomTabs />,
+      { layout: "terminal", palette: "liquid_glass" },
+      { nav: "tabs" }
+    );
+    const nav = container.querySelector("nav");
+    expect(nav.style.borderRadius).toBe("");
+    expect(nav.style.marginBottom).toBe("");
+  });
+
   it("FloatersDesktop HUD close button and window controls respond to keyboard focus and keypresses", () => {
     const { actions } = renderComponent(<FloatersDesktop />);
-    const closeHudBtn = screen.getByRole("button", { name: "Close HUD" });
+    const closeHudBtn = screen.getByRole("button", { name: "Close Camera HUD" });
     expect(closeHudBtn.getAttribute("tabindex")).toBe("0");
 
     fireEvent.keyDown(closeHudBtn, { key: "Enter" });

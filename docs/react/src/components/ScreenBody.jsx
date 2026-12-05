@@ -1,5 +1,5 @@
 import { useApp } from "../context/AppContext.jsx";
-import { useThemeRuntime } from "../context/ThemeContext.jsx";
+import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
 import { LAYOUTS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { buildCards } from "../data/content.js";
@@ -38,10 +38,11 @@ import Diagnostics from "../screens/Diagnostics.jsx";
 const CARD_SCREENS = [];
 
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
-// -> chips -> the 13 screens' bodies), plus the split-view detail pane that
+// -> chips -> the 22 screens' bodies), plus the split-view detail pane that
 // sits beside it on tablet/foldable devices.
 export default function ScreenBody() {
   const { state, actions } = useApp();
+  const { V } = useTheme();
   const { norm, scr } = useThemeRuntime();
 
   const isLoading = state?.cond === "loading";
@@ -126,6 +127,7 @@ export default function ScreenBody() {
             }}
           >
             <GlobalErrorBoundary
+              ink2={V.ink2}
               onReset={() => actions.setCond && actions.setCond("normal")}
             >
               {isLoading && !customLoadingScreen && scr !== "Login" && (

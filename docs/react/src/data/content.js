@@ -23,7 +23,8 @@ export const NAV_ALL = [
   { id: "Mute List", label: "MUTED", tile: "muted", icon: "volume-x" },
   { id: "Settings", label: "MORE", tile: "settings", icon: "settings" },
 ];
-// TABS nav (Ink Terminal, Aero Glass, Press) drops Inventory; rail/tiles/sweep keep all 7.
+// TABS nav keeps 6 of 12 (Chat, Friends, Radar, Map, 3D View, Settings/MORE);
+// rail/tiles/sweep keep all 12.
 export const TABS_NAV_IDS = [
   "Chat",
   "Friends",
@@ -120,6 +121,16 @@ export function parseSlurl(text, explicitUrl, explicitTitle) {
     avatars: known ? known.avatars : "4 avatars online",
   };
 }
+
+// Ported from the mockup's Component.REPLIES (index.html:2319) — the canned
+// replies sendChat answers with after the typing pause.
+export const CHAT_REPLIES = [
+  "got it, heading over now",
+  "sounds good 👍",
+  "on it — give me a sec",
+  "lol yeah saw that",
+  "can you drop a landmark?",
+];
 
 export const LOCAL_MSGS = [
   {
@@ -738,7 +749,7 @@ export const HEAD = (
   return {
     Chat: ["CHAT", "> Ruth Resident @ Da Boom"],
     Friends: ["FRIENDS", "> 3 online / 8 total · live · sync 14:32:07"],
-    Radar: ["RADAR", "> 6 avatars in region · 3 in chat range"],
+    Radar: ["RADAR", "> 6 avatars in region · 2 in chat range"],
     Map: ["WORLD MAP", "> Da Boom <1000, 1000> · 4 regions loaded"],
     Inventory: ["INVENTORY", "> 1 284 items · 42 folders · Ruth Resident"],
     Profile: ["PROFILE", "> resident record · nyx.vaher"],
@@ -1729,7 +1740,7 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         icon: "palette",
         title: "Layout pack",
         right: layoutName,
-        body: "9 layout packs: geometry, nav model, type and density. Colour is a separate pack.",
+        body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.",
         actions: [{ label: "PREVIEW ALL", pick: () => actions.cycleLayout() }],
       },
       {
@@ -1748,7 +1759,7 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         icon: "droplets",
         title: "Colour pack",
         right: paletteName,
-        body: "24 Ktheme palettes grouped by family; any pack drops into any layout (144 combinations).",
+        body: "37 Ktheme palettes grouped by family; any pack drops into any layout (296 combinations).",
         actions: [
           { label: "BROWSE PACKS", pick: () => actions.cyclePalette() },
           { label: "SYSTEM MATCH", pick: () => actions.setPalette("ink") },

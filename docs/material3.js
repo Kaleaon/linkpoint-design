@@ -1,9 +1,9 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["material3"] = {
-  name: "Material 3",
+  name: "Material3",
   nav: "TABS",
-  font: "system-ui,-apple-system,sans-serif",
-  dfont: "system-ui,sans-serif",
+  font: '"Roboto",system-ui,sans-serif',
+  dfont: '"Roboto",system-ui,sans-serif',
   s: {
     rs: "12px",
     rl: "24px",

@@ -1,8 +1,8 @@
 {
   "metadata": {
     "id": "lcars-tng",
-    "name": "LCARS \u2014 TNG",
-    "description": "Warm rail/sweep LCARS palette tuned for TNG-era amber and lilac, with strict pill geometry",
+    "name": "LCARS — TNG",
+    "description": "Canonical TNG LCARS palette (Okuda orange, peach, lilac, periwinkle, mauve) on a pure black field, strict pill geometry; titles left-aligned with numeric code",
     "author": "Linkpoint",
     "version": "1.0.0",
     "tags": [
@@ -13,38 +13,38 @@
       "tng"
     ],
     "createdAt": "2026-04-27T00:00:00.000Z",
-    "updatedAt": "2026-04-27T00:00:00.000Z"
+    "updatedAt": "2026-11-28T00:00:00.000Z"
   },
   "darkMode": true,
   "colorScheme": {
-    "error": "#CC6666",
+    "error": "#FF0000",
     "onError": "#000000",
-    "errorContainer": "#7A1F1F",
-    "onErrorContainer": "#FFD9D9",
-    "primary": "#F2A65A",
+    "errorContainer": "#000000",
+    "onErrorContainer": "#FF6666",
+    "primary": "#FF9900",
     "onPrimary": "#000000",
-    "primaryContainer": "#CC7A2B",
-    "onPrimaryContainer": "#FFE6CC",
-    "secondary": "#C5678D",
+    "primaryContainer": "#FFCC99",
+    "onPrimaryContainer": "#000000",
+    "secondary": "#CC99CC",
     "onSecondary": "#000000",
-    "secondaryContainer": "#7A2454",
-    "onSecondaryContainer": "#FFD1EA",
-    "tertiary": "#A485F7",
+    "secondaryContainer": "#9999CC",
+    "onSecondaryContainer": "#000000",
+    "tertiary": "#CC6699",
     "onTertiary": "#000000",
-    "tertiaryContainer": "#4B2D80",
-    "onTertiaryContainer": "#E7CBFF",
+    "tertiaryContainer": "#9999FF",
+    "onTertiaryContainer": "#000000",
     "background": "#000000",
     "onBackground": "#FFCC99",
     "surface": "#000000",
     "onSurface": "#FFCC99",
-    "surfaceVariant": "#1A1A1A",
-    "onSurfaceVariant": "#CC99CC",
-    "outline": "#F2A65A",
-    "outlineVariant": "#5C3D1F",
+    "surfaceVariant": "#1F1F3D",
+    "onSurfaceVariant": "#FFCC99",
+    "outline": "#FF9900",
+    "outlineVariant": "#CC99CC",
     "scrim": "#000000",
     "inverseSurface": "#FFCC99",
     "inverseOnSurface": "#000000",
-    "inversePrimary": "#8A5F28"
+    "inversePrimary": "#FF9900"
   },
   "effects": {
     "metallic": {

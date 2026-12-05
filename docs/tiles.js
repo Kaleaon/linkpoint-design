@@ -1,9 +1,9 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["tiles"] = {
-  name: "Metro Tiles",
+  name: "Metro",
   nav: "TILES",
-  font: '"Open Sans","Segoe UI",sans-serif',
-  dfont: '"Open Sans","Segoe UI",sans-serif',
+  font: '"Segoe UI","Open Sans",sans-serif',
+  dfont: '"Segoe UI","Open Sans",sans-serif',
   s: { rs: "0px", rl: "0px", rp: "0px", navr: "0px", pad: "14px", tls: "0em" },
   look: {
     card: "flat",

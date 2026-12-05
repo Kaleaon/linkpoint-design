@@ -94,13 +94,13 @@ export default function SegmentedMeter({
           {showReadout && (
             <span
               style={{
-                font: `var(--ktheme-font-weight-medium, 600) var(--ktheme-font-size-small, 11px)/1 var(--ktheme-font-family, ${
+                font: `var(--ktheme-font-weight-medium, 600) var(--ktheme-font-size-small, 12px)/1 var(--ktheme-font-family, ${
                   t?.mfont || t?.font || '"JetBrains Mono", monospace'
                 })`,
                 fontFamily: `var(--ktheme-font-family, ${
                   t?.mfont || t?.font || '"JetBrains Mono", monospace'
                 })`,
-                fontSize: "var(--ktheme-font-size-small, 11px)",
+                fontSize: "var(--ktheme-font-size-small, 12px)",
                 fontWeight: "var(--ktheme-font-weight-medium, 600)",
                 lineHeight: "1",
                 color: V.ink,

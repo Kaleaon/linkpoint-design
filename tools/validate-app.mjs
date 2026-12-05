@@ -24,7 +24,7 @@ async function runTestSuite() {
   );
   console.log("LINKPOINT DESIGN SYSTEM: AUTOMATED VALIDATION SUITE");
   console.log(
-    "Testing All 9 Layouts, 24 Palettes, 22 Screens, Floaters & Parity"
+    "Testing All 9 Layouts, 37 Palettes, 22 Screens, Floaters & Parity"
   );
   console.log(
     "=================================================================\n"

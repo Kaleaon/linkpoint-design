@@ -65,7 +65,7 @@ function Readout({ V, t, label, value, onClick }) {
 const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 
 // Ported from the `isWorld` <sc-if> block (standalone 3D view, used by every
-// nav model except the Sweep Console's own scene — see ConsoleScene.jsx for
+// nav model except the LCARS pack's own scene — see ConsoleScene.jsx for
 // that one). Includes worn-HUD overlay + picker sheet and the crosshair
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {
@@ -109,8 +109,13 @@ export default function World3D() {
     const parentRect = container
       ? container.getBoundingClientRect()
       : e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - parentRect.left;
-    const y = e.clientY - parentRect.top;
+    // D42: keyboard activation carries no pointer position (clientX/Y are 0),
+    // so centre the menu on the figure itself instead of clamping to (115,115).
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = e.clientX || rect.left + rect.width / 2;
+    const py = e.clientY || rect.top + rect.height / 2;
+    const x = px - parentRect.left;
+    const y = py - parentRect.top;
     setPieMenu({
       target,
       x: Math.max(115, Math.min(parentRect.width - 115, x)),
@@ -185,13 +190,24 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Sunset Lamp v3", type: "object" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Sunset Lamp v3"
+        title="Tap, right-click, or press Enter for pie menu: Sunset Lamp v3"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Sunset Lamp v3"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Sunset Lamp v3", type: "object" }, e);
+          }
+        }}
+        className="world-pick"
         style={{
           position: "absolute",
           left: "20%",
           top: "36%",
           width: "36px",
           height: "82px",
+          "--pick-inset": "0 -4px",
           background: V.surf2,
           border: "1px solid " + V.outv,
           cursor: "pointer",
@@ -204,7 +220,16 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Roof Access Door", type: "object" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Roof Access Door"
+        title="Tap, right-click, or press Enter for pie menu: Roof Access Door"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Roof Access Door"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Roof Access Door", type: "object" }, e);
+          }
+        }}
         style={{
           position: "absolute",
           left: "56%",
@@ -221,13 +246,24 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Nyx Vaher", type: "avatar" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Nyx Vaher"
+        title="Tap, right-click, or press Enter for pie menu: Nyx Vaher"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Nyx Vaher"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Nyx Vaher", type: "avatar" }, e);
+          }
+        }}
+        className="world-pick"
         style={{
           position: "absolute",
           left: "37%",
           top: "52%",
           width: "19px",
           height: "42px",
+          "--pick-inset": "-1px -13px",
           background: V.pri,
           opacity: 0.85,
           cursor: "pointer",
@@ -240,13 +276,24 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Kit Sandalwood", type: "avatar" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Kit Sandalwood"
+        title="Tap, right-click, or press Enter for pie menu: Kit Sandalwood"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Kit Sandalwood"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Kit Sandalwood", type: "avatar" }, e);
+          }
+        }}
+        className="world-pick"
         style={{
           position: "absolute",
           left: "70%",
           top: "56%",
           width: "17px",
           height: "38px",
+          "--pick-inset": "-3px -14px",
           background: V.sec2,
           opacity: 0.85,
           cursor: "pointer",
@@ -259,7 +306,17 @@ export default function World3D() {
         onContextMenu={(e) =>
           openPieMenu({ name: "Sim Center Beacon", type: "object" }, e)
         }
-        title="Tap or Right-Click for Pie Menu: Sim Center Beacon"
+        title="Tap, right-click, or press Enter for pie menu: Sim Center Beacon"
+        role="button"
+        tabIndex={0}
+        aria-label="Open pie menu for Sim Center Beacon"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPieMenu({ name: "Sim Center Beacon", type: "object" }, e);
+          }
+        }}
+        className="world-pick"
         style={{
           position: "absolute",
           left: "50%",
@@ -267,6 +324,7 @@ export default function World3D() {
           width: "26px",
           height: "26px",
           margin: "-13px 0 0 -13px",
+          "--pick-inset": "-9px -4px -9px -14px",
           border: "1px solid " + V.pri,
           borderRadius: "50%",
           opacity: 0.8,
@@ -287,13 +345,13 @@ export default function World3D() {
       >
         {isAdvanced ? (
           <>
-            Da Boom &lt;128,128,26&gt;
+            Heliotrope &lt;128,64,42&gt;
             <br />
             draw 96m · 34 fps
           </>
         ) : (
           <>
-            Da Boom (Center)
+            Heliotrope (Center)
             <br />
             View distance 96m · Smooth (34 fps)
           </>
@@ -675,6 +733,10 @@ export default function World3D() {
           <div
             key={h.id}
             onPointerDown={(e) => actions.hudDrag(h.id, e)}
+            onKeyDown={(e) => actions.hudNudge(h.id, e)}
+            tabIndex={0}
+            role="group"
+            aria-label={h.name + " panel — arrow keys move it"}
             style={{
               position: "absolute",
               left: p.x + "px",
@@ -730,7 +792,7 @@ export default function World3D() {
                 role="button"
                 tabIndex={0}
                 aria-label="Close panel"
-                style={{ cursor: "pointer", display: "flex" }}
+                style={{ cursor: "pointer", display: "flex", position: "relative" }}
               >
                 <Icon name="x" size={12} />
               </KInteractive>
@@ -742,6 +804,12 @@ export default function World3D() {
                 gap: "3px",
                 padding: "5px",
                 height: h.h - 26 + "px",
+                // D115: the mockup renders this body content-box (no global
+                // box-sizing rule), so its box is h-16 and the panel h+6;
+                // the app's global `* { box-sizing: border-box; }` made it
+                // h-26 / h-4 here — every panel 10px shorter than vanilla,
+                // and the D76 close-x halo spilled 8px past the meter panel.
+                boxSizing: "content-box",
               }}
             >
               {Array.from({ length: n }, (_, i) => (
@@ -950,6 +1018,7 @@ export default function World3D() {
                 onClick={() => actions.setHudPicker(false)}
                 label="Done picking HUDs"
                 style={{
+                  position: "relative",
                   font: "400 11px/1 " + t.font,
                   color: V.ink2,
                   cursor: "pointer",
@@ -965,8 +1034,8 @@ export default function World3D() {
                 marginBottom: "6px",
               }}
             >
-              Tick a HUD to paint it over the world view. Drag its title bar to
-              move it.
+              Tick a HUD to paint it over the world view. Drag anywhere on the panel
+              — or focus it and use the arrow keys — to move it.
             </div>
             {HUDS.map((h) => {
               const on = !!state.hudOn[h.id];
@@ -1050,6 +1119,7 @@ export default function World3D() {
                 onClick={() => actions.setTargetPicker(false)}
                 label="Close target picker"
                 style={{
+                  position: "relative",
                   font: "400 11px/1 " + t.font,
                   color: V.ink2,
                   cursor: "pointer",
@@ -1196,7 +1266,7 @@ export default function World3D() {
               aria-label="Fly up"
               style={{
                 width: "44px",
-                height: "36px",
+                height: "44px",
                 background: state.cHeld === "up" ? V.pri : V.surf,
                 color:
                   state.cHeld === "up"
@@ -1224,7 +1294,7 @@ export default function World3D() {
               aria-label="Fly down"
               style={{
                 width: "44px",
-                height: "36px",
+                height: "44px",
                 background: state.cHeld === "dn" ? V.pri : V.surf,
                 color:
                   state.cHeld === "dn"
@@ -1249,7 +1319,7 @@ export default function World3D() {
               aria-label="Toggle run"
               style={{
                 width: "44px",
-                height: "36px",
+                height: "44px",
                 background: state.cRun ? V.ok || "#22c55e" : V.surf,
                 color: state.cRun
                   ? V.onok || V.onpri || "var(--onok, #fff)"
@@ -1272,7 +1342,7 @@ export default function World3D() {
               aria-label="Hide touch movement controls"
               style={{
                 width: "44px",
-                height: "26px",
+                height: "44px",
                 background: V.surf2,
                 color: V.ink2,
                 border: "1px solid " + V.outv,
@@ -1296,7 +1366,7 @@ export default function World3D() {
             position: "absolute",
             left: "14px",
             bottom: "14px",
-            height: "34px",
+            height: "44px",
             padding: "0 12px",
             background: "rgba(0,0,0,0.65)",
             border: "1px solid " + V.outv,
@@ -1448,6 +1518,7 @@ export function VirtualJoystick() {
       />
       <KInteractive
         label="Move forward"
+        className="dpad-btn"
         aria-label="Move forward"
         role="button"
         tabIndex={0}
@@ -1507,6 +1578,7 @@ export function VirtualJoystick() {
       </KInteractive>
       <KInteractive
         label="Move backward"
+        className="dpad-btn"
         aria-label="Move backward"
         role="button"
         tabIndex={0}
@@ -1566,6 +1638,7 @@ export function VirtualJoystick() {
       </KInteractive>
       <KInteractive
         label="Move left"
+        className="dpad-btn"
         aria-label="Move left"
         role="button"
         tabIndex={0}
@@ -1625,6 +1698,7 @@ export function VirtualJoystick() {
       </KInteractive>
       <KInteractive
         label="Move right"
+        className="dpad-btn"
         aria-label="Move right"
         role="button"
         tabIndex={0}

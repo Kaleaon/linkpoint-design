@@ -289,7 +289,7 @@ export default function Notices() {
                             style={{
                               font: "700 9px/1 " + t.mfont,
                               padding: "2px 5px",
-                              borderRadius: "3px",
+                              borderRadius: V.rs,
                               background: V.pri,
                               color: ink(V.pri, [V.bg, V.onpri, V.ink]),
                             }}

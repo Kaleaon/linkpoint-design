@@ -1,0 +1,97 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "stargate-atlantis",
+    "name": "Stargate Atlantis",
+    "description": "Atlantean blue glass and bronze",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "sci-fi",
+      "dark",
+      "blue",
+      "glass",
+      "bronze"
+    ],
+    "createdAt": "2026-12-05T04:46:48.000Z",
+    "updatedAt": "2026-12-05T04:46:48.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#D99A98",
+    "onError": "#1F1F1F",
+    "errorContainer": "#93000A",
+    "onErrorContainer": "#FFDAD6",
+    "primary": "#C7A56A",
+    "onPrimary": "#0B1B2E",
+    "primaryContainer": "#8A6E3D",
+    "onPrimaryContainer": "#FFF9ED",
+    "secondary": "#6FCFE8",
+    "onSecondary": "#001E2B",
+    "secondaryContainer": "#136277",
+    "onSecondaryContainer": "#FFFFFF",
+    "tertiary": "#E8D7A3",
+    "onTertiary": "#0B1B2E",
+    "tertiaryContainer": "#CCA633",
+    "onTertiaryContainer": "#0B1B2E",
+    "background": "#0B1B2E",
+    "onBackground": "#E8EFF7",
+    "surface": "#133355",
+    "onSurface": "#E8EFF7",
+    "surfaceVariant": "#1A4068",
+    "onSurfaceVariant": "#8FB0CC",
+    "outline": "#609ED7",
+    "outlineVariant": "#255E92",
+    "scrim": "#000000",
+    "inverseSurface": "#E8EFF7",
+    "inverseOnSurface": "#0B1B2E",
+    "inversePrimary": "#8A6E3D"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "standard",
+        "cornerStyle": "rounded",
+        "panelRadius": 10,
+        "controlRadius": 8,
+        "borderWidth": 1,
+        "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.06em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 10,
+        "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 8,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 8
+      },
+      "cameraHud": {
+        "panelRadius": 10,
+        "buttonRadius": 8,
+        "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "10px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

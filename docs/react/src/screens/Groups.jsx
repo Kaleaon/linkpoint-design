@@ -236,7 +236,7 @@ export default function Groups() {
                           style={{
                             font: "600 10px/1 " + t.mfont,
                             padding: "2px 6px",
-                            borderRadius: "3px",
+                            borderRadius: V.rs,
                             background: V.surf2,
                             color: V.pri,
                             border: "1px solid " + V.outv,
@@ -248,7 +248,7 @@ export default function Groups() {
                           style={{
                             font: "600 10px/1 " + t.mfont,
                             padding: "2px 6px",
-                            borderRadius: "3px",
+                            borderRadius: V.rs,
                             background: V.surf2,
                             color: V.ink2,
                             border: "1px solid " + V.outv,
@@ -261,7 +261,7 @@ export default function Groups() {
                             style={{
                               font: "700 10px/1 " + t.mfont,
                               padding: "2px 6px",
-                              borderRadius: "3px",
+                              borderRadius: V.rs,
                               background: V.pri,
                               color: ink(V.pri, [V.bg, V.onpri, V.ink]),
                             }}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linkpoint design samples — LCARS Sweep (Radar) + Zune Pivot</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: #101014; color: #e8e8ec;
+    font-family: "Segoe UI", "Open Sans", system-ui, sans-serif;
+  }
+  h1 { font-weight: 300; font-size: 28px; margin: 0 0 4px; }
+  h2 { font-weight: 300; font-size: 22px; margin: 28px 0 6px; }
+  p.note { color: #a9a9b3; max-width: 72ch; line-height: 1.45; }
+  code { color: #f0a30a; }
+
+  /* ================= LCARS Sweep frame =================
+     Grammar per the Ktheme LCARS TNG panels study:
+     pure black field, content open on black (no rounded cards),
+     thick frame bars with pill caps, 90-degree elbows on panels,
+     left-aligned ALL-CAPS panel title + numeric code in the top bar,
+     filled segment + black label = actionable,
+     coloured text on black = readout. Red only as warning text. */
+  .lcars {
+    background: #000; color: #ffcc99;
+    font-family: "Antonio", "Segoe UI Condensed", "Arial Narrow", sans-serif;
+    padding: 0; max-width: 880px; overflow: hidden;
+    border: 1px solid #333;
+  }
+  .lcars .topbar {
+    display: flex; align-items: stretch; gap: 4px; height: 34px;
+  }
+  .lcars .topbar .bar {
+    background: #ff9900; flex: 1;
+    border-radius: 0 17px 17px 0;
+    display: flex; align-items: center; padding: 0 14px;
+    color: #000; letter-spacing: .12em; font-size: 17px;
+  }
+  .lcars .topbar .cap {
+    background: #cc99cc; width: 90px;
+    border-radius: 17px 0 0 17px;
+  }
+  .lcars .body { display: flex; gap: 4px; margin-top: 4px; }
+  .lcars .rail {
+    width: 118px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .lcars .rail button {
+    font: inherit; text-align: right; border: 0; cursor: pointer;
+    padding: 8px 10px; color: #000; letter-spacing: .08em; font-size: 14px;
+    background: #9999cc;
+  }
+  .lcars .rail button:nth-child(1) { background: #ff9900; border-radius: 0 0 0 26px; padding-bottom: 14px; }
+  .lcars .rail button:nth-child(2) { background: #cc99cc; }
+  .lcars .rail button:nth-child(3) { background: #ffcc99; }
+  .lcars .rail button:nth-child(4) { background: #cc6699; }
+  .lcars .rail button:nth-child(5) { background: #9999ff; border-radius: 0 0 0 26px; padding-bottom: 14px; }
+  .lcars .rail button[aria-current="page"] { outline: 3px solid #fff; outline-offset: -3px; }
+  .lcars .rail .filler { flex: 1; background: #ff9900; border-radius: 0 0 0 26px; min-height: 26px; }
+  .lcars .stage { flex: 1; padding: 10px 14px; position: relative; }
+  /* faint grid behind the central diagram only */
+  .lcars .stage::before {
+    content: ""; position: absolute; inset: 44px 14px 90px 14px;
+    background:
+      repeating-linear-gradient(0deg, rgba(153,153,255,.13) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(153,153,255,.13) 0 1px, transparent 1px 34px);
+    pointer-events: none;
+  }
+  .lcars .diagram { position: relative; display: flex; justify-content: center; padding: 8px 0 2px; }
+  .lcars .readouts { position: relative; display: flex; gap: 34px; flex-wrap: wrap; margin-top: 6px; }
+  .lcars .ro { font-size: 14px; letter-spacing: .1em; }
+  .lcars .ro .k { color: #9999ff; display: block; font-size: 12px; }
+  .lcars .ro .v { color: #ffcc99; font-size: 20px; }
+  .lcars .warn { color: #ff6666; }
+  .lcars .datacol { width: 128px; font-size: 12.5px; line-height: 1.9; letter-spacing: .08em; color: #9999cc; padding-top: 8px; }
+  .lcars .datacol b { color: #ffcc99; font-weight: 400; }
+  .lcars .statusline { margin-top: 10px; font-size: 13px; letter-spacing: .1em; color: #cc99cc; }
+
+  /* ================= Zune Pivot =================
+     Grammar per the Ktheme Metro-Zune study:
+     black field, Segoe light lowercase labels, label IS the control,
+     colour-only selection (full fg vs dimmed), next label peeks,
+     headers + content slide as one strip, no parallax on the pivot,
+     no chrome/cards/shadows, cyclical wrap. */
+  .zune {
+    background: #000; color: #fff; max-width: 880px; overflow: hidden;
+    border: 1px solid #333; padding: 18px 0 26px;
+    font-family: "Segoe UI", "Open Sans", system-ui, sans-serif;
+  }
+  .zune .apptitle {
+    font-size: 12px; letter-spacing: .32em; text-transform: uppercase;
+    color: #fff; padding: 0 24px; margin-bottom: 2px;
+  }
+  .zune .viewport { overflow: hidden; }
+  .zune .strip {
+    display: flex; transition: transform .28s cubic-bezier(.1,.9,.2,1);
+    will-change: transform;
+  }
+  .zune .pane { flex: 0 0 78%; padding-right: 6%; }
+  .zune .pane h3 {
+    font-size: 54px; font-weight: 200; margin: 0 0 10px 24px;
+    text-transform: lowercase; letter-spacing: -.01em; white-space: nowrap;
+    cursor: pointer; color: rgba(255,255,255,.5);
+  }
+  .zune .pane.active h3 { color: #fff; }
+  .zune .pane ul { list-style: none; margin: 0; padding: 0 0 0 24px; }
+  .zune .pane li { font-size: 19px; font-weight: 300; padding: 5px 0; color: #e6e6e6; }
+  .zune .pane li .sub { display: block; font-size: 13.5px; color: #9a9a9a; }
+  .zune .pane li .accent { color: #d83b01; }
+  .zune .controls { padding: 14px 24px 0; display: flex; gap: 10px; }
+  .zune .controls button {
+    font: inherit; font-size: 14px; font-weight: 300; text-transform: lowercase;
+    background: none; border: 1px solid #555; color: #fff; padding: 6px 16px; cursor: pointer;
+  }
+  .zune .hint { padding: 8px 24px 0; color: #8a8a8a; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>Linkpoint design samples</h1>
+<p class="note">Working samples built to the governing standards: the
+<strong>Ktheme LCARS TNG panels study</strong> (Sweep layout) and the
+<strong>Ktheme Metro-Zune study</strong> (Tiles layout + pivot contract in
+<code>layouts.v1.json</code>). Both frames are live: the LCARS rail switches
+screens, and the Zune header slides. Index: <code>README.md</code> in this
+folder; backlog: <code>design-ideas.md</code> beside this file.</p>
+
+<h2>A — LCARS Sweep · Radar</h2>
+<div class="lcars" role="region" aria-label="LCARS Sweep console sample, Radar screen">
+  <div class="topbar">
+    <div class="cap" aria-hidden="true"></div>
+    <div class="bar"><span id="lcars-title">RADAR · 1020</span></div>
+  </div>
+  <div class="body">
+    <nav class="rail" aria-label="Linkpoint screens">
+      <button type="button" data-screen="3D VIEW · 1010">3D VIEW</button>
+      <button type="button" data-screen="CHAT · 2010">CHAT</button>
+      <button type="button" data-screen="RADAR · 1020" aria-current="page">RADAR</button>
+      <button type="button" data-screen="FRIENDS · 2020">FRIENDS</button>
+      <button type="button" data-screen="INVENTORY · 3010">INVENTORY</button>
+      <div class="filler" aria-hidden="true"></div>
+    </nav>
+    <div class="stage">
+      <div class="diagram" aria-hidden="true">
+        <svg width="300" height="190" viewBox="0 0 300 190">
+          <circle cx="150" cy="95" r="82" fill="none" stroke="#9999ff" stroke-width="1.5"/>
+          <circle cx="150" cy="95" r="54" fill="none" stroke="#9999ff" stroke-width="1"/>
+          <circle cx="150" cy="95" r="26" fill="none" stroke="#9999ff" stroke-width="1"/>
+          <line x1="150" y1="13" x2="150" y2="177" stroke="#9999ff" stroke-width="1"/>
+          <line x1="68" y1="95" x2="232" y2="95" stroke="#9999ff" stroke-width="1"/>
+          <circle cx="150" cy="95" r="4" fill="#ffcc99"/>
+          <circle cx="196" cy="62" r="4" fill="#ff9900"/>
+          <circle cx="112" cy="128" r="4" fill="#ff9900"/>
+          <circle cx="178" cy="140" r="4" fill="#cc6699"/>
+          <circle cx="98" cy="52" r="4" fill="#cc6699"/>
+        </svg>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="k">NEARBY AVATARS</span><span class="v">12</span></div>
+        <div class="ro"><span class="k">RANGE</span><span class="v">96 M</span></div>
+        <div class="ro"><span class="k">REGION</span><span class="v">LINKPOINT-1</span></div>
+        <div class="ro"><span class="k">LINK STATUS</span><span class="v">CONNECTED</span></div>
+        <div class="ro"><span class="k">DRAW DISTANCE</span><span class="v warn">AT LIMIT</span></div>
+      </div>
+      <div class="statusline" id="lcars-status">READOUTS ARE LABELLED TEXT ON BLACK · FILLED SEGMENTS ARE THE CONTROLS</div>
+    </div>
+    <div class="datacol" aria-hidden="true">
+      OBJ <b>0042</b><br>OBJ <b>0117</b><br>OBJ <b>0231</b><br>
+      OBJ <b>0308</b><br>OBJ <b>0455</b><br>OBJ <b>0512</b><br>
+      SIG <b>98.2</b><br>SIG <b>97.6</b><br>SIG <b>99.1</b>
+    </div>
+  </div>
+</div>
+<p class="note">Sweep rules on display: black field, nothing boxed in cards,
+title left-aligned with its screen code, every rail segment labelled with the
+real screen it opens, readouts labelled, red used once — as warning text, not
+a filled panel.</p>
+
+<h2>B — Zune Pivot · linkpoint sections</h2>
+<div class="zune" role="region" aria-label="Zune pivot sample">
+  <div class="apptitle">Linkpoint</div>
+  <div class="viewport">
+    <div class="strip" id="zune-strip">
+      <section class="pane active" data-name="3d">
+        <h3 tabindex="0">3d</h3>
+        <ul>
+          <li>resume where you left off<span class="sub">linkpoint-1 · ground level</span></li>
+          <li>nearby parcels<span class="sub">4 within draw distance</span></li>
+          <li><span class="accent">teleport history</span><span class="sub">last visited first</span></li>
+        </ul>
+      </section>
+      <section class="pane" data-name="chat">
+        <h3 tabindex="0">chat</h3>
+        <ul>
+          <li>local chat<span class="sub">12 nearby</span></li>
+          <li>group notices<span class="sub"><span class="accent">2 new</span></span></li>
+          <li>conversations<span class="sub">friends list is under people</span></li>
+        </ul>
+      </section>
+      <section class="pane" data-name="radar">
+        <h3 tabindex="0">radar</h3>
+        <ul>
+          <li>12 nearby avatars<span class="sub">within 96 m · vertical list only in the pivot</span></li>
+          <li><span class="accent">open full radar</span><span class="sub">tap-through page — a pannable map never lives inside a pivot</span></li>
+        </ul>
+      </section>
+      <section class="pane" data-name="people">
+        <h3 tabindex="0">people</h3>
+        <ul>
+          <li>friends<span class="sub">online first</span></li>
+          <li>groups<span class="sub">notices live here too</span></li>
+          <li>mute list<span class="sub">quiet, at the end</span></li>
+        </ul>
+      </section>
+      <section class="pane" data-name="inventory">
+        <h3 tabindex="0">inventory</h3>
+        <ul>
+          <li>recent items<span class="sub">newest first</span></li>
+          <li>outfits<span class="sub">saved looks</span></li>
+          <li>transactions<span class="sub">balance and history</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" id="zune-prev">‹ prev</button>
+    <button type="button" id="zune-next">next ›</button>
+  </div>
+  <div class="hint">click a label to jump straight to it · ‹ › steps one section ·
+    the row wraps — inventory steps forward to 3d · selection is colour only:
+    same size, same weight, no underline, no pill</div>
+</div>
+
+<script>
+(function () {
+  /* LCARS rail: segments are controls; switching updates the coded title. */
+  var title = document.getElementById('lcars-title');
+  var status = document.getElementById('lcars-status');
+  document.querySelectorAll('.lcars .rail button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.lcars .rail button').forEach(function (x) {
+        x.removeAttribute('aria-current');
+      });
+      b.setAttribute('aria-current', 'page');
+      title.textContent = b.getAttribute('data-screen');
+      status.textContent = 'NOW SHOWING · ' + b.getAttribute('data-screen') +
+        ' · SAMPLE SWITCHES THE TITLE ONLY — PANEL CONTENT IS RADAR\u2019S';
+    });
+  });
+
+  /* Zune pivot: strip translates so the active pane sits at the left margin;
+     each pane is 84% of the strip's frame (78% + 6% gap), so the next
+     label and a sliver of its content peek at the right edge. */
+  var strip = document.getElementById('zune-strip');
+  var panes = Array.prototype.slice.call(strip.children);
+  var i = 0;
+  function go(n) {
+    i = ((n % panes.length) + panes.length) % panes.length; /* cyclical */
+    panes.forEach(function (p, k) { p.classList.toggle('active', k === i); });
+    strip.style.transform = 'translateX(' + (-i * 84) + '%)';
+  }
+  document.getElementById('zune-next').addEventListener('click', function () { go(i + 1); });
+  document.getElementById('zune-prev').addEventListener('click', function () { go(i - 1); });
+  panes.forEach(function (p, k) {
+    p.querySelector('h3').addEventListener('click', function () { go(k); });
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>

@@ -88,6 +88,9 @@ export default function ChipRow({ style }) {
                     borderRadius: "4px",
                     flex: "none",
                     background: n === "Nyx Vaher" ? V.ok : V.ink2,
+                    ...(active
+                      ? { boxShadow: "0 0 0 1px " + V.onpriC }
+                      : null),
                   }}
                 />
                 <span

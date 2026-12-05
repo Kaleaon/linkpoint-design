@@ -58,6 +58,24 @@ export default function DeviceFrame() {
         </div>
         <BottomTabs />
         <TileNav />
+        {state.layout === "pipboy" ? (
+          // CRT screen treatment for the Pip-Boy skin: scanlines + vignette
+          // over the whole screen. The casing hardware (bezel, screws, knob)
+          // stays in the vanilla stage per this file's header note.
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              zIndex: 300,
+              backgroundImage:
+                "repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)",
+              boxShadow:
+                "inset 0 0 90px rgba(0,0,0,.40), inset 0 0 14px rgba(0,0,0,.35)",
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "bauhaus",
+    "name": "Bauhaus",
+    "description": "Primary geometry: red, blue and yellow on cream, black rules",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "classic",
+      "light",
+      "primary",
+      "geometric",
+      "modernist"
+    ],
+    "createdAt": "2026-12-03T21:00:00.000Z",
+    "updatedAt": "2026-12-03T21:00:00.000Z"
+  },
+  "darkMode": false,
+  "colorScheme": {
+    "error": "#8F1D2C",
+    "onError": "#FFFFFF",
+    "errorContainer": "#6B1220",
+    "onErrorContainer": "#FFD9DE",
+    "primary": "#BE1E28",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#9E1B25",
+    "onPrimaryContainer": "#FFE9E4",
+    "secondary": "#1D4F9C",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#173F7A",
+    "onSecondaryContainer": "#D9E8FF",
+    "tertiary": "#3D3D38",
+    "onTertiary": "#FFFFFF",
+    "tertiaryContainer": "#2E2E2A",
+    "onTertiaryContainer": "#EDEDE6",
+    "background": "#F2EDE4",
+    "onBackground": "#141414",
+    "surface": "#FAF6EC",
+    "onSurface": "#141414",
+    "surfaceVariant": "#E9E2D0",
+    "onSurfaceVariant": "#4A4A44",
+    "outline": "#6E675A",
+    "outlineVariant": "#8F8672",
+    "scrim": "#000000",
+    "inverseSurface": "#141414",
+    "inverseOnSurface": "#FAF6EC",
+    "inversePrimary": "#9E1B25"
+  },
+  "effects": {
+    "metallic": {
+      "enabled": false,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0
+    },
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "typography": {
+    "fontFamily": "\"Jost\", \"Futura\", sans-serif",
+    "fontSize": {
+      "small": 12,
+      "medium": 16,
+      "large": 20,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": 1.55,
+    "letterSpacing": 0
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "terminal-bar",
+        "cornerStyle": "sharp",
+        "panelRadius": 4,
+        "controlRadius": 4,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 4,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 4,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 4
+      },
+      "cameraHud": {
+        "panelRadius": 4,
+        "buttonRadius": 4,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+      },
+      "sweep": {
+        "elbowWidth": 28,
+        "titleCapRadius": "4px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

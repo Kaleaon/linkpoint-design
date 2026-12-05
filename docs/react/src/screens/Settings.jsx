@@ -38,7 +38,6 @@ export default function Settings() {
     color: V.ink,
     border: "1px solid " + V.outv,
     font: "600 12px/1 " + t.font,
-    outline: "none",
     cursor: "pointer",
   };
 
@@ -196,10 +195,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-draw" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Draw Distance
                 </label>
                 <select
+                  id="pref-draw"
                   value={prefs.draw}
                   onChange={(e) => actions.setPref("draw", e.target.value)}
                   style={selectStyle}
@@ -215,10 +215,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-quality" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Quality Preset
                 </label>
                 <select
+                  id="pref-quality"
                   value={prefs.quality}
                   onChange={(e) => actions.setPref("quality", e.target.value)}
                   style={selectStyle}
@@ -233,10 +234,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-fps" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Target Framerate
                 </label>
                 <select
+                  id="pref-fps"
                   value={prefs.fps}
                   onChange={(e) => actions.setPref("fps", e.target.value)}
                   style={selectStyle}
@@ -251,10 +253,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-complexity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Max Avatar Complexity (ARC)
                 </label>
                 <select
+                  id="pref-complexity"
                   value={prefs.complexity}
                   onChange={(e) =>
                     actions.setPref("complexity", e.target.value)
@@ -282,6 +285,7 @@ export default function Settings() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
                   font: "500 12px/1 " + t.font,
@@ -301,6 +305,7 @@ export default function Settings() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
                   font: "500 12px/1 " + t.font,
@@ -360,10 +365,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-volume" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Master Volume
                 </label>
                 <select
+                  id="pref-volume"
                   value={prefs.volume}
                   onChange={(e) => actions.setPref("volume", e.target.value)}
                   style={selectStyle}
@@ -379,9 +385,9 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Voice Chat System
-                </label>
+                </div>
                 <div
                   style={{
                     display: "flex",
@@ -400,6 +406,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-voice"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
@@ -423,6 +432,7 @@ export default function Settings() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
                   font: "500 12px/1 " + t.font,
@@ -482,10 +492,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-bandwidth" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Maximum Bandwidth
                 </label>
                 <select
+                  id="pref-bandwidth"
                   value={prefs.bandwidth}
                   onChange={(e) => actions.setPref("bandwidth", e.target.value)}
                   style={selectStyle}
@@ -506,10 +517,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-cacheLimit" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Disk Cache Capacity
                 </label>
                 <select
+                  id="pref-cacheLimit"
                   value={prefs.cacheLimit}
                   onChange={(e) =>
                     actions.setPref("cacheLimit", Number(e.target.value))
@@ -585,10 +597,11 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label htmlFor="pref-maturity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Maturity Rating Access
                 </label>
                 <select
+                  id="pref-maturity"
                   value={prefs.maturity}
                   onChange={(e) => actions.setPref("maturity", e.target.value)}
                   style={selectStyle}
@@ -604,9 +617,9 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   RestrainedLove (RLV) Protocol
-                </label>
+                </div>
                 <div
                   style={{
                     display: "flex",
@@ -625,6 +638,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-rlv"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
@@ -679,9 +695,9 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Interface Density
-                </label>
+                </div>
                 <div
                   style={{
                     display: "flex",
@@ -700,6 +716,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-dense"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",
@@ -713,9 +732,9 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Large Type Display
-                </label>
+                </div>
                 <div
                   style={{
                     display: "flex",
@@ -734,6 +753,9 @@ export default function Settings() {
                   <label
                     htmlFor="pref-largetype"
                     style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
                       font: "500 12px/1 " + t.font,
                       color: V.ink,
                       cursor: "pointer",

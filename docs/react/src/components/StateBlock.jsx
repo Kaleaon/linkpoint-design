@@ -50,7 +50,7 @@ export class GlobalErrorBoundary extends Component {
               flex: "none",
               borderRadius: "12px",
               border: "1px solid var(--err, #FF6C6C)",
-              background: "rgba(255,108,108,0.1)",
+              background: "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -72,7 +72,11 @@ export class GlobalErrorBoundary extends Component {
             style={{
               maxWidth: "320px",
               font: "400 12px/1.6 sans-serif",
-              color: "rgba(255,255,255,0.7)",
+              // D153: was hardcoded white .7 — unreadable on light palette
+              // bgs (7/37 below 4.5). V.ink2 arrives as a prop from
+              // ScreenBody (the boundary is a class, no hooks); fallback
+              // is the default palette's ink2.
+              color: this.props.ink2 || "#A7C8BC",
             }}
           >
             {this.state.error?.message ||

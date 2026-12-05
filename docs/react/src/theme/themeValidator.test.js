@@ -114,6 +114,125 @@ describe("validateThemeJson", () => {
     ).toBe(true);
   });
 
+  // D81: onerr is optional — a v1 theme saved before it existed (the
+  // 11-token shape above) stays valid, and the base palette supplies the
+  // value at runtime via the computeThemeTokens merge.
+  it("accepts a v1 theme that predates the optional onerr token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.onerr).toBeUndefined();
+  });
+
+  it("normalizes a present optional onerr token", () => {
+    const withOnerr = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onerr: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withOnerr));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.onerr).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional onerr token", () => {
+    const badOnerr = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onerr: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badOnerr));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("onerr"))).toBe(true);
+  });
+
+  // D82: onok is optional for the same reason as onerr (D81) — a v1 theme
+  // saved before it existed stays valid; the base palette supplies it.
+  it("accepts a v1 theme that predates the optional onok token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.onok).toBeUndefined();
+  });
+
+  it("normalizes a present optional onok token", () => {
+    const withOnok = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onok: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withOnok));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.onok).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional onok token", () => {
+    const badOnok = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onok: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badOnok));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("onok"))).toBe(true);
+  });
+
+  // D85: onwarn is optional for the same reason as onerr (D81) and onok
+  // (D82) — a v1 theme saved before it existed stays valid; the base
+  // palette supplies it.
+  it("accepts a v1 theme that predates the optional onwarn token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.onwarn).toBeUndefined();
+  });
+
+  it("normalizes a present optional onwarn token", () => {
+    const withOnwarn = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onwarn: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withOnwarn));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.onwarn).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional onwarn token", () => {
+    const badOnwarn = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, onwarn: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badOnwarn));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("onwarn"))).toBe(true);
+  });
+
+  // D207: muted is optional for the same reason as onwarn (D85) —
+  // a v1 theme saved before it existed stays valid; the base
+  // palette supplies it.
+  it("accepts a v1 theme that predates the optional muted token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.muted).toBeUndefined();
+  });
+
+  it("normalizes a present optional muted token", () => {
+    const withMuted = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, muted: "#1f1" },
+    };
+    const result = validateThemeJson(JSON.stringify(withMuted));
+    expect(result.valid).toBe(true);
+    expect(result.theme.colors.muted).toBe("#11FF11");
+  });
+
+  it("rejects a malformed optional muted token", () => {
+    const badMuted = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, muted: "not-a-color" },
+    };
+    const result = validateThemeJson(JSON.stringify(badMuted));
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes("muted"))).toBe(true);
+  });
+
   it("rejects malformed hex color codes", () => {
     const badHex = {
       ...VALID_THEME_OBJ,

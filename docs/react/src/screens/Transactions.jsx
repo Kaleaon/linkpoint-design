@@ -539,7 +539,6 @@ export default function Transactions() {
             flex: 1,
             background: "transparent",
             border: "none",
-            outline: "none",
             color: V.ink,
             font: "400 12.5px/1.4 " + t.font,
           }}
@@ -677,7 +676,7 @@ export default function Transactions() {
                           style={{
                             font: "600 10px/1 " + (t.mfont || t.font),
                             padding: "2px 6px",
-                            borderRadius: "3px",
+                            borderRadius: V.rs,
                             background: V.surf2,
                             color: V.ink2,
                             border: "1px solid " + V.outv,
@@ -689,7 +688,7 @@ export default function Transactions() {
                           style={{
                             font: "600 10px/1 " + (t.mfont || t.font),
                             padding: "2px 6px",
-                            borderRadius: "3px",
+                            borderRadius: V.rs,
                             background: V.surf2,
                             color: V.ink2,
                             border: "1px solid " + V.outv,

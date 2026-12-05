@@ -27,16 +27,17 @@ describe("ConsoleFrame component telemetry", () => {
       </AppProvider>
     );
 
-    // Initial tick = 0
-    // Plate text: String(4471 + 0) + "-" + String(0).padStart(2, "0") = "4471-00"
+    // The plate is the frame's fixed identifier: "4471-00" at every tick.
+    // (It used to be derived from the tick and renumbered itself every
+    // second — this test previously pinned that bug.)
     expect(container.textContent).toContain("4471-00");
 
-    // Advance 1 second (tick = 1)
+    // Advance 1 second (tick = 1): telemetry moves, the plate does not.
     act(() => {
       vi.advanceTimersByTime(1000);
     });
 
-    // Plate text: String(4471 + 1) + "-" + String(1).padStart(2, "0") = "4472-01"
-    expect(container.textContent).toContain("4472-01");
+    expect(container.textContent).toContain("4471-00");
+    expect(container.textContent).not.toContain("4472-01");
   });
 });

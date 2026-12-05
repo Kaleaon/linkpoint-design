@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["glass"] = {
-  name: "Aero Glass",
+  name: "Frutiger Aero",
   nav: "TABS",
   font: '"Nunito Sans",sans-serif',
   dfont: '"Nunito Sans",sans-serif',

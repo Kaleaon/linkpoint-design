@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
-import LinkpointLogo from "../components/LinkpointLogo.jsx";
+import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 
@@ -99,7 +99,7 @@ export default function Login() {
             <span>{animatedLogo ? "ANIMATED" : "STATIC"}</span>
           </div>
 
-          <LinkpointLogo
+          <LinkpointCanvasLogo
             animated={animatedLogo}
             showTitle={true}
             width="100%"
@@ -199,13 +199,17 @@ export default function Login() {
                       aria-label={"Select grid " + g.label}
                       style={{
                         flex: "1 1 80px",
+                        minHeight: "44px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                         textAlign: "center",
                         padding: "7px 4px",
                         border: "1px solid " + (active ? V.pri : V.outv),
                         borderRadius: V.rs,
                         font: "600 10px/1 " + t.font,
                         letterSpacing: ".04em",
-                        color: active ? V.pri : V.ink2,
+                        color: active ? V.onpriC : V.ink2,
                         background: active ? V.priC : "transparent",
                         cursor: "pointer",
                       }}
@@ -227,6 +231,10 @@ export default function Login() {
                   aria-label="Add custom grid"
                   style={{
                     flex: "1 1 80px",
+                    minHeight: "44px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                     textAlign: "center",
                     padding: "7px 4px",
                     border: "1px dashed " + V.outv,
@@ -270,8 +278,8 @@ export default function Login() {
                       onChange={(e) => actions.setAddGridName(e.target.value)}
                       placeholder="grid name"
                       style={{
-                        minHeight: "36px",
-                        height: "36px",
+                        minHeight: "44px",
+                        height: "44px",
                         width: "100%",
                         boxSizing: "border-box",
                         display: "flex",
@@ -294,8 +302,8 @@ export default function Login() {
                       onChange={(e) => actions.setAddGridHost(e.target.value)}
                       placeholder="login URI (e.g. login.example.com:8002)"
                       style={{
-                        minHeight: "36px",
-                        height: "36px",
+                        minHeight: "44px",
+                        height: "44px",
                         width: "100%",
                         boxSizing: "border-box",
                         display: "flex",
@@ -325,6 +333,10 @@ export default function Login() {
                       aria-label="Cancel adding grid"
                       style={{
                         flex: 1,
+                        minHeight: "44px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                         textAlign: "center",
                         padding: "7px 0",
                         border: "1px solid " + V.outv,
@@ -350,6 +362,10 @@ export default function Login() {
                       aria-label="Save custom grid"
                       style={{
                         flex: 1,
+                        minHeight: "44px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                         textAlign: "center",
                         padding: "7px 0",
                         borderRadius: V.rs,
@@ -372,18 +388,20 @@ export default function Login() {
             <FormField
               label="SAVED PROFILE"
               description="Select a saved avatar profile"
+              id="pref-saved-profile"
             >
               <div
                 style={{ display: "flex", gap: "6px", alignItems: "center" }}
               >
                 <select
+                  id="pref-saved-profile"
+                  aria-describedby="pref-saved-profile-desc"
                   value={state.selectedAccountId || ""}
                   onChange={(e) => actions.selectAccountProfile(e.target.value)}
-                  aria-label="Select saved account profile"
                   style={{
                     flex: 1,
-                    minHeight: "36px",
-                    height: "36px",
+                    minHeight: "44px",
+                    height: "44px",
                     boxSizing: "border-box",
                     padding: "0 10px",
                     border: "1px solid " + V.outv,
@@ -391,7 +409,6 @@ export default function Login() {
                     background: V.bg,
                     font: "400 12px/1 " + t.font,
                     color: V.ink,
-                    outline: "none",
                     cursor: "pointer",
                   }}
                 >
@@ -418,7 +435,7 @@ export default function Login() {
                     aria-label="Remove Profile"
                     title="Remove Profile"
                     style={{
-                      height: "36px",
+                      height: "44px",
                       padding: "0 10px",
                       border: "1px solid " + V.err,
                       borderRadius: V.rs,
@@ -449,8 +466,8 @@ export default function Login() {
               placeholder="e.g. Ruth Resident"
               aria-label="Avatar Name"
               style={{
-                minHeight: "36px",
-                height: "36px",
+                minHeight: "44px",
+                height: "44px",
                 width: "100%",
                 boxSizing: "border-box",
                 display: "flex",
@@ -474,8 +491,8 @@ export default function Login() {
                 placeholder="••••••••"
                 aria-label="Password"
                 style={{
-                  minHeight: "36px",
-                  height: "36px",
+                  minHeight: "44px",
+                  height: "44px",
                   width: "100%",
                   boxSizing: "border-box",
                   display: "flex",
@@ -505,7 +522,7 @@ export default function Login() {
               aria-label="Save Profile"
               style={{
                 flex: 1,
-                height: "34px",
+                height: "44px",
                 borderRadius: V.rs,
                 background: V.surf2,
                 color: V.pri,
@@ -549,7 +566,7 @@ export default function Login() {
             }
             style={{
               marginTop: "10px",
-              height: "42px",
+              height: "44px",
               borderRadius: V.rs,
               background: V.pri,
               color: V.onpri,
@@ -560,7 +577,6 @@ export default function Login() {
               font: "700 12px/1 " + t.font,
               letterSpacing: ".22em",
               cursor: "pointer",
-              opacity: state.loginBusy ? 0.7 : 1,
             }}
           >
             <Icon name="power" size={16} />
@@ -584,7 +600,7 @@ export default function Login() {
             aria-label="Open Settings"
             style={{
               marginTop: "6px",
-              height: "40px",
+              height: "44px",
               borderRadius: V.rs,
               background: V.surf2,
               color: V.pri,

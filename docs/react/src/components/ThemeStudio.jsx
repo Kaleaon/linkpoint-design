@@ -6,6 +6,7 @@ import {
 import { lum, ratio } from "../theme/color.js";
 import { AppContext } from "../context/AppContext.jsx";
 import { EDITABLE_THEME_TOKENS } from "../theme/customTheme.js";
+import { PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
 
 function StandaloneThemeStudio() {
@@ -90,22 +91,33 @@ function StandaloneThemeStudio() {
             />
           </label>
           <div className="theme-colors">
-            {EDITABLE_THEME_TOKENS.map(([key, label]) => (
-              <label className="color-field" key={key}>
-                <span>{label}</span>
-                <span className="color-control">
-                  <input
-                    type="color"
-                    value={theme.colors[key]}
-                    onChange={(e) =>
-                      actions.setThemeColor?.(key, e.target.value)
-                    }
-                    aria-label={`${label} color`}
-                  />
-                  <code>{theme.colors[key].toUpperCase()}</code>
-                </span>
-              </label>
-            ))}
+            {EDITABLE_THEME_TOKENS.map(([key, label]) => {
+              // D81/D82/D85: an imported/saved theme may predate an optional token
+              // (onerr, onok, onwarn). The effective value is the base palette's — the
+              // runtime merge fills a missing key from it — so the editor
+              // shows that until the user picks a colour, instead of
+              // crashing on theme.colors[key].toUpperCase().
+              const value =
+                theme.colors[key] ??
+                PALETTES[state.palette]?.c?.[key] ??
+                "#FFFFFF";
+              return (
+                <label className="color-field" key={key}>
+                  <span>{label}</span>
+                  <span className="color-control">
+                    <input
+                      type="color"
+                      value={value}
+                      onChange={(e) =>
+                        actions.setThemeColor?.(key, e.target.value)
+                      }
+                      aria-label={`${label} color`}
+                    />
+                    <code>{value.toUpperCase()}</code>
+                  </span>
+                </label>
+              );
+            })}
           </div>
           <div className="theme-actions">
             <button onClick={actions.saveTheme}>SAVE TO DEVICE</button>
@@ -121,6 +133,8 @@ function StandaloneThemeStudio() {
             className="visually-hidden"
             type="file"
             accept="application/json,.json"
+            aria-label="Import theme JSON file"
+            tabIndex={-1}
             onChange={importFile}
           />
           <p className="theme-hint">

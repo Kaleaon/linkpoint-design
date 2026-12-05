@@ -60,10 +60,19 @@ export function FormField({
     ariaErrorMessage: errorId || undefined,
   };
 
+  // Only a labellable child takes the field id: a wrapper <div> would
+  // swallow it, and the label's htmlFor would point at the div instead
+  // of the control (the SAVED PROFILE select, D124). Component children
+  // (FormInput, FormSwitch) forward the id to their real control
+  // themselves, so they keep the stamp; a string tag takes it only when
+  // it is a labellable form control.
+  const LABELLABLE_TAGS = ["input", "select", "textarea"];
   const renderedChildren = React.Children.map(children, (child) => {
     if (!React.isValidElement(child)) return child;
+    const isLabellable =
+      typeof child.type !== "string" || LABELLABLE_TAGS.includes(child.type);
     return React.cloneElement(child, {
-      id: child.props.id || inputId,
+      id: isLabellable ? (child.props.id || inputId) : child.props.id,
       "aria-describedby": child.props["aria-describedby"] || ariaDescribedBy,
       "aria-invalid":
         child.props["aria-invalid"] !== undefined

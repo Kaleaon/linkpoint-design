@@ -1,10 +1,12 @@
 import React from "react";
 import { useApp } from "../context/AppContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import FormInput from "../components/FormInput.jsx";
 
 export default function GridConsole() {
   const { state, actions } = useApp();
+  const { V } = useTheme();
 
   const logs = (state.consoleLogs || []).filter((entry) => {
     if (state.consoleQuery) {
@@ -44,7 +46,7 @@ export default function GridConsole() {
           gap: "8px",
           padding: "10px",
           border: "1px solid var(--ktheme-outv)",
-          borderRadius: "var(--ktheme-rs)",
+          borderRadius: "var(--ktheme-rp)",
           background: "var(--ktheme-surf)",
         }}
       >
@@ -64,9 +66,9 @@ export default function GridConsole() {
             style={{
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
-              background: "rgba(255,176,32,0.15)",
+              background: V.warn,
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              color: "var(--ktheme-warn)",
+              color: V.onwarn || "var(--onwarn, #1F1F1F)",
             }}
           >
             WARN: {warnCount}
@@ -77,9 +79,9 @@ export default function GridConsole() {
               borderRadius: "var(--ktheme-rs)",
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
               background:
-                errorCount > 0 ? "rgba(255,85,85,0.25)" : "var(--ktheme-surf2)",
+                errorCount > 0 ? V.err : "var(--ktheme-surf2)",
               color:
-                errorCount > 0 ? "var(--ktheme-err)" : "var(--ktheme-ink2)",
+                errorCount > 0 ? V.onerr || "var(--onerr, #fff)" : "var(--ktheme-ink2)",
             }}
           >
             ERRORS: {errorCount}
@@ -91,6 +93,7 @@ export default function GridConsole() {
             display: "flex",
             alignItems: "center",
             gap: "6px",
+            maxWidth: "100%",
           }}
         >
           <FormInput
@@ -99,7 +102,8 @@ export default function GridConsole() {
             onChange={(e) => actions.setConsoleQuery(e.target.value)}
             placeholder="filter logs..."
             style={{
-              height: "28px",
+              height: "44px",
+              minWidth: 0,
               padding: "0 8px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -111,6 +115,10 @@ export default function GridConsole() {
           <KInteractive
             onClick={actions.copyConsoleLogs}
             style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               padding: "6px 10px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -126,6 +134,10 @@ export default function GridConsole() {
           <KInteractive
             onClick={actions.downloadConsoleLogs}
             style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               padding: "6px 10px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -141,6 +153,10 @@ export default function GridConsole() {
           <KInteractive
             onClick={actions.clearConsoleLogs}
             style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               padding: "6px 10px",
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
@@ -163,7 +179,7 @@ export default function GridConsole() {
           overflowY: "auto",
           padding: "10px",
           border: "1px solid var(--ktheme-outv)",
-          borderRadius: "var(--ktheme-rs)",
+          borderRadius: "var(--ktheme-rp)",
           background: "var(--ktheme-bg)",
           fontFamily: "var(--ktheme-font, 'JetBrains Mono', monospace)",
         }}
@@ -181,19 +197,20 @@ export default function GridConsole() {
                 font: "400 11px/1.5 var(--ktheme-font, system-ui, sans-serif)",
                 color: col,
                 display: "flex",
+                flexWrap: "wrap",
                 gap: "8px",
                 padding: "2px 0",
                 borderBottom: "1px solid var(--ktheme-surf2)",
               }}
             >
-              <span style={{ opacity: 0.6, flex: "none" }}>[{cl.ts}]</span>
+              <span style={{ flex: "none", color: V.muted || V.ink2 }}>[{cl.ts}]</span>
               <span style={{ fontWeight: 700, flex: "none", width: "52px" }}>
                 {cl.level}
               </span>
               <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
                 {cl.tag}
               </span>
-              <span style={{ flex: 1 }}>{cl.msg}</span>
+              <span style={{ flex: "1 1 100px", minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
             </div>
           );
         })}

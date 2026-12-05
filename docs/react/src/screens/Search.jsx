@@ -217,7 +217,7 @@ export default function Search() {
                   display: "flex",
                   alignItems: "center",
                   gap: "6px",
-                  height: "36px",
+                  height: "44px",
                   padding: "0 12px",
                   borderRadius: V.rs,
                   border: "1px solid " + (pillOn ? V.ok : V.pri),
@@ -311,8 +311,8 @@ export default function Search() {
           tabIndex={0}
           aria-label="Go back"
           style={{
-            width: "36px",
-            height: "36px",
+            width: "44px",
+            height: "44px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -494,7 +494,7 @@ export default function Search() {
               }}
               style={{
                 padding: "0 20px",
-                height: "36px",
+                height: "44px",
                 borderRadius: V.rs,
                 background: V.pri,
                 color: V.onpri,

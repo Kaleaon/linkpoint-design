@@ -161,7 +161,6 @@ export default function Inventory() {
               background: "transparent",
               font: "400 12px/1 " + t.font,
               color: V.ink,
-              outline: "none",
             }}
           />
           {state.invFilterQuery && (
@@ -370,7 +369,7 @@ export default function Inventory() {
                   borderLeft:
                     "4px solid " +
                     (n.isSelected
-                      ? V.pri
+                      ? V.onpriC
                       : n.depth === 0
                         ? V.pri
                         : n.depth === 1
@@ -411,23 +410,24 @@ export default function Inventory() {
                   <Icon
                     name={n.isSelected ? "check-square" : "square"}
                     size={16}
-                    style={{ color: V.pri, flexShrink: 0 }}
+                    style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
                   />
                 )}
                 <Icon
                   name={n.chev}
                   size={16}
-                  style={{ color: V.pri, flexShrink: 0 }}
+                  style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
                 />
                 <Icon
                   name={n.icon}
                   size={16}
-                  style={{ color: V.sec2, flexShrink: 0 }}
+                  style={{ color: n.isSelected ? V.onpriC : V.sec2, flexShrink: 0 }}
                 />
                 <span
                   style={{
                     flex: 1,
                     font: "400 13px/1.2 " + t.font,
+                    color: n.isSelected ? V.onpriC : V.ink,
                     overflow: "hidden",
                     whiteSpace: "nowrap",
                     textOverflow: "ellipsis",
@@ -435,7 +435,12 @@ export default function Inventory() {
                 >
                   {n.name}
                 </span>
-                <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                <span
+                  style={{
+                    font: "400 10px/1 " + t.font,
+                    color: n.isSelected ? V.onpriC : V.ink2,
+                  }}
+                >
                   {n.ver}
                 </span>
               </KInteractive>
@@ -560,10 +565,9 @@ export default function Inventory() {
               style={{
                 flex: 1,
                 height: "44px",
-                border: "1px solid " + V.outv,
                 borderRadius: V.rs,
-                background: "rgba(207,102,121,0.15)",
-                color: V.err || "var(--md-sys-color-error, var(--ktheme-err))",
+                background: V.err || "#FF6C6C",
+                color: V.onerr || "var(--onerr, #fff)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

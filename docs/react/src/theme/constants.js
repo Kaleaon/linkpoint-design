@@ -45,6 +45,15 @@ export const DEVICES = {
     notch: "none",
     desk: true,
   },
+  flip: {
+    name: "Schok SC3218 (flip phone)",
+    dims: "320×533",
+    w: 320,
+    h: 533,
+    split: false,
+    notch: "none",
+    keypad: true,
+  },
 };
 
 // Desktop SL is not a screen stack — it is N resizable windows over one scene. The
@@ -474,6 +483,9 @@ export const CPADR = {
 
 // Worn HUDs, Lumiya-style: the viewer lists what you have on, you pick which ones
 // paint over the 3D view, and each visible one can be dragged to a new spot.
+// D217/W8: dance y=332 clears the vehicle panel's rendered bottom (324) + 8px —
+// at y=230 dance overlapped AO (66x54) and vehicle (80x74), covering AO's close
+// x and its own under vehicle (D115). Keep dance top >= vehicle bottom + 8.
 export const HUDS = [
   {
     id: "ao",
@@ -513,7 +525,7 @@ export const HUDS = [
     h: 74,
     kind: "list",
     x: 92,
-    y: 230,
+    y: 332,
   },
   {
     id: "vehicle",

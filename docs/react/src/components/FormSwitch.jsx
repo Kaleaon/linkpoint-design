@@ -49,7 +49,7 @@ const FormSwitch = forwardRef(function FormSwitch(
   const defaultTrackBg =
     isOn === false ? V.surf2 || "#1B2A2D" : V.priC || "#1F6640";
   const defaultKnobBg =
-    isOn === false ? V.ink2 || "#A7C8BC" : V.pri || "#6CFF9A";
+    isOn === false ? V.ink2 || "#A7C8BC" : V.onpriC || "#D7FFE4";
 
   return (
     <span
@@ -93,9 +93,10 @@ const FormSwitch = forwardRef(function FormSwitch(
           width: "18px",
           height: "18px",
           borderRadius: "9px",
-          left: isOn === false ? "3px" : "21px",
+          left: "3px",
+          transform: isOn === false ? "translateX(0)" : "translateX(18px)",
           background: defaultKnobBg,
-          transition: "left .18s ease",
+          transition: "transform .18s ease",
         }}
       />
     </span>

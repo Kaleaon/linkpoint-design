@@ -127,9 +127,9 @@ export default function BlockKeypad({
     border:
       "1px solid " + (primary ? V.pri : danger ? V.err || "#dc2626" : V.outv),
     borderRadius: isLcars ? (primary ? "0 22px 22px 0" : "0px") : V.rs,
-    font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 11px)/1 ${dfontVar}`,
+    font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
     fontFamily: dfontVar,
-    fontSize: "var(--ktheme-font-size-small, 11px)",
+    fontSize: "var(--ktheme-font-size-small, 12px)",
     fontWeight: "var(--ktheme-font-weight-bold, 700)",
     lineHeight: "1",
     letterSpacing: ".14em",
@@ -212,9 +212,9 @@ export default function BlockKeypad({
             {subtitle && (
               <div
                 style={{
-                  font: `var(--ktheme-font-weight-regular, 400) var(--ktheme-font-size-small, 11px)/1.3 ${fontVar}`,
+                  font: `var(--ktheme-font-weight-regular, 400) var(--ktheme-font-size-small, 12px)/1.3 ${fontVar}`,
                   fontFamily: fontVar,
-                  fontSize: "var(--ktheme-font-size-small, 11px)",
+                  fontSize: "var(--ktheme-font-size-small, 12px)",
                   fontWeight: "var(--ktheme-font-weight-regular, 400)",
                   lineHeight: "1.3",
                   color: V.ink2,
@@ -229,8 +229,8 @@ export default function BlockKeypad({
             as="button"
             onClick={onCancel}
             style={{
-              width: "36px",
-              height: "36px",
+              width: "44px",
+              height: "44px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -312,7 +312,9 @@ export default function BlockKeypad({
                 onClick={() => handlePreset(p)}
                 style={{
                   flex: 1,
-                  height: "32px",
+                  minHeight:
+                    V.touchTargetMinMobile ||
+                    "var(--ktheme-touch-target-min-mobile, 44px)",
                   background: Number(value) === p ? V.pri : V.surf2,
                   color:
                     Number(value) === p
@@ -320,9 +322,9 @@ export default function BlockKeypad({
                       : V.ink,
                   border: "1px solid " + (Number(value) === p ? V.pri : V.outv),
                   borderRadius: isLcars ? "0px" : "3px",
-                  font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 10.5px)/1 ${dfontVar}`,
+                  font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
                   fontFamily: dfontVar,
-                  fontSize: "var(--ktheme-font-size-small, 10.5px)",
+                  fontSize: "var(--ktheme-font-size-small, 12px)",
                   fontWeight: "var(--ktheme-font-weight-bold, 700)",
                   lineHeight: "1",
                   letterSpacing: ".08em",

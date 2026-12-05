@@ -10,7 +10,7 @@ import {
   CBTN,
   GRIDS,
 } from "../theme/constants.js";
-import { CACHE_ROWS, INVENTORY_SOURCE } from "../data/content.js";
+import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -56,6 +56,16 @@ export const unobscureToken = (token) => {
   } catch {
     return token;
   }
+};
+
+// Ported from the mockup's clock() (index.html:2318): "HH:MM" message stamps.
+const chatClock = () => {
+  const d = new Date();
+  return (
+    String(d.getHours()).padStart(2, "0") +
+    ":" +
+    String(d.getMinutes()).padStart(2, "0")
+  );
 };
 
 const DEFAULT_STORED_ACCOUNTS = [
@@ -117,6 +127,11 @@ export function useAppState() {
   const [dismissed, setDismissed] = useState({});
   const [pinned, setPinned] = useState({});
   const [lureState, setLureState] = useState({});
+  // Chat composer — ported from the mockup's sendChat (index.html:2320):
+  // sent messages per channel key, plus the simulated reply typing state.
+  const [chatSent, setChatSent] = useState({});
+  const [chatTyping, setChatTyping] = useState(false);
+  const [chatTypingWho, setChatTypingWho] = useState("");
   const [toggles, setToggles] = useState({
     largeType: false,
     push: true,
@@ -180,6 +195,9 @@ export function useAppState() {
   const [cReason, setCReason] = useState("");
   const [cTog, setCTog] = useState({});
   const [rMode, setRMode] = useState("AV");
+  // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
+  // "map". Cycled by the pane header's ⌘K chip and by the ⌘K shortcut.
+  const [paneMode, setPaneMode] = useState("both");
   const [rOpen, setROpen] = useState(null);
   const [rMenu, setRMenu] = useState(null);
   const [cDock, setCDock] = useState([
@@ -390,6 +408,8 @@ export function useAppState() {
   const searchTimerRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const chatTypingTimerRef = useRef(null); // sendChat typing-pause timeout
+  const chatReplyTimerRef = useRef(null); // sendChat simulated-reply timeout
   const pollTimerRef = useRef(null);
 
   useEffect(
@@ -797,6 +817,12 @@ export function useAppState() {
       /* ignore storage error */
     }
   }, []);
+
+  // D222 (W12 piece 2): cycle the persistent pane's scope
+  // both → radar → map → both.
+  const cyclePaneMode = useCallback(() => {
+    setPaneMode((m) => (m === "radar" ? "map" : m === "map" ? "both" : "radar"));
+  }, []);
   const setPref = useCallback(
     (key, v) => {
       if (key === "telemetryVerbosity") {
@@ -839,6 +865,45 @@ export function useAppState() {
       setScreen("Map");
     },
     [loginMode, notify]
+  );
+  const sendChat = useCallback((channelKey, replier, text) => {
+    // Ported from the mockup's sendChat(channelKey, replier) (index.html:2320):
+    // plain Enter sends (composeKeyDown, index.html:3583). The "⌘↩ sends"
+    // label was wrong in both renderers — no modifier is checked anywhere —
+    // so the label now reads "↩ sends".
+    const trimmed = (text || "").trim();
+    if (!trimmed) return;
+    setChatSent((s) => ({
+      ...s,
+      [channelKey]: (s[channelKey] || []).concat([
+        { ts: chatClock(), sender: "Ruth Resident", text: trimmed, me: true },
+      ]),
+    }));
+    clearTimeout(chatTypingTimerRef.current);
+    clearTimeout(chatReplyTimerRef.current);
+    chatTypingTimerRef.current = setTimeout(() => {
+      setChatTyping(true);
+      setChatTypingWho(replier);
+      chatReplyTimerRef.current = setTimeout(() => {
+        const reply =
+          CHAT_REPLIES[Math.floor(Math.random() * CHAT_REPLIES.length)];
+        setChatTyping(false);
+        setChatSent((s) => ({
+          ...s,
+          [channelKey]: (s[channelKey] || []).concat([
+            { ts: chatClock(), sender: replier, text: reply },
+          ]),
+        }));
+      }, 1300);
+    }, 550);
+  }, []);
+
+  useEffect(
+    () => () => {
+      clearTimeout(chatTypingTimerRef.current);
+      clearTimeout(chatReplyTimerRef.current);
+    },
+    []
   );
   const saveLandmark = useCallback(
     (name) => {
@@ -1185,6 +1250,23 @@ export function useAppState() {
     [flR, flFocus]
   );
 
+  // Keyboard resize for a floater (D104): the 15x15 grip is mouse-only
+  // otherwise (WCAG 2.1.1), so arrows resize 10px, Shift+arrows 1px,
+  // clamped to flDrag's size mins (w >= 216, h >= 96).
+  const flResize = useCallback(
+    (id, e) => {
+      const step = e.shiftKey ? 1 : 10;
+      const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const r = flR(id);
+      setFlRect((st) => ({ ...st, [id]: { x: r.x, y: r.y, w: Math.max(216, r.w + d[0]), h: Math.max(96, r.h + d[1]) } }));
+      flFocus(id);
+    },
+    [flR, flFocus]
+  );
+
   const flToggle = useCallback(
     (id) => {
       setFlOpen((open) => {
@@ -1215,6 +1297,28 @@ export function useAppState() {
   }, []);
 
   // ---- worn HUDs (hudDrag/toggleHud) -------------------------------------
+  // HUD panel clamp (D216): a dragged/nudged panel must stay fully inside
+  // the 3D scene — the scene clips overflow, so a panel dragged out is
+  // unreachable for the session (D96: single-flick loss on the phone,
+  // no reset control). Bounds are measured from the DOM (panel box vs
+  // its positioned scene container) so they hold on every device/pack;
+  // null when unmeasurable, and the caller then leaves the position as-is.
+  // DESIGN_LANGUAGE App. B.1 records the same rule for the Apple port
+  // ("clamped into the safe area, never clipped") — this is the mockup
+  // side of it, the scene in place of the safe area.
+  const hudClampBounds = (el) => {
+    if (!el || !el.offsetParent) return null;
+    return {
+      maxX: Math.max(0, el.offsetParent.clientWidth - el.offsetWidth),
+      maxY: Math.max(0, el.offsetParent.clientHeight - el.offsetHeight),
+    };
+  };
+  const hudClampPos = (x, y, b) =>
+    b
+      ? { x: Math.min(Math.max(0, x), b.maxX), y: Math.min(Math.max(0, y), b.maxY) }
+      : { x, y };
+  // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
+  // D216: clamped so the whole panel stays inside the scene.
   const hudDrag = useCallback(
     (id, e) => {
       const start = hudPos[id] || {
@@ -1223,27 +1327,62 @@ export function useAppState() {
       };
       const sx = e.clientX,
         sy = e.clientY;
+      const b = hudClampBounds(e.currentTarget);
       const move = (ev) =>
         setHudPos((s) => ({
           ...s,
-          [id]: {
-            x: start.x + (ev.clientX - sx),
-            y: start.y + (ev.clientY - sy),
-          },
+          [id]: hudClampPos(start.x + (ev.clientX - sx), start.y + (ev.clientY - sy), b),
         }));
       const up = () => {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
       };
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
       e.preventDefault();
     },
     [hudPos]
   );
+  // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
+  // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
+  // D216: clamped the same as a pointer drag, so a keyboard nudge can
+  // never push a panel off-screen either.
+  const hudNudge = useCallback((id, e) => {
+    const step = e.shiftKey ? 1 : 10;
+    const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const def = HUDS.find((h) => h.id === id) || {};
+    const b = hudClampBounds(e.currentTarget);
+    setHudPos((s) => {
+      const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
+      return { ...s, [id]: hudClampPos(cur.x + d[0], cur.y + d[1], b) };
+    });
+  }, []);
   const toggleHud = useCallback(
     (id) => setHudOn((s) => ({ ...s, [id]: !s[id] })),
     []
+  );
+
+  // Keyboard move for a floater (D105): the panel div is mouse-only
+  // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
+  // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
+  // same as a pointer drag (D96 design call).
+  const flMove = useCallback(
+    (id, e) => {
+      const step = e.shiftKey ? 1 : 10;
+      const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const r = flR(id);
+      setFlRect((st) => ({ ...st, [id]: { x: Math.max(0, r.x + d[0]), y: Math.max(0, r.y + d[1]), w: r.w, h: r.h } }));
+      flFocus(id);
+    },
+    [flR, flFocus]
   );
 
   // ---- console frame geometry (cf()) -------------------------------------
@@ -1252,15 +1391,22 @@ export function useAppState() {
       wide = !!d.split && !d.desk;
     const gap = 4,
       cur = wide ? 64 : 40;
+    const bar = wide ? 104 : 70,
+      foot = wide ? 36 : 30;
     return {
       gap,
       cur,
       rad: cur - gap,
       rail: wide ? 132 : 84,
-      bar: wide ? 104 : 70,
+      bar,
       dock: wide ? 58 : 52,
-      foot: wide ? 36 : 30,
+      foot,
       wide,
+      // Rail column height (top bar underside to footer top edge). The
+      // console rail fits its segments into this budget — see fitRail in
+      // ConsoleFrame.jsx; without it the wide pattern overflowed the
+      // tablet/fold column and pushed the bottom segments off-device.
+      availH: d.h - bar - foot - gap,
     };
   }, [D]);
 
@@ -1663,6 +1809,9 @@ export function useAppState() {
       dismissed,
       pinned,
       lureState,
+      chatSent,
+      chatTyping,
+      chatTypingWho,
       toggles,
       cond,
       hudOn,
@@ -1684,6 +1833,7 @@ export function useAppState() {
       cTog,
       joystickVector,
       rMode,
+      paneMode,
       rOpen,
       rMenu,
       cDock,
@@ -1780,6 +1930,7 @@ export function useAppState() {
       toggleSetting,
       pin,
       respondLure,
+      sendChat,
       teleportToRegion,
       saveLandmark,
       cycleLayout,
@@ -1788,11 +1939,14 @@ export function useAppState() {
       setMenu,
       flR,
       flDrag,
+      flResize,
+      flMove,
       flFocus,
       flToggle,
       flToggleShade,
       flClose,
       hudDrag,
+      hudNudge,
       toggleHud,
       setHudPicker,
       setTarget,
@@ -1821,6 +1975,7 @@ export function useAppState() {
       radarRelease,
       radarBlipPick,
       setRMode,
+      cyclePaneMode,
       setLoginMode,
       setLoginGrid,
       connectLogin,

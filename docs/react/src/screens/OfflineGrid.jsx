@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
@@ -17,6 +17,43 @@ export default function OfflineGrid() {
     ((state.offlineUser && state.offlineUser.lastName) || "Doe");
   const cacheSize = state.offlineCacheSize || 1024;
   const gaugePercent = Math.min(100, Math.max(5, (cacheSize / 100000) * 100));
+
+  // D77: Escape closes the offline account modal — the AccessibleDialogPortal
+  // pattern (capture-phase window keydown, "Escape" || "Esc"), gated on the
+  // modal being open. Vanilla's dialogEscapeKeyDown covers the same modal.
+  useEffect(() => {
+    if (!state.offlineAccountModal) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        e.stopPropagation();
+        actions.setOfflineAccountModal(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [state.offlineAccountModal, actions.setOfflineAccountModal]);
+
+  // D87: return focus to the ACCOUNT SETUP trigger when the offline account
+  // modal closes — the vanilla dialogFocusSync modal branch (D78) does this;
+  // React had no equivalent, so SAVE/CANCEL/Escape dropped focus to body.
+  // Inline panel, so no trap and no initial-focus move (D77/D78 reasons);
+  // the skill's useRestoreFocus pattern, plus the D78 document.contains
+  // guard so a trigger that unmounted while the modal was open is left alone.
+  const offlineModalTriggerRef = useRef(null);
+  useEffect(() => {
+    if (state.offlineAccountModal) {
+      offlineModalTriggerRef.current = document.activeElement;
+    } else if (offlineModalTriggerRef.current) {
+      const t = offlineModalTriggerRef.current;
+      offlineModalTriggerRef.current = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+  }, [state.offlineAccountModal]);
 
   return (
     <div
@@ -105,7 +142,7 @@ export default function OfflineGrid() {
               borderRadius: V.rs,
               font: "700 10.5px/1 " + t.font,
               background: isRunning ? V.priC : V.surf2,
-              color: isRunning ? V.pri : V.err,
+              color: isRunning ? V.onpriC : V.err,
             }}
           >
             {isRunning ? "ONLINE · 127.0.0.1:9000" : "OFFLINE · Server stopped"}
@@ -177,14 +214,14 @@ export default function OfflineGrid() {
                   state.recoveryState === "recovered"
                     ? V.priC
                     : state.recoveryState === "failed"
-                      ? "rgba(255,108,108,0.2)"
-                      : "rgba(255,191,0,0.2)",
-                color:
-                  state.recoveryState === "recovered"
-                    ? V.pri
-                    : state.recoveryState === "failed"
                       ? V.err || "#FF6C6C"
                       : V.warn || "#FFC107",
+                color:
+                  state.recoveryState === "recovered"
+                    ? V.onpriC
+                    : state.recoveryState === "failed"
+                      ? V.onerr || "var(--onerr, #fff)"
+                      : V.onwarn || "var(--onwarn, #1F1F1F)",
               }}
             >
               {state.recoveryState === "reconnecting"
@@ -252,7 +289,7 @@ export default function OfflineGrid() {
               }}
               style={{
                 flex: 1,
-                height: "34px",
+                height: "44px",
                 borderRadius: V.rs,
                 background: V.pri,
                 color: V.onpri,
@@ -282,7 +319,7 @@ export default function OfflineGrid() {
                 }}
                 style={{
                   padding: "0 12px",
-                  height: "34px",
+                  height: "44px",
                   borderRadius: V.rs,
                   border: "1px solid " + V.outv,
                   display: "flex",
@@ -333,7 +370,7 @@ export default function OfflineGrid() {
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  height: "34px",
+                  height: "44px",
                   padding: "0 8px",
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
@@ -352,7 +389,7 @@ export default function OfflineGrid() {
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  height: "34px",
+                  height: "44px",
                   padding: "0 8px",
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
@@ -372,7 +409,7 @@ export default function OfflineGrid() {
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  height: "34px",
+                  height: "44px",
                   padding: "0 8px",
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
@@ -393,7 +430,7 @@ export default function OfflineGrid() {
                 }}
                 style={{
                   flex: 1,
-                  height: "36px",
+                  height: "44px",
                   borderRadius: V.rs,
                   background: V.pri,
                   color: V.onpri,
@@ -420,7 +457,7 @@ export default function OfflineGrid() {
                 }}
                 style={{
                   flex: 1,
-                  height: "36px",
+                  height: "44px",
                   borderRadius: V.rs,
                   border: "1px solid " + V.outv,
                   display: "flex",
@@ -495,7 +532,7 @@ export default function OfflineGrid() {
             }
           }}
           style={{
-            height: "38px",
+            height: "44px",
             borderRadius: V.rs,
             border: "1px solid " + V.outv,
             background: V.surf2,
@@ -544,7 +581,9 @@ export default function OfflineGrid() {
             placeholder="Asset title..."
             style={{
               flex: 2,
-              height: "34px",
+              minWidth: "0",
+              boxSizing: "border-box",
+              height: "44px",
               padding: "0 8px",
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
@@ -560,7 +599,9 @@ export default function OfflineGrid() {
             placeholder="Type..."
             style={{
               flex: 1,
-              height: "34px",
+              minWidth: "0",
+              boxSizing: "border-box",
+              height: "44px",
               padding: "0 8px",
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
@@ -579,7 +620,7 @@ export default function OfflineGrid() {
             }}
             style={{
               padding: "0 12px",
-              height: "34px",
+              height: "44px",
               borderRadius: V.rs,
               background: V.pri,
               color: V.onpri,
@@ -591,7 +632,7 @@ export default function OfflineGrid() {
               cursor: "pointer",
             }}
             role="button"
-            aria-label="Add asset"
+            aria-label="Add local asset"
             tabIndex={0}
           >
             ADD
@@ -707,6 +748,7 @@ export default function OfflineGrid() {
         </div>
         <input
           type="range"
+          aria-label="Cache Allocation"
           min="256"
           max="100000"
           value={cacheSize}
@@ -743,7 +785,7 @@ export default function OfflineGrid() {
             }
           }}
           style={{
-            height: "36px",
+            height: "44px",
             borderRadius: V.rs,
             border: "1px solid " + V.outv,
             background: V.surf2,

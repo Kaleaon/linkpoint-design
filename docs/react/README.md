@@ -47,8 +47,8 @@ src/
                               (flR/flDrag/flFocus/flToggle/flClose, hudDrag/
                               toggleHud, T/D/navMode, cf/cTap/cHold/cPress, …)
   theme/
-    layouts.js                LAYOUTS (6 packs, ported verbatim)
-    palettes.js                PALETTES (24 packs) + LEGACY_PALETTES + FAMILIES
+    layouts.js                LAYOUTS (13 variations, ported verbatim)
+    palettes.js                PALETTES (45 live) + LEGACY_PALETTES (6) + FAMILIES
     dialogs.js                 DIALOGS (the 6 SL system moments)
     constants.js               DEVICES, FLOATERS, FMENU, SCREENS, CBTN, CSUB,
                                 CPAD/CPADR, HUDS, TARGETS, STATES (loading/empty/error copy)
@@ -98,16 +98,21 @@ bundle was also smoke-tested with a headless Chromium (Playwright): all 13
 screens, all 6 layout packs, a spread of colour packs, all 5 devices, all 6
 system dialogs (open + close), and the loading/empty/error states were
 clicked through with **zero console errors and zero page errors**.
+(Counts are as of that run — 13 screens, 6 layout packs then; the port
+has since grown to 22 screens / 13 variations, see Feature coverage
+above. The run has not been repeated at the current counts.)
 Interaction spot-checks (friend request accept, inventory folder collapse,
 settings toggle, desktop floaters) all produced the expected visual result.
 
 ## Feature coverage
 
-- All 20 screens render real content: Chat, Friends, Radar, Map, 3D View,
+- All 22 screens render real content: Chat, Friends, Radar, Map, 3D View,
   Inventory, Profile, Groups, Notices, Teleport, Outfits, Objects, Parcel,
-  Transactions, Mute List, Settings, Cache, Diagnostics, Login, Search.
-- All 6 layout packs (Ink Terminal, Sweep Console, Metro Tiles, Aero Glass,
-  Rule & Rail, Press) and all 24 colour packs are selectable from Settings
+  Transactions, Mute List, Settings, Cache, Diagnostics, Offline Grid,
+  Grid Console, Login, Search.
+- All 13 layout packs (Terminal, Pip-Boy, LCARS, Metro, Frutiger Aero,
+  Art Deco, Press, Modern Glass, Material3, Cyberpunk, Swiss Grid, Brutalist, Skeuomorph) and all 45 colour packs
+  are selectable from Settings
   and use the exact hex/radius/spacing tokens from the source.
 - The form factor follows the browser viewport automatically: phone, foldable,
   tablet and desktop navigation switch without shipping the mockup's manual
@@ -134,13 +139,12 @@ settings toggle, desktop floaters) all produced the expected visual result.
   `Card.jsx` had no `select` branch at all. It does now, so the expanded
   preferences screen and the Cache screen render identically on both sides.
 
-- **Dead `isSweep` branch omitted.** In the source, `isConsole` is defined
-  as `nav === "sweep"` and the separate `isSweep` flag is defined as
-  `nav === "sweep" && !isConsole` — which is _always false_, so the
-  decorative left "sweepNav" sidebar markup (a plain nav list with a
-  wordmark, distinct from the LCARS console frame) can never render in the
-  original either. This port skips reproducing that unreachable markup
-  rather than adding a dead code path.
+- **Dead `isSweep` branch removed from the source (D101).** It was always
+  false (`isConsole` is `nav === "sweep"`, so `isSweep` —
+  `nav === "sweep" && !isConsole` — could never render), and this port
+  never reproduced it. The decorative left "sweepNav" sidebar markup (a
+  plain nav list with a wordmark, distinct from the LCARS console frame)
+  is gone from both sides now; the console frame owns every Sweep screen.
 - **System dialog buttons close the sheet and post a toast**, matching
   `index.html`'s current `dialog.buttons` mapping. (An earlier version of
   the mockup — and an earlier version of this port — left them decorative,
@@ -154,8 +158,8 @@ settings toggle, desktop floaters) all produced the expected visual result.
   Inventory/Radar) this is a geometry-only, visually-equivalent
   simplification: the sheets are anchored to the 3D view's own container.
 - **`LEGACY_PALETTES` is ported but unused**, exactly matching the source:
-  the mockup declares this 7-pack legacy table but its `render()` only ever
-  reads from `PALETTES` (24 packs). It's kept in `theme/palettes.js` purely
+  the mockup declares this 6-pack legacy table but its `render()` only ever
+  reads from `PALETTES` (45 packs). It's kept in `theme/palettes.js` purely
   for reference/completeness.
 - **Module-spec documentation panel ("1b") not ported.** The `.dc.html`
   canvas includes a second static documentation panel next to the live

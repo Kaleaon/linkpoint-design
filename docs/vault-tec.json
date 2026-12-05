@@ -1,0 +1,125 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "vault-tec",
+    "name": "Vault-Tec",
+    "description": "Vault blue and safety yellow: corporate post-apocalypse",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "sci-fi",
+      "dark",
+      "blue",
+      "yellow",
+      "retro-future"
+    ],
+    "createdAt": "2026-12-03T21:00:00.000Z",
+    "updatedAt": "2026-12-03T21:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF8A70",
+    "onError": "#2B0D04",
+    "errorContainer": "#7A2E14",
+    "onErrorContainer": "#FFDAD0",
+    "primary": "#FFD23F",
+    "onPrimary": "#1A1400",
+    "primaryContainer": "#2E5FA3",
+    "onPrimaryContainer": "#FFEFB0",
+    "secondary": "#4A90D9",
+    "onSecondary": "#06182E",
+    "secondaryContainer": "#1E4470",
+    "onSecondaryContainer": "#CFE6FF",
+    "tertiary": "#FFD23F",
+    "onTertiary": "#1A1400",
+    "tertiaryContainer": "#8A6D00",
+    "onTertiaryContainer": "#FFF3C4",
+    "background": "#0A1A33",
+    "onBackground": "#FFF3C4",
+    "surface": "#0F2A52",
+    "onSurface": "#FFF3C4",
+    "surfaceVariant": "#16386B",
+    "onSurfaceVariant": "#D9C98A",
+    "outline": "#4A6FA5",
+    "outlineVariant": "#3D6499",
+    "scrim": "#000000",
+    "inverseSurface": "#FFF3C4",
+    "inverseOnSurface": "#0A1A33",
+    "inversePrimary": "#2E5FA3"
+  },
+  "effects": {
+    "metallic": {
+      "enabled": false,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0
+    },
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "typography": {
+    "fontFamily": "\"Share Tech Mono\", \"JetBrains Mono\", monospace",
+    "fontSize": {
+      "small": 12,
+      "medium": 16,
+      "large": 20,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": 1.55,
+    "letterSpacing": 0
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "terminal-bar",
+        "cornerStyle": "sharp",
+        "panelRadius": 4,
+        "controlRadius": 4,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 4,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 4,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 4
+      },
+      "cameraHud": {
+        "panelRadius": 4,
+        "buttonRadius": 4,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+      },
+      "sweep": {
+        "elbowWidth": 28,
+        "titleCapRadius": "4px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

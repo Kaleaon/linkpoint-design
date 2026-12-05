@@ -1,0 +1,96 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "liquid-glass",
+    "name": "Liquid Glass",
+    "description": "Apple Liquid Glass light, HIG system colours",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": [
+      "glass",
+      "light",
+      "apple",
+      "liquid-glass"
+    ],
+    "createdAt": "2026-12-05T04:46:48.000Z",
+    "updatedAt": "2026-12-05T04:46:48.000Z"
+  },
+  "darkMode": false,
+  "colorScheme": {
+    "error": "#D9142A",
+    "onError": "#FFFFFF",
+    "errorContainer": "#FFDAD6",
+    "onErrorContainer": "#410002",
+    "primary": "#0E64F3",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#E4EEFE",
+    "onPrimaryContainer": "#092149",
+    "secondary": "#564ADE",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#AEA9EF",
+    "onSecondaryContainer": "#000000",
+    "tertiary": "#008198",
+    "onTertiary": "#000000",
+    "tertiaryContainer": "#A3F1FF",
+    "onTertiaryContainer": "#000000",
+    "background": "#FFFFFF",
+    "onBackground": "#000000",
+    "surface": "#FFFFFF",
+    "onSurface": "#000000",
+    "surfaceVariant": "#F2F2F7",
+    "onSurfaceVariant": "#3C3C43",
+    "outline": "#84848F",
+    "outlineVariant": "#C7C7CC",
+    "scrim": "#000000",
+    "inverseSurface": "#000000",
+    "inverseOnSurface": "#FFFFFF",
+    "inversePrimary": "#E4EEFE"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": true,
+      "elevation": 3,
+      "blur": 6,
+      "color": "#00000055"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "standard",
+        "cornerStyle": "rounded",
+        "panelRadius": 10,
+        "controlRadius": 8,
+        "borderWidth": 1,
+        "shadow": "0 10px 26px rgba(0,0,0,0.2)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.06em",
+        "textTransform": "none",
+        "dropdownRadius": 10,
+        "dropdownShadow": "0 8px 20px rgba(0,0,0,0.18)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 8,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 8
+      },
+      "cameraHud": {
+        "panelRadius": 10,
+        "buttonRadius": 8,
+        "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "10px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

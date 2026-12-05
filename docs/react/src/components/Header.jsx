@@ -3,10 +3,10 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { HEAD } from "../data/content.js";
-import { SCREENS } from "../theme/constants.js";
 import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
+import PivotHeader from "./PivotHeader.jsx";
 
 // Ported from the five header <sc-if> blocks (hasHeader/isSweepHead/
 // isPivotHead/isRuleHead/isPressHead) plus the shared title/subtitle lookup.
@@ -42,7 +42,7 @@ export default function Header() {
     return null;
   }
   if (headLook === "pivot")
-    return <PivotHead title={title} subtitle={subtitle} scr={scr} />;
+    return <PivotHeader subtitle={subtitle} />;
   if (headLook === "rule")
     return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
   if (headLook === "editorial")
@@ -244,7 +244,7 @@ function SweepHead({ title, subtitle, scr }) {
               height: "18px",
               padding: "0 8px",
               background: V.ok,
-              color: V.bg,
+              color: V.onok || V.bg,
               borderRadius: "9px",
               font: "700 9px/1 " + t.dfont,
               letterSpacing: ".12em",
@@ -305,164 +305,6 @@ function SweepHead({ title, subtitle, scr }) {
         {subtitle}
       </div>
     </>
-  );
-}
-
-function PivotHead({ title, subtitle, scr }) {
-  const { t, V } = useTheme();
-  const { actions } = useApp();
-  const nextScr = SCREENS[(SCREENS.indexOf(scr) + 1) % SCREENS.length];
-  const showLink = scr === "Chat";
-  const headerIcons =
-    scr === "Friends"
-      ? [
-          {
-            icon: "user-plus",
-            label: "ADD FRIEND",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-          {
-            icon: "search",
-            label: "SEARCH",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-        ]
-      : scr === "Diagnostics"
-        ? [
-            {
-              icon: "refresh-cw",
-              label: "RE-RUN PROBE",
-              pick: () => actions.notify("RE-RUN PROBE — 48ms"),
-            },
-          ]
-        : null;
-
-  return (
-    <div style={{ flex: "none", padding: "14px 16px 4px" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: "16px",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            gap: "22px",
-            overflow: "hidden",
-            minWidth: 0,
-            flex: 1,
-          }}
-        >
-          <Heading
-            level={1}
-            style={{
-              flex: "none",
-              font: "300 42px/1 " + t.dfont,
-              color: V.ink,
-              textTransform: "lowercase",
-              letterSpacing: "-.02em",
-            }}
-          >
-            {String(title || "").toLowerCase()}
-          </Heading>
-          <KInteractive
-            as="button"
-            onClick={() => actions.setScreen(nextScr)}
-            label={"Pivot to " + nextScr}
-            style={{
-              flex: "none",
-              font: "300 42px/1 " + t.dfont,
-              color: V.ink2,
-              opacity: 0.35,
-              cursor: "pointer",
-              textTransform: "lowercase",
-              letterSpacing: "-.02em",
-            }}
-          >
-            {nextScr.toLowerCase()}
-          </KInteractive>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            flex: "none",
-          }}
-        >
-          {showLink ? (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                height: "28px",
-                padding: "0 10px",
-                background: V.surf,
-                borderLeft: "3px solid " + V.ok,
-                borderRadius: "0px",
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "0px",
-                  background: V.ok,
-                }}
-              />
-              <span
-                style={{
-                  font: "600 10px/1 " + t.font,
-                  letterSpacing: ".1em",
-                  color: V.ok,
-                  textTransform: "uppercase",
-                }}
-              >
-                LINK
-              </span>
-            </div>
-          ) : null}
-          {headerIcons
-            ? headerIcons.map((hi) => (
-                <KInteractive
-                  as="button"
-                  key={hi.icon}
-                  onClick={hi.pick}
-                  label={hi.label}
-                  style={{
-                    width: "36px",
-                    height: "36px",
-                    border: "1px solid " + V.outv,
-                    borderRadius: "0px",
-                    background: V.surf,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: V.pri,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Icon name={hi.icon} size={16} />
-                </KInteractive>
-              ))
-            : null}
-        </div>
-      </div>
-      <div
-        style={{
-          font: "300 12px/1.4 " + t.font,
-          color: V.ink2,
-          marginTop: "2px",
-        }}
-      >
-        {subtitle}
-      </div>
-    </div>
   );
 }
 

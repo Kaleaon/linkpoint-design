@@ -1,0 +1,1438 @@
+[
+ {
+  "id": "palette:ink",
+  "name": "Ink Terminal",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#6CFF9A",
+   "priC": "#1F6640",
+   "sec": "#536373",
+   "sec2": "#8AD0B0",
+   "outv": "#365047",
+   "surf": "#101A1C",
+   "ink": "#D7F5E6",
+   "ink2": "#A7C8BC",
+   "bg": "#0A1112"
+  }
+ },
+ {
+  "id": "palette:lcars",
+  "name": "LCARS Amber",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#FF9900",
+   "priC": "#CC7A2B",
+   "sec": "#CC6699",
+   "sec2": "#CC99CC",
+   "outv": "#4D2F5C",
+   "surf": "#1C132A",
+   "ink": "#F3E9FF",
+   "ink2": "#D0B3E6",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:lcars_blue",
+  "name": "LCARS Okuda Blue",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#5599FF",
+   "priC": "#3164CA",
+   "sec": "#CC99FF",
+   "sec2": "#FF9900",
+   "outv": "#3D305C",
+   "surf": "#161024",
+   "ink": "#F0E6FF",
+   "ink2": "#C5B5E6",
+   "bg": "#0C0814"
+  }
+ },
+ {
+  "id": "palette:metro",
+  "name": "Windows Phone Metro",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#9DB2C4",
+   "sec2": "#4DC3F5",
+   "outv": "#4D5A66",
+   "surf": "#0F0F0F",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:metro_zune",
+  "name": "Metro Zune Orange",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#F09609",
+   "priC": "#9F6306",
+   "sec": "#CCCCCC",
+   "sec2": "#999999",
+   "outv": "#333333",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#CCCCCC",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:metro_magenta",
+  "name": "Metro Magenta",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#E0115F",
+   "priC": "#A00040",
+   "sec": "#D80073",
+   "sec2": "#E0115F",
+   "outv": "#404040",
+   "surf": "#141414",
+   "ink": "#FFFFFF",
+   "ink2": "#B3B3B3",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:aero",
+  "name": "Frutiger Aero",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#1895CF",
+   "priC": "#A9E6FF",
+   "sec": "#3F9D44",
+   "sec2": "#1D8BFF",
+   "outv": "#A9C7DA",
+   "surf": "#F7FCFF",
+   "ink": "#173A52",
+   "ink2": "#34566E",
+   "bg": "#EAF7FF"
+  }
+ },
+ {
+  "id": "palette:navy",
+  "name": "Navy Gold",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#4A90E2",
+   "sec2": "#9C8970",
+   "outv": "#44483E",
+   "surf": "#1A2645",
+   "ink": "#E8E3D8",
+   "ink2": "#C9C4B9",
+   "bg": "#0A1630"
+  }
+ },
+ {
+  "id": "palette:paper",
+  "name": "Paper & Ink",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#2C2C2C",
+   "priC": "#454545",
+   "sec": "#595959",
+   "sec2": "#6B6B6B",
+   "outv": "#BCBCBC",
+   "surf": "#FAF9F6",
+   "ink": "#2C2C2C",
+   "ink2": "#454545",
+   "bg": "#F0F0EB"
+  }
+ },
+ {
+  "id": "palette:deco",
+  "name": "Art Deco",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#8F7121",
+   "sec": "#F4E7CF",
+   "sec2": "#63636F",
+   "outv": "#4B4332",
+   "surf": "#141314",
+   "ink": "#F3E8D0",
+   "ink2": "#C9BDA2",
+   "bg": "#0B0A0A"
+  }
+ },
+ {
+  "id": "palette:noir",
+  "name": "Neo-Noir Neon",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#AA43FF",
+   "priC": "#4B1D73",
+   "sec": "#00D1FF",
+   "sec2": "#FF3D9E",
+   "outv": "#363D52",
+   "surf": "#111420",
+   "ink": "#E7EAF7",
+   "ink2": "#B9C0D8",
+   "bg": "#090A10"
+  }
+ },
+ {
+  "id": "palette:emerald",
+  "name": "Emerald Silver",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#C0C0C0",
+   "priC": "#505050",
+   "sec": "#50C878",
+   "sec2": "#8BA888",
+   "outv": "#678171",
+   "surf": "#1A5544",
+   "ink": "#E8F5E8",
+   "ink2": "#C9E4D9",
+   "bg": "#0D3B2E"
+  }
+ },
+ {
+  "id": "palette:amber",
+  "name": "Midnight Amber",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#FFBF00",
+   "priC": "#CC9900",
+   "sec": "#D4A76A",
+   "sec2": "#D4A76A",
+   "outv": "#3D4854",
+   "surf": "#15202E",
+   "ink": "#E8EEF5",
+   "ink2": "#B8C5D6",
+   "bg": "#0C1824"
+  }
+ },
+ {
+  "id": "palette:crimson",
+  "name": "Obsidian Crimson",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#DC143C",
+   "priC": "#B00F30",
+   "sec": "#A8505A",
+   "sec2": "#A8505A",
+   "outv": "#3D3D3D",
+   "surf": "#141414",
+   "ink": "#F5F5F5",
+   "ink2": "#D0D0D0",
+   "bg": "#0A0A0A"
+  }
+ },
+ {
+  "id": "palette:nouveau",
+  "name": "Art Nouveau",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#7B5737",
+   "priC": "#D9C2A9",
+   "sec": "#71915D",
+   "sec2": "#C3764B",
+   "outv": "#CBB8A5",
+   "surf": "#FFF8EE",
+   "ink": "#2C2218",
+   "ink2": "#584638",
+   "bg": "#F6F0E6"
+  }
+ },
+ {
+  "id": "palette:aurora",
+  "name": "Aurora Glass Night",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#6DE8FF",
+   "priC": "#2A6F85",
+   "sec": "#8C7CFF",
+   "sec2": "#7CFFD8",
+   "outv": "#334364",
+   "surf": "#101C33",
+   "ink": "#E7F0FF",
+   "ink2": "#B5C7E9",
+   "bg": "#0A1224"
+  }
+ },
+ {
+  "id": "palette:burgundy",
+  "name": "Burgundy Rose Gold",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#B76E79",
+   "priC": "#93575F",
+   "sec": "#8C5869",
+   "sec2": "#C99BA5",
+   "outv": "#6D3F4D",
+   "surf": "#3D1525",
+   "ink": "#FFE6ED",
+   "ink2": "#E6C0CC",
+   "bg": "#2D0F1A"
+  }
+ },
+ {
+  "id": "palette:calm",
+  "name": "Calm Clinical",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#38779E",
+   "priC": "#C4DFF2",
+   "sec": "#4B9D75",
+   "sec2": "#7292AC",
+   "outv": "#B5C8D5",
+   "surf": "#FFFFFF",
+   "ink": "#1F394B",
+   "ink2": "#445F72",
+   "bg": "#F5FAFD"
+  }
+ },
+ {
+  "id": "palette:charcoal",
+  "name": "Charcoal Champagne",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#F7E7CE",
+   "priC": "#C5B8A5",
+   "sec": "#6B6B6B",
+   "sec2": "#D4C4A8",
+   "outv": "#4D4D4D",
+   "surf": "#2A2A2A",
+   "ink": "#F5F5F5",
+   "ink2": "#D0D0D0",
+   "bg": "#1F1F1F"
+  }
+ },
+ {
+  "id": "palette:deep",
+  "name": "Deep Purple Platinum",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#E5E4E2",
+   "priC": "#B8B7B5",
+   "sec": "#6F5B92",
+   "sec2": "#C8BFE0",
+   "outv": "#4D3F6D",
+   "surf": "#24153D",
+   "ink": "#F0EBFF",
+   "ink2": "#D0C0E6",
+   "bg": "#1A0F2E"
+  }
+ },
+ {
+  "id": "palette:forest",
+  "name": "Forest Copper",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#B87333",
+   "priC": "#935E29",
+   "sec": "#4E724E",
+   "sec2": "#8FA886",
+   "outv": "#3D5A3D",
+   "surf": "#152915",
+   "ink": "#E8F5E8",
+   "ink2": "#B8D9B8",
+   "bg": "#0D1F0D"
+  }
+ },
+ {
+  "id": "palette:rose",
+  "name": "Rose Gold",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#C1818B",
+   "priC": "#7D4A52",
+   "sec": "#D4A5A5",
+   "sec2": "#C9A9A9",
+   "outv": "#7D5D63",
+   "surf": "#4D2F3B",
+   "ink": "#F5E5E8",
+   "ink2": "#E5D5D8",
+   "bg": "#3D1F2B"
+  }
+ },
+ {
+  "id": "palette:royalb",
+  "name": "Royal Bronze",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#CD7F32",
+   "priC": "#A86428",
+   "sec": "#705893",
+   "sec2": "#9B7A5F",
+   "outv": "#4D2F5C",
+   "surf": "#220D40",
+   "ink": "#F0E6FF",
+   "ink2": "#D0B3E6",
+   "bg": "#1A0A30"
+  }
+ },
+ {
+  "id": "palette:royals",
+  "name": "Royal Silver",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#C0C0C0",
+   "priC": "#9A9A9A",
+   "sec": "#6C6192",
+   "sec2": "#A89BC9",
+   "outv": "#4D3F66",
+   "surf": "#211A40",
+   "ink": "#F0EBFF",
+   "ink2": "#C8BFE6",
+   "bg": "#1A1535"
+  }
+ },
+ {
+  "id": "palette:slatec",
+  "name": "Slate Cyan",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#00D9FF",
+   "priC": "#00A8CC",
+   "sec": "#636C76",
+   "sec2": "#6BA5B8",
+   "outv": "#4D5A66",
+   "surf": "#232930",
+   "ink": "#E8F0F5",
+   "ink2": "#B8CAD6",
+   "bg": "#1A1F24"
+  }
+ },
+ {
+  "id": "palette:slateg",
+  "name": "Slate Gunmetal",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#8F9CA8",
+   "priC": "#6F7D87",
+   "sec": "#616D79",
+   "sec2": "#9DAAB6",
+   "outv": "#4D5A66",
+   "surf": "#232C38",
+   "ink": "#E6ECF2",
+   "ink2": "#B8C5D6",
+   "bg": "#1A2029"
+  }
+ },
+ {
+  "id": "palette:solarpunk",
+  "name": "Solarpunk Civic",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#26A258",
+   "priC": "#BFEFD0",
+   "sec": "#3595D2",
+   "sec2": "#BD8211",
+   "outv": "#B3D0BF",
+   "surf": "#FBFFFC",
+   "ink": "#224231",
+   "ink2": "#456355",
+   "bg": "#F2FBF4"
+  }
+ },
+ {
+  "id": "palette:cobalt",
+  "name": "Linkpoint Cobalt",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#38BDF8",
+   "priC": "#0369A1",
+   "sec": "#818CF8",
+   "sec2": "#F43F5E",
+   "outv": "#374961",
+   "surf": "#111827",
+   "ink": "#F9FAFB",
+   "ink2": "#9CA3AF",
+   "bg": "#030712"
+  }
+ },
+ {
+  "id": "palette:gold",
+  "name": "Linkpoint Gold",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#818CF8",
+   "sec2": "#38BDF8",
+   "outv": "#354769",
+   "surf": "#141722",
+   "ink": "#F3F4F6",
+   "ink2": "#9CA3AF",
+   "bg": "#0A0D14"
+  }
+ },
+ {
+  "id": "palette:lcars_tng",
+  "name": "LCARS — TNG",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#FF9900",
+   "priC": "#FFCC99",
+   "sec": "#CC99CC",
+   "sec2": "#CC6699",
+   "outv": "#CC99CC",
+   "surf": "#000000",
+   "ink": "#FFCC99",
+   "ink2": "#FFCC99",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:metro_cyan",
+  "name": "Metro Cyan",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#2D89EF",
+   "sec2": "#00CC6A",
+   "outv": "#4B4B4B",
+   "surf": "#0F0F0F",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "palette:stargate_atlantis",
+  "name": "Stargate Atlantis",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#C4A062",
+   "priC": "#8A6E3D",
+   "sec": "#6FCFE8",
+   "sec2": "#E8D7A3",
+   "outv": "#255E92",
+   "surf": "#133355",
+   "ink": "#E8EFF7",
+   "ink2": "#8FB0CC",
+   "bg": "#0B1B2E"
+  }
+ },
+ {
+  "id": "palette:stargate_sg1",
+  "name": "Stargate SG-1",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#FFC15A",
+   "priC": "#B07820",
+   "sec": "#4FE0FF",
+   "sec2": "#B85AFF",
+   "outv": "#235B79",
+   "surf": "#0E2C3E",
+   "ink": "#E8F4FF",
+   "ink2": "#94B5C9",
+   "bg": "#04141C"
+  }
+ },
+ {
+  "id": "palette:material_design",
+  "name": "Material Design 3",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#6750A4",
+   "priC": "#EADDFF",
+   "sec": "#625B71",
+   "sec2": "#7D5260",
+   "outv": "#CAC4D0",
+   "surf": "#FEF7FF",
+   "ink": "#1D1B20",
+   "ink2": "#49454F",
+   "bg": "#FEF7FF"
+  }
+ },
+ {
+  "id": "palette:material_design_dark",
+  "name": "Material Design 3 Dark",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#D0BCFF",
+   "priC": "#4F378B",
+   "sec": "#CCC2DC",
+   "sec2": "#EFB8C8",
+   "outv": "#676270",
+   "surf": "#141218",
+   "ink": "#E6E0E9",
+   "ink2": "#CAC4D0",
+   "bg": "#141218"
+  }
+ },
+ {
+  "id": "palette:liquid_glass",
+  "name": "Liquid Glass",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#1E6EF4",
+   "priC": "#E4EEFE",
+   "sec": "#564ADE",
+   "sec2": "#008198",
+   "outv": "#C7C7CC",
+   "surf": "#FFFFFF",
+   "ink": "#000000",
+   "ink2": "#3C3C43",
+   "bg": "#FFFFFF"
+  }
+ },
+ {
+  "id": "palette:liquid_glass_dark",
+  "name": "Liquid Glass Dark",
+  "source": "mockup-palettes",
+  "V": {
+   "pri": "#0091FF",
+   "priC": "#002C4C",
+   "sec": "#6D7CFF",
+   "sec2": "#00D2E0",
+   "outv": "#2C2C2E",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#EBEBF5",
+   "bg": "#000000"
+  }
+ },
+ {
+  "id": "legacy:ink",
+  "name": "Ink Terminal",
+  "source": "mockup-legacy",
+  "V": {
+   "pri": "#6CFF9A",
+   "priC": "#1F6640",
+   "sec": "#7B92A8",
+   "sec2": "#8AD0B0",
+   "outv": "#537B6D",
+   "surf": "#101A1C",
+   "ink": "#D7F5E6",
+   "ink2": "#A7C8BC",
+   "bg": "#0A1112"
+  }
+ },
+ {
+  "id": "legacy:rail",
+  "name": "Rail Console",
+  "source": "mockup-legacy",
+  "V": {
+   "pri": "#F2A65A",
+   "priC": "#CC7A2B",
+   "sec": "#A485F7",
+   "sec2": "#CE7F9F",
+   "outv": "#9765B0",
+   "surf": "#1C132A",
+   "ink": "#F3E9FF",
+   "ink2": "#D0B3E6",
+   "bg": "#120C1C"
+  }
+ },
+ {
+  "id": "legacy:metro",
+  "name": "Metro Tiles",
+  "source": "mockup-legacy",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#85BAF6",
+   "sec2": "#23C3FF",
+   "outv": "#8796A4",
+   "surf": "#002448",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#001A33"
+  }
+ },
+ {
+  "id": "legacy:aero",
+  "name": "Frutiger Aero",
+  "source": "mockup-legacy",
+  "V": {
+   "pri": "#39B6F0",
+   "priC": "#A9E6FF",
+   "sec": "#247B28",
+   "sec2": "#0A6FA0",
+   "outv": "#528EB4",
+   "surf": "#F7FCFF",
+   "ink": "#173A52",
+   "ink2": "#34566E",
+   "bg": "#EAF7FF"
+  }
+ },
+ {
+  "id": "legacy:navy",
+  "name": "Navy Gold",
+  "source": "mockup-legacy",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#6BA4E7",
+   "sec2": "#AE9E8A",
+   "outv": "#7D8472",
+   "surf": "#1A2645",
+   "ink": "#E8E3D8",
+   "ink2": "#C9C4B9",
+   "bg": "#0A1630"
+  }
+ },
+ {
+  "id": "legacy:paper",
+  "name": "Paper & Ink",
+  "source": "mockup-legacy",
+  "V": {
+   "pri": "#2C2C2C",
+   "priC": "#EBEAE4",
+   "sec": "#595959",
+   "sec2": "#686868",
+   "outv": "#858585",
+   "surf": "#FAF9F6",
+   "ink": "#2C2C2C",
+   "ink2": "#454545",
+   "bg": "#F0F0EB"
+  }
+ },
+ {
+  "id": "json:art-deco",
+  "name": "Art Deco",
+  "source": "ktheme-json:art-deco.json",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#8F7121",
+   "sec": "#F4E7CF",
+   "sec2": "#5E5E6A",
+   "outv": "#9E8A63",
+   "surf": "#141314",
+   "ink": "#F3E8D0",
+   "ink2": "#C9BDA2",
+   "bg": "#0B0A0A"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:art-nouveau",
+  "name": "Art Nouveau",
+  "source": "ktheme-json:art-nouveau.json",
+  "V": {
+   "pri": "#7B5737",
+   "priC": "#D9C2A9",
+   "sec": "#71915D",
+   "sec2": "#C3764B",
+   "outv": "#8A7461",
+   "surf": "#FFF8EE",
+   "ink": "#2C2218",
+   "ink2": "#584638",
+   "bg": "#F6F0E6"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:aurora-glass-night",
+  "name": "Aurora Glass Night",
+  "source": "ktheme-json:aurora-glass-night.json",
+  "V": {
+   "pri": "#6DE8FF",
+   "priC": "#2A6F85",
+   "sec": "#8C7CFF",
+   "sec2": "#7CFFD8",
+   "outv": "#8F9EBF",
+   "surf": "#101C33",
+   "ink": "#E7F0FF",
+   "ink2": "#B5C7E9",
+   "bg": "#0A1224"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:burgundy-rose-gold",
+  "name": "Burgundy Rose Gold",
+  "source": "ktheme-json:burgundy-rose-gold.json",
+  "V": {
+   "pri": "#B76E79",
+   "priC": "#93575F",
+   "sec": "#8C5869",
+   "sec2": "#C99BA5",
+   "outv": "#B88A94",
+   "surf": "#3D1525",
+   "ink": "#FFE6ED",
+   "ink2": "#E6C0CC",
+   "bg": "#2D0F1A"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:calm-clinical",
+  "name": "Calm Clinical",
+  "source": "ktheme-json:calm-clinical.json",
+  "V": {
+   "pri": "#38779E",
+   "priC": "#C4DFF2",
+   "sec": "#4B9D75",
+   "sec2": "#7292AC",
+   "outv": "#6B8698",
+   "surf": "#FFFFFF",
+   "ink": "#1F394B",
+   "ink2": "#445F72",
+   "bg": "#F5FAFD"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:charcoal-champagne",
+  "name": "Charcoal Champagne",
+  "source": "ktheme-json:charcoal-champagne.json",
+  "V": {
+   "pri": "#F7E7CE",
+   "priC": "#C5B8A5",
+   "sec": "#6B6B6B",
+   "sec2": "#D4C4A8",
+   "outv": "#9A9A9A",
+   "surf": "#2A2A2A",
+   "ink": "#F5F5F5",
+   "ink2": "#D0D0D0",
+   "bg": "#1F1F1F"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:cleverferret_gold",
+  "name": "CleverFerret Gold",
+  "source": "ktheme-json:cleverferret-gold.json",
+  "V": {
+   "pri": "#E5A00D",
+   "priC": "#59410C",
+   "sec": "#B8860B",
+   "sec2": "#77B80B",
+   "outv": "#7F7C7E",
+   "surf": "#2A2A2A",
+   "ink": "#E6E1E5",
+   "ink2": "#CAC4D0",
+   "bg": "#1E1E1E"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:deep-purple-platinum",
+  "name": "Deep Purple Platinum",
+  "source": "ktheme-json:deep-purple-platinum.json",
+  "V": {
+   "pri": "#E5E4E2",
+   "priC": "#B8B7B5",
+   "sec": "#6F5B92",
+   "sec2": "#C8BFE0",
+   "outv": "#9B8AB8",
+   "surf": "#24153D",
+   "ink": "#F0EBFF",
+   "ink2": "#D0C0E6",
+   "bg": "#1A0F2E"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:emerald-silver",
+  "name": "Emerald Silver",
+  "source": "ktheme-json:emerald-silver.json",
+  "V": {
+   "pri": "#C0C0C0",
+   "priC": "#505050",
+   "sec": "#50C878",
+   "sec2": "#8BA888",
+   "outv": "#C3CDC8",
+   "surf": "#1A5544",
+   "ink": "#E8F5E8",
+   "ink2": "#C9E4D9",
+   "bg": "#0D3B2E"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:firestorm",
+  "name": "Firestorm Viewer",
+  "source": "ktheme-json:firestorm.json",
+  "V": {
+   "pri": "#E85D00",
+   "priC": "#5A2907",
+   "sec": "#FFB366",
+   "sec2": "#E5FF66",
+   "outv": "#7F7F7F",
+   "surf": "#1E1E1E",
+   "ink": "#F5F5F5",
+   "ink2": "#BDBDBD",
+   "bg": "#121212"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:forest-copper",
+  "name": "Forest Copper",
+  "source": "ktheme-json:forest-copper.json",
+  "V": {
+   "pri": "#B87333",
+   "priC": "#935E29",
+   "sec": "#4E724E",
+   "sec2": "#8FA886",
+   "outv": "#7B9A7B",
+   "surf": "#152915",
+   "ink": "#E8F5E8",
+   "ink2": "#B8D9B8",
+   "bg": "#0D1F0D"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:frutiger-aero",
+  "name": "Frutiger Aero",
+  "source": "ktheme-json:frutiger-aero.json",
+  "V": {
+   "pri": "#1895CF",
+   "priC": "#A9E6FF",
+   "sec": "#3F9D44",
+   "sec2": "#1D8BFF",
+   "outv": "#6189A4",
+   "surf": "#F7FCFF",
+   "ink": "#173A52",
+   "ink2": "#34566E",
+   "bg": "#EAF7FF"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:ink-terminal-modern",
+  "name": "Ink Terminal Modern",
+  "source": "ktheme-json:ink-terminal-modern.json",
+  "V": {
+   "pri": "#6CFF9A",
+   "priC": "#1F6640",
+   "sec": "#536373",
+   "sec2": "#8AD0B0",
+   "outv": "#6E8D82",
+   "surf": "#101A1C",
+   "ink": "#D7F5E6",
+   "ink2": "#A7C8BC",
+   "bg": "#0A1112"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:lcars-blue",
+  "name": "LCARS Okuda Blue",
+  "source": "ktheme-json:lcars-blue.json",
+  "V": {
+   "pri": "#5599FF",
+   "priC": "#3164CA",
+   "sec": "#CC99FF",
+   "sec2": "#FF9900",
+   "outv": "#7A6AA8",
+   "surf": "#161024",
+   "ink": "#F0E6FF",
+   "ink2": "#C5B5E6",
+   "bg": "#0C0814"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:lcars-tng",
+  "name": "LCARS — TNG",
+  "source": "ktheme-json:lcars-tng.json",
+  "V": {
+   "pri": "#FF9900",
+   "priC": "#FFCC99",
+   "sec": "#CC99CC",
+   "sec2": "#CC6699",
+   "outv": "#FF9900",
+   "surf": "#000000",
+   "ink": "#FFCC99",
+   "ink2": "#FFCC99",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:lcars",
+  "name": "LCARS",
+  "source": "ktheme-json:lcars.json",
+  "V": {
+   "pri": "#FF9900",
+   "priC": "#CC7A2B",
+   "sec": "#CC6699",
+   "sec2": "#CC99CC",
+   "outv": "#795A89",
+   "surf": "#1C132A",
+   "ink": "#F3E9FF",
+   "ink2": "#D0B3E6",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:linkpoint-cobalt",
+  "name": "Linkpoint Cobalt",
+  "source": "ktheme-json:linkpoint-cobalt.json",
+  "V": {
+   "pri": "#38BDF8",
+   "priC": "#0369A1",
+   "sec": "#818CF8",
+   "sec2": "#F43F5E",
+   "outv": "#8090A9",
+   "surf": "#111827",
+   "ink": "#F9FAFB",
+   "ink2": "#9CA3AF",
+   "bg": "#030712"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:linkpoint_default",
+  "name": "Linkpoint Blue",
+  "source": "ktheme-json:linkpoint-default.json",
+  "V": {
+   "pri": "#1A79D7",
+   "priC": "#103252",
+   "sec": "#00BCD4",
+   "sec2": "#2354FF",
+   "outv": "#8C8C8C",
+   "surf": "#2D2D2D",
+   "ink": "#FFFFFF",
+   "ink2": "#B4B4B4",
+   "bg": "#1A1A1A"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:linkpoint-gold",
+  "name": "Linkpoint Gold",
+  "source": "ktheme-json:linkpoint-gold.json",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#818CF8",
+   "sec2": "#38BDF8",
+   "outv": "#7586A2",
+   "surf": "#141722",
+   "ink": "#F3F4F6",
+   "ink2": "#9CA3AF",
+   "bg": "#0A0D14"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:liquid-glass-dark",
+  "name": "Liquid Glass Dark",
+  "source": "ktheme-json:liquid-glass-dark.json",
+  "V": {
+   "pri": "#0091FF",
+   "priC": "#002C4C",
+   "sec": "#6D7CFF",
+   "sec2": "#00D2E0",
+   "outv": "#636366",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#EBEBF5",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:liquid-glass",
+  "name": "Liquid Glass",
+  "source": "ktheme-json:liquid-glass.json",
+  "V": {
+   "pri": "#1E6EF4",
+   "priC": "#E4EEFE",
+   "sec": "#564ADE",
+   "sec2": "#008198",
+   "outv": "#8E8E93",
+   "surf": "#FFFFFF",
+   "ink": "#000000",
+   "ink2": "#3C3C43",
+   "bg": "#FFFFFF"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:material-design-dark",
+  "name": "Material Design 3 Dark",
+  "source": "ktheme-json:material-design-dark.json",
+  "V": {
+   "pri": "#D0BCFF",
+   "priC": "#4F378B",
+   "sec": "#CCC2DC",
+   "sec2": "#EFB8C8",
+   "outv": "#938F99",
+   "surf": "#141218",
+   "ink": "#E6E0E9",
+   "ink2": "#CAC4D0",
+   "bg": "#141218"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:material-design",
+  "name": "Material Design 3",
+  "source": "ktheme-json:material-design.json",
+  "V": {
+   "pri": "#6750A4",
+   "priC": "#EADDFF",
+   "sec": "#625B71",
+   "sec2": "#7D5260",
+   "outv": "#79747E",
+   "surf": "#FEF7FF",
+   "ink": "#1D1B20",
+   "ink2": "#49454F",
+   "bg": "#FEF7FF"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:metro-cyan",
+  "name": "Metro Cyan",
+  "source": "ktheme-json:metro-cyan.json",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#2D89EF",
+   "sec2": "#00CC6A",
+   "outv": "#AAAAAA",
+   "surf": "#0F0F0F",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:metro-magenta",
+  "name": "Metro Magenta",
+  "source": "ktheme-json:metro-magenta.json",
+  "V": {
+   "pri": "#E0115F",
+   "priC": "#A00040",
+   "sec": "#D80073",
+   "sec2": "#E0115F",
+   "outv": "#A66A80",
+   "surf": "#141414",
+   "ink": "#FFFFFF",
+   "ink2": "#B3B3B3",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:metro-zune",
+  "name": "Metro Zune",
+  "source": "ktheme-json:metro-zune.json",
+  "V": {
+   "pri": "#F09609",
+   "priC": "#9F6306",
+   "sec": "#CCCCCC",
+   "sec2": "#999999",
+   "outv": "#7D7D7D",
+   "surf": "#000000",
+   "ink": "#FFFFFF",
+   "ink2": "#CCCCCC",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:midnight-amber",
+  "name": "Midnight Amber",
+  "source": "ktheme-json:midnight-amber.json",
+  "V": {
+   "pri": "#FFBF00",
+   "priC": "#CC9900",
+   "sec": "#D4A76A",
+   "sec2": "#D4A76A",
+   "outv": "#606D7A",
+   "surf": "#15202E",
+   "ink": "#E8EEF5",
+   "ink2": "#B8C5D6",
+   "bg": "#0C1824"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:navy-gold",
+  "name": "Navy Gold",
+  "source": "ktheme-json:navy-gold.json",
+  "V": {
+   "pri": "#D4AF37",
+   "priC": "#856D34",
+   "sec": "#4A90E2",
+   "sec2": "#9C8970",
+   "outv": "#B4B2AA",
+   "surf": "#1A2645",
+   "ink": "#E8E3D8",
+   "ink2": "#C9C4B9",
+   "bg": "#0A1630"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:neo-noir-neon",
+  "name": "Neo-Noir Neon",
+  "source": "ktheme-json:neo-noir-neon.json",
+  "V": {
+   "pri": "#AA43FF",
+   "priC": "#4B1D73",
+   "sec": "#00D1FF",
+   "sec2": "#FF3D9E",
+   "outv": "#A0A7B7",
+   "surf": "#111420",
+   "ink": "#E7EAF7",
+   "ink2": "#B9C0D8",
+   "bg": "#090A10"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:obsidian-crimson",
+  "name": "Obsidian Crimson",
+  "source": "ktheme-json:obsidian-crimson.json",
+  "V": {
+   "pri": "#DC143C",
+   "priC": "#B00F30",
+   "sec": "#A8505A",
+   "sec2": "#A8505A",
+   "outv": "#8A8A8A",
+   "surf": "#141414",
+   "ink": "#F5F5F5",
+   "ink2": "#D0D0D0",
+   "bg": "#0A0A0A"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:paper-ink",
+  "name": "Paper & Ink",
+  "source": "ktheme-json:paper-ink.json",
+  "V": {
+   "pri": "#2C2C2C",
+   "priC": "#454545",
+   "sec": "#595959",
+   "sec2": "#6B6B6B",
+   "outv": "#282828",
+   "surf": "#FAF9F6",
+   "ink": "#2C2C2C",
+   "ink2": "#454545",
+   "bg": "#F0F0EB"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:rose-gold",
+  "name": "Rose Gold",
+  "source": "ktheme-json:rose-gold.json",
+  "V": {
+   "pri": "#C1818B",
+   "priC": "#7D4A52",
+   "sec": "#D4A5A5",
+   "sec2": "#C9A9A9",
+   "outv": "#D4CCCD",
+   "surf": "#4D2F3B",
+   "ink": "#F5E5E8",
+   "ink2": "#E5D5D8",
+   "bg": "#3D1F2B"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:royal-bronze",
+  "name": "Royal Bronze",
+  "source": "ktheme-json:royal-bronze.json",
+  "V": {
+   "pri": "#CD7F32",
+   "priC": "#A86428",
+   "sec": "#705893",
+   "sec2": "#9B7A5F",
+   "outv": "#7C5B8B",
+   "surf": "#220D40",
+   "ink": "#F0E6FF",
+   "ink2": "#D0B3E6",
+   "bg": "#1A0A30"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:royal-silver",
+  "name": "Royal Silver",
+  "source": "ktheme-json:royal-silver.json",
+  "V": {
+   "pri": "#C0C0C0",
+   "priC": "#9A9A9A",
+   "sec": "#6C6192",
+   "sec2": "#A89BC9",
+   "outv": "#74658E",
+   "surf": "#211A40",
+   "ink": "#F0EBFF",
+   "ink2": "#C8BFE6",
+   "bg": "#1A1535"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:sl_classic",
+  "name": "Second Life Viewer",
+  "source": "ktheme-json:sl-classic.json",
+  "V": {
+   "pri": "#4AA3DF",
+   "priC": "#194663",
+   "sec": "#7FB3D5",
+   "sec2": "#847FD5",
+   "outv": "#7C8794",
+   "surf": "#263548",
+   "ink": "#E6ECF2",
+   "ink2": "#AEBECF",
+   "bg": "#1B2430"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:slate-cyan",
+  "name": "Slate Cyan",
+  "source": "ktheme-json:slate-cyan.json",
+  "V": {
+   "pri": "#00D9FF",
+   "priC": "#00A8CC",
+   "sec": "#636C76",
+   "sec2": "#6BA5B8",
+   "outv": "#8897A4",
+   "surf": "#232930",
+   "ink": "#E8F0F5",
+   "ink2": "#B8CAD6",
+   "bg": "#1A1F24"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:slate-gunmetal",
+  "name": "Slate Gunmetal",
+  "source": "ktheme-json:slate-gunmetal.json",
+  "V": {
+   "pri": "#8F9CA8",
+   "priC": "#6F7D87",
+   "sec": "#616D79",
+   "sec2": "#9DAAB6",
+   "outv": "#8897A4",
+   "surf": "#232C38",
+   "ink": "#E6ECF2",
+   "ink2": "#B8C5D6",
+   "bg": "#1A2029"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:solarpunk-civic",
+  "name": "Solarpunk Civic",
+  "source": "ktheme-json:solarpunk-civic.json",
+  "V": {
+   "pri": "#26A258",
+   "priC": "#BFEFD0",
+   "sec": "#3595D2",
+   "sec2": "#BD8211",
+   "outv": "#668977",
+   "surf": "#FBFFFC",
+   "ink": "#224231",
+   "ink2": "#456355",
+   "bg": "#F2FBF4"
+  },
+  "dark": false
+ },
+ {
+  "id": "json:stargate-atlantis",
+  "name": "Stargate Atlantis",
+  "source": "ktheme-json:stargate-atlantis.json",
+  "V": {
+   "pri": "#C4A062",
+   "priC": "#8A6E3D",
+   "sec": "#6FCFE8",
+   "sec2": "#E8D7A3",
+   "outv": "#C4A062",
+   "surf": "#133355",
+   "ink": "#E8EFF7",
+   "ink2": "#8FB0CC",
+   "bg": "#0B1B2E"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:stargate-sg1",
+  "name": "Stargate SG-1",
+  "source": "ktheme-json:stargate-sg1.json",
+  "V": {
+   "pri": "#FFC15A",
+   "priC": "#B07820",
+   "sec": "#4FE0FF",
+   "sec2": "#B85AFF",
+   "outv": "#71AFCD",
+   "surf": "#0E2C3E",
+   "ink": "#E8F4FF",
+   "ink2": "#94B5C9",
+   "bg": "#04141C"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:windows-phone-metro",
+  "name": "Windows Phone Metro",
+  "source": "ktheme-json:windows-phone-metro.json",
+  "V": {
+   "pri": "#00AEEF",
+   "priC": "#0078D7",
+   "sec": "#9DB2C4",
+   "sec2": "#4DC3F5",
+   "outv": "#8897A4",
+   "surf": "#0F0F0F",
+   "ink": "#F0F8FF",
+   "ink2": "#B8CAD6",
+   "bg": "#000000"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:migrated-theme",
+  "name": "Migrated Theme",
+  "source": "ktheme-json:layout-variations.json",
+  "V": {
+   "pri": "#1E3A8A",
+   "priC": "#1E40AF",
+   "sec": "#B45309",
+   "sec2": "#0F766E",
+   "outv": "#6B7280",
+   "surf": "#111827",
+   "ink": "#E5E7EB",
+   "ink2": "#D1D5DB",
+   "bg": "#0B1220"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:legacy-no-schema",
+  "name": "Legacy Theme",
+  "source": "ktheme-json-extra",
+  "V": {
+   "pri": "#1E3A8A",
+   "priC": "#1E40AF",
+   "sec": "#B45309",
+   "sec2": "#0F766E",
+   "outv": "#6B7280",
+   "surf": "#111827",
+   "ink": "#E5E7EB",
+   "ink2": "#D1D5DB",
+   "bg": "#0B1220"
+  },
+  "dark": true
+ },
+ {
+  "id": "json:legacy-v0",
+  "name": "Legacy Theme v0",
+  "source": "ktheme-json-extra",
+  "V": {
+   "pri": "#1E3A8A",
+   "priC": "#1E40AF",
+   "sec": "#B45309",
+   "sec2": "#0F766E",
+   "outv": "#6B7280",
+   "surf": "#111827",
+   "ink": "#E5E7EB",
+   "ink2": "#D1D5DB",
+   "bg": "#0B1220"
+  },
+  "dark": true
+ }
+]

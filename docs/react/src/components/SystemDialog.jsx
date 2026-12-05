@@ -87,6 +87,7 @@ export default function SystemDialog() {
               }
               role="button"
               tabIndex={0}
+              aria-label="Close dialog"
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -96,6 +97,7 @@ export default function SystemDialog() {
                 }
               }}
               style={{
+                position: "relative",
                 font: "400 11px/1 " + t.font,
                 color: V.ink2,
                 cursor: "pointer",
