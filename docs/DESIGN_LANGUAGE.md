@@ -766,6 +766,187 @@ only far enough to reveal the pill — it never hijacks the user's own
 scrolling (scroll-experience). The active pill is found by
 `data-active="true"` in vanilla and `aria-selected="true"` in React.
 
+### 4.9 Android layout reconciliation — O1 geometry + O5 switch (A1, D242, 2026-12-05)
+
+Android ships its own layout model, ported from the linkpoint-pc
+bridge model — not from this repo — and the two systems had drifted
+apart under the same pack names (delta audit, Dec 4, 2026: C1). This
+section reconciles them. **Design stays canonical** for the five
+shared concepts: the names, nav models and looks in the §4 table
+above are the truth, and Android's keys are aliases where they
+differ. Android's geometry numbers are recorded here as the
+Android-side geometry — they describe the Android shell's docked
+panels, not this repo's mockup, and they do not change the 13
+variations or the 13 × 45 = 585 count.
+
+Sources, read at Linkpoint-Android `3616dcf` ("feat(layout): O1
+layout model + O5 layout-pack switcher", the commit that landed
+them): `app/.../layout/LpLayoutModel.kt` (1,005 lines, the O1 core),
+`app/.../layout/LpLayoutPackSwitcher.kt` (the O5 model half),
+`app/.../theme/LayoutPacks.kt` (the 8-pack set). O1 is the Windows
+bridge model at linkpoint-pc main `67d11c48` (mirror cycle 122
+spec); O5 is the Windows switcher spec (mirror cycle 131). The
+cross-platform rule (cross-platform-design): translate idiom, not
+pixels — a pack that exists on one side keeps its own geometry
+there; a shared name must mean the same navigation idiom on both.
+
+**The mapping (design 13 ↔ Android 8).** Five concepts overlap;
+three packs are Android-only; eight variations are design-only.
+
+| Design variation (canonical key) | Android pack | Nav model (design / Android chrome) | Status |
+| --- | --- | --- | --- |
+| **Terminal** (`terminal`) | `terminal` | TABS / BOTTOM_TERMINAL | Shared — design canonical |
+| **LCARS** (`lcars`) | `lcars` | SWEEP / LCARS_SPLIT_FRAME | Shared — design canonical |
+| **Metro** (`metro`) | `metro` | TILES / TOP_PIVOT | Shared — design canonical |
+| **Art Deco** (`art_deco`) | `rule_rail` | RAIL / LEFT_RAIL | Shared — design canonical; Android's `rule_rail` key is an alias of `art_deco` (the D219 canonical-name precedent: JSON/React form wins) |
+| **Press** (`press`) | `press` | TABS / BOTTOM_EDITORIAL | Shared — design canonical |
+| — | `polished` | — / BOTTOM_DOCK | Android-only platform variant — Android's default pack |
+| — | `orbital` | — / ORBITAL_CANOPY | Android-only platform variant — no geometry record, resolves to `polished` |
+| — | `compact` | — / COMPACT_DOCK | Android-only platform variant — no geometry record, resolves to `polished` |
+| **Frutiger Aero** (`frutiger_aero`) | — | TABS | Design-only |
+| **Modern Glass** (`modern_glass`) | — | TABS | Design-only |
+| **Material3** (`material3`) | — | TABS | Design-only |
+| **Cyberpunk** (`cyberpunk`) | — | RAIL | Design-only |
+| **Pip-Boy** (`pipboy`) | — | TABS | Design-only |
+| **Swiss Grid** (`swiss`) | — | RAIL | Design-only |
+| **Brutalist** (`brutalist`) | — | TABS | Design-only |
+| **Skeuomorph** (`skeuomorph`) | — | TABS | Design-only |
+
+`polished` / `orbital` / `compact` are recorded as platform
+variants, not minted as design entries — the bounded decision this
+cycle. `polished` (rounded glass dock, soft surfaces, airy spacing)
+is the idiom `modern_glass` / `frutiger_aero` already cover in this
+repo, so a 14th pack would duplicate a look design already has.
+`orbital` (floating translucent canopy for 3D cockpit immersion)
+and `compact` (ultra-slim dock maximising the world area) have no
+visual treatment here — and no geometry record even in Android's
+own model, where both resolve to `polished` until design supplies
+their numbers (O1 D-O1-10/D-O1-11 — do not invent). Minting them
+here would invent a look with no design behind it; if Joe wants
+either as a design variation later, it lands as its own item with
+its own geometry.
+
+**O1 per-pack geometry** (`LpPackGeometry`, dp; verbatim from
+`LpLayoutModel.kt` GEOMETRY). Only the LCARS rail (76) and gap (4)
+are a standards contract [S]; the rest are reasoned defaults
+awaiting Joe's eye (O2 visual proof), verbatim from the Windows O1
+implementation (linkpoint-pc `c755625`).
+
+| Android pack | Dock rail | Dock bar | Chat bar | Toolbar | Minimap | Panel gap | Floating default | Side dock min–max | Zen hides chrome | Min metadata |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `polished` | 320 | 56 | 120 | 56 | 192 | 8 | 480 × 360 | 240–480 | yes | 0 |
+| `terminal` | 300 | 48 | 140 | 48 | 192 | 8 | 480 × 360 | 240–480 | yes | 12 |
+| `lcars` | 76 | 48 | 120 | 48 | 192 | 4 | 480 × 360 | 240–480 | yes | 0 |
+| `metro` | 320 | 64 | 120 | 64 | 192 | 8 | 480 × 360 | 240–480 | yes | 0 |
+| `rule_rail` | 280 | 56 | 110 | 56 | 192 | 6 | 480 × 360 | 240–480 | yes | 0 |
+| `press` | 300 | 56 | 110 | 56 | 192 | 8 | 480 × 360 | 240–480 | yes | 0 |
+
+Two readings of that table, recorded so neither is misread later.
+First, the rail is not the dock width: `sideDockWidth()` clamps
+the pack's rail into [sideDockMinWidthDp, sideDockMaxWidthDp], so
+LCARS's 76-dp frame rail clamps *up* to 240 for an actual side
+dock — the 76 is the frame's elbow-rail width, not a 76-dp panel.
+Second, the Android bottom-dock rect is OWED (G-A-O5-1): Android's
+bottom bar is content-sized with no fixed dp height, so no number
+is invented here; the render layer owns that measurement.
+
+**O1 model constants and rules** (same source):
+
+- **Unobstructed budget 0.85** (`MIN_UNOBSTRUCTED_FRACTION`,
+  D-O1-1): the default layout must leave ≥85% of the world
+  unobstructed — and the spec records its own correction (O1 §9):
+  the default-open set + geometry does *not* meet it. Toolbar +
+  chat bar alone cover 16.3% of the Windows-viewport measurement,
+  and Friends + Radar at 320 dp each bring the default to 44.2%
+  covered (fraction 0.558). The shortfall is open as G-O1-2; the
+  85% number is mobile-stated and Joe/design own the Android
+  number. Nothing fudges the geometry to hit the threshold.
+- **Header strip 48 dp** (`HEADER_STRIP_DP`): the minimum
+  interaction target, and the height a minimised panel collapses to.
+- **Narrow breakpoint 720 dp** (`NARROW_BREAKPOINT_DP`): WIDE ≥
+  720 dp, NARROW below — and Android is phone-first, so the narrow
+  rule is the *default* Android path, not an edge case. This is a
+  real divergence from this repo's breakpoints (§4.6: Phone <600 dp,
+  Foldable 600–839 dp, Tablet ≥840 dp): an Android NARROW viewport
+  (e.g. 700 dp) is a design-repo Foldable, and Android WIDE starts
+  mid-foldable-band. The O1 model is a port of the PC bridge, not of
+  this repo's breakpoints — the two breakpoint systems are recorded
+  side by side here, not merged.
+- **Minimum world width 240 dp** (`MIN_WORLD_WIDTH_DP`): when the
+  two side-dock minima plus 240 exceed the viewport width, the
+  RIGHT dock's panels move to FLOATING rather than clipping content;
+  floating rects created by that rule cascade by **24 dp**
+  (`FLOAT_CASCADE_DP`) so they do not land exactly on top of each
+  other.
+- **Default-open set** (the only four open at first layout):
+  `world_3d` (BASE), `radar` (RIGHT), `chat` (BOTTOM), `friends`
+  (LEFT). A closed panel's slot is HIDDEN and it carries no float
+  rect; `prevSlot` / `prevFloatRectDp` remember where it lived so
+  reopening restores it.
+- **Registry: 32 entries on every platform** (A-O1-10) — 21 of this
+  repo's 22 screens plus 11 bridge extras. LOGIN is not registered
+  (D-O1-4; it has no grid session yet, §4.7) and NEARBY is an alias
+  view of RADAR, not a panel (O1 §4.3). The extras — `area_search`,
+  `blacklist`, `animation_override`, `poser`, `photo_tools`,
+  `material_editor`, `automation`, `text_mode`, `camera`, `voice`,
+  `offers` — have no design screen, carry a null code, default to
+  FLOATING, closed. They are recorded here as the M10 panel-registry
+  item; designing them as HUD surfaces is porting-plan step 11, one
+  per cycle.
+
+**O5 switch rules** (`LpLayoutPackSwitcher.kt`, decisions D-O5-1
+through D-O5-13 as carried from the Windows spec):
+
+- **Resolve, never throw** (D-O5-6): an unknown pack key resolves
+  to `polished`; switching to the already-current pack is a no-op.
+- **Per-pack stored state** (D-O5-3): a switch loads the *target*
+  pack's stored state. **First use is defaults, never a copy** of
+  the current pack (D-O5-4).
+- **Palette is orthogonal** (D-O5-7): a switch never changes the
+  palette, and an unknown palette key leaves the current palette
+  unchanged — the loader never clobbers it.
+- **Zen composes** (D-O5-9): switching while Zen is on changes the
+  stored geometry under Zen; the visible window stays Zen until Zen
+  toggles off.
+- **Fail-open, geometry first, theme second** (D-O5-10): the model
+  step cannot fail the window; the theme half runs after, and a
+  theme failure leaves the persisted geometry valid.
+- **Persist is a merge, never an overwrite** (C-O5-7): the store
+  holds one namespaced state per pack (`layout.pack.<key>.*`); the
+  switching pack's stale keys are dropped first (a panel that
+  stopped floating leaves no `floatXdp` behind), every other pack's
+  keys survive untouched. A plain overwrite would destroy every
+  other pack's stored state on the first switch.
+- **Chrome placement is keyed by navChrome NAME, never by pack key**
+  (C-O5-5 / V-O5-11), so a future pack lands in the table by
+  construction: `BOTTOM_DOCK` → bottom dock, `BOTTOM_TERMINAL` →
+  bottom terminal bar, `LCARS_SPLIT_FRAME` → split frame,
+  `TOP_PIVOT` → top pivot strip, `LEFT_RAIL` → left rail,
+  `BOTTOM_EDITORIAL` → bottom editorial bar, `ORBITAL_HUD` →
+  orbital canopy, `COMPACT_DOCK` → compact dock; unknown names fall
+  open to the bottom dock. (Android has no movable toolbar component
+  to re-parent today, so placement is data the render layer
+  consumes, not a move.)
+- The switcher is the **model half only** — pure Kotlin, no Compose,
+  no Android framework imports, so its vectors run as plain JVM unit
+  tests. The UI halves live in the render layer:
+  `ViewerHost.setLayout` (persists the layout key) + theme
+  recomposition, the header quick-switcher + Settings appearance
+  picker calling `switchPack`, and Prefs applying `mergeSave`'s map.
+  Android parameters differ from the PC source by the different-
+  parameters rule: single-window phone/tablet form factor, touch
+  input, safe areas. The status-line note for a switch is
+  `Layout: <key>` (with a fallback note when an unknown key fell
+  back to `polished`, and a "applies when Zen is off" note while Zen
+  is on).
+
+What this section does **not** do: it mints no design packs, changes
+no renderer, and touches no palette values. Android's palette maps
+are a pre-W1 snapshot missing the `onok` / `onerr` / `onwarn` trio
+(C2) — that resync is porting-plan step 13, a separate doc-only
+item, and the values fix itself is a design→Android job for the
+Android loop, not this repo.
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation
