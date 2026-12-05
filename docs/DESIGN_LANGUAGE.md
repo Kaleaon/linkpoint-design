@@ -926,12 +926,13 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   target). On-screen-keyboard Return inserts a newline; sending is
   by the send button. On macOS the composer is keyboard-first
   (A.5): Return sends, Shift+Return inserts a newline, and ⌘F
-  focuses search from the chat screen. Status (2026-12-03): the
-  React port does not yet implement keyboard avoidance (no
-  visual-viewport/inset handling anywhere in `docs/react/src`),
-  and the vanilla mockup has no keyboard-open state — both are
-  queued in the design-check log; the rule above is the contract
-  they must land against.
+  focuses search from the chat screen. Status (2026-12-05): the
+  React Chat composer now implements keyboard avoidance (D225:
+  `useKeyboardInset` tracks `visualViewport` and lifts the composer
+  by the measured keyboard height while a text field is focused);
+  the vanilla mockup still has no keyboard-open state — queued as
+  the next W15 piece in the design-check log; the rule above is the
+  contract they must land against.
 - **Group roster panel** (`rosterOpen`, `GROUP_PARTICIPANTS`): on
   iPhone it is a sheet; on iPad/macOS a side panel next to the
   conversation. Group moderation actions in the port

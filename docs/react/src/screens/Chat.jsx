@@ -14,6 +14,7 @@ import {
 import Icon from "../components/Icon.jsx";
 import VoiceChatBar from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
+import { useKeyboardInset } from "../hooks/useKeyboardInset.js";
 
 function LandmarkCard({ slurlData, state, actions, V, t }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -313,6 +314,11 @@ export default function Chat() {
   const [selectedMember, setSelectedMember] = useState(null);
   const [composeText, setComposeText] = useState("");
 
+  // D225 (W15): keyboard avoidance — the composer rides above the
+  // on-screen keyboard by its measured height (Joe's rule); the message
+  // list above shrinks, the field + send stay visible.
+  const { keyboardInset, keyboardOpen } = useKeyboardInset();
+
   const curTab = state.tabs.Chat;
   const chipList =
     curTab === "GROUP" ? GROUP_CHIPS : curTab === "IM" ? IM_CHIPS : [];
@@ -431,6 +437,10 @@ export default function Chat() {
     borderTop: "1px solid " + V.outv,
     background: V.surf,
     padding: nav === "sweep" ? "12px 12px 12px 0" : "12px",
+    // D225 (W15): the bottom padding grows by the keyboard height while
+    // the keyboard is open, so the field + 44px send button sit above
+    // it; the message list above (flex:1) gives up the space.
+    paddingBottom: 12 + keyboardInset + "px",
     borderTopLeftRadius: nav === "sweep" ? V.rl : "0",
     borderTopRightRadius: nav === "sweep" ? V.rl : "0",
   };
@@ -1098,7 +1108,7 @@ export default function Chat() {
         )}
       </div>
 
-      <div style={composerStyle}>
+      <div style={composerStyle} data-keyboard-open={keyboardOpen}>
         <div style={composerFieldStyle}>
           <Icon name="smile" size={16} style={{ opacity: 0.55 }} />
           <input
