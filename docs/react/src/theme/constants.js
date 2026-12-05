@@ -431,6 +431,14 @@ export const CSUB = {
   ],
 };
 
+// D239 (F1 piece 3b): drill-down sub-view parents for Back rule 2 (§4.6).
+// Only Objects INSPECT is a drill-down — entered from a NEARBY row action
+// and returned by the "Back to nearby" card. Every other segment strip is
+// peer navigation (D237): switching segments moves sideways, not down, so
+// Back there pops the screen stack (rule 3) instead. Mirrors the
+// SUBVIEW_PARENT table in docs/index.html.
+export const SUBVIEW_PARENT = { Objects: { INSPECT: "NEARBY" } };
+
 // The screen's current sub-view: `tabs[screen]` when it is one of that screen's
 // own labels, otherwise the first label. Every screen defaults to its leading
 // sub-view rather than to an implicit "no filter", so the tab strip and the

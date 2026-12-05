@@ -985,6 +985,7 @@ export default function World3D() {
 
       {state.hudPicker ? (
         <div
+          data-picker-sheet="hud"
           onClick={() => actions.setHudPicker(false)}
           style={{
             position: "absolute",
@@ -1086,6 +1087,7 @@ export default function World3D() {
 
       {state.targetPicker ? (
         <div
+          data-picker-sheet="target"
           onClick={() => actions.setTargetPicker(false)}
           style={{
             position: "absolute",

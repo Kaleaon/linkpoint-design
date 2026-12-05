@@ -82,6 +82,7 @@ export default function RadialPieMenu({
 
   return (
     <div
+      data-pie-menu
       onClick={(e) => {
         e.stopPropagation();
         onClose();

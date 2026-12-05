@@ -544,7 +544,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           <sc-if value="{{ hasSeg }}" hint-placeholder-val="{{ true }}">
           <div id="seg-strip" style="{{ segWrap }}">
             <sc-for list="{{ segTabs }}" as="c" hint-placeholder-count="3">
-              <div onClick="{{ c.pick }}" data-active="{{ c.active }}" style="{{ c.style }}">
+              <div onClick="{{ c.pick }}" onKeyDown="{{ c.pickKeyDown }}" role="button" tabindex="0" data-active="{{ c.active }}" style="{{ c.style }}">
                 <span style="font:inherit;letter-spacing:inherit">{{ c.label }}</span>
                 <sc-if value="{{ c.badge }}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--font,'JetBrains Mono')">{{ c.badge }}</span></sc-if>
               </div>
@@ -1616,7 +1616,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         </sc-if>
 
         <sc-if value="{{ hudPickerOpen }}" hint-placeholder-val="{{ false }}">
-        <div onClick="{{ closeHudPicker }}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:9">
+        <div data-picker-sheet="hud" onClick="{{ closeHudPicker }}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:9">
           <div style="{{ sheetStyle }}">
             <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
               <i data-lucide="layers" style="width:17px;height:17px;color:var(--pri,#6CFF9A)"></i>
@@ -1636,7 +1636,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         </sc-if>
 
         <sc-if value="{{ targetPickerOpen }}" hint-placeholder-val="{{ false }}">
-        <div onClick="{{ closeTargetPicker }}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:9">
+        <div data-picker-sheet="target" onClick="{{ closeTargetPicker }}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:9">
           <div style="{{ sheetStyle }}">
             <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
               <i data-lucide="crosshair" style="width:17px;height:17px;color:var(--pri,#6CFF9A)"></i>
@@ -2083,6 +2083,13 @@ const CSUB = {
   Search:        [["FRIENDS", "\u00b7 01"], ["NEARBY", "\u00b7 02"], ["SEARCH", "\u00b7 03"]],
 };
 
+// D239 (F1 piece 3b): drill-down sub-view parents for Back rule 2 (§4.6).
+// Only Objects INSPECT is a drill-down — entered from a NEARBY row action
+// and returned by the "Back to nearby" card. Every other segment strip is
+// peer navigation (D237): switching segments moves sideways, not down, so
+// Back there pops the screen stack (rule 3) instead.
+const SUBVIEW_PARENT = { Objects: { INSPECT: "NEARBY" } };
+
 // Movement pad: turning is drag-to-look, so the pad is a cross with a camera-mode centre.
 const CPAD = [
   { k: "" },                          { k: "fwd", icon: "chevron-up" },    { k: "" },
@@ -2452,14 +2459,49 @@ class Component extends DCLogic {
   // overlay closes first (dialog, menu, offline modal, HUD pickers).
   // Rule 3: otherwise walk the session stack. Rule 4: Back on Chat with
   // an empty stack is a no-op in the mockup — handset exit lives outside
-  // the app. Rule 2 (sub-view back) is queued: no drill-down stack state
-  // exists in either renderer yet.
+  // the app. D239 adds the text-entry cancel (§4.6 soft-key bar) and
+  // rule 2 (sub-view back): Objects INSPECT returns to NEARBY via the
+  // SUBVIEW_PARENT map — the D237 note's "no drill-down stack state"
+  // was wrong; the drill-down is the subView state itself, and INSPECT
+  // is its only drill-down value.
   goBack() {
     if (this.state.dialog) { this.set("dialog", null); return; }
     if (this.state.softKeyMenu) { this.closeSoftKeyMenu(); return; }
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
     if (this.state.hudPicker) { this.set("hudPicker", false); return; }
     if (this.state.targetPicker) { this.set("targetPicker", false); return; }
+    // D239 (F1 piece 3b): RSK cancels a text edit without committing
+    // (§4.6 soft-key bar) — focus leaves the field for the nearest
+    // control below it (the tab bar under a composer), else above it,
+    // instead of popping the screen out from under the edit.
+    if (this.state.textEntry) {
+      const field = (typeof document !== "undefined") ? document.activeElement : null;
+      const scope = this.dpadScope();
+      const cands = this.dpadFocusables(scope).filter((el) => el !== field && this.dpadVisibleIn(el, scope));
+      const next = (field && scope && scope.contains(field)) ? (this.dpadPick("down", field, cands) || this.dpadPick("up", field, cands)) : null;
+      if (next) next.focus();
+      else if (field && typeof field.blur === "function") field.blur();
+      return;
+    }
+    // D239 (F1 piece 3b): Back rule 2 — a drill-down sub-view returns to
+    // its parent list. The only drill-down sub-view is Objects INSPECT
+    // (entered from a NEARBY row action; every other segment strip is
+    // peer navigation, and the split-detail pane never renders on flip).
+    // Focus lands on the parent segment pill; returning focus to the exact
+    // opener row needs opener tracking, queued.
+    const scr = this.state.screen;
+    const curSub = this.subView(scr);
+    const parentSub = (SUBVIEW_PARENT[scr] || {})[curSub];
+    if (parentSub) {
+      this.setSub(scr, parentSub);
+      const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        const strip = document.getElementById("seg-strip");
+        const pill = strip && strip.querySelector('[data-active="true"]');
+        if (pill && typeof pill.focus === "function") pill.focus();
+      });
+      return;
+    }
     const stack = (this.state.screenStack || []).slice();
     const prev = stack.pop();
     if (!prev) return;
@@ -2791,6 +2833,152 @@ class Component extends DCLogic {
       return !style || (style.display !== "none" && style.visibility !== "hidden");
     });
   }
+  // D239 (F1 piece 3b): D-pad focus walk for the flip keypad (§4.6). The
+  // handset has no pointer, so Arrow keys move DOM focus spatially:
+  // Up/Down one row, Left/Right across a sibling row (tabs, segment
+  // pills, pill rows, composer actions); Center activates through the
+  // control's own Enter/Space handler, so no new code is needed for it.
+  // Candidates are the visible focusables inside the frame (a dialog,
+  // the LSK menu, or a picker sheet scopes the walk while open); a row
+  // below the fold is NOT a candidate — at the last visible row Down
+  // pages the list by one screenful instead (lists page, never trap).
+  // The listener is bubble-phase so element handlers that own arrows
+  // (hudNudge on HUD panels, flMoveKey/flResizeKey on floaters) run
+  // first and their stopPropagation wins; the walk also yields when the
+  // key was already preventDefaulted, when focus sits in a text field
+  // (native caret/select behaviour), and on the tablist-owned axis
+  // (React TabGroup owns in-group arrows; vanilla has no TabGroup, the
+  // guard is parity for the shared algorithm).
+  dpadIsTextEditable(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = el.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  }
+  dpadScope() {
+    if (typeof document === "undefined") return null;
+    if (this.state.dialog || this.state.softKeyMenu) {
+      const dlg = document.querySelector('[role="dialog"]');
+      if (dlg) return dlg;
+    }
+    const sheet = document.querySelector("[data-picker-sheet]");
+    if (sheet) return sheet;
+    const main = document.getElementById("main-content");
+    const frame = main && main.closest("[data-keyboard-open]");
+    return frame || main || document.body;
+  }
+  dpadFocusables(root) {
+    if (!root) return [];
+    return Array.from(root.querySelectorAll(DIALOG_FOCUSABLE_SELECTOR)).filter((el) => {
+      if (el.getAttribute("aria-hidden") === "true") return false;
+      if (el.closest('[aria-hidden="true"]')) return false;
+      if (el.getClientRects().length === 0) return false;
+      const style = (typeof window !== "undefined") ? window.getComputedStyle(el) : null;
+      return !style || (style.display !== "none" && style.visibility !== "hidden");
+    });
+  }
+  // Visible in the current window: the box must intersect the scope's box
+  // and every scrollable ancestor's visible box between it and the scope.
+  // The skip link (positioned far off-screen) and rows below the fold
+  // fail here — that is what makes Down page instead of stepping onto a
+  // row the user cannot see.
+  dpadVisibleIn(el, scope) {
+    if (!el || !scope) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 && r.height <= 0) return false;
+    const s = scope.getBoundingClientRect();
+    if (r.bottom <= s.top + 1 || r.top >= s.bottom - 1 || r.right <= s.left + 1 || r.left >= s.right - 1) return false;
+    let a = el.parentElement;
+    while (a && scope.contains(a)) {
+      const scrollable = a.scrollHeight > a.clientHeight + 1 || a.scrollWidth > a.clientWidth + 1;
+      if (scrollable) {
+        const b = a.getBoundingClientRect();
+        if (r.bottom <= b.top + 1 || r.top >= b.bottom - 1 || r.right <= b.left + 1 || r.left >= b.right - 1) return false;
+      }
+      a = a.parentElement;
+    }
+    return true;
+  }
+  dpadPick(dir, cur, cands) {
+    const r = cur.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of cands) {
+      if (el === cur) continue;
+      const b = el.getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const dx = x - cx, dy = y - cy;
+      let primary, secondary;
+      if (dir === "down") { if (dy <= 2) continue; primary = dy; secondary = Math.abs(dx); }
+      else if (dir === "up") { if (dy >= -2) continue; primary = -dy; secondary = Math.abs(dx); }
+      else if (dir === "right") { if (dx <= 2) continue; primary = dx; secondary = Math.abs(dy); }
+      else { if (dx >= -2) continue; primary = -dx; secondary = Math.abs(dy); }
+      const score = primary + secondary * 2;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    return best;
+  }
+  // Page the nearest scrollable ancestor one screenful in dir, then focus
+  // the first (down/right) or last (up/left) focusable in the new window.
+  // If the new window holds no focusable, the scroll is undone — focus
+  // must never be stranded off-screen.
+  dpadPage(dir, cur, scope) {
+    let a = cur.parentElement;
+    while (a && scope.contains(a)) {
+      const can = dir === "down" ? (a.scrollHeight > a.clientHeight + 1 && a.scrollTop + a.clientHeight < a.scrollHeight - 1)
+        : dir === "up" ? (a.scrollHeight > a.clientHeight + 1 && a.scrollTop > 1)
+        : dir === "right" ? (a.scrollWidth > a.clientWidth + 1 && a.scrollLeft + a.clientWidth < a.scrollWidth - 1)
+        : (a.scrollWidth > a.clientWidth + 1 && a.scrollLeft > 1);
+      if (can) {
+        const prevTop = a.scrollTop, prevLeft = a.scrollLeft;
+        if (dir === "down") a.scrollTop += a.clientHeight;
+        else if (dir === "up") a.scrollTop -= a.clientHeight;
+        else if (dir === "right") a.scrollLeft += a.clientWidth;
+        else a.scrollLeft -= a.clientWidth;
+        const cands = this.dpadFocusables(a).filter((el) => el !== cur && this.dpadVisibleIn(el, scope));
+        if (cands.length === 0) { a.scrollTop = prevTop; a.scrollLeft = prevLeft; return false; }
+        cands.sort((x, y) => {
+          const xr = x.getBoundingClientRect(), yr = y.getBoundingClientRect();
+          if (dir === "down") return (xr.top - yr.top) || (xr.left - yr.left);
+          if (dir === "up") return (yr.top - xr.top) || (xr.left - yr.left);
+          if (dir === "right") return (xr.left - yr.left) || (xr.top - yr.top);
+          return (yr.left - xr.left) || (xr.top - yr.top);
+        });
+        cands[0].focus();
+        return true;
+      }
+      a = a.parentElement;
+    }
+    return false;
+  }
+  dpadMove(dir) {
+    const scope = this.dpadScope();
+    if (!scope) return;
+    const cur = (typeof document !== "undefined") ? document.activeElement : null;
+    const cands = this.dpadFocusables(scope).filter((el) => this.dpadVisibleIn(el, scope));
+    if (cands.length === 0) return;
+    if (!cur || !scope.contains(cur)) { cands[0].focus(); return; }
+    const next = this.dpadPick(dir, cur, cands);
+    if (next) { next.focus(); return; }
+    this.dpadPage(dir, cur, scope);
+  }
+  dpadKeyDown = (e) => {
+    if (!this.D().keypad) return;
+    const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
+    if (!dir) return;
+    if (e.defaultPrevented) return;
+    const el = (typeof document !== "undefined") ? document.activeElement : null;
+    if (this.dpadIsTextEditable(el)) return;
+    if (el && el.closest && el.closest("[data-pie-menu]")) return;
+    const tl = el && el.closest ? el.closest('[role="tablist"]') : null;
+    if (tl) {
+      const vertical = tl.getAttribute("aria-orientation") === "vertical";
+      if (vertical && (dir === "up" || dir === "down")) return;
+      if (!vertical && (dir === "left" || dir === "right")) return;
+    }
+    e.preventDefault();
+    this.dpadMove(dir);
+  }
   // D78: focus scheduling + return focus for the system-moment dialog, and
   // return focus for the offline account modal. Mirrors React:
   // AccessibleDialogPortal schedules initial focus (data-primary, else first
@@ -2834,8 +3022,8 @@ class Component extends DCLogic {
     this.__dialogWasOpen = dialogOpen;
     this.__modalWasOpen = modalOpen;
   }
-  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); document.addEventListener("focusin", this.textEntrySync); document.addEventListener("focusout", this.textEntrySync); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
+  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); document.addEventListener("keydown", this.dpadKeyDown); document.addEventListener("focusin", this.textEntrySync); document.addEventListener("focusout", this.textEntrySync); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("keydown", this.dpadKeyDown); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
   // Card screens share ONE scroll container (the isCards block) — React
   // keeps the same DOM node across card->card switches, so its scrollTop
   // is inherited (clamped to the new list's max) and a new screen opens

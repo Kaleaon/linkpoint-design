@@ -8,8 +8,18 @@ import { DEVICES,
   HUDS,
   CBTN,
   GRIDS,
+  SUBVIEW_PARENT,
+  subView,
 } from "../theme/constants.js";
 import { DIALOGS } from "../theme/dialogs.js";
+import {
+  dpadFocusables,
+  dpadIsTextEditable,
+  dpadMove,
+  dpadPick,
+  dpadScope,
+  dpadVisibleIn,
+} from "./useDpadNav.js";
 import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
 import {
   decodeSharedTheme,
@@ -1803,8 +1813,11 @@ export function useAppState() {
   // D237 (F1 piece 3a): Back (RSK), §4.6 rules 1/3/4 — an open overlay
   // closes first, otherwise walk the session stack, bottoming out at
   // Chat (empty stack = no-op in the mockup; handset exit lives outside
-  // the app). Rule 2 (sub-view back) is queued: no drill-down stack
-  // state exists in either renderer yet.
+  // the app). D239 adds the text-entry cancel (§4.6 soft-key bar) and
+  // rule 2 (sub-view back): Objects INSPECT returns to NEARBY via the
+  // SUBVIEW_PARENT map — the D237 note's "no drill-down stack state"
+  // was wrong; the drill-down is the subView state itself, and INSPECT
+  // is its only drill-down value.
   const goBack = useCallback(() => {
     if (dialog) {
       setDialog(null);
@@ -1826,13 +1839,54 @@ export function useAppState() {
       setTargetPicker(false);
       return;
     }
+    // D239 (F1 piece 3b): RSK cancels a text edit without committing
+    // (§4.6 soft-key bar) — focus leaves the field for the nearest
+    // control below it (the tab bar under a composer), else above it,
+    // instead of popping the screen out from under the edit.
+    if (textEntry) {
+      const field =
+        typeof document !== "undefined" ? document.activeElement : null;
+      const scope = dpadScope({ dialog, softKeyMenu });
+      const cands = dpadFocusables(scope).filter(
+        (el) => el !== field && dpadVisibleIn(el, scope)
+      );
+      const next =
+        field && scope && scope.contains(field)
+          ? dpadPick("down", field, cands) || dpadPick("up", field, cands)
+          : null;
+      if (next) next.focus();
+      else if (field && typeof field.blur === "function") field.blur();
+      return;
+    }
+    // D239 (F1 piece 3b): Back rule 2 — a drill-down sub-view returns to
+    // its parent list. The only drill-down sub-view is Objects INSPECT
+    // (entered from a NEARBY row action; every other segment strip is
+    // peer navigation, and the split-detail pane never renders on flip).
+    // Focus lands on the parent segment tab; returning focus to the exact
+    // opener row needs opener tracking, queued.
+    const curSub = subView({ tabs, rMode, searchTab }, screen);
+    const parentSub = (SUBVIEW_PARENT[screen] || {})[curSub];
+    if (parentSub) {
+      setTab(screen, parentSub);
+      const schedule =
+        typeof requestAnimationFrame === "function"
+          ? requestAnimationFrame
+          : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        const pill = document.querySelector(
+          '[aria-label="View Filters"] [aria-selected="true"]'
+        );
+        if (pill && typeof pill.focus === "function") pill.focus();
+      });
+      return;
+    }
     const stack = screenStackRef.current;
     const prev = stack[stack.length - 1];
     if (!prev) return;
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, screenPick]);
+  }, [dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -1886,6 +1940,42 @@ export function useAppState() {
     window.addEventListener("keydown", keypadKeyDown, true);
     return () => window.removeEventListener("keydown", keypadKeyDown, true);
   }, [keypadKeyDown]);
+
+  // D239 (F1 piece 3b): D-pad focus walk — bubble-phase, so element
+  // handlers that own arrows (TabGroup roving, RadialPieMenu slices, HUD
+  // nudge) run first and win via preventDefault/stopPropagation. Gated
+  // on the keypad device; arrows keep their native meaning everywhere
+  // else (desktop, touch). The geometry lives in useDpadNav.js.
+  const dpadKeyDown = useCallback(
+    (e) => {
+      if (!DEVICES[device]?.keypad) return;
+      const dir = {
+        ArrowUp: "up",
+        ArrowDown: "down",
+        ArrowLeft: "left",
+        ArrowRight: "right",
+      }[e.key];
+      if (!dir) return;
+      if (e.defaultPrevented) return;
+      const el =
+        typeof document !== "undefined" ? document.activeElement : null;
+      if (dpadIsTextEditable(el)) return;
+      if (el && el.closest && el.closest("[data-pie-menu]")) return;
+      const tl = el && el.closest ? el.closest('[role="tablist"]') : null;
+      if (tl) {
+        const vertical = tl.getAttribute("aria-orientation") === "vertical";
+        if (vertical && (dir === "up" || dir === "down")) return;
+        if (!vertical && (dir === "left" || dir === "right")) return;
+      }
+      e.preventDefault();
+      dpadMove(dir, dpadScope({ dialog, softKeyMenu }));
+    },
+    [device, dialog, softKeyMenu]
+  );
+  useEffect(() => {
+    window.addEventListener("keydown", dpadKeyDown);
+    return () => window.removeEventListener("keydown", dpadKeyDown);
+  }, [dpadKeyDown]);
 
   // D237: the soft-key bar's text-entry labels track real focus — same
   // INPUT/TEXTAREA/SELECT + contentEditable test as vanilla's

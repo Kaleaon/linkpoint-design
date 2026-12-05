@@ -644,27 +644,37 @@ stay, camera drag does not ship — camera movement is a later piece if
 Joe wants it). All 22 screens still render in the mockup on the flip
 device for sampling; the flip *build* ships the minimum set first.
 
-**What stays queued (F1 piece 3):** implementing the soft-key bar, the
-screen stack, D-pad focus movement, and the LSK destination menu in both
-renderers, with the rendered flip probe proving each reachable. F2
+**What stays queued (F1 piece 3):** nothing — the bar, the stack, the
+menu (piece 3a, D237), the D-pad focus walk with list paging, Back rule
+2, and the RSK text-entry cancel (piece 3b, D239) are all implemented in
+both renderers, with the rendered flip probe proving each reachable. F2
 follows: per-palette focus-indication treatment at 320dp.
 
-**Mockup implementation (D237, 2026-12-05 — F1 piece 3a).** The bar,
-the stack, and the menu are implemented in both renderers: the 32px
-soft-key strip above the tab bar (labels per state — screen
-OPTIONS/OK/BACK, dialog primary/CANCEL, text entry OPTIONS/DONE/CANCEL,
-menu SELECT/OK/CLOSE); the session screen stack (every screen change
-pushes, Back pops to the previous screen, Back on Chat with an empty
-stack is a no-op — handset exit lives outside the app); the LSK
-destination menu (all 12 destinations, current screen marked, selecting
-one navigates through the stack). The mockup probe drives the soft keys
-with synthetic KeyboardEvents keyed `"SoftLeft"` / `"SoftRight"` — no
-desktop key carries them, and the handset's physical soft keys are the
-real mapping. Still queued: piece 3b, D-pad focus movement (arrow-key
-focus walk + list paging by one screenful), and Back rule 2 (sub-view
-back) — no drill-down stack state exists in either renderer yet, so
-there is nothing for it to pop to; the segment strip is peer
-navigation, not a drill-down.
+**Mockup implementation (D239, 2026-12-05 — F1 piece 3b).** The D-pad
+focus walk, list paging, Back rule 2, and the RSK text-entry cancel are
+implemented in both renderers. CORRECTION to the D237 note above, caught
+by re-measuring before landing (D163b rule 1): a drill-down sub-view
+DOES exist — Objects INSPECT, entered from a NEARBY row action and
+returned by the "Back to nearby" card, in both renderers — so Back rule
+2 has something to pop to after all. The walk: Arrow keys move DOM
+focus spatially (Up/Down one row, Left/Right across a sibling row —
+tabs, segment pills, pill rows, composer actions), gated on the keypad
+device, bubble-phase so element handlers that own arrows run first
+(HUD-panel nudge, floater move/resize, React TabGroup roving and the
+pie-menu slices); text fields keep native arrow behaviour; Center
+activates through the control's own Enter/Space handler. At the last
+visible row Down pages the list by one screenful (and Up pages back);
+a page that lands on no focusable control is undone, so focus is never
+stranded off-screen. Back rule 2 consults the `SUBVIEW_PARENT` map
+(Objects INSPECT → NEARBY — the only drill-down; every other segment
+strip is peer navigation, and the split-detail pane never renders on
+flip); focus lands on the NEARBY segment pill — returning focus to the
+exact opener row needs opener tracking, queued. RSK in text entry
+cancels the edit without committing: focus leaves the field for the
+nearest control below it (the tab bar under a composer), else above it,
+instead of popping the screen. Queued follow-ups: opener-row focus
+return for rule 2; the picker-sheet row-click bubble (D217) still
+stands. F1 is now complete; F2 (per-palette focus indication) is next.
 
 ### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)
 
