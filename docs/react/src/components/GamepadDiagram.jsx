@@ -73,7 +73,8 @@ export default function GamepadDiagram() {
             font: "400 10px/1.1 " + t.font,
             color: sel ? V.onpri : bound ? V.ink : V.ink2,
             textAlign: "center",
-            maxWidth: "64px",
+            display: "block",
+            maxWidth: "100%",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -165,7 +166,7 @@ export default function GamepadDiagram() {
         >
           <div style={{ font: "700 11px/1 " + t.font, color: V.ink }}>{title}</div>
           <div style={{ font: "400 10px/1.3 " + t.font, color: V.pri }}>{role}</div>
-          {hotspot(clickId, "48px")}
+          {hotspot(clickId, "48px", { minWidth: 0, maxWidth: "100%", alignSelf: "flex-start" })}
         </div>
       </div>
     );
@@ -379,6 +380,7 @@ export default function GamepadDiagram() {
           <div
             style={{
               flex: 1,
+              minWidth: 0,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -395,8 +397,8 @@ export default function GamepadDiagram() {
               D-PAD
             </div>
             {[["UP"], ["LEFT", "RIGHT"], ["DOWN"]].map((row, i) => (
-              <div key={i} style={{ display: "flex", gap: "4px" }}>
-                {row.map((id) => hotspot(id, "48px"))}
+              <div key={i} style={{ display: "flex", gap: "4px", width: "100%", justifyContent: "center", minWidth: 0 }}>
+                {row.map((id) => hotspot(id, "48px", { flex: 1, minWidth: 0, maxWidth: "64px" }))}
               </div>
             ))}
           </div>
@@ -413,6 +415,7 @@ export default function GamepadDiagram() {
           <div
             style={{
               flex: 1,
+              minWidth: 0,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -429,8 +432,8 @@ export default function GamepadDiagram() {
               ACTIONS
             </div>
             {[["Y"], ["X", "B"], ["A"]].map((row, i) => (
-              <div key={i} style={{ display: "flex", gap: "4px" }}>
-                {row.map((id) => hotspot(id, "48px"))}
+              <div key={i} style={{ display: "flex", gap: "4px", width: "100%", justifyContent: "center", minWidth: 0 }}>
+                {row.map((id) => hotspot(id, "48px", { flex: 1, minWidth: 0, maxWidth: "64px" }))}
               </div>
             ))}
           </div>
