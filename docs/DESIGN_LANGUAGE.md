@@ -423,6 +423,21 @@ used to carry is closed (D196): React's `buildFBody` now has the
 `cardsByScreen.Cache`), so the React Cache floater shows the Cache card
 list like vanilla's.
 
+### 4.6 Devices & form factors — flip phone (D213, 2026-12-04)
+
+The device set is six entries (DEVICES in both renderers, picked on the
+page from the device picker): iPhone 15 Pro 393×852, Pixel 8 412×892,
+Tablet 12.9" landscape 1194×834, Foldable unfolded 840×880, Desktop
+1440×900, and Schok SC3218 (flip phone) 320×533 dp. The flip sizing is
+Joe's TeleFlip spec — 480×800 physical px at 240dpi, a 1.5× density, so
+320×533 dp — the narrowest width in the set. The flip device carries
+`keypad: true`: D-pad + soft keys are its whole input model (no touch
+gestures); lists page/step by key focus. The keypad nav model itself
+(focus movement, Back-key and soft-key semantics) is a later F1 piece;
+this cycle lands the device + breakpoint row only, and the device is
+selectable in the page's device picker with all 13 packs × 45 palettes
+behind it (Joe's page-sampling rule, Dec 4, 2026).
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation

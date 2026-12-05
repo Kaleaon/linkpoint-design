@@ -45,6 +45,15 @@ export const DEVICES = {
     notch: "none",
     desk: true,
   },
+  flip: {
+    name: "Schok SC3218 (flip phone)",
+    dims: "320×533",
+    w: 320,
+    h: 533,
+    split: false,
+    notch: "none",
+    keypad: true,
+  },
 };
 
 // Desktop SL is not a screen stack — it is N resizable windows over one scene. The
