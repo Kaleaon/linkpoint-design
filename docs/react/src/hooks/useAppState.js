@@ -21,7 +21,11 @@ import {
   dpadVisibleIn,
 } from "./useDpadNav.js";
 import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
-import { GAMEPAD_PRESETS, matchingGamepadPreset } from "../data/gamepad.js";
+import {
+  GAMEPAD_PRESETS,
+  KEY_BINDINGS_DEFAULT,
+  matchingGamepadPreset,
+} from "../data/gamepad.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -238,6 +242,20 @@ export function useAppState() {
   const [gamepadSel, setGamepadSel] = useState(null);
   const [gamepadAssignCat, setGamepadAssignCat] = useState(null);
   const [gamepadDemo, setGamepadDemo] = useState(null);
+  // D248 (A4 piece 3): the 24-row action list — Android
+  // InputConfig.DEFAULT_SL_KEYS as [primary, secondary] chord labels
+  // per action; bindTarget is { action, slot } with slot 0 (primary),
+  // 1 (secondary) or "pad"; bindConflict is { target, kind, input,
+  // conflicting } while the overwrite dialog is up. A deep copy: the
+  // rows are per-action arrays, and a rebind must not mutate the
+  // shared default table.
+  const [keyBindings, setKeyBindings] = useState(() =>
+    Object.fromEntries(
+      Object.entries(KEY_BINDINGS_DEFAULT).map(([k, v]) => [k, [...v]])
+    )
+  );
+  const [bindTarget, setBindTarget] = useState(null);
+  const [bindConflict, setBindConflict] = useState(null);
   const [rOpen, setROpen] = useState(null);
   const [rMenu, setRMenu] = useState(null);
   const [cDock, setCDock] = useState([
@@ -933,6 +951,183 @@ export function useAppState() {
       which === "left" ? { stick: "left", x: 0.6, y: -0.45 } : { stick: "right", x: -0.5, y: 0.5 }
     );
     setTimeout(() => setGamepadDemo(null), 800);
+  }, []);
+  // D248 (A4 piece 3): the 24-row action list + bind dialog — Android
+  // InputConfig.findKeyConflict / findGamepadConflict / withKeyBinding /
+  // withGamepadBinding. A captured chord/button that another action
+  // already holds opens the conflict dialog instead of applying;
+  // Overwrite applies with replace, Cancel returns to the bind dialog.
+  const findKeyConflict = useCallback(
+    (actionKey, chord) => {
+      for (const [k, chords] of Object.entries(keyBindings || {})) {
+        if (k !== actionKey && (chords || []).includes(chord)) return k;
+      }
+      return null;
+    },
+    [keyBindings]
+  );
+  const findGamepadConflict = useCallback(
+    (actionKey, buttonId) => {
+      if (!buttonId) return null;
+      for (const [b, a] of Object.entries(gamepadBindings || {})) {
+        if (a !== actionKey && b === buttonId) return a;
+      }
+      return null;
+    },
+    [gamepadBindings]
+  );
+  const padButtonFor = useCallback(
+    (actionKey) => {
+      for (const [b, a] of Object.entries(gamepadBindings || {})) {
+        if (a === actionKey) return b;
+      }
+      return null;
+    },
+    [gamepadBindings]
+  );
+  const openBind = useCallback((actionKey, slot) => {
+    setBindTarget({ action: actionKey, slot });
+    setBindConflict(null);
+  }, []);
+  const closeBind = useCallback(() => {
+    setBindTarget(null);
+    setBindConflict(null);
+  }, []);
+  const applyKeyChord = useCallback((t, label) => {
+    // Android withKeyBinding(replaceConflict=true): the chord leaves any
+    // other action first; the same action dedupes (one chord, one slot).
+    setKeyBindings((kb) => {
+      const next = Object.fromEntries(
+        Object.entries(kb || {}).map(([k, v]) => [k, [...(v || [])]])
+      );
+      for (const k of Object.keys(next)) {
+        if (k !== t.action) next[k] = next[k].filter((c) => c !== label);
+      }
+      const cur = (next[t.action] || []).filter((c) => c !== label);
+      while (cur.length <= t.slot) cur.push(null);
+      cur[t.slot] = label;
+      next[t.action] = cur;
+      return next;
+    });
+    setBindTarget(null);
+    setBindConflict(null);
+  }, []);
+  const captureKeyChord = useCallback(
+    (label) => {
+      if (!bindTarget || bindTarget.slot === "pad" || !label) return;
+      const conflicting = findKeyConflict(bindTarget.action, label);
+      if (conflicting) {
+        setBindConflict({
+          target: bindTarget,
+          kind: "key",
+          input: label,
+          conflicting,
+        });
+        return;
+      }
+      applyKeyChord(bindTarget, label);
+    },
+    [bindTarget, findKeyConflict, applyKeyChord]
+  );
+  const applyPadButton = useCallback((t, buttonId) => {
+    setGamepadBindings((b) => {
+      const next = { ...(b || {}) };
+      for (const k of Object.keys(next)) if (next[k] === t.action) delete next[k];
+      next[buttonId] = t.action;
+      return next;
+    });
+    setBindTarget(null);
+    setBindConflict(null);
+  }, []);
+  const bindPadButton = useCallback(
+    (buttonId) => {
+      if (!bindTarget || bindTarget.slot !== "pad") return;
+      const conflicting = findGamepadConflict(bindTarget.action, buttonId);
+      if (conflicting) {
+        setBindConflict({
+          target: bindTarget,
+          kind: "pad",
+          input: buttonId,
+          conflicting,
+        });
+        return;
+      }
+      applyPadButton(bindTarget, buttonId);
+    },
+    [bindTarget, findGamepadConflict, applyPadButton]
+  );
+  const clearBinding = useCallback(() => {
+    if (!bindTarget) return;
+    if (bindTarget.slot === "pad") {
+      const action = bindTarget.action;
+      setGamepadBindings((b) => {
+        const next = { ...(b || {}) };
+        for (const k of Object.keys(next)) if (next[k] === action) delete next[k];
+        return next;
+      });
+    } else {
+      const { action, slot } = bindTarget;
+      setKeyBindings((kb) => {
+        const next = Object.fromEntries(
+          Object.entries(kb || {}).map(([k, v]) => [k, [...(v || [])]])
+        );
+        const cur = next[action] || [];
+        if (slot < cur.length) cur[slot] = null;
+        next[action] = cur;
+        return next;
+      });
+    }
+    setBindTarget(null);
+    setBindConflict(null);
+  }, [bindTarget]);
+  const bindEsc = useCallback(
+    () => captureKeyChord("Esc"),
+    [captureKeyChord]
+  );
+  const bindTab = useCallback(
+    () => captureKeyChord("Tab"),
+    [captureKeyChord]
+  );
+  const resolveConflict = useCallback(
+    (overwrite) => {
+      if (!bindConflict) return;
+      if (!overwrite) {
+        setBindConflict(null);
+        return;
+      }
+      if (bindConflict.kind === "key")
+        applyKeyChord(bindConflict.target, bindConflict.input);
+      else applyPadButton(bindConflict.target, bindConflict.input);
+    },
+    [bindConflict, applyKeyChord, applyPadButton]
+  );
+  const resetBindings = useCallback(() => {
+    // Android's Reset SL Defaults restores the WHOLE InputConfig.DEFAULT
+    // (key + gamepad bindings, preset + left-stick mode, deadzone, look,
+    // turn speed, inverts, keyboard/gamepad on) — not just the list.
+    setKeyBindings(() =>
+      Object.fromEntries(
+        Object.entries(KEY_BINDINGS_DEFAULT).map(([k, v]) => [k, [...v]])
+      )
+    );
+    setGamepadBindings({ ...GAMEPAD_PRESETS["SL Standard"].bindings });
+    setPrefs((s) => ({
+      ...s,
+      gamepadPreset: "SL Standard",
+      leftStickMode: "Twin-Stick (Move & Strafe)",
+      stickDeadzone: "15%",
+      lookSensitivity: "1.00×",
+      turnSpeed: "2.1 rad/s",
+    }));
+    setToggles((s) => ({
+      ...s,
+      keyboardEnabled: true,
+      gamepadEnabled: true,
+      invertLookY: false,
+      invertLookX: false,
+    }));
+    setBindTarget(null);
+    setBindConflict(null);
   }, []);
   const setPref = useCallback(
     (key, v) => {
@@ -2182,6 +2377,9 @@ export function useAppState() {
       gamepadAssignCat,
       gamepadDemo,
       gamepadPresetMatch,
+      keyBindings,
+      bindTarget,
+      bindConflict,
       rOpen,
       rMenu,
       cDock,
@@ -2337,6 +2535,16 @@ export function useAppState() {
       unbindGamepadButton,
       resetGamepadButtonDefault,
       demoGamepadStick,
+      padButtonFor,
+      openBind,
+      closeBind,
+      captureKeyChord,
+      bindPadButton,
+      clearBinding,
+      bindEsc,
+      bindTab,
+      resolveConflict,
+      resetBindings,
       setLoginMode,
       setLoginGrid,
       toggleLoginTos,

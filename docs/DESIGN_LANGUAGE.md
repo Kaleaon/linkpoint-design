@@ -2524,7 +2524,44 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   pickers, in the port's order. The visual controller
   diagram is D247 (A4 piece 2), below. The 24-row action
   list (4 categories, key + gamepad chips, bind dialog)
-  is the remaining A4 follow-up piece.
+  is D248 (A4 piece 3), below the diagram.
+- **Action list (D248, A4 piece 3): the keybindings surface of
+  Android's ControlsSettingsScreen (M1, `738b1860`).** The 24
+  WorldActions in their 4 categories (Movement 10, Camera 8,
+  Interaction 3, Interface 3), one row per action: the label on its own
+  line, then three 44px chips — primary key, secondary key ("+ Alt"
+  when unbound), gamepad button ("Pad —" when unbound). The key
+  defaults are Android's DEFAULT_SL_KEYS verbatim (W / Up, S / Down,
+  A / Left, D / Right, Shift+A / Shift+Left, Shift+D / Shift+Right,
+  E / PgUp, C / PgDn, F / Home, Ctrl+R, M, Esc, Ctrl+=, Ctrl+-,
+  Alt+arrows for orbit, Space, Ctrl+Shift+S, Alt+V, Enter, Ctrl+Alt+H,
+  Ctrl+F); the gamepad defaults are the SL Standard preset (A Jump, B
+  Crouch, X Interact, Y Fly, LB Voice Mic, RB Mouselook, LT Zoom Out,
+  RT Zoom In, L3 Always Run, R3 Reset Camera, D-pad Move / Turn, Start
+  Quick Menu, Select Hide HUD — strafe, orbit, sit and chat are
+  unbound on the pad). A bound chip carries the pri border + surf2
+  fill; an unbound chip stays outv + ink2. Tapping a chip opens the
+  bind dialog: a keyboard slot listens for the next hardware key or
+  modifier chord (Esc cancels, Tab moves between the dialog's buttons,
+  Bind Esc / Bind Tab bind those two keys explicitly, Clear Binding
+  empties the slot, Cancel closes); a gamepad slot shows the 16-button
+  picker grid (Android's VisualGamepadButtonPickerGrid) with each
+  button labelled by its current action. A chord or button another
+  action already holds opens the Binding Conflict dialog ("{input} is
+  already assigned to “{action}”. Reassign it?") with Overwrite
+  (reassigns, Android's replaceConflict) / Cancel (back to the bind
+  dialog). The reset bar above the list reads "Tap any key or
+  controller button chip to rebind" with a Reset SL Defaults button
+  that restores the whole InputConfig.DEFAULT — keys, gamepad bindings,
+  preset, left-stick mode, deadzone, look, turn speed, inverts,
+  keyboard / gamepad on — not just the list. Mockup adaptations,
+  recorded not hidden: there is no live hardware, so the keyboard
+  capture listens to the browser's keydown events (a real key press
+  while the dialog is open binds it); the dialog is a real modal sheet
+  (role=dialog, aria-modal, focus trap, Escape, return focus to the
+  chip) in both renderers, not Android's AlertDialog. On Apple the list
+  is native rows with the same three chips per row, and the bind dialog
+  is a native sheet with the same capture / conflict flow.
 - **Controller diagram (D247, A4 piece 2): the visual
   mapping surface of Android's ControllerMappingDiagram
   (M1, `738b1860`).** Panel title "Visual Controller
@@ -2563,8 +2600,8 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   (All + Movement / Camera / Interaction / Interface),
   the 24 actions with their current-binding notes, and
   Unbind / SL Default / Cancel. The picker grid
-  (Android's VisualGamepadButtonPickerGrid) belongs to
-  the piece-3 bind dialog, not this panel. On Apple the
+  (Android's VisualGamepadButtonPickerGrid) is D248 (A4 piece 3) — the
+  piece-3 bind dialog, not this panel. On Apple the
   diagram is the same surface with native buttons; the
   puck preview is a tap, not a drag.
 - **GRAPHICS: the four pickers are native pickers; the

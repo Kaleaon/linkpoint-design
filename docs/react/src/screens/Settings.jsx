@@ -5,6 +5,8 @@ import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import GamepadDiagram from "../components/GamepadDiagram.jsx";
+import BindingList from "../components/BindingList.jsx";
+import BindDialog from "../components/BindDialog.jsx";
 
 export default function Settings() {
   const { state, actions } = useApp();
@@ -331,7 +333,8 @@ export default function Settings() {
           Android's ControlsSettingsScreen (M1, 738b1860 / cb2c91d2).
           Hardware input toggles, controller preset, left-stick mode and
           axis tuning at the Android InputConfig defaults; the visual
-          controller diagram and the 24-row action list are follow-ups. */}
+          controller diagram is D247 (A4 piece 2) and the 24-row action
+          list + bind dialog is D248 (A4 piece 3), both below. */}
       {activeCategory === "CONTROLS" && (
         <div
           style={{
@@ -482,6 +485,12 @@ export default function Settings() {
                 16-button twin-stick silhouette + assign panel, following
                 Android's ControllerMappingDiagram structure. */}
             <GamepadDiagram />
+
+            {/* D248 (A4 piece 3): the 24-row action list + bind dialog —
+                Android's BindingRow + capture / conflict dialogs. The
+                dialog is a portal; it renders null until a chip opens it. */}
+            <BindingList />
+            <BindDialog />
 
             <div
               style={{

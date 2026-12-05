@@ -1176,6 +1176,32 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             </div>
           </sc-if>
 
+          <!-- D248 (A4 piece 3): the 24-row action list — Android
+               BindingRow: category sections, one row per action, three
+               44px chips (primary key, secondary key, gamepad button). -->
+          <sc-if value="{{ showBindings }}" hint-placeholder-val="{{ false }}">
+            <div data-bindings-list style="margin:0 16px 16px;border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf,#101A1C);padding:14px;display:flex;flex-direction:column;gap:12px">
+              <div style="font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">KEY BINDINGS</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="flex:1;font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ bindings.hint }}</div>
+                <div onClick="{{ bindings.resetPick }}" onKeyDown="{{ bindings.resetPickKeyDown }}" role="button" tabindex="0" aria-label="Reset all bindings to SL defaults" style="min-height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer;white-space:nowrap">Reset SL Defaults</div>
+              </div>
+              <sc-for list="{{ bindings.cats }}" as="cat" hint-placeholder-count="4">
+                <div style="font:700 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.26em;color:var(--ink2,#A7C8BC);text-transform:uppercase;margin-top:4px">{{ cat.label }}</div>
+                <sc-for list="{{ cat.rows }}" as="row" hint-placeholder-count="10">
+                  <div data-binding-row="{{ row.key }}" style="border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf2,#1B2A2D);padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+                    <div style="font:600 13px/1.25 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ row.label }}</div>
+                    <div style="display:flex;gap:8px">
+                      <div data-bind-chip="{{ row.key }}:primary" onClick="{{ row.primary.pick }}" onKeyDown="{{ row.primary.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ row.primary.aria }}" style="{{ row.primary.style }}">{{ row.primary.label }}</div>
+                      <div data-bind-chip="{{ row.key }}:secondary" onClick="{{ row.secondary.pick }}" onKeyDown="{{ row.secondary.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ row.secondary.aria }}" style="{{ row.secondary.style }}">{{ row.secondary.label }}</div>
+                      <div data-bind-chip="{{ row.key }}:pad" onClick="{{ row.pad.pick }}" onKeyDown="{{ row.pad.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ row.pad.aria }}" style="{{ row.pad.style }}">{{ row.pad.label }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </sc-for>
+            </div>
+          </sc-if>
+
           <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
             <div style="flex:1;min-height:0;position:relative;overflow-y:auto">
               <div style="position:absolute;left:0;right:0;top:0;height:120px;background:repeating-linear-gradient(135deg,var(--surf2,#1B2A2D) 0 12px,var(--surf,#101A1C) 12px 24px)"></div>
@@ -1816,6 +1842,33 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D248 (A4 piece 3): the bind dialog sheet — Android's capture /
+         conflict AlertDialogs. Same sheet shape as the system dialog
+         (role=dialog, aria-modal, focus trap, Escape), bound to the
+         computed bindDialog object; the pad slot renders Android's
+         VisualGamepadButtonPickerGrid as its 16 picker buttons. -->
+    <sc-if value="{{ bindDialog }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="bind-dialog-title" aria-describedby="bind-dialog-desc" tabindex="-1" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="{{ bindDialog.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ bindDialog.kind }}</span>
+          <span onClick="{{ bindDialog.closePick }}" role="button" tabindex="0" onKeyDown="{{ bindDialog.closePickKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="bind-dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ bindDialog.title }}</div>
+        <div id="bind-dialog-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ bindDialog.body }}</div>
+        <sc-if value="{{ bindDialog.meta }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;border:1px dashed var(--outv,#365047);border-radius:var(--rs,4px);padding:9px;font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ bindDialog.meta }}</div>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+          <sc-for list="{{ bindDialog.buttons }}" as="bb" hint-placeholder-count="4">
+            <div onClick="{{ bb.pick }}" role="button" tabindex="0" onKeyDown="{{ bb.pickKeyDown }}" data-primary="{{ bb.primary }}" style="{{ bb.style }}">{{ bb.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ softKeyMenu }}" hint-placeholder-val="{{ false }}">
     <div data-softkey-menu role="dialog" aria-modal="true" aria-labelledby="skm-title" aria-describedby="skm-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
       <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
@@ -2379,6 +2432,66 @@ const GAMEPAD_PRESETS = {
     mode: "SL Classic (Move & Turn)",
     bindings: { A: "jump", B: "crouch", X: "interact", Y: "fly", LB: "sit", RB: "mouselook", LT: "zoom_out", RT: "zoom_in", L3: "run", R3: "reset_cam", UP: "orbit_up", DOWN: "orbit_down", LEFT: "orbit_left", RIGHT: "orbit_right", MENU: "quick_menu", VIEW: "zen" } },
 };
+// D248 (A4 piece 3): the 24-row action list — Android WorldInput.kt
+// DEFAULT_SL_KEYS at 3616dcf, verbatim. key: GAMEPAD_ACTIONS key;
+// value: [primary chord, secondary chord or null], both as Android's
+// KeyChord.displayLabel() strings. React mirrors this table in
+// docs/react/src/data/gamepad.js; check.py asserts they agree.
+const KEY_BINDINGS_DEFAULT = {
+  move_fwd: ["W", "Up"], move_back: ["S", "Down"],
+  turn_left: ["A", "Left"], turn_right: ["D", "Right"],
+  strafe_left: ["Shift+A", "Shift+Left"], strafe_right: ["Shift+D", "Shift+Right"],
+  jump: ["E", "PgUp"], crouch: ["C", "PgDn"], fly: ["F", "Home"],
+  run: ["Ctrl+R", null], mouselook: ["M", null], reset_cam: ["Esc", null],
+  zoom_in: ["Ctrl+=", null], zoom_out: ["Ctrl+-", null],
+  orbit_up: ["Alt+Up", null], orbit_down: ["Alt+Down", null],
+  orbit_left: ["Alt+Left", null], orbit_right: ["Alt+Right", null],
+  interact: ["Space", null], sit: ["Ctrl+Shift+S", null], voice: ["Alt+V", null],
+  chat: ["Enter", null], zen: ["Ctrl+Alt+H", null], quick_menu: ["Ctrl+F", null],
+};
+// D248 (A4 piece 3): Android KeyChord.gamepadButtonLabel verbatim,
+// keyed by GAMEPAD_BUTTONS id. The action list's pad chip shows this
+// label ("Pad —" when the action is unbound); the bind dialog's picker
+// grid shows the same labels. React mirrors the table.
+const GAMEPAD_LABELS = {
+  A: "Pad A", B: "Pad B", X: "Pad X", Y: "Pad Y",
+  LB: "L1 / LB", RB: "R1 / RB", LT: "L2 / LT", RT: "R2 / RT",
+  L3: "L3 (Left Stick)", R3: "R3 (Right Stick)",
+  UP: "D-Pad Up", DOWN: "D-Pad Down", LEFT: "D-Pad Left", RIGHT: "D-Pad Right",
+  MENU: "Start / Menu", VIEW: "Select / View",
+};
+// D248 (A4 piece 3): build Android's KeyChord.displayLabel() from a DOM
+// KeyboardEvent during bind capture. Returns null for a modifier-only
+// press (Android's isModifierOnly). Modifier order is Android's (Ctrl,
+// Alt, Shift, key); Meta is not an Android chord modifier. React
+// mirrors this helper in docs/react/src/data/gamepad.js.
+function chordLabelFromEvent(e) {
+  const key = e.key;
+  if (key === "Shift" || key === "Control" || key === "Alt" || key === "Meta" ||
+      key === "CapsLock" || key === "NumLock" || key === "ScrollLock") return null;
+  let label;
+  if (key === " ") label = "Space";
+  else if (key === "Escape") label = "Esc";
+  else if (key === "ArrowUp") label = "Up";
+  else if (key === "ArrowDown") label = "Down";
+  else if (key === "ArrowLeft") label = "Left";
+  else if (key === "ArrowRight") label = "Right";
+  else if (key === "PageUp") label = "PgUp";
+  else if (key === "PageDown") label = "PgDn";
+  else if (key === "Home") label = "Home";
+  else if (key === "Tab") label = "Tab";
+  else if (key === "Enter") label = "Enter";
+  else if (key === "Delete") label = "Del";
+  else if (key === "Backspace") label = "Bksp";
+  else if (key.length === 1) label = key.toUpperCase();
+  else label = key;
+  const parts = [];
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.altKey) parts.push("Alt");
+  if (e.shiftKey) parts.push("Shift");
+  parts.push(label);
+  return parts.join("+");
+}
 
 class Component extends DCLogic {
   state = { layout: "terminal", palette: "ink", device: "ios", screen: "Chat", dialog: null, dense: false, tabs: { Chat: "LOCAL", Friends: "ALL", Diagnostics: "AGNI" }, chip: "Nyx Vaher", tileOk: true, invOpen: { Objects: true },
@@ -2418,6 +2531,15 @@ class Component extends DCLogic {
     // (the mockup has no live hardware, so a tap previews puck travel).
     gamepadBindings: { ...GAMEPAD_PRESETS["SL Standard"].bindings },
     gamepadSel: null, gamepadAssignCat: null, gamepadDemo: null,
+    // D248 (A4 piece 3): the 24-row action list — Android
+    // InputConfig.DEFAULT_SL_KEYS as [primary, secondary] chord labels
+    // per action; bindTarget is { action, slot } with slot 0 (primary),
+    // 1 (secondary) or "pad"; bindConflict is { target, kind, input,
+    // conflicting } while the overwrite dialog is up. A deep copy: the
+    // rows are per-action arrays, and a rebind must not mutate the
+    // shared default table.
+    keyBindings: Object.fromEntries(Object.entries(KEY_BINDINGS_DEFAULT).map(([k, v]) => [k, [...v]])),
+    bindTarget: null, bindConflict: null,
     // D237 (F1 piece 3a): the flip screen stack (Back walks it), the LSK
     // destination menu, and the text-entry flag the soft-key bar labels
     // read. screenStack holds screens, oldest first, capped at 20.
@@ -2723,6 +2845,96 @@ class Component extends DCLogic {
     this.setState({ gamepadDemo: d });
     setTimeout(() => this.setState({ gamepadDemo: null }), 800);
   }
+  // D248 (A4 piece 3): the 24-row action list + bind dialog — Android
+  // ControlsSettingsScreen BindingRow + CaptureTarget + PendingConflict
+  // (InputConfig.findKeyConflict / findGamepadConflict / withKeyBinding /
+  // withGamepadBinding at 3616dcf). A captured chord/button that another
+  // action already holds opens the conflict dialog instead of applying;
+  // Overwrite applies with replace (Android's replaceConflict=true),
+  // Cancel returns to the bind dialog with capture still live.
+  findKeyConflict(actionKey, chord) {
+    const kb = this.state.keyBindings || {};
+    for (const [k, chords] of Object.entries(kb)) {
+      if (k !== actionKey && (chords || []).includes(chord)) return k;
+    }
+    return null;
+  }
+  findGamepadConflict(actionKey, buttonId) {
+    if (!buttonId) return null;
+    const gb = this.state.gamepadBindings || {};
+    for (const [b, a] of Object.entries(gb)) {
+      if (a !== actionKey && b === buttonId) return a;
+    }
+    return null;
+  }
+  padButtonFor(actionKey) {
+    const gb = this.state.gamepadBindings || {};
+    for (const [b, a] of Object.entries(gb)) { if (a === actionKey) return b; }
+    return null;
+  }
+  openBind(actionKey, slot) { this.setState({ bindTarget: { action: actionKey, slot }, bindConflict: null }); }
+  closeBind() { this.setState({ bindTarget: null, bindConflict: null }); }
+  captureKeyChord(label) {
+    const t = this.state.bindTarget; if (!t || t.slot === "pad" || !label) return;
+    const conflicting = this.findKeyConflict(t.action, label);
+    if (conflicting) { this.setState({ bindConflict: { target: t, kind: "key", input: label, conflicting } }); return; }
+    this.applyKeyChord(t, label);
+  }
+  applyKeyChord(t, label) {
+    // Android withKeyBinding(replaceConflict=true): the chord leaves any
+    // other action first; the same action dedupes (one chord, one slot).
+    const kb = Object.fromEntries(Object.entries(this.state.keyBindings || {}).map(([k, v]) => [k, [...(v || [])]]));
+    for (const k of Object.keys(kb)) { if (k !== t.action) kb[k] = kb[k].filter(c => c !== label); }
+    const cur = (kb[t.action] || []).filter(c => c !== label);
+    while (cur.length <= t.slot) cur.push(null);
+    cur[t.slot] = label;
+    kb[t.action] = cur;
+    this.setState({ keyBindings: kb, bindTarget: null, bindConflict: null });
+  }
+  bindPadButton(buttonId) {
+    const t = this.state.bindTarget; if (!t || t.slot !== "pad") return;
+    const conflicting = this.findGamepadConflict(t.action, buttonId);
+    if (conflicting) { this.setState({ bindConflict: { target: t, kind: "pad", input: buttonId, conflicting } }); return; }
+    this.applyPadButton(t, buttonId);
+  }
+  applyPadButton(t, buttonId) {
+    const next = { ...(this.state.gamepadBindings || {}) };
+    for (const k of Object.keys(next)) { if (next[k] === t.action) delete next[k]; }
+    next[buttonId] = t.action;
+    this.setState({ gamepadBindings: next, bindTarget: null, bindConflict: null });
+  }
+  clearBinding() {
+    const t = this.state.bindTarget; if (!t) return;
+    if (t.slot === "pad") {
+      const next = { ...(this.state.gamepadBindings || {}) };
+      for (const k of Object.keys(next)) { if (next[k] === t.action) delete next[k]; }
+      this.setState({ gamepadBindings: next, bindTarget: null, bindConflict: null });
+    } else {
+      const kb = Object.fromEntries(Object.entries(this.state.keyBindings || {}).map(([k, v]) => [k, [...(v || [])]]));
+      const cur = kb[t.action] || [];
+      if (t.slot < cur.length) cur[t.slot] = null;
+      kb[t.action] = cur;
+      this.setState({ keyBindings: kb, bindTarget: null, bindConflict: null });
+    }
+  }
+  bindEsc() { this.captureKeyChord("Esc"); }
+  bindTab() { this.captureKeyChord("Tab"); }
+  resolveConflict(overwrite) {
+    const c = this.state.bindConflict; if (!c) return;
+    if (!overwrite) { this.setState({ bindConflict: null }); return; }
+    if (c.kind === "key") this.applyKeyChord(c.target, c.input);
+    else this.applyPadButton(c.target, c.input);
+  }
+  resetBindings() {
+    // Android's Reset SL Defaults restores the WHOLE InputConfig.DEFAULT
+    // (key + gamepad bindings, preset + left-stick mode, deadzone, look,
+    // turn speed, inverts, keyboard/gamepad on) — not just the list.
+    this.setState(s => ({ keyBindings: Object.fromEntries(Object.entries(KEY_BINDINGS_DEFAULT).map(([k, v]) => [k, [...v]])),
+      gamepadBindings: { ...GAMEPAD_PRESETS["SL Standard"].bindings },
+      prefs: { ...s.prefs, gamepadPreset: "SL Standard", leftStickMode: "Twin-Stick (Move & Strafe)", stickDeadzone: "15%", lookSensitivity: "1.00×", turnSpeed: "2.1 rad/s" },
+      toggles: { ...s.toggles, keyboardEnabled: true, gamepadEnabled: true, invertLookY: false, invertLookX: false },
+      bindTarget: null, bindConflict: null }));
+  }
   // In-app navigation between screens. On Desktop a "screen" is a floater window,
   // so going somewhere has to raise that window rather than only set `screen` —
   // the same rule the dev panel's screen picker already follows.
@@ -2762,6 +2974,10 @@ class Component extends DCLogic {
   // was wrong; the drill-down is the subView state itself, and INSPECT
   // is its only drill-down value.
   goBack() {
+    // D248: the bind dialog is an overlay — Back closes the topmost:
+    // conflict first (back to capture), then the capture dialog.
+    if (this.state.bindConflict) { this.resolveConflict(false); return; }
+    if (this.state.bindTarget) { this.closeBind(); return; }
     if (this.state.dialog) { this.set("dialog", null); return; }
     if (this.state.softKeyMenu) { this.closeSoftKeyMenu(); return; }
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
@@ -2813,6 +3029,15 @@ class Component extends DCLogic {
   // destination menu: the menu IS the screen's context menu here, since
   // per-row menus do not exist in the mockup.
   softKeyLeft() {
+    // D248: the bind dialog's primary (Overwrite on the conflict sheet)
+    // is the LSK action while it is open — the button is a DOM element
+    // in the bind sheet, so activate it directly.
+    if (this.state.bindTarget || this.state.bindConflict) {
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      const primary = dlg && dlg.querySelector('[data-primary="true"]');
+      if (primary && typeof primary.click === "function") primary.click();
+      return;
+    }
     if (this.state.dialog) {
       const dlg = DIALOGS[this.state.dialog];
       const primary = dlg && (dlg.buttons || []).find(b => b.primary);
@@ -3100,8 +3325,13 @@ class Component extends DCLogic {
       else this.goBack();
       return;
     }
+    // D248 (A4 piece 3): the bind dialog is an overlay like the system
+    // dialog — Escape closes the topmost: conflict first (back to the
+    // capture dialog), then the capture dialog, then the system dialog.
     if (e.key === "Escape" || e.key === "Esc") {
-      if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
+      if (this.state.bindConflict) { e.preventDefault(); e.stopPropagation(); this.resolveConflict(false); }
+      else if (this.state.bindTarget) { e.preventDefault(); e.stopPropagation(); this.closeBind(); }
+      else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       return;
     }
@@ -3109,7 +3339,10 @@ class Component extends DCLogic {
     // carries role="dialog" like the system sheet, and the two never
     // overlap (LSK in a dialog activates its primary instead of opening
     // the menu), so one query serves both.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu)) {
+    // D248: the bind sheet carries role="dialog" too, and it never
+    // overlaps the system sheet (a chip click cannot reach through an
+    // overlay), so the same query serves it.
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -3122,6 +3355,26 @@ class Component extends DCLogic {
         if (document.activeElement === lastEl || !dlg.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); }
       }
     }
+    // D248 (A4 piece 3): live key capture for the bind dialog — Android's
+    // captureListener in WorldInputController.handleKeyEvent, verbatim
+    // semantics. While the conflict dialog is up, keys belong to it, not
+    // to capture. While a keyboard slot waits: Tab already returned
+    // above (it navigates the dialog's buttons); Enter/Space on a
+    // focused dialog button activate it (the button's own keydown owns
+    // those keys); a modifier-only press carries no key and is ignored;
+    // every other key is the chord. The pad slot captures no keyboard
+    // keys at all — its buttons come from the picker grid.
+    if (this.state.bindTarget && !this.state.bindConflict && this.state.bindTarget.slot !== "pad") {
+      if (e.key === "Tab") return;
+      const ae = (typeof document !== "undefined") ? document.activeElement : null;
+      const dlg = ae && ae.closest ? ae.closest('[role="dialog"]') : null;
+      if ((e.key === "Enter" || e.key === " ") && dlg && ae && ae.getAttribute("role") === "button") return;
+      const label = chordLabelFromEvent(e);
+      if (!label) return;
+      e.preventDefault(); e.stopPropagation();
+      this.captureKeyChord(label);
+      return;
+    }
     // D222 (W12 piece 2): ⌘K / Ctrl+K cycles the persistent pane's scope
     // when the radar/map pane is visible. Typing fields keep the key (never
     // hijack text entry); an open dialog wins; otherwise the browser keeps
@@ -3130,7 +3383,9 @@ class Component extends DCLogic {
     if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
       const tg = e.target;
       if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
-      if (this.state.dialog) return;
+      // D248: an open bind dialog wins over the pane switch, like a
+      // system dialog.
+      if (this.state.dialog || this.state.bindTarget || this.state.bindConflict) return;
       const scr = this.state.screen;
       const hasDetail = ["Chat", "Outfits", "Objects", "Parcel", "Transactions", "Mute List", "Inventory", "Radar"].includes(scr);
       if (this.D().split && this.navMode() !== "floaters" && scr !== "Login" && !hasDetail) {
@@ -3175,7 +3430,9 @@ class Component extends DCLogic {
   }
   dpadScope() {
     if (typeof document === "undefined") return null;
-    if (this.state.dialog || this.state.softKeyMenu) {
+    // D248: the bind sheet carries role="dialog" too, so the D-pad walk
+    // scopes to it while a bind is open.
+    if (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict) {
       const dlg = document.querySelector('[role="dialog"]');
       if (dlg) return dlg;
     }
@@ -3310,7 +3567,10 @@ class Component extends DCLogic {
   // while the dialog was open (screen change) is left alone — focus stays
   // where the close left it instead of throwing at a dead node.
   dialogFocusSync() {
-    const dialogOpen = !!this.state.dialog;
+    // D248: the bind sheet is a dialog too — focus lands in it on open
+    // and returns to the chip that opened it on close, same as the
+    // system sheet (one overlay is ever open, so one trigger suffices).
+    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict;
     const modalOpen = !!this.state.offlineAccountModal;
     if (dialogOpen && !this.__dialogWasOpen) {
       this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
@@ -4173,8 +4433,9 @@ class Component extends DCLogic {
         // ControlsSettingsScreen (M1, 738b1860 / cb2c91d2): hardware input
         // toggles, controller preset, left-stick mode and the axis tuning
         // (InputConfig defaults, GamepadPreset summaries verbatim). The
-        // visual controller diagram and the 24-row action list are the
-        // follow-up pieces, not this landing.
+        // visual controller diagram is D247 (A4 piece 2) and the 24-row
+        // action list + bind dialog is D248 (A4 piece 3), both rendered
+        // under this section on Settings.
         { sect: true, title: "CONTROLS" },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
@@ -4336,12 +4597,72 @@ class Component extends DCLogic {
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }); } },
       style: M(dbBase, b.primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : b.dim ? { color: V.ink2 } : null) })) } : null;
 
+    // D248 (A4 piece 3): the bind dialog — Android's capture AlertDialog
+    // + Binding Conflict AlertDialog. It renders in its own sheet (the
+    // template block after the system sheet) with the same role=dialog /
+    // aria-modal / focus-trap / Escape handling; the conflict content
+    // replaces the capture content while bindConflict is set, and
+    // Cancel returns to the capture dialog. The pad slot's picker grid
+    // is Android's VisualGamepadButtonPickerGrid: all 16 buttons as
+    // compact 4-across chips, each labelled with its current action.
+    const bindDialog = (() => {
+      const c = s.bindConflict, tgt = s.bindTarget;
+      if (!c && !tgt) return null;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+      const btn = (label, primary, pick) => ({ label, primary: !!primary, pick, pickKeyDown: kd(pick),
+        style: M(dbBase, primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : null) });
+      if (c) {
+        const conflicting = GAMEPAD_ACTIONS.find(a => a.key === c.conflicting);
+        const inputDesc = c.kind === "key" ? c.input : (GAMEPAD_LABELS[c.input] || c.input);
+        return { icon: "alert-triangle", kind: "BINDING CONFLICT", title: "Binding Conflict",
+          body: inputDesc + " is already assigned to “" + (conflicting ? conflicting.label : c.conflicting) + "”. Reassign it?",
+          meta: null,
+          closePick: () => this.resolveConflict(false), closePickKeyDown: kd(() => this.resolveConflict(false)),
+          buttons: [btn("Overwrite", true, () => this.resolveConflict(true)), btn("Cancel", false, () => this.resolveConflict(false))] };
+      }
+      const action = GAMEPAD_ACTIONS.find(a => a.key === tgt.action);
+      const label = action ? action.label : tgt.action;
+      if (tgt.slot === "pad") {
+        const cur = this.padButtonFor(tgt.action);
+        const curBtn = cur ? GAMEPAD_BUTTONS.find(x => x.id === cur) : null;
+        const stdBtn = Object.keys(GAMEPAD_PRESETS["SL Standard"].bindings).find(k => GAMEPAD_PRESETS["SL Standard"].bindings[k] === tgt.action);
+        const stdName = stdBtn ? ((GAMEPAD_BUTTONS.find(x => x.id === stdBtn) || {}).name || stdBtn) : "Unbound";
+        const picker = GAMEPAD_BUTTONS.map(b => {
+          const owner = (s.gamepadBindings || {})[b.id];
+          const ownerAction = owner ? GAMEPAD_ACTIONS.find(a => a.key === owner) : null;
+          const pick = () => this.bindPadButton(b.id);
+          return { label: b.glyph + (ownerAction ? " · " + ownerAction.short : ""), primary: false, pick, pickKeyDown: kd(pick),
+            style: { flex: "1 1 22%", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+              border: "1px solid " + V.outv, borderRadius: V.rs, font: "700 11px/1 " + t.font,
+              color: V.ink, textAlign: "center", padding: "0 4px", cursor: "pointer",
+              background: owner ? V.surf2 : "transparent" } };
+        });
+        return { icon: "gamepad", kind: "REBIND", title: "Rebind " + label + " (Controller Button)",
+          body: "Press any button on your Bluetooth or USB controller, or pick a button visually below.",
+          meta: "Current: " + (curBtn ? curBtn.name : "Unbound") + " · SL Default: " + stdName,
+          closePick: () => this.closeBind(), closePickKeyDown: kd(() => this.closeBind()),
+          buttons: [...picker, btn("Clear Binding", false, () => this.clearBinding()), btn("Cancel", false, () => this.closeBind())] };
+      }
+      const slotName = tgt.slot === 0 ? "Primary" : "Alt";
+      const chords = (s.keyBindings || {})[tgt.action] || [null, null];
+      return { icon: "keyboard", kind: "REBIND", title: "Rebind " + label + " (" + slotName + " Key)",
+        body: "Press any hardware key or modifier chord (Ctrl / Alt / Shift + Key). Press Esc to cancel or Tab to navigate dialog actions.",
+        meta: "Listening for hardware input… · Current: " + (chords[tgt.slot] || "Unbound"),
+        closePick: () => this.closeBind(), closePickKeyDown: kd(() => this.closeBind()),
+        buttons: [btn("Bind Esc", false, () => this.bindEsc()), btn("Bind Tab", false, () => this.bindTab()),
+          btn("Clear Binding", false, () => this.clearBinding()), btn("Cancel", false, () => this.closeBind())] };
+    })();
+
     // D237 (F1 piece 3a): soft-key bar labels, §4.6 — menu open: the
     // focused row is the action (SELECT); dialog open: the primary
     // button's label; text entry: OPTIONS / DONE / CANCEL; else the
     // screen defaults OPTIONS / OK / BACK.
+    // D248: the bind dialog is an overlay too — its primary button
+    // (Overwrite on the conflict sheet) is the LSK action while open.
     const dlgPrimary = dlg ? (dlg.buttons || []).find(b => b.primary) : null;
+    const bindPrimary = bindDialog ? (bindDialog.buttons || []).find(b => b.primary) : null;
     const softKeys = s.softKeyMenu ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
+      : bindDialog ? { lsk: bindPrimary ? bindPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : dlg ? { lsk: dlgPrimary ? dlgPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : s.textEntry ? { lsk: "OPTIONS", center: "DONE", rsk: "CANCEL" }
       : { lsk: "OPTIONS", center: "OK", rsk: "BACK" };
@@ -4631,6 +4952,43 @@ class Component extends DCLogic {
           background: s.prefs.leftStickMode === label ? V.pri : "transparent",
           color: s.prefs.leftStickMode === label ? V.onpri : V.ink } })),
       assign: gpAssign,
+    };
+
+    // D248 (A4 piece 3): the 24-row action list — Android BindingRow:
+    // a category section per ActionCategory, one row per action with
+    // the label on its own line and three 44px chips below it (primary
+    // key, secondary key showing "+ Alt" when unbound, gamepad chip
+    // showing "Pad —" when unbound). A bound chip carries the pri
+    // border + surf2 fill; an unbound chip stays outv + ink2.
+    const kb = s.keyBindings || {};
+    const bindChip = (actionKey, slot, label, bound, aria) => {
+      const flex = slot === 0 ? 1 : slot === 1 ? 0.85 : 0.95;
+      return { label, aria,
+        pick: () => this.openBind(actionKey, slot),
+        pickKeyDown: gpKeyDown(() => this.openBind(actionKey, slot)),
+        style: { flex, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+          gap: "4px", padding: "0 6px", borderRadius: V.rs, cursor: "pointer", textAlign: "center",
+          overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
+          border: "1px solid " + (bound ? V.pri : V.outv),
+          background: bound ? V.surf2 : "transparent",
+          color: bound ? V.ink : V.ink2, font: "700 11px/1 " + t.font } };
+    };
+    const bindings = {
+      title: "KEY BINDINGS",
+      hint: "Tap any key or controller button chip to rebind",
+      resetPick: () => this.resetBindings(),
+      resetPickKeyDown: gpKeyDown(() => this.resetBindings()),
+      cats: ["Movement", "Camera", "Interaction", "Interface"].map(cat => ({
+        label: cat,
+        rows: GAMEPAD_ACTIONS.filter(a => a.cat === cat).map(a => {
+          const chords = kb[a.key] || [null, null];
+          const pad = this.padButtonFor(a.key);
+          return { key: a.key, label: a.label,
+            primary: bindChip(a.key, 0, chords[0] || "Unbound", !!chords[0], "Rebind " + a.label + " Primary Key"),
+            secondary: bindChip(a.key, 1, chords[1] || "+ Alt", !!chords[1], "Rebind " + a.label + " Alternate Key"),
+            pad: bindChip(a.key, "pad", pad ? GAMEPAD_LABELS[pad] : "Pad —", !!pad, "Rebind " + a.label + " Controller Button") };
+        }),
+      })),
     };
 
     return {
@@ -5312,6 +5670,9 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
       // D247 (A4 piece 2): the visual controller diagram renders under
       // the Settings card list, on Settings only.
       showGamepadDiagram: scr === "Settings" && norm, gamepad,
+      // D248 (A4 piece 3): the 24-row action list renders under the
+      // diagram, on Settings only; the bind dialog is its own sheet.
+      showBindings: scr === "Settings" && norm, bindings, bindDialog,
       msgs, regions, invTree: invTreeVisible,
       invRecents: ["Sunset Lamp v3", "Roof Kit", "Hollywood LM", "Brass texture"]
         .map(name => ({ name, pick: () => this.notify(name + " — OPEN"), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.notify(name + " — OPEN"); } } })),
