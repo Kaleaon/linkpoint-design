@@ -273,6 +273,9 @@ export function useAppState() {
   const [loginGrid, setLoginGrid] = useState("agni");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState(null);
+  // D245 (A3/M3 — Android 41e8d244): per-grid ToS acceptance, keyed by
+  // grid key; switching grids shows that grid's own stored acceptance.
+  const [loginTos, setLoginTosState] = useState({});
   const [customGrids, setCustomGrids] = useState([]);
   const [addGrid, setAddGrid] = useState(false);
   const [addGridName, setAddGridName] = useState("");
@@ -1101,7 +1104,27 @@ export function useAppState() {
     setLoginModeState(m);
     setLoginError(null);
   }, []);
+  // D245 (A3/M3 — Android 41e8d244): TPV compliance — the grid's Terms
+  // of Service must be presented and explicitly accepted before login
+  // may assert agree_to_tos. Acceptance is per grid and is the only
+  // source of the assertion; the host-side guard refuses with the same
+  // message when it is missing.
+  const toggleLoginTos = useCallback(() => {
+    const key = loginGrid || "agni";
+    setLoginTosState((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, [loginGrid]);
   const connectLogin = useCallback(() => {
+    if (loginMode === "grid") {
+      const gridObj = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      if (!loginTos[gridObj.key]) {
+        setLoginError(
+          "Please read and accept " +
+            gridObj.label +
+            "'s Terms of Service on the login screen before logging in."
+        );
+        return;
+      }
+    }
     setLoginBusy((busy) => {
       if (busy) return busy;
       clearTimeout(loginTimerRef.current);
@@ -1118,7 +1141,7 @@ export function useAppState() {
       return true;
     });
     setLoginError(null);
-  }, [loginMode, loginGrid, allGrids]);
+  }, [loginMode, loginGrid, loginTos, allGrids]);
 
   // ---- login: add a custom grid ------------------------------------------
   // A resident can point the viewer at any OpenSim grid, not just the
@@ -2077,6 +2100,7 @@ export function useAppState() {
       loginGrid,
       loginBusy,
       loginError,
+      loginTos,
       customGrids,
       addGrid,
       addGridName,
@@ -2207,6 +2231,7 @@ export function useAppState() {
       cyclePaneMode,
       setLoginMode,
       setLoginGrid,
+      toggleLoginTos,
       connectLogin,
       openSearch,
       setSearchTab,

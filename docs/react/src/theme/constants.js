@@ -308,12 +308,32 @@ export const SCREENS = [
 ];
 // Grid picker for Login: Second Life's own two (Agni/Aditi) plus a few
 // well-known OpenSim grids, so the login screen isn't LL-only.
+// termsUrl (D245, A3/M3 — Android 41e8d244): where the grid's Terms of
+// Service can be read; Agni/Aditi publish Linden Lab's SL terms, OSgrid /
+// Kitely publish none here, so the login falls back to the "read them on
+// the grid's website" line. Custom grids carry no termsUrl.
 export const GRIDS = [
-  { key: "agni", label: "Agni (Main)", host: "login.agni.lindenlab.com" },
-  { key: "aditi", label: "Aditi (Beta)", host: "login.aditi.lindenlab.com" },
+  {
+    key: "agni",
+    label: "Agni (Main)",
+    host: "login.agni.lindenlab.com",
+    termsUrl: "https://lindenlab.com/legal/second-life-terms-and-conditions",
+  },
+  {
+    key: "aditi",
+    label: "Aditi (Beta)",
+    host: "login.aditi.lindenlab.com",
+    termsUrl: "https://lindenlab.com/legal/second-life-terms-and-conditions",
+  },
   { key: "osgrid", label: "OSgrid", host: "login.osgrid.org" },
   { key: "kitely", label: "Kitely", host: "login.kitely.com" },
 ];
+
+// The viewer version the mockup stands for (D245, A3/C4 — Android
+// 41e8d244): the app substitutes its real CI-stamped build version at
+// runtime (Android: BuildConfig.VERSION_NAME). Verified live against the
+// Linkpoint-Android latest release, 2026-12-05: v2.0.0.96.
+export const VIEWER_VERSION = "2.0.0.96";
 
 // Firestorm-style custom button array: the user's dock is a list of keys into this palette.
 export const CBTN = {

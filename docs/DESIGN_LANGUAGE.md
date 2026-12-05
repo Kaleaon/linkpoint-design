@@ -1369,6 +1369,33 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   (`storedAccounts`, `selectAccountProfile`, `removeAccountProfile`).
   On iOS the saved-account list is a picker; on macOS a source-list
   style list in the login window's sidebar area.
+- **Terms of Service gate (D245, A3/M3 — Android 41e8d244):** the
+  grid's Terms of Service are presented and explicitly accepted
+  before login may assert `agree_to_tos` — per TPV policy, never
+  asserted on the user's behalf. Each grid carries its `termsUrl`
+  (Agni/Aditi: Linden Lab's Second Life terms,
+  `https://lindenlab.com/legal/second-life-terms-and-conditions`;
+  OSgrid/Kitely/custom: none, so the screen shows the "read the
+  Terms of Service published by [grid] on its website" line instead
+  of a link). The acceptance checkbox — "I agree to the Terms of
+  Service of the grid I'm logging into" — is stored per grid, and
+  switching grids shows that grid's own stored acceptance. CONNECT
+  stays gated (dimmed + `aria-disabled`) until the current grid is
+  accepted, and the login itself refuses with "Please read and
+  accept [grid]'s Terms of Service on the login screen before
+  logging in." Offline mode has no grid and no gate.
+- **Version line + disclosure (D245, A3/C4 — Android 41e8d244):**
+  the login foot carries "Linkpoint · v[version]" — the
+  `VIEWER_VERSION` the mockup stands for (verified live against the
+  Android latest release at landing time); the app substitutes its
+  real CI-stamped build version at runtime
+  (`BuildConfig.VERSION_NAME`), which is also the version sent in
+  the login request. Below it, the not-affiliated disclosure, in
+  Android's exact wording: "Linkpoint is an open-source
+  third-party viewer. It is not made by, affiliated with, or
+  endorsed by Linden Lab. Second Life is a trademark of Linden Lab."
+  The same wording is the Settings/About header disclosure in the
+  app.
 - **Credential storage is the OS store.** The Android design's
   Keystore AES-GCM `SecretStore` pattern (design §5) maps onto the
   Apple Keychain on iOS/macOS, with Face ID / Touch ID unlocking

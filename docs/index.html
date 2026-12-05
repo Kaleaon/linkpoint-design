@@ -1503,7 +1503,21 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <sc-if value="{{ loginOfflineHint }}" hint-placeholder-val="{{ false }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ loginOfflineHint }}</div>
                   </sc-if>
-                  <div onClick="{{ loginBtnPick }}" onKeyDown="{{ loginBtnKeyDown }}" role="button" tabindex="0" aria-label="{{ loginBtnLabel }}" data-login-connect="true" style="{{ loginBtnStyle }}"><i data-lucide="power" style="width:16px;height:16px"></i>{{ loginBtnLabel }}</div>
+                  <sc-if value="{{ loginIsGrid }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+                      <sc-if value="{{ loginTosHasUrl }}" hint-placeholder-val="{{ true }}">
+                        <div onClick="{{ loginTosOpen }}" onKeyDown="{{ loginTosOpenKeyDown }}" role="link" tabindex="0" aria-label="Read the {{ loginGridLabel }} Terms of Service" style="min-height:44px;display:flex;align-items:center;font:600 11px/1.4 var(--font,'JetBrains Mono');letter-spacing:.04em;color:var(--pri,#6CFF9A);text-decoration:underline;cursor:pointer">Read the {{ loginGridLabel }} Terms of Service</div>
+                      </sc-if>
+                      <sc-if value="{{ loginTosNoUrl }}" hint-placeholder-val="{{ false }}">
+                        <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Before logging in, read the Terms of Service published by {{ loginGridLabel }} on its website.</div>
+                      </sc-if>
+                      <div onClick="{{ loginTosPick }}" onKeyDown="{{ loginTosKeyDown }}" role="checkbox" aria-checked="{{ loginTosAccepted }}" tabindex="0" aria-label="I agree to the Terms of Service of the grid I'm logging into" style="min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer">
+                        <span aria-hidden="true" style="{{ loginTosBoxStyle }}">✓</span>
+                        <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#FFFFFF)">I agree to the Terms of Service of the grid I'm logging into</span>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <div onClick="{{ loginBtnPick }}" onKeyDown="{{ loginBtnKeyDown }}" role="button" tabindex="0" aria-label="{{ loginBtnLabel }}" aria-disabled="{{ loginBtnAriaDisabled }}" data-login-connect="true" style="{{ loginBtnStyle }}"><i data-lucide="power" style="width:16px;height:16px"></i>{{ loginBtnLabel }}</div>
                   <div onClick="{{ loginSettingsPick }}" onKeyDown="{{ loginSettingsKeyDown }}" role="button" tabindex="0" aria-label="Open Settings" style="margin-top:6px;height:44px;border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;cursor:pointer"><i data-lucide="settings" style="width:16px;height:16px"></i>SETTINGS</div>
                   <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--err,#CF6679);margin-top:6px;border:1px solid var(--err,#CF6679);border-radius:var(--rs,4px);padding:6px">&gt; {{ loginError }}</div>
@@ -1511,6 +1525,8 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <sc-if value="{{ loginShowHint }}" hint-placeholder-val="{{ true }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">&gt; last: Agni · Da Boom · 14:02 · biometric unlock available</div>
                   </sc-if>
+                  <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">Linkpoint is an open-source third-party viewer. It is not made by, affiliated with, or endorsed by Linden Lab. Second Life is a trademark of Linden Lab.</div>
+                  <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:2px">Linkpoint · v{{ loginVersion }}</div>
                 </div>
               </div>
             </div>
@@ -2037,12 +2053,22 @@ const FMENU = [
 const SCREENS = ["Chat","Friends","Radar","Map","3D View","Inventory","Profile","Groups","Notices","Teleport","Outfits","Objects","Parcel","Transactions","Mute List","Settings","Cache","Diagnostics","Offline Grid","Grid Console","Login","Search"];
 // Grid picker for Login: Second Life's own two (Agni/Aditi) plus a few
 // well-known OpenSim grids, so the login screen isn't LL-only.
+// termsUrl (D245, A3/M3 — Android 41e8d244): where the grid's Terms of
+// Service can be read; Agni/Aditi publish Linden Lab's SL terms, OSgrid /
+// Kitely publish none here, so the login falls back to the "read them on
+// the grid's website" line. Custom grids carry no termsUrl.
 const GRIDS = [
-  { key: "agni", label: "Agni (Main)", host: "login.agni.lindenlab.com" },
-  { key: "aditi", label: "Aditi (Beta)", host: "login.aditi.lindenlab.com" },
+  { key: "agni", label: "Agni (Main)", host: "login.agni.lindenlab.com", termsUrl: "https://lindenlab.com/legal/second-life-terms-and-conditions" },
+  { key: "aditi", label: "Aditi (Beta)", host: "login.aditi.lindenlab.com", termsUrl: "https://lindenlab.com/legal/second-life-terms-and-conditions" },
   { key: "osgrid", label: "OSgrid", host: "login.osgrid.org" },
   { key: "kitely", label: "Kitely", host: "login.kitely.com" },
 ];
+
+// The viewer version the mockup stands for (D245, A3/C4 — Android
+// 41e8d244): the app substitutes its real CI-stamped build version at
+// runtime (Android: BuildConfig.VERSION_NAME). Verified live against the
+// Linkpoint-Android latest release, 2026-12-05: v2.0.0.96.
+const VIEWER_VERSION = "2.0.0.96";
 
 // Firestorm-style custom button array: the user's dock is a list of keys into this palette.
 const CBTN = {
@@ -2205,6 +2231,7 @@ class Component extends DCLogic {
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
     toast: "", composeText: "", chatSent: {}, chatTyping: false, invFilter: "", invSelectMode: false, invSelected: [], invMoveModal: false, invItems: null,
     loginMode: "grid", loginGrid: "agni", loginBusy: false, loginError: null, logoAnim: true,
+    loginTos: {},
     customGrids: [], addGrid: false, addGridName: "", addGridHost: "",
     searchFrom: "Friends", searchQuery: "", searchState: {}, reconnecting: false, cacheCleared: {},
     offlineRunning: true, offlinePort: 9000, offlineUser: { firstName: "Jane", lastName: "Doe" },
@@ -2714,8 +2741,29 @@ class Component extends DCLogic {
   allGrids() { return GRIDS.concat(this.state.customGrids); }
   setLoginMode(m) { this.setState({ loginMode: m, loginError: null }); }
   setLoginGrid(g) { this.setState({ loginGrid: g }); }
+  // ---- login ToS gate (D245, A3/M3 — Android 41e8d244) ------------------
+  // TPV compliance: the grid's Terms of Service must be presented and
+  // explicitly accepted before login may assert agree_to_tos. Acceptance
+  // is per grid (loginTos keyed by grid key) and persists across grid
+  // switches within the session; switching grids shows that grid's own
+  // stored acceptance, mirroring Android's per-grid Prefs reload.
+  toggleLoginTos() {
+    const key = this.state.loginGrid;
+    this.setState(s => ({ loginTos: { ...s.loginTos, [key]: !s.loginTos[key] } }));
+  }
+  openLoginTos() {
+    const g = this.allGrids().find(g => g.key === this.state.loginGrid) || GRIDS[0];
+    if (g.termsUrl) window.open(g.termsUrl, "_blank", "noopener");
+  }
   connectLogin() {
     if (this.state.loginBusy) return;
+    if (this.state.loginMode === "grid") {
+      const g = this.allGrids().find(g => g.key === this.state.loginGrid) || GRIDS[0];
+      if (!this.state.loginTos[g.key]) {
+        this.setState({ loginError: "Please read and accept " + g.label + "'s Terms of Service on the login screen before logging in." });
+        return;
+      }
+    }
     this.setState({ loginBusy: true, loginError: null });
     clearTimeout(this.lgt);
     this.lgt = setTimeout(() => this.setState(s => ({ loginBusy: false,
@@ -5058,11 +5106,23 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
         ? [{ label: "AVATAR NAME", value: "Ruth   /   Resident" }, { label: "PASSWORD", value: "••••••••" }]
         : [{ label: "AVATAR NAME", value: "Ruth Resident" }],
       loginOfflineHint: s.loginMode === "offline" ? "> Offline mode: no grid connection, chat stays local." : null,
+      loginGridLabel: (this.allGrids().find(g => g.key === s.loginGrid) || GRIDS[0]).label,
+      loginTosHasUrl: !!(this.allGrids().find(g => g.key === s.loginGrid) || GRIDS[0]).termsUrl,
+      loginTosNoUrl: !(this.allGrids().find(g => g.key === s.loginGrid) || GRIDS[0]).termsUrl,
+      loginTosAccepted: !!s.loginTos[s.loginGrid],
+      loginTosBoxStyle: { width: "18px", height: "18px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: s.loginTos[s.loginGrid] ? V.pri : "transparent", color: s.loginTos[s.loginGrid] ? V.onpri : "transparent", font: "700 12px/1 " + t.font },
+      loginTosPick: () => this.toggleLoginTos(),
+      loginTosKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.toggleLoginTos(); } },
+      loginTosOpen: () => this.openLoginTos(),
+      loginTosOpenKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openLoginTos(); } },
+      loginBtnGated: s.loginMode === "grid" && !s.loginTos[s.loginGrid],
+      loginBtnAriaDisabled: (s.loginMode === "grid" && !s.loginTos[s.loginGrid]) ? "true" : "false",
+      loginVersion: VIEWER_VERSION,
       loginBtnLabel: s.loginBusy ? "CONNECTING…" : s.loginMode === "grid" ? "CONNECT TO GRID" : "ENTER OFFLINE",
       loginBtnPick: () => this.connectLogin(),
       loginBtnKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.connectLogin(); } },
       loginBtnStyle: { marginTop: "10px", height: "44px", borderRadius: V.rs, background: V.pri, color: V.onpri, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-        font: "700 12px/1 " + t.font, letterSpacing: ".22em", cursor: "pointer", opacity: s.loginBusy ? .7 : 1 },
+        font: "700 12px/1 " + t.font, letterSpacing: ".22em", cursor: "pointer", opacity: s.loginBusy ? .7 : (s.loginMode === "grid" && !s.loginTos[s.loginGrid] ? .5 : 1) },
       loginError: s.loginError, loginShowHint: !s.loginError,
       loginSettingsPick: () => this.set("screen", "Settings"),
       loginSettingsKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("screen", "Settings"); } },

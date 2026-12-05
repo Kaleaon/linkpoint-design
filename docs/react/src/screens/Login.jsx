@@ -6,6 +6,7 @@ import Icon from "../components/Icon.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
+import { VIEWER_VERSION } from "../theme/constants.js";
 
 // Refined Login / Splash Page component using LinkpointLogo
 export default function Login() {
@@ -17,6 +18,17 @@ export default function Login() {
   const hasSavedAccounts = Boolean(
     state.storedAccounts && state.storedAccounts.length > 0
   );
+
+  // D245 (A3/M3 — Android 41e8d244): per-grid ToS gate. Acceptance is
+  // keyed by grid; the grid object carries its termsUrl (Agni/Aditi
+  // publish Linden Lab's SL terms, OSgrid/Kitely/custom carry none).
+  const gridObj =
+    actions.allGrids().find((g) => g.key === state.loginGrid) ||
+    actions.allGrids()[0];
+  const tosAccepted = Boolean(
+    state.loginTos && state.loginTos[gridObj.key]
+  );
+  const loginGated = isGrid && !tosAccepted;
 
   // D227 (W15 piece 3): Login reflow — the form is a static column, not a
   // bottom-anchored flex child like the Chat composer, so the keyboard
@@ -569,6 +581,94 @@ export default function Login() {
             </div>
           </div>
 
+          {isGrid ? (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+                marginTop: "6px",
+              }}
+            >
+              {gridObj.termsUrl ? (
+                <div
+                  onClick={() =>
+                    window.open(gridObj.termsUrl, "_blank", "noopener")
+                  }
+                  role="link"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      window.open(gridObj.termsUrl, "_blank", "noopener");
+                    }
+                  }}
+                  aria-label={"Read the " + gridObj.label + " Terms of Service"}
+                  style={{
+                    minHeight: "44px",
+                    display: "flex",
+                    alignItems: "center",
+                    font: "600 11px/1.4 " + t.font,
+                    letterSpacing: ".04em",
+                    color: V.pri,
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                  }}
+                >
+                  Read the {gridObj.label} Terms of Service
+                </div>
+              ) : (
+                <div style={{ font: "400 10px/1.4 " + t.font, color: V.ink2 }}>
+                  Before logging in, read the Terms of Service published by{" "}
+                  {gridObj.label} on its website.
+                </div>
+              )}
+              <div
+                onClick={actions.toggleLoginTos}
+                role="checkbox"
+                aria-checked={tosAccepted}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    actions.toggleLoginTos();
+                  }
+                }}
+                aria-label="I agree to the Terms of Service of the grid I'm logging into"
+                style={{
+                  minHeight: "44px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  cursor: "pointer",
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: "18px",
+                    height: "18px",
+                    flex: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: tosAccepted ? V.pri : "transparent",
+                    color: tosAccepted ? V.onpri : "transparent",
+                    font: "700 12px/1 " + t.font,
+                  }}
+                >
+                  ✓
+                </span>
+                <span style={{ font: "400 11px/1.4 " + t.font, color: V.ink }}>
+                  I agree to the Terms of Service of the grid I&apos;m
+                  logging into
+                </span>
+              </div>
+            </div>
+          ) : null}
+
           {!isGrid ? (
             <div style={{ font: "400 10px/1.4 " + t.font, color: V.ink2 }}>
               &gt; Offline mode: no grid connection, chat stays local.
@@ -593,6 +693,7 @@ export default function Login() {
                   ? "Connect to Grid"
                   : "Enter Offline"
             }
+            aria-disabled={loginGated}
             style={{
               marginTop: "10px",
               height: "44px",
@@ -606,6 +707,7 @@ export default function Login() {
               font: "700 12px/1 " + t.font,
               letterSpacing: ".22em",
               cursor: "pointer",
+              opacity: state.loginBusy ? 0.7 : loginGated ? 0.5 : 1,
             }}
           >
             <Icon name="power" size={16} />
@@ -671,6 +773,27 @@ export default function Login() {
               &gt; last: Agni · Da Boom · 14:02 · biometric unlock available
             </div>
           )}
+
+          <div
+            style={{
+              font: "400 10px/1.4 " + t.font,
+              color: V.ink2,
+              marginTop: "8px",
+            }}
+          >
+            Linkpoint is an open-source third-party viewer. It is not made
+            by, affiliated with, or endorsed by Linden Lab. Second Life is
+            a trademark of Linden Lab.
+          </div>
+          <div
+            style={{
+              font: "400 10px/1.4 " + t.font,
+              color: V.ink2,
+              marginTop: "2px",
+            }}
+          >
+            Linkpoint · v{VIEWER_VERSION}
+          </div>
         </div>
       </div>
     </div>
