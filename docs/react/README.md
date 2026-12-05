@@ -110,7 +110,7 @@ settings toggle, desktop floaters) all produced the expected visual result.
   Inventory, Profile, Groups, Notices, Teleport, Outfits, Objects, Parcel,
   Transactions, Mute List, Settings, Cache, Diagnostics, Offline Grid,
   Grid Console, Login, Search.
-- All 13 layout packs (Ink Terminal, Pip-Boy Wrist Terminal, LCARS Console, Metro Tiles, Frutiger Aero,
+- All 13 layout packs (Terminal, Pip-Boy, LCARS, Metro, Frutiger Aero,
   Art Deco, Press, Modern Glass, Material3, Cyberpunk, Swiss Grid, Brutalist, Skeuomorph) and all 45 colour packs
   are selectable from Settings
   and use the exact hex/radius/spacing tokens from the source.

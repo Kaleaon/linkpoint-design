@@ -4,7 +4,7 @@
 export const LAYOUTS = {
   terminal: {
     id: "terminal",
-    name: "Ink Terminal",
+    name: "Terminal",
     nav: "TABS",
     font: '"JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"JetBrains Mono",monospace',
@@ -28,7 +28,7 @@ export const LAYOUTS = {
   },
   pipboy: {
     id: "pipboy",
-    name: "Pip-Boy Wrist Terminal",
+    name: "Pip-Boy",
     nav: "TABS",
     font: '"Share Tech Mono","JetBrains Mono",monospace',
     dfont: '"Share Tech Mono",monospace',
@@ -124,7 +124,7 @@ export const LAYOUTS = {
   },
   lcars: {
     id: "lcars",
-    name: "LCARS Console",
+    name: "LCARS",
     nav: "SWEEP",
     font: '"Nunito Sans",sans-serif',
     dfont: '"Antonio",sans-serif',
@@ -148,7 +148,7 @@ export const LAYOUTS = {
   },
   metro: {
     id: "metro",
-    name: "Metro Tiles",
+    name: "Metro",
     nav: "TILES",
     font: '"Segoe UI","Open Sans",sans-serif',
     dfont: '"Segoe UI","Open Sans",sans-serif',

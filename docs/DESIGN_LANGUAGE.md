@@ -584,11 +584,11 @@ tooling screens (macOS-first diagnostics surfaces).
   whose headers are telemetry strips (Terminal, LCARS).
 - **Rail pack** on iPhone is a bottom tab bar or a compact rail in
   landscape only; the full left rail is an iPad/macOS form (see A.3).
-- **Sweep Console (LCARS)** keeps its full-bleed console frame and
+- **LCARS** keeps its full-bleed console frame and
   elbow geometry on iOS; the frame's outer edge is inset by the safe
   area rather than drawn under the notch. The 44px minimum touch
   target in the rail sub-segments already satisfies iOS guidance.
-- **Metro Tiles** uses the pivot-header peeking pattern natively:
+- **Metro** uses the pivot-header peeking pattern natively:
   horizontal paging between tile groups matches iOS page-control
   conventions; keep the lowercase pivot headers.
 - System navigation (back chevron, swipe-to-go-back, navigation

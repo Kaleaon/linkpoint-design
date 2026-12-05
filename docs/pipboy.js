@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["pipboy"] = {
-  name: "Pip-Boy Wrist Terminal",
+  name: "Pip-Boy",
   nav: "TABS",
   font: '"Share Tech Mono","JetBrains Mono",monospace',
   dfont: '"Share Tech Mono",monospace',

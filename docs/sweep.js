@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["sweep"] = {
-  name: "Sweep Console",
+  name: "LCARS",
   nav: "SWEEP",
   font: '"Nunito Sans",sans-serif',
   dfont: '"Antonio",sans-serif',

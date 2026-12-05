@@ -65,7 +65,7 @@ function Readout({ V, t, label, value, onClick }) {
 const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 
 // Ported from the `isWorld` <sc-if> block (standalone 3D view, used by every
-// nav model except the Sweep Console's own scene — see ConsoleScene.jsx for
+// nav model except the LCARS pack's own scene — see ConsoleScene.jsx for
 // that one). Includes worn-HUD overlay + picker sheet and the crosshair
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {

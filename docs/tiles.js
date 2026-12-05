@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["tiles"] = {
-  name: "Metro Tiles",
+  name: "Metro",
   nav: "TILES",
   font: '"Segoe UI","Open Sans",sans-serif',
   dfont: '"Segoe UI","Open Sans",sans-serif',

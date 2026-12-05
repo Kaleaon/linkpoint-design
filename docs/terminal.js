@@ -1,6 +1,6 @@
 window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["terminal"] = {
-  name: "Ink Terminal",
+  name: "Terminal",
   nav: "TABS",
   font: '"JetBrains Mono","IBM Plex Mono",monospace',
   dfont: '"JetBrains Mono",monospace',

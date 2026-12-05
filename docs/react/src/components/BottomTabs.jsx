@@ -5,8 +5,8 @@ import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 
-// Ported from the `isTabs` <sc-if> block — bottom tab bar (Ink Terminal,
-// Aero Glass, Press packs).
+// Ported from the `isTabs` <sc-if> block — bottom tab bar (Terminal,
+// Frutiger Aero, Press packs).
 //
 // D14: when Modern Glass pairs with a Liquid Glass colour pack, the HIG
 // renders the tab bar as an inset floating capsule (Ktheme
