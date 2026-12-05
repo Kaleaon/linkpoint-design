@@ -384,6 +384,29 @@ drift against them — and a future Ktheme sync may refine them. The
 mint script and its fit are `hidden_files/check.py` in the design-check
 goal workspace (not in this repo).
 
+**Palette → provider sync (D232, W20).** The React port's picker drives
+the `@ktheme/react` provider as well as the local tokens: on every
+palette/layout/custom-theme change, `ThemeProvider`
+(`docs/react/src/context/ThemeContext.jsx`) pushes the picked palette
+into the provider via `docs/react/src/theme/kthemeBridge.js`. The
+registry `themeId` follows the picker where the registry holds the theme
+— 7 of 45 (`ink` → `ink-terminal-modern`, `lcars` → `lcars`, `metro` →
+`windows-phone-metro`, `aero` → `frutiger-aero`, `navy` → `navy-gold`,
+`paper` → `paper-ink`, `deco` → `art-deco`; each mapping is the palette
+note's own leading id). The other 38 palettes have no registry themeId,
+so they are carried by a full token push (`setTokens` with the computed
+`V` translated into the provider's token shape, long MD3 names first so
+a stale registry base cannot shadow the local values) — every
+`var(--ktheme-*)` site then renders the picked palette exactly, and the
+registry's own staleness (e.g. its `lcars` err predates the D24 lift)
+cannot leak through. The first-paint pin in `main.jsx` is the default
+palette's id (`ink-terminal-modern`), not `navy-gold`. Minting registry
+themes for the remaining 38 belongs to the Ktheme repo (a vendor bump),
+not this repo. Rendered proof of the sync is queued for Joe's PC run;
+the code-level verification runs the provider's own `tokensToCssVars`
+against all 45 palettes (`kthemeBridge.test.js` + the design-check
+harness).
+
 ---
 
 ## 4. Navigation & Layout Variations
