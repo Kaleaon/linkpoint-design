@@ -796,6 +796,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
               </div>
 
+              <div onClick="{{ openGestures }}" onKeyDown="{{ openGesturesKeyDown }}" style="{{ gesturesBtnStyle }}" role="button" aria-label="Open gestures" tabindex="0">
+                <i data-lucide="sparkles" style="width:21px;height:21px"></i>
+                <sc-if value="{{ gestureCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ gestureCount }}</span></sc-if>
+              </div>
+
               <div style="position:absolute;left:14px;bottom:72px;width:112px;height:112px">
                 <div style="position:absolute;inset:0;border:1px solid var(--outv,#365047);border-radius:50%;background:var(--surf,#101A1C);opacity:.8"></div>
                 <div style="position:absolute;left:50%;top:5px;transform:translateX(-50%);color:var(--pri,#6CFF9A)"><i data-lucide="chevron-up" style="width:24px;height:24px"></i></div>
@@ -1820,6 +1825,54 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         </div>
         </sc-if>
 
+        <!-- D250 (A5): the Gestures sheet — Android WorldGesturesSheet.kt
+             at f1b4c402 (ThemedToolPanel: Active + Inventory sections, play
+             + activate/deactivate). Same picker-sheet shape as the HUD /
+             target pickers, but the inner sheet stops propagation (stopProp)
+             so playing or toggling a gesture does NOT close the sheet —
+             several gestures are played in one visit. The HUD picker
+             row-click bubble (D217 follow-up) is unchanged here. -->
+        <sc-if value="{{ gesturesOpen }}" hint-placeholder-val="{{ false }}">
+        <div data-picker-sheet="gestures" onClick="{{ closeGestures }}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:9">
+          <div onClick="{{ stopProp }}" style="{{ sheetStyle }}">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
+              <i data-lucide="sparkles" style="width:17px;height:17px;color:var(--pri,#6CFF9A)"></i>
+              <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">GESTURES</span>
+              <span onClick="{{ closeGestures }}" onKeyDown="{{ closeGesturesKeyDown }}" role="button" tabindex="0" aria-label="Done with gestures" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">DONE</span>
+            </div>
+            <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:6px">{{ gestureSubtitle }}</div>
+            <div style="font:600 11px/1 var(--font,'JetBrains Mono');letter-spacing:.18em;color:var(--pri,#6CFF9A);margin:10px 0 2px">ACTIVE GESTURES ({{ gestureActiveCount }})</div>
+            <sc-if value="{{ gestureActiveEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);padding:6px 0">No active gestures yet. Activate one from your inventory below.</div>
+            </sc-if>
+            <sc-for list="{{ gestureActiveRows }}" as="g" hint-placeholder-count="2">
+              <div style="{{ g.rowStyle }}">
+                <div style="flex:1;min-width:0">
+                  <div style="font:500 13px/1.25 var(--font,'JetBrains Mono');overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ g.name }}</div>
+                  <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:{{ g.infoColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ g.info }}</div>
+                </div>
+                <span onClick="{{ g.play }}" onKeyDown="{{ g.playKeyDown }}" role="button" tabindex="0" aria-label="Play {{ g.name }}" style="{{ g.playStyle }}"><i data-lucide="play" style="width:17px;height:17px"></i></span>
+                <span onClick="{{ g.toggle }}" onKeyDown="{{ g.toggleKeyDown }}" role="button" tabindex="0" aria-label="{{ g.toggleLabel }}" style="{{ g.toggleStyle }}"><i data-lucide="power" style="width:17px;height:17px"></i></span>
+              </div>
+            </sc-for>
+            <div style="font:600 11px/1 var(--font,'JetBrains Mono');letter-spacing:.18em;color:var(--pri,#6CFF9A);margin:10px 0 2px">INVENTORY GESTURES ({{ gestureInvCount }})</div>
+            <sc-if value="{{ gestureInvEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);padding:6px 0">Open your Gestures folder in Inventory if your gestures have not loaded yet.</div>
+            </sc-if>
+            <sc-for list="{{ gestureInvRows }}" as="g" hint-placeholder-count="5">
+              <div style="{{ g.rowStyle }}">
+                <div style="flex:1;min-width:0">
+                  <div style="font:500 13px/1.25 var(--font,'JetBrains Mono');overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ g.name }}</div>
+                  <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:{{ g.infoColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ g.info }}</div>
+                </div>
+                <span onClick="{{ g.play }}" onKeyDown="{{ g.playKeyDown }}" role="button" tabindex="0" aria-label="Play {{ g.name }}" style="{{ g.playStyle }}"><i data-lucide="play" style="width:17px;height:17px"></i></span>
+                <span onClick="{{ g.toggle }}" onKeyDown="{{ g.toggleKeyDown }}" role="button" tabindex="0" aria-label="{{ g.toggleLabel }}" style="{{ g.toggleStyle }}"><i data-lucide="power" style="width:17px;height:17px"></i></span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+
 
       </div>
     </div>
@@ -2428,6 +2481,30 @@ const GAMEPAD_ACTIONS = [
   { key: "zen", label: "Hide / Show HUD", short: "Hide HUD", cat: "Interface" },
   { key: "quick_menu", label: "Open Quick Menu", short: "Quick Menu", cat: "Interface" },
 ];
+// D250 (A5): the Gestures sheet — Android WorldGesturesSheet.kt at
+// f1b4c402 (Dec 4). Active Gestures + Inventory Gestures (assetType 21,
+// sorted by name), play + activate/deactivate, themed per pack like the
+// Android original (ThemedToolPanel, rows draw only from the palette).
+// React mirrors this table in docs/react/src/data/gestures.js;
+// check.py asserts they agree. Sample content is design-side: the two
+// active gestures are the ones the mockup's avatar is running, the five
+// inventory gestures are the Gestures system-folder contents.
+// Active-row info: "Trigger: /x" + (" → " + replaceWith) + " · " +
+// ("N steps" | "loading asset…"); inventory-row sub: "Active" (pri),
+// else desc, else "Inactive gesture" — Android's exact strings.
+const GESTURES = {
+  active: [
+    { id: "wave", name: "Wave Hello", trigger: "/wave", replaceWith: "", steps: 3, loaded: true },
+    { id: "bow", name: "Bow", trigger: "/bow", replaceWith: "", steps: 5, loaded: true },
+  ],
+  inventory: [
+    { id: "clap", name: "Clap", trigger: "/clap", desc: "", steps: 2, loaded: true },
+    { id: "dance-salsa", name: "Dance — Salsa", trigger: "/dance", desc: "", steps: 8, loaded: true },
+    { id: "laugh", name: "Laugh", trigger: "/laugh", desc: "", steps: 4, loaded: true },
+    { id: "shrug", name: "Shrug", trigger: "/shrug", desc: "", steps: 1, loaded: false },
+    { id: "yawn", name: "Yawn", trigger: "", desc: "A long, theatrical yawn", steps: 2, loaded: true },
+  ],
+};
 const GAMEPAD_PRESETS = {
   "SL Standard": { summary: "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move",
     mode: "Twin-Stick (Move & Strafe)",
@@ -2519,6 +2596,10 @@ class Component extends DCLogic {
       gamepadPreset: "SL Standard", leftStickMode: "Twin-Stick (Move & Strafe)",
       stickDeadzone: "15%", lookSensitivity: "1.00×", turnSpeed: "2.1 rad/s" },
     cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, target: null, targetPicker: false, navPeek: false,
+    // D250 (A5): the Gestures sheet — open flag + the active-gesture set
+    // (ids in GESTURES.active start on; inventory ids flip on here when
+    // activated, so the Active section is exactly this map's true keys).
+    gesturesOpen: false, gestureActive: { wave: true, bow: true },
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -2987,6 +3068,7 @@ class Component extends DCLogic {
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
     if (this.state.hudPicker) { this.set("hudPicker", false); return; }
     if (this.state.targetPicker) { this.set("targetPicker", false); return; }
+    if (this.state.gesturesOpen) { this.set("gesturesOpen", false); return; }
     // D239 (F1 piece 3b): RSK cancels a text edit without committing
     // (§4.6 soft-key bar) — focus leaves the field for the nearest
     // control below it (the tab bar under a composer), else above it,
@@ -4773,6 +4855,53 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.target === x.id ? V.pri : V.ink },
     }));
+    // D250 (A5): the Gestures sheet rows — Android WorldGesturesSheet.kt
+    // at f1b4c402. Active = every gesture whose id is on in
+    // s.gestureActive (the GESTURES.active pair first, then any activated
+    // inventory gesture); Inventory = the whole GESTURES.inventory list
+    // with its live active flag. Active-row info is Android's trigger
+    // line; inventory-row info is "Active" (pri) / desc / "Inactive
+    // gesture". Play notifies (the toast is the play acknowledgement —
+    // the mockup has no avatar to animate); the power toggle flips the
+    // active set and notifies, so the row moves sections on the next
+    // render. Both buttons are 44x44, the house touch floor.
+    const gestureInfo = (g) => {
+      const bits = [];
+      if (g.trigger) bits.push("Trigger: " + g.trigger);
+      if (g.replaceWith) bits.push("\u2192 " + g.replaceWith);
+      return (bits.length ? bits.join(" ") + " \u00b7 " : "") + (g.loaded ? g.steps + " step" + (g.steps === 1 ? "" : "s") : "loading asset\u2026");
+    };
+    const mkGestureRow = (g, section) => {
+      const isActive = !!s.gestureActive[g.id];
+      const play = () => this.notify("Playing " + g.name);
+      const playKeyDown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); play(); } };
+      const toggle = () => {
+        this.setState(st => {
+          const next = { ...st.gestureActive };
+          if (next[g.id]) delete next[g.id]; else next[g.id] = true;
+          return { gestureActive: next };
+        });
+        this.notify((isActive ? "Deactivated " : "Activated ") + g.name);
+      };
+      const toggleKeyDown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggle(); } };
+      return {
+        id: g.id, name: g.name,
+        info: section === "active" ? gestureInfo(g) : (isActive ? "Active" : (g.desc || "Inactive gesture")),
+        infoColor: section === "active" ? V.ink2 : (isActive ? V.pri : V.ink2),
+        play, playKeyDown, toggle, toggleKeyDown,
+        toggleLabel: (isActive ? "Deactivate " : "Activate ") + g.name,
+        rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px",
+          borderBottom: "1px solid " + V.outv, color: V.ink },
+        playStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+          borderRadius: V.rs, background: V.sec2, color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]), cursor: "pointer" },
+        toggleStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+          borderRadius: V.rs, background: "transparent", color: isActive ? V.pri : V.ink2, cursor: "pointer" },
+      };
+    };
+    const gestureActiveRows = [...GESTURES.active, ...GESTURES.inventory]
+      .filter(g => s.gestureActive[g.id]).map(g => mkGestureRow(g, "active"));
+    const gestureInvRows = GESTURES.inventory.map(g => mkGestureRow(g, "inv"));
+    const gestureActiveCount = gestureActiveRows.length;
     const overlayBtn = { width: "46px", height: "46px", borderRadius: V.rs, background: V.surf, border: "1px solid " + V.outv,
       display: "flex", alignItems: "center", justifyContent: "center", color: V.pri, cursor: "pointer", position: "relative" };
     const sheetStyle = { position: "absolute", left: 0, right: 0, bottom: 0, background: V.surf, borderTop: "1px solid " + V.pri,
@@ -5542,6 +5671,21 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       clearTargetKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("target", null); } },
       closeHudPickerKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("hudPicker", false); } },
       closeTargetPickerKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("targetPicker", false); } },
+      // D250 (A5): the Gestures sheet — same picker-sheet open/close
+      // shape as the HUD / target pickers (opening one closes the others).
+      // The chip sits right of the right-hand fly/snapshot column
+      // (right:72px) — the bottom-left cluster is the move pad / HUD
+      // picker, so the right cluster is the free cockpit spot.
+      gesturesOpen: s.gesturesOpen, gestureActiveRows, gestureInvRows,
+      gestureActiveCount, gestureInvCount: GESTURES.inventory.length,
+      gestureActiveEmpty: gestureActiveCount === 0, gestureInvEmpty: GESTURES.inventory.length === 0,
+      gestureSubtitle: gestureActiveCount + " active \u00b7 tap play to use a gesture in-world",
+      gestureCount: gestureActiveCount,
+      openGestures: () => this.setState({ gesturesOpen: true, hudPicker: false, targetPicker: false }),
+      openGesturesKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ gesturesOpen: true, hudPicker: false, targetPicker: false }); } },
+      closeGestures: () => this.set("gesturesOpen", false),
+      closeGesturesKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("gesturesOpen", false); } },
+      gesturesBtnStyle: { ...overlayBtn, position: "absolute", right: "72px", bottom: "14px", zIndex: 7 },
       frameStyle: { position: "relative", overflow: "hidden", borderRadius: isPipboy ? "12px" : "24px", background: V.bg, color: V.ink, fontFamily: t.font, display: "flex", flexDirection: "column", width: d.w + "px", height: d.h + "px", ...(isPipboy ? { boxShadow: "inset 0 0 0 3px rgba(0,0,0,.45)" } : null) },
       clock: "14:32",
       statusStyle: { flex: "none", position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between",

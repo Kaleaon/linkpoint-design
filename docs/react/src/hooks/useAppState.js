@@ -215,6 +215,11 @@ export function useAppState() {
   const [hudPicker, setHudPicker] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
+  // D250 (A5): the Gestures sheet — open flag + the active-gesture set
+  // (ids in GESTURES_ACTIVE start on; inventory ids flip on here when
+  // activated, so the Active section is exactly this map's true keys).
+  const [gesturesOpen, setGesturesOpen] = useState(false);
+  const [gestureActive, setGestureActive] = useState({ wave: true, bow: true });
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -507,6 +512,31 @@ export function useAppState() {
     setToast(msg);
     toastTimerRef.current = setTimeout(() => setToast(""), 2200);
   }, []);
+
+  // D250 (A5): the Gestures sheet actions — Android WorldGesturesSheet.kt
+  // at f1b4c402. Play notifies (the toast is the play acknowledgement —
+  // the port has no avatar to animate); the power toggle flips the
+  // active set and notifies, so the row moves sections on the next
+  // render. Mirrors the vanilla mkGestureRow handlers in docs/index.html.
+  const playGesture = useCallback(
+    (name) => {
+      notify("Playing " + name);
+    },
+    [notify]
+  );
+  const toggleGestureActive = useCallback(
+    (g) => {
+      const on = !gestureActive[g.id];
+      setGestureActive((prev) => {
+        const next = { ...prev };
+        if (next[g.id]) delete next[g.id];
+        else next[g.id] = true;
+        return next;
+      });
+      notify((on ? "Activated " : "Deactivated ") + g.name);
+    },
+    [gestureActive, notify]
+  );
 
   const announce = useCallback((msg) => {
     setAnnouncement(msg);
@@ -2151,6 +2181,10 @@ export function useAppState() {
       setTargetPicker(false);
       return;
     }
+    if (gesturesOpen) {
+      setGesturesOpen(false);
+      return;
+    }
     // D239 (F1 piece 3b): RSK cancels a text edit without committing
     // (§4.6 soft-key bar) — focus leaves the field for the nearest
     // control below it (the tab bar under a composer), else above it,
@@ -2198,7 +2232,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -2357,6 +2391,8 @@ export function useAppState() {
       hudPicker,
       target,
       targetPicker,
+      gesturesOpen,
+      gestureActive,
       navPeek,
       cPad,
       cHeld,
@@ -2501,6 +2537,9 @@ export function useAppState() {
       setHudPicker,
       setTarget,
       setTargetPicker,
+      setGesturesOpen,
+      playGesture,
+      toggleGestureActive,
       setNavPeek,
       cf,
       cTap,

@@ -11,6 +11,7 @@ import {
   CPAD,
   CPADR,
 } from "../theme/constants.js";
+import { GESTURES_ACTIVE, GESTURES_INVENTORY } from "../data/gestures.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadialPieMenu from "../components/RadialPieMenu.jsx";
@@ -64,6 +65,104 @@ function Readout({ V, t, label, value, onClick }) {
 }
 const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 
+// D250 (A5): the Gestures sheet row — Android WorldGesturesSheet.kt at
+// f1b4c402. Active-section info is Android's trigger line; inventory
+// info is "Active" (pri) / desc / "Inactive gesture". Play notifies;
+// the power toggle flips the active set. Both buttons are 44x44, the
+// house touch floor. Mirrors the vanilla mkGestureRow in docs/index.html.
+function gestureInfoText(g) {
+  const bits = [];
+  if (g.trigger) bits.push("Trigger: " + g.trigger);
+  if (g.replaceWith) bits.push("\u2192 " + g.replaceWith);
+  return (
+    (bits.length ? bits.join(" ") + " \u00b7 " : "") +
+    (g.loaded ? g.steps + " step" + (g.steps === 1 ? "" : "s") : "loading asset\u2026")
+  );
+}
+
+function GestureRow({ V, t, ink, g, section, isActive, actions }) {
+  const info =
+    section === "active"
+      ? gestureInfoText(g)
+      : isActive
+        ? "Active"
+        : g.desc || "Inactive gesture";
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "11px",
+        minHeight: "48px",
+        padding: "0 2px",
+        borderBottom: "1px solid " + V.outv,
+        color: V.ink,
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div
+          style={{
+            font: "500 13px/1.25 " + t.font,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {g.name}
+        </div>
+        <div
+          style={{
+            font: "400 10px/1.4 " + t.font,
+            color:
+              section === "active" ? V.ink2 : isActive ? V.pri : V.ink2,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {info}
+        </div>
+      </div>
+      <KInteractive
+        label={"Play " + g.name}
+        onClick={() => actions.playGesture(g.name)}
+        style={{
+          width: "44px",
+          height: "44px",
+          flex: "none",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: V.rs,
+          background: V.sec2,
+          color: ink(V.sec2, [V.bg, V.onpri, V.ink]),
+          cursor: "pointer",
+        }}
+      >
+        <Icon name="play" size={17} />
+      </KInteractive>
+      <KInteractive
+        label={(isActive ? "Deactivate " : "Activate ") + g.name}
+        onClick={() => actions.toggleGestureActive(g)}
+        style={{
+          width: "44px",
+          height: "44px",
+          flex: "none",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: V.rs,
+          background: "transparent",
+          color: isActive ? V.pri : V.ink2,
+          cursor: "pointer",
+        }}
+      >
+        <Icon name="power" size={17} />
+      </KInteractive>
+    </div>
+  );
+}
+
 // Ported from the `isWorld` <sc-if> block (standalone 3D view, used by every
 // nav model except the LCARS pack's own scene — see ConsoleScene.jsx for
 // that one). Includes worn-HUD overlay + picker sheet and the crosshair
@@ -101,6 +200,16 @@ export default function World3D() {
   };
   const tgt = TARGETS.find((x) => x.id === state.target) || null;
   const hudPanels = HUDS.filter((h) => state.hudOn[h.id]);
+  // D250 (A5): the Gestures sheet lists — Active is every gesture whose
+  // id is on in state.gestureActive (the GESTURES_ACTIVE pair first,
+  // then any activated inventory gesture); Inventory is the whole
+  // GESTURES_INVENTORY list with its live active flag.
+  const gestureActiveCount = Object.values(state.gestureActive || {}).filter(
+    Boolean
+  ).length;
+  const gestureActiveRows = [...GESTURES_ACTIVE, ...GESTURES_INVENTORY].filter(
+    (g) => state.gestureActive && state.gestureActive[g.id]
+  );
 
   const openPieMenu = (target, e) => {
     e.preventDefault();
@@ -860,6 +969,44 @@ export default function World3D() {
         ) : null}
       </KInteractive>
 
+      {/* D250 (A5): the Gestures sheet chip — Android's world_gestures_chip
+          in WorldScreen's HUD cockpit. Right of the right-hand fly /
+          snapshot column (right:72px): the bottom-left cluster is the
+          move pad / HUD picker, so the right cluster is the free cockpit
+          spot, mirroring the vanilla gesturesBtnStyle. */}
+      <KInteractive
+        label="Open gestures"
+        onClick={() => actions.setGesturesOpen(true)}
+        style={{
+          ...overlayBtn,
+          position: "absolute",
+          right: "72px",
+          bottom: "14px",
+          zIndex: 7,
+        }}
+      >
+        <Icon name="sparkles" size={21} />
+        {gestureActiveCount ? (
+          <span
+            style={{
+              position: "absolute",
+              top: "-6px",
+              right: "-6px",
+              minWidth: "18px",
+              height: "18px",
+              padding: "0 5px",
+              borderRadius: "9px",
+              background: V.bdg,
+              color: V.onbdg,
+              font: "700 9.5px/18px " + t.font,
+              textAlign: "center",
+            }}
+          >
+            {gestureActiveCount}
+          </span>
+        ) : null}
+      </KInteractive>
+
       <VirtualJoystick />
       <div
         style={{
@@ -1168,6 +1315,141 @@ export default function World3D() {
                 </span>
               </KInteractive>
             ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* D250 (A5): the Gestures sheet — Android WorldGesturesSheet.kt at
+          f1b4c402 (ThemedToolPanel: Active + Inventory sections, play +
+          activate/deactivate). Same picker-sheet shape as the HUD / target
+          pickers, but the inner sheet stops propagation so playing or
+          toggling a gesture does NOT close the sheet — several gestures
+          are played in one visit. */}
+      {state.gesturesOpen ? (
+        <div
+          data-picker-sheet="gestures"
+          onClick={() => actions.setGesturesOpen(false)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "rgba(0,0,0,.55)",
+            zIndex: 9,
+          }}
+        >
+          <div style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "9px",
+                marginBottom: "6px",
+              }}
+            >
+              <Icon name="sparkles" size={17} style={{ color: V.pri }} />
+              <span
+                style={{
+                  flex: 1,
+                  font: "600 12px/1 " + t.font,
+                  letterSpacing: ".2em",
+                  color: V.pri,
+                }}
+              >
+                GESTURES
+              </span>
+              <KInteractive
+                as="span"
+                onClick={() => actions.setGesturesOpen(false)}
+                label="Done with gestures"
+                style={{
+                  position: "relative",
+                  font: "400 11px/1 " + t.font,
+                  color: V.ink2,
+                  cursor: "pointer",
+                }}
+              >
+                DONE
+              </KInteractive>
+            </div>
+            <div
+              style={{
+                font: "400 11px/1.6 " + t.font,
+                color: V.ink2,
+                marginBottom: "6px",
+              }}
+            >
+              {gestureActiveCount} active · tap play to use a gesture
+              in-world
+            </div>
+            <div
+              style={{
+                font: "600 11px/1 " + t.font,
+                letterSpacing: ".18em",
+                color: V.pri,
+                margin: "10px 0 2px",
+              }}
+            >
+              ACTIVE GESTURES ({gestureActiveCount})
+            </div>
+            {gestureActiveRows.length === 0 ? (
+              <div
+                style={{
+                  font: "400 11px/1.6 " + t.font,
+                  color: V.ink2,
+                  padding: "6px 0",
+                }}
+              >
+                No active gestures yet. Activate one from your inventory
+                below.
+              </div>
+            ) : (
+              gestureActiveRows.map((g) => (
+                <GestureRow
+                  key={g.id}
+                  V={V}
+                  t={t}
+                  ink={ink}
+                  g={g}
+                  section="active"
+                  isActive
+                  actions={actions}
+                />
+              ))
+            )}
+            <div
+              style={{
+                font: "600 11px/1 " + t.font,
+                letterSpacing: ".18em",
+                color: V.pri,
+                margin: "10px 0 2px",
+              }}
+            >
+              INVENTORY GESTURES ({GESTURES_INVENTORY.length})
+            </div>
+            {GESTURES_INVENTORY.length === 0 ? (
+              <div
+                style={{
+                  font: "400 11px/1.6 " + t.font,
+                  color: V.ink2,
+                  padding: "6px 0",
+                }}
+              >
+                Open your Gestures folder in Inventory if your gestures have
+                not loaded yet.
+              </div>
+            ) : (
+              GESTURES_INVENTORY.map((g) => (
+                <GestureRow
+                  key={g.id}
+                  V={V}
+                  t={t}
+                  ink={ink}
+                  g={g}
+                  section="inv"
+                  isActive={!!(state.gestureActive && state.gestureActive[g.id])}
+                  actions={actions}
+                />
+              ))
+            )}
           </div>
         </div>
       ) : null}

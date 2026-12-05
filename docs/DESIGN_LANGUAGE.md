@@ -1279,6 +1279,36 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   its contextual menu (A.5). HUD drag (`hudDrag`, by title bar in
   the port) stays title-bar drag on all Apple forms, clamped to
   the safe area while dragging.
+- **Gestures sheet** (D250, A5 — Android `WorldGesturesSheet.kt` at
+  `f1b4c402`): a picker-sheet over the 3D View, opened from the
+  sparkles chip right of the fly/snapshot column (`right: 72px`,
+  `bottom: 14px`, active-count badge, `aria-label="Open gestures"`).
+  Two sections — **Active Gestures** (trigger line: `Trigger: /x`
+  + `→` replacement + `N steps` or `loading asset…`) and
+  **Inventory Gestures** (assetType 21, sorted by name; sub-line
+  `Active` in `pri`, else the description, else `Inactive gesture`).
+  Each row carries a 44×44 tonal play button (`sec2`, `play` icon)
+  and a 44×44 power toggle (activate/deactivate, `pri` when active);
+  play and toggle both notify (`Playing X` / `Activated X` /
+  `Deactivated X` — the toast is the play acknowledgement, the
+  mockup has no avatar to animate), and toggling moves the row
+  between sections on the next render. The sheet is a picker-sheet
+  (`data-picker-sheet="gestures"`, scrim + DONE close, Back/RSK
+  closes it via the `goBack` chain like the HUD/target pickers) but
+  its inner sheet stops propagation, so playing or toggling does NOT
+  close it — several gestures are played in one visit. All colours
+  come from the palette tokens; the sheet renders under every pack.
+  The full Gestures Manager (`GesturesScreen.kt`) is not ported —
+  the sheet is the in-world quick-play surface only. Verified
+  deviations from Android (recorded, not defects): the chip is the
+  mockup's icon-only sparkles button with an active-count badge at
+  right:72px (Android's is a labeled WavingHand chip in the cockpit
+  row, no badge); the Active-section toggle is the power icon in both
+  sections (Android uses a Close icon to deactivate from Active, power
+  only in Inventory); both sections' play buttons are tonal sec2
+  (Android's Inventory play is a plain IconButton); the trigger line
+  singularizes "1 step" where Android always writes "N steps" (no
+  loaded 1-step gesture in the sample data, so it never renders).
 - **Telemetry strip and camera/GFX pill:** the port places telemetry
   at `top: 12px` and the CAM/GFX sub-view pill at `bottom: 196px`.
   On iOS the strip clears the Dynamic Island (inset, not overlaid);
