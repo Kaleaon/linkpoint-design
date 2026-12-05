@@ -123,7 +123,7 @@ export function lerpColor(c1: Rgb, c2: Rgb, t: number): string {
   return rgbToHex(
     Math.round(c1.r + (c2.r - c1.r) * t),
     Math.round(c1.g + (c2.g - c1.g) * t),
-    Math.round(c1.b + (c2.b - c1.b) * t),
+    Math.round(c1.b + (c2.b - c1.b) * t)
   );
 }
 
@@ -148,7 +148,7 @@ export function shadeColor(c: Rgb, t: number): string {
   return rgbToHex(
     Math.round(c.r + (target - c.r) * k),
     Math.round(c.g + (target - c.g) * k),
-    Math.round(c.b + (target - c.b) * k),
+    Math.round(c.b + (target - c.b) * k)
   );
 }
 
@@ -183,7 +183,7 @@ export function drawLinkpointLogoFrame(
   ctx: CanvasRenderingContext2D,
   V: LogoColours,
   timeMs: number,
-  opts: LogoFrameOptions,
+  opts: LogoFrameOptions
 ): void {
   const renderWidth = LOGO_WIDTH;
   const renderHeight =
@@ -219,12 +219,13 @@ export function drawLinkpointLogoFrame(
     fill: string | null,
     stroke: string | null,
     strokeWidth = 1.5,
-    opacity = 1,
+    opacity = 1
   ): void => {
     ctx.globalAlpha = opacity;
     ctx.beginPath();
     ctx.moveTo(points[0][0], points[0][1]);
-    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    for (let i = 1; i < points.length; i++)
+      ctx.lineTo(points[i][0], points[i][1]);
     ctx.closePath();
     if (fill) {
       ctx.fillStyle = fill;
@@ -243,12 +244,13 @@ export function drawLinkpointLogoFrame(
     stroke: string,
     strokeWidth = 1.5,
     opacity = 1,
-    dashed: readonly number[] = [],
+    dashed: readonly number[] = []
   ): void => {
     ctx.globalAlpha = opacity;
     ctx.beginPath();
     ctx.moveTo(points[0][0], points[0][1]);
-    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    for (let i = 1; i < points.length; i++)
+      ctx.lineTo(points[i][0], points[i][1]);
     ctx.setLineDash(dashed as number[]);
     ctx.strokeStyle = stroke;
     ctx.lineWidth = strokeWidth;
@@ -267,11 +269,19 @@ export function drawLinkpointLogoFrame(
     strokeWidth: number,
     opacity: number,
     isTop: boolean,
-    dashed: readonly number[] = [],
+    dashed: readonly number[] = []
   ): void => {
     ctx.globalAlpha = opacity;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, isTop ? Math.PI : 0, isTop ? Math.PI * 2 : Math.PI);
+    ctx.ellipse(
+      cx,
+      cy,
+      rx,
+      ry,
+      0,
+      isTop ? Math.PI : 0,
+      isTop ? Math.PI * 2 : Math.PI
+    );
     ctx.setLineDash(dashed as number[]);
     ctx.strokeStyle = stroke;
     ctx.lineWidth = strokeWidth;
@@ -295,20 +305,21 @@ export function drawLinkpointLogoFrame(
       (((ang - Math.PI / 4) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     const segment = Math.floor(shifted / (Math.PI / 2)) % 4;
     const t = (shifted % (Math.PI / 2)) / (Math.PI / 2);
-    const palette: ReadonlyArray<readonly [keyof LogoColours, keyof LogoColours]> =
-      isTop
-        ? [
-            ["sec2", "sec"],
-            ["pri", "priC"],
-            ["priC", "surf"],
-            ["sec", "surf"],
-          ]
-        : [
-            ["sec", "surf"],
-            ["pri", "sec2"],
-            ["sec2", "priC"],
-            ["surf", "sec"],
-          ];
+    const palette: ReadonlyArray<
+      readonly [keyof LogoColours, keyof LogoColours]
+    > = isTop
+      ? [
+          ["sec2", "sec"],
+          ["pri", "priC"],
+          ["priC", "surf"],
+          ["sec", "surf"],
+        ]
+      : [
+          ["sec", "surf"],
+          ["pri", "sec2"],
+          ["sec2", "priC"],
+          ["surf", "sec"],
+        ];
     const c1 = palette[segment];
     const c2 = palette[(segment + 1) % 4];
     return [
@@ -329,7 +340,14 @@ export function drawLinkpointLogoFrame(
     // rotates with the base, so the open crystal reads as machined, not flat.
     const capCx = 256;
     const capCy = 256 + cyOffset;
-    const capGrad = ctx.createRadialGradient(capCx, capCy, 4, capCx, capCy, 150);
+    const capGrad = ctx.createRadialGradient(
+      capCx,
+      capCy,
+      4,
+      capCx,
+      capCy,
+      150
+    );
     capGrad.addColorStop(0, shadeColor(rgbV.surf, 0.22));
     capGrad.addColorStop(0.55, V.surf);
     capGrad.addColorStop(1, shadeColor(rgbV.surf, -0.25));
@@ -345,7 +363,8 @@ export function drawLinkpointLogoFrame(
     ctx.stroke();
     ctx.globalAlpha = 1.0;
     const inset: Pt[] = baseVerts.map(
-      (v) => [capCx + (v[0] - capCx) * 0.55, capCy + (v[1] - capCy) * 0.55] as Pt,
+      (v) =>
+        [capCx + (v[0] - capCx) * 0.55, capCy + (v[1] - capCy) * 0.55] as Pt
     );
     ctx.beginPath();
     ctx.moveTo(inset[0][0], inset[0][1]);
@@ -362,8 +381,10 @@ export function drawLinkpointLogoFrame(
       const v1 = baseVerts[i];
       const v2 = baseVerts[(i + 1) % 4];
       const cross = isTop
-        ? (v1[0] - apex[0]) * (v2[1] - apex[1]) - (v1[1] - apex[1]) * (v2[0] - apex[0])
-        : (v2[0] - apex[0]) * (v1[1] - apex[1]) - (v2[1] - apex[1]) * (v1[0] - apex[0]);
+        ? (v1[0] - apex[0]) * (v2[1] - apex[1]) -
+          (v1[1] - apex[1]) * (v2[0] - apex[0])
+        : (v2[0] - apex[0]) * (v1[1] - apex[1]) -
+          (v2[1] - apex[1]) * (v1[0] - apex[0]);
       if (cross > 0) {
         const faceAngle = rotation + (i * Math.PI) / 2 + Math.PI / 4;
         const [colorA, colorB] = getGradientColors(faceAngle, isTop);
@@ -400,7 +421,7 @@ export function drawLinkpointLogoFrame(
             Math.min(apex[0], v1[0], v2[0]) - 2,
             Math.min(apex[1], v1[1], v2[1]) - 2,
             Math.abs(v2[0] - v1[0]) + Math.abs(apex[0] - midX) + 4,
-            Math.abs(v2[1] - v1[1]) + Math.abs(apex[1] - midY) + 4,
+            Math.abs(v2[1] - v1[1]) + Math.abs(apex[1] - midY) + 4
           );
           ctx.restore();
         }
@@ -498,7 +519,10 @@ export function drawLinkpointLogoFrame(
   // charges; the shadow tightens and darkens as the halves separate.
   if (glow > 0) {
     const aura = ctx.createRadialGradient(256, 256, 10, 256, 256, 245);
-    aura.addColorStop(0, rgba(V.pri, (0.1 + 0.12 * chargeF + 0.05 * openF) * glow));
+    aura.addColorStop(
+      0,
+      rgba(V.pri, (0.1 + 0.12 * chargeF + 0.05 * openF) * glow)
+    );
     aura.addColorStop(0.55, rgba(V.sec, 0.06 * glow));
     aura.addColorStop(1, rgba(V.sec, 0));
     ctx.fillStyle = aura;
@@ -506,7 +530,15 @@ export function drawLinkpointLogoFrame(
     ctx.save();
     ctx.translate(parMid.x, parMid.y);
     ctx.beginPath();
-    ctx.ellipse(256, 336 + gap * 0.12, 168 - gap * 0.18, 26 - gap * 0.05, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      256,
+      336 + gap * 0.12,
+      168 - gap * 0.18,
+      26 - gap * 0.05,
+      0,
+      0,
+      Math.PI * 2
+    );
     ctx.fillStyle = `rgba(0, 0, 0, ${0.28 + 0.14 * openF})`;
     ctx.fill();
     ctx.restore();
@@ -523,10 +555,18 @@ export function drawLinkpointLogoFrame(
   // brand mark must not collide with one (4010 is LOGIN).
   if (opts.frame === "lcars") {
     const LF = '"Antonio", "Inter", sans-serif';
-    const rr = (x: number, y: number, w: number, h: number, r: number | number[], fill: string): void => {
+    const rr = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number | number[],
+      fill: string
+    ): void => {
       ctx.save();
       ctx.beginPath();
-      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r as number);
+      if (typeof ctx.roundRect === "function")
+        ctx.roundRect(x, y, w, h, r as number);
       else ctx.rect(x, y, w, h);
       ctx.fillStyle = fill;
       ctx.fill();
@@ -561,7 +601,15 @@ export function drawLinkpointLogoFrame(
     // Rail: seven flat segments, each labelled with a real screen name.
     const segCols = [V.pri, V.sec2, V.sec, V.priC, V.sec2, V.pri, V.sec];
     const segH = [54, 30, 84, 44, 70, 36, 69];
-    const segNames = ["3D VIEW", "MAP", "INVENTORY", "RADAR", "FRIENDS", "CHAT", "SETTINGS"];
+    const segNames = [
+      "3D VIEW",
+      "MAP",
+      "INVENTORY",
+      "RADAR",
+      "FRIENDS",
+      "CHAT",
+      "SETTINGS",
+    ];
     let sy = 43;
     for (let i = 0; i < segH.length; i++) {
       rr(10, sy, 30, segH[i], 0, segCols[i]);
@@ -576,7 +624,12 @@ export function drawLinkpointLogoFrame(
     // horizontally and bar-thick vertically. Logo scale: inner 14,
     // rail 30, bar 15 -> outer radii (44, 29), centres (54, 39) top and
     // (54, 458) bottom.
-    const drawElbow = (cx: number, cy: number, flipY: 1 | -1, fill: string): void => {
+    const drawElbow = (
+      cx: number,
+      cy: number,
+      flipY: 1 | -1,
+      fill: string
+    ): void => {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(1, flipY);
@@ -619,7 +672,10 @@ export function drawLinkpointLogoFrame(
       const depthAlpha = Math.max(0.1, (y - (256 - m.radiusY)) / m.radiusY);
       const trailA = angle - 0.38 * m.speed;
       ctx.beginPath();
-      ctx.moveTo(256 + parFar.x + m.radiusX * Math.cos(trailA), 256 + parFar.y + m.radiusY * Math.sin(trailA));
+      ctx.moveTo(
+        256 + parFar.x + m.radiusX * Math.cos(trailA),
+        256 + parFar.y + m.radiusY * Math.sin(trailA)
+      );
       ctx.lineTo(x, y);
       ctx.strokeStyle = m.usePri ? V.pri : V.sec2;
       ctx.lineWidth = Math.max(0.75, m.size * 0.55);
@@ -639,10 +695,46 @@ export function drawLinkpointLogoFrame(
   // Z-Order 2: far ring + axes.
   ctx.save();
   ctx.translate(parFar.x, parFar.y);
-  drawPolyline([[106, 256], [256, 190], [406, 256]], V.outv, 1.5, 0.6);
-  drawPolyline([[82, 256], [256, 180], [430, 256]], V.outv, 1.5, 0.6);
-  drawPolyline([[256, 20], [256, 492]], V.outv, 1.5, 0.6, [4, 6]);
-  drawPolyline([[22, 256], [490, 256]], V.outv, 1.5, 0.6, [4, 6]);
+  drawPolyline(
+    [
+      [106, 256],
+      [256, 190],
+      [406, 256],
+    ],
+    V.outv,
+    1.5,
+    0.6
+  );
+  drawPolyline(
+    [
+      [82, 256],
+      [256, 180],
+      [430, 256],
+    ],
+    V.outv,
+    1.5,
+    0.6
+  );
+  drawPolyline(
+    [
+      [256, 20],
+      [256, 492],
+    ],
+    V.outv,
+    1.5,
+    0.6,
+    [4, 6]
+  );
+  drawPolyline(
+    [
+      [22, 256],
+      [490, 256],
+    ],
+    V.outv,
+    1.5,
+    0.6,
+    [4, 6]
+  );
   drawEllipseHalf(256, 256, 190, 76, V.sec2, 2, 0.16, true, [4, 12]);
   drawEllipseHalf(256, 256, 210, 84, V.outv, 1, 0.55, true);
   ctx.restore();
@@ -699,11 +791,33 @@ export function drawLinkpointLogoFrame(
   ctx.shadowBlur = 0;
   // Diamond carries a faint bg outline so it separates from the white-hot
   // core centre on dark themes (where ink itself is near-white).
-  drawPolygon([[-14, 0], [0, -14], [14, 0], [0, 14]], V.ink, rgba(V.bg, 0.55), 1, 1);
+  drawPolygon(
+    [
+      [-14, 0],
+      [0, -14],
+      [14, 0],
+      [0, 14],
+    ],
+    V.ink,
+    rgba(V.bg, 0.55),
+    1,
+    1
+  );
   // Inner jewel: a small pri diamond counter-set in the core diamond.
   ctx.save();
   ctx.rotate(-coreRot * 2);
-  drawPolygon([[-5.5, 0], [0, -5.5], [5.5, 0], [0, 5.5]], V.pri, null, 0, 1);
+  drawPolygon(
+    [
+      [-5.5, 0],
+      [0, -5.5],
+      [5.5, 0],
+      [0, 5.5],
+    ],
+    V.pri,
+    null,
+    0,
+    1
+  );
   ctx.restore();
   ctx.restore();
 
@@ -716,7 +830,10 @@ export function drawLinkpointLogoFrame(
       const depthAlpha = Math.max(0.4, (y - 256) / m.radiusY);
       const trailA = angle - 0.38 * m.speed;
       ctx.beginPath();
-      ctx.moveTo(256 + parNear.x + m.radiusX * Math.cos(trailA), 256 + parNear.y + m.radiusY * Math.sin(trailA));
+      ctx.moveTo(
+        256 + parNear.x + m.radiusX * Math.cos(trailA),
+        256 + parNear.y + m.radiusY * Math.sin(trailA)
+      );
       ctx.lineTo(x, y);
       ctx.strokeStyle = m.usePri ? V.pri : V.sec2;
       ctx.lineWidth = Math.max(0.75, m.size * 0.6);
@@ -742,9 +859,32 @@ export function drawLinkpointLogoFrame(
   ctx.translate(parNear.x, parNear.y);
   drawEllipseHalf(256, 256, 190, 76, V.sec2, 2, 0.38, false, [4, 12]);
   drawEllipseHalf(256, 256, 210, 84, V.outv, 1, 1.0, false);
-  drawPolyline([[406, 256], [256, 322], [106, 256]], V.outv, 1.5, 0.6);
-  drawPolyline([[430, 256], [256, 332], [82, 256]], V.outv, 1.5, 0.6);
-  for (const [nx, ny] of [[106, 256], [406, 256], [82, 256], [430, 256]] as Pt[]) {
+  drawPolyline(
+    [
+      [406, 256],
+      [256, 322],
+      [106, 256],
+    ],
+    V.outv,
+    1.5,
+    0.6
+  );
+  drawPolyline(
+    [
+      [430, 256],
+      [256, 332],
+      [82, 256],
+    ],
+    V.outv,
+    1.5,
+    0.6
+  );
+  for (const [nx, ny] of [
+    [106, 256],
+    [406, 256],
+    [82, 256],
+    [430, 256],
+  ] as Pt[]) {
     ctx.beginPath();
     ctx.arc(nx, ny, 2.5, 0, Math.PI * 2);
     ctx.fillStyle = V.sec2;
@@ -787,7 +927,13 @@ export function drawLinkpointLogoFrame(
       ctx.stroke();
       ctx.shadowBlur = 0;
       ctx.beginPath();
-      ctx.arc(256 + 236 * Math.cos(end), 256 + 236 * Math.sin(end), 5, 0, Math.PI * 2);
+      ctx.arc(
+        256 + 236 * Math.cos(end),
+        256 + 236 * Math.sin(end),
+        5,
+        0,
+        Math.PI * 2
+      );
       ctx.fillStyle = V.ink;
       ctx.fill();
     }
@@ -809,7 +955,10 @@ export function drawLinkpointLogoFrame(
     // (mid-blue on white in the legacy/fixture sets), outline the title in
     // whichever of ink/bg separates from pri best, behind the fill.
     if (contrastRatio(V.pri, V.bg) < 3.5) {
-      const outline = contrastRatio(V.ink, V.pri) >= contrastRatio(V.bg, V.pri) ? V.ink : V.bg;
+      const outline =
+        contrastRatio(V.ink, V.pri) >= contrastRatio(V.bg, V.pri)
+          ? V.ink
+          : V.bg;
       ctx.shadowBlur = 0;
       ctx.strokeStyle = outline;
       ctx.lineWidth = 4;
@@ -824,7 +973,12 @@ export function drawLinkpointLogoFrame(
     ctx.shadowBlur = 0;
     // Accent bar under the title: widens as the crystal opens.
     const barW = 44 + 84 * openF;
-    const barGrad = ctx.createLinearGradient(256 - barW / 2, 0, 256 + barW / 2, 0);
+    const barGrad = ctx.createLinearGradient(
+      256 - barW / 2,
+      0,
+      256 + barW / 2,
+      0
+    );
     barGrad.addColorStop(0, rgba(V.pri, 0));
     barGrad.addColorStop(0.5, rgba(V.pri, 0.9));
     barGrad.addColorStop(1, rgba(V.sec2, 0));
@@ -887,7 +1041,7 @@ const FALLBACK_COLOURS: LogoColours = {
 
 function resolveColours(
   themeProp: Partial<LogoColours> | undefined,
-  contextV: Record<string, string> | undefined,
+  contextV: Record<string, string> | undefined
 ): LogoColours {
   const fromContext: Partial<LogoColours> = contextV
     ? {
@@ -930,7 +1084,7 @@ export default function LinkpointCanvasLogo({
   const tokens = React.useContext(
     ThemeTokensContext as unknown as React.Context<{
       V?: Record<string, string>;
-    } | null>,
+    } | null>
   );
 
   const resolvedVariant: LogoVariant =
@@ -939,7 +1093,7 @@ export default function LinkpointCanvasLogo({
 
   const colours = useMemo(
     () => resolveColours(theme, tokens?.V),
-    [theme, tokens],
+    [theme, tokens]
   );
   // The animation loop reads colours through this ref, so a theme switch in
   // the menu recolours the very next frame without restarting the cycle.
@@ -982,9 +1136,9 @@ export default function LinkpointCanvasLogo({
         frame: frameRef.current,
       });
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isStatic || reducedMotion) {
       drawStatic();
       return;
@@ -1015,7 +1169,7 @@ export default function LinkpointCanvasLogo({
           progress: progressRef.current,
           frame: frameRef.current,
           parallax: { ...cur },
-        },
+        }
       );
       rafId = requestAnimationFrame(loop);
     };
@@ -1039,7 +1193,7 @@ export default function LinkpointCanvasLogo({
         onScreen = entries.some((e) => e.isIntersecting);
         sync();
       },
-      { threshold: 0.05 },
+      { threshold: 0.05 }
     );
     observer.observe(canvas);
     document.addEventListener("visibilitychange", sync);
@@ -1056,9 +1210,9 @@ export default function LinkpointCanvasLogo({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!isStatic && !reducedMotion) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -1078,15 +1232,25 @@ export default function LinkpointCanvasLogo({
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     parTargetRef.current = {
-      x: Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1)),
-      y: Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1)),
+      x: Math.max(
+        -1,
+        Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1)
+      ),
+      y: Math.max(
+        -1,
+        Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1)
+      ),
     };
   };
 
   return (
     <div
       className={className}
-      style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       onPointerMove={handlePointer}
       onPointerLeave={() => {
         parTargetRef.current = { x: 0, y: 0 };

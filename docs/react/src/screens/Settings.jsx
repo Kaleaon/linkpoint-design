@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import ThemeStudio from "../components/ThemeStudio.jsx";
 
 export default function Settings() {
   const { state, actions } = useApp();
@@ -12,6 +13,7 @@ export default function Settings() {
 
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("GRAPHICS");
+  const [themeStudioOpen, setThemeStudioOpen] = useState(false);
 
   const actBtn = (primary = false) => ({
     minHeight: "44px",
@@ -47,6 +49,7 @@ export default function Settings() {
     "NETWORK",
     "GENERAL",
     "UI & DENSITY",
+    "THEMES",
   ];
 
   return (
@@ -195,7 +198,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-draw" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-draw"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Draw Distance
                 </label>
                 <select
@@ -215,7 +221,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-quality" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-quality"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Quality Preset
                 </label>
                 <select
@@ -234,7 +243,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-fps" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-fps"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Target Framerate
                 </label>
                 <select
@@ -253,7 +265,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-complexity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-complexity"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Max Avatar Complexity (ARC)
                 </label>
                 <select
@@ -365,7 +380,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-volume" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-volume"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Master Volume
                 </label>
                 <select
@@ -492,7 +510,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-bandwidth" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-bandwidth"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Maximum Bandwidth
                 </label>
                 <select
@@ -517,7 +538,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-cacheLimit" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-cacheLimit"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Disk Cache Capacity
                 </label>
                 <select
@@ -597,7 +621,10 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <label htmlFor="pref-maturity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <label
+                  htmlFor="pref-maturity"
+                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                >
                   Maturity Rating Access
                 </label>
                 <select
@@ -769,6 +796,58 @@ export default function Settings() {
           </div>
         </div>
       )}
+      {activeCategory === "THEMES" && (
+        <div
+          style={{
+            padding: pad,
+            background: V.surf,
+            border: bleed ? "none" : "1px solid " + V.outv,
+            borderRadius: bleed ? 0 : V.rp,
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+            }}
+          >
+            <div>
+              <div style={{ font: "700 14px/1.2 " + t.dfont, color: V.ink }}>
+                Appearance
+              </div>
+              <div
+                style={{
+                  marginTop: "4px",
+                  font: "500 11px/1.4 " + t.font,
+                  color: V.ink2,
+                }}
+              >
+                {state.customTheme?.name || "Current theme"}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setThemeStudioOpen(true)}
+              style={{
+                ...actBtn(true),
+                minWidth: "164px",
+              }}
+            >
+              <Icon name="settings" size={18} />
+              Open Theme Studio
+            </button>
+          </div>
+        </div>
+      )}
+      <ThemeStudio
+        open={themeStudioOpen}
+        onClose={() => setThemeStudioOpen(false)}
+      />
     </div>
   );
 }
