@@ -2521,13 +2521,52 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   the repo has no slider component; the values are
   renderer settings, not design tokens. On Apple the
   toggles are native switches and the selects are native
-  pickers, in the port's order. NOT in this landing: the
-  visual controller diagram (16-button twin-stick
-  silhouette with preset strip, shoulder row, D-pad /
-  face diamond / centre cluster, twin analog sticks with
-  live puck, left-stick mode radios) and the 24-row
-  action list (4 categories, key + gamepad chips, bind
-  dialog) are the A4 follow-up pieces.
+  pickers, in the port's order. The visual controller
+  diagram is D247 (A4 piece 2), below. The 24-row action
+  list (4 categories, key + gamepad chips, bind dialog)
+  is the remaining A4 follow-up piece.
+- **Controller diagram (D247, A4 piece 2): the visual
+  mapping surface of Android's ControllerMappingDiagram
+  (M1, `738b1860`).** Panel title "Visual Controller
+  Mapping"; subtitle names the state — no controller
+  connected, or controller disabled above. Preset strip:
+  the two preset chips (SL Standard / SL Camera & Flycam)
+  plus Clear Pad, then the summary line — the matching
+  preset's summary verbatim, or "Custom mapping — tap any
+  controller button on the diagram to edit or swap." when
+  no preset matches. Shoulder row LT LB RB RT; contoured
+  deck with the twin-grip silhouette (Android's Canvas
+  path, same fractions, as an SVG) holding the top deck —
+  D-Pad left, centre View / Menu, face diamond Y / X / B /
+  A right — a divider, then the lower deck: twin analog
+  stick cards (44px socket, puck radius 0.42r, max travel
+  0.48r, deadzone 0.04) with the L3 / R3 click hotspots
+  inside. Left-stick mode radios below the deck. The 16
+  buttons carry Android's glyphs, full names and SL hints
+  and the SL Standard bindings verbatim (A Jump, B Crouch,
+  X Interact, Y Fly, LB Voice Mic, RB Mouselook, LT Zoom
+  Out, RT Zoom In, L3 Always Run, R3 Reset Camera, D-pad
+  Move / Turn, Start Quick Menu, Select Hide HUD); a
+  preset switch applies its bindings AND its left-stick
+  mode together; the matching preset is recomputed from
+  the live bindings, so a manual rebind drops the panel
+  to Custom; binding an action moves it off any other
+  button; Unbind clears it; SL Default restores the
+  matching preset's binding for that button. Mockup
+  adaptations, recorded not hidden: there is no live
+  hardware, so the pucks rest centred and a tap on a
+  stick previews its travel for 800ms; the assign panel
+  renders in-flow under the diagram (the D230 idiom)
+  instead of Android's AlertDialog, with the same
+  content — title "Bind {full name}", "SL Default:
+  {hint} · Current: {label}", category filter chips
+  (All + Movement / Camera / Interaction / Interface),
+  the 24 actions with their current-binding notes, and
+  Unbind / SL Default / Cancel. The picker grid
+  (Android's VisualGamepadButtonPickerGrid) belongs to
+  the piece-3 bind dialog, not this panel. On Apple the
+  diagram is the same surface with native buttons; the
+  puck preview is a tap, not a drag.
 - **GRAPHICS: the four pickers are native pickers; the
   values are the port's.** Draw Distance 64 / 96 / 128 /
   256 / 512 m (with the port's parentheticals — "Indoor /

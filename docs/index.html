@@ -1057,6 +1057,125 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             </div>
           </sc-if>
 
+          <sc-if value="{{ showGamepadDiagram }}" hint-placeholder-val="{{ false }}">
+            <div data-gamepad-diagram style="margin:0 16px 16px;border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf,#101A1C);padding:14px;display:flex;flex-direction:column;gap:12px">
+              <div>
+                <div style="font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ gamepad.title }}</div>
+                <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">{{ gamepad.subtitle }}</div>
+              </div>
+              <div style="display:flex;gap:8px;overflow-x:auto">
+                <sc-for list="{{ gamepad.presets }}" as="gp" hint-placeholder-count="2">
+                  <div onClick="{{ gp.pick }}" onKeyDown="{{ gp.pickKeyDown }}" role="button" tabindex="0" aria-label="Apply preset {{ gp.label }}" style="{{ gp.style }}">{{ gp.label }}</div>
+                </sc-for>
+                <div onClick="{{ gamepad.clearPick }}" onKeyDown="{{ gamepad.clearPickKeyDown }}" role="button" tabindex="0" aria-label="Clear all gamepad bindings" style="min-height:48px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer;white-space:nowrap">✕ Clear Pad</div>
+              </div>
+              <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ gamepad.summary }}</div>
+              <div style="display:flex;gap:8px">
+                <sc-for list="{{ gamepad.shoulders }}" as="h" hint-placeholder-count="4">
+                  <div data-gamepad-button="{{ h.id }}" onClick="{{ h.pick }}" onKeyDown="{{ h.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ h.aria }}" style="{{ h.style }}">
+                    <span style="{{ h.glyphStyle }}">{{ h.glyph }}</span>
+                    <span style="{{ h.shortStyle }}">{{ h.short }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="position:relative;border:1px solid var(--outv,#365047);border-radius:24px;background:var(--surf2,#1B2A2D);padding:14px 10px;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none">
+                  <path d="M14 8 L86 8 C96 8 99 42 94 88 C90 98 76 96 68 80 L32 80 C24 96 10 98 6 88 C1 42 4 8 14 8 Z" style="fill:var(--surf,#101A1C);fill-opacity:.35;stroke:var(--outv,#365047);stroke-opacity:.25;stroke-width:.5" />
+                  <line x1="50" y1="12" x2="50" y2="74" style="stroke:var(--outv,#365047);stroke-opacity:.25;stroke-width:.4" />
+                </svg>
+                <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                    <div style="font:600 9px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink2,#A7C8BC)">D-PAD</div>
+                    <sc-for list="{{ gamepad.dpadRows }}" as="row" hint-placeholder-count="3">
+                      <div style="display:flex;gap:4px">
+                        <sc-for list="{{ row }}" as="h" hint-placeholder-count="2">
+                          <div data-gamepad-button="{{ h.id }}" onClick="{{ h.pick }}" onKeyDown="{{ h.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ h.aria }}" style="{{ h.style }}">
+                            <span style="{{ h.glyphStyle }}">{{ h.glyph }}</span>
+                            <span style="{{ h.shortStyle }}">{{ h.short }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;padding:0 4px">
+                    <sc-for list="{{ gamepad.centre }}" as="h" hint-placeholder-count="2">
+                      <div data-gamepad-button="{{ h.id }}" onClick="{{ h.pick }}" onKeyDown="{{ h.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ h.aria }}" style="{{ h.style }}">
+                        <span style="{{ h.glyphStyle }}">{{ h.glyph }}</span>
+                        <span style="{{ h.shortStyle }}">{{ h.short }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                    <div style="font:600 9px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink2,#A7C8BC)">ACTIONS</div>
+                    <sc-for list="{{ gamepad.faceRows }}" as="row" hint-placeholder-count="3">
+                      <div style="display:flex;gap:4px">
+                        <sc-for list="{{ row }}" as="h" hint-placeholder-count="2">
+                          <div data-gamepad-button="{{ h.id }}" onClick="{{ h.pick }}" onKeyDown="{{ h.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ h.aria }}" style="{{ h.style }}">
+                            <span style="{{ h.glyphStyle }}">{{ h.glyph }}</span>
+                            <span style="{{ h.shortStyle }}">{{ h.short }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="position:relative;height:1px;background:var(--outv,#365047);opacity:.35"></div>
+                <div style="position:relative;display:flex;gap:10px">
+                  <sc-for list="{{ gamepad.sticks }}" as="st" hint-placeholder-count="2">
+                    <div style="flex:1;min-width:0;border:1px solid var(--outv,#365047);border-radius:14px;background:var(--surf,#101A1C);padding:8px;display:flex;gap:8px;align-items:center">
+                      <div data-gamepad-stick="{{ st.which }}" onClick="{{ st.demoPick }}" onKeyDown="{{ st.demoPickKeyDown }}" role="button" tabindex="0" aria-label="{{ st.demoAria }}" style="{{ st.socketStyle }}"><div data-gamepad-puck="{{ st.which }}" style="{{ st.puckStyle }}"></div></div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                        <div style="font:700 11px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ st.title }}</div>
+                        <div style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ st.role }}</div>
+                        <div data-gamepad-button="{{ st.click.id }}" onClick="{{ st.click.pick }}" onKeyDown="{{ st.click.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ st.click.aria }}" style="{{ st.click.style }}">
+                          <span style="{{ st.click.glyphStyle }}">{{ st.click.glyph }}</span>
+                          <span style="{{ st.click.shortStyle }}">{{ st.click.short }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <div style="font:600 11px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Left Stick Horizontal Axis</div>
+                <sc-for list="{{ gamepad.stickModes }}" as="m" hint-placeholder-count="2">
+                  <div onClick="{{ m.pick }}" onKeyDown="{{ m.pickKeyDown }}" role="radio" aria-checked="{{ m.selected }}" tabindex="0" style="{{ m.style }}">
+                    <span style="font:600 11px/1.3 var(--font,'JetBrains Mono')">{{ m.label }}</span>
+                    <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');opacity:.8">{{ m.summary }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ gamepad.assign }}" hint-placeholder-val="{{ false }}">
+                <div data-gamepad-assign role="region" aria-label="Bind controller button" style="border-top:1px solid var(--outv,#365047);padding-top:12px;display:flex;flex-direction:column;gap:10px">
+                  <div>
+                    <div style="font:600 13px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ gamepad.assign.title }}</div>
+                    <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ gamepad.assign.sub }}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;overflow-x:auto">
+                    <sc-for list="{{ gamepad.assign.cats }}" as="cat" hint-placeholder-count="5">
+                      <div onClick="{{ cat.pick }}" onKeyDown="{{ cat.pickKeyDown }}" role="button" tabindex="0" aria-label="Filter actions: {{ cat.label }}" style="{{ cat.style }}">{{ cat.label }}</div>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:4px;max-height:320px;overflow-y:auto">
+                    <sc-for list="{{ gamepad.assign.actions }}" as="a" hint-placeholder-count="4">
+                      <div onClick="{{ a.pick }}" onKeyDown="{{ a.pickKeyDown }}" role="button" tabindex="0" aria-label="Bind {{ a.label }}" style="{{ a.style }}">
+                        <span style="font:600 12px/1.3 var(--font,'JetBrains Mono')">{{ a.label }}</span>
+                        <span style="font:400 10px/1.4 var(--font,'JetBrains Mono');opacity:.8">{{ a.note }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <sc-if value="{{ gamepad.assign.hasCurrent }}" hint-placeholder-val="{{ false }}">
+                      <div onClick="{{ gamepad.assign.unbindPick }}" onKeyDown="{{ gamepad.assign.unbindPickKeyDown }}" role="button" tabindex="0" aria-label="Unbind this button" style="min-height:48px;padding:0 14px;display:flex;align-items:center;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer">Unbind</div>
+                    </sc-if>
+                    <div onClick="{{ gamepad.assign.resetPick }}" onKeyDown="{{ gamepad.assign.resetPickKeyDown }}" role="button" tabindex="0" aria-label="Restore SL default binding" style="min-height:48px;padding:0 14px;display:flex;align-items:center;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer">SL Default</div>
+                    <div onClick="{{ gamepad.assign.cancelPick }}" onKeyDown="{{ gamepad.assign.cancelPickKeyDown }}" role="button" tabindex="0" aria-label="Close bind panel" style="min-height:48px;padding:0 14px;display:flex;align-items:center;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);color:var(--ink2,#A7C8BC);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer">Cancel</div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
           <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
             <div style="flex:1;min-height:0;position:relative;overflow-y:auto">
               <div style="position:absolute;left:0;right:0;top:0;height:120px;background:repeating-linear-gradient(135deg,var(--surf2,#1B2A2D) 0 12px,var(--surf,#101A1C) 12px 24px)"></div>
@@ -2201,6 +2320,66 @@ const DIALOGS = {
 // useFocusTrap.js) verbatim, so both renderers trap the same set.
 const DIALOG_FOCUSABLE_SELECTOR = "a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"]),[role=\"button\"]:not([tabindex=\"-1\"])";
 
+// D247 (A4 piece 2): visual controller diagram — Android
+// ControllerMappingDiagram.kt + WorldInput.kt at 3616dcf (738b1860):
+// the 16-button GamepadButtonCatalog (glyph / full name / zone / SL hint),
+// the 24 WorldActions in 4 categories with Android's short badge labels,
+// and the two GamepadPresets with their bindings verbatim. React mirrors
+// this table in docs/react/src/data/gamepad.js; check.py asserts they agree.
+const GAMEPAD_BUTTONS = [
+  { id: "LT", glyph: "LT", name: "Left Trigger (L2 / LT)", zone: "shoulders", hint: "SL Zoom Out" },
+  { id: "LB", glyph: "LB", name: "Left Bumper (L1 / LB)", zone: "shoulders", hint: "SL Voice Mic" },
+  { id: "RB", glyph: "RB", name: "Right Bumper (R1 / RB)", zone: "shoulders", hint: "SL Mouselook" },
+  { id: "RT", glyph: "RT", name: "Right Trigger (R2 / RT)", zone: "shoulders", hint: "SL Zoom In" },
+  { id: "UP", glyph: "▲", name: "D-Pad Up", zone: "dpad", hint: "SL Move Forward" },
+  { id: "DOWN", glyph: "▼", name: "D-Pad Down", zone: "dpad", hint: "SL Move Back" },
+  { id: "LEFT", glyph: "◀", name: "D-Pad Left", zone: "dpad", hint: "SL Turn Left" },
+  { id: "RIGHT", glyph: "▶", name: "D-Pad Right", zone: "dpad", hint: "SL Turn Right" },
+  { id: "Y", glyph: "Y", name: "Y / Triangle", zone: "face", hint: "SL Toggle Fly" },
+  { id: "X", glyph: "X", name: "X / Square", zone: "face", hint: "SL Interact" },
+  { id: "B", glyph: "B", name: "B / Circle", zone: "face", hint: "SL Crouch / Fly Down" },
+  { id: "A", glyph: "A", name: "A / Cross", zone: "face", hint: "SL Jump / Fly Up" },
+  { id: "VIEW", glyph: "View", name: "Select / View", zone: "center", hint: "SL Hide HUD" },
+  { id: "MENU", glyph: "Menu", name: "Start / Menu", zone: "center", hint: "SL Quick Menu" },
+  { id: "L3", glyph: "L3", name: "Left Stick Click (L3)", zone: "sticks", hint: "SL Always Run" },
+  { id: "R3", glyph: "R3", name: "Right Stick Click (R3)", zone: "sticks", hint: "SL Reset Camera" },
+];
+// key: stable id; label: WorldAction.label; short: ControllerMappingLabels badge.
+const GAMEPAD_ACTIONS = [
+  { key: "move_fwd", label: "Move Forward", short: "Move Fwd", cat: "Movement" },
+  { key: "move_back", label: "Move Backward", short: "Move Back", cat: "Movement" },
+  { key: "turn_left", label: "Turn Left", short: "Turn Left", cat: "Movement" },
+  { key: "turn_right", label: "Turn Right", short: "Turn Right", cat: "Movement" },
+  { key: "strafe_left", label: "Strafe Left", short: "Strafe L", cat: "Movement" },
+  { key: "strafe_right", label: "Strafe Right", short: "Strafe R", cat: "Movement" },
+  { key: "jump", label: "Jump / Fly Up", short: "Jump / Up", cat: "Movement" },
+  { key: "crouch", label: "Crouch / Fly Down", short: "Crouch / Dn", cat: "Movement" },
+  { key: "fly", label: "Toggle Fly", short: "Toggle Fly", cat: "Movement" },
+  { key: "run", label: "Toggle Always Run", short: "Always Run", cat: "Movement" },
+  { key: "mouselook", label: "Toggle Mouselook", short: "Mouselook", cat: "Camera" },
+  { key: "reset_cam", label: "Reset Camera", short: "Reset Cam", cat: "Camera" },
+  { key: "zoom_in", label: "Zoom In", short: "Zoom In", cat: "Camera" },
+  { key: "zoom_out", label: "Zoom Out", short: "Zoom Out", cat: "Camera" },
+  { key: "orbit_up", label: "Orbit Camera Up", short: "Orbit Up", cat: "Camera" },
+  { key: "orbit_down", label: "Orbit Camera Down", short: "Orbit Down", cat: "Camera" },
+  { key: "orbit_left", label: "Orbit Camera Left", short: "Orbit Left", cat: "Camera" },
+  { key: "orbit_right", label: "Orbit Camera Right", short: "Orbit Right", cat: "Camera" },
+  { key: "interact", label: "Touch / Interact Target", short: "Interact", cat: "Interaction" },
+  { key: "sit", label: "Sit / Stand", short: "Sit / Stand", cat: "Interaction" },
+  { key: "voice", label: "Toggle Voice Mic", short: "Voice Mic", cat: "Interaction" },
+  { key: "chat", label: "Focus Local Chat", short: "Local Chat", cat: "Interface" },
+  { key: "zen", label: "Hide / Show HUD", short: "Hide HUD", cat: "Interface" },
+  { key: "quick_menu", label: "Open Quick Menu", short: "Quick Menu", cat: "Interface" },
+];
+const GAMEPAD_PRESETS = {
+  "SL Standard": { summary: "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move",
+    mode: "Twin-Stick (Move & Strafe)",
+    bindings: { A: "jump", B: "crouch", X: "interact", Y: "fly", LB: "voice", RB: "mouselook", LT: "zoom_out", RT: "zoom_in", L3: "run", R3: "reset_cam", UP: "move_fwd", DOWN: "move_back", LEFT: "turn_left", RIGHT: "turn_right", MENU: "quick_menu", VIEW: "zen" } },
+  "SL Camera & Flycam": { summary: "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera",
+    mode: "SL Classic (Move & Turn)",
+    bindings: { A: "jump", B: "crouch", X: "interact", Y: "fly", LB: "sit", RB: "mouselook", LT: "zoom_out", RT: "zoom_in", L3: "run", R3: "reset_cam", UP: "orbit_up", DOWN: "orbit_down", LEFT: "orbit_left", RIGHT: "orbit_right", MENU: "quick_menu", VIEW: "zen" } },
+};
+
 class Component extends DCLogic {
   state = { layout: "terminal", palette: "ink", device: "ios", screen: "Chat", dialog: null, dense: false, tabs: { Chat: "LOCAL", Friends: "ALL", Diagnostics: "AGNI" }, chip: "Nyx Vaher", tileOk: true, invOpen: { Objects: true },
     dismissed: {}, pinned: {}, lureState: {},
@@ -2232,6 +2411,13 @@ class Component extends DCLogic {
     // on-screen keyboard — toggled from the DEVICE panel; the strip renders
     // only on software-keyboard devices (not desktop / flip keypad).
     keyboardOpen: false,
+    // D247 (A4 piece 2): visual controller diagram — Android
+    // ControllerMappingDiagram.kt (738b1860): the 16-button bindings
+    // (SL Standard defaults), the selected button for the assign panel,
+    // the assign category filter, and the transient stick-demo deflection
+    // (the mockup has no live hardware, so a tap previews puck travel).
+    gamepadBindings: { ...GAMEPAD_PRESETS["SL Standard"].bindings },
+    gamepadSel: null, gamepadAssignCat: null, gamepadDemo: null,
     // D237 (F1 piece 3a): the flip screen stack (Back walks it), the LSK
     // destination menu, and the text-entry flag the soft-key bar labels
     // read. screenStack holds screens, oldest first, capped at 20.
@@ -2486,6 +2672,57 @@ class Component extends DCLogic {
   dismiss(key) { this.setState(s => ({ dismissed: { ...s.dismissed, [key]: true } })); }
   toggleSetting(key) { this.setState(s => ({ toggles: { ...s.toggles, [key]: !s.toggles[key] } })); }
   setPref(key, v) { this.setState(s => ({ prefs: { ...s.prefs, [key]: v } })); }
+  // D247 (A4 piece 2): gamepad diagram actions — Android InputConfig +
+  // VisualGameControllerPanel: a preset applies its bindings AND its
+  // left-stick mode together; the matching preset is recomputed from the
+  // live bindings (matchingGamepadPreset), so a manual rebind drops the
+  // preset to Custom; a bind moves the action off any other button
+  // (findGamepadConflict); SL Default restores the matching preset's
+  // binding for the selected button, falling back to SL Standard.
+  gamepadMatchingPreset() {
+    const b = this.state.gamepadBindings || {};
+    const mode = this.state.prefs.leftStickMode;
+    for (const [label, p] of Object.entries(GAMEPAD_PRESETS)) {
+      if (p.mode !== mode) continue;
+      const keys = new Set([...Object.keys(p.bindings), ...Object.keys(b)]);
+      let match = true;
+      for (const k of keys) { if ((b[k] || null) !== (p.bindings[k] || null)) { match = false; break; } }
+      if (match) return label;
+    }
+    return null;
+  }
+  applyGamepadPreset(v) {
+    const p = GAMEPAD_PRESETS[v]; if (!p) return;
+    this.setState(s => ({ prefs: { ...s.prefs, gamepadPreset: v, leftStickMode: p.mode }, gamepadBindings: { ...p.bindings } }));
+  }
+  clearGamepadBindings() { this.setState({ gamepadBindings: {} }); }
+  selectGamepadButton(id) { this.setState({ gamepadSel: id, gamepadAssignCat: null }); }
+  closeGamepadAssign() { this.setState({ gamepadSel: null, gamepadAssignCat: null }); }
+  setGamepadAssignCat(cat) { this.setState({ gamepadAssignCat: cat }); }
+  bindGamepadAction(actionKey) {
+    const sel = this.state.gamepadSel; if (!sel) return;
+    const next = { ...(this.state.gamepadBindings || {}) };
+    for (const k of Object.keys(next)) { if (next[k] === actionKey) delete next[k]; }
+    next[sel] = actionKey;
+    this.setState({ gamepadBindings: next, gamepadSel: null, gamepadAssignCat: null });
+  }
+  unbindGamepadButton() {
+    const sel = this.state.gamepadSel; if (!sel) return;
+    const next = { ...(this.state.gamepadBindings || {}) }; delete next[sel];
+    this.setState({ gamepadBindings: next, gamepadSel: null, gamepadAssignCat: null });
+  }
+  resetGamepadButtonDefault() {
+    const sel = this.state.gamepadSel; if (!sel) return;
+    const preset = GAMEPAD_PRESETS[this.gamepadMatchingPreset() || "SL Standard"];
+    const next = { ...(this.state.gamepadBindings || {}) };
+    if (preset.bindings[sel]) next[sel] = preset.bindings[sel]; else delete next[sel];
+    this.setState({ gamepadBindings: next, gamepadSel: null, gamepadAssignCat: null });
+  }
+  demoGamepadStick(which) {
+    const d = which === "left" ? { stick: "left", x: 0.6, y: -0.45 } : { stick: "right", x: -0.5, y: 0.5 };
+    this.setState({ gamepadDemo: d });
+    setTimeout(() => this.setState({ gamepadDemo: null }), 800);
+  }
   // In-app navigation between screens. On Desktop a "screen" is a floater window,
   // so going somewhere has to raise that window rather than only set `screen` —
   // the same rule the dev panel's screen picker already follows.
@@ -3941,7 +4178,7 @@ class Component extends DCLogic {
         { sect: true, title: "CONTROLS" },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
-        { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.setPref("gamepadPreset", v) },
+        { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
         { icon: "joystick", title: "Left stick horizontal axis", right: s.prefs.leftStickMode, body: s.prefs.leftStickMode === "SL Classic (Move & Turn)" ? "Left stick moves & turns like W/A/S/D; Right stick orbits camera" : "Left stick moves & strafes; Right stick rotates camera", select: true, options: ["Twin-Stick (Move & Strafe)", "SL Classic (Move & Turn)"].map(v => ({ label: v, value: v })), value: s.prefs.leftStickMode, onChange: (v) => this.setPref("leftStickMode", v) },
         { icon: "sliders-horizontal", title: "Stick deadzone", right: s.prefs.stickDeadzone, body: "Ignore stick drift below this deflection. Android range 4–40%.", select: true, options: ["4%", "10%", "15%", "25%", "40%"].map(v => ({ label: v, value: v })), value: s.prefs.stickDeadzone, onChange: (v) => this.setPref("stickDeadzone", v) },
         { icon: "rotate-ccw", title: "Camera look sensitivity", right: s.prefs.lookSensitivity, body: "Right-stick camera speed. Android range 0.25×–2.50×.", select: true, options: ["0.25×", "0.50×", "1.00×", "1.50×", "2.50×"].map(v => ({ label: v, value: v })), value: s.prefs.lookSensitivity, onChange: (v) => this.setPref("lookSensitivity", v) },
@@ -4281,6 +4518,120 @@ class Component extends DCLogic {
     // desktop and the flip keypad have physical keys, so the toggle is
     // inert there — the tag never lights up, mirroring React 0-inset.
     const kbOpen = s.keyboardOpen && !d.desk && !d.keypad;
+
+    // D247 (A4 piece 2): the visual controller diagram — Android
+    // VisualGameControllerPanel (738b1860): preset strip + summary,
+    // shoulder row (LT LB RB RT), contoured deck (D-pad · centre ·
+    // face diamond, then twin analog sticks with live pucks), left-stick
+    // mode radios, and the assign panel for the selected button. The
+    // mockup has no live hardware: pucks rest centred, a tap previews
+    // travel for 800ms (gamepadDemo), and the assign panel renders
+    // in-flow under the diagram (the D230 idiom) instead of Android's
+    // AlertDialog. Hotspot colours follow Android's four states —
+    // selected pri/onpri, bound surf2 + pri border, unbound surf + outv.
+    const gpBind = s.gamepadBindings || {};
+    const gpPreset = this.gamepadMatchingPreset();
+    const gpAction = (key) => key ? GAMEPAD_ACTIONS.find(a => a.key === key) : null;
+    const gpKeyDown = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+    const gpHotspot = (id, minH) => {
+      const b = GAMEPAD_BUTTONS.find(x => x.id === id);
+      const a = gpAction(gpBind[id]);
+      const sel = s.gamepadSel === id;
+      const bound = !!a;
+      return { id, glyph: b.glyph, name: b.name, short: a ? a.short : "Unbound",
+        aria: b.name + ": " + (a ? a.label : "Unbound"),
+        selected: sel, bound,
+        pick: () => this.selectGamepadButton(id), pickKeyDown: gpKeyDown(() => this.selectGamepadButton(id)),
+        style: { minWidth: "56px", minHeight: minH, borderRadius: "14px", display: "flex", flexDirection: "column",
+          alignItems: "center", justifyContent: "center", gap: "2px", padding: "4px 6px", cursor: "pointer",
+          background: sel ? V.pri : bound ? V.surf2 : V.surf,
+          border: (sel ? "2px solid " : "1px solid ") + (sel ? V.pri : bound ? V.pri : V.outv),
+          color: sel ? V.onpri : V.ink },
+        glyphStyle: { font: "700 13px/1 " + t.font, color: sel ? V.onpri : bound ? V.pri : V.ink2 },
+        shortStyle: { font: "400 10px/1.1 " + t.font, color: sel ? V.onpri : bound ? V.ink : V.ink2, textAlign: "center",
+          maxWidth: "64px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } };
+    };
+    const gpStick = (which, title, clickId) => {
+      const demo = s.gamepadDemo && s.gamepadDemo.stick === which ? s.gamepadDemo : null;
+      const active = !!demo;
+      const tx = demo ? Math.round(demo.x * 10) : 0, ty = demo ? Math.round(demo.y * 10) : 0;
+      const role = which === "left"
+        ? (s.prefs.leftStickMode === "SL Classic (Move & Turn)" ? "Move & Turn" : "Move & Strafe")
+        : ("Camera Rotate" + ((s.toggles.invertLookX || s.toggles.invertLookY) ? " (Inv" + (s.toggles.invertLookX ? " X" : "") + (s.toggles.invertLookY ? " Y" : "") + ")" : ""));
+      return { title, role, active, which,
+        socketStyle: { position: "relative", flex: "none", width: "44px", height: "44px", borderRadius: "50%",
+          background: V.surf2, border: "1.5px solid " + (active ? V.pri : V.outv) },
+        puckStyle: { position: "absolute", left: "50%", top: "50%", width: "18px", height: "18px",
+          marginLeft: "-9px", marginTop: "-9px", borderRadius: "50%",
+          background: active ? V.pri : V.sec2, transform: "translate(" + tx + "px, " + ty + "px)",
+          transition: "transform .18s ease" },
+        demoPick: () => this.demoGamepadStick(which),
+        demoPickKeyDown: gpKeyDown(() => this.demoGamepadStick(which)),
+        demoAria: title + " — activate to preview stick travel",
+        click: gpHotspot(clickId, "48px") };
+    };
+    const gpAssign = (() => {
+      if (!s.gamepadSel) return null;
+      const b = GAMEPAD_BUTTONS.find(x => x.id === s.gamepadSel);
+      const cur = gpAction(gpBind[s.gamepadSel]);
+      const cat = s.gamepadAssignCat;
+      const acts = GAMEPAD_ACTIONS.filter(a => !cat || a.cat === cat).map(a => {
+        const owner = Object.keys(gpBind).find(k => gpBind[k] === a.key);
+        const note = a.key === (cur && cur.key) ? "Currently bound to " + b.glyph
+          : owner ? a.cat + " · Currently on " + (GAMEPAD_BUTTONS.find(x => x.id === owner) || {}).glyph + " (will reassign)"
+          : a.cat + " · Unbound";
+        return { label: a.label, note, selected: cur && cur.key === a.key,
+          pick: () => this.bindGamepadAction(a.key), pickKeyDown: gpKeyDown(() => this.bindGamepadAction(a.key)),
+          style: { display: "flex", flexDirection: "column", gap: "2px", minHeight: "44px", padding: "8px 10px",
+            borderRadius: V.rs, cursor: "pointer", border: "1px solid " + (cur && cur.key === a.key ? V.pri : V.outv),
+            background: cur && cur.key === a.key ? V.pri : "transparent",
+            color: cur && cur.key === a.key ? V.onpri : V.ink } };
+      });
+      return { title: "Bind " + b.name,
+        sub: "SL Default: " + b.hint + " · Current: " + (cur ? cur.label : "Unbound"),
+        cats: [null, "Movement", "Camera", "Interaction", "Interface"].map(c => ({
+          label: c || "All", selected: cat === c,
+          pick: () => this.setGamepadAssignCat(c), pickKeyDown: gpKeyDown(() => this.setGamepadAssignCat(c)),
+          style: { minHeight: "44px", padding: "0 12px", display: "flex", alignItems: "center", borderRadius: V.rs,
+            cursor: "pointer", border: "1px solid " + (cat === c ? V.pri : V.outv),
+            background: cat === c ? V.pri : "transparent",
+            color: cat === c ? V.onpri : V.ink, font: "700 10.5px/1 " + t.font, letterSpacing: ".08em" } })),
+        actions: acts, hasCurrent: !!cur,
+        unbindPick: () => this.unbindGamepadButton(),
+        unbindPickKeyDown: gpKeyDown(() => this.unbindGamepadButton()),
+        resetPick: () => this.resetGamepadButtonDefault(),
+        resetPickKeyDown: gpKeyDown(() => this.resetGamepadButtonDefault()),
+        cancelPick: () => this.closeGamepadAssign(),
+        cancelPickKeyDown: gpKeyDown(() => this.closeGamepadAssign()) };
+    })();
+    const gamepad = {
+      title: "Visual Controller Mapping",
+      subtitle: !s.toggles.gamepadEnabled ? "Controller disabled above · Tap any button to pre-configure SL bindings"
+        : "No controller connected · Tap any physical button below to assign jumping, camera, or movement",
+      presets: Object.keys(GAMEPAD_PRESETS).map(label => ({ label, selected: gpPreset === label,
+        pick: () => this.applyGamepadPreset(label), pickKeyDown: gpKeyDown(() => this.applyGamepadPreset(label)),
+        style: { minHeight: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px",
+          borderRadius: V.rs, cursor: "pointer", border: "1px solid " + (gpPreset === label ? V.pri : V.outv),
+          background: gpPreset === label ? V.pri : "transparent",
+          color: gpPreset === label ? V.onpri : V.ink, font: "700 11px/1 " + t.font } })),
+      clearPick: () => this.clearGamepadBindings(),
+      clearPickKeyDown: gpKeyDown(() => this.clearGamepadBindings()),
+      summary: gpPreset ? GAMEPAD_PRESETS[gpPreset].summary : "Custom mapping — tap any controller button on the diagram to edit or swap.",
+      shoulders: ["LT", "LB", "RB", "RT"].map(id => { const h = gpHotspot(id, "52px"); h.style = { ...h.style, flex: 1 }; return h; }),
+      dpadRows: [["UP"], ["LEFT", "RIGHT"], ["DOWN"]].map(row => row.map(id => gpHotspot(id, "48px"))),
+      faceRows: [["Y"], ["X", "B"], ["A"]].map(row => row.map(id => gpHotspot(id, "48px"))),
+      centre: ["VIEW", "MENU"].map(id => gpHotspot(id, "48px")),
+      sticks: [gpStick("left", "Left Stick", "L3"), gpStick("right", "Right Stick", "R3")],
+      stickModes: [["Twin-Stick (Move & Strafe)", "Left stick moves & strafes; Right stick rotates camera"],
+        ["SL Classic (Move & Turn)", "Left stick moves & turns like W/A/S/D; Right stick orbits camera"]].map(([label, summary]) => ({
+        label, summary, selected: s.prefs.leftStickMode === label,
+        pick: () => this.setPref("leftStickMode", label), pickKeyDown: gpKeyDown(() => this.setPref("leftStickMode", label)),
+        style: { display: "flex", alignItems: "center", gap: "10px", minHeight: "44px", padding: "0 10px",
+          borderRadius: V.rs, cursor: "pointer", border: "1px solid " + (s.prefs.leftStickMode === label ? V.pri : V.outv),
+          background: s.prefs.leftStickMode === label ? V.pri : "transparent",
+          color: s.prefs.leftStickMode === label ? V.onpri : V.ink } })),
+      assign: gpAssign,
+    };
 
     return {
       themeVars,
@@ -4958,6 +5309,9 @@ closeNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
       isWorld: scr === "3D View" && norm, isTree: scr === "Inventory" && norm, isProfile: scr === "Profile" && norm, isLogin: scr === "Login", logoAnim: s.logoAnim !== false, toggleLogoAnim: () => this.setState(st => ({ logoAnim: !st.logoAnim })),
 toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState(st => ({ logoAnim: !this.state.logoAnim })); } },
       isCards: !!CARDS[scr] && norm, cards,
+      // D247 (A4 piece 2): the visual controller diagram renders under
+      // the Settings card list, on Settings only.
+      showGamepadDiagram: scr === "Settings" && norm, gamepad,
       msgs, regions, invTree: invTreeVisible,
       invRecents: ["Sunset Lamp v3", "Roof Kit", "Hollywood LM", "Brass texture"]
         .map(name => ({ name, pick: () => this.notify(name + " — OPEN"), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.notify(name + " — OPEN"); } } })),

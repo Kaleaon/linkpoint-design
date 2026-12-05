@@ -21,6 +21,7 @@ import {
   dpadVisibleIn,
 } from "./useDpadNav.js";
 import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
+import { GAMEPAD_PRESETS, matchingGamepadPreset } from "../data/gamepad.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -226,6 +227,17 @@ export function useAppState() {
   // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
   // "map". Cycled by the pane header's ⌘K chip and by the ⌘K shortcut.
   const [paneMode, setPaneMode] = useState("both");
+  // D247 (A4 piece 2): visual controller diagram — Android
+  // ControllerMappingDiagram.kt (738b1860): the 16-button bindings
+  // (SL Standard defaults), the selected button for the assign panel,
+  // the assign category filter, and the transient stick-demo deflection
+  // (the mockup has no live hardware, so a tap previews puck travel).
+  const [gamepadBindings, setGamepadBindings] = useState(() => ({
+    ...GAMEPAD_PRESETS["SL Standard"].bindings,
+  }));
+  const [gamepadSel, setGamepadSel] = useState(null);
+  const [gamepadAssignCat, setGamepadAssignCat] = useState(null);
+  const [gamepadDemo, setGamepadDemo] = useState(null);
   const [rOpen, setROpen] = useState(null);
   const [rMenu, setRMenu] = useState(null);
   const [cDock, setCDock] = useState([
@@ -853,6 +865,74 @@ export function useAppState() {
   // both → radar → map → both.
   const cyclePaneMode = useCallback(() => {
     setPaneMode((m) => (m === "radar" ? "map" : m === "map" ? "both" : "radar"));
+  }, []);
+
+  // D247 (A4 piece 2): gamepad diagram actions — Android InputConfig +
+  // VisualGameControllerPanel. A preset applies its bindings AND its
+  // left-stick mode together; the matching preset is recomputed from the
+  // live bindings, so a manual rebind drops the preset to Custom; a bind
+  // moves the action off any other button; SL Default restores the
+  // matching preset's binding for the selected button.
+  const gamepadPresetMatch = useMemo(
+    () => matchingGamepadPreset(gamepadBindings, prefs.leftStickMode),
+    [gamepadBindings, prefs.leftStickMode]
+  );
+  const applyGamepadPreset = useCallback((v) => {
+    const preset = GAMEPAD_PRESETS[v];
+    if (!preset) return;
+    setPrefs((s) => ({ ...s, gamepadPreset: v, leftStickMode: preset.mode }));
+    setGamepadBindings({ ...preset.bindings });
+  }, []);
+  const clearGamepadBindings = useCallback(() => setGamepadBindings({}), []);
+  const selectGamepadButton = useCallback((id) => {
+    setGamepadSel(id);
+    setGamepadAssignCat(null);
+  }, []);
+  const closeGamepadAssign = useCallback(() => {
+    setGamepadSel(null);
+    setGamepadAssignCat(null);
+  }, []);
+  const bindGamepadAction = useCallback(
+    (actionKey) => {
+      if (!gamepadSel) return;
+      setGamepadBindings((b) => {
+        const next = { ...(b || {}) };
+        for (const k of Object.keys(next)) if (next[k] === actionKey) delete next[k];
+        next[gamepadSel] = actionKey;
+        return next;
+      });
+      setGamepadSel(null);
+      setGamepadAssignCat(null);
+    },
+    [gamepadSel]
+  );
+  const unbindGamepadButton = useCallback(() => {
+    if (!gamepadSel) return;
+    setGamepadBindings((b) => {
+      const next = { ...(b || {}) };
+      delete next[gamepadSel];
+      return next;
+    });
+    setGamepadSel(null);
+    setGamepadAssignCat(null);
+  }, [gamepadSel]);
+  const resetGamepadButtonDefault = useCallback(() => {
+    if (!gamepadSel) return;
+    const preset = GAMEPAD_PRESETS[gamepadPresetMatch || "SL Standard"];
+    setGamepadBindings((b) => {
+      const next = { ...(b || {}) };
+      if (preset.bindings[gamepadSel]) next[gamepadSel] = preset.bindings[gamepadSel];
+      else delete next[gamepadSel];
+      return next;
+    });
+    setGamepadSel(null);
+    setGamepadAssignCat(null);
+  }, [gamepadSel, gamepadPresetMatch]);
+  const demoGamepadStick = useCallback((which) => {
+    setGamepadDemo(
+      which === "left" ? { stick: "left", x: 0.6, y: -0.45 } : { stick: "right", x: -0.5, y: 0.5 }
+    );
+    setTimeout(() => setGamepadDemo(null), 800);
   }, []);
   const setPref = useCallback(
     (key, v) => {
@@ -2097,6 +2177,11 @@ export function useAppState() {
       joystickVector,
       rMode,
       paneMode,
+      gamepadBindings,
+      gamepadSel,
+      gamepadAssignCat,
+      gamepadDemo,
+      gamepadPresetMatch,
       rOpen,
       rMenu,
       cDock,
@@ -2243,6 +2328,15 @@ export function useAppState() {
       radarBlipPick,
       setRMode,
       cyclePaneMode,
+      applyGamepadPreset,
+      clearGamepadBindings,
+      selectGamepadButton,
+      closeGamepadAssign,
+      setGamepadAssignCat,
+      bindGamepadAction,
+      unbindGamepadButton,
+      resetGamepadButtonDefault,
+      demoGamepadStick,
       setLoginMode,
       setLoginGrid,
       toggleLoginTos,

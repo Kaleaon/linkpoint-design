@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import GamepadDiagram from "../components/GamepadDiagram.jsx";
 
 export default function Settings() {
   const { state, actions } = useApp();
@@ -376,7 +377,7 @@ export default function Settings() {
                 <select
                   id="pref-gamepadPreset"
                   value={prefs.gamepadPreset}
-                  onChange={(e) => actions.setPref("gamepadPreset", e.target.value)}
+                  onChange={(e) => actions.applyGamepadPreset(e.target.value)}
                   style={selectStyle}
                 >
                   <option value="SL Standard">SL Standard</option>
@@ -476,6 +477,11 @@ export default function Settings() {
                 ? "Left stick moves & turns like W/A/S/D; Right stick orbits camera"
                 : "Left stick moves & strafes; Right stick rotates camera"}
             </div>
+
+            {/* D247 (A4 piece 2): the visual controller diagram — the
+                16-button twin-stick silhouette + assign panel, following
+                Android's ControllerMappingDiagram structure. */}
+            <GamepadDiagram />
 
             <div
               style={{
