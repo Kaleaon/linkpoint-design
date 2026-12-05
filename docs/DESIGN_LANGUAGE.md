@@ -471,6 +471,8 @@ peeking, and spacious typography. (Windows Phone Metro / Zune.)
 
    - **Top Bar in 3D** (Nov 30, 2026): the pivot header is how you tab through screens, so 3D View keeps it in pivot layouts instead of going bare/immersive — previously 3D had no pivot title, no next-screen peek, and no tab-through (only the hamburger drawer). The next-screen title is tappable and advances to that screen. Other packs keep the bare immersive 3D; Sweep keeps its console top bar. The 3D scene's region is Heliotrope <128,64,42> everywhere (console, desktop menu, World3D chip) — the chip previously named a different region (Da Boom) for the same position.
 
+   - **Tile strip scrolls; pivot next-title ellipsizes** (D228, W16): the strip holds all 12 screens in a phone-width row (559px of min-content at 393px), so it scrolls horizontally and the active tile scrolls into view on screen/nav change (instant, nearest — the D224 seg-strip idiom); the partial tile peeking past the right edge at rest is the scroll affordance, no extra chrome. The strip is a flex sibling of the content, not an overlay — the content's last row stays clear of it. The pivot next-screen title ellipsizes when the title + next pair exceeds the row (Transactions: "l$ transactions" + "mute list" clipped 52px before the fix) instead of hard-clipping mid-glyph; the title itself never clips. The React pivot header needs no equivalent — its next label peeks by the Ktheme contract, and the selected label is always translated fully into view.
+
 ### 4.5 Floaters Desktop is a desktop mode, not a variation
 
 Floaters Desktop is the window-manager paradigm for desktop: N

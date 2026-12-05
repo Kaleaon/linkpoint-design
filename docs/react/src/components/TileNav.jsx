@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL } from "../data/content.js";
@@ -9,10 +10,30 @@ import KInteractive from "./KInteractive.jsx";
 export default function TileNav() {
   const { state, actions } = useApp();
   const { V, t, nav } = useTheme();
+
+  // D228 (W16): the strip holds 12 tiles in a phone-width row — 559px of
+  // min-content at 393px — so the last four sat out of view with no way to
+  // reach them. The strip scrolls horizontally (D201 seg-strip precedent)
+  // and the active tile scrolls into view on screen change — same idiom
+  // as SegmentedTabs (D224): instant, minimal (nearest), guarded
+  // scrollIntoView so jsdom (no scrollIntoView) cannot break the tests.
+  // The hooks sit above the early return so the hook order holds when the
+  // nav is not tiles; the effect no-ops then because no list rendered.
+  const listRef = useRef(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const active = list.querySelector('[aria-pressed="true"]');
+    if (active && typeof active.scrollIntoView === "function") {
+      active.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+    }
+  }, [state.screen, nav]);
+
   if (nav !== "tiles") return null;
 
   return (
     <nav
+      ref={listRef}
       aria-label="Tile Navigation"
       style={{
         flex: "none",
@@ -20,6 +41,8 @@ export default function TileNav() {
         gap: "3px",
         background: V.bg,
         padding: "3px",
+        overflowX: "auto",
+        overflowY: "hidden",
       }}
     >
       {NAV_ALL.map((n) => {

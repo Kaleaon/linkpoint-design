@@ -465,7 +465,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           <sc-if value="{{ isPivotHead }}" hint-placeholder-val="{{ false }}">
           <div style="flex:none;padding:14px 0 2px 16px;display:flex;align-items:baseline;gap:22px;overflow:hidden">
             <span style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink,#F0F8FF)">{{ pivotTitle }}</span>
-            <span onClick="{{ pivotNextPick }}" onKeyDown="{{ pivotNextKeyDown }}" role="button" tabindex="0" aria-label="Next screen" style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4;cursor:pointer">{{ pivotNext }}</span>
+            <span onClick="{{ pivotNextPick }}" onKeyDown="{{ pivotNextKeyDown }}" role="button" tabindex="0" aria-label="Next screen" style="flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4;cursor:pointer">{{ pivotNext }}</span>
           </div>
           <div style="flex:none;padding:2px 16px 10px;font:300 12px/1.4 var(--font,'Open Sans');color:var(--ink2,#B8CAD6)">{{ subtitle }}</div>
           </sc-if>
@@ -1699,9 +1699,9 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </sc-if>
 
     <sc-if value="{{ isTiles }}" hint-placeholder-val="{{ false }}">
-    <div style="flex:none;display:flex;gap:2px;background:var(--bg,#001A33);padding:2px">
+    <div id="tile-strip" style="flex:none;display:flex;gap:2px;background:var(--bg,#001A33);padding:2px;overflow-x:auto;overflow-y:hidden">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
-        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.tileLabel }}" style="{{ n.tileStyle }}">
+        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.tileLabel }}" data-active="{{ n.tileActive }}" style="{{ n.tileStyle }}">
           <i data-lucide="{{ n.icon }}" style="width:18px;height:18px"></i>
           <span style="font:300 10px/1.2 var(--dfont,'Open Sans');letter-spacing:.04em;margin-top:5px">{{ n.tileLabel }}</span>
         </div>
@@ -2722,6 +2722,32 @@ class Component extends DCLogic {
       active.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
     }
   }
+  // D228 (W16): the Metro tile strip holds 12 tiles in a 393px row —
+  // 559px of min-content, so the last four (Parcel, L$, Muted, Settings)
+  // sat out of view with no way to reach them (D164 observation, measured
+  // this cycle: 8/12 fully visible, scrollW 559 vs clientW 393, strip
+  // overflow-x visible). The strip now scrolls horizontally (overflow-x
+  // auto, D201 seg-strip precedent) and the active tile scrolls into view
+  // on screen/nav change — same guard idiom as scrollActiveTab, instant +
+  // minimal (nearest), so the strip moves only far enough to reveal the
+  // tile. The partial 9th tile peeking past the right edge at scrollLeft 0
+  // is the scroll affordance (the Metro peek); no extra chrome was added.
+  // The strip does NOT overlay content (measured: scroller bottom ==
+  // strip top, last row 19px clear) — that half of the D164 observation
+  // does not reproduce. The key carries screen + nav mode, so switching
+  // layouts into Metro scrolls too, not just screen changes.
+  scrollActiveTile() {
+    const scr = this.state.screen;
+    const key = scr + "|" + this.navMode();
+    if (this.__lastTileKey === key) return;
+    this.__lastTileKey = key;
+    const strip = document.getElementById("tile-strip");
+    if (!strip) return;
+    const active = strip.querySelector('[data-active="true"]');
+    if (active && typeof active.scrollIntoView === "function") {
+      active.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+    }
+  }
   // D227 (W15 piece 3): the Login form is a static column inside a scroll
   // container, not a bottom-anchored flex child like the Chat composer, so
   // the frame reflow cannot lift CONNECT above the keyboard strip — it
@@ -2750,7 +2776,7 @@ class Component extends DCLogic {
       btn.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollLoginConnect(); }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -2921,7 +2947,7 @@ class Component extends DCLogic {
       : { flex: "none", display: "flex", background: V.surf, borderTop: "1px solid " + V.outv, padding: "6px 0 10px" };
     const tileBase = { flex: 1, height: "62px", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "7px", cursor: "pointer", background: V.surf, color: V.ink };
     const navItems = nvList.map(n => ({
-      label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge, pick: () => this.set("screen", n.id),
+      label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge, tileActive: sel(n.id), pick: () => this.set("screen", n.id),
       railStyle: M(railBase, sel(n.id) ? { background: V.priC, color: V.onpriC } : null),
       tabStyle: M(M(tabBase, pipTabKey), sel(n.id) ? (isPipboy ? pipTabOn : { color: V.pri }) : null),
       tileStyle: M(tileBase, sel(n.id) ? { background: V.pri, color: V.onpri } : null),
