@@ -649,6 +649,23 @@ screen stack, D-pad focus movement, and the LSK destination menu in both
 renderers, with the rendered flip probe proving each reachable. F2
 follows: per-palette focus-indication treatment at 320dp.
 
+**Mockup implementation (D237, 2026-12-05 — F1 piece 3a).** The bar,
+the stack, and the menu are implemented in both renderers: the 32px
+soft-key strip above the tab bar (labels per state — screen
+OPTIONS/OK/BACK, dialog primary/CANCEL, text entry OPTIONS/DONE/CANCEL,
+menu SELECT/OK/CLOSE); the session screen stack (every screen change
+pushes, Back pops to the previous screen, Back on Chat with an empty
+stack is a no-op — handset exit lives outside the app); the LSK
+destination menu (all 12 destinations, current screen marked, selecting
+one navigates through the stack). The mockup probe drives the soft keys
+with synthetic KeyboardEvents keyed `"SoftLeft"` / `"SoftRight"` — no
+desktop key carries them, and the handset's physical soft keys are the
+real mapping. Still queued: piece 3b, D-pad focus movement (arrow-key
+focus walk + list paging by one screenful), and Back rule 2 (sub-view
+back) — no drill-down stack state exists in either renderer yet, so
+there is nothing for it to pop to; the segment strip is peer
+navigation, not a drill-down.
+
 ### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)
 
 On split devices (Foldable open 600–839dp, Tablet landscape ≥840dp, and

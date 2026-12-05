@@ -10,6 +10,8 @@ import ControlPanels from "./ControlPanels.jsx";
 import Toast from "./Toast.jsx";
 import BottomTabs from "./BottomTabs.jsx";
 import TileNav from "./TileNav.jsx";
+import SoftKeyBar from "./SoftKeyBar.jsx";
+import SoftKeyMenu from "./SoftKeyMenu.jsx";
 
 // The React deliverable is the application itself, not the GitHub Pages
 // presentation canvas. Device bezels, fake OS chrome and design pickers remain
@@ -54,8 +56,10 @@ export default function DeviceFrame() {
           )}
           <ControlPanels />
           <SystemDialog />
+          <SoftKeyMenu />
           <Toast />
         </div>
+        <SoftKeyBar />
         <BottomTabs />
         <TileNav />
         {state.layout === "pipboy" ? (

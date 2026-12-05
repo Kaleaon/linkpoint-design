@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventBus, intentReducer } from "../../../shared/eventBus.js";
 import { LAYOUTS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
-import {
-  DEVICES,
+import { DEVICES,
   FLOATERS,
   HUD_DEFAULT,
   HUDS,
   CBTN,
   GRIDS,
 } from "../theme/constants.js";
+import { DIALOGS } from "../theme/dialogs.js";
 import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
 import {
   decodeSharedTheme,
@@ -102,6 +102,10 @@ export function useAppState() {
   const [device, setDevice] = useState(deviceForViewport);
   const [screen, setScreen] = useState("Chat");
   const [dialog, setDialog] = useState(null);
+  // D237 (F1 piece 3a): flip soft-key state — the LSK destination menu
+  // and the text-entry flag the soft-key bar labels read.
+  const [softKeyMenu, setSoftKeyMenu] = useState(false);
+  const [textEntry, setTextEntry] = useState(false);
   const [dense, setDense] = useState(false);
   const [tabs, setTabs] = useState({
     Chat: "LOCAL",
@@ -1776,6 +1780,136 @@ export function useAppState() {
     [flToggle, flToggleShade, flClose, notify, screenPick]
   );
 
+  // D237 (F1 piece 3a): the flip screen stack — every screen change
+  // pushes, a Back pop sets poppingRef so the pop itself is not
+  // re-pushed. The first observed screen is the home, not a push.
+  const screenStackRef = useRef([]);
+  const prevScreenRef = useRef(screen);
+  const poppingRef = useRef(false);
+  useEffect(() => {
+    const prev = prevScreenRef.current;
+    prevScreenRef.current = screen;
+    if (poppingRef.current) {
+      poppingRef.current = false;
+      return;
+    }
+    if (prev === screen) return;
+    const stack = screenStackRef.current;
+    if (stack[stack.length - 1] !== prev) {
+      screenStackRef.current = [...stack.slice(-19), prev];
+    }
+  }, [screen]);
+
+  // D237 (F1 piece 3a): Back (RSK), §4.6 rules 1/3/4 — an open overlay
+  // closes first, otherwise walk the session stack, bottoming out at
+  // Chat (empty stack = no-op in the mockup; handset exit lives outside
+  // the app). Rule 2 (sub-view back) is queued: no drill-down stack
+  // state exists in either renderer yet.
+  const goBack = useCallback(() => {
+    if (dialog) {
+      setDialog(null);
+      return;
+    }
+    if (softKeyMenu) {
+      setSoftKeyMenu(false);
+      return;
+    }
+    if (offlineAccountModal) {
+      setOfflineAccountModal(false);
+      return;
+    }
+    if (hudPicker) {
+      setHudPicker(false);
+      return;
+    }
+    if (targetPicker) {
+      setTargetPicker(false);
+      return;
+    }
+    const stack = screenStackRef.current;
+    const prev = stack[stack.length - 1];
+    if (!prev) return;
+    screenStackRef.current = stack.slice(0, -1);
+    poppingRef.current = true;
+    screenPick(prev);
+  }, [dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, screenPick]);
+
+  // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
+  // in text entry (no T9 sheet in the mockup), destination menu
+  // anywhere else.
+  const softKeyLeft = useCallback(() => {
+    if (dialog) {
+      const dlg = typeof dialog === "object" ? dialog : DIALOGS[dialog];
+      const primary = dlg && (dlg.buttons || []).find((b) => b.primary);
+      if (primary) {
+        dispatchIntent("DIALOG_ACTION", {
+          dialogKey: dialog,
+          actionId: primary.label,
+          label: primary.label,
+          title: dlg.title,
+        });
+      }
+      return;
+    }
+    if (softKeyMenu) {
+      const menu = document.querySelector("[data-softkey-menu]");
+      if (!menu) return;
+      const ae = document.activeElement;
+      if (ae && menu.contains(ae) && ae.getAttribute("data-dest")) {
+        ae.click();
+        return;
+      }
+      const first = menu.querySelector("[data-dest]");
+      if (first && typeof first.focus === "function") first.focus();
+      return;
+    }
+    if (textEntry) return;
+    setSoftKeyMenu(true);
+  }, [dialog, softKeyMenu, textEntry, dispatchIntent]);
+
+  // D237 (F1 piece 3a): flip keypad keys — the handset's physical soft
+  // keys. The mockup probe dispatches synthetic KeyboardEvents keyed
+  // "SoftLeft" / "SoftRight" (no desktop key carries them); the D-pad
+  // focus walk itself is F1 piece 3b.
+  const keypadKeyDown = useCallback(
+    (e) => {
+      if (!DEVICES[device]?.keypad) return;
+      if (e.key !== "SoftLeft" && e.key !== "SoftRight") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "SoftLeft") softKeyLeft();
+      else goBack();
+    },
+    [device, softKeyLeft, goBack]
+  );
+  useEffect(() => {
+    window.addEventListener("keydown", keypadKeyDown, true);
+    return () => window.removeEventListener("keydown", keypadKeyDown, true);
+  }, [keypadKeyDown]);
+
+  // D237: the soft-key bar's text-entry labels track real focus — same
+  // INPUT/TEXTAREA/SELECT + contentEditable test as vanilla's
+  // textEntrySync.
+  useEffect(() => {
+    const sync = (e) => {
+      const tg = e.type === "focusout" ? e.relatedTarget : e.target;
+      const on = !!(
+        tg &&
+        (tg.tagName === "INPUT" ||
+          tg.tagName === "TEXTAREA" ||
+          tg.tagName === "SELECT" ||
+          tg.isContentEditable)
+      );
+      setTextEntry((prev) => (prev === on ? prev : on));
+    };
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
+    return () => {
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
+    };
+  }, []);
+
   const screenTitle = useMemo(
     () => computeScreenTitle(screen, tabs, chip),
     [screen, tabs, chip]
@@ -1797,6 +1931,8 @@ export function useAppState() {
       device,
       screen,
       dialog,
+      softKeyMenu,
+      textEntry,
       dense,
       tabs,
       chip,
@@ -1907,6 +2043,9 @@ export function useAppState() {
       setDevice,
       setScreen: screenPick,
       setDialog,
+      goBack,
+      openSoftKeyMenu: () => setSoftKeyMenu(true),
+      closeSoftKeyMenu: () => setSoftKeyMenu(false),
       setDense,
       allGrids,
       openAddGrid,

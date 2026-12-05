@@ -1681,10 +1681,36 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <sc-if value="{{ softKeyMenu }}" hint-placeholder-val="{{ false }}">
+    <div data-softkey-menu role="dialog" aria-modal="true" aria-labelledby="skm-title" aria-describedby="skm-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">GO TO</span>
+          <span onClick="{{ closeSoftKeyMenu }}" role="button" tabindex="0" onKeyDown="{{ closeSoftKeyMenuKeyDown }}" aria-label="Close destination menu" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="skm-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">All screens</div>
+        <div id="skm-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">D-pad moves · Center selects · RSK closes</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
+          <sc-for list="{{ softKeyMenuRows }}" as="m" hint-placeholder-count="12">
+            <div onClick="{{ m.pick }}" onKeyDown="{{ m.pickKeyDown }}" role="button" tabindex="0" data-dest="{{ m.id }}" aria-label="Go to {{ m.id }}" style="{{ m.style }}">{{ m.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
       <div style="{{ toastStyle }}">{{ toast }}</div>
     </sc-if>
     </div>
+
+    <sc-if value="{{ isKeypad }}" hint-placeholder-val="{{ false }}">
+    <div data-softkey-bar aria-hidden="true" style="flex:none;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:var(--surf,#101A1C);border-top:1px solid var(--outv,#365047);box-sizing:border-box">
+      <span style="font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.18em;color:var(--ink2,#A7C8BC)">{{ softKeys.lsk }}</span>
+      <span style="font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.18em;color:var(--ink,#D7F5E6)">{{ softKeys.center }}</span>
+      <span style="font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.18em;color:var(--ink2,#A7C8BC)">{{ softKeys.rsk }}</span>
+    </div>
+    </sc-if>
 
     <sc-if value="{{ isTabs }}" hint-placeholder-val="{{ true }}">
     <div style="{{ tabBarStyle }}">
@@ -2157,6 +2183,10 @@ class Component extends DCLogic {
     // on-screen keyboard — toggled from the DEVICE panel; the strip renders
     // only on software-keyboard devices (not desktop / flip keypad).
     keyboardOpen: false,
+    // D237 (F1 piece 3a): the flip screen stack (Back walks it), the LSK
+    // destination menu, and the text-entry flag the soft-key bar labels
+    // read. screenStack holds screens, oldest first, capped at 20.
+    screenStack: [], softKeyMenu: false, textEntry: false,
     cDock: ["fly", "sit", "snap", "mini", "inv", "home", "ao", "sun"],
     flOpen: { Chat: true, Radar: true, Friends: true, Inventory: true, Map: true }, flMin: {}, flRect: {},
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
@@ -2400,6 +2430,104 @@ class Component extends DCLogic {
     this.setState({ screen: id, dialog: null });
   }
 
+  // D237 (F1 piece 3a): the flip screen stack. componentDidUpdate runs
+  // after every setState (incl. the 1s tick), so the __stackScr guard
+  // keeps it to one push per real screen change — the scrollReset idiom.
+  // Every screen change pushes, including tab picks and in-screen actions
+  // (they all set state.screen); a Back pop sets __popping so the pop
+  // itself is not re-pushed. The first observed screen is the home, not
+  // a push. Cap 20, oldest dropped.
+  screenStackSync() {
+    const scr = this.state.screen;
+    if (this.__stackScr === scr) return;
+    const prev = this.__stackScr;
+    this.__stackScr = scr;
+    if (this.__popping) { this.__popping = false; return; }
+    if (prev === undefined || prev === scr) return;
+    const stack = (this.state.screenStack || []).slice(-19);
+    if (stack[stack.length - 1] !== prev) stack.push(prev);
+    this.setState({ screenStack: stack });
+  }
+  // D237 (F1 piece 3a): Back (RSK), §4.6 rules 1/3/4. Rule 1: an open
+  // overlay closes first (dialog, menu, offline modal, HUD pickers).
+  // Rule 3: otherwise walk the session stack. Rule 4: Back on Chat with
+  // an empty stack is a no-op in the mockup — handset exit lives outside
+  // the app. Rule 2 (sub-view back) is queued: no drill-down stack state
+  // exists in either renderer yet.
+  goBack() {
+    if (this.state.dialog) { this.set("dialog", null); return; }
+    if (this.state.softKeyMenu) { this.closeSoftKeyMenu(); return; }
+    if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
+    if (this.state.hudPicker) { this.set("hudPicker", false); return; }
+    if (this.state.targetPicker) { this.set("targetPicker", false); return; }
+    const stack = (this.state.screenStack || []).slice();
+    const prev = stack.pop();
+    if (!prev) return;
+    this.__popping = true;
+    this.goScreen(prev);
+    this.setState({ screenStack: stack });
+  }
+  // D237 (F1 piece 3a): LSK. In a dialog it activates the primary action
+  // (the bar labels it); in the destination menu it selects the focused
+  // row (or focuses the first row); in text entry it is a no-op — the T9
+  // OPTIONS sheet is not in the mockup. Anywhere else it opens the
+  // destination menu: the menu IS the screen's context menu here, since
+  // per-row menus do not exist in the mockup.
+  softKeyLeft() {
+    if (this.state.dialog) {
+      const dlg = DIALOGS[this.state.dialog];
+      const primary = dlg && (dlg.buttons || []).find(b => b.primary);
+      if (primary) this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: this.state.dialog, actionId: primary.label, label: primary.label, title: dlg.title });
+      return;
+    }
+    if (this.state.softKeyMenu) {
+      const menu = document.querySelector('[data-softkey-menu]');
+      if (!menu) return;
+      const ae = document.activeElement;
+      if (ae && menu.contains(ae) && ae.getAttribute("data-dest")) { ae.click(); return; }
+      const first = menu.querySelector('[data-dest]');
+      if (first && typeof first.focus === "function") first.focus();
+      return;
+    }
+    if (this.state.textEntry) return;
+    this.openSoftKeyMenu();
+  }
+  openSoftKeyMenu() { this.set("softKeyMenu", true); }
+  closeSoftKeyMenu() { this.set("softKeyMenu", false); }
+  // D237: menu focus, mirroring dialogFocusSync (D78) — open focuses the
+  // first destination row, close returns focus to the trigger if it is
+  // still mounted. componentDidUpdate runs after every setState, so the
+  // __menuWasOpen flags make the transitions fire once.
+  softKeyMenuFocusSync() {
+    const open = !!this.state.softKeyMenu;
+    if (open && !this.__menuWasOpen) {
+      this.__menuTrigger = (typeof document !== "undefined") ? document.activeElement : null;
+      const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        if (!this.state.softKeyMenu) return;
+        const menu = document.querySelector('[data-softkey-menu]');
+        if (!menu) return;
+        const first = menu.querySelector('[data-dest]');
+        if (first && typeof first.focus === "function") first.focus();
+        else if (typeof menu.focus === "function") menu.focus();
+      });
+    } else if (!open && this.__menuWasOpen) {
+      const t = this.__menuTrigger;
+      this.__menuTrigger = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+    this.__menuWasOpen = open;
+  }
+  // D237: the soft-key bar's text-entry labels track real focus — focusin
+  // fires on every focus move (target is the new element), focusout's
+  // relatedTarget is where focus is going. Same INPUT/TEXTAREA/SELECT +
+  // contentEditable test as dialogKeyDown's ⌘K guard.
+  textEntrySync = (e) => {
+    const tg = e.type === "focusout" ? e.relatedTarget : e.target;
+    const on = !!(tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable));
+    if (on !== this.state.textEntry) this.set("textEntry", on);
+  };
+
   // ---- inventory batch selection ----------------------------------------
   getInvItems() {
     if (this.state.invItems) return this.state.invItems;
@@ -2602,12 +2730,26 @@ class Component extends DCLogic {
   // flow, not an overlay sheet (D77), so Tab must keep flowing through the
   // screen; only its return focus is handled, in dialogFocusSync below.
   dialogKeyDown = (e) => {
+    // D237 (F1 piece 3a): flip keypad keys, only when the flip device is
+    // active — the handset's physical soft keys. The mockup probe dispatches
+    // synthetic KeyboardEvents with key "SoftLeft" / "SoftRight" (no desktop
+    // key carries them); the D-pad focus walk itself is F1 piece 3b.
+    if (this.D().keypad && (e.key === "SoftLeft" || e.key === "SoftRight")) {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === "SoftLeft") this.softKeyLeft();
+      else this.goBack();
+      return;
+    }
     if (e.key === "Escape" || e.key === "Esc") {
       if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       return;
     }
-    if (e.key === "Tab" && this.state.dialog) {
+    // D237: the trap also covers the LSK destination menu sheet — it
+    // carries role="dialog" like the system sheet, and the two never
+    // overlap (LSK in a dialog activates its primary instead of opening
+    // the menu), so one query serves both.
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -2692,8 +2834,8 @@ class Component extends DCLogic {
     this.__dialogWasOpen = dialogOpen;
     this.__modalWasOpen = modalOpen;
   }
-  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); }
+  componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); document.addEventListener("focusin", this.textEntrySync); document.addEventListener("focusout", this.textEntrySync); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
   // Card screens share ONE scroll container (the isCards block) — React
   // keeps the same DOM node across card->card switches, so its scrollTop
   // is inherited (clamped to the new list's max) and a new screen opens
@@ -2784,7 +2926,7 @@ class Component extends DCLogic {
       btn.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -3666,6 +3808,25 @@ class Component extends DCLogic {
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }); } },
       style: M(dbBase, b.primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : b.dim ? { color: V.ink2 } : null) })) } : null;
 
+    // D237 (F1 piece 3a): soft-key bar labels, §4.6 — menu open: the
+    // focused row is the action (SELECT); dialog open: the primary
+    // button's label; text entry: OPTIONS / DONE / CANCEL; else the
+    // screen defaults OPTIONS / OK / BACK.
+    const dlgPrimary = dlg ? (dlg.buttons || []).find(b => b.primary) : null;
+    const softKeys = s.softKeyMenu ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
+      : dlg ? { lsk: dlgPrimary ? dlgPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
+      : s.textEntry ? { lsk: "OPTIONS", center: "DONE", rsk: "CANCEL" }
+      : { lsk: "OPTIONS", center: "OK", rsk: "BACK" };
+    // D237: the LSK destination menu — all 12 destinations in nav order,
+    // the current screen marked. A dialog cannot carry it (both renderers'
+    // dialog buttons are toast-only by design), so it is its own sheet.
+    const softKeyMenuRows = nvAll.map(n => ({
+      id: n.id, label: n.id + (n.id === scr ? " · CURRENT" : ""),
+      pick: () => { this.closeSoftKeyMenu(); this.goScreen(n.id); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSoftKeyMenu(); this.goScreen(n.id); } },
+      style: { flex: "none", display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px solid " + (n.id === scr ? V.pri : V.outv), borderRadius: V.rs, font: "600 12px/1 " + t.font, letterSpacing: ".14em", color: n.id === scr ? V.pri : V.ink, cursor: "pointer", background: n.id === scr ? "rgba(108,255,154,.08)" : "transparent" },
+    }));
+
     const detail = {
       Chat: { title: "Nyx Vaher · IM", sub: "online · Da Boom · voice off",
         rows: [["14:21 Nyx", "the roof build is up — teleport when you're free"], ["14:22 you", "on my way, just rezzing the last sculpt"], ["14:25 Nyx", "bring the light rig if you have it"], ["14:26 you", "packing it now"]] },
@@ -4426,6 +4587,10 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       toggleKeyboardKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("keyboardOpen", !s.keyboardOpen); } },
       closeDialog: () => this.set("dialog", null),
       closeDialogKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dialog", null); } },
+      // D237 (F1 piece 3a): flip soft-key bar + destination menu.
+      isKeypad: !!d.keypad, softKeys, softKeyMenu: s.softKeyMenu, softKeyMenuRows,
+      closeSoftKeyMenu: () => this.closeSoftKeyMenu(),
+      closeSoftKeyMenuKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSoftKeyMenu(); } },
       // The world view gets the whole frame: nav collapses to a floating button so
       // the scene is never boxed in by a rail or a tab bar.
       navItems,
