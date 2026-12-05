@@ -1968,11 +1968,14 @@ const CPADR = { 1: "50% 50% 0 0", 3: "50% 0 0 50%", 5: "0 50% 50% 0", 7: "0 0 50
 
 // Worn HUDs, Lumiya-style: the viewer lists what you have on, you pick which ones
 // paint over the 3D view, and each visible one can be dragged to a new spot.
+// D217/W8: dance y=332 clears the vehicle panel's rendered bottom (324) + 8px —
+// at y=230 dance overlapped AO (66x54) and vehicle (80x74), covering AO's close
+// x and its own under vehicle (D115). Keep dance top >= vehicle bottom + 8.
 const HUDS = [
   { id:"ao",      name:"ZHAO II \u00b7 AO",   attach:"bottom left",  w:146, h:56, kind:"row",  x:12,  y:250 },
   { id:"meter",   name:"Combat Meter",        attach:"top left",     w:124, h:40, kind:"bar",  x:12,  y:96  },
   { id:"hands",   name:"Bento Hands",         attach:"top right",    w:118, h:104, kind:"grid", x:160, y:96  },
-  { id:"dance",   name:"Dance HUD v4",        attach:"bottom",       w:164, h:74, kind:"list", x:92,  y:230 },
+  { id:"dance",   name:"Dance HUD v4",        attach:"bottom",       w:164, h:74, kind:"list", x:92,  y:332 },
   { id:"vehicle", name:"Vehicle Control",     attach:"bottom right", w:104, h:104, kind:"pad",  x:176, y:214 },
 ];
 const HUD_DEFAULT = { ao:true, meter:true };
