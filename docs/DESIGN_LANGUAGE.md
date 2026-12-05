@@ -515,9 +515,7 @@ On split devices (Foldable open 600–839dp, Tablet landscape ≥840dp, and
 Desktop in non-floater mode — i.e. `d.split && !isFloat`), the 56/44
 split's right-hand 44% pane is persistent: it shows on every screen
 except Login, which has no grid session yet and so no region to show.
-The pane has two contents, picked by screen, never by user toggle in
-this piece (a pane-mode toggle and the ⌘K scope switch are later W12
-pieces):
+The pane has two contents, picked by screen:
 
 - **Detail pane** — the eight screens with detail data (Chat, Inventory,
   Radar, Outfits, Objects, Parcel, Transactions, Mute List) keep their
@@ -530,6 +528,22 @@ pieces):
   template values in vanilla), then the Map MINI position readout
   (REGION / POSITION / HEADING / DRAW), and a footer caption
   (`minimap · north up · draw distance …`).
+
+**Pane scope switch (D222, 2026-12-04 — W12 piece 2).** The radar/map
+pane's scope is switchable, in both renderers, by one state key
+(`paneMode`: `both` | `radar` | `map`, default `both`): the header
+carries a `⌘K` chip (44px hit area, `role=button`, Enter/Space) and the
+`⌘K` / `Ctrl+K` shortcut cycles the same three modes — `both` shows
+scope + MINI rows + caption, `radar` shows the scope alone, `map`
+shows the MINI rows + caption alone. The header title follows the mode
+(`RADAR · MAP` / `RADAR` / `MAP`); the live count line stays in all
+three modes. The shortcut fires only while the radar/map pane is
+visible (split device, non-detail screen, not Login), never while
+typing in a field, and never while a dialog is open — the keyboard
+rule (keyboard-navigation): a global shortcut must not hijack text
+entry, and the switch control itself stays keyboard-operable with a
+visible focus ring (the global `:focus-visible` rule covers
+`[role=button]`).
 
 The split-layout rule behind it (split-layout-technical): the two panels
 have distinct roles — the main screen is the informational panel, the

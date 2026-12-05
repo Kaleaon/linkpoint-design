@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { DETAIL, RADAR_AVATARS } from "../data/content.js";
@@ -11,14 +12,54 @@ import Heading from "./Heading.jsx";
 // the pane is persistent — every screen except Login (no grid session yet)
 // gets it. Screens with detail data keep their detail rows; the rest get
 // the radar/map pane (shared RadarScope + MINI position readout).
+// D222 (W12 piece 2): the radar/map pane has a scope switch — the header's
+// ⌘K chip and the ⌘K / Ctrl+K shortcut cycle both → radar → map → both.
 export default function SplitDetail() {
   const { V, t, d, isFloat, scr } = useTheme();
-  const { state } = useApp();
+  const { state, actions } = useApp();
 
   const isSplit = d.split && !isFloat && scr !== "Login";
-  if (!isSplit) return null;
-
   const isLoading = state?.cond === "loading";
+  const dd = DETAIL[scr];
+  const paneMode = state?.paneMode || "both";
+  const cyclePaneMode = actions.cyclePaneMode;
+  const paneTitle =
+    paneMode === "radar" ? "RADAR" : paneMode === "map" ? "MAP" : "RADAR · MAP";
+  const paneModeAria =
+    "Switch pane scope, currently showing " +
+    (paneMode === "radar"
+      ? "radar only"
+      : paneMode === "map"
+        ? "map only"
+        : "radar and map") +
+    ". Activate to switch, or press Command K";
+
+  // D222: ⌘K / Ctrl+K cycles the pane scope while the radar/map pane is
+  // mounted. Typing fields keep the key (never hijack text entry). The
+  // effect lives here, not in App, so the shortcut only exists when the
+  // pane does — the RadialPieMenu window-keydown pattern (D42).
+  useEffect(() => {
+    if (!isSplit || isLoading || dd || !cyclePaneMode) return;
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+        const tg = e.target;
+        if (
+          tg &&
+          (tg.tagName === "INPUT" ||
+            tg.tagName === "TEXTAREA" ||
+            tg.tagName === "SELECT" ||
+            tg.isContentEditable)
+        )
+          return;
+        e.preventDefault();
+        cyclePaneMode();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isSplit, isLoading, dd, cyclePaneMode]);
+
+  if (!isSplit) return null;
 
   if (isLoading) {
     return (
@@ -34,8 +75,6 @@ export default function SplitDetail() {
       </div>
     );
   }
-
-  const dd = DETAIL[scr];
 
   if (!dd) {
     // Radar/map pane: spatial awareness beside any screen without detail.
@@ -68,12 +107,47 @@ export default function SplitDetail() {
             borderBottom: "1px solid " + V.outv,
           }}
         >
-          <Heading
-            level={2}
-            style={{ font: "600 13px/1.2 " + t.font, color: V.ink }}
-          >
-            RADAR · MAP
-          </Heading>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <Heading
+              level={2}
+              style={{
+                flex: 1,
+                font: "600 13px/1.2 " + t.font,
+                color: V.ink,
+              }}
+            >
+              {paneTitle}
+            </Heading>
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={paneModeAria}
+              onClick={cyclePaneMode}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  cyclePaneMode();
+                }
+              }}
+              style={{
+                flex: "none",
+                minHeight: "44px",
+                minWidth: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "0 12px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.bg,
+                font: "600 11px/1 " + t.font,
+                color: V.ink2,
+                cursor: "pointer",
+              }}
+            >
+              ⌘K
+            </div>
+          </div>
           <div
             style={{
               font: "400 10.5px/1.4 " + t.font,
@@ -95,61 +169,64 @@ export default function SplitDetail() {
             gap: "8px",
           }}
         >
-          <RadarScope />
-          {rows.map(([head, body], i) => (
-            <div
-              key={i}
-              style={{
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                padding: "10px",
-                background: V.bg,
-              }}
-            >
-              <Heading
-                level={3}
-                style={{ font: "400 10px/1.3 " + t.font, color: V.pri }}
-              >
-                {head}
-              </Heading>
+          {paneMode !== "map" && <RadarScope />}
+          {paneMode !== "radar" &&
+            rows.map(([head, body], i) => (
               <div
+                key={i}
                 style={{
-                  font: "400 12.5px/1.5 " + t.font,
-                  color: V.ink,
-                  marginTop: "4px",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  padding: "10px",
+                  background: V.bg,
                 }}
               >
-                {body}
+                <Heading
+                  level={3}
+                  style={{ font: "400 10px/1.3 " + t.font, color: V.pri }}
+                >
+                  {head}
+                </Heading>
+                <div
+                  style={{
+                    font: "400 12.5px/1.5 " + t.font,
+                    color: V.ink,
+                    marginTop: "4px",
+                  }}
+                >
+                  {body}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
-        <div
-          style={{
-            flex: "none",
-            display: "flex",
-            gap: "8px",
-            padding: "12px",
-            borderTop: "1px solid " + V.outv,
-          }}
-        >
+        {paneMode !== "radar" && (
           <div
             style={{
-              flex: 1,
-              minHeight: "42px",
+              flex: "none",
               display: "flex",
-              alignItems: "center",
-              padding: "0 12px",
-              border: "1px solid " + V.outv,
-              borderRadius: V.rs,
-              background: V.bg,
-              font: "400 10px/1.4 " + t.font,
-              color: V.ink2,
+              gap: "8px",
+              padding: "12px",
+              borderTop: "1px solid " + V.outv,
             }}
           >
-            {"minimap · north up · draw distance " + draw}
+            <div
+              style={{
+                flex: 1,
+                minHeight: "42px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 12px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.bg,
+                font: "400 10px/1.4 " + t.font,
+                color: V.ink2,
+              }}
+            >
+              {"minimap · north up · draw distance " + draw}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }

@@ -195,6 +195,9 @@ export function useAppState() {
   const [cReason, setCReason] = useState("");
   const [cTog, setCTog] = useState({});
   const [rMode, setRMode] = useState("AV");
+  // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
+  // "map". Cycled by the pane header's ⌘K chip and by the ⌘K shortcut.
+  const [paneMode, setPaneMode] = useState("both");
   const [rOpen, setROpen] = useState(null);
   const [rMenu, setRMenu] = useState(null);
   const [cDock, setCDock] = useState([
@@ -813,6 +816,12 @@ export function useAppState() {
     } catch {
       /* ignore storage error */
     }
+  }, []);
+
+  // D222 (W12 piece 2): cycle the persistent pane's scope
+  // both → radar → map → both.
+  const cyclePaneMode = useCallback(() => {
+    setPaneMode((m) => (m === "radar" ? "map" : m === "map" ? "both" : "radar"));
   }, []);
   const setPref = useCallback(
     (key, v) => {
@@ -1824,6 +1833,7 @@ export function useAppState() {
       cTog,
       joystickVector,
       rMode,
+      paneMode,
       rOpen,
       rMenu,
       cDock,
@@ -1965,6 +1975,7 @@ export function useAppState() {
       radarRelease,
       radarBlipPick,
       setRMode,
+      cyclePaneMode,
       setLoginMode,
       setLoginGrid,
       connectLogin,

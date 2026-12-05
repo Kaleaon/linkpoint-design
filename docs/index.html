@@ -1568,10 +1568,14 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           </sc-if>
           <sc-if value="{{ isRadarMapPane }}" hint-placeholder-val="{{ false }}">
           <div style="flex:none;padding:14px 16px 10px;border-bottom:1px solid var(--outv,#365047)">
-            <div style="font:600 13px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">RADAR · MAP</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1;font:600 13px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ paneTitle }}</div>
+              <div onClick="{{ cyclePaneMode }}" onKeyDown="{{ cyclePaneModeKeyDown }}" role="button" tabindex="0" aria-label="{{ paneModeAria }}" style="flex:none;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);font:600 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">⌘K</div>
+            </div>
             <div style="font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ rCountText }}</div>
           </div>
           <div style="flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+            <sc-if value="{{ paneShowScope }}" hint-placeholder-val="{{ true }}">
             <div style="{{ rScope }}">
               <div style="position:absolute;inset:0;background-image:linear-gradient(var(--outv,#365047) 1px,transparent 1px),linear-gradient(90deg,var(--outv,#365047) 1px,transparent 1px);background-size:24px 24px;opacity:.35"></div>
               <sc-for list="{{ rRings }}" as="g" hint-placeholder-count="3">
@@ -1589,16 +1593,21 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               </sc-for>
               <div style="{{ rScopeNote }}">{{ rScopeLabel }}</div>
             </div>
+            </sc-if>
+            <sc-if value="{{ paneShowRows }}" hint-placeholder-val="{{ true }}">
             <sc-for list="{{ paneRows }}" as="dr" hint-placeholder-count="4">
               <div style="border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);padding:10px;background:var(--bg,#0A1112)">
                 <div style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ dr.head }}</div>
                 <div style="font:400 12.5px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);margin-top:4px">{{ dr.body }}</div>
               </div>
             </sc-for>
+            </sc-if>
           </div>
+          <sc-if value="{{ paneShowRows }}" hint-placeholder-val="{{ true }}">
           <div style="flex:none;display:flex;gap:8px;padding:12px;border-top:1px solid var(--outv,#365047)">
             <div style="flex:1;min-height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ paneCaption }}</div>
           </div>
+          </sc-if>
           </sc-if>
         </div>
         </sc-if>
@@ -2087,6 +2096,9 @@ class Component extends DCLogic {
     cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, target: null, targetPicker: false, navPeek: false,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
+    // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
+    // "map". Cycled by the pane header ⌘K chip and by the ⌘K shortcut.
+    paneMode: "both",
     cDock: ["fly", "sit", "snap", "mini", "inv", "home", "ao", "sun"],
     flOpen: { Chat: true, Radar: true, Friends: true, Inventory: true, Map: true }, flMin: {}, flRect: {},
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
@@ -2504,6 +2516,14 @@ class Component extends DCLogic {
     }, 550);
   }
 
+  // D222 (W12 piece 2): cycle the persistent pane's scope
+  // both → radar → map → both. One state key, shared by the header chip
+  // (renderVals cyclePaneMode) and the ⌘K shortcut (dialogKeyDown).
+  cyclePaneMode() {
+    const next = { both: "radar", radar: "map", map: "both" };
+    this.set("paneMode", next[this.state.paneMode || "both"] || "both");
+  }
+
   // D75: Escape dismisses the system-moment dialog. Vanilla had no Escape
   // handling anywhere (React's AccessibleDialogPortal closes on Escape via a
   // window keydown listener, capture phase, "Escape" || "Esc"). The handler is
@@ -2541,6 +2561,23 @@ class Component extends DCLogic {
       } else {
         if (document.activeElement === lastEl || !dlg.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); }
       }
+    }
+    // D222 (W12 piece 2): ⌘K / Ctrl+K cycles the persistent pane's scope
+    // when the radar/map pane is visible. Typing fields keep the key (never
+    // hijack text entry); an open dialog wins; otherwise the browser keeps
+    // ⌘K (no preventDefault). The 8 detail screens are the render method
+    // `detail` map (D221) — the pane shows detail there, not radar/map.
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      const tg = e.target;
+      if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
+      if (this.state.dialog) return;
+      const scr = this.state.screen;
+      const hasDetail = ["Chat", "Outfits", "Objects", "Parcel", "Transactions", "Mute List", "Inventory", "Radar"].includes(scr);
+      if (this.D().split && this.navMode() !== "floaters" && scr !== "Login" && !hasDetail) {
+        e.preventDefault(); e.stopPropagation();
+        this.cyclePaneMode();
+      }
+      return;
     }
   };
   // D78: the dialog's focusable set, mirroring React's getFocusableElements
@@ -4258,6 +4295,16 @@ closeNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
       isSplit: d.split && !isFloat && scr !== "Login",
       hasDetail: !!detail[scr],
       isRadarMapPane: !detail[scr],
+      // D222 (W12 piece 2): the pane scope switch — "both" shows the scope
+      // + the MINI rows + the caption; "radar" hides the rows + caption;
+      // "map" hides the scope. The header chip and ⌘K cycle paneMode.
+      paneMode: s.paneMode || "both",
+      paneTitle: (s.paneMode || "both") === "radar" ? "RADAR" : (s.paneMode || "both") === "map" ? "MAP" : "RADAR · MAP",
+      paneShowScope: (s.paneMode || "both") !== "map",
+      paneShowRows: (s.paneMode || "both") !== "radar",
+      paneModeAria: "Switch pane scope, currently showing " + ((s.paneMode || "both") === "radar" ? "radar only" : (s.paneMode || "both") === "map" ? "map only" : "radar and map") + ". Activate to switch, or press Command K",
+      cyclePaneMode: () => this.cyclePaneMode(),
+      cyclePaneModeKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.cyclePaneMode(); } },
       paneRows: paneMiniRows.map(([head, body]) => ({ head, body })),
       paneCaption: "minimap · north up · draw distance " + s.prefs.draw,
       detailTitle: dd.title, detailSub: dd.sub, detailRows: dd.rows.map(([head, body]) => ({ head, body })),
