@@ -59,8 +59,14 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
       expect(tokens.V.focusRing).toBeDefined();
       expect(tokens.V.focusRingShadow).toBeDefined();
 
-      const contrast = getContrastRatio(tokens.V.focusRing, tokens.V.bg);
-      expect(contrast).toBeGreaterThanOrEqual(3.0);
+      // F2 (D240): the ring must clear 3:1 on every surface a focused
+      // control can sit on — bg, surf, surf2 — not just bg. On flip the
+      // ring is the only indication, and controls sit on surf as often
+      // as on bg.
+      for (const surface of ["bg", "surf", "surf2"]) {
+        const contrast = getContrastRatio(tokens.V.focusRing, tokens.V[surface]);
+        expect(contrast).toBeGreaterThanOrEqual(3.0);
+      }
     }
   });
 

@@ -2384,8 +2384,25 @@ class Component extends DCLogic {
     const rawKey = this.state.layout;
     const lKey = LAYOUTS[rawKey] ? rawKey : (LAYOUT_ALIASES[rawKey] && LAYOUTS[LAYOUT_ALIASES[rawKey]]) ? LAYOUT_ALIASES[rawKey] : "terminal";
     const L = LAYOUTS[lKey] || LAYOUTS.terminal, P = PALETTES[this.state.palette] || PALETTES.ink;
+    // F2 (D240): per-palette focus ring. On flip the ring is the ONLY
+    // indication (no hover, no press), so it must clear 3:1 (WCAG 2.4.11)
+    // on every surface a focused control can sit on — bg, surf, surf2 —
+    // not just bg. Same rule as React computeTheme: pri first, then sec2,
+    // then ink. Without this the ring fell back to currentColor, which is
+    // invisible (1.06:1) on filled primary buttons (onpri text on surf).
+    // NOTE: the token also needs the themeVars override below — the CSS
+    // reads --k-focus-ring, but the mechanical --+key mapping would emit
+    // --focusRing, which no rule reads.
+    const c = P.c;
+    const ringOk = (col) => ["bg", "surf", "surf2"].every((k) => Component.ratio(col, c[k]) >= 3.0);
+    let focusRing = c.pri;
+    if (!ringOk(focusRing)) {
+      if (c.sec2 && ringOk(c.sec2)) focusRing = c.sec2;
+      else if (c.ink && ringOk(c.ink)) focusRing = c.ink;
+    }
+    const focusRingShadow = Component.lum(c.bg) >= 0.5 ? "rgba(0, 0, 0, 0.4)" : "rgba(0, 0, 0, 0.6)";
     return { name: L.name + " / " + P.name, nav: L.nav, font: L.font, dfont: L.dfont,
-      note: L.note + "   Colour pack: " + P.note + ".", v: { ...DISABLED, ...P.c, ...L.s } };
+      note: L.note + "   Colour pack: " + P.note + ".", v: { ...DISABLED, ...P.c, ...L.s, focusRing, focusRingShadow } };
   }
   D() { return DEVICES[this.state.device]; }
   navMode() {
@@ -3246,7 +3263,12 @@ class Component extends DCLogic {
     const bleed = isConsole || isFloat;
     const lObj = LAYOUTS[s.layout] || (LAYOUT_ALIASES[s.layout] && LAYOUTS[LAYOUT_ALIASES[s.layout]]) || LAYOUTS.terminal;
     const LK = lObj.look;
-    const themeVars = { ...Object.fromEntries(Object.entries(V).map(([k, x]) => ["--" + k, x])), "--font": t.font, "--dfont": t.dfont, "--pad": pad };
+    const themeVars = { ...Object.fromEntries(Object.entries(V).map(([k, x]) => ["--" + k, x])), "--font": t.font, "--dfont": t.dfont, "--pad": pad,
+      // F2 (D240): the focus rules read --k-focus-ring / --k-focus-ring-shadow
+      // (the k- names React's ThemeContext writes), but the mechanical
+      // --+key mapping above would emit --focusRing, which no rule reads —
+      // so the ring was always currentColor in vanilla. Map them explicitly.
+      "--k-focus-ring": V.focusRing, "--k-focus-ring-shadow": V.focusRingShadow };
     const on = { background: V.priC, color: V.onpriC, borderBottom: "2px solid " + V.pri };
     const scr = s.screen;
     const sel = (n) => scr === n || (n === "Settings" && scr === "Cache");

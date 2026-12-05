@@ -116,11 +116,18 @@ export function computeThemeTokens(state) {
   V.z = z;
   V.elevation = elevation;
 
+  // F2 (D240): the ring must clear 3:1 (WCAG 2.4.11) on every surface a
+  // focused control can sit on — bg, surf, surf2 — not just bg. On flip
+  // the ring is the only indication, and focused controls sit on surf
+  // (cards, rows, the soft-key bar) as often as on bg. Same rule as the
+  // vanilla T(): pri first, then sec2, then ink.
   let focusRing = V.pri;
-  if (getContrastRatio(focusRing, V.bg) < 3.0) {
-    if (V.sec2 && getContrastRatio(V.sec2, V.bg) >= 3.0) {
+  const ringOk = (col) =>
+    ["bg", "surf", "surf2"].every((k) => getContrastRatio(col, V[k]) >= 3.0);
+  if (!ringOk(focusRing)) {
+    if (V.sec2 && ringOk(V.sec2)) {
       focusRing = V.sec2;
-    } else if (V.ink && getContrastRatio(V.ink, V.bg) >= 3.0) {
+    } else if (V.ink && ringOk(V.ink)) {
       focusRing = V.ink;
     }
   }

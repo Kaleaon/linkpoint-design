@@ -605,8 +605,19 @@ legend, not a touch target; it is never the only way to do anything
 reachable by D-pad alone in that order. Focus is the ONLY indication on
 flip — no hover, no press state — so the global `:focus-visible` rule
 (2px outline + offset + shadow, `--k-focus-ring`, both renderers, D26)
-is load-bearing here; the per-palette ring treatment (which packs stay
-legible with a focus-only indication at 320dp) is F2, not this piece.
+is load-bearing here. **Per-palette ring treatment (F2, D240):** the ring
+is a derived token, not a palette value — `pri` first, falling back to
+`sec2` then `ink`, whichever first clears 3:1 (WCAG 2.4.11) on **all
+three** surfaces a focused control can sit on (`bg`, `surf`, `surf2`),
+computed identically in vanilla `T()` and React `computeTheme`. Measured
+at D240: `pri` already clears all three on all 45 palettes (worst
+4.55, liquid_glass on `surf2`), so no palette's ring moved — the fix is
+the vanilla half, which had no ring token at all and fell back to
+`currentColor`: invisible (1.06:1) on filled primary buttons (onpri
+text on surf; CONNECT on Login was the measured case). The treatment is
+per-palette, not per-pack — no layout pack needs a separate ring. The
+ring is derived, so it stays out of the custom-theme editor token list
+(same reasoning as the D231 disabled tokens).
 New controls must ship with the `*KeyDown` Enter/Space handler the
 mockup already uses everywhere — a control with `onClick` and no key
 handler does not exist for Joe.
@@ -648,7 +659,7 @@ device for sampling; the flip *build* ships the minimum set first.
 menu (piece 3a, D237), the D-pad focus walk with list paging, Back rule
 2, and the RSK text-entry cancel (piece 3b, D239) are all implemented in
 both renderers, with the rendered flip probe proving each reachable. F2
-follows: per-palette focus-indication treatment at 320dp.
+(per-palette focus indication) landed as D240, below.
 
 **Mockup implementation (D239, 2026-12-05 — F1 piece 3b).** The D-pad
 focus walk, list paging, Back rule 2, and the RSK text-entry cancel are
@@ -674,7 +685,21 @@ cancels the edit without committing: focus leaves the field for the
 nearest control below it (the tab bar under a composer), else above it,
 instead of popping the screen. Queued follow-ups: opener-row focus
 return for rule 2; the picker-sheet row-click bubble (D217) still
-stands. F1 is now complete; F2 (per-palette focus indication) is next.
+stands. F1 is now complete.
+
+**Mockup implementation (D240, 2026-12-05 — F2).** The per-palette
+focus ring is now explicit in both renderers: vanilla `T()` computes
+`focusRing`/`focusRingShadow` with the same guarded rule React
+`computeTheme` already had (`pri` → `sec2` → `ink`, first clearing 3:1
+on `bg` + `surf` + `surf2`), spread into `v` so `themeVars` emits
+`--k-focus-ring`/`--k-focus-ring-shadow`; the React guard is extended
+from bg-only to all three surfaces (no palette's ring moved — `pri`
+already cleared all three everywhere, worst 4.55), and the
+`focusRing.test.jsx` assertion now covers all three surfaces. Rendered
+flip probe: `--k-focus-ring` is set on `:root` (it was unset before,
+falling back to `currentColor`), and the CONNECT button's ring measures
+≥3:1 against its adjacent surface on all 45 palettes (it was 1.06:1 on
+ink before the fix). F2 is now complete.
 
 ### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)
 
