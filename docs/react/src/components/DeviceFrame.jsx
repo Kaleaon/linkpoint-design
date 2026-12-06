@@ -10,6 +10,7 @@ import PaymentModal from "./PaymentModal.jsx";
 import UpdateModal from "./UpdateModal.jsx";
 import BugReportModal from "./BugReportModal.jsx";
 import CrashDialog from "./CrashDialog.jsx";
+import UploadStudio from "./UploadStudio.jsx";
 import ControlPanels from "./ControlPanels.jsx";
 import Toast from "./Toast.jsx";
 import BottomTabs from "./BottomTabs.jsx";
@@ -64,6 +65,7 @@ export default function DeviceFrame() {
           <UpdateModal />
           <BugReportModal />
           <CrashDialog />
+          <UploadStudio />
           <SoftKeyMenu />
           <Toast />
         </div>

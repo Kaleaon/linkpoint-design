@@ -3198,7 +3198,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   inside; the sheet caps at 82% height with its own
   scroll. M5 is complete with this piece.
 
-### B.20 Offline Grid (`OfflineGrid.jsx`, 767 lines) — local OpenSim control
+### B.20 Offline Grid (`OfflineGrid.jsx`, 819 lines) — local OpenSim control
 
 - **macOS-first; on iOS this screen is remote-only or
   absent.** A local OpenSim server on `127.0.0.1:9000` is a
@@ -3277,19 +3277,80 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   defaults. Import runs against the running local grid
   with progress and a measured result; importing with the
   grid stopped offers to start it first.
-- **The asset centre uploads for real; its rows are
-  measured.** The port's LOCAL ASSET & SL UPLOAD CENTER
-  takes a title and a free-text type (default "Texture"),
-  and ADD fabricates an asset with a random UUID and a
-  fixed "1.4 MB" size (`useAppState.js:1504-1520`); UPLOAD
-  TO SL only notifies "Uploading ... to SL Grid...". On
-  Apple the type is a picker (Texture / Sound / Animation
-  / ...), not a free-text field; ADD registers a real
-  picked file, and the row's UUID and size are measured
-  from that file and its upload — a fabricated UUID must
-  never be shown as an asset identity. UPLOAD TO SL is a
-  real asset upload through the session's capabilities,
-  with progress and the returned UUID in the result.
+- **The asset centre opens the Local Asset Upload Studio
+  (D259, P4); its rows are measured.** The port's LOCAL
+  ASSET & SL UPLOAD CENTER takes a title and a free-text
+  type (default "Texture"); ADD opens the Upload Studio
+  prefilled from those fields, and each row's UPLOAD TO
+  SL opens it prefilled from the row — the studio is the
+  port of Android's AssetUploadScreen
+  (AssetUploadLogic.kt + AssetUploadPreviewCards.kt +
+  MeshUploadDialog.kt, commit 6bb511b5), recorded in the
+  next bullet. On Apple the type is a picker (Texture /
+  Sound / Animation / ...), not a free-text field; ADD
+  registers a real picked file, and the row's UUID and
+  size are measured from that file and its upload — a
+  fabricated UUID must never be shown as an asset
+  identity. UPLOAD TO SL is a real asset upload through
+  the session's capabilities, with progress and the
+  returned UUID in the result.
+- **The Local Asset Upload Studio is Android's upload
+  workflow, ported whole (D259, P4).** Six asset kinds,
+  each with its own cost, inventory folder, and
+  inspection card: 3D Mesh (.dae → glTF 2.0 / .glb, L$10,
+  Objects / Meshes), Image (.png/.jpg/.webp/.tga/.j2k,
+  L$10, Textures), Avatar Animation (.anim/.bvh, L$10,
+  Animations), Audio Clip (.wav/.ogg, L$10, Sounds), PBR
+  Material (.gltf/.json, free, Materials), Notecard / LSL
+  (.txt/.lsl, free, Notecards / Scripts). The sheet runs
+  three panes — 1. Select Asset Category, 2. Choose Local
+  File, 3. Inventory Details & Permissions — and the mesh
+  kind adds the Collada → glTF 2.0 pipeline: Idle, Needs
+  glTF Convert, Converting…, glTF 2.0 Ready / glTF Ready,
+  Error, with the two conversion toggles (Z-Up/X-Up →
+  Y-Up and unit-scale normalisation, both on by default),
+  Convert .dae → glTF 2.0 / Re-convert to glTF and Save
+  .glb, telemetry rows (source axis/unit, glTF binary,
+  geometry, LLMesh payload — raw ints, no thousands
+  separators), the 3D pre-flight diagnostics banner, and
+  the glTF JSON inspector. Non-mesh kinds show their own
+  pre-flight card: image format/dimensions with the
+  power-of-two note, animation joints/frames/priority/
+  duration, sound channels/sample rate/bit depth/duration
+  with the 30-second limit warning, material base-color
+  swatch with Metallic/Roughness and alpha mode, text
+  detected type with lines/characters and an 8-line
+  snippet. Kind detection is extension first, then magic
+  bytes — never the extension alone. Name caps at 63
+  characters, description at 127 (default "Uploaded from
+  Linkpoint"); next-owner Modify / Copy / Transfer chips
+  default on, with the Copy/Transfer interlock (Second
+  Life enforces at least Copy or Transfer, falling back
+  to Transfer). The capability pill reads the local grid:
+  running, "Grid Ready · NewFileAgentInventory active ·
+  Target: <folder>"; stopped, "Not connected to a grid —
+  you can still convert .dae → glTF 2.0 and save .glb
+  locally" — conversion and Save .glb work offline, the
+  upload needs the grid running. Submit labels follow the
+  state (Convert .dae to glTF Before Upload while a
+  Collada source waits, Upload Converted Mesh to Grid
+  (L$10) once converted, Upload <kind> to Grid
+  (L$10|Free) otherwise); a successful upload prepends a
+  receipt (max 10, newest first) with the returned UUID
+  and a copy-UUID button, and the asset appears in the
+  centre with its measured size and real UUID. Mockup
+  adaptations, recorded so Apple does not copy them: the
+  file rows are samples standing in for the device
+  picker; conversion (600 ms) and upload (900 ms) are
+  simulated on one timer each; receipt UUIDs are
+  mockup-generated where Android returns the session
+  UUID; the image preview is a stand-in swatch where
+  Android shows the decoded bitmap; the grid-off-mid-
+  upload failure wording is the mockup's own, prefixed
+  with Android's "Asset upload failed" fallback; the
+  middle capability branch — connected without
+  NewFileAgentInventory — has no mockup counterpart,
+  since the local grid either runs or doesn't.
 - **Cache sizing shares state with Cache (B.18).** The
   STORAGE & CACHE SIZING MANAGER slider (256–100,000 MB,
   default 1024) drives the same offline cache the Cache

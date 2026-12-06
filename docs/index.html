@@ -2314,6 +2314,192 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D259 (P4): the Local Asset Upload Studio — Android's
+         AssetUploadScreen (MeshUploadDialog.kt +
+         AssetUploadPreviewCards.kt) as a sheet on Offline Grid. Same
+         sheet shape as the bug-report modal: role=dialog, aria-modal,
+         focus trap, Escape; 82% cap with its own scroll so it fits
+         the 320x533 flip frame. -->
+    <sc-if value="{{ uploadStudio }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div data-upload-studio role="dialog" aria-modal="true" aria-labelledby="upload-studio-title" aria-describedby="upload-studio-desc" tabindex="-1" style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="cloud-upload" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">LOCAL ASSET UPLOAD STUDIO</span>
+          <span onClick="{{ uploadStudio.closePick }}" role="button" tabindex="0" onKeyDown="{{ uploadStudio.closeKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="upload-studio-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ uploadStudio.title }}</div>
+        <div id="upload-studio-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ uploadStudio.subtitle }}</div>
+
+        <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A);margin-top:16px;margin-bottom:8px">1. SELECT ASSET CATEGORY</div>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">
+          <sc-for list="{{ uploadStudio.kinds }}" as="k" hint-placeholder-count="6">
+            <div onClick="{{ k.pick }}" onKeyDown="{{ k.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ k.active }}" aria-label="{{ k.shortLabel }}" style="{{ k.chipStyle }}"><i data-lucide="{{ k.icon }}" style="width:16px;height:16px"></i>{{ k.shortLabel }}</div>
+          </sc-for>
+        </div>
+        <div style="font:600 11px/1.4 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);margin-top:8px">{{ uploadStudio.kindTitle }}</div>
+        <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:2px">{{ uploadStudio.kindHint }}</div>
+
+        <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A);margin-top:16px;margin-bottom:8px">2. CHOOSE LOCAL FILE</div>
+        <sc-if value="{{ uploadStudio.isImageKind }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <div onClick="{{ uploadStudio.photoPick }}" onKeyDown="{{ uploadStudio.photoKeyDown }}" role="button" tabindex="0" aria-label="Photo Picker" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.12em;cursor:pointer"><i data-lucide="image" style="width:18px;height:18px"></i>Photo Picker</div>
+            <div onClick="{{ uploadStudio.filesPick }}" onKeyDown="{{ uploadStudio.filesKeyDown }}" role="button" tabindex="0" aria-label="Files, TGA and JPEG 2000" style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.12em;cursor:pointer;padding:0 12px"><i data-lucide="folder-open" style="width:18px;height:18px"></i>Files (.tga/.j2k)</div>
+          </div>
+        </sc-if>
+        <div style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:8px">{{ uploadStudio.fileButtonLabel }}</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{ uploadStudio.files }}" as="f" hint-placeholder-count="3">
+            <div onClick="{{ f.pick }}" onKeyDown="{{ f.pickKeyDown }}" role="radio" tabindex="0" aria-checked="{{ f.selected }}" aria-label="{{ f.file }}" style="{{ f.rowStyle }}">
+              <span style="font:600 11px/1.2 var(--font,'JetBrains Mono')">{{ f.file }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ f.sizeLabel }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ uploadStudio.parseError }}" hint-placeholder-val="{{ false }}">
+          <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--err,#FF6C6C);margin-top:8px">{{ uploadStudio.parseError }}</div>
+        </sc-if>
+
+        <sc-if value="{{ uploadStudio.isMeshKind }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ uploadStudio.hasFile }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:12px;margin-top:12px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">
+            <i data-lucide="refresh-cw" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+            <span style="flex:1;font:600 11px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ uploadStudio.pipelineTitle }}</span>
+            <span style="{{ uploadStudio.stageBadgeStyle }}">{{ uploadStudio.stageBadge }}</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <sc-for list="{{ uploadStudio.steps }}" as="st" hint-placeholder-count="3">
+              <div style="{{ st.pillStyle }}"><span style="{{ st.numStyle }}">{{ st.done ? "✓" : st.n }}</span><span style="font:400 10px/1.2 var(--font,'JetBrains Mono');overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ st.label }}</span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ uploadStudio.converting }}" hint-placeholder-val="{{ false }}">
+            <div role="progressbar" aria-label="Converting Collada to glTF" style="height:6px;border-radius:3px;background:var(--bg,#0A1112);overflow:hidden;margin-top:10px"><div style="width:40%;height:100%;background:var(--pri,#6CFF9A)"></div></div>
+            <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">{{ uploadStudio.convertingText }}</div>
+          </sc-if>
+          <sc-if value="{{ uploadStudio.isCollada }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top:1px solid var(--outv,#365047);margin-top:10px;padding-top:10px">
+            <div onClick="{{ uploadStudio.yUpPick }}" onKeyDown="{{ uploadStudio.yUpKeyDown }}" role="switch" tabindex="0" aria-checked="{{ uploadStudio.yUpOn }}" aria-label="Convert Z-Up / X-Up to glTF Y-Up" style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer">
+              <span style="{{ uploadStudio.yUpSwitchStyle }}"><span style="{{ uploadStudio.yUpKnobStyle }}"></span></span>
+              <span style="flex:1;font:400 12px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Convert Z-Up / X-Up → glTF Y-Up<span style="display:block;font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Rotates Collada Z-Up coordinates into glTF 2.0 right-handed Y-Up space</span></span>
+            </div>
+            <div onClick="{{ uploadStudio.unitScalePick }}" onKeyDown="{{ uploadStudio.unitScaleKeyDown }}" role="switch" tabindex="0" aria-checked="{{ uploadStudio.unitScaleOn }}" aria-label="Normalize Collada Unit Scale" style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer">
+              <span style="{{ uploadStudio.unitScaleSwitchStyle }}"><span style="{{ uploadStudio.unitScaleKnobStyle }}"></span></span>
+              <span style="flex:1;font:400 12px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Normalize Collada Unit Scale<span style="display:block;font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Applies &lt;asset&gt;&lt;unit meter="…" /&gt; scaling so dimensions are in meters</span></span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <sc-if value="{{ uploadStudio.canConvert }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ uploadStudio.convertPick }}" onKeyDown="{{ uploadStudio.convertKeyDown }}" role="button" tabindex="0" style="{{ uploadStudio.convertStyle }}">{{ uploadStudio.convertLabel }}</div>
+              </sc-if>
+              <sc-if value="{{ uploadStudio.canSaveGlb }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ uploadStudio.saveGlbPick }}" onKeyDown="{{ uploadStudio.saveGlbKeyDown }}" role="button" tabindex="0" style="{{ uploadStudio.saveGlbStyle }}">Save .glb</div>
+              </sc-if>
+            </div>
+          </div>
+          </sc-if>
+          <sc-if value="{{ uploadStudio.hasTelemetry }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top:1px solid var(--outv,#365047);margin-top:10px;padding-top:10px">
+            <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A);margin-bottom:8px">CONVERTED GEOMETRY &amp; PAYLOAD TELEMETRY</div>
+            <sc-for list="{{ uploadStudio.telemetry }}" as="tr" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0">
+                <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ tr.label }}</span>
+                <span style="font:500 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);text-align:right">{{ tr.value }}</span>
+              </div>
+            </sc-for>
+            <div style="{{ uploadStudio.diagStyle }}">
+              <i data-lucide="{{ uploadStudio.diagIcon }}" style="width:16px;height:16px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ uploadStudio.diagText }}</span>
+            </div>
+            <sc-if value="{{ uploadStudio.gltfJson }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ uploadStudio.gltfTogglePick }}" onKeyDown="{{ uploadStudio.gltfToggleKeyDown }}" role="button" tabindex="0" style="display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer">
+              <i data-lucide="code" style="width:16px;height:16px;color:var(--pri,#6CFF9A)"></i>
+              <span style="font:600 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ uploadStudio.gltfToggleLabel }}</span>
+            </div>
+            <sc-if value="{{ uploadStudio.showGltfJson }}" hint-placeholder-val="{{ false }}">
+            <pre style="max-height:180px;overflow-y:auto;white-space:pre-wrap;font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);background:var(--bg,#0A1112);border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);padding:8px;margin:0">{{ uploadStudio.gltfJson }}</pre>
+            </sc-if>
+            </sc-if>
+          </div>
+          </sc-if>
+        </div>
+        </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ uploadStudio.inspection }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:12px;margin-top:12px">
+          <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A);margin-bottom:8px">{{ uploadStudio.inspection.title }}</div>
+          <sc-if value="{{ uploadStudio.inspection.preview }}" hint-placeholder-val="{{ false }}">
+          <div style="height:120px;border-radius:var(--rs,4px);background:linear-gradient(135deg,var(--surf2,#1B2A2D),var(--priC,#1F6640));border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;margin-bottom:8px">
+            <span style="font:600 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);text-align:center">{{ uploadStudio.inspection.preview.file }}<span style="display:block;font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ uploadStudio.inspection.preview.label }}</span></span>
+          </div>
+          </sc-if>
+          <sc-if value="{{ uploadStudio.inspection.swatchStyle }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="{{ uploadStudio.inspection.swatchStyle }}"></span>
+            <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ uploadStudio.inspection.swatchLabel }}</span>
+          </div>
+          </sc-if>
+          <sc-for list="{{ uploadStudio.inspection.rows }}" as="tr" hint-placeholder-count="5">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0">
+              <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ tr.label }}</span>
+              <span style="font:500 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);text-align:right">{{ tr.value }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ uploadStudio.inspection.warning }}" hint-placeholder-val="{{ false }}">
+          <div style="{{ uploadStudio.warnStyle }}">
+            <i data-lucide="alert-triangle" style="width:16px;height:16px;color:var(--warn,#FFC98A);flex:none"></i>
+            <span style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ uploadStudio.inspection.warning }}</span>
+          </div>
+          </sc-if>
+          <sc-if value="{{ uploadStudio.inspection.snippet }}" hint-placeholder-val="{{ false }}">
+          <pre style="max-height:120px;overflow-y:auto;white-space:pre-wrap;font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);background:var(--bg,#0A1112);border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);padding:8px;margin:8px 0 0">{{ uploadStudio.inspection.snippet }}</pre>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A);margin-top:16px;margin-bottom:8px">3. INVENTORY DETAILS &amp; PERMISSIONS</div>
+        <div style="{{ uploadStudio.capStyle }}">
+          <i data-lucide="{{ uploadStudio.capIcon }}" style="width:16px;height:16px;color:var(--pri,#6CFF9A);flex:none"></i>
+          <span style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ uploadStudio.capText }}</span>
+        </div>
+        <input value="{{ uploadStudio.nameVal }}" onChange="{{ uploadStudio.nameChange }}" type="text" placeholder="Inventory Item Name" aria-label="Inventory Item Name" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+        <input value="{{ uploadStudio.descVal }}" onChange="{{ uploadStudio.descChange }}" type="text" placeholder="Description" aria-label="Description" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+        <div style="font:600 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:12px;margin-bottom:6px">Next-Owner Permissions</div>
+        <div style="display:flex;gap:6px">
+          <sc-for list="{{ uploadStudio.perms }}" as="pm" hint-placeholder-count="3">
+            <div onClick="{{ pm.pick }}" onKeyDown="{{ pm.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ pm.on }}" aria-label="{{ pm.label }}" style="{{ pm.chipStyle }}">{{ pm.label }}</div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ uploadStudio.notice }}" hint-placeholder-val="{{ false }}">
+          <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);margin-top:10px">{{ uploadStudio.notice }}</div>
+        </sc-if>
+        <sc-if value="{{ uploadStudio.uploading }}" hint-placeholder-val="{{ false }}">
+          <div role="progressbar" aria-label="Uploading asset to grid" style="height:6px;border-radius:3px;background:var(--bg,#0A1112);overflow:hidden;margin-top:10px"><div style="width:40%;height:100%;background:var(--pri,#6CFF9A)"></div></div>
+          <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">{{ uploadStudio.uploadingLabel }}</div>
+        </sc-if>
+        <sc-if value="{{ uploadStudio.uploadError }}" hint-placeholder-val="{{ false }}">
+          <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--err,#FF6C6C);margin-top:10px">{{ uploadStudio.uploadError }}</div>
+        </sc-if>
+        <div onClick="{{ uploadStudio.submitPick }}" onKeyDown="{{ uploadStudio.submitKeyDown }}" role="button" tabindex="0" data-primary="{{ uploadStudio.submitEnabled }}" aria-disabled="{{ uploadStudio.submitDisabled }}" style="{{ uploadStudio.submitStyle }}"><span style="display:flex;align-items:center;gap:8px"><i data-lucide="cloud-upload" style="width:16px;height:16px"></i>{{ uploadStudio.submitLabel }}</span></div>
+        <sc-if value="{{ uploadStudio.hasReceipts }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid var(--ok,#6CFF9A);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:12px;margin-top:12px">
+          <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--ok,#6CFF9A);margin-bottom:8px">{{ uploadStudio.receiptsTitle }}</div>
+          <sc-for list="{{ uploadStudio.receipts }}" as="r" hint-placeholder-count="1">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0">
+              <div style="flex:1;min-width:0">
+                <div style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.line }}</div>
+                <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.uuid }}</div>
+              </div>
+              <div onClick="{{ r.copyPick }}" onKeyDown="{{ r.copyKeyDown }}" role="button" tabindex="0" aria-label="Copy uploaded asset UUID" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);cursor:pointer"><i data-lucide="copy" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i></div>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+        <div onClick="{{ uploadStudio.closePick }}" onKeyDown="{{ uploadStudio.closeKeyDown }}" role="button" tabindex="0" style="{{ uploadStudio.closeStyle }}">CLOSE</div>
+      </div>
+    </div>
+    </sc-if>
+
     <!-- D256 (M5 piece 3): CrashDetectedDialog — Android BugReportUi.kt.
          Stateful flow sheet like the bug-report modal, NOT a DIALOGS
          entry. Err accent (Android error-container button). The sent
@@ -2883,6 +3069,125 @@ function bugStatusLabel(key) {
 function bugSeverityAccent(key) {
   return (BUG_SEVERITIES.find((s) => s.key === key) || {}).accent || "pri";
 }
+// D259 (P4, A-list item 10): the Local Asset Upload Studio — Android
+// 6bb511b5's AssetUploadLogic.kt + AssetUploadPreviewCards.kt +
+// MeshUploadDialog.kt (AssetUploadScreen, "Local Asset Upload Studio").
+// The six kinds, the six conversion stages, the sample files and their
+// pre-flight inspections are the same data in both renderers (check.py
+// asserts them identical). Sample files stand in for the device picker
+// — the mockup has no file system — but kind detection runs the same
+// decision tree Android's detectKind runs: extension first, then the
+// leading magic bytes (glTF "glTF", PNG, JPEG, RIFF/WAVE, OggS, BVH
+// "HIERARCHY", Collada "<COLLADA"), never the extension alone
+// (file-uploads skill: check magic bytes, not extension). The
+// ColladaToGltfOptions defaults are both true (converter :32/:34).
+const UPLOAD_KINDS = [
+  { key: "MESH", shortLabel: "3D Mesh", icon: "box", title: "3D Mesh (.dae → glTF 2.0 / .glb)", extensions: ".dae, .glb, .gltf", hint: "Collada (.dae) models are automatically converted to spec-compliant glTF 2.0 (.glb) and validated before uploading to the grid.", cost: 10, folderType: 49, folderLabel: "Objects / Meshes" },
+  { key: "IMAGE", shortLabel: "Image", icon: "image", title: "Texture / Image", extensions: ".png, .jpg, .webp, .tga, .j2k", hint: "Select via zero-permission Android Photo Picker or Document Picker. Power-of-two dimensions (e.g. 512×512, 1024×1024) work best in-world.", cost: 10, folderType: 0, folderLabel: "Textures" },
+  { key: "ANIMATION", shortLabel: "Animation", icon: "person-standing", title: "Avatar Animation", extensions: ".anim, .bvh", hint: "Second Life binary .anim or Biovision Hierarchy (.bvh) motion capture files for avatar playback.", cost: 10, folderType: 20, folderLabel: "Animations" },
+  { key: "SOUND", shortLabel: "Sound", icon: "audio-lines", title: "Audio Clip", extensions: ".wav, .ogg", hint: "Uncompressed 16-bit PCM .wav or .ogg clips (44.1 kHz, up to 30 seconds on Second Life / OpenSim).", cost: 10, folderType: 1, folderLabel: "Sounds" },
+  { key: "MATERIAL", shortLabel: "Material", icon: "sparkles", title: "PBR Material (glTF)", extensions: ".gltf, .json", hint: "glTF 2.0 PBR Metallic-Roughness material JSON asset (AT_MATERIAL = 57) for prims and meshes.", cost: 0, folderType: 57, folderLabel: "Materials" },
+  { key: "TEXT", shortLabel: "Notecard / LSL", icon: "file-text", title: "Notecard or LSL Script", extensions: ".txt, .lsl", hint: "Plain UTF-8 text uploaded as a Notecard (.txt) or Linden Scripting Language source (.lsl).", cost: 0, folderType: 7, folderLabel: "Notecards / Scripts" },
+];
+// Android's PipelineStageBadge labels, verbatim (PreviewCards).
+const UPLOAD_STAGES = {
+  NO_FILE: "Idle",
+  COLLADA_LOADED_PENDING_CONVERSION: "Needs glTF Convert",
+  CONVERTING_COLLADA_TO_GLTF: "Converting…",
+  GLTF_READY: "glTF 2.0 Ready",
+  DIRECT_GLTF_READY: "glTF Ready",
+  CONVERSION_FAILED: "Error",
+};
+const UPLOAD_MAX_NAME = 63;
+const UPLOAD_MAX_DESC = 127;
+const UPLOAD_MAX_RECEIPTS = 10;
+const UPLOAD_DEFAULT_DESC = "Uploaded from Linkpoint";
+const UPLOAD_PERM_TRANSFER = 0x2000;
+const UPLOAD_PERM_MODIFY = 0x4000;
+const UPLOAD_PERM_COPY = 0x8000;
+const UPLOAD_PERM_MOVE = 0x80000;
+// Android's nextOwnerPermissionsMask: SL enforces at least Copy OR
+// Transfer on next-owner permissions; fall back to Transfer if both off.
+function uploadNextOwnerMask(modify, copy, transfer) {
+  const effTransfer = (!copy && !transfer) ? true : transfer;
+  let mask = UPLOAD_PERM_MOVE;
+  if (modify) mask = mask | UPLOAD_PERM_MODIFY;
+  if (copy) mask = mask | UPLOAD_PERM_COPY;
+  if (effTransfer) mask = mask | UPLOAD_PERM_TRANSFER;
+  return mask;
+}
+// Android's AssetUploadLogic.formatByteSize / formatDuration, verbatim.
+function uploadFormatByteSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b < 1024) return b + " B";
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+  return (b / (1024 * 1024)).toFixed(2) + " MB";
+}
+function uploadFormatDuration(sec) {
+  if (sec == null || !isFinite(sec) || Math.abs(sec) > 86400) return "—";
+  return sec.toFixed(2) + "s";
+}
+// Android's AssetUploadLogic.detectKind, reduced to the mockup's
+// sample set: the magic evidence each sample carries is its `magic`
+// field (the leading bytes Android actually reads).
+function uploadDetectKind(fileName, magic, fallback) {
+  const lower = String(fileName || "").toLowerCase();
+  const m = String(magic || "");
+  if (lower.endsWith(".dae") || m.indexOf("<COLLADA") !== -1) return "MESH";
+  if (lower.endsWith(".glb") || m === "glTF") return "MESH";
+  if (lower.endsWith(".gltf")) return (m.indexOf("meshes") !== -1) ? "MESH" : "MATERIAL";
+  if (lower.endsWith(".json") && m.indexOf("pbrMetallicRoughness") !== -1) return "MATERIAL";
+  if (/\.(png|jpg|jpeg|webp|tga|j2k|jp2|bmp)$/.test(lower) || m === "PNG" || m === "JPEG") return "IMAGE";
+  if (lower.endsWith(".anim") || lower.endsWith(".bvh") || m === "HIERARCHY") return "ANIMATION";
+  if (lower.endsWith(".wav") || lower.endsWith(".ogg") || m === "RIFF/WAVE" || m === "OggS") return "SOUND";
+  if (lower.endsWith(".lsl") || lower.endsWith(".txt")) return "TEXT";
+  return fallback;
+}
+// Android's AssetUploadScreen submit-button labels, verbatim logic.
+function uploadSubmitLabel(kindKey, stage, isColladaSource) {
+  const kind = UPLOAD_KINDS.find((k) => k.key === kindKey) || UPLOAD_KINDS[0];
+  const costLabel = kind.cost > 0 ? "L$" + kind.cost : "Free";
+  if (kindKey === "MESH" && stage === "COLLADA_LOADED_PENDING_CONVERSION") return "Convert .dae to glTF Before Upload";
+  if (kindKey === "MESH" && stage === "CONVERTING_COLLADA_TO_GLTF") return "Converting Collada → glTF 2.0…";
+  if (kindKey === "MESH" && isColladaSource) return "Upload Converted Mesh to Grid (" + costLabel + ")";
+  return "Upload " + kind.shortLabel + " to Grid (" + costLabel + ")";
+}
+// Android's isReadyForGridUpload, reduced to the mockup's sample set.
+function uploadIsReady(kindKey, stage, sample) {
+  if (!sample || sample.broken) return false;
+  if (kindKey === "MESH") {
+    if (sample.collada) return stage === "GLTF_READY";
+    return stage === "DIRECT_GLTF_READY";
+  }
+  return true;
+}
+// The mockup's sample files — one per inspection shape Android shows,
+// plus the deliberately broken .dae that exercises CONVERSION_FAILED.
+// Inspection payloads mirror Android's AssetInspection fields exactly
+// (format labels, POT rule, 30s sound / 60s animation limits, the
+// LSL 8-line snippet cap). Sizes are the sample payloads; the mesh
+// telemetry numbers are the converted model's measured figures.
+const UPLOAD_SAMPLES = [
+  { file: "sunset-lamp.dae", kind: "MESH", size: 2516582, magic: "<COLLADA", collada: true,
+    mesh: { sourceUpAxis: "Z_UP", unitMeter: 1.0, authoringTool: "Blender 4.2", glbBytes: 1887436, materials: 3, conversionMs: 142, faces: 4, verts: 1284, tris: 2412, llMeshBytes: 1153433, healthy: true, anomalies: [], gltfJson: "{\n  \"asset\": { \"version\": \"2.0\", \"generator\": \"Linkpoint ColladaToGltf\" },\n  \"scene\": 0,\n  \"scenes\": [ { \"nodes\": [ 0 ] } ],\n  \"nodes\": [ { \"mesh\": 0, \"name\": \"Sunset Lamp\" } ],\n  \"meshes\": [ { \"name\": \"Sunset Lamp\", \"primitives\": [ { \"attributes\": { \"POSITION\": 0, \"NORMAL\": 1, \"TEXCOORD_0\": 2 }, \"indices\": 3, \"material\": 0 } ] } ],\n  \"materials\": [ { \"name\": \"Brass\", \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.72, 0.55, 0.26, 1.0 ], \"metallicFactor\": 1.0, \"roughnessFactor\": 0.35 } } ]\n}" } },
+  { file: "avatar-mesh.glb", kind: "MESH", size: 3250585, magic: "glTF", collada: false,
+    mesh: { sourceUpAxis: null, unitMeter: null, authoringTool: null, glbBytes: 3250585, materials: 2, conversionMs: null, faces: 6, verts: 4096, tris: 7808, llMeshBytes: 2306867, healthy: true, anomalies: [], gltfJson: null } },
+  { file: "broken-mesh.dae", kind: "MESH", size: 184320, magic: "<COLLADA", collada: true, broken: true, mesh: null },
+  { file: "grass-texture.png", kind: "IMAGE", size: 1468006, magic: "PNG",
+    image: { format: "PNG", w: 1024, h: 1024, pot: true } },
+  { file: "banner-512x300.jpg", kind: "IMAGE", size: 98304, magic: "JPEG",
+    image: { format: "JPEG", w: 512, h: 300, pot: false } },
+  { file: "wave-hello.bvh", kind: "ANIMATION", size: 245760, magic: "HIERARCHY",
+    animation: { format: "Biovision Hierarchy (.bvh)", joints: 12, frames: 60, duration: 2.0, priority: null, warning: null } },
+  { file: "chime.wav", kind: "SOUND", size: 88200, magic: "RIFF/WAVE",
+    sound: { format: "RIFF WAVE (.wav)", channels: 1, sampleRate: 44100, bits: 16, duration: 1.0, warning: null } },
+  { file: "long-clip.wav", kind: "SOUND", size: 6240000, magic: "RIFF/WAVE",
+    sound: { format: "RIFF WAVE (.wav)", channels: 2, sampleRate: 48000, bits: 16, duration: 32.5, warning: "Clip is 32.5s; Second Life limits sound uploads to 30 seconds." } },
+  { file: "brass-pbr.json", kind: "MATERIAL", size: 2150, magic: "pbrMetallicRoughness",
+    material: { baseColor: [0.72, 0.55, 0.26, 1.00], metallic: 1.00, roughness: 0.35, alphaMode: "OPAQUE" } },
+  { file: "greet.lsl", kind: "TEXT", size: 612, magic: "default/state_entry",
+    text: { isLsl: true, lines: 24, chars: 612, snippet: "default\n{\n    state_entry()\n    {\n        llSay(0, \"Hello, world!\");\n    }\n\n    touch_start(integer total_number)" } },
+];
 // The mockup's sample captured reports — the same three in both
 // renderers (check.py asserts them identical). R1 is the previous
 // session's fatal crash (the piece-3 dialog's report, pending); R2
@@ -3574,6 +3879,17 @@ class Component extends DCLogic {
     offlineRunning: true, offlinePort: 9000, offlineUser: { firstName: "Jane", lastName: "Doe" },
     offlineAccountModal: false, offlineAccountFirstName: "Jane", offlineAccountLastName: "Doe", offlineAccountPassword: "",
     oarFile: "A1_Grid_Region_v2.oar", oarRegionName: "Welcome Island", oarCoords: "1000, 1000", oarPrims: 1420, oarImporting: false,
+    // D259 (P4): the Local Asset Upload Studio — Android's
+    // AssetUploadScreen state, same names where they map. The grid
+    // capability is the local grid itself (offlineRunning): the studio
+    // converts and saves .glb locally while the grid is stopped, and
+    // uploads only while it runs (the mockup's hasUploadCap).
+    uploadStudioOpen: false, uploadKind: "MESH", uploadFile: null, uploadStage: "NO_FILE",
+    uploadName: "", uploadDesc: "Uploaded from Linkpoint",
+    uploadPermModify: true, uploadPermCopy: true, uploadPermTransfer: true,
+    uploadConvertYUp: true, uploadConvertUnitScale: true,
+    uploadUploading: false, uploadError: null, uploadParseError: null, uploadNotice: null,
+    uploadReceipts: [], uploadShowGltfJson: false,
     assetName: "Grass Texture", assetType: "Texture", localAssets: [
       { id: "ast-1", name: "Grass Texture 1024", type: "Texture", size: "2.1 MB", uuid: "e84d72a9-1102-4211-9a99-0a8811f3d82a" },
       { id: "ast-2", name: "Ambient Forest Sound", type: "Sound", size: "512 KB", uuid: "f32a0018-912c-491a-b118-2993881023a1" }
@@ -4014,6 +4330,12 @@ class Component extends DCLogic {
     // unless the user is typing in its amount/note field, where Back
     // cancels the edit instead (D239 rule).
     if (this.state.payOpen && !this.state.textEntry) { this.closePay(); return; }
+    // D259 (P4): the upload studio is the topmost overlay too — RSK
+    // dismisses it, unless a text edit is in flight (then RSK cancels
+    // the edit, the textEntry branch below). React has this branch;
+    // vanilla was missing it (flip RSK fell through to the screen
+    // stack instead of closing the studio) — fixed in recovery.
+    if (this.state.uploadStudioOpen && !this.state.textEntry) { this.closeUploadStudio(); return; }
     if (this.state.dialog) { this.set("dialog", null); return; }
     if (this.state.softKeyMenu) { this.closeSoftKeyMenu(); return; }
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
@@ -4288,6 +4610,185 @@ class Component extends DCLogic {
   }
   closeBugReport() {
     this.setState({ bugOpen: false, bugSent: false, bugTitle: "", bugNotes: "", bugScene: true, bugSnap: true });
+  }
+  // D259 (P4): the Local Asset Upload Studio — Android's
+  // AssetUploadScreen as a sheet on Offline Grid. The mockup's file
+  // picker is the sample list (UPLOAD_SAMPLES); picking a file runs
+  // the same transitions Android's ingestPickedUri runs — a .dae
+  // converts (CONVERTING → GLTF_READY / CONVERSION_FAILED), a .glb
+  // validates (→ DIRECT_GLTF_READY), everything else inspects in
+  // place. Conversion and upload are simulated with one timer slot
+  // (this.uploadT, the D253 updateT idiom); the grid-off check at
+  // upload completion is the mockup's failure path.
+  uploadKindForType(type) {
+    const t = String(type || "").toLowerCase();
+    if (t.indexOf("texture") !== -1 || t.indexOf("image") !== -1) return "IMAGE";
+    if (t.indexOf("sound") !== -1 || t.indexOf("audio") !== -1) return "SOUND";
+    if (t.indexOf("anim") !== -1) return "ANIMATION";
+    if (t.indexOf("material") !== -1) return "MATERIAL";
+    if (t.indexOf("notecard") !== -1 || t.indexOf("script") !== -1 || t.indexOf("lsl") !== -1) return "TEXT";
+    return "MESH";
+  }
+  uploadFirstSampleForKind(kind) {
+    const s = UPLOAD_SAMPLES.find((x) => x.kind === kind);
+    return s ? s.file : null;
+  }
+  openUploadStudio(prefill) {
+    if (this.uploadT) { clearTimeout(this.uploadT); this.uploadT = null; }
+    const p = prefill || {};
+    let kind = p.kind || "MESH";
+    let file = p.file || null;
+    let name = p.name || "";
+    let stage = "NO_FILE";
+    if (file) {
+      const sample = UPLOAD_SAMPLES.find((x) => x.file === file);
+      if (sample) {
+        kind = uploadDetectKind(sample.file, sample.magic, kind);
+        // Android derives the asset name from the picked file's stem
+        // (MeshUploadDialog: substringBeforeLast('.')); a prefill name
+        // wins, otherwise the stem fills it — React does the same.
+        if (!name) name = sample.file.replace(/\.[^.]+$/, "");
+        // A prefilled file arrives already inspected; the stage follows
+        // the pick transition without the timer — a .dae still needs
+        // its conversion run, a .glb is direct-ready, anything else is
+        // ready as picked.
+        stage = sample.collada ? "COLLADA_LOADED_PENDING_CONVERSION" : (sample.kind === "MESH" ? "DIRECT_GLTF_READY" : "NO_FILE");
+      }
+    }
+    this.setState({ uploadStudioOpen: true, uploadKind: kind, uploadFile: file, uploadStage: stage, uploadName: name, uploadDesc: UPLOAD_DEFAULT_DESC, uploadUploading: false, uploadError: null, uploadParseError: null, uploadNotice: null, uploadShowGltfJson: false });
+    this.focusUploadPrimary();
+  }
+  closeUploadStudio() {
+    if (this.uploadT) { clearTimeout(this.uploadT); this.uploadT = null; }
+    this.setState({ uploadStudioOpen: false, uploadUploading: false, uploadShowGltfJson: false });
+  }
+  setUploadKind(key) {
+    if (!UPLOAD_KINDS.find((k) => k.key === key) || key === this.state.uploadKind) return;
+    if (this.uploadT) { clearTimeout(this.uploadT); this.uploadT = null; }
+    this.setState({ uploadKind: key, uploadFile: null, uploadStage: "NO_FILE", uploadUploading: false, uploadError: null, uploadParseError: null, uploadNotice: null, uploadShowGltfJson: false });
+  }
+  pickUploadFile(fileName) {
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === fileName);
+    if (!sample) return;
+    if (this.uploadT) { clearTimeout(this.uploadT); this.uploadT = null; }
+    const kind = uploadDetectKind(sample.file, sample.magic, this.state.uploadKind);
+    const stem = sample.file.indexOf(".") !== -1 ? sample.file.substring(0, sample.file.lastIndexOf(".")) : sample.file;
+    const base = { uploadKind: kind, uploadFile: sample.file, uploadName: stem.slice(0, UPLOAD_MAX_NAME), uploadUploading: false, uploadError: null, uploadParseError: null, uploadNotice: null, uploadShowGltfJson: false };
+    if (sample.kind === "MESH") {
+      // Android auto-runs the conversion on ingest: a .dae converts,
+      // a direct .glb validates, a broken .dae fails — all through the
+      // same CONVERTING stage, completed on the timer.
+      this.setState(Object.assign(base, { uploadStage: "CONVERTING_COLLADA_TO_GLTF" }));
+      const self = this;
+      this.uploadT = setTimeout(() => {
+        if (sample.broken) {
+          self.setState({ uploadStage: "CONVERSION_FAILED", uploadParseError: "Collada (.dae) → glTF 2.0 conversion failed." });
+        } else if (sample.collada) {
+          const m = sample.mesh;
+          self.setState({ uploadStage: "GLTF_READY", uploadNotice: "Converted Collada (.dae) → glTF 2.0 (.glb, " + uploadFormatByteSize(m.glbBytes) + ") in " + m.conversionMs + " ms." });
+        } else {
+          self.setState({ uploadStage: "DIRECT_GLTF_READY", uploadNotice: "Validated glTF 2.0 mesh (" + sample.mesh.tris + " triangles)." });
+        }
+      }, 600);
+    } else {
+      this.setState(Object.assign(base, { uploadStage: "NO_FILE" }));
+    }
+  }
+  runUploadConversion() {
+    const s = this.state;
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === s.uploadFile);
+    if (!sample || !sample.collada) return;
+    if (s.uploadStage !== "COLLADA_LOADED_PENDING_CONVERSION" && s.uploadStage !== "CONVERSION_FAILED" && s.uploadStage !== "GLTF_READY") return;
+    if (this.uploadT) { clearTimeout(this.uploadT); this.uploadT = null; }
+    this.setState({ uploadStage: "CONVERTING_COLLADA_TO_GLTF", uploadParseError: null, uploadNotice: null });
+    const self = this;
+    this.uploadT = setTimeout(() => {
+      if (sample.broken) {
+        self.setState({ uploadStage: "CONVERSION_FAILED", uploadParseError: "Collada (.dae) → glTF 2.0 conversion failed." });
+      } else {
+        const m = sample.mesh;
+        self.setState({ uploadStage: "GLTF_READY", uploadNotice: "Converted Collada (.dae) → glTF 2.0 (.glb, " + uploadFormatByteSize(m.glbBytes) + ") in " + m.conversionMs + " ms." });
+      }
+    }, 600);
+  }
+  toggleUploadConvertOpt(which) {
+    const s = this.state;
+    const key = which === "yUp" ? "uploadConvertYUp" : "uploadConvertUnitScale";
+    const next = !s[key];
+    const patch = {};
+    patch[key] = next;
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === s.uploadFile);
+    // Android: an options change on a loaded Collada source drops the
+    // stage back to pending-conversion with the re-convert notice.
+    if (sample && sample.collada) {
+      patch.uploadStage = "COLLADA_LOADED_PENDING_CONVERSION";
+      patch.uploadNotice = "Conversion options updated — tap Convert .dae → glTF 2.0 before uploading.";
+    }
+    this.setState(patch);
+  }
+  toggleUploadPerm(which) {
+    const s = this.state;
+    let modify = s.uploadPermModify, copy = s.uploadPermCopy, transfer = s.uploadPermTransfer;
+    if (which === "modify") modify = !modify;
+    if (which === "copy") copy = !copy;
+    if (which === "transfer") transfer = !transfer;
+    // Android's interlock, same as the mask fallback: Copy and
+    // Transfer can never both be off — the other flips on.
+    if (!copy && !transfer) {
+      if (which === "copy") transfer = true;
+      else copy = true;
+    }
+    this.setState({ uploadPermModify: modify, uploadPermCopy: copy, uploadPermTransfer: transfer });
+  }
+  toggleUploadGltfJson() {
+    this.setState((st) => ({ uploadShowGltfJson: !st.uploadShowGltfJson }));
+  }
+  saveUploadGlb() {
+    const s = this.state;
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === s.uploadFile);
+    const mesh = sample && sample.mesh;
+    if (!mesh || !mesh.glbBytes) return;
+    const note = "Saved converted glTF 2.0 binary (" + uploadFormatByteSize(mesh.glbBytes) + ").";
+    this.setState({ uploadNotice: note });
+    this.notify(note);
+  }
+  submitUpload() {
+    const s = this.state;
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === s.uploadFile);
+    const kind = UPLOAD_KINDS.find((k) => k.key === s.uploadKind) || UPLOAD_KINDS[0];
+    if (!uploadIsReady(s.uploadKind, s.uploadStage, sample) || s.uploadUploading || !s.offlineRunning) return;
+    const cleanName = ((s.uploadName || "").trim() || "Uploaded Asset").slice(0, UPLOAD_MAX_NAME);
+    this.setState({ uploadUploading: true, uploadError: null });
+    const self = this;
+    this.uploadT = setTimeout(() => {
+      if (!self.state.offlineRunning) {
+        self.setState({ uploadUploading: false, uploadError: "Asset upload failed — the local grid stopped during upload." });
+        return;
+      }
+      const receipt = { kind: s.uploadKind, name: cleanName, uuid: "u" + Math.random().toString(16).substr(2, 8) + "-4000-8000-100000000000", convertedFromCollada: !!(sample && sample.collada) };
+      const newAst = { id: "ast-" + Date.now(), name: cleanName, type: kind.shortLabel, size: uploadFormatByteSize(sample.size), uuid: receipt.uuid };
+      const note = "Uploaded \"" + cleanName + "\" to " + kind.folderLabel + ".";
+      self.setState((st) => ({ uploadUploading: false, uploadError: null, uploadNotice: note, uploadReceipts: [receipt, ...(st.uploadReceipts || [])].slice(0, UPLOAD_MAX_RECEIPTS), localAssets: [newAst, ...(st.localAssets || [])] }));
+      self.notify(note);
+    }, 900);
+  }
+  copyUploadUuid(uuid) {
+    const note = "Copied UUID " + uuid + " to clipboard.";
+    this.setState({ uploadNotice: note });
+    this.notify(note);
+  }
+  focusUploadPrimary() {
+    const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+    schedule(() => {
+      if (!this.state.uploadStudioOpen) return;
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[data-upload-studio]') : null;
+      if (!dlg) return;
+      const primaryEl = dlg.querySelector('[data-primary="true"]');
+      if (primaryEl && typeof primaryEl.focus === "function") { primaryEl.focus(); return; }
+      const focusables = this.dialogFocusables(dlg);
+      if (focusables.length > 0 && typeof focusables[0].focus === "function") focusables[0].focus();
+      else if (typeof dlg.focus === "function") dlg.focus();
+    });
   }
   sendBugReportEmail() {
     if (!bugReportCanSend(this.state.bugTitle, this.state.bugNotes)) return;
@@ -4842,6 +5343,8 @@ class Component extends DCLogic {
       else if (this.state.crashOpen) { e.preventDefault(); e.stopPropagation(); this.closeCrashDialog(); }
       // D254 (M5 piece 1): Escape closes the bug-report modal.
       else if (this.state.bugOpen) { e.preventDefault(); e.stopPropagation(); this.closeBugReport(); }
+      // D259 (P4): Escape closes the upload studio sheet.
+      else if (this.state.uploadStudioOpen) { e.preventDefault(); e.stopPropagation(); this.closeUploadStudio(); }
       else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       return;
@@ -4854,7 +5357,7 @@ class Component extends DCLogic {
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it. D253: the update sheet
     // joins the same rule — one overlay is ever open.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -6713,6 +7216,189 @@ class Component extends DCLogic {
       };
     })();
 
+    // D259 (P4): the Local Asset Upload Studio — Android's
+    // AssetUploadScreen (MeshUploadDialog.kt + AssetUploadPreviewCards.kt)
+    // as a sheet on Offline Grid. Same sheet shape as the D252 pay /
+    // D253 update / D254 bug-report flow modals: role=dialog,
+    // aria-modal, focus trap, Escape. The studio is the Offline Grid
+    // asset centre's real flow now: ADD opens it (prefilled from the
+    // centre's title/type fields), per-asset UPLOAD TO SL opens it
+    // prefilled from the row. The grid capability is the local grid
+    // itself (offlineRunning): converting + Save .glb work while the
+    // grid is stopped; the grid upload needs it running. The mockup
+    // simulates conversion (600ms) and upload (900ms) on one timer;
+    // the upload fails if the grid stops mid-flight.
+    const uploadStudio = (() => {
+      if (!s.uploadStudioOpen) return null;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const btnStyle = (primary, disabled) => M(dbBase, primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : null,
+        disabled ? { opacity: 0.5, cursor: "default" } : null);
+      const switchStyle = (on) => ({ width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 });
+      const knobStyle = (on) => ({ position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" });
+      const kind = UPLOAD_KINDS.find((k) => k.key === s.uploadKind) || UPLOAD_KINDS[0];
+      const sample = UPLOAD_SAMPLES.find((x) => x.file === s.uploadFile) || null;
+      const isCollada = !!(sample && sample.collada);
+      const stage = s.uploadStage || "NO_FILE";
+      const stageBadge = UPLOAD_STAGES[stage] || "Idle";
+      const stageAccent = (stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY") ? "ok" : stage === "CONVERSION_FAILED" ? "err" : stage === "CONVERTING_COLLADA_TO_GLTF" ? "pri" : stage === "COLLADA_LOADED_PENDING_CONVERSION" ? "warn" : "sec2";
+      const gridOn = !!s.offlineRunning;
+      const chipStyle = (on) => ({ display: "flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 12px", borderRadius: V.rs, border: "1px solid " + (on ? V.pri : V.outv), background: on ? V.priC : V.surf2, color: on ? V.onpriC : V.ink, font: "700 11px/1 " + t.font, letterSpacing: ".1em", cursor: "pointer", flex: "none" });
+      const kinds = UPLOAD_KINDS.map((k) => ({ key: k.key, shortLabel: k.shortLabel, icon: k.icon, active: k.key === kind.key, chipStyle: chipStyle(k.key === kind.key), pick: () => this.setUploadKind(k.key), pickKeyDown: kd(() => this.setUploadKind(k.key)) }));
+      const files = UPLOAD_SAMPLES.filter((x) => x.kind === kind.key).map((x) => ({ file: x.file, sizeLabel: uploadFormatByteSize(x.size), selected: s.uploadFile === x.file, rowStyle: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", minHeight: "44px", padding: "8px 10px", borderRadius: V.rs, border: "1px solid " + (s.uploadFile === x.file ? V.pri : V.outv), background: s.uploadFile === x.file ? V.priC : V.bg, color: s.uploadFile === x.file ? V.onpriC : V.ink, cursor: "pointer" }, pick: () => this.pickUploadFile(x.file), pickKeyDown: kd(() => this.pickUploadFile(x.file)) }));
+      // Android's 3-step pipeline pills (PreviewCards): step 1 is done
+      // once a file is picked, step 2 once the glTF is ready, step 3
+      // once the LLMesh payload exists at a ready stage.
+      const stepStyle = (done, active) => ({ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: "4px", padding: "6px", borderRadius: V.rs, border: "1px solid " + (done ? V.ok : active ? V.pri : V.outv), background: done ? "transparent" : active ? V.priC : V.bg, color: V.ink });
+      const stepNumStyle = (done, active) => ({ font: "700 11px/1 " + t.font, color: done ? V.ok : active ? V.onpriC : V.ink2, flex: "none" });
+      const steps = [
+        { n: "1", label: isCollada ? "Collada .dae" : "glTF Source", done: !!sample, active: stage === "COLLADA_LOADED_PENDING_CONVERSION", pillStyle: stepStyle(!!sample, stage === "COLLADA_LOADED_PENDING_CONVERSION"), numStyle: stepNumStyle(!!sample, stage === "COLLADA_LOADED_PENDING_CONVERSION") },
+        { n: "2", label: "glTF 2.0 .glb", done: stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY", active: stage === "CONVERTING_COLLADA_TO_GLTF", pillStyle: stepStyle(stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY", stage === "CONVERTING_COLLADA_TO_GLTF"), numStyle: stepNumStyle(stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY", stage === "CONVERTING_COLLADA_TO_GLTF") },
+        { n: "3", label: "Grid LLMesh", done: !!(sample && sample.mesh && sample.mesh.llMeshBytes) && (stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY"), active: false, pillStyle: stepStyle(!!(sample && sample.mesh && sample.mesh.llMeshBytes) && (stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY"), false), numStyle: stepNumStyle(!!(sample && sample.mesh && sample.mesh.llMeshBytes) && (stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY"), false) },
+      ];
+      // Android's telemetry rows (PreviewCards): the converted .dae
+      // shows the conversion figures; a direct .glb shows the source
+      // payload instead. Shown only at a ready stage — during
+      // conversion there is no inspection yet, exactly as in Android.
+      const telemetry = [];
+      if (sample && sample.mesh && (stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY")) {
+        const m = sample.mesh;
+        if (isCollada) {
+          telemetry.push({ label: "Source Axis / Unit", value: m.sourceUpAxis + " · " + m.unitMeter.toFixed(1) + "m (" + m.authoringTool + ")" });
+          telemetry.push({ label: "glTF 2.0 Binary (.glb)", value: uploadFormatByteSize(m.glbBytes) + " · " + m.materials + " material(s) · " + m.conversionMs + " ms" });
+        } else {
+          telemetry.push({ label: "Source Payload", value: uploadFormatByteSize(sample.size) });
+        }
+        telemetry.push({ label: "Geometry", value: m.faces + " face(s) · " + m.verts + " verts · " + m.tris + " tris" });
+        telemetry.push({ label: "Grid LLMesh Payload", value: uploadFormatByteSize(m.llMeshBytes) });
+      }
+      const diagHealthy = !!(sample && sample.mesh && sample.mesh.healthy);
+      const diagText = diagHealthy
+        ? "3D Pre-Flight Check: Normals, winding, and UV coordinates look healthy."
+        : "3D Pre-Flight Warning: " + ((sample && sample.mesh && sample.mesh.anomalies) || []).join(", ");
+      // Android's NonMeshAssetInspectionCard, per kind — rows are the
+      // exact TelemetryStatRow pairs; the image preview is a stand-in
+      // swatch in the mockup (no decoded bitmap here), the material
+      // swatch is the sample's base colour.
+      let inspection = null;
+      if (sample && sample.kind !== "MESH") {
+        if (sample.kind === "IMAGE") {
+          const im = sample.image;
+          inspection = { title: "Image / Texture Pre-Flight", rows: [
+            { label: "Format", value: im.format },
+            { label: "Dimensions", value: (im.w > 0 && im.h > 0) ? (im.w + " × " + im.h + " px" + (im.pot ? " (Power-of-2)" : " (Non-POT, grid may rescale)")) : "—" },
+            { label: "Payload Size", value: uploadFormatByteSize(sample.size) },
+          ], warning: null, preview: { file: sample.file, label: im.w + " × " + im.h }, swatch: null, snippet: null };
+        } else if (sample.kind === "ANIMATION") {
+          const an = sample.animation;
+          inspection = { title: "Animation Pre-Flight", rows: [
+            { label: "Format", value: an.format },
+            ...(an.joints != null ? [{ label: "Skeleton Joints", value: String(an.joints) }] : []),
+            ...(an.frames != null ? [{ label: "Frames", value: String(an.frames) }] : []),
+            ...(an.priority != null ? [{ label: "Priority", value: String(an.priority) }] : []),
+            { label: "Duration", value: uploadFormatDuration(an.duration) },
+            { label: "Payload Size", value: uploadFormatByteSize(sample.size) },
+          ], warning: an.warning, preview: null, swatch: null, snippet: null };
+        } else if (sample.kind === "SOUND") {
+          const so = sample.sound;
+          inspection = { title: "Sound Pre-Flight", rows: [
+            { label: "Format", value: so.format },
+            ...(so.channels != null ? [{ label: "Channels", value: so.channels === 1 ? "Mono (1)" : so.channels === 2 ? "Stereo (2)" : String(so.channels) }] : []),
+            ...(so.sampleRate != null ? [{ label: "Sample Rate", value: so.sampleRate + " Hz" }] : []),
+            ...(so.bits != null ? [{ label: "Bit Depth", value: so.bits + "-bit" }] : []),
+            { label: "Duration", value: uploadFormatDuration(so.duration) },
+            { label: "Payload Size", value: uploadFormatByteSize(sample.size) },
+          ], warning: so.warning, preview: null, swatch: null, snippet: null };
+        } else if (sample.kind === "MATERIAL") {
+          const ma = sample.material;
+          const bc = ma.baseColor;
+          inspection = { title: "PBR Material Pre-Flight", rows: [
+            { label: "Metallic / Roughness", value: ma.metallic.toFixed(2) + " / " + ma.roughness.toFixed(2) },
+            { label: "Alpha Mode", value: ma.alphaMode },
+            { label: "Payload Size", value: uploadFormatByteSize(sample.size) },
+          ], warning: null, preview: null, swatch: null, swatchStyle: { width: "24px", height: "24px", borderRadius: "12px", background: "rgb(" + Math.round(bc[0] * 255) + ", " + Math.round(bc[1] * 255) + ", " + Math.round(bc[2] * 255) + ")", border: "1px solid " + V.outv, flex: "none" }, swatchLabel: "Base Color RGBA(" + bc[0].toFixed(2) + ", " + bc[1].toFixed(2) + ", " + bc[2].toFixed(2) + ", " + bc[3].toFixed(2) + ")", snippet: null };
+        } else if (sample.kind === "TEXT") {
+          const tx = sample.text;
+          inspection = { title: tx.isLsl ? "LSL Script Pre-Flight" : "Notecard Pre-Flight", rows: [
+            { label: "Detected Type", value: tx.isLsl ? "LSL Script (.lsl)" : "Notecard (.txt)" },
+            { label: "Lines / Characters", value: tx.lines + " lines · " + tx.chars + " chars" },
+            { label: "Payload Size", value: uploadFormatByteSize(sample.size) },
+          ], warning: null, preview: null, swatch: null, snippet: tx.snippet };
+        }
+      }
+      const perms = [
+        { key: "modify", label: "Modify", on: !!s.uploadPermModify, chipStyle: chipStyle(!!s.uploadPermModify), pick: () => this.toggleUploadPerm("modify"), pickKeyDown: kd(() => this.toggleUploadPerm("modify")) },
+        { key: "copy", label: "Copy", on: !!s.uploadPermCopy, chipStyle: chipStyle(!!s.uploadPermCopy), pick: () => this.toggleUploadPerm("copy"), pickKeyDown: kd(() => this.toggleUploadPerm("copy")) },
+        { key: "transfer", label: "Transfer", on: !!s.uploadPermTransfer, chipStyle: chipStyle(!!s.uploadPermTransfer), pick: () => this.toggleUploadPerm("transfer"), pickKeyDown: kd(() => this.toggleUploadPerm("transfer")) },
+      ];
+      const permMask = uploadNextOwnerMask(!!s.uploadPermModify, !!s.uploadPermCopy, !!s.uploadPermTransfer);
+      const ready = uploadIsReady(kind.key, stage, sample);
+      const submitLabel = uploadSubmitLabel(kind.key, stage, isCollada);
+      const submitEnabled = ready && !s.uploadUploading && gridOn;
+      const canConvert = !!(sample && sample.collada && (stage === "COLLADA_LOADED_PENDING_CONVERSION" || stage === "CONVERSION_FAILED" || stage === "GLTF_READY"));
+      const convertLabel = stage === "GLTF_READY" ? "Re-convert to glTF" : "Convert .dae → glTF 2.0";
+      const canSaveGlb = !!(sample && sample.mesh && sample.mesh.glbBytes && (stage === "GLTF_READY" || stage === "DIRECT_GLTF_READY"));
+      const receipts = (s.uploadReceipts || []).map((r) => {
+        const rk = UPLOAD_KINDS.find((k) => k.key === r.kind) || kind;
+        return { line: r.name + " (" + rk.shortLabel + (r.convertedFromCollada ? " · .dae→glTF" : "") + ")", uuid: r.uuid, copyPick: () => this.copyUploadUuid(r.uuid), copyKeyDown: kd(() => this.copyUploadUuid(r.uuid)) };
+      });
+      return {
+        title: "Local Asset Upload Studio",
+        subtitle: "Meshes (.dae → glTF 2.0), Images, Animations, Sounds, Materials & Scripts",
+        kinds, kindTitle: kind.title + " · " + kind.extensions, kindHint: kind.hint,
+        files, fileButtonLabel: sample ? ("Selected: " + sample.file) : ("Choose " + kind.shortLabel + " File…"),
+        isImageKind: kind.key === "IMAGE",
+        parseError: s.uploadParseError || null,
+        isMeshKind: kind.key === "MESH",
+        isCollada,
+        pipelineTitle: isCollada ? "Collada (.dae) → glTF 2.0 Pipeline" : "glTF 2.0 Mesh Pipeline",
+        hasFile: !!sample,
+        steps, stageBadge, stageAccent,
+        stageBadgeStyle: { padding: "3px 8px", borderRadius: V.rs, border: "1px solid " + (stageAccent === "ok" ? V.ok : stageAccent === "err" ? V.err : stageAccent === "pri" ? V.pri : stageAccent === "warn" ? V.warn : V.sec2), background: "transparent", color: stageAccent === "ok" ? V.ok : stageAccent === "err" ? V.err : stageAccent === "pri" ? V.pri : stageAccent === "warn" ? V.warn : V.sec2, font: "700 10px/1 " + t.font, letterSpacing: ".08em", flex: "none" },
+        capStyle: { display: "flex", alignItems: "center", gap: "8px", padding: "8px 10px", borderRadius: V.rs, border: "1px solid " + (gridOn ? V.ok : V.outv), background: gridOn ? "transparent" : V.surf2 },
+        diagStyle: { display: "flex", alignItems: "center", gap: "8px", padding: "8px", marginTop: "8px", borderRadius: V.rs, border: "1px solid " + (diagHealthy ? V.ok : V.err), background: "transparent" },
+        warnStyle: { display: "flex", alignItems: "center", gap: "6px", padding: "8px", marginTop: "8px", borderRadius: V.rs, border: "1px solid " + V.warn, background: "transparent" },
+        converting: stage === "CONVERTING_COLLADA_TO_GLTF",
+        convertingText: "Converting Collada XML geometries, normals, UVs, and materials to binary glTF 2.0 (.glb)…",
+        yUpOn: !!s.uploadConvertYUp, yUpPick: () => this.toggleUploadConvertOpt("yUp"), yUpKeyDown: kd(() => this.toggleUploadConvertOpt("yUp")),
+        yUpSwitchStyle: switchStyle(!!s.uploadConvertYUp), yUpKnobStyle: knobStyle(!!s.uploadConvertYUp),
+        unitScaleOn: !!s.uploadConvertUnitScale, unitScalePick: () => this.toggleUploadConvertOpt("unitScale"), unitScaleKeyDown: kd(() => this.toggleUploadConvertOpt("unitScale")),
+        unitScaleSwitchStyle: switchStyle(!!s.uploadConvertUnitScale), unitScaleKnobStyle: knobStyle(!!s.uploadConvertUnitScale),
+        canConvert, convertLabel, convertPick: () => this.runUploadConversion(), convertKeyDown: kd(() => this.runUploadConversion()),
+        convertStyle: btnStyle(true, stage === "CONVERTING_COLLADA_TO_GLTF"),
+        canSaveGlb, saveGlbPick: () => this.saveUploadGlb(), saveGlbKeyDown: kd(() => this.saveUploadGlb()),
+        saveGlbStyle: btnStyle(false, false),
+        telemetry, hasTelemetry: telemetry.length > 0, diagHealthy, diagText,
+        diagIcon: diagHealthy ? "check-circle" : "alert-triangle",
+        capIcon: gridOn ? "check-circle" : "cloud-off",
+        showGltfJson: !!s.uploadShowGltfJson,
+        gltfJson: (sample && sample.mesh && sample.mesh.gltfJson) || "",
+        gltfToggleLabel: s.uploadShowGltfJson ? "Hide Converted glTF 2.0 JSON" : "Inspect Converted glTF 2.0 JSON",
+        gltfTogglePick: () => this.toggleUploadGltfJson(), gltfToggleKeyDown: kd(() => this.toggleUploadGltfJson()),
+        inspection,
+        capOk: gridOn,
+        capText: gridOn ? ("Grid Ready · NewFileAgentInventory active · Target: " + kind.folderLabel) : "Not connected to a grid — you can still convert .dae → glTF 2.0 and save .glb locally.",
+        photoPick: () => { const im = UPLOAD_SAMPLES.filter((x) => x.kind === "IMAGE")[0]; if (im) this.pickUploadFile(im.file); },
+        photoKeyDown: kd(() => { const im = UPLOAD_SAMPLES.filter((x) => x.kind === "IMAGE")[0]; if (im) this.pickUploadFile(im.file); }),
+        filesPick: () => { const im = UPLOAD_SAMPLES.filter((x) => x.kind === "IMAGE"); const f = im[1] || im[0]; if (f) this.pickUploadFile(f.file); },
+        filesKeyDown: kd(() => { const im = UPLOAD_SAMPLES.filter((x) => x.kind === "IMAGE"); const f = im[1] || im[0]; if (f) this.pickUploadFile(f.file); }),
+        nameVal: s.uploadName || "", nameChange: (e) => this.setState({ uploadName: String(e.target.value || "").slice(0, UPLOAD_MAX_NAME) }),
+        descVal: s.uploadDesc || "", descChange: (e) => this.setState({ uploadDesc: String(e.target.value || "").slice(0, UPLOAD_MAX_DESC) }),
+        perms, permMask,
+        notice: s.uploadNotice || null,
+        uploading: !!s.uploadUploading,
+        uploadingLabel: "Uploading " + kind.shortLabel + " to grid…",
+        uploadError: s.uploadError || null,
+        submitLabel, submitEnabled,
+        submitDisabled: !submitEnabled,
+        submitPick: () => this.submitUpload(), submitKeyDown: kd(() => this.submitUpload()),
+        submitStyle: M(btnStyle(true, !submitEnabled), { marginTop: "12px" }),
+        receipts, hasReceipts: receipts.length > 0,
+        receiptsTitle: "Uploaded to Inventory (" + receipts.length + ")", 
+        closePick: () => this.closeUploadStudio(), closeKeyDown: kd(() => this.closeUploadStudio()),
+        closeStyle: M(btnStyle(false, false), { marginTop: "14px" }),
+      };
+    })();
+
     // D248 (A4 piece 3): the bind dialog — Android's capture AlertDialog
     // + Binding Conflict AlertDialog. It renders in its own sheet (the
     // template block after the system sheet) with the same role=dialog /
@@ -7378,7 +8064,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport, bugReports, crash, crashBanner,
+      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport, bugReports, crash, crashBanner, uploadStudio,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its
@@ -8113,15 +8799,17 @@ importOarBackupKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pre
       assetType: s.assetType || "Texture",
       onAssetNameChange: (e) => this.setState({ assetName: e.target.value }),
       onAssetTypeChange: (e) => this.setState({ assetType: e.target.value }),
+      // D259 (P4): ADD no longer fabricates an asset with a random
+      // UUID and a fixed "1.4 MB" size (the B.20 defect) — it opens
+      // the Upload Studio prefilled from the centre's title/type
+      // fields, and the studio's upload is what registers the asset
+      // with its measured size and returned UUID.
       addLocalAsset: () => {
-        const name = s.assetName || "New Asset";
-        const type = s.assetType || "Texture";
-        const newAst = { id: "ast-" + Date.now(), name, type, size: "1.4 MB", uuid: "a" + Math.random().toString(16).substr(2, 8) + "-4000-8000-100000000000" };
-        this.setState(st => ({ localAssets: [newAst, ...(st.localAssets || [])], assetName: "" }));
-        this.notify("Local Asset Created: " + name);
+        const kind = this.uploadKindForType(s.assetType || "Texture");
+        this.openUploadStudio({ kind, file: this.uploadFirstSampleForKind(kind), name: s.assetName || "" });
       },
-addLocalAssetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const name = this.state.assetName || "New Asset"; const type = this.state.assetType || "Texture"; const newAst = { id: "ast-" + Date.now(), name, type, size: "1.4 MB", uuid: "a" + Math.random().toString(16).substr(2, 8) + "-4000-8000-100000000000" }; this.setState(st => ({ localAssets: [newAst, ...(st.localAssets || [])], assetName: "" })); this.notify("Local Asset Created: " + name); } },
-      localAssets: (s.localAssets || []).map(ast => ({ ...ast, uploadToSL: () => this.notify("Uploading " + ast.name + " (" + ast.uuid + ") to SL Grid..."), uploadToSLKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.notify("Uploading " + ast.name + " (" + ast.uuid + ") to SL Grid..."); } } })),
+addLocalAssetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const kind = this.uploadKindForType(this.state.assetType || "Texture"); this.openUploadStudio({ kind, file: this.uploadFirstSampleForKind(kind), name: this.state.assetName || "" }); } },
+      localAssets: (s.localAssets || []).map(ast => ({ ...ast, uploadToSL: () => { const kind = this.uploadKindForType(ast.type); this.openUploadStudio({ kind, file: this.uploadFirstSampleForKind(kind), name: ast.name }); }, uploadToSLKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const kind = this.uploadKindForType(ast.type); this.openUploadStudio({ kind, file: this.uploadFirstSampleForKind(kind), name: ast.name }); } } })),
       offlineCacheSize: s.offlineCacheSize || 1024,
       onOfflineCacheSizeChange: (e) => this.setState({ offlineCacheSize: parseInt(e.target.value, 10) || 256 }),
       cacheGaugeStyle: { width: Math.min(100, Math.max(5, ((s.offlineCacheSize || 1024) / 100000) * 100)) + "%", height: "100%", background: V.pri, borderRadius: "4px" },

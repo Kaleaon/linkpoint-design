@@ -52,6 +52,19 @@ import {
   bugReportCanSend,
 } from "../data/bugreport.js";
 import {
+  UPLOAD_DEFAULT_DESC,
+  UPLOAD_KINDS,
+  UPLOAD_MAX_DESC,
+  UPLOAD_MAX_NAME,
+  UPLOAD_MAX_RECEIPTS,
+  UPLOAD_SAMPLES,
+  uploadDetectKind,
+  uploadFirstSampleForKind,
+  uploadFormatByteSize,
+  uploadIsReady,
+  uploadKindForType,
+} from "../data/upload.js";
+import {
   decodeSharedTheme,
   encodeSharedTheme,
   readSavedTheme,
@@ -360,6 +373,38 @@ export function useAppState() {
   // The pending crash, shared by the dialog, the Login banner and the
   // auto-open effect — the first pending fatal/native report, or null.
   const pendingCrash = useMemo(() => bugPendingCrash(bugReports), [bugReports]);
+  // D259 (P4, A-list item 10): the Local Asset Upload Studio — Android
+  // AssetUploadLogic.kt + AssetUploadPreviewCards.kt + MeshUploadDialog.kt
+  // ("Local Asset Upload Studio"). uploadStudioOpen gates the sheet;
+  // uploadKind is one of the six UPLOAD_KINDS keys; uploadFile is the
+  // sample file name (the mockup stands in sample files for the device
+  // picker); uploadStage is a MeshConversionStage key; uploadName /
+  // uploadDesc carry Android's 63 / 127 caps; the three perm flags
+  // default on with the Copy/Transfer interlock; the two conversion
+  // toggles default on per ColladaToGltfOptions; uploadUploading is
+  // the 900 ms simulated upload; uploadParseError is the file/convert
+  // failure line, uploadError the grid failure line (kept separate,
+  // like vanilla); uploadReceipts caps at 10, newest first.
+  // uploadTRef is the one conversion/upload timer — the mockup has no
+  // converter or grid to call, so both run on a single setTimeout.
+  const [uploadStudioOpen, setUploadStudioOpen] = useState(false);
+  const [uploadKind, setUploadKindState] = useState("MESH");
+  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadStage, setUploadStage] = useState("NO_FILE");
+  const [uploadName, setUploadNameState] = useState("");
+  const [uploadDesc, setUploadDescState] = useState(UPLOAD_DEFAULT_DESC);
+  const [uploadPermModify, setUploadPermModify] = useState(true);
+  const [uploadPermCopy, setUploadPermCopy] = useState(true);
+  const [uploadPermTransfer, setUploadPermTransfer] = useState(true);
+  const [uploadConvertYUp, setUploadConvertYUp] = useState(true);
+  const [uploadConvertUnitScale, setUploadConvertUnitScale] = useState(true);
+  const [uploadUploading, setUploadUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
+  const [uploadParseError, setUploadParseError] = useState(null);
+  const [uploadNotice, setUploadNotice] = useState(null);
+  const [uploadReceipts, setUploadReceipts] = useState([]);
+  const [uploadShowGltfJson, setUploadShowGltfJson] = useState(false);
+  const uploadTRef = useRef(null);
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -2166,23 +2211,293 @@ export function useAppState() {
     notify("Importing OAR backup " + oarFile + "...");
   }, [oarFile, notify]);
 
-  const addLocalAsset = useCallback(() => {
-    const name = assetName || "New Asset";
-    const type = assetType || "Texture";
-    const newAst = {
-      id: "ast-" + Date.now(),
-      name,
-      type,
-      size: "1.4 MB",
-      uuid:
-        "a" +
+  // D259 (P4): the Local Asset Upload Studio actions — Android's
+  // AssetUploadScreen state machine. openUploadStudio is the single
+  // entry point (the centre ADD button and each asset row's UPLOAD TO
+  // SL); the prefill picks the first sample of the kind so the
+  // decision tree (detectKind) runs live on a real sample — a
+  // prefilled .dae opens at COLLADA_LOADED_PENDING_CONVERSION, a
+  // .glb at DIRECT_GLTF_READY, other kinds at NO_FILE with their
+  // inspection card ready. Conversion (600 ms) and upload (900 ms)
+  // run on the one timer each; the grid-off check at upload
+  // completion reads offlineRunningRef, the same ref the chat send
+  // path uses. The capability pill maps the local grid onto Android's
+  // hasUploadCap: the grid either runs (cap on) or it doesn't, so the
+  // middle branch — connected without NewFileAgentInventory — has no
+  // mockup counterpart.
+  const openUploadStudio = useCallback((prefill) => {
+    const kind = (prefill && prefill.kind) || "MESH";
+    const file = (prefill && prefill.file) || null;
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === file) || null;
+    let stage = "NO_FILE";
+    if (sample && sample.collada)
+      stage = "COLLADA_LOADED_PENDING_CONVERSION";
+    else if (sample && sample.kind === "MESH" && !sample.broken)
+      stage = "DIRECT_GLTF_READY";
+    if (uploadTRef.current) {
+      clearTimeout(uploadTRef.current);
+      uploadTRef.current = null;
+    }
+    setUploadKindState(kind);
+    setUploadFile(file);
+    setUploadStage(stage);
+    setUploadNameState(
+      (prefill && prefill.name) ||
+        (sample ? sample.file.replace(/\.[^.]+$/, "") : "")
+    );
+    setUploadDescState(UPLOAD_DEFAULT_DESC);
+    setUploadPermModify(true);
+    setUploadPermCopy(true);
+    setUploadPermTransfer(true);
+    setUploadConvertYUp(true);
+    setUploadConvertUnitScale(true);
+    setUploadUploading(false);
+    setUploadError(null);
+    setUploadParseError(null);
+    setUploadNotice(null);
+    setUploadShowGltfJson(false);
+    setUploadStudioOpen(true);
+  }, []);
+  const closeUploadStudio = useCallback(() => {
+    if (uploadTRef.current) {
+      clearTimeout(uploadTRef.current);
+      uploadTRef.current = null;
+    }
+    setUploadStudioOpen(false);
+  }, []);
+  const setUploadKind = useCallback((kind) => {
+    if (uploadTRef.current) {
+      clearTimeout(uploadTRef.current);
+      uploadTRef.current = null;
+    }
+    setUploadKindState(kind);
+    setUploadFile(null);
+    setUploadStage("NO_FILE");
+    setUploadError(null);
+    setUploadParseError(null);
+    setUploadNotice(null);
+    setUploadUploading(false);
+  }, []);
+  const pickUploadFile = useCallback(
+    (file) => {
+      const sample = UPLOAD_SAMPLES.find((x) => x.file === file) || null;
+      if (uploadTRef.current) {
+        clearTimeout(uploadTRef.current);
+        uploadTRef.current = null;
+      }
+      setUploadFile(file);
+      setUploadError(null);
+      setUploadParseError(null);
+      setUploadNotice(null);
+      setUploadShowGltfJson(false);
+      setUploadUploading(false);
+      const kind = uploadDetectKind(
+        file,
+        sample ? sample.magic : "",
+        uploadKind
+      );
+      setUploadKindState(kind);
+      setUploadNameState(
+        file.replace(/\.[^.]+$/, "").slice(0, UPLOAD_MAX_NAME)
+      );
+      if (!sample) {
+        setUploadStage("NO_FILE");
+        return;
+      }
+      if (sample.broken) {
+        // Mirror vanilla: a broken .dae fails through the same
+        // CONVERTING stage on the timer, not straight to Error.
+        setUploadStage("CONVERTING_COLLADA_TO_GLTF");
+        uploadTRef.current = setTimeout(() => {
+          uploadTRef.current = null;
+          setUploadStage("CONVERSION_FAILED");
+          setUploadParseError("Collada (.dae) → glTF 2.0 conversion failed.");
+        }, 600);
+        return;
+      }
+      if (sample.collada) {
+        setUploadStage("CONVERTING_COLLADA_TO_GLTF");
+        uploadTRef.current = setTimeout(() => {
+          uploadTRef.current = null;
+          setUploadStage("GLTF_READY");
+          setUploadNotice(
+            "Converted Collada (.dae) → glTF 2.0 (.glb, " +
+              uploadFormatByteSize(sample.mesh.glbBytes) +
+              ") in " +
+              sample.mesh.conversionMs +
+              " ms."
+          );
+        }, 600);
+        return;
+      }
+      if (sample.kind === "MESH") {
+        setUploadStage("DIRECT_GLTF_READY");
+        setUploadNotice(
+          "Validated glTF 2.0 mesh (" + sample.mesh.tris + " triangles)."
+        );
+        return;
+      }
+      setUploadStage("NO_FILE");
+    },
+    [uploadKind]
+  );
+  const runUploadConversion = useCallback(() => {
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === uploadFile) || null;
+    if (!sample || !sample.collada) return;
+    if (
+      uploadStage !== "COLLADA_LOADED_PENDING_CONVERSION" &&
+      uploadStage !== "CONVERSION_FAILED" &&
+      uploadStage !== "GLTF_READY"
+    )
+      return;
+    if (uploadTRef.current) {
+      clearTimeout(uploadTRef.current);
+      uploadTRef.current = null;
+    }
+    setUploadParseError(null);
+    setUploadStage("CONVERTING_COLLADA_TO_GLTF");
+    uploadTRef.current = setTimeout(() => {
+      uploadTRef.current = null;
+      if (sample.broken) {
+        setUploadStage("CONVERSION_FAILED");
+        setUploadParseError("Collada (.dae) → glTF 2.0 conversion failed.");
+      } else {
+        setUploadStage("GLTF_READY");
+        setUploadNotice(
+          "Converted Collada (.dae) → glTF 2.0 (.glb, " +
+            uploadFormatByteSize(sample.mesh.glbBytes) +
+            ") in " +
+            sample.mesh.conversionMs +
+            " ms."
+        );
+      }
+    }, 600);
+  }, [uploadFile, uploadStage]);
+  const toggleUploadConvertOpt = useCallback(
+    (which) => {
+      const sample =
+        UPLOAD_SAMPLES.find((x) => x.file === uploadFile) || null;
+      if (which === "yUp") setUploadConvertYUp((v) => !v);
+      else setUploadConvertUnitScale((v) => !v);
+      if (sample && sample.collada) {
+        if (uploadTRef.current) {
+          clearTimeout(uploadTRef.current);
+          uploadTRef.current = null;
+        }
+        setUploadStage("COLLADA_LOADED_PENDING_CONVERSION");
+        setUploadNotice(
+          "Conversion options updated — tap Convert .dae → glTF 2.0 before uploading."
+        );
+      }
+    },
+    [uploadFile]
+  );
+  const toggleUploadPerm = useCallback(
+    (which) => {
+      if (which === "modify") {
+        setUploadPermModify(!uploadPermModify);
+        return;
+      }
+      if (which === "copy") {
+        const next = !uploadPermCopy;
+        setUploadPermCopy(next);
+        if (!next && !uploadPermTransfer) setUploadPermTransfer(true);
+        return;
+      }
+      const next = !uploadPermTransfer;
+      setUploadPermTransfer(next);
+      if (!next && !uploadPermCopy) setUploadPermCopy(true);
+    },
+    [uploadPermModify, uploadPermCopy, uploadPermTransfer]
+  );
+  const toggleUploadGltfJson = useCallback(() => {
+    setUploadShowGltfJson((v) => !v);
+  }, []);
+  const saveUploadGlb = useCallback(() => {
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === uploadFile) || null;
+    if (!sample || !sample.mesh || !sample.mesh.glbBytes) return;
+    if (
+      uploadStage !== "GLTF_READY" &&
+      uploadStage !== "DIRECT_GLTF_READY"
+    )
+      return;
+    setUploadNotice(
+      "Saved converted glTF 2.0 binary (" +
+        uploadFormatByteSize(sample.mesh.glbBytes) +
+        ")."
+    );
+  }, [uploadFile, uploadStage]);
+  const submitUpload = useCallback(() => {
+    const sample = UPLOAD_SAMPLES.find((x) => x.file === uploadFile) || null;
+    if (!uploadIsReady(uploadKind, uploadStage, sample)) return;
+    if (uploadUploading) return;
+    if (!offlineRunningRef.current) return;
+    if (uploadTRef.current) {
+      clearTimeout(uploadTRef.current);
+      uploadTRef.current = null;
+    }
+    setUploadUploading(true);
+    setUploadError(null);
+    setUploadNotice(null);
+    uploadTRef.current = setTimeout(() => {
+      uploadTRef.current = null;
+      setUploadUploading(false);
+      if (!offlineRunningRef.current) {
+        setUploadError(
+          "Asset upload failed — the local grid stopped during upload."
+        );
+        return;
+      }
+      const kind =
+        UPLOAD_KINDS.find((k) => k.key === uploadKind) || UPLOAD_KINDS[0];
+      const uuid =
+        "u" +
         Math.random().toString(16).substr(2, 8) +
-        "-4000-8000-100000000000",
-    };
-    setLocalAssets((ast) => [newAst, ...ast]);
+        "-4000-8000-100000000000";
+      const name = uploadName || (sample ? sample.file : "Untitled");
+      setUploadReceipts((prev) =>
+        [
+          {
+            name,
+            kind: uploadKind,
+            convertedFromCollada: !!(sample && sample.collada),
+            uuid,
+          },
+          ...prev,
+        ].slice(0, UPLOAD_MAX_RECEIPTS)
+      );
+      setLocalAssets((prev) => [
+        {
+          id: "ast-" + Date.now(),
+          name,
+          type: kind.shortLabel,
+          size: uploadFormatByteSize(sample ? sample.size : 0),
+          uuid,
+        },
+        ...prev,
+      ]);
+      setUploadNotice('Uploaded "' + name + '" to ' + kind.folderLabel + ".");
+    }, 900);
+  }, [uploadFile, uploadKind, uploadStage, uploadUploading, uploadName]);
+  const copyUploadUuid = useCallback((uuid) => {
+    setUploadNotice("Copied UUID " + uuid + " to clipboard.");
+  }, []);
+  const setUploadName = useCallback((v) => {
+    setUploadNameState(String(v || "").slice(0, UPLOAD_MAX_NAME));
+  }, []);
+  const setUploadDesc = useCallback((v) => {
+    setUploadDescState(String(v || "").slice(0, UPLOAD_MAX_DESC));
+  }, []);
+
+  const addLocalAsset = useCallback(() => {
+    const kind = uploadKindForType(assetType);
+    openUploadStudio({
+      kind,
+      file: uploadFirstSampleForKind(kind),
+      name: assetName || "",
+    });
     setAssetName("");
-    notify("Local Asset Created: " + name);
-  }, [assetName, assetType, notify]);
+  }, [assetName, assetType, openUploadStudio]);
 
   const clearOfflineCache = useCallback(() => {
     setOfflineCacheSize(256);
@@ -2939,6 +3254,15 @@ export function useAppState() {
         return;
       }
     }
+    // D259 (P4): the upload studio is the topmost overlay too — RSK
+    // dismisses it on either step, unless a text edit is in flight
+    // (then RSK cancels the edit, the textEntry branch below).
+    if (uploadStudioOpen) {
+      if (!textEntry) {
+        closeUploadStudio();
+        return;
+      }
+    }
     // D254 (M5 piece 1): the bug-report modal is the topmost overlay
     // too — RSK cancels it on either step, unless a text edit is in
     // flight (then RSK cancels the edit, the textEntry branch below).
@@ -3019,7 +3343,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, crashOpen, closeCrashDialog, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, uploadStudioOpen, closeUploadStudio, crashOpen, closeCrashDialog, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -3257,6 +3581,23 @@ export function useAppState() {
       bugLastExport,
       bugSeverityFilter,
       bugExpandedId,
+      uploadStudioOpen,
+      uploadKind,
+      uploadFile,
+      uploadStage,
+      uploadName,
+      uploadDesc,
+      uploadPermModify,
+      uploadPermCopy,
+      uploadPermTransfer,
+      uploadConvertYUp,
+      uploadConvertUnitScale,
+      uploadUploading,
+      uploadError,
+      uploadParseError,
+      uploadNotice,
+      uploadReceipts,
+      uploadShowGltfJson,
       crashOpen,
       crashNotes,
       crashShowTrace,
@@ -3490,6 +3831,19 @@ export function useAppState() {
       setAssetName,
       setAssetType,
       addLocalAsset,
+      openUploadStudio,
+      closeUploadStudio,
+      setUploadKind,
+      pickUploadFile,
+      runUploadConversion,
+      toggleUploadConvertOpt,
+      toggleUploadPerm,
+      toggleUploadGltfJson,
+      saveUploadGlb,
+      submitUpload,
+      copyUploadUuid,
+      setUploadName,
+      setUploadDesc,
       setOfflineCacheSize,
       clearOfflineCache,
       setConsoleLevel,

@@ -5,6 +5,10 @@ import Icon from "../components/Icon.jsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Heading from "../components/Heading.jsx";
+import {
+  uploadFirstSampleForKind,
+  uploadKindForType,
+} from "../data/upload.js";
 
 export default function OfflineGrid() {
   const { state, actions } = useApp();
@@ -673,25 +677,28 @@ export default function OfflineGrid() {
                 </div>
               </div>
               <div
-                onClick={() =>
-                  actions.notify(
-                    "Uploading " +
-                      ast.name +
-                      " (" +
-                      ast.uuid +
-                      ") to SL Grid..."
-                  )
-                }
+                onClick={() => {
+                  // D259 (P4): the row's UPLOAD TO SL opens the Local
+                  // Asset Upload Studio prefilled from the row — the
+                  // kind from the row type, the first sample of that
+                  // kind as the picked file — instead of the old
+                  // toast-only "Uploading … to SL Grid...".
+                  const kind = uploadKindForType(ast.type);
+                  actions.openUploadStudio({
+                    kind,
+                    file: uploadFirstSampleForKind(kind),
+                    name: ast.name,
+                  });
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    actions.notify(
-                      "Uploading " +
-                        ast.name +
-                        " (" +
-                        ast.uuid +
-                        ") to SL Grid..."
-                    );
+                    const kind = uploadKindForType(ast.type);
+                    actions.openUploadStudio({
+                      kind,
+                      file: uploadFirstSampleForKind(kind),
+                      name: ast.name,
+                    });
                   }
                 }}
                 style={{
