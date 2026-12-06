@@ -1125,6 +1125,44 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D270: the CAMERA panel (registry camera) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The body is fixed height, no scroll;
+                   minimise collapses to the bar. -->
+              <sc-if value="{{ cameraPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-camera-panel="true" style="{{ cameraPanel.style }}" onPointerDown="{{ cameraPanel.down }}" onKeyDown="{{ cameraPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ cameraPanel.label }}">
+                  <div style="{{ cameraPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ cameraPanel.name }}</span>
+                    <span onClick="{{ cameraPanel.minimise }}" onKeyDown="{{ cameraPanel.minimiseKeyDown }}" style="{{ cameraPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ cameraPanel.hide }}" onKeyDown="{{ cameraPanel.hideKeyDown }}" style="{{ cameraPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! cameraPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ cameraPanel.setName }}</span>
+                    <span onClick="{{ cameraPanel.reset }}" onKeyDown="{{ cameraPanel.resetKeyDown }}" role="button" tabindex="0" aria-label="Reset camera to default framing" style="{{ cameraPanel.resetStyle }}">RESET</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <sc-for list="{{ cameraPanel.modes }}" as="cm" hint-placeholder-count="2">
+                      <span onClick="{{ cm.pick }}" onKeyDown="{{ cm.pickKeyDown }}" role="button" aria-pressed="{{ cm.active }}" aria-label="Camera mode {{ cm.label }}" tabindex="0" style="{{ cm.style }}">{{ cm.label }}</span>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--ink2,#A7C8BC);width:64px;flex:none">HEADING</span>
+                    <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ cameraPanel.hdgText }}</span>
+                    <span onClick="{{ cameraPanel.hdgLeft }}" onKeyDown="{{ cameraPanel.hdgLeftKeyDown }}" role="button" tabindex="0" aria-label="Heading minus 15 degrees" style="{{ cameraPanel.nudgeStyle }}">◄</span>
+                    <span onClick="{{ cameraPanel.hdgRight }}" onKeyDown="{{ cameraPanel.hdgRightKeyDown }}" role="button" tabindex="0" aria-label="Heading plus 15 degrees" style="{{ cameraPanel.nudgeStyle }}">►</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px">
+                    <span style="font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--ink2,#A7C8BC);width:64px;flex:none">PITCH</span>
+                    <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ cameraPanel.pitchText }}</span>
+                    <span onClick="{{ cameraPanel.pitchUp }}" onKeyDown="{{ cameraPanel.pitchUpKeyDown }}" role="button" tabindex="0" aria-label="Pitch up 10 degrees" style="{{ cameraPanel.nudgeStyle }}">▲</span>
+                    <span onClick="{{ cameraPanel.pitchDown }}" onKeyDown="{{ cameraPanel.pitchDownKeyDown }}" role="button" tabindex="0" aria-label="Pitch down 10 degrees" style="{{ cameraPanel.nudgeStyle }}">▼</span>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2346,6 +2384,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="type" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ textModePickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ textModePickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ cameraPickerRow.pick }}" onKeyDown="{{ cameraPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ cameraPickerRow.label }}" style="{{ cameraPickerRow.rowStyle }}">
+              <i data-lucide="video" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ cameraPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ cameraPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -4143,6 +4186,34 @@ const AUTOMATION_RULES = [
 // choice, recorded).
 const TEXT_MODE_PANEL = { id:"textModePanel", name:"TEXT MODE", set:"Text Mode \u00b7 Default",
   w:200, h:360, x:0, y:384, flipX:0, flipY:0 };
+// D270 (A-list item 11, piece 9): the O1 registry's camera panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT the CAM
+// HUD. It is the EDITOR for the camera the CAM HUD drives (the AO
+// precedent: the HUD stays the compact in-world control — 24x24 orbit
+// grid + ORB/LOOK mode button — and the panel edits the same state
+// with full readouts). The camera model is the mockup's own: cCam is
+// ORBIT or MOUSELOOK, cHdg starts 214 and accumulates without bound
+// (displayed normalised 0-359, the region-readout format), cPitch is
+// clamped -70..+70; the nudge steps are the HUD's exact ±15 heading /
+// ±10 pitch, and RESET restores the full default framing (ORBIT / 214 /
+// 0 — the HUD's reset restores heading + pitch only). The target is the
+// avatar — the mockup's camera orbits the avatar, and no other target
+// exists, so there is no target picker (the skill's one authoritative
+// target). There is NO zoom control: no zoom/distance state exists in
+// either renderer, so a zoom slider would be dead. No Android ground
+// truth exists for this panel (checked: the android seed's WorldRenderer
+// holds no orbit/mouselook/flycam strings, and no camera panel UI) —
+// designed from the mockup's camera model + the SL orbit/mouselook
+// convention + the build-game-camera-controls skill (authoritative
+// target, clamped pitch, reset framing). Defaults are measured, not
+// guessed (d270-measure.cjs): phone/tablet/desktop (192, 512) covers
+// exactly one close, POSER's, at the lowest overlap (51,090 px²) of
+// any single-cover 200x232 seat with all eight sibling panels open —
+// the phone scene holds no zero-close rect; at first layout (only
+// ZHAO + Combat on) the same seat is free. Flip (0, 0) covers exactly
+// one close, Combat Meter's (11,972 px², the D268/D269 flip seat).
+const CAMERA_PANEL = { id:"cameraPanel", name:"CAMERA", set:"Camera \u00b7 Default",
+  w:200, h:232, x:192, y:512, flipX:0, flipY:0 };
 // The nearby objects are the mockup's three non-avatar TARGETS (the PC
 // panel's refreshObjects filters !isAvatar): localId + region-space
 // position are what the scene store knows (formatObjectRow), the name
@@ -4559,6 +4630,11 @@ class Component extends DCLogic {
     textModeSelectedObject: "lamp", textModeHeldObject: null, textModeSelectedLandmark: "home",
     textModeCreated: [], textModeCreatedCount: 0, textModeLandmarkName: "",
     textModeGestureUuid: "", textModeAnimUuid: "", textModeMinimised: false,
+    // D270: the CAMERA panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under CAMERA_PANEL.id. The
+    // camera state itself (cCam / cHdg / cPitch) already exists — the panel
+    // edits it, it mints no new camera state.
+    cameraPanelOpen: false, cameraMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4908,6 +4984,17 @@ class Component extends DCLogic {
   // with the gate on). Nudge is a no-op without a hold — the pure
   // function says so, the button stays enabled like the PC panel's.
   toggleTextModePanel(force) { this.setState(s => ({ textModePanelOpen: force !== undefined ? force : !s.textModePanelOpen })); }
+  // D270: the CAMERA panel actions — all four write the mockup's existing
+  // camera state (cCam / cHdg / cPitch), the same state the CAM HUD's
+  // orbit grid + mode button and the movement pad's cam button write.
+  // Steps + clamp are the HUD's exact numbers: heading ±15 unbounded,
+  // pitch ±10 clamped -70..+70. RESET restores the full default framing
+  // (ORBIT / 214 / 0) and notifies with the HUD reset's exact words.
+  toggleCameraPanel(force) { this.setState(s => ({ cameraPanelOpen: force !== undefined ? force : !s.cameraPanelOpen })); }
+  setCameraMode(mode) { this.setState({ cCam: mode }); }
+  cameraNudgeHdg(dir) { this.setState(st => ({ cHdg: st.cHdg + dir * 15 })); }
+  cameraNudgePitch(dir) { this.setState(st => ({ cPitch: Math.max(-70, Math.min(70, st.cPitch + dir * 10)) })); }
+  cameraReset() { this.setState({ cCam: "ORBIT", cHdg: 214, cPitch: 0 }); this.notify("Camera Reset"); }
   setTextModeNoFetch(on) { this.setState({ textModeNoFetch: on, textModeStatus: on ? "No asset fetch on \u2014 nearby list stays live." : "Assets fetch on." }); }
   selectTextModeObject(id) { this.setState({ textModeSelectedObject: id }); }
   // The pure verb functions speak localIds (1042/1177/1203) — the row id
@@ -9043,6 +9130,80 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.textModePanelOpen ? V.ink : V.ink2 },
     };
+    // D270: the CAMERA panel — a floating docked-model panel (registry
+    // camera), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS/hudOn:
+    // it opens from the picker's LAYOUT PANELS section. Minimised collapses
+    // to the bar (the registry's 48-dp header strip, rendered here as the
+    // bar alone). The body is fixed height, no scroll: set row + mode
+    // pills + heading row + pitch row = 32 + 56 + 56 + 44 + 44 = 232.
+    // The mode pills, heading and pitch readouts share the CAM HUD's
+    // state (cCam / cHdg / cPitch); heading displays normalised 0-359
+    // and pitch carries the region readout's DN / UP / LVL tag.
+    const cameraDef = this.D().keypad ? { x: CAMERA_PANEL.flipX, y: CAMERA_PANEL.flipY } : { x: CAMERA_PANEL.x, y: CAMERA_PANEL.y };
+    const cameraPos = s.hudPos[CAMERA_PANEL.id] || cameraDef;
+    const cameraHdgText = String(((Math.round(s.cHdg) % 360) + 360) % 360).padStart(3, "0") + "\u00b0";
+    const cameraPitchText = Math.round(s.cPitch) + "\u00b0 \u00b7 " + (s.cPitch > 2 ? "DN" : (s.cPitch < -2 ? "UP" : "LVL"));
+    const cameraPanel = s.cameraPanelOpen ? {
+      name: CAMERA_PANEL.name,
+      down: (e) => this.hudDrag(CAMERA_PANEL.id, e, cameraDef),
+      keyDown: (e) => this.hudNudge(CAMERA_PANEL.id, e, cameraDef),
+      label: CAMERA_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleCameraPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleCameraPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ cameraMinimised: !st.cameraMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ cameraMinimised: !st.cameraMinimised })); } },
+      minimised: s.cameraMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: cameraPos.x + "px", top: cameraPos.y + "px", width: CAMERA_PANEL.w + "px",
+        height: s.cameraMinimised ? "auto" : CAMERA_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: CAMERA_PANEL.set,
+      reset: () => this.cameraReset(),
+      resetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.cameraReset(); } },
+      resetStyle: { flex: "none", minHeight: "44px", padding: "0 14px", display: "flex", alignItems: "center", justifyContent: "center",
+        borderRadius: V.rs, background: V.sec2, color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+        font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      modes: ["ORBIT", "MOUSELOOK"].map(m => ({
+        id: m, label: m, active: s.cCam === m,
+        pick: () => this.setCameraMode(m),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setCameraMode(m); } },
+        style: { flex: "1", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: V.rs,
+          border: "1px solid " + (s.cCam === m ? V.pri : V.outv),
+          background: s.cCam === m ? V.pri : "transparent",
+          color: s.cCam === m ? V.onpri : V.ink2,
+          font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      })),
+      hdgText: cameraHdgText,
+      hdgLeft: () => this.cameraNudgeHdg(-1),
+      hdgLeftKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.cameraNudgeHdg(-1); } },
+      hdgRight: () => this.cameraNudgeHdg(1),
+      hdgRightKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.cameraNudgeHdg(1); } },
+      pitchText: cameraPitchText,
+      pitchUp: () => this.cameraNudgePitch(-1),
+      pitchUpKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.cameraNudgePitch(-1); } },
+      pitchDown: () => this.cameraNudgePitch(1),
+      pitchDownKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.cameraNudgePitch(1); } },
+      nudgeStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+        borderRadius: V.rs, background: V.sec2, color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+        font: "700 12px/1 var(--font,'JetBrains Mono')", cursor: "pointer" },
+    } : null;
+    // D270: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the CAMERA panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const cameraPickerRow = {
+      name: "CAMERA",
+      meta: s.cameraPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.cameraPanelOpen ? "Close camera panel" : "Open camera panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleCameraPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleCameraPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.cameraPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -9848,7 +10009,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

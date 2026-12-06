@@ -24,6 +24,7 @@ import {
   TEXT_MODE_PANEL,
   TEXT_MODE_OBJECTS,
   TEXT_MODE_LANDMARKS,
+  CAMERA_PANEL,
   DEVICES,
   TARGETS,
   CSUB,
@@ -3525,6 +3526,356 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D270 (A-list item 11, piece 9): the CAMERA panel — a floating
+          docked-model panel (registry camera), rendered beside the worn
+          HUDs under the same chrome contract: drag-by-title-bar, keyboard
+          nudge, whole-panel clamp, 24x24 close, 44px rows, focus-visible
+          ring. It is NOT in HUDS/hudOn: it opens from the picker's LAYOUT
+          PANELS section. Minimised collapses to the bar (the registry's
+          48-dp header strip, rendered here as the bar alone). The body is
+          fixed height, no scroll: set row + mode pills + heading row +
+          pitch row = 32 + 56 + 56 + 44 + 44 = 232. The mode pills,
+          heading and pitch readouts share the CAM HUD's state (cCam /
+          cHdg / cPitch); heading displays normalised 0-359 and pitch
+          carries the region readout's DN / UP / LVL tag. */}
+      {state.cameraPanelOpen ? (
+        (() => {
+          const cameraDef = DEVICES[state.device]?.keypad
+            ? { x: CAMERA_PANEL.flipX, y: CAMERA_PANEL.flipY }
+            : { x: CAMERA_PANEL.x, y: CAMERA_PANEL.y };
+          const cameraPos = state.hudPos[CAMERA_PANEL.id] || cameraDef;
+          const cameraHdgText =
+            String(((Math.round(state.cHdg) % 360) + 360) % 360).padStart(3, "0") + "°";
+          const cameraPitchText =
+            Math.round(state.cPitch) +
+            "° · " +
+            (state.cPitch > 2 ? "DN" : state.cPitch < -2 ? "UP" : "LVL");
+          const nudgeStyle = {
+            width: "44px",
+            height: "44px",
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: V.rs,
+            background: V.sec2,
+            color: ink(V.sec2, [V.bg, V.onpri, V.ink]),
+            font: "700 12px/1 " + t.font,
+            cursor: "pointer",
+          };
+          return (
+            <div
+              data-camera-panel="true"
+              onPointerDown={(e) => actions.hudDrag(CAMERA_PANEL.id, e, cameraDef)}
+              onKeyDown={(e) => actions.hudNudge(CAMERA_PANEL.id, e, cameraDef)}
+              tabIndex={0}
+              role="group"
+              aria-label={CAMERA_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: cameraPos.x + "px",
+                top: cameraPos.y + "px",
+                width: CAMERA_PANEL.w + "px",
+                height: state.cameraMinimised ? "auto" : CAMERA_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {CAMERA_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleCameraMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleCameraMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={`Close ${CAMERA_PANEL.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleCameraPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleCameraPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.cameraMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {CAMERA_PANEL.set}
+                    </span>
+                    <KInteractive
+                      as="span"
+                      label="Reset camera to default framing"
+                      onClick={() => actions.cameraReset()}
+                      onKeyDown={(e) => verbKey(e, () => actions.cameraReset())}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Reset camera to default framing"
+                      style={{
+                        flex: "none",
+                        minHeight: "44px",
+                        padding: "0 14px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: V.rs,
+                        background: V.sec2,
+                        color: ink(V.sec2, [V.bg, V.onpri, V.ink]),
+                        font: "700 10px/1 " + t.font,
+                        letterSpacing: ".08em",
+                        cursor: "pointer",
+                      }}
+                    >
+                      RESET
+                    </KInteractive>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    {["ORBIT", "MOUSELOOK"].map((m) => {
+                      const active = state.cCam === m;
+                      return (
+                        <KInteractive
+                          as="span"
+                          key={m}
+                          label={"Camera mode " + m}
+                          onClick={() => actions.setCameraMode(m)}
+                          onKeyDown={(e) => verbKey(e, () => actions.setCameraMode(m))}
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={active}
+                          aria-label={"Camera mode " + m}
+                          style={{
+                            flex: "1",
+                            minHeight: "44px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: V.rs,
+                            border: "1px solid " + (active ? V.pri : V.outv),
+                            background: active ? V.pri : "transparent",
+                            color: active ? V.onpri : V.ink2,
+                            font: "700 10px/1 " + t.font,
+                            letterSpacing: ".08em",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {m}
+                        </KInteractive>
+                      );
+                    })}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        font: "700 10px/1 " + t.font,
+                        letterSpacing: ".1em",
+                        color: V.ink2,
+                        width: "64px",
+                        flex: "none",
+                      }}
+                    >
+                      HEADING
+                    </span>
+                    <span style={{ flex: 1, font: "600 12px/1 " + t.font, color: V.ink }}>
+                      {cameraHdgText}
+                    </span>
+                    <KInteractive
+                      as="span"
+                      label="Heading minus 15 degrees"
+                      onClick={() => actions.cameraNudgeHdg(-1)}
+                      onKeyDown={(e) => verbKey(e, () => actions.cameraNudgeHdg(-1))}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Heading minus 15 degrees"
+                      style={nudgeStyle}
+                    >
+                      ◄
+                    </KInteractive>
+                    <KInteractive
+                      as="span"
+                      label="Heading plus 15 degrees"
+                      onClick={() => actions.cameraNudgeHdg(1)}
+                      onKeyDown={(e) => verbKey(e, () => actions.cameraNudgeHdg(1))}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Heading plus 15 degrees"
+                      style={nudgeStyle}
+                    >
+                      ►
+                    </KInteractive>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "0 8px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        font: "700 10px/1 " + t.font,
+                        letterSpacing: ".1em",
+                        color: V.ink2,
+                        width: "64px",
+                        flex: "none",
+                      }}
+                    >
+                      PITCH
+                    </span>
+                    <span style={{ flex: 1, font: "600 12px/1 " + t.font, color: V.ink }}>
+                      {cameraPitchText}
+                    </span>
+                    <KInteractive
+                      as="span"
+                      label="Pitch up 10 degrees"
+                      onClick={() => actions.cameraNudgePitch(-1)}
+                      onKeyDown={(e) => verbKey(e, () => actions.cameraNudgePitch(-1))}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Pitch up 10 degrees"
+                      style={nudgeStyle}
+                    >
+                      ▲
+                    </KInteractive>
+                    <KInteractive
+                      as="span"
+                      label="Pitch down 10 degrees"
+                      onClick={() => actions.cameraNudgePitch(1)}
+                      onKeyDown={(e) => verbKey(e, () => actions.cameraNudgePitch(1))}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Pitch down 10 degrees"
+                      style={nudgeStyle}
+                    >
+                      ▼
+                    </KInteractive>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -4114,6 +4465,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.textModePanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleCameraPanel();
+              }}
+              label={
+                state.cameraPanelOpen
+                  ? "Close camera panel"
+                  : "Open camera panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.cameraPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="video"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                CAMERA
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.cameraPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>

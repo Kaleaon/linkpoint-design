@@ -937,6 +937,43 @@ export const TEXT_MODE_PANEL = {
   flipX: 0,
   flipY: 0,
 };
+// D270 (A-list item 11, piece 9): the O1 registry's camera panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT the CAM
+// HUD. It is the EDITOR for the camera the CAM HUD drives (the AO
+// precedent: the HUD stays the compact in-world control — 24x24 orbit
+// grid + ORB/LOOK mode button — and the panel edits the same state
+// with full readouts). The camera model is the mockup's own: cCam is
+// ORBIT or MOUSELOOK, cHdg starts 214 and accumulates without bound
+// (displayed normalised 0-359, the region-readout format), cPitch is
+// clamped -70..+70; the nudge steps are the HUD's exact ±15 heading /
+// ±10 pitch, and RESET restores the full default framing (ORBIT / 214 /
+// 0 — the HUD's reset restores heading + pitch only). The target is the
+// avatar — the mockup's camera orbits the avatar, and no other target
+// exists, so there is no target picker (the skill's one authoritative
+// target). There is NO zoom control: no zoom/distance state exists in
+// either renderer, so a zoom slider would be dead. No Android ground
+// truth exists for this panel (checked: the android seed's WorldRenderer
+// holds no orbit/mouselook/flycam strings, and no camera panel UI) —
+// designed from the mockup's camera model + the SL orbit/mouselook
+// convention + the build-game-camera-controls skill (authoritative
+// target, clamped pitch, reset framing). Defaults are measured, not
+// guessed (d270-measure.cjs): phone/tablet/desktop (192, 512) covers
+// exactly one close, POSER's, at the lowest overlap (51,090 px²) of
+// any single-cover 200x232 seat with all eight sibling panels open —
+// the phone scene holds no zero-close rect; at first layout (only
+// ZHAO + Combat on) the same seat is free. Flip (0, 0) covers exactly
+// one close, Combat Meter's (11,972 px², the D268/D269 flip seat).
+export const CAMERA_PANEL = {
+  id: "cameraPanel",
+  name: "CAMERA",
+  set: "Camera · Default",
+  w: 200,
+  h: 232,
+  x: 192,
+  y: 512,
+  flipX: 0,
+  flipY: 0,
+};
 export const TEXT_MODE_OBJECTS = [
   { id: "lamp", name: "Sunset Lamp v3", localId: 1042, x: 128, y: 64, z: 21 },
   { id: "door", name: "Roof Access Door", localId: 1177, x: 96, y: 40, z: 21 },

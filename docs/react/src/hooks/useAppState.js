@@ -363,6 +363,12 @@ export function useAppState() {
   const [textModeGestureUuid, setTextModeGestureUuid] = useState("");
   const [textModeAnimUuid, setTextModeAnimUuid] = useState("");
   const [textModeMinimised, setTextModeMinimised] = useState(false);
+  // D270: the CAMERA panel — closed by default (FLOATING, closed per the
+  // registry); its position lives in hudPos under CAMERA_PANEL.id. The
+  // camera state itself (cCam / cHdg / cPitch) already exists — the panel
+  // edits it, it mints no new camera state.
+  const [cameraPanelOpen, setCameraPanelOpen] = useState(false);
+  const [cameraMinimised, setCameraMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2166,6 +2172,29 @@ export function useAppState() {
     []
   );
   const toggleTextModeMinimise = useCallback(() => setTextModeMinimised((s) => !s), []);
+  // D270: the CAMERA panel actions — all four write the mockup's existing
+  // camera state (cCam / cHdg / cPitch), the same state the CAM HUD's
+  // orbit grid + mode button and the movement pad's cam button write.
+  // Steps + clamp are the HUD's exact numbers: heading ±15 unbounded,
+  // pitch ±10 clamped -70..+70. RESET restores the full default framing
+  // (ORBIT / 214 / 0) and notifies with the HUD reset's exact words.
+  const toggleCameraPanel = useCallback(
+    (force) => setCameraPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleCameraMinimise = useCallback(() => setCameraMinimised((s) => !s), []);
+  const setCameraMode = useCallback((mode) => setCCam(mode), []);
+  const cameraNudgeHdg = useCallback((dir) => setCHdg((h) => h + dir * 15), []);
+  const cameraNudgePitch = useCallback(
+    (dir) => setCPitch((p) => Math.max(-70, Math.min(70, p + dir * 10))),
+    []
+  );
+  const cameraReset = useCallback(() => {
+    setCCam("ORBIT");
+    setCHdg(214);
+    setCPitch(0);
+    notify("Camera Reset");
+  }, [notify]);
   const setTextModeNoFetch = useCallback((on) => {
     setTextModeNoFetchState(on);
     setTextModeStatus(on ? "No asset fetch on — nearby list stays live." : "Assets fetch on.");
@@ -3888,6 +3917,8 @@ export function useAppState() {
       textModeGestureUuid,
       textModeAnimUuid,
       textModeMinimised,
+      cameraPanelOpen,
+      cameraMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -4133,6 +4164,12 @@ export function useAppState() {
       textModeGrab,
       textModeRelease,
       textModeNudge,
+      toggleCameraPanel,
+      toggleCameraMinimise,
+      setCameraMode,
+      cameraNudgeHdg,
+      cameraNudgePitch,
+      cameraReset,
       textModeCreateLandmark,
       textModeTeleportLandmark,
       textModePlayGesture,

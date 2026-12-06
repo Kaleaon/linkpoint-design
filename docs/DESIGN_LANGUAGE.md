@@ -1067,7 +1067,7 @@ the four the plan names first, then the rest in registry order.
 | `blacklist` | BLACKLIST | Designed — D267 (sixth) |
 | `automation` | AUTOMATION | Designed — D268 (seventh) |
 | `text_mode` | TEXT MODE | Designed — D269 (eighth) |
-| `camera` | CAMERA | Not designed yet — ninth |
+| `camera` | CAMERA | Designed — D270 (ninth) |
 | `voice` | VOICE | Not designed yet — tenth |
 | `offers` | OFFERS | Not designed yet — eleventh |
 
@@ -1778,6 +1778,88 @@ unmute, unlist, or reset, only the gate and the verbs.
   and the PC panel agree on the shape (one gate + three verb
   families + the status-line contract), so no contradiction
   needed resolving.
+
+#### The CAMERA panel (D270)
+
+The registry's `camera` is the **editor** for the camera the
+CAM HUD drives — the two are related, not merged. The CAM HUD
+stays the compact in-world control: the 24×24 orbit grid
+(▲ ▼ ◄ ►, pitch ±10 clamped −70..+70, heading ±15) plus the
+ORB/LOOK mode button in the floater taskbar (desktop only,
+D119). The panel edits the same state with full readouts; it
+does not hide the HUD, and both can be open — the HUD's mode
+button and the panel's pills always agree, because they write
+the same `cCam`.
+
+- **Contents.** One set, `Camera · Default`, with four rows.
+  The set row carries the set name and a RESET button, which
+  restores the full default framing (ORBIT / 214° / 0°) and
+  notifies `Camera Reset` — the HUD's ↺ restores heading +
+  pitch only, and keeps that behaviour. The mode row carries
+  two segmented pills, ORBIT and MOUSELOOK (44px, active =
+  pri). The heading row reads the live heading, normalised
+  0–359 with the region readout's three-digit format
+  (`214°`), with −15 / +15 nudge buttons (the HUD's exact
+  steps; heading accumulates without bound, like the HUD).
+  The pitch row reads the live pitch with the region
+  readout's tag (`0° · LVL`, DN above +2, UP below −2), with
+  −10 / +10 nudge buttons clamped −70..+70 (the HUD's exact
+  steps and clamp). All four rows are 44px; the body is fixed
+  height, no scroll.
+- **Target.** The avatar — the mockup's camera orbits the
+  avatar, and no other target exists in the mockup, so there
+  is no target picker. This is the skill's one authoritative
+  target (build-game-camera-controls), not a choice the panel
+  offers. Reduced motion is inherited: the parallax already
+  zeroes under `prefers-reduced-motion`, and the panel adds
+  no motion of its own.
+- **Not designed.** There is no zoom control: no
+  zoom/distance state exists in either renderer, so a zoom
+  slider would be dead — the skill's zoom-range item is
+  unimplementable against the mockup's camera, which moves
+  by orbit steps and drag-to-look only. A zoom needs a
+  camera-distance state first, which is a follow-up, not
+  this panel.
+- **Chrome.** The HUD contract from §4.10 above:
+  drag-by-title-bar with the whole-panel clamp (D216),
+  keyboard nudge (D88), 24×24 minimise + close (D212, with
+  the D263 `position:relative` halo fix), 44px rows,
+  focus-visible ring. Minimise collapses to the bar alone
+  (the registry's 48-dp header strip, rendered here as the
+  bar alone). The panel is 200×232.
+- **Defaults, measured (d270-measure.cjs).**
+  Phone/tablet/desktop (192, 512): covers exactly one
+  close, POSER's, at the lowest overlap (51,090 px²) of any
+  single-cover 200×232 seat with all eight sibling panels
+  open — the phone scene holds no zero-close rect; at first
+  layout (only ZHAO + Combat on) the same seat is free.
+  Flip (0, 0): covers exactly one close, Combat Meter's
+  (11,972 px², the D268/D269 flip seat).
+- **Open path** (below the HUD picker's LAYOUT PANELS section,
+  after TEXT MODE): the CAMERA row is a navigation, not a
+  toggle — it opens the panel and closes the picker
+  explicitly in both renderers. It does not join
+  `hudOn`/`HUDS`, and it does not count in the picker
+  button's HUD badge. Escape does not close it (it is a
+  persistent panel, not a modal); the close ×, the minimise
+  button, and the picker row close it, and the close × is
+  D-pad reachable on flip (D239). Back/RSK does not close it
+  either — the registry panels are not in the `goBack` chain,
+  the same as its eight siblings; the close × is the dismiss
+  path.
+- **Android ground truth.** No camera panel UI exists in
+  Linkpoint-Android (checked at the D270 cycle — the android
+  seed's WorldRenderer holds no orbit/mouselook/flycam
+  strings, and no camera panel UI), so the panel is designed
+  from the mockup's own camera model + the SL
+  orbit/mouselook convention + the
+  build-game-camera-controls skill, not ported.
+- **Follow-up, queued not fixed.** The movement pad's cam
+  button reads MOUSE in vanilla and FREE in React for the
+  same MOUSELOOK mode — a naming drift in the shared mode
+  label, noticed while wiring the panel's mode pills to the
+  same state; the panel itself reads ORBIT / MOUSELOOK in
+  both renderers.
 
 ---
 
