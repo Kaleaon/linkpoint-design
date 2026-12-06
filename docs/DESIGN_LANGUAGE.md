@@ -3021,6 +3021,48 @@ Appendix B is complete: all 22 screens have Apple-form notes.
 - **visionOS:** telemetry is a window (A.6); the KPI cards
   are the window's top row, the detail cards below — v1
   keeps the port's single-column order inside the window.
+- **Manual bug report (M5 piece 1, D254).** Android's
+  Diagnostics screen hosts the "Report a Bug" panel
+  (`BugReportUi.kt` at main, 1,771 lines); the design
+  ports the manual form as a stateful flow modal in both
+  renderers (vanilla `bugReport` computed object +
+  `data-bugreport-modal` sheet; React `BugReportModal.jsx`
+  + `data/bugreport.js`), NOT a DIALOGS entry. Fields are
+  Android verbatim: Short summary (120 chars), Steps to
+  reproduce & what happened (1500 chars), Attach Full 3D
+  Scene Report (on), Attach Viewport / Photo Snapshot (on). The
+  transport is EMAIL — `tinker-ai@muse.ai` — per Joe's
+  Dec 4, 2026 ruling (C3: "Use email for Linkpoint bug
+  reports too"); the flow presents the report as going to
+  Tinker's collection either way, never to GitHub. The
+  mockup composes a `mailto:` link (subject "Linkpoint bug
+  report: \<summary\>", body = steps + a diagnostics
+  block with version, grid, layout pack and palette, the
+  scene line "1,204 objects, 812 drawn" from the mockup's
+  sample scene when the scene toggle is on, an
+  attach-a-screenshot line when the snapshot toggle is on,
+  and Android's redacted-item list verbatim (tense adapted:
+  Android's post-crash sentence says "were redacted
+  automatically"; the compose-time form says "are redacted
+  automatically"); the user's mail
+  app sends it, and the sent view shows the composed
+  email with the mailto anchor. SEND VIA EMAIL is the
+  data-primary action (sending mail is not destructive)
+  and is gated on the report having words — a summary or
+  steps — the attach toggles alone do not satisfy the
+  gate, because the mockup cannot attach files. Entry
+  points, all opening the same modal: Help > Report Bug,
+  the Settings ABOUT card's REPORT A BUG, and a REPORT A
+  BUG card on this screen (both AGNI/ADITI sub-views) in
+  vanilla plus a REPORT A BUG button beside COPY TELEMETRY
+  in React. Escape / RSK close it, Tab stays inside, focus
+  starts on the primary and returns to the trigger; the
+  sheet caps at 82% height with its own scroll so the form
+  fits the 320×533 flip frame. Not in this piece (queued):
+  Save Snapshot + the Captured Reports list, the
+  Automatic Bug Reporting settings panel, and the
+  post-crash dialog + login banner — those need a reports
+  store and a sample crash, and land as M5 pieces 2–3.
 
 ### B.20 Offline Grid (`OfflineGrid.jsx`, 767 lines) — local OpenSim control
 

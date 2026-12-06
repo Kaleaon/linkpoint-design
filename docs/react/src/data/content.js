@@ -2096,7 +2096,7 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
           },
           {
             label: "REPORT A BUG",
-            pick: () => actions.notify("Bug report — opening issue tracker"),
+            pick: () => actions.openBugReport(),
           },
         ],
       },

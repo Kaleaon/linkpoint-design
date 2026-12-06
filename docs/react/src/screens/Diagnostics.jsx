@@ -143,6 +143,19 @@ export default function Diagnostics() {
             <Icon name="file-text" size={13} />
             <span>COPY TELEMETRY</span>
           </KInteractive>
+          {/* D254 (M5 piece 1): Android's Diagnostics screen hosts
+              the manual "Report a Bug" panel — this is the design's
+              equivalent entry point, opening the same flow modal as
+              the Help menu and the Settings ABOUT card. */}
+          <KInteractive
+            as="button"
+            onClick={() => actions.openBugReport()}
+            style={actBtn(true)}
+            aria-label="Report a bug"
+          >
+            <Icon name="bug" size={13} />
+            <span>REPORT A BUG</span>
+          </KInteractive>
         </div>
       </div>
 

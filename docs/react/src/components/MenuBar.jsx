@@ -22,6 +22,10 @@ export default function MenuBar() {
       actions.setScreen("Outfits");
     } else if (itemLabel === "About Linkpoint") {
       actions.notify("Linkpoint Viewer v2.0 (Firestorm Edition)");
+    } else if (itemLabel === "Report Bug…") {
+      // D254 (M5 piece 1): Help > Report Bug opens the manual
+      // bug-report flow (email transport), not the issue tracker.
+      actions.openBugReport();
     } else if (itemLabel === "Quit") {
       actions.setScreen("Login");
     } else {

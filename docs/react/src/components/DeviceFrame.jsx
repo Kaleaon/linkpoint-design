@@ -8,6 +8,7 @@ import FloatersDesktop from "./FloatersDesktop.jsx";
 import SystemDialog from "./SystemDialog.jsx";
 import PaymentModal from "./PaymentModal.jsx";
 import UpdateModal from "./UpdateModal.jsx";
+import BugReportModal from "./BugReportModal.jsx";
 import ControlPanels from "./ControlPanels.jsx";
 import Toast from "./Toast.jsx";
 import BottomTabs from "./BottomTabs.jsx";
@@ -60,6 +61,7 @@ export default function DeviceFrame() {
           <SystemDialog />
           <PaymentModal />
           <UpdateModal />
+          <BugReportModal />
           <SoftKeyMenu />
           <Toast />
         </div>

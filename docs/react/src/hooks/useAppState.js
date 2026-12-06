@@ -40,6 +40,10 @@ import {
   updateIsAvailable,
 } from "../data/update.js";
 import {
+  BUG_REPORT_EMAIL,
+  bugReportCanSend,
+} from "../data/bugreport.js";
+import {
   decodeSharedTheme,
   encodeSharedTheme,
   readSavedTheme,
@@ -286,6 +290,20 @@ export function useAppState() {
   const [viewerVersion, setViewerVersion] = useState(VIEWER_VERSION);
   const updateCheckRef = useRef(null);
   const updateDlRef = useRef(null);
+  // D254 (M5 piece 1): the manual bug-report flow — Android
+  // BugReportUi.kt's "Report a Bug" panel, on the C3 email transport.
+  // bugOpen gates the modal; bugTitle/bugNotes are the two fields
+  // (Android's 120 / 1500 caps); bugScene/bugSnap are the attach
+  // toggles (both on, per Android); bugSent flips the modal to the
+  // composed-email view after SEND VIA EMAIL — the mailto: anchor in
+  // that view is what opens the user's mail app. Fields clear on
+  // close, per Android's post-send clear.
+  const [bugOpen, setBugOpen] = useState(false);
+  const [bugTitle, setBugTitle] = useState("");
+  const [bugNotes, setBugNotes] = useState("");
+  const [bugScene, setBugScene] = useState(true);
+  const [bugSnap, setBugSnap] = useState(true);
+  const [bugSent, setBugSent] = useState(false);
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -2322,6 +2340,33 @@ export function useAppState() {
     notify("Installing Linkpoint " + tag + " — your settings are kept");
   }, [updateState, updateRelease, notify]);
 
+  // D254 (M5 piece 1): the manual bug-report flow — Android's
+  // DiagnosticsAndBugReportsContent "Report a Bug" panel, on the C3
+  // email transport. openBugReport is the single entry point (Help
+  // menu, Settings ABOUT card, Diagnostics button); sendBugReportEmail
+  // only flips to the composed-email view — the mailto: anchor in
+  // that view is what actually opens the user's mail app. The D252
+  // rule applies to the gate, not the button: SEND VIA EMAIL is
+  // data-primary (sending mail is not destructive), and it stays
+  // disabled until the report has words (bugReportCanSend).
+  const openBugReport = useCallback(() => {
+    setBugSent(false);
+    setBugOpen(true);
+  }, []);
+  const closeBugReport = useCallback(() => {
+    setBugOpen(false);
+    setBugSent(false);
+    setBugTitle("");
+    setBugNotes("");
+    setBugScene(true);
+    setBugSnap(true);
+  }, []);
+  const sendBugReportEmail = useCallback(() => {
+    if (!bugReportCanSend(bugTitle, bugNotes)) return;
+    setBugSent(true);
+    notify("Report ready — opening your email app to " + BUG_REPORT_EMAIL);
+  }, [bugTitle, bugNotes, notify]);
+
   // D253: clear the update timers if the app unmounts mid-check or
   // mid-download, so a late tick cannot reopen the modal.
   useEffect(
@@ -2458,6 +2503,15 @@ export function useAppState() {
         return;
       }
     }
+    // D254 (M5 piece 1): the bug-report modal is the topmost overlay
+    // too — RSK cancels it on either step, unless a text edit is in
+    // flight (then RSK cancels the edit, the textEntry branch below).
+    if (bugOpen) {
+      if (!textEntry) {
+        closeBugReport();
+        return;
+      }
+    }
     if (dialog) {
       setDialog(null);
       return;
@@ -2529,7 +2583,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [payTarget, closePayment, updateOpen, closeUpdate, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -2582,9 +2636,20 @@ export function useAppState() {
       if (primary) primary.click();
       return;
     }
+    // D254 (M5 piece 1): LSK clicks the bug-report modal's
+    // data-primary — SEND VIA EMAIL in compose, OPEN IN EMAIL APP
+    // once sent. A text edit in flight wins, as everywhere else.
+    if (bugOpen) {
+      if (textEntry) return;
+      const sheet = document.querySelector("[data-bugreport-modal]");
+      const primary =
+        sheet && sheet.querySelector('[data-primary="true"]');
+      if (primary) primary.click();
+      return;
+    }
     if (textEntry) return;
     setSoftKeyMenu(true);
-  }, [dialog, softKeyMenu, payTarget, updateOpen, textEntry, dispatchIntent]);
+  }, [dialog, softKeyMenu, payTarget, updateOpen, bugOpen, textEntry, dispatchIntent]);
 
   // D237 (F1 piece 3a): flip keypad keys — the handset's physical soft
   // keys. The mockup probe dispatches synthetic KeyboardEvents keyed
@@ -2726,6 +2791,12 @@ export function useAppState() {
       updateSkippedTag,
       updateError,
       viewerVersion,
+      bugOpen,
+      bugTitle,
+      bugNotes,
+      bugScene,
+      bugSnap,
+      bugSent,
       navPeek,
       cPad,
       cHeld,
@@ -2976,6 +3047,13 @@ export function useAppState() {
       updateRetry,
       updateOpenSettings,
       updateInstall,
+      openBugReport,
+      closeBugReport,
+      sendBugReportEmail,
+      setBugTitle,
+      setBugNotes,
+      setBugScene,
+      setBugSnap,
       setExchangeRate,
       dispatchIntent,
       getEventBus,

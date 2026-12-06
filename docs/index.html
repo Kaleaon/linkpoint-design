@@ -2086,6 +2086,71 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D254 (M5 piece 1, item 8): the manual bug-report flow — Android
+         BugReportUi.kt's "Report a Bug" panel, on the C3 email
+         transport (tinker-ai@muse.ai, never GitHub). Same sheet shape
+         as the D252 pay / D253 update flow modals: role=dialog,
+         aria-modal, focus trap, Escape; SEND VIA EMAIL is data-primary
+         (sending mail is not destructive) and stays disabled-looking
+         until the report has words (bugReportCanSend); the sent view
+         shows the composed email with a real mailto: anchor — the
+         user's mail app sends it, the mockup never claims to have
+         sent mail itself. The sheet caps at 82% height with its own
+         scroll (the menu-sheet idiom) because the form is the tallest
+         flow sheet and must fit the 320×533 flip frame. -->
+    <sc-if value="{{ bugReport }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div data-bugreport-modal role="dialog" aria-modal="true" aria-labelledby="bugreport-dialog-title" aria-describedby="bugreport-dialog-desc" tabindex="-1" style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="{{ bugReport.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ bugReport.kind }}</span>
+          <span onClick="{{ bugReport.closePick }}" role="button" tabindex="0" onKeyDown="{{ bugReport.closeKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="bugreport-dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ bugReport.title }}</div>
+        <div id="bugreport-dialog-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ bugReport.subtitle }}</div>
+        <sc-if value="{{ bugReport.isSent }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">To</span>
+              <span data-bugreport-to style="font:500 12.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">tinker-ai@muse.ai</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+              <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Subject</span>
+              <span data-bugreport-subject style="font:500 12.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);text-align:right">{{ bugReport.subject }}</span>
+            </div>
+            <div data-bugreport-body style="margin-top:10px;max-height:160px;overflow-y:auto;white-space:pre-wrap;font:400 11.5px/1.6 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ bugReport.body }}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <a href="{{ bugReport.mailto }}" data-bugreport-mailto data-primary="true" style="flex:1 1 40%;min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--onpri,#03240F);background:var(--pri,#6CFF9A);text-align:center;padding:0 8px;cursor:pointer;text-decoration:none">OPEN IN EMAIL APP</a>
+            <div onClick="{{ bugReport.donePick }}" onKeyDown="{{ bugReport.doneKeyDown }}" role="button" tabindex="0" style="{{ bugReport.cancelStyle }}">DONE</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ !bugReport.isSent }}" hint-placeholder-val="{{ true }}">
+          <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">Short summary</div>
+          <input value="{{ bugReport.titleVal }}" onChange="{{ bugReport.titleChange }}" type="text" placeholder="What broke, in a few words" aria-label="Short summary" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+          <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">Steps to reproduce &amp; what happened</div>
+          <textarea value="{{ bugReport.notesVal }}" onChange="{{ bugReport.notesChange }}" rows="3" placeholder="What you were doing, what happened, what you expected" aria-label="Steps to reproduce and what happened" style="width:100%;box-sizing:border-box;min-height:88px;padding:10px 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1.5 var(--font,'JetBrains Mono');resize:vertical"></textarea>
+          <div onClick="{{ bugReport.scenePick }}" onKeyDown="{{ bugReport.sceneKeyDown }}" role="switch" tabindex="0" aria-checked="{{ bugReport.sceneOn }}" aria-label="Attach Full 3D Scene Report" style="display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer">
+            <span style="{{ bugReport.sceneSwitchStyle }}"><span style="{{ bugReport.sceneKnobStyle }}"></span></span>
+            <span style="flex:1;font:400 12px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Attach Full 3D Scene Report<span style="display:block;font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Includes all region objects, attachments, faces, active render filters, shaders &amp; mesh anomalies.</span></span>
+          </div>
+          <div onClick="{{ bugReport.snapPick }}" onKeyDown="{{ bugReport.snapKeyDown }}" role="switch" tabindex="0" aria-checked="{{ bugReport.snapOn }}" aria-label="Attach Viewport / Photo Snapshot" style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer">
+            <span style="{{ bugReport.snapSwitchStyle }}"><span style="{{ bugReport.snapKnobStyle }}"></span></span>
+            <span style="flex:1;font:400 12px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Attach Viewport / Photo Snapshot<span style="display:block;font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">A screenshot of the 3D view, attached to the email.</span></span>
+          </div>
+          <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:10px">{{ bugReport.redaction }}</div>
+          <sc-if value="{{ !bugReport.canSend }}" hint-placeholder-val="{{ false }}">
+            <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:12px">Add a summary or steps to send.</div>
+          </sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ bugReport.cancelPick }}" onKeyDown="{{ bugReport.cancelKeyDown }}" role="button" tabindex="0" style="{{ bugReport.cancelStyle }}">CANCEL</div>
+            <div onClick="{{ bugReport.sendPick }}" onKeyDown="{{ bugReport.sendKeyDown }}" role="button" tabindex="0" data-primary="{{ bugReport.canSend }}" aria-disabled="{{ bugReport.sendDisabled }}" style="{{ bugReport.sendStyle }}">SEND VIA EMAIL</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ softKeyMenu }}" hint-placeholder-val="{{ false }}">
     <div data-softkey-menu role="dialog" aria-modal="true" aria-labelledby="skm-title" aria-describedby="skm-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
       <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
@@ -2470,6 +2535,58 @@ const VIEWER_VERSION = "2.0.0.96";
 // 2.0.0.<run> form for that reason. 18.4 MB = 19293798 bytes.
 const UPDATE_SAMPLE_RELEASE = { tag: "v2.0.0.97", name: "Linkpoint 2.0.0.97", run: 97, sizeBytes: 19293798, sizeText: "18.4 MB" };
 const UPDATE_CHECK_FAILURE = "Couldn't check for updates — GitHub didn't answer. Check your connection and try again.";
+// D254 (M5 piece 1, item 8): the manual bug-report flow — Android
+// BugReportUi.kt at main (DiagnosticsAndBugReportsContent's "Report a
+// Bug" panel + CrashDetectedDialog), 1,771 lines. The manual form
+// carries Android's fields verbatim: Short summary (120 chars),
+// Steps to reproduce & what happened (1500 chars), Attach Full 3D
+// Scene Report (on), Attach Viewport / Photo Snapshot (on). The transport is
+// EMAIL, not GitHub: C3 (Joe, Dec 4, 2026) — "Use email for Linkpoint
+// bug reports too", tinker-ai@muse.ai; the design presents the report
+// as going to Tinker's collection either way, never to GitHub. The
+// mockup composes a mailto: link (the user's mail app sends it); the
+// scene figures are the mockup's sample scene (1,204 objects, 812
+// drawn — the 3D View stall sample), and the snapshot toggle adds an
+// attach-a-screenshot line because the mockup cannot attach files
+// itself. The redacted-item list is Android's CrashDetectedDialog
+// copy, verbatim (passwords, auth tokens, session IDs, capability URLs,
+// public IPs); the tense is adapted — Android's sentence is past-tense
+// post-crash ("were redacted automatically"), the compose-time form
+// says "are redacted automatically". check.py asserts the React data/bugreport.js builders
+// agree with these exactly.
+const BUG_REPORT_EMAIL = "tinker-ai@muse.ai";
+const BUG_MAX_TITLE = 120;
+const BUG_MAX_NOTES = 1500;
+const BUG_SCENE_OBJECTS = 1204;
+const BUG_SCENE_DRAWN = 812;
+const BUG_REDACTION_LINE = "Passwords, auth tokens, session IDs, capability URLs, and public IPs are redacted automatically.";
+function bugReportSubject(title) {
+  const t = String(title || "").trim();
+  return "Linkpoint bug report" + (t ? ": " + t : "");
+}
+function bugReportBody(title, notes, scene, snap, version, gridLabel, layoutName, paletteName) {
+  const t = String(title || "").trim(), n = String(notes || "").trim();
+  const lines = [];
+  lines.push(n || t);
+  lines.push("");
+  lines.push("---");
+  lines.push("Linkpoint " + version + " · " + gridLabel + " · " + layoutName + " / " + paletteName);
+  if (scene) lines.push("Scene: full 3D scene report (" + BUG_SCENE_OBJECTS.toLocaleString("en-US") + " objects, " + BUG_SCENE_DRAWN + " drawn)");
+  if (snap) lines.push("Snapshot: please attach a screenshot of the 3D view to this email.");
+  lines.push(BUG_REDACTION_LINE);
+  return lines.join("\n");
+}
+function buildBugMailto(title, notes, scene, snap, version, gridLabel, layoutName, paletteName) {
+  return "mailto:" + BUG_REPORT_EMAIL + "?subject=" + encodeURIComponent(bugReportSubject(title))
+    + "&body=" + encodeURIComponent(bugReportBody(title, notes, scene, snap, version, gridLabel, layoutName, paletteName));
+}
+// Android's endpoint-send enable rule, adapted for email: the report
+// needs words — a summary or steps. The attach toggles alone are not
+// content in an email (the mockup cannot attach files), so they do
+// not satisfy the gate the way they do Android's endpoint send.
+function bugReportCanSend(title, notes) {
+  return !!(String(title || "").trim() || String(notes || "").trim());
+}
 function updateRunFromVersion(tag) {
   const parts = String(tag || "").replace(/^v/, "").split(".");
   const run = parseInt(parts[parts.length - 1], 10);
@@ -2910,6 +3027,15 @@ class Component extends DCLogic {
     // so a later check can honestly report up to date.
     updateOpen: false, updateState: "idle", updateRelease: null, updateProgress: 0,
     updateSkippedTag: null, updateError: null, viewerVersion: VIEWER_VERSION,
+    // D254 (M5 piece 1): the manual bug-report flow modal. bugOpen
+    // gates the sheet; bugTitle/bugNotes are the two fields (Android's
+    // 120 / 1500 caps); bugScene/bugSnap are the attach toggles (both
+    // on, per Android); bugSent flips the sheet to the composed-email
+    // view after SEND VIA EMAIL, which builds the mailto: link — the
+    // user's mail app sends it, the mockup never pretends to have
+    // sent mail itself. Fields clear on close, per Android's
+    // post-send clear.
+    bugOpen: false, bugTitle: "", bugNotes: "", bugScene: true, bugSnap: true, bugSent: false,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -3460,6 +3586,15 @@ class Component extends DCLogic {
       if (primary && typeof primary.click === "function") primary.click();
       return;
     }
+    // D254 (M5 piece 1): LSK clicks the bug-report modal's
+    // data-primary — SEND VIA EMAIL in compose, OPEN IN EMAIL APP
+    // once sent. In text entry LSK is a no-op (D239).
+    if (this.state.bugOpen && !this.state.textEntry) {
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      const primary = dlg && dlg.querySelector('[data-primary="true"]');
+      if (primary && typeof primary.click === "function") primary.click();
+      return;
+    }
     if (this.state.dialog) {
       const dlg = DIALOGS[this.state.dialog];
       const primary = dlg && (dlg.buttons || []).find(b => b.primary);
@@ -3617,6 +3752,44 @@ class Component extends DCLogic {
     if (st === "permission" && rel) return "Downloaded — waiting for the install permission";
     if (st === "failed") return this.state.updateError || UPDATE_CHECK_FAILURE;
     return "Automatic checks run once per launch, at most every 6 hours — or check now.";
+  }
+  // D254 (M5 piece 1): the manual bug-report flow — Android's
+  // DiagnosticsAndBugReportsContent "Report a Bug" panel, on the C3
+  // email transport. openBugReport is the single entry point (Help
+  // menu, Settings ABOUT card, Diagnostics card); sendBugReportEmail
+  // only flips to the composed-email view — the mailto: anchor in
+  // that view is what actually opens the user's mail app. The
+  // D252 rule applies to the gate, not the button: SEND VIA EMAIL is
+  // data-primary (sending mail is not destructive), and it stays
+  // disabled until the report has words (bugReportCanSend).
+  openBugReport() {
+    this.setState({ bugOpen: true, bugSent: false });
+    this.focusBugPrimary();
+  }
+  closeBugReport() {
+    this.setState({ bugOpen: false, bugSent: false, bugTitle: "", bugNotes: "", bugScene: true, bugSnap: true });
+  }
+  sendBugReportEmail() {
+    if (!bugReportCanSend(this.state.bugTitle, this.state.bugNotes)) return;
+    this.setState({ bugSent: true });
+    this.notify("Report ready — opening your email app to " + BUG_REPORT_EMAIL);
+    this.focusBugPrimary();
+  }
+  // D254: after the step change (compose -> sent) the focused button
+  // unmounts, so focus the new step's data-primary button (SEND VIA
+  // EMAIL, then OPEN IN EMAIL APP), like focusUpdatePrimary.
+  focusBugPrimary() {
+    const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+    schedule(() => {
+      if (!this.state.bugOpen) return;
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[data-bugreport-modal]') : null;
+      if (!dlg) return;
+      const primaryEl = dlg.querySelector('[data-primary="true"]');
+      if (primaryEl && typeof primaryEl.focus === "function") { primaryEl.focus(); return; }
+      const focusables = this.dialogFocusables(dlg);
+      if (focusables.length > 0 && typeof focusables[0].focus === "function") focusables[0].focus();
+      else if (typeof dlg.focus === "function") dlg.focus();
+    });
   }
   reviewPay() {
     const ev = payEvaluate(this.state.payTarget, this.state.payPreset, this.state.payCustom, this.state.payBalance, null);
@@ -3911,6 +4084,8 @@ class Component extends DCLogic {
       // (closeUpdate refuses the state, so this branch is a no-op
       // in flight rather than falling through to the dialog below).
       else if (this.state.updateOpen) { e.preventDefault(); e.stopPropagation(); this.closeUpdate(); }
+      // D254 (M5 piece 1): Escape closes the bug-report modal.
+      else if (this.state.bugOpen) { e.preventDefault(); e.stopPropagation(); this.closeBugReport(); }
       else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       return;
@@ -3923,7 +4098,7 @@ class Component extends DCLogic {
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it. D253: the update sheet
     // joins the same rule — one overlay is ever open.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen || this.state.bugOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -4153,14 +4328,14 @@ class Component extends DCLogic {
     // and returns to the chip that opened it on close, same as the
     // system sheet (one overlay is ever open, so one trigger suffices).
     // D252: the payment modal joins the same rule. D253: the update
-    // modal too.
-    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.updateOpen;
+    // modal too. D254: the bug-report modal too.
+    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.updateOpen || !!this.state.bugOpen;
     const modalOpen = !!this.state.offlineAccountModal;
     if (dialogOpen && !this.__dialogWasOpen) {
       this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
       const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
       schedule(() => {
-        if (!this.state.dialog && !this.state.payOpen && !this.state.updateOpen) return;
+        if (!this.state.dialog && !this.state.payOpen && !this.state.updateOpen && !this.state.bugOpen) return;
         const dlg = document.querySelector('[role="dialog"]');
         if (!dlg) return;
         const primaryEl = dlg.querySelector('[data-primary="true"]');
@@ -5082,7 +5257,7 @@ class Component extends DCLogic {
 
         { sect: true, title: "ABOUT" },
         { icon: "info", title: "Linkpoint Mobile", right: "2.0", body: "build 2026.09.21 \u00b7 " + ((this.allGrids().find(g => g.key === s.loginGrid) || {}).host || "offline") + " \u00b7 open source, AGPL-3.0",
-          actions: [{ label: "RELEASE NOTES", pick: () => this.notify("Release notes \u2014 2.0 (2026.09.21)") }, { label: "REPORT A BUG", pick: () => this.notify("Bug report \u2014 opening issue tracker") }] },
+          actions: [{ label: "RELEASE NOTES", pick: () => this.notify("Release notes \u2014 2.0 (2026.09.21)") }, { label: "REPORT A BUG", pick: () => this.openBugReport() }] },
         // D253 (M4, item 8): the app self-update row — Android's
         // UpdateSettingsRow. The status line follows updateState
         // (idle / checking / up to date / available / downloading /
@@ -5128,6 +5303,13 @@ class Component extends DCLogic {
         { sub: "ADITI", title: "SIM CIRCUIT", right: "idle", body: "no agent on this grid · last session 2026-08-30", style: { borderColor: V.outv } },
         { sub: "ADITI", title: "ENDPOINT", body: "viewer Linkpoint Mobile 2.0 · server_time 2026-09-10T14:32:11Z · beta channel" },
         { sub: "ADITI", title: "CAPS", body: "display names OK · event queue OK · avatar picker DEGRADED · inventory skeleton OK", style: { borderColor: V.sec2 } },
+        // D254 (M5 piece 1): Android's Diagnostics screen hosts the
+        // manual "Report a Bug" panel — this card is the design's
+        // equivalent entry point, opening the same flow modal as the
+        // Help menu and the Settings ABOUT card. Tagged for both
+        // sub-views; the form itself is grid-independent.
+        { sub: ["AGNI", "ADITI"], icon: "bug", title: "REPORT A BUG", body: "File a bug report — sent to Tinker's collection by email, never to GitHub.",
+          actions: [{ label: "OPEN FORM", primary: true, pick: () => this.openBugReport() }] },
       ],
     };
     const CARD_LOOKS = {
@@ -5382,6 +5564,70 @@ class Component extends DCLogic {
         dismissStyle: btnStyle(false, false),
         closePick: () => this.closeUpdate(),
         closeKeyDown: kd(() => this.closeUpdate()),
+      };
+    })();
+
+    // D254 (M5 piece 1): the manual bug-report flow modal — Android's
+    // "Report a Bug" panel, on the C3 email transport. The sheet is a
+    // stateful flow modal like the D252 pay / D253 update sheets, NOT
+    // a DIALOGS entry. Compose state: two fields + two attach toggles;
+    // sent state: the composed email with the mailto: anchor. The
+    // switches reuse the card toggle visual (42×24 track, 18px knob);
+    // the D36 [role="switch"]::after rule gives them the 46×44 hit
+    // area and the global focus rule covers the role.
+    const bugReport = (() => {
+      if (!s.bugOpen) return null;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const btnStyle = (primary, disabled) => M(dbBase, primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : null,
+        disabled ? { opacity: 0.5, cursor: "default" } : null);
+      const canSend = bugReportCanSend(s.bugTitle, s.bugNotes);
+      const grid = (this.allGrids().find(g => g.key === s.loginGrid) || {});
+      const gridLabel = grid.label || "Agni (Main)";
+      const pObj = PALETTES[s.palette] || PALETTES.ink;
+      const layoutName = lObj.name || "Terminal", paletteName = pObj.name || "Ink Terminal";
+      const mailto = buildBugMailto(s.bugTitle, s.bugNotes, s.bugScene, s.bugSnap, s.viewerVersion, gridLabel, layoutName, paletteName);
+      const subject = bugReportSubject(s.bugTitle);
+      const body = bugReportBody(s.bugTitle, s.bugNotes, s.bugScene, s.bugSnap, s.viewerVersion, gridLabel, layoutName, paletteName);
+      const switchStyle = (on) => ({ width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 });
+      const knobStyle = (on) => ({ position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" });
+      const toggleKey = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+      return {
+        icon: "bug",
+        kind: "REPORT A BUG",
+        title: s.bugSent ? "Report ready" : "Report a Bug",
+        subtitle: s.bugSent
+          ? "Your email app opens with the report addressed to " + BUG_REPORT_EMAIL + "."
+          : "Sends to Tinker's collection by email — never to GitHub.",
+        isSent: s.bugSent,
+        canSend,
+        titleVal: s.bugTitle,
+        titleChange: (e) => this.setState({ bugTitle: String(e.target.value || "").slice(0, BUG_MAX_TITLE) }),
+        notesVal: s.bugNotes,
+        notesChange: (e) => this.setState({ bugNotes: String(e.target.value || "").slice(0, BUG_MAX_NOTES) }),
+        sceneOn: s.bugScene,
+        scenePick: () => this.setState(st => ({ bugScene: !st.bugScene })),
+        sceneKeyDown: toggleKey(() => this.setState(st => ({ bugScene: !st.bugScene }))),
+        sceneSwitchStyle: switchStyle(s.bugScene),
+        sceneKnobStyle: knobStyle(s.bugScene),
+        snapOn: s.bugSnap,
+        snapPick: () => this.setState(st => ({ bugSnap: !st.bugSnap })),
+        snapKeyDown: toggleKey(() => this.setState(st => ({ bugSnap: !st.bugSnap }))),
+        snapSwitchStyle: switchStyle(s.bugSnap),
+        snapKnobStyle: knobStyle(s.bugSnap),
+        redaction: BUG_REDACTION_LINE,
+        mailto, subject, body,
+        sendPick: () => this.sendBugReportEmail(),
+        sendKeyDown: kd(() => this.sendBugReportEmail()),
+        sendStyle: btnStyle(true, !canSend),
+        sendDisabled: !canSend,
+        cancelPick: () => this.closeBugReport(),
+        cancelKeyDown: kd(() => this.closeBugReport()),
+        cancelStyle: btnStyle(false, false),
+        donePick: () => this.closeBugReport(),
+        doneKeyDown: kd(() => this.closeBugReport()),
+        doneStyle: btnStyle(true, false),
+        closePick: () => this.closeBugReport(),
+        closeKeyDown: kd(() => this.closeBugReport()),
       };
     })();
 
@@ -5897,6 +6143,9 @@ class Component extends DCLogic {
                 else if (it[0] === "Preferences…") { this.flFocus("Settings"); }
                 else if (it[0] === "Appearance…") { this.set("screen", "Outfits"); }
                 else if (it[0] === "About Linkpoint") { this.notify("Linkpoint Viewer v2.0 (Firestorm Edition)"); }
+                // D254 (M5 piece 1): Help > Report Bug opens the manual
+                // bug-report flow (email transport), not the issue tracker.
+                else if (it[0] === "Report Bug…") { this.openBugReport(); }
                 else if (it[0] === "Quit") { this.set("screen", "Login"); }
                 else { this.notify(mm.label + " > " + it[0]); }
               }
@@ -6047,7 +6296,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog, pay, update,
+      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its
