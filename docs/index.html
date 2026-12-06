@@ -930,6 +930,46 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D266: the AREA SEARCH panel (registry area_search) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The search row + filter row stay visible;
+                   the results scroll inside the fixed panel height; minimise
+                   collapses to the bar. -->
+              <sc-if value="{{ areaSearchPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-area-search-panel="true" style="{{ areaSearchPanel.style }}" onPointerDown="{{ areaSearchPanel.down }}" onKeyDown="{{ areaSearchPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ areaSearchPanel.label }}">
+                  <div style="{{ areaSearchPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ areaSearchPanel.name }}</span>
+                    <span onClick="{{ areaSearchPanel.minimise }}" onKeyDown="{{ areaSearchPanel.minimiseKeyDown }}" style="{{ areaSearchPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ areaSearchPanel.hide }}" onKeyDown="{{ areaSearchPanel.hideKeyDown }}" style="{{ areaSearchPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! areaSearchPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <i data-lucide="search" style="width:15px;height:15px;opacity:.55;flex:none"></i>
+                    <input value="{{ areaSearchPanel.query }}" onChange="{{ areaSearchPanel.queryChange }}" placeholder="Search nearby…" aria-label="Search nearby objects and avatars" style="flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+                  </div>
+                  <div style="display:flex;gap:6px;flex:none;padding:4px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <sc-for list="{{ areaSearchPanel.filters }}" as="af" hint-placeholder-count="3">
+                      <span onClick="{{ af.pick }}" onKeyDown="{{ af.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ af.active }}" aria-label="Show {{ af.label }}" style="{{ af.style }}">{{ af.label }}</span>
+                    </sc-for>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ areaSearchPanel.rows }}" as="ar" hint-placeholder-count="8">
+                      <div onClick="{{ ar.select }}" onKeyDown="{{ ar.selectKeyDown }}" role="button" tabindex="0" aria-label="Select {{ ar.name }}" style="{{ ar.rowStyle }}">
+                        <i data-lucide="{{ ar.icon }}" style="width:16px;height:16px;flex:none;color:var(--ink2,#A7C8BC)"></i>
+                        <span style="flex:1;font:400 11px/1.3 var(--font,'JetBrains Mono');color:{{ ar.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ ar.name }}</span>
+                        <span style="flex:none;font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ ar.dist }}</span>
+                        <span onClick="{{ ar.tp }}" onKeyDown="{{ ar.tpKeyDown }}" role="button" tabindex="0" aria-label="Teleport to {{ ar.name }}" style="{{ ar.tpStyle }}">TP</span>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ areaSearchPanel.empty }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:center;min-height:44px;padding:0 8px;font:400 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">No matches nearby</div>
+                    </sc-if>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2131,6 +2171,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="palette" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ materialPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ materialPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ areaSearchPickerRow.pick }}" onKeyDown="{{ areaSearchPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ areaSearchPickerRow.label }}" style="{{ areaSearchPickerRow.rowStyle }}">
+              <i data-lucide="search" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ areaSearchPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ areaSearchPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -3761,6 +3806,45 @@ const MATERIAL_EDITOR = [
 const MATERIAL_BRASS = { metallic:"1.00", roughness:"0.35", alphaMode:"OPAQUE", alphaCutoff:"0.50", doubleSided:false };
 const MATERIAL_DEFAULTS = { metallic:"1.00", roughness:"1.00", alphaMode:"OPAQUE", alphaCutoff:"0.50", doubleSided:false };
 
+// D266 (A-list item 11, piece 6): the O1 registry's area_search panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It searches the region around the avatar: the
+// Firestorm Area Search convention — a name filter, an Objects/Avatars
+// filter, and results by distance with a teleport action per result.
+// The sample set is the mockup's own nearby entities (TARGETS, the
+// inventory tile names, Ruth Resident the chat sender); distances are
+// sample values, sorted nearest first, the SL convention. No Android
+// ground truth exists for this panel (checked: the android seed holds
+// no Area Search UI) — designed from the registry entry + the SL Area
+// Search convention, not ported. Defaults are measured, not guessed
+// (d266-measure): phone/tablet/desktop (0, 512) covers ZERO closes with
+// AO + POSER + PHOTO + MATERIAL open (the D115 rule) — the bottom-left
+// pocket, ending exactly at the scene bottom (744); the cost is body
+// overlap only (POSER 11232 + joystick 12544 + PHOTO 4032 + AO 1102
+// px²). Flip (0, 0) is the top-left corner — the 320x404 scene holds no
+// zero-close 200x232 rect at all, so it covers exactly one close,
+// Combat Meter's (the PHOTO panel's own flip cover), at the lowest
+// overlap of any single-cover position (11972 px²).
+const AREA_SEARCH_PANEL = { id:"areaSearchPanel", name:"AREA SEARCH",
+  w:200, h:232, x:0, y:512, flipX:0, flipY:0 };
+const AREA_SEARCH_RESULTS = [
+  { id:"brass",  kind:"object", name:"Brass texture",    dist:5 },
+  { id:"nyx",    kind:"avatar", name:"Nyx Vaher",        dist:8 },
+  { id:"lamp",   kind:"object", name:"Sunset Lamp v3",   dist:12 },
+  { id:"ruth",   kind:"avatar", name:"Ruth Resident",    dist:14 },
+  { id:"kit",    kind:"avatar", name:"Kit Sandalwood",   dist:17 },
+  { id:"notice", kind:"object", name:"Bay City Notice",  dist:19 },
+  { id:"holly",  kind:"object", name:"Hollywood LM",     dist:22 },
+  { id:"door",   kind:"object", name:"Roof Access Door", dist:26 },
+];
+// Pure filter: substring match on the name (case-insensitive) + the kind
+// filter ("all" | "object" | "avatar"); the source list is already
+// distance-sorted, so the result keeps that order.
+function areaSearchFiltered(list, q, f) {
+  const needle = String(q || "").trim().toLowerCase();
+  return list.filter(r => (f === "all" || r.kind === f) && (!needle || r.name.toLowerCase().indexOf(needle) !== -1));
+}
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -4099,6 +4183,10 @@ class Component extends DCLogic {
     // the factors start at the Brass sample (metallic 1.00, roughness 0.35,
     // OPAQUE, cutoff 0.50, single-sided).
     materialPanelOpen: false, material: { ...MATERIAL_BRASS }, materialMinimised: false,
+    // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under AREA_SEARCH_PANEL.id; the
+    // query starts empty and the filter on "all", so all 8 sample results show.
+    areaSearchPanelOpen: false, areaSearchQuery: "", areaSearchFilter: "all", areaSearchSelected: null, areaSearchMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4411,6 +4499,16 @@ class Component extends DCLogic {
   setMaterialFactor(id, v) { this.setState(s => ({ material: { ...s.material, [id]: v } })); }
   setMaterialDoubleSided(on) { this.setState(s => ({ material: { ...s.material, doubleSided: on } })); }
   resetMaterial() { this.setState({ material: { ...MATERIAL_DEFAULTS } }); this.notify("Material reset to defaults"); }
+
+  // D266: the AREA SEARCH panel — open/close (explicit value or flip), query,
+  // filter, select and teleport. Selecting only marks the row (its name turns
+  // pri, its TP button turns pri); teleport notifies, the Gestures-sheet
+  // precedent — the mockup has no avatar to move.
+  toggleAreaSearchPanel(force) { this.setState(s => ({ areaSearchPanelOpen: force !== undefined ? force : !s.areaSearchPanelOpen })); }
+  setAreaSearchQuery(v) { this.setState({ areaSearchQuery: v }); }
+  setAreaSearchFilter(f) { this.setState({ areaSearchFilter: f }); }
+  selectAreaSearchResult(r) { this.setState({ areaSearchSelected: r.id }); }
+  teleportAreaSearchResult(r) { this.notify("Teleporting to " + r.name); }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -8198,6 +8296,82 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.materialPanelOpen ? V.ink : V.ink2 },
     };
+    // D266: the AREA SEARCH panel — a floating docked-model panel (registry
+    // area_search), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS/hudOn:
+    // it opens from the picker's LAYOUT PANELS section. Minimised collapses
+    // to the bar (the registry's 48-dp header strip, rendered here as the
+    // bar alone). The search row + filter row stay visible; the results
+    // scroll inside the fixed 232px panel. The drag/nudge handlers stand
+    // down when the event starts in the search field: hudDrag's
+    // preventDefault would steal input focus (and hudNudge's would steal
+    // the caret arrows) — the first panel with a text field, so the guard
+    // lives here, not in the shared hudDrag/hudNudge.
+    const areaSearchDef = this.D().keypad ? { x: AREA_SEARCH_PANEL.flipX, y: AREA_SEARCH_PANEL.flipY } : { x: AREA_SEARCH_PANEL.x, y: AREA_SEARCH_PANEL.y };
+    const areaSearchPos = s.hudPos[AREA_SEARCH_PANEL.id] || areaSearchDef;
+    const areaSearchResults = areaSearchFiltered(AREA_SEARCH_RESULTS, s.areaSearchQuery, s.areaSearchFilter);
+    const areaSearchSelected = areaSearchResults.find(r => r.id === s.areaSearchSelected) || null;
+    const areaSearchPanel = s.areaSearchPanelOpen ? {
+      name: AREA_SEARCH_PANEL.name,
+      down: (e) => { if (e.target.closest && e.target.closest("input,select,textarea")) return; this.hudDrag(AREA_SEARCH_PANEL.id, e, areaSearchDef); },
+      keyDown: (e) => { if (e.target.closest && e.target.closest("input,select,textarea")) return; this.hudNudge(AREA_SEARCH_PANEL.id, e, areaSearchDef); },
+      label: AREA_SEARCH_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleAreaSearchPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleAreaSearchPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ areaSearchMinimised: !st.areaSearchMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ areaSearchMinimised: !st.areaSearchMinimised })); } },
+      minimised: s.areaSearchMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: areaSearchPos.x + "px", top: areaSearchPos.y + "px", width: AREA_SEARCH_PANEL.w + "px",
+        height: s.areaSearchMinimised ? "auto" : AREA_SEARCH_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      query: s.areaSearchQuery,
+      queryChange: (e) => this.setAreaSearchQuery(e.target.value),
+      filters: ["all", "object", "avatar"].map(f => ({
+        id: f, label: f === "all" ? "ALL" : f === "object" ? "OBJECTS" : "AVATARS", active: s.areaSearchFilter === f,
+        pick: () => this.setAreaSearchFilter(f),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setAreaSearchFilter(f); } },
+        style: { flex: "1", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: V.rs,
+          border: "1px solid " + (s.areaSearchFilter === f ? V.pri : V.outv),
+          background: s.areaSearchFilter === f ? V.pri : "transparent",
+          color: s.areaSearchFilter === f ? V.onpri : V.ink2,
+          font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      })),
+      rows: areaSearchResults.map(r => {
+        const selected = !!(areaSearchSelected && areaSearchSelected.id === r.id);
+        return {
+          id: r.id, name: r.name, dist: r.dist + " m", icon: r.kind === "avatar" ? "user" : "box", selected,
+          nameColor: selected ? V.pri : V.ink,
+          select: () => this.selectAreaSearchResult(r),
+          selectKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.selectAreaSearchResult(r); } },
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv, cursor: "pointer" },
+          tp: (e) => { e.stopPropagation(); this.teleportAreaSearchResult(r); },
+          tpKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.teleportAreaSearchResult(r); } },
+          tpStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+            borderRadius: V.rs, background: selected ? V.pri : V.sec2,
+            color: selected ? V.onpri : this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+            font: "700 10px/1 var(--font,'JetBrains Mono')", cursor: "pointer" },
+        };
+      }),
+      empty: areaSearchResults.length === 0,
+    } : null;
+    // D266: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the AREA SEARCH panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const areaSearchPickerRow = {
+      name: "AREA SEARCH",
+      meta: s.areaSearchPanelOpen ? "OPEN" : "FLOATING \\u00b7 closed",
+      label: s.areaSearchPanelOpen ? "Close area search panel" : "Open area search panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleAreaSearchPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleAreaSearchPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.areaSearchPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -9003,7 +9177,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

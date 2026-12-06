@@ -757,6 +757,57 @@ export const MATERIAL_DEFAULTS = {
   doubleSided: false,
 };
 
+// D266 (A-list item 11, piece 6): the O1 registry's area_search panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It searches the region around the avatar: the
+// Firestorm Area Search convention — a name filter, an Objects/Avatars
+// filter, and results by distance with a teleport action per result.
+// The sample set is the mockup's own nearby entities (TARGETS, the
+// inventory tile names, Ruth Resident the chat sender); distances are
+// sample values, sorted nearest first, the SL convention. No Android
+// ground truth exists for this panel (checked: the android seed holds
+// no Area Search UI) — designed from the registry entry + the SL Area
+// Search convention, not ported. Defaults are measured, not guessed
+// (d266-measure): phone/tablet/desktop (0, 512) covers ZERO closes with
+// AO + POSER + PHOTO + MATERIAL open (the D115 rule) — the bottom-left
+// pocket, ending exactly at the scene bottom (744); the cost is body
+// overlap only (POSER 11232 + joystick 12544 + PHOTO 4032 + AO 1102
+// px²). Flip (0, 0) is the top-left corner — the 320x404 scene holds no
+// zero-close 200x232 rect at all, so it covers exactly one close,
+// Combat Meter's (the PHOTO panel's own flip cover), at the lowest
+// overlap of any single-cover position (11972 px²).
+export const AREA_SEARCH_PANEL = {
+  id: "areaSearchPanel",
+  name: "AREA SEARCH",
+  w: 200,
+  h: 232,
+  x: 0,
+  y: 512,
+  flipX: 0,
+  flipY: 0,
+};
+export const AREA_SEARCH_RESULTS = [
+  { id: "brass", kind: "object", name: "Brass texture", dist: 5 },
+  { id: "nyx", kind: "avatar", name: "Nyx Vaher", dist: 8 },
+  { id: "lamp", kind: "object", name: "Sunset Lamp v3", dist: 12 },
+  { id: "ruth", kind: "avatar", name: "Ruth Resident", dist: 14 },
+  { id: "kit", kind: "avatar", name: "Kit Sandalwood", dist: 17 },
+  { id: "notice", kind: "object", name: "Bay City Notice", dist: 19 },
+  { id: "holly", kind: "object", name: "Hollywood LM", dist: 22 },
+  { id: "door", kind: "object", name: "Roof Access Door", dist: 26 },
+];
+// Pure filter: substring match on the name (case-insensitive) + the kind
+// filter ("all" | "object" | "avatar"); the source list is already
+// distance-sorted, so the result keeps that order.
+export const filterAreaSearch = (list, q, f) => {
+  const needle = String(q || "").trim().toLowerCase();
+  return list.filter(
+    (r) =>
+      (f === "all" || r.kind === f) &&
+      (!needle || r.name.toLowerCase().indexOf(needle) !== -1)
+  );
+};
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

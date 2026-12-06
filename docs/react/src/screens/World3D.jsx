@@ -13,6 +13,9 @@ import {
   MATERIAL_EDITOR_PANEL,
   MATERIAL_EDITOR,
   MATERIAL_FACTOR_STEPS,
+  AREA_SEARCH_PANEL,
+  AREA_SEARCH_RESULTS,
+  filterAreaSearch,
   DEVICES,
   TARGETS,
   CSUB,
@@ -2002,6 +2005,346 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D266: the AREA SEARCH panel (registry area_search) — a floating
+          docked-model panel beside the worn HUDs, under the same chrome
+          contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+          24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS /
+          hudOn: it opens from the picker's LAYOUT PANELS section.
+          Minimised collapses to the bar (the registry's 48-dp header
+          strip, rendered here as the bar alone). The search row + filter
+          row stay visible; the results scroll inside the fixed 232px
+          panel. The drag/nudge handlers stand down when the event starts
+          in the search field: hudDrag's preventDefault would steal input
+          focus (and hudNudge's would steal the caret arrows) — the first
+          panel with a text field, so the guard lives here, not in the
+          shared hudDrag/hudNudge. */}
+      {state.areaSearchPanelOpen ? (
+        (() => {
+          const areaSearchDef = DEVICES[state.device]?.keypad
+            ? { x: AREA_SEARCH_PANEL.flipX, y: AREA_SEARCH_PANEL.flipY }
+            : { x: AREA_SEARCH_PANEL.x, y: AREA_SEARCH_PANEL.y };
+          const areaSearchPos = state.hudPos[AREA_SEARCH_PANEL.id] || areaSearchDef;
+          const areaSearchResults = filterAreaSearch(
+            AREA_SEARCH_RESULTS,
+            state.areaSearchQuery,
+            state.areaSearchFilter
+          );
+          const areaSearchSelected =
+            areaSearchResults.find((r) => r.id === state.areaSearchSelected) || null;
+          const inField = (e) =>
+            e.target && e.target.closest && e.target.closest("input,select,textarea");
+          return (
+            <div
+              data-area-search-panel="true"
+              onPointerDown={(e) => {
+                if (inField(e)) return;
+                actions.hudDrag(AREA_SEARCH_PANEL.id, e, areaSearchDef);
+              }}
+              onKeyDown={(e) => {
+                if (inField(e)) return;
+                actions.hudNudge(AREA_SEARCH_PANEL.id, e, areaSearchDef);
+              }}
+              tabIndex={0}
+              role="group"
+              aria-label={AREA_SEARCH_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: areaSearchPos.x + "px",
+                top: areaSearchPos.y + "px",
+                width: AREA_SEARCH_PANEL.w + "px",
+                height: state.areaSearchMinimised ? "auto" : AREA_SEARCH_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {AREA_SEARCH_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleAreaSearchMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleAreaSearchMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={"Close " + AREA_SEARCH_PANEL.name}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleAreaSearchPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleAreaSearchPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.areaSearchMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <Icon name="search" size={15} style={{ opacity: 0.55, flex: "none" }} />
+                    <input
+                      value={state.areaSearchQuery}
+                      onChange={(e) => actions.setAreaSearchQuery(e.target.value)}
+                      placeholder="Search nearby…"
+                      aria-label="Search nearby objects and avatars"
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        border: 0,
+                        outline: "none",
+                        background: "transparent",
+                        color: V.ink,
+                        font: "400 12px/1 " + t.font,
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                      flex: "none",
+                      padding: "4px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    {["all", "object", "avatar"].map((f) => {
+                      const active = state.areaSearchFilter === f;
+                      const label =
+                        f === "all" ? "ALL" : f === "object" ? "OBJECTS" : "AVATARS";
+                      return (
+                        <KInteractive
+                          as="span"
+                          key={f}
+                          label={"Show " + label}
+                          onClick={() => actions.setAreaSearchFilter(f)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              actions.setAreaSearchFilter(f);
+                            }
+                          }}
+                          role="button"
+                          aria-pressed={active}
+                          tabIndex={0}
+                          style={{
+                            flex: 1,
+                            minHeight: "44px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: V.rs,
+                            border: "1px solid " + (active ? V.pri : V.outv),
+                            background: active ? V.pri : "transparent",
+                            color: active ? V.onpri : V.ink2,
+                            font: "700 10px/1 " + t.font,
+                            letterSpacing: ".08em",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {label}
+                        </KInteractive>
+                      );
+                    })}
+                  </div>
+                  <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+                    {areaSearchResults.map((r) => {
+                      const selected = !!(
+                        areaSearchSelected && areaSearchSelected.id === r.id
+                      );
+                      return (
+                        <div
+                          key={r.id}
+                          onClick={() => actions.setAreaSearchSelected(r.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              actions.setAreaSearchSelected(r.id);
+                            }
+                          }}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={"Select " + r.name}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minHeight: "44px",
+                            padding: "0 8px",
+                            borderBottom: "1px solid " + V.outv,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Icon
+                            name={r.kind === "avatar" ? "user" : "box"}
+                            size={16}
+                            style={{ color: V.ink2, flex: "none" }}
+                          />
+                          <span
+                            style={{
+                              flex: 1,
+                              font: "400 11px/1.3 " + t.font,
+                              color: selected ? V.pri : V.ink,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {r.name}
+                          </span>
+                          <span
+                            style={{
+                              flex: "none",
+                              font: "400 10px/1.3 " + t.font,
+                              color: V.ink2,
+                            }}
+                          >
+                            {r.dist + " m"}
+                          </span>
+                          <KInteractive
+                            as="span"
+                            label={"Teleport to " + r.name}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              actions.teleportAreaSearchResult(r);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                actions.teleportAreaSearchResult(r);
+                              }
+                            }}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={"Teleport to " + r.name}
+                            style={{
+                              width: "44px",
+                              height: "44px",
+                              flex: "none",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: V.rs,
+                              background: selected ? V.pri : V.sec2,
+                              color: selected
+                                ? V.onpri
+                                : ink(V.sec2, [V.bg, V.onpri, V.ink]),
+                              font: "700 10px/1 " + t.font,
+                              cursor: "pointer",
+                            }}
+                          >
+                            TP
+                          </KInteractive>
+                        </div>
+                      );
+                    })}
+                    {areaSearchResults.length === 0 ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          minHeight: "44px",
+                          padding: "0 8px",
+                          font: "400 11px/1.3 " + t.font,
+                          color: V.ink2,
+                        }}
+                      >
+                        No matches nearby
+                      </div>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -2459,6 +2802,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.materialPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleAreaSearchPanel();
+              }}
+              label={
+                state.areaSearchPanelOpen
+                  ? "Close area search panel"
+                  : "Open area search panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.areaSearchPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="search"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                AREA SEARCH
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.areaSearchPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>

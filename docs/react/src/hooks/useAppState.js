@@ -306,6 +306,15 @@ export function useAppState() {
   const [materialPanelOpen, setMaterialPanelOpen] = useState(false);
   const [material, setMaterial] = useState({ ...MATERIAL_BRASS });
   const [materialMinimised, setMaterialMinimised] = useState(false);
+  // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per
+  // the registry); its position lives in hudPos under
+  // AREA_SEARCH_PANEL.id; the query starts empty and the filter on "all",
+  // so all 8 sample results show.
+  const [areaSearchPanelOpen, setAreaSearchPanelOpen] = useState(false);
+  const [areaSearchQuery, setAreaSearchQuery] = useState("");
+  const [areaSearchFilter, setAreaSearchFilter] = useState("all");
+  const [areaSearchSelected, setAreaSearchSelected] = useState(null);
+  const [areaSearchMinimised, setAreaSearchMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2046,6 +2055,20 @@ export function useAppState() {
     notify("Material reset to defaults");
   }, [notify]);
 
+  // D266: the AREA SEARCH panel — open/close (explicit value or flip),
+  // minimise, query, filter, select and teleport. Selecting only marks
+  // the row; teleport notifies, the Gestures-sheet precedent — the mockup
+  // has no avatar to move.
+  const toggleAreaSearchPanel = useCallback(
+    (force) => setAreaSearchPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleAreaSearchMinimise = useCallback(() => setAreaSearchMinimised((s) => !s), []);
+  const teleportAreaSearchResult = useCallback(
+    (r) => notify("Teleporting to " + r.name),
+    [notify]
+  );
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3675,6 +3698,11 @@ export function useAppState() {
       materialPanelOpen,
       material,
       materialMinimised,
+      areaSearchPanelOpen,
+      areaSearchQuery,
+      areaSearchFilter,
+      areaSearchSelected,
+      areaSearchMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3894,6 +3922,12 @@ export function useAppState() {
       setMaterialDoubleSided,
       resetMaterial,
       toggleMaterialMinimise,
+      toggleAreaSearchPanel,
+      setAreaSearchQuery,
+      setAreaSearchFilter,
+      setAreaSearchSelected,
+      teleportAreaSearchResult,
+      toggleAreaSearchMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,

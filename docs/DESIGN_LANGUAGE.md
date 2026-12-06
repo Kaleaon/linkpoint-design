@@ -1063,7 +1063,7 @@ the four the plan names first, then the rest in registry order.
 | `poser` | POSER | Designed — D262 (second) |
 | `photo_tools` | PHOTO TOOLS | Designed — D263 (third) |
 | `material_editor` | MATERIAL EDITOR | Designed — D264 (fourth) |
-| `area_search` | AREA SEARCH | Not designed yet — fifth |
+| `area_search` | AREA SEARCH | Designed — D266 (fifth) |
 | `blacklist` | BLACKLIST | Not designed yet — sixth |
 | `automation` | AUTOMATION | Not designed yet — seventh |
 | `text_mode` | TEXT MODE | Not designed yet — eighth |
@@ -1395,6 +1395,86 @@ is not modelled here.
   Linkpoint-Android (checked at the D264 cycle), so this panel is
   designed from the registry entry + the base core `GltfMaterial`
   model, not ported.
+
+#### The AREA SEARCH panel (D266)
+
+The registry's `area_search` is the **area search** — the panel
+that finds things in the region around the avatar, the Firestorm
+Area Search convention: a name filter, an Objects/Avatars filter,
+and results by distance with a teleport action per result. It is
+not the Search screen (`search`, code 4020, B.22): that screen
+searches the whole grid (people, places, groups); this panel
+searches the region the avatar stands in, by name and distance.
+It has no worn counterpart — no area-search attachment exists —
+and it edits nothing; it is a finder, and its only action is
+teleport. The sample set is the mockup's own nearby entities
+(the TARGETS picker entries, the inventory tile names, Ruth
+Resident the chat sender): 8 results, 3 avatars + 5 objects,
+sorted nearest first (Brass texture 5 m … Roof Access Door
+26 m) — distances are sample values, and the list keeps the
+SL distance order.
+
+- **Contents.** A search row (search icon + text field,
+  placeholder "Search nearby…", substring match on the name,
+  case-insensitive), a filter row (three segmented buttons —
+  ALL / OBJECTS / AVATARS, 44px, the active one pri), and a
+  scrolling results list. Each result row carries a kind icon
+  (box for an object, user for an avatar), the name, the distance
+  ("12 m"), and a 44×44 TP button (tonal sec2, pri once the row
+  is selected). Tapping a row selects it — its name turns pri and
+  its TP button turns pri; tapping TP notifies (`Teleporting to
+  <name>`, the Gestures-sheet precedent — the mockup has no
+  avatar to move). The filter and the query compose: the list
+  shows only results matching both, and a selection that falls
+  out of the filtered list clears itself. An empty result shows
+  "No matches nearby" (display-only, 44px). The panel is the
+  first one with a text field, so its drag/nudge handlers stand
+  down when the event starts in the search field: `hudDrag`'s
+  `preventDefault` would steal input focus, and `hudNudge`'s
+  would steal the caret arrows. The guard lives in the panel's
+  own handlers, not in the shared `hudDrag`/`hudNudge` — the
+  other panels have no fields to protect. Focus in the field sets
+  the global `textEntry` state (the `focusin` sync), so on flip
+  RSK cancels the edit first (the D239 rule) instead of popping
+  the screen.
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×232 — taller than
+  the 200×156 panels, because a search panel needs a search row +
+  filter row + a visible results list: bar + search row + filter
+  row + a scrolling list 86px tall — one full 44px row with a 42px
+  peek of the second (measured; the two-full-rows sketch was wrong).
+  The min/close chrome carries
+  `position:relative` (the D263 halo fix).
+- **Default position.** Phone/tablet/desktop `(0, 512)` — the
+  best zero-close pocket on the phone scene with all five HUDs on
+  and the AO + POSER + PHOTO + MATERIAL panels open (measured by
+  the D266 probe, not guessed): it covers ZERO closes (the D115
+  rule) and ends exactly at the scene bottom (744). The cost is
+  body overlap only — POSER 11,232 + joystick 12,544 + PHOTO
+  4,032 + AO 1,102 px² (28,910 px² in all) — because the phone
+  scene holds no free 200×232 rectangle at all with four panels
+  open; every close stays reachable and the panels drag/nudge per
+  D216/D88 to separate. Flip `(0, 0)` — the top-left corner: the
+  320×404 scene holds no zero-close 200×232 rect at all, so it
+  covers exactly one close, Combat Meter's (the PHOTO panel's own
+  flip cover), at the lowest overlap of any single-cover position
+  (11,972 px²). Both covered closes belong to worn HUDs, and the
+  panel drags/nudges per D216/D88 to reveal them.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the AREA SEARCH row is a navigation, not a
+  toggle — it opens the panel and closes the picker explicitly in
+  both renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239).
+- **No Android ground truth.** No Area Search UI exists in
+  Linkpoint-Android (checked at the D266 cycle — the android seed
+  holds no such surface), so this panel is designed from the
+  registry entry + the SL Area Search convention, not ported.
 
 ---
 
