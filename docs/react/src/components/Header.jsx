@@ -95,6 +95,14 @@ function StackHead({ title, subtitle, scr }) {
             font: "700 21px/1.05 " + t.dfont,
             letterSpacing: V.tls,
             color: V.pri,
+            // D277 (B2 piece 1): the stack title is a single unbreakable
+            // word in a flex:1 box — at flip width it overflowed its box
+            // by 57px (Friends) / 49px (Notices) and painted over the
+            // trailing icons / balance pill (§4.11: no label without
+            // ellipsis at the edge). Ellipsis, same as the tile names.
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
           }}
         >
           {title}

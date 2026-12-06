@@ -2131,9 +2131,35 @@ keeps its own six sample entries — the three Block surfaces do
 not yet share one store (the D267 divergence, unification
 queued).
 
+**Landed — D277 (B2 piece 1).** The first B2 row is fixed: the
+stack-header title. The four worst §15 rows were measured in the
+rendered DOM at flip width before anything was changed — the top
+bar (item 1) is the only one that reproduces in the design. The
+stack title is a single unbreakable word in a `flex:1` box, and at
+320dp it overflowed its box by 57px on Friends and 49px on
+Notices, painting over the trailing controls (the ADD FRIEND icon
+on Friends, the balance pill on Notices — the text paints above
+them, confirmed by `elementFromPoint`). The fix is the
+row-arrangement law applied to the title itself: `overflow:hidden;
+white-space:nowrap; text-overflow:ellipsis` on the title in both
+renderers, so a long screen name truncates with an ellipsis
+instead of colliding (the same treatment the grid-tile names
+already carry). Friend rows (item 2) do not reproduce — the
+design's friend rows carry one PAY L$ action plus an IM label,
+not Android's six IconButtons + Block — and the offer row
+(item 3) does not either: the Notices cards carry two `flex:1`
+buttons and the Inventory-offer dialog three `flex:"1 1 40%"`
+buttons in a wrapping row, all inside the frame at flip width
+with zero label overflow. The noise-suppression row (item 9) has
+no design-side equivalent at all — no suppression chips exist in
+either renderer — so there is nothing to fix there. Still queued:
+the same no-ellipsis shape on the sweep-head and rule-head
+subtitle rows (unmeasured), and the remaining §15 candidates.
+
 **What this section does not do.** It mints no renderer code
 (`KButton` gains variant/size props in the adoption follow-up,
-not here); it fixes no B2 row (the 15 candidates stay queued);
+not here); it fixes no B2 row beyond the stack-header title of
+D277 (the remaining §15 candidates stay queued);
 it does not change the 44px floor anywhere; the live site is
 unaffected (docs-only).
 

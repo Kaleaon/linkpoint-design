@@ -448,7 +448,8 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           <sc-if value="{{ hasHeader }}" hint-placeholder-val="{{ true }}">
           <div style="flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px 8px">
             <div style="flex:1;min-width:0">
-              <div style="font:700 21px/1.05 var(--dfont,'JetBrains Mono');letter-spacing:var(--tls,.26em);color:var(--pri,#6CFF9A)">{{ title }}</div>
+              <!-- D277 (B2 piece 1): the stack title is a single unbreakable word in a flex:1 box — at flip width it overflowed its box by 57px (Friends) / 49px (Notices) and painted over the trailing icons / balance pill (§4.11: no label without ellipsis at the edge). Ellipsis, same as the tile names. -->
+              <div style="font:700 21px/1.05 var(--dfont,'JetBrains Mono');letter-spacing:var(--tls,.26em);color:var(--pri,#6CFF9A);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ title }}</div>
               <div style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ subtitle }}</div>
             </div>
             <sc-if value="{{ showLink }}" hint-placeholder-val="{{ true }}">
