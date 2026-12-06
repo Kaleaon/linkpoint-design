@@ -1,7 +1,11 @@
-import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import {
+  voiceBarHeights,
+  voiceModeLabel,
+  voiceSpeaking,
+} from "../theme/constants.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 
@@ -13,22 +17,23 @@ export default function VoiceChatBar({
   const { V, t, ink } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
 
-  // Voice modes: 'muted', 'active', 'ptt'
-  const [voiceMode, setVoiceMode] = useState("muted");
-  const [isPttHeld, setIsPttHeld] = useState(false);
+  // D271: the voice mode lives in useAppState now, not here — the VOICE
+  // panel edits the same state, so the bar and the panel can never
+  // disagree about the mic. Voice modes: 'muted', 'active', 'ptt'.
+  const voiceMode = state.voiceMode;
+  const isPttHeld = state.voicePttHeld;
 
-  const isSpeaking =
-    voiceMode === "active" || (voiceMode === "ptt" && isPttHeld);
+  const isSpeaking = voiceSpeaking(voiceMode, isPttHeld);
 
   const cycleMode = () => {
     if (voiceMode === "muted") {
-      setVoiceMode("active");
+      actions.setVoiceMode("active");
       actions.notify("Microphone active (Open Mic)");
     } else if (voiceMode === "active") {
-      setVoiceMode("ptt");
+      actions.setVoiceMode("ptt");
       actions.notify("Microphone in Push-to-Talk mode");
     } else {
-      setVoiceMode("muted");
+      actions.setVoiceMode("muted");
       actions.notify("Microphone muted");
     }
   };
@@ -38,11 +43,7 @@ export default function VoiceChatBar({
     : voiceMode === "ptt"
       ? V.warn || V.sec || "var(--warn, #f59e0b)"
       : V.err || "var(--err, #ef4444)";
-  const modeLabel = isSpeaking
-    ? "SPEAKING"
-    : voiceMode === "ptt"
-      ? "PTT READY"
-      : "MUTED";
+  const modeLabel = voiceModeLabel(voiceMode, isPttHeld);
 
   return (
     <div
@@ -108,7 +109,9 @@ export default function VoiceChatBar({
           {channelName}
         </span>
 
-        {/* Dynamic Voice Wave Meters */}
+        {/* Dynamic Voice Wave Meters — the bar's fixed five, via the
+            shared voiceBarHeights (D271: the VOICE panel renders the same
+            meter from the same function). */}
         <div
           style={{
             display: "flex",
@@ -118,16 +121,12 @@ export default function VoiceChatBar({
             flex: "none",
           }}
         >
-          {[8, 14, 11, 16, 7].map((h, i) => (
+          {voiceBarHeights(isSpeaking, reducedMotion).map((h, i) => (
             <span
               key={i}
               style={{
                 width: "2.5px",
-                height: isSpeaking
-                  ? reducedMotion
-                    ? `${h}px`
-                    : `${Math.max(4, (h * ((i % 2) + 1)) % 16)}px`
-                  : "3px",
+                height: `${h}px`,
                 background: isSpeaking ? modeColor : V.outv,
                 borderRadius: "1px",
                 transition: reducedMotion ? "none" : "height .15s ease",
@@ -141,11 +140,11 @@ export default function VoiceChatBar({
       {voiceMode === "ptt" ? (
         <KInteractive
           as="button"
-          onMouseDown={() => setIsPttHeld(true)}
-          onMouseUp={() => setIsPttHeld(false)}
-          onMouseLeave={() => setIsPttHeld(false)}
-          onTouchStart={() => setIsPttHeld(true)}
-          onTouchEnd={() => setIsPttHeld(false)}
+          onMouseDown={() => actions.setVoicePttHeld(true)}
+          onMouseUp={() => actions.setVoicePttHeld(false)}
+          onMouseLeave={() => actions.setVoicePttHeld(false)}
+          onTouchStart={() => actions.setVoicePttHeld(true)}
+          onTouchEnd={() => actions.setVoicePttHeld(false)}
           label="Push to talk button"
           style={{
             minHeight: "40px",

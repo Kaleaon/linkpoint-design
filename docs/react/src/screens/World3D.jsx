@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { NAV_ALL } from "../data/content.js";
 import {
   HUDS,
@@ -25,6 +26,11 @@ import {
   TEXT_MODE_OBJECTS,
   TEXT_MODE_LANDMARKS,
   CAMERA_PANEL,
+  VOICE_PANEL,
+  voiceChannelName,
+  voiceSpeaking,
+  voiceModeLabel,
+  voiceBarHeights,
   DEVICES,
   TARGETS,
   CSUB,
@@ -196,6 +202,7 @@ function GestureRow({ V, t, ink, g, section, isActive, actions }) {
 export default function World3D() {
   const { state, actions } = useApp();
   const { V, t, ink } = useTheme();
+  const reducedMotion = usePrefersReducedMotion();
   const [pieMenu, setPieMenu] = useState(null);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
@@ -3876,6 +3883,373 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D271: the VOICE panel (registry voice) — the editor for the voice
+          state the VoiceChatBar drives; the bar stays the compact control
+          and this panel edits the same state with full readouts. Channel
+          follows the Chat tab via the shared voiceChannelName; speaking is
+          the bar's derived state; the wave bars are the bar's five. The
+          body is fixed height, no scroll; minimise collapses to the bar. */}
+      {state.voicePanelOpen ? (
+        (() => {
+          const voiceDef = DEVICES[state.device]?.keypad
+            ? { x: VOICE_PANEL.flipX, y: VOICE_PANEL.flipY }
+            : { x: VOICE_PANEL.x, y: VOICE_PANEL.y };
+          const voicePos = state.hudPos[VOICE_PANEL.id] || voiceDef;
+          const voiceChannel = voiceChannelName(state.tabs.Chat, state.chip);
+          const voiceSpeakingNow = voiceSpeaking(
+            state.voiceMode,
+            state.voicePttHeld
+          );
+          const voiceModeColor = voiceSpeakingNow
+            ? V.ok
+            : state.voiceMode === "ptt"
+              ? V.warn
+              : V.err;
+          const voiceBarColor = voiceSpeakingNow ? voiceModeColor : V.outv;
+          const voiceBars = voiceBarHeights(voiceSpeakingNow, reducedMotion);
+          const holdDisabled = state.voiceMode !== "ptt";
+          return (
+            <div
+              data-voice-panel="true"
+              onPointerDown={(e) => actions.hudDrag(VOICE_PANEL.id, e, voiceDef)}
+              onKeyDown={(e) => actions.hudNudge(VOICE_PANEL.id, e, voiceDef)}
+              tabIndex={0}
+              role="group"
+              aria-label={VOICE_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: voicePos.x + "px",
+                top: voicePos.y + "px",
+                width: VOICE_PANEL.w + "px",
+                height: state.voiceMinimised ? "auto" : VOICE_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {VOICE_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleVoiceMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleVoiceMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={`Close ${VOICE_PANEL.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleVoicePanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleVoicePanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.voiceMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {VOICE_PANEL.set}
+                    </span>
+                    <KInteractive
+                      as="span"
+                      label="Reset voice to muted"
+                      onClick={() => actions.voiceReset()}
+                      onKeyDown={(e) => verbKey(e, () => actions.voiceReset())}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Reset voice to muted"
+                      style={{
+                        flex: "none",
+                        minHeight: "44px",
+                        padding: "0 14px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: V.rs,
+                        background: V.sec2,
+                        color: ink(V.sec2, [V.bg, V.onpri, V.ink]),
+                        font: "700 10px/1 " + t.font,
+                        letterSpacing: ".08em",
+                        cursor: "pointer",
+                      }}
+                    >
+                      RESET
+                    </KInteractive>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    {[
+                      { id: "muted", label: "MUTED" },
+                      { id: "active", label: "OPEN MIC" },
+                      { id: "ptt", label: "PTT" },
+                    ].map((m) => {
+                      const active = state.voiceMode === m.id;
+                      return (
+                        <KInteractive
+                          as="span"
+                          key={m.id}
+                          label={"Voice mode " + m.label}
+                          onClick={() => actions.setVoiceMode(m.id)}
+                          onKeyDown={(e) =>
+                            verbKey(e, () => actions.setVoiceMode(m.id))
+                          }
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={active}
+                          aria-label={"Voice mode " + m.label}
+                          style={{
+                            flex: "1",
+                            minHeight: "44px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: V.rs,
+                            border: "1px solid " + (active ? V.pri : V.outv),
+                            background: active ? V.pri : "transparent",
+                            color: active ? V.onpri : V.ink2,
+                            font: "700 10px/1 " + t.font,
+                            letterSpacing: ".08em",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {m.label}
+                        </KInteractive>
+                      );
+                    })}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <div
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "3px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          font: "500 11px/1.2 " + t.font,
+                          color: V.ink2,
+                          overflow: "hidden",
+                          whiteSpace: "nowrap",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {voiceChannel}
+                      </span>
+                      <span
+                        style={{
+                          font: "700 10px/1 " + t.font,
+                          letterSpacing: ".1em",
+                          color: voiceModeColor,
+                        }}
+                      >
+                        {voiceModeLabel(state.voiceMode, state.voicePttHeld)}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2px",
+                        height: "16px",
+                        flex: "none",
+                      }}
+                    >
+                      {voiceBars.map((h, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            width: "2.5px",
+                            height: h + "px",
+                            background: voiceBarColor,
+                            borderRadius: "1px",
+                            flex: "none",
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "0 8px",
+                    }}
+                  >
+                    <KInteractive
+                      as="button"
+                      label="Hold to talk"
+                      disabled={holdDisabled}
+                      onPointerDown={() => {
+                        if (state.voiceMode === "ptt") actions.setVoicePttHeld(true);
+                      }}
+                      onPointerUp={() => actions.setVoicePttHeld(false)}
+                      onPointerLeave={() => actions.setVoicePttHeld(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          if (state.voiceMode === "ptt") actions.setVoicePttHeld(true);
+                        }
+                      }}
+                      onKeyUp={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          actions.setVoicePttHeld(false);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Hold to talk"
+                      style={{
+                        flex: "none",
+                        minHeight: "44px",
+                        padding: "0 14px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: V.rs,
+                        background: state.voicePttHeld ? V.pri : V.surf2,
+                        color: state.voicePttHeld
+                          ? ink(V.pri, [V.bg, V.onpri, V.ink])
+                          : V.ink,
+                        border:
+                          "1px solid " + (state.voicePttHeld ? V.pri : V.outv),
+                        font: "700 10px/1 " + t.font,
+                        letterSpacing: ".14em",
+                        cursor: "pointer",
+                        opacity: holdDisabled ? 0.5 : 1,
+                        userSelect: "none",
+                      }}
+                    >
+                      HOLD TO TALK
+                    </KInteractive>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -4498,6 +4872,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.cameraPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleVoicePanel();
+              }}
+              label={
+                state.voicePanelOpen
+                  ? "Close voice panel"
+                  : "Open voice panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.voicePanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="mic"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                VOICE
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.voicePanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>

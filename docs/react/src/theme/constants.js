@@ -974,6 +974,68 @@ export const CAMERA_PANEL = {
   flipX: 0,
   flipY: 0,
 };
+// D271 (A-list item 11, piece 11): the O1 registry's voice panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT the
+// VoiceChatBar. It is the EDITOR for the voice state the bar drives (the
+// AO/CAMERA precedent: the bar stays the compact in-world control — mode
+// chip + channel + wave meter + PTT hold — and the panel edits the same
+// state with full readouts). The voice model is the mockup's own: the
+// bar's three modes (muted / active open-mic / ptt), speaking derived
+// (active, or ptt while held), channel following the Chat tab (Spatial /
+// Direct / Group — the bar's voiceChannel rule, single-sourced here),
+// and the bar's five wave bars [8,14,11,16,7]. There is NO mic-level
+// slider (no AudioEnergy state exists in either renderer — the bars are
+// the bar's fixed-height visual, driven by speaking state only, so a
+// slider would be dead) and NO speaker-volume control (no per-channel
+// volume state — master volume lives in Settings › Sound & voice) and
+// NO participant speech list (the Chat roster's voice flags mean "has
+// voice", not "speaking now"). Mic permission is a platform concern
+// (Android RECORD_AUDIO / iOS NSMicrophoneUsageDescription before
+// joining an audio channel — the skill's step 7); the mockup assumes
+// granted. No Android ground truth exists for this panel (checked: the
+// android seed holds only the voice caps — ParcelVoiceInfoRequest /
+// ProvisionVoiceAccountRequest in Caps.kt — plus a voice-config login
+// flag; no Vivox/WebRTC UI, no voice panel) — designed from the mockup's
+// own voice model + the SL voice convention (Vivox spatial/group/direct
+// channels, PTT/open-mic) + the setup-vivox-voice-chat skill. Defaults
+// are measured, not guessed (d271-measure.cjs): phone/tablet/desktop
+// (0, 28) covers exactly one close, Combat Meter's, at the lowest
+// overlap (57,196 px²) of any single-cover 200x232 seat with all nine
+// sibling panels open — the phone scene holds no zero-close rect, and
+// ZHAO's close at y=261 clears the panel bottom (260) by 1px. Flip
+// (0, 0) covers exactly one close, Combat Meter's (11,972 px², the
+// D268/D269/D270 flip seat).
+export const VOICE_PANEL = {
+  id: "voicePanel",
+  name: "VOICE",
+  set: "Voice · Default",
+  w: 200,
+  h: 232,
+  x: 0,
+  y: 28,
+  flipX: 0,
+  flipY: 0,
+};
+// The four pure voice functions — the panel's whole status contract,
+// shared verbatim with the vanilla port (index.html); check.py extracts
+// both copies and evals them over the same transition table. Channel
+// names are the VoiceChatBar's exact words; labels are the bar's exact
+// mode labels (SPEAKING / PTT READY / MUTED); the bar heights are the
+// bar's fixed five with its exact speaking formula.
+export function voiceChannelName(curTab, activeChip) {
+  if (curTab === "IM") return "Direct Voice · " + activeChip;
+  if (curTab === "GROUP") return "Group Voice · " + activeChip;
+  return "Spatial Voice · Heliotrope";
+}
+export function voiceSpeaking(mode, pttHeld) {
+  return mode === "active" || (mode === "ptt" && !!pttHeld);
+}
+export function voiceModeLabel(mode, pttHeld) {
+  return voiceSpeaking(mode, pttHeld) ? "SPEAKING" : mode === "ptt" ? "PTT READY" : "MUTED";
+}
+export function voiceBarHeights(speaking, reducedMotion) {
+  return [8, 14, 11, 16, 7].map((h, i) => speaking ? (reducedMotion ? h : Math.max(4, (h * ((i % 2) + 1)) % 16)) : 3);
+}
 export const TEXT_MODE_OBJECTS = [
   { id: "lamp", name: "Sunset Lamp v3", localId: 1042, x: 128, y: 64, z: 21 },
   { id: "door", name: "Roof Access Door", localId: 1177, x: 96, y: 40, z: 21 },

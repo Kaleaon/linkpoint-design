@@ -1068,7 +1068,7 @@ the four the plan names first, then the rest in registry order.
 | `automation` | AUTOMATION | Designed — D268 (seventh) |
 | `text_mode` | TEXT MODE | Designed — D269 (eighth) |
 | `camera` | CAMERA | Designed — D270 (ninth) |
-| `voice` | VOICE | Not designed yet — tenth |
+| `voice` | VOICE | Designed — D271 (tenth) |
 | `offers` | OFFERS | Not designed yet — eleventh |
 
 **How the extras are designed when their cycle comes** (the
@@ -1860,6 +1860,99 @@ the same `cCam`.
   label, noticed while wiring the panel's mode pills to the
   same state; the panel itself reads ORBIT / MOUSELOOK in
   both renderers.
+
+#### The VOICE panel (D271)
+
+The registry's `voice` is the **editor** for the voice state the
+VoiceChatBar drives — the two are related, not merged. The bar stays
+the compact control: the mode chip (MUTED / SPEAKING / PTT READY),
+the channel name, the five wave bars, and the PTT hold button (or the
+quick MUTE/UNMUTE switch outside PTT). The panel edits the same state
+with full readouts; it does not hide the bar, and both can be open —
+the bar's chip and the panel's pills always agree, because they write
+the same `voiceMode` / `voicePttHeld` (React) and `cVoiceMode` /
+`cVoicePtt` (vanilla). The bar's local mode state was lifted into
+useAppState this cycle so the sharing is real, not assumed. Vanilla
+has no bar — the panel is its only voice editor there; porting the bar
+to vanilla is a follow-up, queued not fixed.
+
+- **Contents.** One set, `Voice · Default`, with four rows. The set
+  row carries the set name and a RESET button, which restores the
+  default mic state (MUTED, hold cleared) and notifies
+  `Microphone muted` — the bar's exact mute words. The mode row
+  carries three segmented pills, MUTED / OPEN MIC / PTT (44px,
+  active = pri); picking a mode clears a stale hold. The channel row
+  carries the live channel name — `Spatial Voice · Heliotrope` on
+  Local, `Direct Voice · <name>` on IM, `Group Voice · <name>` on
+  Group — following the Chat tab through the shared
+  `voiceChannelName`, plus the state label (SPEAKING / PTT READY /
+  MUTED, in ok / warn / err) and the bar's five wave bars
+  ([8, 14, 11, 16, 7], silent bars at 3px). The PTT row carries a
+  full-width HOLD TO TALK button (44px); it is disabled outside PTT
+  mode, and while held it marks the mic speaking (pointer / keyboard
+  hold — pointer events, because the panel's own drag listens on
+  pointerdown and its preventDefault would swallow the compatibility
+  mouse events). All four
+  rows are 44px; the body is fixed height, no scroll.
+- **Channel.** The channel is the Chat tab's voice channel — the Chat
+  tab owns it, so there is no channel picker in the panel. The
+  speaking label is the bar's derived state (open mic, or PTT while
+  held); there is no live speech detection in the mockup.
+- **Not designed.** There is no mic-level slider: no AudioEnergy
+  state exists in either renderer, so a slider would be dead — the
+  bars are the bar's fixed-height visual, driven by speaking state
+  only (the D270 zoom lesson). There is no speaker-volume control:
+  no per-channel volume state exists, and master volume lives in
+  Settings › Sound & voice, shared. There is no participant speech
+  list: the Chat roster's `voice` flags mean "has voice", not
+  "speaking now". Mic permission is a platform concern, not a panel
+  control: Android needs RECORD_AUDIO and iOS needs
+  NSMicrophoneUsageDescription before joining an audio channel (the
+  skill's step 7); the mockup assumes granted.
+- **Chrome.** The HUD contract from §4.10 above:
+  drag-by-title-bar with the whole-panel clamp (D216),
+  keyboard nudge (D88), 24×24 minimise + close (D212, with
+  the D263 `position:relative` halo fix), 44px rows,
+  focus-visible ring. Minimise collapses to the bar alone
+  (the registry's 48-dp header strip, rendered here as the
+  bar alone). The panel is 200×232.
+- **Defaults, measured (d271-measure.cjs).**
+  Phone/tablet/desktop (0, 28): covers exactly one
+  close, Combat Meter's, at the lowest overlap (57,196 px²)
+  of any single-cover 200×232 seat with all nine sibling
+  panels open — the phone scene holds no zero-close rect;
+  ZHAO's close at y=261 clears the panel bottom (260) by
+  1px. Overlap bodies: BLACKLIST 43,200 + Combat Meter
+  5,796 + Bento Hands 4,400 + ZHAO II · AO 1,480 +
+  AUTOMATION 1,216 + Vehicle Control 1,104. At first
+  layout (only ZHAO + Combat on) the same seat is free.
+  Flip (0, 0): covers exactly one close, Combat Meter's
+  (11,972 px², the D268/D269/D270 flip seat).
+- **Open path** (below the HUD picker's LAYOUT PANELS section,
+  after CAMERA): the VOICE row is a navigation, not a
+  toggle — it opens the panel and closes the picker
+  explicitly in both renderers. It does not join
+  `hudOn`/`HUDS`, and it does not count in the picker
+  button's HUD badge. Escape does not close it (it is a
+  persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the
+  close × is D-pad reachable on flip (D239). Back/RSK does not close it
+  either — the registry panels are not in the `goBack` chain,
+  the same as its nine siblings; the close × is the dismiss
+  path.
+- **Android ground truth.** No voice panel UI exists in
+  Linkpoint-Android (checked at the D271 cycle — the android
+  seed holds only the voice caps, ParcelVoiceInfoRequest /
+  ProvisionVoiceAccountRequest in Caps.kt, plus a
+  voice-config login flag; no Vivox/WebRTC UI, no voice
+  panel), so the panel is designed from the mockup's own
+  voice model + the SL voice convention (Vivox
+  spatial/group/direct channels, PTT/open-mic) + the
+  setup-vivox-voice-chat skill, not ported.
+- **Follow-up, queued not fixed.** Vanilla has no VoiceChatBar
+  (React-only) — porting the bar to vanilla so both renderers
+  carry the compact voice control is the next voice item, not
+  this panel.
 
 ---
 

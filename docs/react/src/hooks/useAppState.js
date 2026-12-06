@@ -369,6 +369,15 @@ export function useAppState() {
   // edits it, it mints no new camera state.
   const [cameraPanelOpen, setCameraPanelOpen] = useState(false);
   const [cameraMinimised, setCameraMinimised] = useState(false);
+  // D271: the VOICE panel — closed by default (FLOATING, closed per the
+  // registry); its position lives in hudPos under VOICE_PANEL.id. The
+  // voice state (voiceMode / voicePttHeld) is lifted here from the
+  // VoiceChatBar's local useState so the bar and the panel write the
+  // same state; the bar's three modes are muted / active (open mic) / ptt.
+  const [voicePanelOpen, setVoicePanelOpen] = useState(false);
+  const [voiceMinimised, setVoiceMinimised] = useState(false);
+  const [voiceMode, setVoiceModeState] = useState("muted");
+  const [voicePttHeld, setVoicePttHeldState] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2195,6 +2204,27 @@ export function useAppState() {
     setCPitch(0);
     notify("Camera Reset");
   }, [notify]);
+  // D271: the VOICE panel actions — all write the mockup's voice state
+  // (voiceMode / voicePttHeld), the same state the VoiceChatBar's mode
+  // cycle + PTT hold write. Modes are the bar's three: "muted" |
+  // "active" (open mic) | "ptt"; picking a mode clears a stale hold.
+  // RESET restores the default mic state (MUTED) and notifies with the
+  // bar's exact mute words.
+  const toggleVoicePanel = useCallback(
+    (force) => setVoicePanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleVoiceMinimise = useCallback(() => setVoiceMinimised((s) => !s), []);
+  const setVoiceMode = useCallback((mode) => {
+    setVoiceModeState(mode);
+    setVoicePttHeldState(false);
+  }, []);
+  const setVoicePttHeld = useCallback((on) => setVoicePttHeldState(on), []);
+  const voiceReset = useCallback(() => {
+    setVoiceModeState("muted");
+    setVoicePttHeldState(false);
+    notify("Microphone muted");
+  }, [notify]);
   const setTextModeNoFetch = useCallback((on) => {
     setTextModeNoFetchState(on);
     setTextModeStatus(on ? "No asset fetch on — nearby list stays live." : "Assets fetch on.");
@@ -3919,6 +3949,10 @@ export function useAppState() {
       textModeMinimised,
       cameraPanelOpen,
       cameraMinimised,
+      voicePanelOpen,
+      voiceMinimised,
+      voiceMode,
+      voicePttHeld,
       target,
       targetPicker,
       gesturesOpen,
@@ -4170,6 +4204,11 @@ export function useAppState() {
       cameraNudgeHdg,
       cameraNudgePitch,
       cameraReset,
+      toggleVoicePanel,
+      toggleVoiceMinimise,
+      setVoiceMode,
+      setVoicePttHeld,
+      voiceReset,
       textModeCreateLandmark,
       textModeTeleportLandmark,
       textModePlayGesture,

@@ -15,6 +15,7 @@ import Icon from "../components/Icon.jsx";
 import VoiceChatBar from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
 import { useKeyboardInset } from "../hooks/useKeyboardInset.js";
+import { voiceChannelName } from "../theme/constants.js";
 
 function LandmarkCard({ slurlData, state, actions, V, t }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -457,12 +458,10 @@ export default function Chat() {
     borderRadius: nav === "sweep" ? "0 " + V.rs + " " + V.rs + " 0" : V.rs,
   };
 
-  const voiceChannel =
-    curTab === "IM"
-      ? `Direct Voice · ${activeChip}`
-      : curTab === "GROUP"
-        ? `Group Voice · ${activeChip}`
-        : "Spatial Voice · Heliotrope";
+  // D271: the channel name is the shared voiceChannelName — the VOICE
+  // panel reads the same rule, so the bar and the panel can never
+  // disagree about which channel the mic is on.
+  const voiceChannel = voiceChannelName(curTab, activeChip);
 
   return (
     <>

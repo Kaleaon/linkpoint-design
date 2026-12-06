@@ -1163,6 +1163,46 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D271: the VOICE panel (registry voice) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The body is fixed height, no scroll;
+                   minimise collapses to the bar. -->
+              <sc-if value="{{ voicePanel }}" hint-placeholder-val="{{ false }}">
+                <div data-voice-panel="true" style="{{ voicePanel.style }}" onPointerDown="{{ voicePanel.down }}" onKeyDown="{{ voicePanel.keyDown }}" tabindex="0" role="group" aria-label="{{ voicePanel.label }}">
+                  <div style="{{ voicePanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ voicePanel.name }}</span>
+                    <span onClick="{{ voicePanel.minimise }}" onKeyDown="{{ voicePanel.minimiseKeyDown }}" style="{{ voicePanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ voicePanel.hide }}" onKeyDown="{{ voicePanel.hideKeyDown }}" style="{{ voicePanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! voicePanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ voicePanel.setName }}</span>
+                    <span onClick="{{ voicePanel.reset }}" onKeyDown="{{ voicePanel.resetKeyDown }}" role="button" tabindex="0" aria-label="Reset voice to muted" style="{{ voicePanel.resetStyle }}">RESET</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <sc-for list="{{ voicePanel.modes }}" as="vm" hint-placeholder-count="3">
+                      <span onClick="{{ vm.pick }}" onKeyDown="{{ vm.pickKeyDown }}" role="button" aria-pressed="{{ vm.active }}" aria-label="Voice mode {{ vm.label }}" tabindex="0" style="{{ vm.style }}">{{ vm.label }}</span>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                      <span style="{{ voicePanel.channelStyle }}">{{ voicePanel.channel }}</span>
+                      <span style="{{ voicePanel.labelStyle }}">{{ voicePanel.modeLabel }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:2px;height:16px;flex:none">
+                      <sc-for list="{{ voicePanel.bars }}" as="vb" hint-placeholder-count="5">
+                        <span style="{{ vb.style }}"></span>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px">
+                    <span onPointerDown="{{ voicePanel.holdDown }}" onPointerUp="{{ voicePanel.holdUp }}" onPointerLeave="{{ voicePanel.holdUp }}" onKeyDown="{{ voicePanel.holdKeyDown }}" onKeyUp="{{ voicePanel.holdKeyUp }}" role="button" tabindex="0" aria-label="Hold to talk" aria-disabled="{{ voicePanel.holdDisabled }}" style="{{ voicePanel.holdStyle }}">HOLD TO TALK</span>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2389,6 +2429,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="video" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ cameraPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ cameraPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ voicePickerRow.pick }}" onKeyDown="{{ voicePickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ voicePickerRow.label }}" style="{{ voicePickerRow.rowStyle }}">
+              <i data-lucide="mic" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ voicePickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ voicePickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -4214,6 +4259,59 @@ const TEXT_MODE_PANEL = { id:"textModePanel", name:"TEXT MODE", set:"Text Mode \
 // one close, Combat Meter's (11,972 px², the D268/D269 flip seat).
 const CAMERA_PANEL = { id:"cameraPanel", name:"CAMERA", set:"Camera \u00b7 Default",
   w:200, h:232, x:192, y:512, flipX:0, flipY:0 };
+// D271 (A-list item 11, piece 11): the O1 registry's voice panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT the
+// VoiceChatBar. It is the EDITOR for the voice state the bar drives (the
+// AO/CAMERA precedent: the bar stays the compact in-world control — mode
+// chip + channel + wave meter + PTT hold — and the panel edits the same
+// state with full readouts). The voice model is the mockup's own: the
+// bar's three modes (muted / active open-mic / ptt), speaking derived
+// (active, or ptt while held), channel following the Chat tab (Spatial /
+// Direct / Group — the bar's voiceChannel rule, single-sourced here),
+// and the bar's five wave bars [8,14,11,16,7]. There is NO mic-level
+// slider (no AudioEnergy state exists in either renderer — the bars are
+// the bar's fixed-height visual, driven by speaking state only, so a
+// slider would be dead) and NO speaker-volume control (no per-channel
+// volume state — master volume lives in Settings › Sound & voice) and
+// NO participant speech list (the Chat roster's voice flags mean "has
+// voice", not "speaking now"). Mic permission is a platform concern
+// (Android RECORD_AUDIO / iOS NSMicrophoneUsageDescription before
+// joining an audio channel — the skill's step 7); the mockup assumes
+// granted. No Android ground truth exists for this panel (checked: the
+// android seed holds only the voice caps — ParcelVoiceInfoRequest /
+// ProvisionVoiceAccountRequest in Caps.kt — plus a voice-config login
+// flag; no Vivox/WebRTC UI, no voice panel) — designed from the mockup's
+// own voice model + the SL voice convention (Vivox spatial/group/direct
+// channels, PTT/open-mic) + the setup-vivox-voice-chat skill. Defaults
+// are measured, not guessed (d271-measure.cjs): phone/tablet/desktop
+// (0, 28) covers exactly one close, Combat Meter's, at the lowest
+// overlap (57,196 px²) of any single-cover 200x232 seat with all nine
+// sibling panels open — the phone scene holds no zero-close rect, and
+// ZHAO's close at y=261 clears the panel bottom (260) by 1px. Flip
+// (0, 0) covers exactly one close, Combat Meter's (11,972 px², the
+// D268/D269/D270 flip seat).
+const VOICE_PANEL = { id:"voicePanel", name:"VOICE", set:"Voice \u00b7 Default",
+  w:200, h:232, x:0, y:28, flipX:0, flipY:0 };
+// The four pure voice functions — the panel's whole status contract,
+// shared verbatim with the React port (constants.js); check.py extracts
+// both copies and evals them over the same transition table. Channel
+// names are the VoiceChatBar's exact words; labels are the bar's exact
+// mode labels (SPEAKING / PTT READY / MUTED); the bar heights are the
+// bar's fixed five with its exact speaking formula.
+function voiceChannelName(curTab, activeChip) {
+  if (curTab === "IM") return "Direct Voice \u00b7 " + activeChip;
+  if (curTab === "GROUP") return "Group Voice \u00b7 " + activeChip;
+  return "Spatial Voice \u00b7 Heliotrope";
+}
+function voiceSpeaking(mode, pttHeld) {
+  return mode === "active" || (mode === "ptt" && !!pttHeld);
+}
+function voiceModeLabel(mode, pttHeld) {
+  return voiceSpeaking(mode, pttHeld) ? "SPEAKING" : mode === "ptt" ? "PTT READY" : "MUTED";
+}
+function voiceBarHeights(speaking, reducedMotion) {
+  return [8, 14, 11, 16, 7].map((h, i) => speaking ? (reducedMotion ? h : Math.max(4, (h * ((i % 2) + 1)) % 16)) : 3);
+}
 // The nearby objects are the mockup's three non-avatar TARGETS (the PC
 // panel's refreshObjects filters !isAvatar): localId + region-space
 // position are what the scene store knows (formatObjectRow), the name
@@ -4635,6 +4733,13 @@ class Component extends DCLogic {
     // camera state itself (cCam / cHdg / cPitch) already exists — the panel
     // edits it, it mints no new camera state.
     cameraPanelOpen: false, cameraMinimised: false,
+    // D271: the VOICE panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under VOICE_PANEL.id. The
+    // voice state itself (cVoiceMode / cVoicePtt) is new here — vanilla
+    // has no voice bar, so the panel is its only voice editor; React
+    // lifts the VoiceChatBar's local mode state into useAppState so the
+    // bar and the panel write the same state.
+    voicePanelOpen: false, voiceMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4703,6 +4808,7 @@ class Component extends DCLogic {
     // a report is reopened from Diagnostics).
     crashOpen: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null, crashSent: false, crashPromptShown: false,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
+    cVoiceMode: "muted", cVoicePtt: false,
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
     // "map". Cycled by the pane header ⌘K chip and by the ⌘K shortcut.
@@ -4995,6 +5101,16 @@ class Component extends DCLogic {
   cameraNudgeHdg(dir) { this.setState(st => ({ cHdg: st.cHdg + dir * 15 })); }
   cameraNudgePitch(dir) { this.setState(st => ({ cPitch: Math.max(-70, Math.min(70, st.cPitch + dir * 10)) })); }
   cameraReset() { this.setState({ cCam: "ORBIT", cHdg: 214, cPitch: 0 }); this.notify("Camera Reset"); }
+  // D271: the VOICE panel actions — all write the mockup's voice state
+  // (cVoiceMode / cVoicePtt), the same state the React VoiceChatBar's
+  // mode cycle + PTT hold write (lifted into useAppState this cycle).
+  // Modes are the bar's three: "muted" | "active" (open mic) | "ptt";
+  // picking a mode clears a stale hold. RESET restores the default mic
+  // state (MUTED) and notifies with the bar's exact mute words.
+  toggleVoicePanel(force) { this.setState(s => ({ voicePanelOpen: force !== undefined ? force : !s.voicePanelOpen })); }
+  setVoiceMode(mode) { this.setState({ cVoiceMode: mode, cVoicePtt: false }); }
+  setVoicePttHeld(on) { this.setState({ cVoicePtt: on }); }
+  voiceReset() { this.setState({ cVoiceMode: "muted", cVoicePtt: false }); this.notify("Microphone muted"); }
   setTextModeNoFetch(on) { this.setState({ textModeNoFetch: on, textModeStatus: on ? "No asset fetch on \u2014 nearby list stays live." : "Assets fetch on." }); }
   selectTextModeObject(id) { this.setState({ textModeSelectedObject: id }); }
   // The pure verb functions speak localIds (1042/1177/1203) — the row id
@@ -9204,6 +9320,88 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.cameraPanelOpen ? V.ink : V.ink2 },
     };
+    // D271: the VOICE panel render values — the editor for the voice
+    // state the React VoiceChatBar drives (vanilla has no bar; the panel
+    // is its only voice editor). Channel follows the Chat tab via the
+    // shared voiceChannelName (s.chip is the live selected chip in both
+    // renderers; the Chat screen's own chipList fallback lives there).
+    // Speaking is the bar's derived state; the wave bars are the bar's
+    // five with its exact formula; the hold button uses pointer events
+    // (the panel's own drag also listens on pointerdown, and its
+    // preventDefault would swallow the compatibility mouse events —
+    // the console-frame pad's mouse precedent does not apply inside a
+    // panel) plus key down/up, and only holds in PTT mode.
+    const voiceDef = this.D().keypad ? { x: VOICE_PANEL.flipX, y: VOICE_PANEL.flipY } : { x: VOICE_PANEL.x, y: VOICE_PANEL.y };
+    const voicePos = s.hudPos[VOICE_PANEL.id] || voiceDef;
+    const voiceChannel = voiceChannelName(s.tabs.Chat, s.chip);
+    const voiceSpeakingNow = voiceSpeaking(s.cVoiceMode, s.cVoicePtt);
+    const voiceModeColor = voiceSpeakingNow ? V.ok : s.cVoiceMode === "ptt" ? V.warn : V.err;
+    const voiceBarColor = voiceSpeakingNow ? voiceModeColor : V.outv;
+    const voicePanel = s.voicePanelOpen ? {
+      name: VOICE_PANEL.name,
+      down: (e) => this.hudDrag(VOICE_PANEL.id, e, voiceDef),
+      keyDown: (e) => this.hudNudge(VOICE_PANEL.id, e, voiceDef),
+      label: VOICE_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleVoicePanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleVoicePanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ voiceMinimised: !st.voiceMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ voiceMinimised: !st.voiceMinimised })); } },
+      minimised: s.voiceMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: voicePos.x + "px", top: voicePos.y + "px", width: VOICE_PANEL.w + "px",
+        height: s.voiceMinimised ? "auto" : VOICE_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: VOICE_PANEL.set,
+      reset: () => this.voiceReset(),
+      resetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.voiceReset(); } },
+      resetStyle: { flex: "none", minHeight: "44px", padding: "0 14px", display: "flex", alignItems: "center", justifyContent: "center",
+        borderRadius: V.rs, background: V.sec2, color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+        font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      modes: [{ id: "muted", label: "MUTED" }, { id: "active", label: "OPEN MIC" }, { id: "ptt", label: "PTT" }].map(m => ({
+        id: m.id, label: m.label, active: s.cVoiceMode === m.id,
+        pick: () => this.setVoiceMode(m.id),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setVoiceMode(m.id); } },
+        style: { flex: "1", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: V.rs,
+          border: "1px solid " + (s.cVoiceMode === m.id ? V.pri : V.outv),
+          background: s.cVoiceMode === m.id ? V.pri : "transparent",
+          color: s.cVoiceMode === m.id ? V.onpri : V.ink2,
+          font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      })),
+      channel: voiceChannel,
+      modeLabel: voiceModeLabel(s.cVoiceMode, s.cVoicePtt),
+      channelStyle: { flex: "1", minWidth: "0", font: "500 11px/1.2 var(--font,'JetBrains Mono')", color: V.ink2,
+        overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
+      labelStyle: { font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".1em", color: voiceModeColor },
+      bars: voiceBarHeights(voiceSpeakingNow, reducedMotion).map(h => ({
+        h, style: { width: "2.5px", height: h + "px", background: voiceBarColor, borderRadius: "1px", flex: "none" },
+      })),
+      holdDisabled: s.cVoiceMode !== "ptt",
+      holdDown: () => { if (s.cVoiceMode === "ptt") this.setVoicePttHeld(true); },
+      holdUp: () => this.setVoicePttHeld(false),
+      holdKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (s.cVoiceMode === "ptt") this.setVoicePttHeld(true); } },
+      holdKeyUp: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setVoicePttHeld(false); } },
+      holdStyle: { flex: "none", minHeight: "44px", padding: "0 14px", display: "flex", alignItems: "center", justifyContent: "center",
+        borderRadius: V.rs, background: s.cVoicePtt ? V.pri : V.surf2,
+        color: s.cVoicePtt ? this.ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
+        border: "1px solid " + (s.cVoicePtt ? V.pri : V.outv),
+        font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".14em", cursor: "pointer",
+        opacity: s.cVoiceMode === "ptt" ? 1 : .5, userSelect: "none" },
+    } : null;
+    // D271: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the VOICE panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const voicePickerRow = {
+      name: "VOICE",
+      meta: s.voicePanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.voicePanelOpen ? "Close voice panel" : "Open voice panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleVoicePanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleVoicePanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.voicePanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -10009,7 +10207,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },
