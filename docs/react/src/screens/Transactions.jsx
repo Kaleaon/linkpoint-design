@@ -95,7 +95,10 @@ export default function Transactions() {
   const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [query, setQuery] = useState("");
-  const [balance, setBalance] = useState(4250);
+  // D252 (P5): was a local useState(4250) that drifted from the shared
+  // lindenBalance in useAppState — the modal deducts the shared one,
+  // so this screen now reads it directly.
+  const balance = state.lindenBalance;
   const [keypadConfig, setKeypadConfig] = useState(null);
 
   const filteredTx = TRANSACTIONS_DATA.filter((tx) => {
@@ -163,7 +166,7 @@ export default function Transactions() {
       initialValue: 1000,
       presets: [500, 1000, 2500, 5000],
       onConfirm: (amt) => {
-        setBalance((b) => b + amt);
+        actions.setLindenBalance((b) => b + amt);
         actions.notify(`Purchased L$ ${amt.toLocaleString()} via LindeX`);
         setKeypadConfig(null);
       },
@@ -181,7 +184,7 @@ export default function Transactions() {
       max: balance,
       onConfirm: (amt) => {
         if (balance >= amt) {
-          setBalance((b) => b - amt);
+          actions.setLindenBalance((b) => b - amt);
           actions.notify(`Sent L$ ${amt.toLocaleString()} to recipient`);
           setKeypadConfig(null);
         } else {
@@ -235,25 +238,22 @@ export default function Transactions() {
         {
           label: "PAY NYX VAHER (L$ 100)",
           primary: true,
-          pick: () => {
-            if (balance >= 100) {
-              setBalance((b) => b - 100);
-              actions.notify("Sent L$ 100 to Nyx Vaher");
-            } else {
-              actions.notify("Insufficient L$ balance");
-            }
-          },
+          // D252 (P5): was a single-tap send that deducted the local
+          // balance and notified "Sent L$…" on click — Android's
+          // LindenPaymentModal forbids that. Now opens the two-step
+          // confirmed payment modal with the L$ 100 preset selected.
+          pick: () =>
+            actions.openPayment({ kind: "resident", name: "Nyx Vaher" }, 100),
         },
         {
           label: "PAY KIT SANDALWOOD (L$ 250)",
-          pick: () => {
-            if (balance >= 250) {
-              setBalance((b) => b - 250);
-              actions.notify("Sent L$ 250 to Kit Sandalwood");
-            } else {
-              actions.notify("Insufficient L$ balance");
-            }
-          },
+          // D252 (P5): same one-shot send as above — now the two-step
+          // modal with the L$ 250 preset selected.
+          pick: () =>
+            actions.openPayment(
+              { kind: "resident", name: "Kit Sandalwood" },
+              250
+            ),
         },
         {
           label: "CUSTOM AMOUNT (KEYPAD)...",

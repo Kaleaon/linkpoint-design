@@ -27,6 +27,13 @@ import {
   matchingGamepadPreset,
 } from "../data/gamepad.js";
 import {
+  PAY_DEFAULT_VENDOR,
+  PAY_TARGETS,
+  payEvaluate,
+  payIsPayable,
+  paySuggestedCustom,
+} from "../data/payment.js";
+import {
   decodeSharedTheme,
   encodeSharedTheme,
   readSavedTheme,
@@ -237,6 +244,24 @@ export function useAppState() {
   // activated, so the Active section is exactly this map's true keys).
   const [gesturesOpen, setGesturesOpen] = useState(false);
   const [gestureActive, setGestureActive] = useState({ wave: true, bow: true });
+  // D252 (P5): the confirmed L$ payment modal — Android
+  // LindenPaymentModal.kt at f1b4c402. payTarget is { kind, name,
+  // owner, payPrice } or null; payStep "entry" | "confirm"; payPreset
+  // a chosen L$ amount or null; payCustom the digits-only custom
+  // input; payNote the resident-only payment note (max 254 bytes);
+  // payError the last submit error; payPriceState the simulated
+  // PayPriceReply fetch — "loading" | "ready" | "failed" |
+  // "notpayable". The modal never opens on the self avatar (the
+  // mockup has no self target), so the self-transfer guard in
+  // payEvaluate is covered by the pure-function tests.
+  const [payTarget, setPayTarget] = useState(null);
+  const [payStep, setPayStep] = useState("entry");
+  const [payPreset, setPayPresetState] = useState(null);
+  const [payCustom, setPayCustomState] = useState("");
+  const [payNote, setPayNote] = useState("");
+  const [payError, setPayError] = useState(null);
+  const [payPriceState, setPayPriceState] = useState("ready");
+  const payFetchRef = useRef(null);
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -2071,6 +2096,105 @@ export function useAppState() {
     return { lindenBalance, exchangeRate, lastSyncedAt: now };
   }, [lindenBalance, exchangeRate, notify]);
 
+  // ---- confirmed L$ payment (D252, P5) -------------------------------------
+  // Android LindenPaymentModal.kt at f1b4c402: two steps, ENTRY then
+  // CONFIRM; MoneyTransferRequest is never sent on a single tap. The
+  // object flow simulates the PayPriceReply fetch (600ms, like the
+  // vanilla twin); the sample vendor always loads, so the failed /
+  // not-payable branches are code-verified only until per-object
+  // payPrice arrives (queued, piece 2).
+  const openPayment = useCallback((target, preset) => {
+    if (payFetchRef.current) clearTimeout(payFetchRef.current);
+    const resolved = target || PAY_TARGETS.object;
+    const isObject = resolved.kind === "object";
+    setDialog(null);
+    setPayTarget(resolved);
+    setPayStep("entry");
+    setPayPreset(typeof preset === "number" ? preset : null);
+    setPayCustom("");
+    setPayNote("");
+    setPayError(null);
+    if (isObject) {
+      setPayPriceState("loading");
+      payFetchRef.current = setTimeout(() => {
+        setPayPriceState(payIsPayable(resolved) ? "ready" : "notpayable");
+        if (typeof preset !== "number")
+          setPayCustom(paySuggestedCustom(resolved));
+      }, 600);
+    } else {
+      setPayPriceState("ready");
+    }
+  }, []);
+
+  const closePayment = useCallback(() => {
+    if (payFetchRef.current) clearTimeout(payFetchRef.current);
+    setPayTarget(null);
+    setPayError(null);
+  }, []);
+
+  // D252 (P5): preset and custom are mutually exclusive, like the
+  // vanilla twin — picking a chip clears the custom input, and typing
+  // a custom amount clears the preset. The raw setters would leave a
+  // stale "450" suggested custom behind a chip pick, so the modal
+  // only ever sees these semantic ones.
+  const setPayPreset = useCallback((amt) => {
+    setPayPresetState(amt);
+    setPayCustomState("");
+    setPayError(null);
+  }, []);
+
+  const setPayCustom = useCallback((v) => {
+    setPayCustomState(v);
+    if (v) setPayPresetState(null);
+    setPayError(null);
+  }, []);
+
+  const reviewPayment = useCallback(() => {
+    if (!payTarget) return;
+    const ev = payEvaluate(
+      payTarget,
+      payPreset,
+      payCustom,
+      lindenBalance,
+      null
+    );
+    if (!ev.valid) return;
+    setPayStep("confirm");
+  }, [payTarget, payPreset, payCustom, lindenBalance]);
+
+  const backToPayEntry = useCallback(() => {
+    setPayStep("entry");
+  }, []);
+
+  const confirmPayment = useCallback(() => {
+    if (!payTarget || payStep !== "confirm") return;
+    const ev = payEvaluate(
+      payTarget,
+      payPreset,
+      payCustom,
+      lindenBalance,
+      null
+    );
+    if (!ev.valid) return;
+    setLindenBalance((prev) => prev - ev.amount);
+    const name = payTarget.name;
+    setPayTarget(null);
+    setPayError(null);
+    notify("Sent L$ " + ev.amount + " to " + name);
+  }, [payTarget, payStep, payPreset, payCustom, lindenBalance, notify]);
+
+  const retryPayPrice = useCallback(() => {
+    if (!payTarget || payTarget.kind !== "object") return;
+    const resolved = payTarget;
+    setPayPriceState("loading");
+    setPayError(null);
+    if (payFetchRef.current) clearTimeout(payFetchRef.current);
+    payFetchRef.current = setTimeout(() => {
+      setPayPriceState("ready");
+      setPayCustom(paySuggestedCustom(resolved));
+    }, 600);
+  }, [payTarget]);
+
   const screenPick = useCallback(
     (id) => {
       if (id !== "Inventory") {
@@ -2178,6 +2302,15 @@ export function useAppState() {
   // was wrong; the drill-down is the subView state itself, and INSPECT
   // is its only drill-down value.
   const goBack = useCallback(() => {
+    // D252 (P5): the payment modal is the topmost overlay — RSK cancels
+    // it on either step, unless a text edit is in flight (then RSK
+    // cancels the edit, the textEntry branch below).
+    if (payTarget) {
+      if (!textEntry) {
+        closePayment();
+        return;
+      }
+    }
     if (dialog) {
       setDialog(null);
       return;
@@ -2249,7 +2382,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [payTarget, closePayment, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -2280,9 +2413,20 @@ export function useAppState() {
       if (first && typeof first.focus === "function") first.focus();
       return;
     }
+    // D252 (P5): LSK clicks the payment modal's data-primary — Review
+    // on ENTRY, Back on CONFIRM; Confirm is never the LSK target.
+    // A text edit in flight wins, as everywhere else.
+    if (payTarget) {
+      if (textEntry) return;
+      const sheet = document.querySelector("[data-payment-modal]");
+      const primary =
+        sheet && sheet.querySelector('[data-primary="true"]');
+      if (primary) primary.click();
+      return;
+    }
     if (textEntry) return;
     setSoftKeyMenu(true);
-  }, [dialog, softKeyMenu, textEntry, dispatchIntent]);
+  }, [dialog, softKeyMenu, payTarget, textEntry, dispatchIntent]);
 
   // D237 (F1 piece 3a): flip keypad keys — the handset's physical soft
   // keys. The mockup probe dispatches synthetic KeyboardEvents keyed
@@ -2410,6 +2554,13 @@ export function useAppState() {
       targetPicker,
       gesturesOpen,
       gestureActive,
+      payTarget,
+      payStep,
+      payPreset,
+      payCustom,
+      payNote,
+      payError,
+      payPriceState,
       navPeek,
       cPad,
       cHeld,
@@ -2644,6 +2795,15 @@ export function useAppState() {
       downloadConsoleLogs,
       refreshBalance,
       setLindenBalance,
+      openPayment,
+      closePayment,
+      setPayPreset,
+      setPayCustom,
+      setPayNote,
+      reviewPayment,
+      backToPayEntry,
+      confirmPayment,
+      retryPayPrice,
       setExchangeRate,
       dispatchIntent,
       getEventBus,

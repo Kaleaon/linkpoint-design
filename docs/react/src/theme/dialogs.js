@@ -1,4 +1,8 @@
-// Ported verbatim from the `DIALOGS` constant — the 6 SL "system moments" sheets.
+// Ported verbatim from the `DIALOGS` constant — the 5 SL "system moments" sheets.
+// (D252: "Pay L$" left the system set — payment is now the two-step
+// PaymentModal, which the DIALOGS one-shot confirm could never be:
+// its primary button sent nothing and its balance-after math was
+// wrong, L$ 3,120 against a L$ 4,250 balance after L$ 450.)
 export const DIALOGS = {
   llDialog: {
     icon: "box",
@@ -48,18 +52,6 @@ export const DIALOGS = {
       { label: "TELEPORT", primary: true },
       { label: "DECLINE", dim: true },
       { label: "REPLY INSTEAD" },
-    ],
-  },
-  "Pay L$": {
-    icon: "banknote",
-    kind: "PAYMENT",
-    title: "Pay Sunset Lamp v3",
-    body: "L$ 450 — balance after: L$ 3 120.",
-    meta: "one-time payment · object owner receives funds directly",
-    buttons: [
-      { label: "L$ 450", primary: true },
-      { label: "OTHER AMOUNT" },
-      { label: "CANCEL", dim: true },
     ],
   },
   "Region restart": {

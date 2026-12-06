@@ -6,6 +6,7 @@ import Shell from "./Shell.jsx";
 import ConsoleFrame from "./ConsoleFrame.jsx";
 import FloatersDesktop from "./FloatersDesktop.jsx";
 import SystemDialog from "./SystemDialog.jsx";
+import PaymentModal from "./PaymentModal.jsx";
 import ControlPanels from "./ControlPanels.jsx";
 import Toast from "./Toast.jsx";
 import BottomTabs from "./BottomTabs.jsx";
@@ -56,6 +57,7 @@ export default function DeviceFrame() {
           )}
           <ControlPanels />
           <SystemDialog />
+          <PaymentModal />
           <SoftKeyMenu />
           <Toast />
         </div>

@@ -4,9 +4,10 @@ import { DIALOGS } from "../theme/dialogs.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
 
-// Ported from the `dialog` computation + its <sc-if> block — the 6 SL
+// Ported from the `dialog` computation + its <sc-if> block — the 5 SL
 // "system moment" sheets (llDialog, Permissions, Inventory offer, Teleport
-// lure, Pay L$, Region restart).
+// lure, Region restart). (D252: Pay L$ is no longer one of them —
+// payment is the two-step PaymentModal now.)
 export default function SystemDialog() {
   const { state, actions } = useApp();
   const { V, t } = useThemeTokens();

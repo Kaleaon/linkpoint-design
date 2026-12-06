@@ -13,6 +13,7 @@ import {
   REGIONS,
   buildCards,
 } from "../data/content.js";
+import { payTargetFromPie } from "../data/payment.js";
 import Icon from "./Icon.jsx";
 import { parShift } from "./ConsoleFrame.jsx";
 import ScreenBody from "./ScreenBody.jsx";
@@ -49,14 +50,10 @@ export default function FloatersDesktop() {
     setPieMenu(null);
     if (actionId === "touch") actions.notify(`Touched ${target.name}`);
     else if (actionId === "pay")
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer.`,
-        meta: "Current Balance: L$ 4,250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+      // D252 (P5): was a one-shot dialog with a "PAY L$ 50" primary
+      // button — Android's LindenPaymentModal forbids sending on a
+      // single tap. Now opens the two-step confirmed payment modal.
+      actions.openPayment(payTargetFromPie(target));
     else if (actionId === "profile") {
       actions.setScreen("Profile");
       actions.notify(`Opened profile: ${target.name}`);

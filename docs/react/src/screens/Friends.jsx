@@ -596,26 +596,12 @@ export default function Friends() {
 
                 <KInteractive
                   as="button"
+                  // D252 (P5): was a one-shot PAY L$ 50 / 100 dialog whose
+                  // picks notified "Paid L$…" on a single tap — Android's
+                  // LindenPaymentModal forbids that. Now opens the
+                  // two-step confirmed payment modal instead.
                   onClick={() =>
-                    actions.setDialog({
-                      icon: "banknote",
-                      kind: "PAY RESIDENT",
-                      title: `Pay ${f.name}`,
-                      body: "Send Linden Dollars directly to this resident:",
-                      buttons: [
-                        {
-                          label: "PAY L$ 50",
-                          pick: () => actions.notify(`Paid L$ 50 to ${f.name}`),
-                        },
-                        {
-                          label: "PAY L$ 100",
-                          primary: true,
-                          pick: () =>
-                            actions.notify(`Paid L$ 100 to ${f.name}`),
-                        },
-                        { label: "CANCEL", dim: true },
-                      ],
-                    })
+                    actions.openPayment({ kind: "resident", name: f.name })
                   }
                   style={actBtn(false)}
                   aria-label={`Pay ${f.name}`}

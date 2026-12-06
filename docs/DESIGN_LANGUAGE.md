@@ -2357,19 +2357,44 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   desktop viewers' web-billing route) is a platform
   question for Joe, and the screen must not promise a
   purchase flow until that is settled.
-- **SEND L$... needs a recipient picker; the port has none.**
-  The port's TRANSFER FUNDS dialog offers only two hardcoded
-  recipients (PAY NYX VAHER L$ 100, PAY KIT SANDALWOOD
-  L$ 250) plus a custom-amount keypad whose recipient is
-  never named — the keypad's "send to recipient" has no
-  recipient. On Apple SEND L$... opens a native dialog with
-  a recipient field first (search residents, or pick from
-  Friends / nearby), then the amount with the port's presets
-  (50 / 100 / 250 / 500) and the live balance as the max —
-  the port's max=balance rule is kept. Sending confirms
-  under A.7 with recipient + amount + balance after, and
-  the insufficient-balance case is a disabled confirm with
-  the reason, not a notify after the fact.
+- **Sending confirms under A.7 with recipient + amount + balance after, and
+  the insufficient-balance case is a disabled confirm with the reason, not a notify after the fact.
+  (D252, P5 — the payment modal contract, Android LindenPaymentModal.kt at
+  f1b4c402): sending L$ is a two-step ENTRY → CONFIRM modal, never a
+  single tap — MoneyTransferRequest is never sent from a one-shot button.
+  ENTRY shows the recipient (or object + owner) and the live balance with a
+  Refresh, the vendor's preset buttons (default 1 / 5 / 10 / 20, hidden
+  slots dropped, PAY_DEFAULT slots taking the default at the same index),
+  a digits-only custom amount (max 9 digits), and — residents only — a
+  payment note capped at 254 bytes. CONFIRM shows the exact summary
+  (recipient/object, owner, exact amount emphasized, balance after, note)
+  under "Please confirm exact payment details". Review / Confirm stay
+  disabled (aria-disabled, 0.5 opacity) until validation passes, with the
+  reason shown inline: "Enter a whole-number amount of at least L$ 1.",
+  "Waiting for your L$ balance from the grid. Tap Refresh to retry.",
+  "Insufficient balance: L$ {requested} exceeds your available L$ {available}.",
+  "You cannot send L$ to yourself.", "This vendor only accepts its preset
+  L$ buttons.", "This object has disabled all L$ payment options." The
+  destructive Confirm is never the default / LSK / Enter target — data-primary
+  sits on Review in ENTRY and on Back in CONFIRM; Escape, CLOSE, Cancel and
+  RSK all close. The object flow simulates the PayPriceReply fetch (loading,
+  load-failed with Retry, not-payable); the sample vendor always loads, so
+  the failed / not-payable branches are code-verified only until per-object
+  payPrice arrives. The four one-shot paths the mockup had — Friends PAY
+  L$..., the pie PAY in FloatersDesktop / World3D, Transactions PAY NYX
+  VAHER / PAY KIT SANDALWOOD, and the Objects detail PAY L$... — now
+  open the modal instead (the pie's preset is not preselected;
+  Transactions preselects 100 / 250; Objects carries the selected
+  object's real owner). The
+  mockup's old static "Pay L$" system dialog is gone: it was a one-shot
+  confirm whose primary button sent nothing and whose balance-after math
+  was wrong (L$ 3,120 against a L$ 4,250 balance after L$ 450). Queued:
+  the tappable balance pill → Balance & Payments dialog (session payment
+  notices), the SEND keypad's recipient picker, a live PayPrice fetch,
+  and the vanilla balance unification with the Transactions subtitle.
+  The pie PAY on a parcel (FloatersDesktop, "Heliotrope Land") opens the
+  modal as a generic vendor object — parcels have no Android payment
+  surface, so that mapping is a mockup stand-in, not a ported behaviour.**
 - **Transaction rows are native rows; the receipt is a
   native dialog.** The port's rows (Received/Paid L$ N,
   From/To counterpart + description, category + timestamp

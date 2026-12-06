@@ -6,6 +6,7 @@ import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import { payTargetFromPie } from "../data/payment.js";
 
 const NEARBY_OBJECTS = [
   {
@@ -790,28 +791,20 @@ export default function Objects() {
 
               <KInteractive
                 as="button"
+                // D252 (P5): was a one-shot PAY OBJECT dialog with PAY L$
+                // 10 / PAY L$ 50 (primary) buttons whose picks notified
+                // "Paid L$…" on a single tap — Android's
+                // LindenPaymentModal forbids that. Now opens the
+                // two-step confirmed payment modal on the selected
+                // object, carrying its real owner.
                 onClick={() =>
-                  actions.setDialog({
-                    icon: "banknote",
-                    kind: "PAY OBJECT",
-                    title: `Pay ${selectedObj.name}`,
-                    body: `Select an amount to pay to ${selectedObj.owner}:`,
-                    meta: `Object UUID: ${selectedObj.uuid}`,
-                    buttons: [
-                      {
-                        label: "PAY L$ 10",
-                        pick: () =>
-                          actions.notify(`Paid L$ 10 to ${selectedObj.owner}`),
-                      },
-                      {
-                        label: "PAY L$ 50",
-                        primary: true,
-                        pick: () =>
-                          actions.notify(`Paid L$ 50 to ${selectedObj.owner}`),
-                      },
-                      { label: "CANCEL", dim: true },
-                    ],
-                  })
+                  actions.openPayment(
+                    payTargetFromPie({
+                      name: selectedObj.name,
+                      type: "object",
+                      owner: selectedObj.owner,
+                    })
+                  )
                 }
                 style={actBtn(false)}
                 aria-label={`Pay ${selectedObj.name}`}

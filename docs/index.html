@@ -1926,6 +1926,105 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D252 (P5): the confirmed L$ payment modal — Android
+         LindenPaymentModal.kt at f1b4c402. Two steps (ENTRY collects,
+         CONFIRM reviews); role=dialog, aria-modal, focus trap, Escape,
+         same sheet shape as the system dialog. The balance card, owner
+         row, preset chips, custom amount + note inputs and the confirm
+         summary are Android layout; the loading / failed /
+         not-payable branches are its PayPriceReply states. -->
+    <sc-if value="{{ pay }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="pay-dialog-title" aria-describedby="pay-dialog-desc" tabindex="-1" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="{{ pay.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ pay.kind }}</span>
+          <span onClick="{{ pay.closePick }}" role="button" tabindex="0" onKeyDown="{{ pay.closeKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="pay-dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ pay.title }}</div>
+        <div id="pay-dialog-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ pay.subtitle }}</div>
+        <div style="margin-top:12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px 12px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1;min-width:0">
+              <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC)">{{ pay.recipientLabel }}</div>
+              <div style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ pay.recipientName }}</div>
+            </div>
+            <div style="text-align:right;flex:none">
+              <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC)">Your Balance</div>
+              <div style="font:700 14px/1.35 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ pay.balanceText }}</div>
+            </div>
+            <span onClick="{{ pay.refreshPick }}" onKeyDown="{{ pay.refreshKeyDown }}" role="button" tabindex="0" aria-label="Refresh L$ balance" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--pri,#6CFF9A);cursor:pointer"><i data-lucide="refresh-cw" style="width:18px;height:18px"></i></span>
+          </div>
+          <sc-if value="{{ pay.isObject }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--outv,#365047)">
+              <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Owner</span>
+              <span style="font:500 12.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ pay.ownerName }}</span>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ pay.isLoading }}" hint-placeholder-val="{{ false }}">
+          <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:14px">Loading vendor prices…</div>
+        </sc-if>
+        <sc-if value="{{ pay.isFailed }}" hint-placeholder-val="{{ false }}">
+          <div aria-live="polite" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:14px">The region did not report pay options for this object.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ pay.retryPick }}" onKeyDown="{{ pay.retryKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ pay.retryStyle }}">RETRY</div>
+            <div onClick="{{ pay.closePick }}" onKeyDown="{{ pay.closeKeyDown }}" role="button" tabindex="0" style="{{ pay.cancelStyle }}">CLOSE</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ pay.isNotPayable }}" hint-placeholder-val="{{ false }}">
+          <div aria-live="polite" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:14px">This object has hidden all L$ payment buttons and custom input.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ pay.closePick }}" onKeyDown="{{ pay.closeKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ pay.cancelStyle }}">CLOSE</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ pay.isEntry }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ pay.showPresets }}" hint-placeholder-val="{{ false }}">
+            <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">{{ pay.presetsLabel }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+              <sc-for list="{{ pay.presetRows }}" as="pp" hint-placeholder-count="4">
+                <div onClick="{{ pp.pick }}" onKeyDown="{{ pp.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ pp.selected }}" aria-label="Pay {{ pp.label }}" style="{{ pp.style }}">{{ pp.label }}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ pay.showCustom }}" hint-placeholder-val="{{ false }}">
+            <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">Custom L$ Amount</div>
+            <input value="{{ pay.customVal }}" onChange="{{ pay.customChange }}" type="text" inputmode="numeric" placeholder="Enter positive L$ integer" aria-label="Custom L$ amount" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+          </sc-if>
+          <sc-if value="{{ pay.showNote }}" hint-placeholder-val="{{ false }}">
+            <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">Payment note (optional)</div>
+            <input value="{{ pay.noteVal }}" onChange="{{ pay.noteChange }}" type="text" placeholder="Add a note for the recipient" aria-label="Payment note (optional)" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+          </sc-if>
+          <sc-if value="{{ pay.showError }}" hint-placeholder-val="{{ false }}">
+            <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--err,#F46672);margin-top:12px">{{ pay.errorText }}</div>
+          </sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ pay.cancelPick }}" onKeyDown="{{ pay.cancelKeyDown }}" role="button" tabindex="0" style="{{ pay.cancelStyle }}">CANCEL</div>
+            <div onClick="{{ pay.reviewPick }}" onKeyDown="{{ pay.reviewKeyDown }}" role="button" tabindex="0" data-primary="{{ pay.reviewPrimary }}" aria-disabled="{{ pay.reviewDisabled }}" style="{{ pay.reviewStyle }}">{{ pay.reviewLabel }}</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ pay.isConfirm }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:14px">
+            <div style="font:700 11px/1.4 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--pri,#6CFF9A)">Please confirm exact payment details</div>
+            <sc-for list="{{ pay.summaryRows }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+                <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ r.label }}</span>
+                <span style="{{ r.valueStyle }}">{{ r.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ pay.showError }}" hint-placeholder-val="{{ false }}">
+            <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--err,#F46672);margin-top:12px">{{ pay.errorText }}</div>
+          </sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ pay.backPick }}" onKeyDown="{{ pay.backKeyDown }}" role="button" tabindex="0" data-primary="{{ pay.backPrimary }}" style="{{ pay.backStyle }}">BACK</div>
+            <div onClick="{{ pay.confirmPick }}" onKeyDown="{{ pay.confirmKeyDown }}" role="button" tabindex="0" data-primary="{{ pay.confirmPrimary }}" aria-disabled="{{ pay.confirmDisabled }}" style="{{ pay.confirmStyle }}">{{ pay.confirmLabel }}</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ softKeyMenu }}" hint-placeholder-val="{{ false }}">
     <div data-softkey-menu role="dialog" aria-modal="true" aria-labelledby="skm-title" aria-describedby="skm-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
       <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
@@ -2419,8 +2518,12 @@ const DIALOGS = {
     body:"Folder · 6 items · landmarks and one notecard.", buttons:[{label:"ACCEPT",primary:true},{label:"DECLINE",dim:true},{label:"MUTE SENDER",dim:true}] },
   "Teleport lure": { icon:"zap", kind:"TELEPORT OFFER", title:"Kit Sandalwood offers to teleport you",
     body:"“come see the build jam, we’re on the roof”", meta:"destination: Bay City — Hollywood <112, 44, 51>", buttons:[{label:"TELEPORT",primary:true},{label:"DECLINE",dim:true},{label:"REPLY INSTEAD"}] },
-  "Pay L$": { icon:"banknote", kind:"PAYMENT", title:"Pay Sunset Lamp v3", body:"L$ 450 — balance after: L$ 3 120.",
-    meta:"one-time payment · object owner receives funds directly", buttons:[{label:"L$ 450",primary:true},{label:"OTHER AMOUNT"},{label:"CANCEL",dim:true}] },
+  // D252 (P5): the static "Pay L$" one-shot entry is REMOVED — a single
+  // primary button ("L$ 450") that notified and closed, with a
+  // balance-after line (L$ 3,120) that did not match the L$ 4,250
+  // balance (4,250 - 450 = 3,800). Payments now open the two-step
+  // confirmed modal (openPay) instead; the SL SYSTEM MOMENTS list
+  // below carries a "Pay L$" row that opens it on the object sample.
   "Region restart": { icon:"alert-triangle", kind:"ESTATE MESSAGE", title:"Region restart in 2 minutes",
     body:"Da Boom will restart for maintenance. You will be moved to your home location if you stay.", buttons:[{label:"TELEPORT HOME",primary:true},{label:"STAY"},{label:"DISMISS",dim:true}] },
 };
@@ -2573,6 +2676,90 @@ function chordLabelFromEvent(e) {
   parts.push(label);
   return parts.join("+");
 }
+// D252 (P5): the confirmed L$ payment modal — Android
+// LindenPaymentModal.kt at f1b4c402 (origin 4c3f3f0) +
+// core/model/Models.kt (ObjectPayPrice, PaymentValidator). Two steps,
+// ENTRY then CONFIRM: MoneyTransferRequest is never sent on a single
+// tap (Android's "Explicit two-step flow" comment). React mirrors these
+// helpers in docs/react/src/data/payment.js; check.py asserts they agree.
+// Sample targets are design-side: the object is the mockup's vendor
+// (Sunset Lamp v3, owner Kit Sandalwood — the old static "Pay L$"
+// dialog's subject, whose balance-after line read L$ 3,120 against a
+// L$ 4,250 balance, i.e. wrong by L$ 680); the resident is Nyx Vaher,
+// the mockup's friend. PAY_HIDE = -1, PAY_DEFAULT = -2,
+// MAX_PAY_BUTTONS = 4 (Official Viewer llfloaterpay.cpp / llpayinfo.h).
+const PAY_HIDE = -1;
+const PAY_DEFAULT = -2;
+const PAY_MAX_BUTTONS = 4;
+const PAY_DEFAULT_BUTTONS = [1, 5, 10, 20];
+const PAY_MAX_DESCRIPTION_BYTES = 254;
+const PAY_TARGETS = {
+  object: { kind: "object", name: "Sunset Lamp v3", owner: "Kit Sandalwood",
+    payPrice: { defaultPayPrice: 450, rawButtons: [50, 100, 250, 450] } },
+  resident: { kind: "resident", name: "Nyx Vaher", owner: null, payPrice: null },
+};
+// A vendor with no PayPriceReply of its own resolves every slot to the
+// default buttons (llfloaterpay processPayPriceReply: PAY_DEFAULT slots
+// take DEFAULT_BUTTONS at the same index).
+const PAY_DEFAULT_VENDOR = { defaultPayPrice: PAY_DEFAULT, rawButtons: [PAY_DEFAULT, PAY_DEFAULT, PAY_DEFAULT, PAY_DEFAULT] };
+function payVisiblePresets(target) {
+  if (!target || target.kind === "resident") return PAY_DEFAULT_BUTTONS.slice();
+  const pp = target.payPrice || PAY_DEFAULT_VENDOR;
+  return pp.rawButtons.slice(0, PAY_MAX_BUTTONS).map((raw, i) => {
+    if (raw === PAY_HIDE) return null;
+    if (raw === PAY_DEFAULT) return PAY_DEFAULT_BUTTONS[i] || null;
+    return raw > 0 ? raw : null;
+  }).filter((v) => v !== null);
+}
+function payAllowCustom(target) {
+  if (!target || target.kind === "resident") return true;
+  const pp = target.payPrice || PAY_DEFAULT_VENDOR;
+  return pp.defaultPayPrice !== PAY_HIDE;
+}
+function paySuggestedCustom(target) {
+  if (!target || target.kind !== "object") return "";
+  const pp = target.payPrice || PAY_DEFAULT_VENDOR;
+  return pp.defaultPayPrice > 0 ? String(pp.defaultPayPrice) : "";
+}
+function payIsPayable(target) {
+  if (!target || target.kind === "resident") return true;
+  return payAllowCustom(target) || payVisiblePresets(target).length > 0;
+}
+function paySanitizeDigits(raw, maxDigits) {
+  return String(raw == null ? "" : raw).replace(/[^0-9]/g, "").slice(0, maxDigits || 9);
+}
+function payParsePositiveAmount(raw) {
+  const trimmed = String(raw == null ? "" : raw).trim();
+  if (!trimmed || !/^[0-9]+$/.test(trimmed)) return null;
+  const value = parseInt(trimmed, 10);
+  return (isNaN(value) || value < 1) ? null : value;
+}
+// PaymentValidator.validate, verbatim order: self-transfer, then the
+// PayPriceReply rules (object only), then amount, then balance. The
+// strings are Android's validationMessage results, verbatim.
+function payEvaluate(target, preset, custom, balance, selfName) {
+  const trimmedCustom = String(custom == null ? "" : custom).trim();
+  const usingCustom = preset == null || trimmedCustom !== "";
+  const amount = !usingCustom ? preset : payParsePositiveAmount(trimmedCustom);
+  const rawEmpty = usingCustom && trimmedCustom === "";
+  let error = null; let code = null;
+  if (target && target.kind === "resident" && selfName && target.name === selfName) {
+    code = "self"; error = "You cannot send L$ to yourself.";
+  } else if (target && target.kind === "object") {
+    if (!payIsPayable(target)) { code = "notpayable"; error = "This object has disabled all L$ payment options."; }
+    else if (usingCustom && !payAllowCustom(target)) { code = "customhidden"; error = "This vendor only accepts its preset L$ buttons."; }
+  }
+  if (!error) {
+    if (amount == null) {
+      if (rawEmpty) { code = "empty"; error = null; }
+      else { code = "invalid"; error = "Enter a whole-number amount of at least L$ 1."; }
+    } else if (amount < 1) { code = "invalid"; error = "Enter a whole-number amount of at least L$ 1."; }
+    else if (balance == null) { code = "balance"; error = "Waiting for your L$ balance from the grid. Tap Refresh to retry."; }
+    else if (amount > balance) { code = "insufficient"; error = "Insufficient balance: L$ " + amount + " exceeds your available L$ " + balance + "."; }
+    else { code = "valid"; }
+  }
+  return { amount: amount, usingCustom: usingCustom, valid: code === "valid", code: code, error: error };
+}
 
 class Component extends DCLogic {
   state = { layout: "terminal", palette: "ink", device: "ios", screen: "Chat", dialog: null, dense: false, tabs: { Chat: "LOCAL", Friends: "ALL", Diagnostics: "AGNI" }, chip: "Nyx Vaher", tileOk: true, invOpen: { Objects: true },
@@ -2610,6 +2797,17 @@ class Component extends DCLogic {
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
     gesturesOpen: false, gestureActive: { wave: true, bow: true },
+    // D252 (P5): the confirmed L$ payment modal — Android
+    // LindenPaymentModal.kt at f1b4c402. payOpen gates the sheet;
+    // payTarget is a PAY_TARGETS entry (object sample by default);
+    // payStep is "entry" | "confirm"; payPreset / payCustom / payNote
+    // are the draft; payBalance is the session balance (L$ 4,250, the
+    // Transactions hero value); payPriceState is "loading" | "ready" |
+    // "failed" | "notpayable" for the object's PayPriceReply fetch,
+    // simulated here — the mockup has no grid, so the fetch resolves
+    // after ~600ms in openPay.
+    payOpen: false, payTarget: null, payStep: "entry", payPreset: null, payCustom: "", payNote: "",
+    payBalance: 4250, payPriceState: "ready", payError: null,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -3073,6 +3271,10 @@ class Component extends DCLogic {
     // conflict first (back to capture), then the capture dialog.
     if (this.state.bindConflict) { this.resolveConflict(false); return; }
     if (this.state.bindTarget) { this.closeBind(); return; }
+    // D252 (P5): the payment modal is an overlay — Back closes it,
+    // unless the user is typing in its amount/note field, where Back
+    // cancels the edit instead (D239 rule).
+    if (this.state.payOpen && !this.state.textEntry) { this.closePay(); return; }
     if (this.state.dialog) { this.set("dialog", null); return; }
     if (this.state.softKeyMenu) { this.closeSoftKeyMenu(); return; }
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
@@ -3134,6 +3336,18 @@ class Component extends DCLogic {
       if (primary && typeof primary.click === "function") primary.click();
       return;
     }
+    // D252 (P5): the payment modal's LSK action is its data-primary
+    // button — Review on ENTRY, Back on CONFIRM. Confirm Pay is never
+    // data-primary: the destructive send is not the LSK default
+    // (forgiveness-confirmation-and-prevention). In text entry LSK is
+    // a no-op (D239), so the branch yields while the amount/note field
+    // has focus.
+    if (this.state.payOpen && !this.state.textEntry) {
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      const primary = dlg && dlg.querySelector('[data-primary="true"]');
+      if (primary && typeof primary.click === "function") primary.click();
+      return;
+    }
     if (this.state.dialog) {
       const dlg = DIALOGS[this.state.dialog];
       const primary = dlg && (dlg.buttons || []).find(b => b.primary);
@@ -3154,6 +3368,54 @@ class Component extends DCLogic {
   }
   openSoftKeyMenu() { this.set("softKeyMenu", true); }
   closeSoftKeyMenu() { this.set("softKeyMenu", false); }
+  // D252 (P5): the confirmed L$ payment modal. Objects simulate the
+  // PayPriceReply fetch (Android's LaunchedEffect requestObjectPayPrice):
+  // "loading" for ~600ms, then "ready" with the suggested custom amount
+  // pre-filled; residents need no fetch. The modal never sends on a
+  // single tap: reviewPay only advances to CONFIRM, and confirmPay only
+  // runs from CONFIRM with a valid evaluation (both buttons are also
+  // disabled until valid — structural prevention).
+  openPay(target) {
+    const t = target || PAY_TARGETS.object;
+    this.setState({ payOpen: true, payTarget: t, payStep: "entry", payPreset: null,
+      payCustom: "", payNote: "", payError: null,
+      payPriceState: t.kind === "object" ? "loading" : "ready", dialog: null });
+    if (t.kind === "object") {
+      clearTimeout(this.payT);
+      this.payT = setTimeout(() => {
+        if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
+        this.setState({ payPriceState: "ready", payCustom: paySuggestedCustom(this.state.payTarget) });
+      }, 600);
+    }
+  }
+  closePay() { clearTimeout(this.payT); this.setState({ payOpen: false, payTarget: null, payStep: "entry", payError: null }); }
+  // D252 (P5): after a step change the focused button unmounts, so focus
+  // the new step's data-primary button (Review on ENTRY, Back on
+  // CONFIRM) instead of dropping focus to the body.
+  focusPayPrimary() {
+    const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+    schedule(() => {
+      if (!this.state.payOpen) return;
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      if (!dlg) return;
+      const primaryEl = dlg.querySelector('[data-primary="true"]');
+      if (primaryEl && typeof primaryEl.focus === "function") primaryEl.focus();
+    });
+  }
+  reviewPay() {
+    const ev = payEvaluate(this.state.payTarget, this.state.payPreset, this.state.payCustom, this.state.payBalance, null);
+    if (!ev.valid) { this.setState({ payError: ev.error }); return; }
+    this.setState({ payStep: "confirm", payError: null });
+    this.focusPayPrimary();
+  }
+  confirmPay() {
+    const ev = payEvaluate(this.state.payTarget, this.state.payPreset, this.state.payCustom, this.state.payBalance, null);
+    if (!ev.valid || this.state.payStep !== "confirm") { this.setState({ payError: ev.error }); return; }
+    const amount = ev.amount;
+    const name = this.state.payTarget ? this.state.payTarget.name : "—";
+    this.setState(st => ({ payBalance: st.payBalance - amount, payOpen: false, payTarget: null, payStep: "entry", payCustom: "", payNote: "", payPreset: null, payError: null }));
+    this.notify("Sent L$ " + amount + " to " + name);
+  }
   // D237: menu focus, mirroring dialogFocusSync (D78) — open focuses the
   // first destination row, close returns focus to the trigger if it is
   // still mounted. componentDidUpdate runs after every setState, so the
@@ -3427,6 +3689,7 @@ class Component extends DCLogic {
     if (e.key === "Escape" || e.key === "Esc") {
       if (this.state.bindConflict) { e.preventDefault(); e.stopPropagation(); this.resolveConflict(false); }
       else if (this.state.bindTarget) { e.preventDefault(); e.stopPropagation(); this.closeBind(); }
+      else if (this.state.payOpen) { e.preventDefault(); e.stopPropagation(); this.closePay(); }
       else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       return;
@@ -3438,7 +3701,7 @@ class Component extends DCLogic {
     // D248: the bind sheet carries role="dialog" too, and it never
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -3481,7 +3744,7 @@ class Component extends DCLogic {
       if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
       // D248: an open bind dialog wins over the pane switch, like a
       // system dialog.
-      if (this.state.dialog || this.state.bindTarget || this.state.bindConflict) return;
+      if (this.state.dialog || this.state.bindTarget || this.state.bindConflict || this.state.payOpen) return;
       const scr = this.state.screen;
       const hasDetail = ["Chat", "Outfits", "Objects", "Parcel", "Transactions", "Mute List", "Inventory", "Radar"].includes(scr);
       if (this.D().split && this.navMode() !== "floaters" && scr !== "Login" && !hasDetail) {
@@ -3527,8 +3790,8 @@ class Component extends DCLogic {
   dpadScope() {
     if (typeof document === "undefined") return null;
     // D248: the bind sheet carries role="dialog" too, so the D-pad walk
-    // scopes to it while a bind is open.
-    if (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict) {
+    // scopes to it while a bind is open. D252: the payment modal too.
+    if (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen) {
       const dlg = document.querySelector('[role="dialog"]');
       if (dlg) return dlg;
     }
@@ -3666,13 +3929,14 @@ class Component extends DCLogic {
     // D248: the bind sheet is a dialog too — focus lands in it on open
     // and returns to the chip that opened it on close, same as the
     // system sheet (one overlay is ever open, so one trigger suffices).
-    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict;
+    // D252: the payment modal joins the same rule.
+    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen;
     const modalOpen = !!this.state.offlineAccountModal;
     if (dialogOpen && !this.__dialogWasOpen) {
       this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
       const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
       schedule(() => {
-        if (!this.state.dialog) return;
+        if (!this.state.dialog && !this.state.payOpen) return;
         const dlg = document.querySelector('[role="dialog"]');
         if (!dlg) return;
         const primaryEl = dlg.querySelector('[data-primary="true"]');
@@ -3697,7 +3961,7 @@ class Component extends DCLogic {
     this.__modalWasOpen = modalOpen;
   }
   componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); document.addEventListener("keydown", this.dpadKeyDown); document.addEventListener("focusin", this.textEntrySync); document.addEventListener("focusout", this.textEntrySync); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("keydown", this.dpadKeyDown); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); clearTimeout(this.payT); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("keydown", this.dpadKeyDown); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
   // Card screens share ONE scroll container (the isCards block) — React
   // keeps the same DOM node across card->card switches, so its scrollTop
   // is inherited (clamped to the new list's max) and a new screen opens
@@ -4708,6 +4972,121 @@ class Component extends DCLogic {
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }); } },
       style: M(dbBase, b.primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : b.dim ? { color: V.ink2 } : null) })) } : null;
 
+    // D252 (P5): the confirmed L$ payment modal — Android
+    // LindenPaymentModal.kt at f1b4c402. ENTRY collects the amount
+    // (presets + custom input + note); CONFIRM shows the exact summary
+    // and is the only step that can send. Review / Confirm are disabled
+    // (aria-disabled + 0.5 opacity, the D245 ToS-gate idiom) until
+    // payEvaluate says valid — structural prevention, so no single tap
+    // can send money. data-primary sits on Review in ENTRY and on Back
+    // in CONFIRM: the destructive Confirm is never the LSK / Enter
+    // default (forgiveness-confirmation-and-prevention). The balance
+    // card's Refresh re-asserts the session balance with the same
+    // "Balance synced" acknowledgement React's refreshBalance gives.
+    const pay = (() => {
+      if (!s.payOpen || !s.payTarget) return null;
+      const tgt = s.payTarget;
+      const isObject = tgt.kind === "object";
+      const isConfirm = s.payStep === "confirm";
+      const ev = payEvaluate(tgt, s.payPreset, s.payCustom, s.payBalance, null);
+      const presets = payVisiblePresets(tgt);
+      const customVisible = payAllowCustom(tgt);
+      const ready = !isObject || s.payPriceState === "ready";
+      const btnStyle = (primary, disabled) => M(dbBase, primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : null,
+        disabled ? { opacity: 0.5, cursor: "default" } : null);
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const fmt = (n) => "L$ " + Number(n).toLocaleString("en-US");
+      const chip = (amt) => {
+        const selected = s.payPreset === amt && (s.payCustom || "") === "";
+        const pick = () => this.setState({ payPreset: amt, payCustom: "", payError: null });
+        return { label: "L$ " + amt, selected, pick, pickKeyDown: kd(pick),
+          style: { flex: "1 1 22%", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+            border: "1px solid " + (selected ? V.pri : V.outv), borderRadius: V.rs, font: "700 12px/1 " + t.font,
+            color: selected ? V.onpri : V.ink, background: selected ? V.pri : "transparent", cursor: "pointer", textAlign: "center", padding: "0 4px" } };
+      };
+      const summaryRows = [
+        { label: isObject ? "Object" : "Recipient", value: tgt.name, emphasize: false },
+        ...(isObject ? [{ label: "Owner", value: tgt.owner || "—", emphasize: false }] : []),
+        { label: "Exact Amount", value: fmt(ev.amount || 0), emphasize: true },
+        { label: "Balance After", value: (s.payBalance == null || ev.amount == null) ? "L$ —" : fmt(s.payBalance - ev.amount), emphasize: false },
+        ...(tgt.kind === "resident" && (s.payNote || "").trim() ? [{ label: "Note", value: (s.payNote || "").trim(), emphasize: false }] : []),
+      ].map(r => ({ ...r, valueStyle: r.emphasize
+        ? { font: "700 15px/1.35 " + t.font, color: V.pri }
+        : { font: "500 12.5px/1.35 " + t.font, color: V.ink } }));
+      return {
+        icon: "banknote",
+        kind: isConfirm ? "CONFIRM L$ PAYMENT" : "PAYMENT",
+        title: isConfirm ? "Confirm L$ Payment" : "Pay L$",
+        subtitle: isObject ? "In-World Object Payment" : "Resident Transfer",
+        recipientLabel: isObject ? "Object" : "Recipient",
+        recipientName: tgt.name,
+        isObject,
+        ownerName: isObject ? (tgt.owner || "—") : null,
+        balanceText: s.payBalance == null ? "L$ —" : fmt(s.payBalance),
+        refreshPick: () => this.notify("Balance synced: " + fmt(s.payBalance) + " (~$" + (s.payBalance / 248.5).toFixed(2) + " USD)"),
+        refreshKeyDown: kd(() => this.notify("Balance synced: " + fmt(s.payBalance) + " (~$" + (s.payBalance / 248.5).toFixed(2) + " USD)")),
+        isLoading: isObject && s.payPriceState === "loading",
+        isFailed: isObject && s.payPriceState === "failed",
+        isNotPayable: isObject && s.payPriceState === "notpayable",
+        isReady: ready,
+        isEntry: !isConfirm,
+        isConfirm,
+        showPresets: !isConfirm && ready && presets.length > 0,
+        presetsLabel: isObject ? "Vendor Amounts" : "Quick Amounts",
+        presetRows: presets.map(chip),
+        showCustom: !isConfirm && ready && customVisible,
+        customVal: s.payCustom,
+        customChange: (e) => {
+          const v = paySanitizeDigits(e.target.value);
+          this.setState({ payCustom: v, payPreset: v ? null : s.payPreset, payError: null });
+        },
+        showNote: !isConfirm && ready && tgt.kind === "resident",
+        noteVal: s.payNote,
+        noteChange: (e) => this.setState({ payNote: String(e.target.value || "").slice(0, PAY_MAX_DESCRIPTION_BYTES) }),
+        errorText: s.payError || ev.error,
+        showError: !!(s.payError || ev.error),
+        reviewLabel: ev.amount != null ? "Review " + fmt(ev.amount) : "Review Payment",
+        reviewDisabled: !ev.valid,
+        reviewPick: () => this.reviewPay(),
+        reviewKeyDown: kd(() => this.reviewPay()),
+        reviewStyle: btnStyle(true, !ev.valid),
+        reviewPrimary: true,
+        cancelPick: () => this.closePay(),
+        cancelKeyDown: kd(() => this.closePay()),
+        cancelStyle: btnStyle(false, false),
+        summaryRows,
+        confirmLabel: "Confirm Pay " + fmt(ev.amount || 0),
+        confirmDisabled: !ev.valid,
+        confirmPick: () => this.confirmPay(),
+        confirmKeyDown: kd(() => this.confirmPay()),
+        confirmStyle: btnStyle(true, !ev.valid),
+        confirmPrimary: false,
+        backStyle: btnStyle(false, false),
+        backPrimary: true,
+        retryStyle: btnStyle(true, false),
+        backPick: () => { this.setState({ payStep: "entry", payError: null }); this.focusPayPrimary(); },
+        backKeyDown: kd(() => { this.setState({ payStep: "entry", payError: null }); this.focusPayPrimary(); }),
+        retryPick: () => {
+          this.setState({ payPriceState: "loading" });
+          clearTimeout(this.payT);
+          this.payT = setTimeout(() => {
+            if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
+            this.setState({ payPriceState: "ready", payCustom: paySuggestedCustom(this.state.payTarget) });
+          }, 600);
+        },
+        retryKeyDown: kd(() => {
+          this.setState({ payPriceState: "loading" });
+          clearTimeout(this.payT);
+          this.payT = setTimeout(() => {
+            if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
+            this.setState({ payPriceState: "ready", payCustom: paySuggestedCustom(this.state.payTarget) });
+          }, 600);
+        }),
+        closePick: () => this.closePay(),
+        closeKeyDown: kd(() => this.closePay()),
+      };
+    })();
+
     // D248 (A4 piece 3): the bind dialog — Android's capture AlertDialog
     // + Binding Conflict AlertDialog. It renders in its own sheet (the
     // template block after the system sheet) with the same role=dialog /
@@ -4770,9 +5149,14 @@ class Component extends DCLogic {
     // screen defaults OPTIONS / OK / BACK.
     // D248: the bind dialog is an overlay too — its primary button
     // (Overwrite on the conflict sheet) is the LSK action while open.
+    // D252 (P5): the payment modal too — Review on ENTRY, Back on
+    // CONFIRM (Confirm Pay is never the LSK label). While the user is
+    // typing in the modal's amount/note field the text-entry labels
+    // win (D239: LSK is a no-op in text entry).
     const dlgPrimary = dlg ? (dlg.buttons || []).find(b => b.primary) : null;
     const bindPrimary = bindDialog ? (bindDialog.buttons || []).find(b => b.primary) : null;
     const softKeys = s.softKeyMenu ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
+      : (pay && !s.textEntry) ? { lsk: pay.isConfirm ? "BACK" : "REVIEW", center: "OK", rsk: "CANCEL" }
       : bindDialog ? { lsk: bindPrimary ? bindPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : dlg ? { lsk: dlgPrimary ? dlgPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : s.textEntry ? { lsk: "OPTIONS", center: "DONE", rsk: "CANCEL" }
@@ -5365,7 +5749,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog,
+      segWrap, cardListStyle, stateBlock, dialog, pay,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its
@@ -5747,7 +6131,11 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
           this.setState({ screen: n, dialog: null });
         }
       } })),
-      dialogList: Object.keys(DIALOGS).map(n => ({ name: n, pick: () => this.set("dialog", n), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dialog", n); } } })),
+      // D252 (P5): "Pay L$" is no longer a DIALOGS entry (the static
+      // one-shot is gone) — its row opens the confirmed payment modal
+      // on the object sample instead.
+      dialogList: [...Object.keys(DIALOGS).map(n => ({ name: n, pick: () => this.set("dialog", n), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dialog", n); } } })),
+        { name: "Pay L$", pick: () => this.openPay(PAY_TARGETS.object), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.openPay(PAY_TARGETS.object); } } }],
       setCompact: () => this.set("dense", true), setComfortable: () => this.set("dense", false),
       setCompactKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dense", true); } },
       setComfortableKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("dense", false); } },
