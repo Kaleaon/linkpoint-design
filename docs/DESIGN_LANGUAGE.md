@@ -2796,6 +2796,72 @@ Appendix B is complete: all 22 screens have Apple-form notes.
 - **visionOS:** settings is a window (A.6); the six
   categories are the window's sidebar in a later pass — v1
   keeps the single scrolling grouped list.
+- **App updates (D253, M4, item 8): the self-update popup —
+  Android's UpdateChecker / UpdateController / UpdateGate /
+  UpdateInfo.kt (`93fcd098`).** A "Check for updates" row
+  sits in the ABOUT section (GENERAL in the React port),
+  with a status line that follows the update state: idle
+  ("Automatic checks run once per launch, at most every 6
+  hours — or check now."), checking ("Checking for
+  updates…"), up to date ("You're on the latest version —
+  v{version}"), available ("Update available — Linkpoint
+  {tag}"), downloading ("Downloading Linkpoint {tag} —
+  {percent}%"), permission ("Downloaded — waiting for the
+  install permission"), failed (the check error). The
+  **auto-check** runs once per launch, throttled to at
+  most once per 6 hours, and is fully silent on failure
+  (offline / rate-limited / skipped change nothing on
+  screen). The **manual check** (the row's CHECK FOR
+  UPDATES button) ignores the throttle and the skip list
+  and reports "up to date" as a state. An update is
+  **offered** when the release run is strictly newer than
+  the installed run (parsed from the `2.0.0.<run>` tag),
+  the release carries an APK, and the user has not
+  skipped exactly this tag — a newer release has a
+  different tag, so a skip never hides a future release.
+  The **Available** dialog's copy is Android's verbatim:
+  title "Update available"; body "Linkpoint {tag} is ready
+  to install." + the release name when it differs from the
+  tag + "You're on v{current}. The new build downloads
+  from the project's GitHub releases and installs over this
+  one — your settings are kept." Buttons: "Update now"
+  (primary), "Skip this version", "Later". **Downloading**
+  shows a progress bar + "{percent}% of Linkpoint {tag}",
+  is **not dismissible** (Escape / LSK / CLOSE are no-ops
+  in flight, and the only button is the disabled "Please
+  wait"); the real download verifies byte count vs the API
+  size and the SHA-256 digest, deleting a partial file on
+  mismatch. At 100% the flow lands on the
+  **install-permission** detour: title "Allow Linkpoint to
+  install updates"; body "The update is downloaded, but
+  Android needs your OK before Linkpoint can install it.
+  Open Settings, turn on \"Allow from this source\" for
+  Linkpoint, then come back here and tap Install." Buttons:
+  "Open Settings" (primary), "Install" (retry), "Later".
+  **Failed** shows the check error in the error colour —
+  "Couldn't check for updates — GitHub didn't answer.
+  Check your connection and try again." — with "Retry"
+  (primary) and "Dismiss". The modal is a stateful flow
+  modal like the D252 pay modal, **not** a DIALOGS entry:
+  the DIALOGS map is SL system moments only, and this is
+  app-level. Focus lands on the step's data-primary button
+  on open and on every step change, is trapped inside while
+  open, and returns to the trigger on close (the
+  modal-accessibility rules). **Mockup note:** the flow is
+  a simulation against a sample release, tag "v2.0.0.97"
+  ("Linkpoint 2.0.0.97", 18.4 MB) — v2.0.0.97 genuinely
+  never shipped, it is the run after the mockup's installed
+  2.0.0.96, and the tag keeps the `2.0.0.<run>` form
+  because a "v2.0.1"-style tag would parse to run 1 and
+  never offer. The manual check fails with Android's exact
+  message when the mockup is in offline mode (the OFFLINE login
+  tab — the check is a network call; offline mode is the mockup's
+  honest offline). The simulated install bumps the displayed
+  version to 2.0.0.97, so a later manual check honestly
+  reports up to date; the real installer hand-off is
+  outside the mockup. On Apple the row is a grouped
+  section with a native button and the dialogs are native
+  alerts/sheets with the same copy and button order.
 
 ### B.18 Cache (`Cache.jsx`, 321 lines) — local cache & storage
 

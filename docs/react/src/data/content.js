@@ -6,6 +6,7 @@
 
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
+import { updateStatusText } from "./update.js";
 
 // Ported from `nvAll`/`nvList` — the 7-item navigation model shared by every
 // nav rendering (tabs/rail/tiles/sweep rail/console rail/desktop peek menu).
@@ -2096,6 +2097,28 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
           {
             label: "REPORT A BUG",
             pick: () => actions.notify("Bug report — opening issue tracker"),
+          },
+        ],
+      },
+      // D253 (M4, item 8): the app self-update row — Android's
+      // UpdateSettingsRow. The status line follows updateState; the
+      // button runs the manual check, which ignores the throttle and
+      // the skip list, per Android.
+      {
+        icon: "download",
+        title: "Check for updates",
+        body: updateStatusText(
+          state.updateState,
+          state.updateRelease,
+          state.updateProgress,
+          state.updateError,
+          state.viewerVersion
+        ),
+        actions: [
+          {
+            label: "CHECK FOR UPDATES",
+            primary: true,
+            pick: () => actions.checkUpdatesManual(),
           },
         ],
       },

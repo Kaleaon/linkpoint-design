@@ -6,7 +6,6 @@ import Icon from "../components/Icon.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
-import { VIEWER_VERSION } from "../theme/constants.js";
 
 // Refined Login / Splash Page component using LinkpointLogo
 export default function Login() {
@@ -792,7 +791,9 @@ export default function Login() {
               marginTop: "2px",
             }}
           >
-            Linkpoint · v{VIEWER_VERSION}
+            {/* D253 (M4): the footer follows state.viewerVersion, so
+                the simulated install moves it to the new version. */}
+            Linkpoint · v{state.viewerVersion}
           </div>
         </div>
       </div>

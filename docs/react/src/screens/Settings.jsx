@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
+import { updateStatusText } from "../data/update.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import GamepadDiagram from "../components/GamepadDiagram.jsx";
@@ -1126,6 +1127,82 @@ export default function Settings() {
                     Enable RLV Script API Extensions
                   </label>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* D253 (M4, item 8): the app self-update row — Android's
+              UpdateSettingsRow. The status line follows updateState
+              (idle / checking / up to date / available / downloading /
+              permission / failed); the button runs the manual check,
+              which ignores the throttle and the skip list, per Android. */}
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              APP UPDATES
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
+              <Icon name="download" size={18} style={{ color: V.pri }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    font: "600 12px/1.2 " + t.font,
+                    color: V.ink,
+                  }}
+                >
+                  Check for updates
+                </div>
+                <div
+                  style={{
+                    font: "400 12px/1.4 " + t.font,
+                    color: V.ink2,
+                    marginTop: "4px",
+                  }}
+                >
+                  {updateStatusText(
+                    state.updateState,
+                    state.updateRelease,
+                    state.updateProgress,
+                    state.updateError,
+                    state.viewerVersion
+                  )}
+                </div>
+              </div>
+              <div
+                onClick={() => actions.checkUpdatesManual()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    actions.checkUpdatesManual();
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label="Check for updates"
+                style={actBtn(true)}
+              >
+                CHECK FOR UPDATES
               </div>
             </div>
           </div>

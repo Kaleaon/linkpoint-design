@@ -2025,6 +2025,67 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D253 (M4, item 8): the app self-update popup — Android
+         UpdateUiState (Available / Downloading / NeedsInstallPermission /
+         Failed). Same sheet shape as the payment modal: role=dialog,
+         aria-modal, focus trap, Escape; downloading is not dismissible
+         (its only button is the disabled "Please wait", and closeUpdate
+         refuses the state, so Escape / LSK / CLOSE are no-ops in
+         flight). The copy is Android verbatim; the sample release is
+         design-side. -->
+    <sc-if value="{{ update }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div data-update-modal role="dialog" aria-modal="true" aria-labelledby="update-dialog-title" aria-describedby="update-dialog-desc" tabindex="-1" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="{{ update.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ update.kind }}</span>
+          <span onClick="{{ update.closePick }}" role="button" tabindex="0" onKeyDown="{{ update.closeKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="update-dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ update.title }}</div>
+        <div id="update-dialog-desc" style="{{ update.subtitleStyle }}">{{ update.subtitle }}</div>
+        <sc-if value="{{ update.nameLine }}" hint-placeholder-val="{{ false }}">
+          <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);margin-top:4px">{{ update.nameLine }}</div>
+        </sc-if>
+        <sc-if value="{{ update.detail }}" hint-placeholder-val="{{ false }}">
+          <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ update.detail }}</div>
+        </sc-if>
+        <sc-if value="{{ update.isDownloading }}" hint-placeholder-val="{{ false }}">
+          <div role="progressbar" aria-valuenow="{{ update.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ update.progressLabel }}" style="margin-top:14px;height:6px;border-radius:3px;background:var(--surf2,#1B2A2D);overflow:hidden">
+            <div style="{{ update.progressStyle }}"></div>
+          </div>
+          <sc-if value="{{ update.sizeText }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ update.sizeText }}</div>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{ update.isAvailable }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ update.updateNowPick }}" onKeyDown="{{ update.updateNowKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ update.updateNowStyle }}">UPDATE NOW</div>
+            <div onClick="{{ update.skipPick }}" onKeyDown="{{ update.skipKeyDown }}" role="button" tabindex="0" style="{{ update.skipStyle }}">SKIP THIS VERSION</div>
+            <div onClick="{{ update.laterPick }}" onKeyDown="{{ update.laterKeyDown }}" role="button" tabindex="0" style="{{ update.laterStyle }}">LATER</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ update.isDownloading }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div role="button" tabindex="0" aria-disabled="true" style="{{ update.waitStyle }}">PLEASE WAIT</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ update.isPermission }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ update.openSettingsPick }}" onKeyDown="{{ update.openSettingsKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ update.openSettingsStyle }}">OPEN SETTINGS</div>
+            <div onClick="{{ update.installPick }}" onKeyDown="{{ update.installKeyDown }}" role="button" tabindex="0" style="{{ update.installStyle }}">INSTALL</div>
+            <div onClick="{{ update.laterPick }}" onKeyDown="{{ update.laterKeyDown }}" role="button" tabindex="0" style="{{ update.laterStyle }}">LATER</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ update.isFailed }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ update.retryPick }}" onKeyDown="{{ update.retryKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ update.retryStyle }}">RETRY</div>
+            <div onClick="{{ update.dismissPick }}" onKeyDown="{{ update.dismissKeyDown }}" role="button" tabindex="0" style="{{ update.dismissStyle }}">DISMISS</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ softKeyMenu }}" hint-placeholder-val="{{ false }}">
     <div data-softkey-menu role="dialog" aria-modal="true" aria-labelledby="skm-title" aria-describedby="skm-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
       <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
@@ -2397,6 +2458,34 @@ const GRIDS = [
 // runtime (Android: BuildConfig.VERSION_NAME). Verified live against the
 // Linkpoint-Android latest release, 2026-12-05: v2.0.0.96.
 const VIEWER_VERSION = "2.0.0.96";
+
+// D253 (M4, item 8): the app self-update popup — Android
+// UpdateChecker / UpdateController / UpdateGate / UpdateInfo.kt at
+// 93fcd098. The sample release is DESIGN-SIDE sample data, not a
+// live check: v2.0.0.97 genuinely never shipped (the run after the
+// mockup's installed 2.0.0.96), so the mockup demonstrates the flow
+// against it and DESIGN_LANGUAGE says so plainly. runFromVersion
+// parses the CI run out of a 2.0.0.<run> tag; a "v2.0.1"-style tag
+// would parse to run 1 and never offer — the sample tag keeps the
+// 2.0.0.<run> form for that reason. 18.4 MB = 19293798 bytes.
+const UPDATE_SAMPLE_RELEASE = { tag: "v2.0.0.97", name: "Linkpoint 2.0.0.97", run: 97, sizeBytes: 19293798, sizeText: "18.4 MB" };
+const UPDATE_CHECK_FAILURE = "Couldn't check for updates — GitHub didn't answer. Check your connection and try again.";
+function updateRunFromVersion(tag) {
+  const parts = String(tag || "").replace(/^v/, "").split(".");
+  const run = parseInt(parts[parts.length - 1], 10);
+  return Number.isNaN(run) ? 0 : run;
+}
+// Android UpdateGate.isUpdateAvailable, verbatim: the release run
+// must be strictly newer than the installed run, the release must
+// carry an APK, and the user must not have skipped exactly this
+// tag. A newer release has a different tag, so a skip never hides
+// a future release. The manual check passes null for skippedTag —
+// it ignores the skip list, per Android.
+function updateIsAvailable(release, installedVersion, skippedTag) {
+  if (!release || !release.tag) return false;
+  if (skippedTag && skippedTag === release.tag) return false;
+  return updateRunFromVersion(release.tag) > updateRunFromVersion(installedVersion);
+}
 
 // Firestorm-style custom button array: the user's dock is a list of keys into this palette.
 const CBTN = {
@@ -2808,6 +2897,19 @@ class Component extends DCLogic {
     // after ~600ms in openPay.
     payOpen: false, payTarget: null, payStep: "entry", payPreset: null, payCustom: "", payNote: "",
     payBalance: 4250, payPriceState: "ready", payError: null,
+    // D253 (M4, item 8): the app self-update popup — Android's
+    // UpdateUiState. updateOpen gates the sheet; updateState is
+    // "idle" | "checking" | "uptodate" | "available" | "downloading" |
+    // "permission" | "failed"; updateRelease is the sample release
+    // above (or null); updateProgress is the download percent;
+    // updateSkippedTag is the tag the user skipped — a skip never
+    // hides a NEWER release (a newer release has a different tag),
+    // and the manual check ignores the skip list, per Android.
+    // viewerVersion is the installed version the mockup stands for
+    // (starts at VIEWER_VERSION); the simulated install bumps it,
+    // so a later check can honestly report up to date.
+    updateOpen: false, updateState: "idle", updateRelease: null, updateProgress: 0,
+    updateSkippedTag: null, updateError: null, viewerVersion: VIEWER_VERSION,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -3348,6 +3450,16 @@ class Component extends DCLogic {
       if (primary && typeof primary.click === "function") primary.click();
       return;
     }
+    // D253 (M4): LSK clicks the update modal's data-primary — Update
+    // now on AVAILABLE, Open Settings on PERMISSION, Retry on FAILED.
+    // Downloading has no primary (its only button is the disabled
+    // "Please wait"), so LSK is a no-op there, like text entry.
+    if (this.state.updateOpen && !this.state.textEntry) {
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      const primary = dlg && dlg.querySelector('[data-primary="true"]');
+      if (primary && typeof primary.click === "function") primary.click();
+      return;
+    }
     if (this.state.dialog) {
       const dlg = DIALOGS[this.state.dialog];
       const primary = dlg && (dlg.buttons || []).find(b => b.primary);
@@ -3401,6 +3513,110 @@ class Component extends DCLogic {
       const primaryEl = dlg.querySelector('[data-primary="true"]');
       if (primaryEl && typeof primaryEl.focus === "function") primaryEl.focus();
     });
+  }
+  // D253 (M4, item 8): the self-update flow — Android's UpdateController
+  // + UpdateGate, simulated. The mockup has no GitHub fetch, so the
+  // manual check resolves after ~900ms against the sample release:
+  // offline mode -> Failed with Android's exact message (the check is
+  // a network call and offline mode is the mockup's honest offline —
+  // loginMode, not loginGrid: GRIDS has no offline entry); otherwise
+  // -> Available (manual ignores the skip list).
+  // The auto-check (once per launch, 6h throttle, silent on failure)
+  // is Android behaviour only — the mockup never pops on its own.
+  checkUpdatesManual() {
+    if (this.state.updateState === "checking" || this.state.updateState === "downloading") return;
+    clearTimeout(this.updateT);
+    const offline = (this.state.loginMode || "grid") === "offline";
+    this.setState({ updateState: "checking", updateOpen: false, updateRelease: null, updateError: null });
+    this.updateT = setTimeout(() => {
+      if (this.state.updateState !== "checking") return;
+      if (offline) {
+        this.setState({ updateState: "failed", updateOpen: true, updateError: UPDATE_CHECK_FAILURE });
+        return;
+      }
+      if (updateIsAvailable(UPDATE_SAMPLE_RELEASE, this.state.viewerVersion, null)) {
+        this.setState({ updateState: "available", updateOpen: true, updateRelease: UPDATE_SAMPLE_RELEASE, updateProgress: 0 });
+      } else {
+        this.setState({ updateState: "uptodate", updateOpen: false, updateRelease: null });
+      }
+    }, 900);
+  }
+  // D253: Available -> Downloading. Progress ticks ~7% per 100ms
+  // (the mockup's download is simulated; the real one verifies byte
+  // count vs the API size and the SHA-256 digest, deleting a partial
+  // file on mismatch). At 100% the flow lands on the install-permission
+  // detour — Android's NeedsInstallPermission state.
+  updateDownload() {
+    if (this.state.updateState !== "available" || !this.state.updateRelease) return;
+    clearInterval(this.updateIv);
+    this.setState({ updateState: "downloading", updateProgress: 0 });
+    this.focusUpdatePrimary();
+    this.updateIv = setInterval(() => {
+      const next = Math.min(100, this.state.updateProgress + 7);
+      if (next >= 100) {
+        clearInterval(this.updateIv);
+        this.setState({ updateState: "permission", updateProgress: 100 });
+        this.focusUpdatePrimary();
+        return;
+      }
+      this.setState({ updateProgress: next });
+    }, 100);
+  }
+  updateSkip() {
+    if (!this.state.updateRelease) return;
+    const tag = this.state.updateRelease.tag;
+    this.setState({ updateOpen: false, updateState: "idle", updateRelease: null, updateSkippedTag: tag });
+    this.notify("Skipped " + tag + " — it won't pop up again");
+  }
+  // D253: dismiss is refused while downloading — Android's download
+  // dialog is not dismissible in flight.
+  closeUpdate() {
+    if (this.state.updateState === "downloading") return;
+    clearTimeout(this.updateT); clearInterval(this.updateIv);
+    this.setState({ updateOpen: false, updateState: "idle", updateRelease: null, updateError: null });
+  }
+  updateRetry() { this.checkUpdatesManual(); }
+  updateOpenSettings() {
+    this.notify("Opening system settings — turn on “Allow from this source” for Linkpoint");
+  }
+  // D253: the install hand-off — the mockup simulates it by closing
+  // the dialog and bumping the displayed version, so the next manual
+  // check honestly reports up to date. The real installer hand-off
+  // (PackageInstaller, "your settings are kept") is outside the mockup.
+  updateInstall() {
+    if (this.state.updateState !== "permission" || !this.state.updateRelease) return;
+    const tag = this.state.updateRelease.tag;
+    const version = String(tag).replace(/^v/, "");
+    this.setState({ updateOpen: false, updateState: "idle", updateRelease: null, viewerVersion: version });
+    this.notify("Installing Linkpoint " + tag + " — your settings are kept");
+  }
+  // D253: after a step change the focused button unmounts, so focus
+  // the new step's data-primary button (Update now / Open Settings /
+  // Retry); the downloading step has no primary, so focus falls back
+  // to the first focusable control, like dialogFocusSync does.
+  focusUpdatePrimary() {
+    const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+    schedule(() => {
+      if (!this.state.updateOpen) return;
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      if (!dlg) return;
+      const primaryEl = dlg.querySelector('[data-primary="true"]');
+      if (primaryEl && typeof primaryEl.focus === "function") { primaryEl.focus(); return; }
+      const focusables = this.dialogFocusables(dlg);
+      if (focusables.length > 0 && typeof focusables[0].focus === "function") focusables[0].focus();
+      else if (typeof dlg.focus === "function") dlg.focus();
+    });
+  }
+  // D253: the Settings ABOUT row's status line, per state.
+  updateStatusText() {
+    const st = this.state.updateState, rel = this.state.updateRelease;
+    if (st === "checking") return "Checking for updates…";
+    if (st === "uptodate") return "You're on the latest version — v" + this.state.viewerVersion;
+    if (st === "available" && rel) return "Update available — Linkpoint " + rel.tag;
+    if (st === "downloading" && rel) return "Downloading Linkpoint " + rel.tag + " — " + this.state.updateProgress + "%";
+    if (st === "permission" && rel) return "Downloaded — waiting for the install permission";
+    if (st === "failed") return this.state.updateError || UPDATE_CHECK_FAILURE;
+    return "Automatic checks run once per launch, at most every 6 hours — or check now.";
   }
   reviewPay() {
     const ev = payEvaluate(this.state.payTarget, this.state.payPreset, this.state.payCustom, this.state.payBalance, null);
@@ -3690,6 +3906,11 @@ class Component extends DCLogic {
       if (this.state.bindConflict) { e.preventDefault(); e.stopPropagation(); this.resolveConflict(false); }
       else if (this.state.bindTarget) { e.preventDefault(); e.stopPropagation(); this.closeBind(); }
       else if (this.state.payOpen) { e.preventDefault(); e.stopPropagation(); this.closePay(); }
+      // D253 (M4): Escape closes the update modal — except while
+      // downloading, which Android's download dialog forbids
+      // (closeUpdate refuses the state, so this branch is a no-op
+      // in flight rather than falling through to the dialog below).
+      else if (this.state.updateOpen) { e.preventDefault(); e.stopPropagation(); this.closeUpdate(); }
       else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       return;
@@ -3700,8 +3921,9 @@ class Component extends DCLogic {
     // the menu), so one query serves both.
     // D248: the bind sheet carries role="dialog" too, and it never
     // overlaps the system sheet (a chip click cannot reach through an
-    // overlay), so the same query serves it.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen)) {
+    // overlay), so the same query serves it. D253: the update sheet
+    // joins the same rule — one overlay is ever open.
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -3743,8 +3965,8 @@ class Component extends DCLogic {
       const tg = e.target;
       if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
       // D248: an open bind dialog wins over the pane switch, like a
-      // system dialog.
-      if (this.state.dialog || this.state.bindTarget || this.state.bindConflict || this.state.payOpen) return;
+      // system dialog. D253: the update modal wins too.
+      if (this.state.dialog || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen) return;
       const scr = this.state.screen;
       const hasDetail = ["Chat", "Outfits", "Objects", "Parcel", "Transactions", "Mute List", "Inventory", "Radar"].includes(scr);
       if (this.D().split && this.navMode() !== "floaters" && scr !== "Login" && !hasDetail) {
@@ -3791,7 +4013,8 @@ class Component extends DCLogic {
     if (typeof document === "undefined") return null;
     // D248: the bind sheet carries role="dialog" too, so the D-pad walk
     // scopes to it while a bind is open. D252: the payment modal too.
-    if (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen) {
+    // D253: the update modal too.
+    if (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen) {
       const dlg = document.querySelector('[role="dialog"]');
       if (dlg) return dlg;
     }
@@ -3929,14 +4152,15 @@ class Component extends DCLogic {
     // D248: the bind sheet is a dialog too — focus lands in it on open
     // and returns to the chip that opened it on close, same as the
     // system sheet (one overlay is ever open, so one trigger suffices).
-    // D252: the payment modal joins the same rule.
-    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen;
+    // D252: the payment modal joins the same rule. D253: the update
+    // modal too.
+    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.updateOpen;
     const modalOpen = !!this.state.offlineAccountModal;
     if (dialogOpen && !this.__dialogWasOpen) {
       this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
       const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
       schedule(() => {
-        if (!this.state.dialog && !this.state.payOpen) return;
+        if (!this.state.dialog && !this.state.payOpen && !this.state.updateOpen) return;
         const dlg = document.querySelector('[role="dialog"]');
         if (!dlg) return;
         const primaryEl = dlg.querySelector('[data-primary="true"]');
@@ -3961,7 +4185,7 @@ class Component extends DCLogic {
     this.__modalWasOpen = modalOpen;
   }
   componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); document.addEventListener("keydown", this.dpadKeyDown); document.addEventListener("focusin", this.textEntrySync); document.addEventListener("focusout", this.textEntrySync); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); clearTimeout(this.payT); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("keydown", this.dpadKeyDown); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); clearTimeout(this.payT); clearTimeout(this.updateT); clearInterval(this.updateIv); document.removeEventListener("keydown", this.dialogKeyDown, true); document.removeEventListener("keydown", this.dpadKeyDown); document.removeEventListener("focusin", this.textEntrySync); document.removeEventListener("focusout", this.textEntrySync); }
   // Card screens share ONE scroll container (the isCards block) — React
   // keeps the same DOM node across card->card switches, so its scrollTop
   // is inherited (clamped to the new list's max) and a new screen opens
@@ -4859,6 +5083,13 @@ class Component extends DCLogic {
         { sect: true, title: "ABOUT" },
         { icon: "info", title: "Linkpoint Mobile", right: "2.0", body: "build 2026.09.21 \u00b7 " + ((this.allGrids().find(g => g.key === s.loginGrid) || {}).host || "offline") + " \u00b7 open source, AGPL-3.0",
           actions: [{ label: "RELEASE NOTES", pick: () => this.notify("Release notes \u2014 2.0 (2026.09.21)") }, { label: "REPORT A BUG", pick: () => this.notify("Bug report \u2014 opening issue tracker") }] },
+        // D253 (M4, item 8): the app self-update row — Android's
+        // UpdateSettingsRow. The status line follows updateState
+        // (idle / checking / up to date / available / downloading /
+        // permission / failed); the button runs the manual check,
+        // which ignores the throttle and the skip list, per Android.
+        { icon: "download", title: "Check for updates", body: this.updateStatusText(),
+          actions: [{ label: "CHECK FOR UPDATES", primary: true, pick: () => this.checkUpdatesManual() }] },
       ],
       // Cache was one row on Settings with a single CLEAR CACHE button and no way to
       // see what was actually using the space. It is its own screen now.
@@ -5084,6 +5315,73 @@ class Component extends DCLogic {
         }),
         closePick: () => this.closePay(),
         closeKeyDown: kd(() => this.closePay()),
+      };
+    })();
+
+    // D253 (M4, item 8): the self-update modal — Android's UpdateUiState.
+    // The mockup's flow is a simulation against the sample release
+    // (UPDATE_SAMPLE_RELEASE); the states and copy are Android's
+    // verbatim. Downloading is not dismissible; the install-permission
+    // detour ends in the simulated install, which bumps viewerVersion,
+    // so the next manual check honestly reports up to date.
+    const update = (() => {
+      if (!s.updateOpen) return null;
+      const st = s.updateState, rel = s.updateRelease || UPDATE_SAMPLE_RELEASE;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const btnStyle = (primary, disabled) => M(dbBase, primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : null,
+        disabled ? { opacity: 0.5, cursor: "default" } : null);
+      const isAvailable = st === "available";
+      const isDownloading = st === "downloading";
+      const isPermission = st === "permission";
+      const isFailed = st === "failed";
+      const title = isAvailable ? "Update available"
+        : isDownloading ? "Downloading update"
+        : isPermission ? "Allow Linkpoint to install updates"
+        : isFailed ? "Update failed" : "Update";
+      const subtitle = isAvailable ? "Linkpoint " + rel.tag + " is ready to install."
+        : isDownloading ? s.updateProgress + "% of Linkpoint " + rel.tag
+        : isPermission ? "The update is downloaded, but Android needs your OK before Linkpoint can install it. Open Settings, turn on “Allow from this source” for Linkpoint, then come back here and tap Install."
+        : isFailed ? (s.updateError || UPDATE_CHECK_FAILURE) : "";
+      return {
+        icon: "download",
+        kind: "APP UPDATE",
+        title,
+        subtitle,
+        nameLine: isAvailable && rel.name !== rel.tag ? rel.name : false,
+        detail: isAvailable ? "You're on v" + s.viewerVersion + ". The new build downloads from the project's GitHub releases and installs over this one — your settings are kept." : false,
+        sizeText: isDownloading ? rel.sizeText + " download" : false,
+        isAvailable, isDownloading, isPermission, isFailed,
+        percent: s.updateProgress,
+        progressStyle: { width: s.updateProgress + "%", height: "100%", background: V.pri, borderRadius: "2px" },
+        progressLabel: s.updateProgress + "% of Linkpoint " + rel.tag,
+        // Android's Failed dialog shows the message in the error colour.
+        subtitleStyle: isFailed
+          ? { font: "400 12.5px/1.65 " + t.font, color: V.err, marginTop: "8px" }
+          : { font: "400 12.5px/1.65 " + t.font, color: V.ink2, marginTop: "8px" },
+        updateNowPick: () => this.updateDownload(),
+        updateNowKeyDown: kd(() => this.updateDownload()),
+        updateNowStyle: btnStyle(true, false),
+        skipPick: () => this.updateSkip(),
+        skipKeyDown: kd(() => this.updateSkip()),
+        skipStyle: btnStyle(false, false),
+        laterPick: () => this.closeUpdate(),
+        laterKeyDown: kd(() => this.closeUpdate()),
+        laterStyle: btnStyle(false, false),
+        waitStyle: btnStyle(true, true),
+        openSettingsPick: () => this.updateOpenSettings(),
+        openSettingsKeyDown: kd(() => this.updateOpenSettings()),
+        openSettingsStyle: btnStyle(true, false),
+        installPick: () => this.updateInstall(),
+        installKeyDown: kd(() => this.updateInstall()),
+        installStyle: btnStyle(false, false),
+        retryPick: () => this.updateRetry(),
+        retryKeyDown: kd(() => this.updateRetry()),
+        retryStyle: btnStyle(true, false),
+        dismissPick: () => this.closeUpdate(),
+        dismissKeyDown: kd(() => this.closeUpdate()),
+        dismissStyle: btnStyle(false, false),
+        closePick: () => this.closeUpdate(),
+        closeKeyDown: kd(() => this.closeUpdate()),
       };
     })();
 
@@ -5749,7 +6047,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog, pay,
+      segWrap, cardListStyle, stateBlock, dialog, pay, update,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its
@@ -6426,7 +6724,7 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
       loginTosOpenKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openLoginTos(); } },
       loginBtnGated: s.loginMode === "grid" && !s.loginTos[s.loginGrid],
       loginBtnAriaDisabled: (s.loginMode === "grid" && !s.loginTos[s.loginGrid]) ? "true" : "false",
-      loginVersion: VIEWER_VERSION,
+      loginVersion: s.viewerVersion,
       loginBtnLabel: s.loginBusy ? "CONNECTING…" : s.loginMode === "grid" ? "CONNECT TO GRID" : "ENTER OFFLINE",
       loginBtnPick: () => this.connectLogin(),
       loginBtnKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.connectLogin(); } },

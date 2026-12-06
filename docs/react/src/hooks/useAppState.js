@@ -9,6 +9,7 @@ import { DEVICES,
   CBTN,
   GRIDS,
   SUBVIEW_PARENT,
+  VIEWER_VERSION,
   subView,
 } from "../theme/constants.js";
 import { DIALOGS } from "../theme/dialogs.js";
@@ -33,6 +34,11 @@ import {
   payIsPayable,
   paySuggestedCustom,
 } from "../data/payment.js";
+import {
+  UPDATE_CHECK_FAILURE,
+  UPDATE_SAMPLE_RELEASE,
+  updateIsAvailable,
+} from "../data/update.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -262,6 +268,24 @@ export function useAppState() {
   const [payError, setPayError] = useState(null);
   const [payPriceState, setPayPriceState] = useState("ready");
   const payFetchRef = useRef(null);
+  // D253 (M4, item 8): the app self-update popup — Android
+  // UpdateUiState at 93fcd098. updateOpen gates the modal;
+  // updateState "idle" | "checking" | "uptodate" | "available" |
+  // "downloading" | "permission" | "failed"; updateRelease the
+  // sample release (or null); updateProgress the download percent;
+  // updateSkippedTag the tag the user skipped; viewerVersion the
+  // installed version the mockup stands for (starts at
+  // VIEWER_VERSION) — the simulated install bumps it, so a later
+  // check can honestly report up to date.
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [updateState, setUpdateState] = useState("idle");
+  const [updateRelease, setUpdateRelease] = useState(null);
+  const [updateProgress, setUpdateProgress] = useState(0);
+  const [updateSkippedTag, setUpdateSkippedTag] = useState(null);
+  const [updateError, setUpdateError] = useState(null);
+  const [viewerVersion, setViewerVersion] = useState(VIEWER_VERSION);
+  const updateCheckRef = useRef(null);
+  const updateDlRef = useRef(null);
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -2195,6 +2219,119 @@ export function useAppState() {
     }, 600);
   }, [payTarget]);
 
+  // ---- app self-update (D253, M4, item 8) ----------------------------------
+  // Android UpdateController + UpdateGate at 93fcd098, simulated: the
+  // mockup has no GitHub fetch, so the manual check resolves after
+  // ~900ms against the sample release — offline grid -> Failed with
+  // Android's exact message, otherwise -> Available (manual ignores
+  // the skip list). The auto-check (once per launch, 6h throttle,
+  // silent on failure) is Android behaviour only — the mockup never
+  // pops on its own. Downloading ticks ~7% per 100ms and lands on
+  // the install-permission detour at 100%.
+  const checkUpdatesManual = useCallback(() => {
+    if (updateState === "checking" || updateState === "downloading") return;
+    if (updateCheckRef.current) clearTimeout(updateCheckRef.current);
+    // Offline mode is loginMode, not loginGrid: GRIDS has no offline
+    // entry, and the check is a network call — offline mode is the
+    // mockup's honest offline.
+    const offline = (loginMode || "grid") === "offline";
+    setUpdateState("checking");
+    setUpdateOpen(false);
+    setUpdateRelease(null);
+    setUpdateError(null);
+    updateCheckRef.current = setTimeout(() => {
+      if (offline) {
+        setUpdateState("failed");
+        setUpdateOpen(true);
+        setUpdateError(UPDATE_CHECK_FAILURE);
+        return;
+      }
+      if (updateIsAvailable(UPDATE_SAMPLE_RELEASE, viewerVersion, null)) {
+        setUpdateState("available");
+        setUpdateOpen(true);
+        setUpdateRelease(UPDATE_SAMPLE_RELEASE);
+        setUpdateProgress(0);
+      } else {
+        setUpdateState("uptodate");
+        setUpdateOpen(false);
+        setUpdateRelease(null);
+      }
+    }, 900);
+  }, [updateState, loginMode, viewerVersion]);
+
+  const updateDownload = useCallback(() => {
+    if (updateState !== "available" || !updateRelease) return;
+    if (updateDlRef.current) clearInterval(updateDlRef.current);
+    setUpdateState("downloading");
+    setUpdateProgress(0);
+    let pct = 0;
+    updateDlRef.current = setInterval(() => {
+      pct = Math.min(100, pct + 7);
+      setUpdateProgress(pct);
+      if (pct >= 100) {
+        clearInterval(updateDlRef.current);
+        setUpdateState("permission");
+      }
+    }, 100);
+  }, [updateState, updateRelease]);
+
+  const updateSkip = useCallback(() => {
+    if (!updateRelease) return;
+    const tag = updateRelease.tag;
+    setUpdateOpen(false);
+    setUpdateState("idle");
+    setUpdateRelease(null);
+    setUpdateSkippedTag(tag);
+    notify("Skipped " + tag + " — it won't pop up again");
+  }, [updateRelease, notify]);
+
+  // D253: dismiss is refused while downloading — Android's download
+  // dialog is not dismissible in flight. The portal's Escape and the
+  // CLOSE span both funnel through here.
+  const closeUpdate = useCallback(() => {
+    if (updateState === "downloading") return;
+    if (updateCheckRef.current) clearTimeout(updateCheckRef.current);
+    if (updateDlRef.current) clearInterval(updateDlRef.current);
+    setUpdateOpen(false);
+    setUpdateState("idle");
+    setUpdateRelease(null);
+    setUpdateError(null);
+  }, [updateState]);
+
+  const updateRetry = useCallback(() => {
+    checkUpdatesManual();
+  }, [checkUpdatesManual]);
+
+  const updateOpenSettings = useCallback(() => {
+    notify(
+      "Opening system settings — turn on “Allow from this source” for Linkpoint"
+    );
+  }, [notify]);
+
+  // D253: the install hand-off — the mockup simulates it by closing
+  // the modal and bumping the displayed version, so the next manual
+  // check honestly reports up to date. The real installer hand-off
+  // (PackageInstaller, "your settings are kept") is outside the mockup.
+  const updateInstall = useCallback(() => {
+    if (updateState !== "permission" || !updateRelease) return;
+    const tag = updateRelease.tag;
+    setUpdateOpen(false);
+    setUpdateState("idle");
+    setUpdateRelease(null);
+    setViewerVersion(String(tag).replace(/^v/, ""));
+    notify("Installing Linkpoint " + tag + " — your settings are kept");
+  }, [updateState, updateRelease, notify]);
+
+  // D253: clear the update timers if the app unmounts mid-check or
+  // mid-download, so a late tick cannot reopen the modal.
+  useEffect(
+    () => () => {
+      if (updateCheckRef.current) clearTimeout(updateCheckRef.current);
+      if (updateDlRef.current) clearInterval(updateDlRef.current);
+    },
+    []
+  );
+
   const screenPick = useCallback(
     (id) => {
       if (id !== "Inventory") {
@@ -2311,6 +2448,16 @@ export function useAppState() {
         return;
       }
     }
+    // D253 (M4): the update modal is the topmost overlay too — RSK
+    // cancels it on any dismissible step. closeUpdate refuses while
+    // downloading, so RSK in flight is a no-op rather than falling
+    // through to the dialog below.
+    if (updateOpen) {
+      if (!textEntry) {
+        closeUpdate();
+        return;
+      }
+    }
     if (dialog) {
       setDialog(null);
       return;
@@ -2382,7 +2529,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [payTarget, closePayment, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [payTarget, closePayment, updateOpen, closeUpdate, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -2424,9 +2571,20 @@ export function useAppState() {
       if (primary) primary.click();
       return;
     }
+    // D253 (M4): LSK clicks the update modal's data-primary — Update
+    // now on AVAILABLE, Open Settings on PERMISSION, Retry on FAILED.
+    // Downloading has no primary, so LSK is a no-op there.
+    if (updateOpen) {
+      if (textEntry) return;
+      const sheet = document.querySelector("[data-update-modal]");
+      const primary =
+        sheet && sheet.querySelector('[data-primary="true"]');
+      if (primary) primary.click();
+      return;
+    }
     if (textEntry) return;
     setSoftKeyMenu(true);
-  }, [dialog, softKeyMenu, payTarget, textEntry, dispatchIntent]);
+  }, [dialog, softKeyMenu, payTarget, updateOpen, textEntry, dispatchIntent]);
 
   // D237 (F1 piece 3a): flip keypad keys — the handset's physical soft
   // keys. The mockup probe dispatches synthetic KeyboardEvents keyed
@@ -2561,6 +2719,13 @@ export function useAppState() {
       payNote,
       payError,
       payPriceState,
+      updateOpen,
+      updateState,
+      updateRelease,
+      updateProgress,
+      updateSkippedTag,
+      updateError,
+      viewerVersion,
       navPeek,
       cPad,
       cHeld,
@@ -2804,6 +2969,13 @@ export function useAppState() {
       backToPayEntry,
       confirmPayment,
       retryPayPrice,
+      checkUpdatesManual,
+      updateDownload,
+      updateSkip,
+      closeUpdate,
+      updateRetry,
+      updateOpenSettings,
+      updateInstall,
       setExchangeRate,
       dispatchIntent,
       getEventBus,
