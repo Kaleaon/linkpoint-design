@@ -14,6 +14,11 @@ import { DEVICES,
   VIEWER_VERSION,
   MATERIAL_BRASS,
   MATERIAL_DEFAULTS,
+  TEXT_MODE_OBJECTS,
+  TEXT_MODE_LANDMARKS,
+  textModeObjectVerb,
+  textModeLandmarkVerb,
+  textModeUuidVerb,
   subView,
 } from "../theme/constants.js";
 import { DIALOGS } from "../theme/dialogs.js";
@@ -338,6 +343,26 @@ export function useAppState() {
     autoaway: false,
   });
   const [automationMinimised, setAutomationMinimised] = useState(false);
+  // D269: the TEXT MODE panel — closed by default (FLOATING, closed per
+  // the registry); its position lives in hudPos under
+  // TEXT_MODE_PANEL.id; the no-asset-fetch gate starts OFF (fail-safe:
+  // assets fetch), the first object + first landmark start selected, the
+  // status reads "Ready — 3 objects nearby." and the UUID +
+  // landmark-name fields start empty. Created landmarks append to
+  // textModeCreated (ids created1, created2…) and render after the two
+  // samples.
+  const [textModePanelOpen, setTextModePanelOpen] = useState(false);
+  const [textModeNoFetch, setTextModeNoFetchState] = useState(false);
+  const [textModeStatus, setTextModeStatus] = useState("Ready — 3 objects nearby.");
+  const [textModeSelectedObject, setTextModeSelectedObject] = useState("lamp");
+  const [textModeHeldObject, setTextModeHeldObject] = useState(null);
+  const [textModeSelectedLandmark, setTextModeSelectedLandmark] = useState("home");
+  const [textModeCreated, setTextModeCreated] = useState([]);
+  const [textModeCreatedCount, setTextModeCreatedCount] = useState(0);
+  const [textModeLandmarkName, setTextModeLandmarkName] = useState("");
+  const [textModeGestureUuid, setTextModeGestureUuid] = useState("");
+  const [textModeAnimUuid, setTextModeAnimUuid] = useState("");
+  const [textModeMinimised, setTextModeMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2128,6 +2153,88 @@ export function useAppState() {
     [automationEnabled]
   );
 
+  // D269: the TEXT MODE panel — open/close (explicit value or flip),
+  // minimise, the no-asset-fetch gate, and the three verb families.
+  // Every verb goes through the pure textMode*Verb functions (same
+  // source as the vanilla mockup); the actions only write the returned
+  // status + held/created into state. The gate flip also rewrites the
+  // status line (the D60.4 reassurance: the nearby list stays live
+  // with the gate on). Nudge is a no-op without a hold — the pure
+  // function says so, the button stays enabled like the PC panel's.
+  const toggleTextModePanel = useCallback(
+    (force) => setTextModePanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleTextModeMinimise = useCallback(() => setTextModeMinimised((s) => !s), []);
+  const setTextModeNoFetch = useCallback((on) => {
+    setTextModeNoFetchState(on);
+    setTextModeStatus(on ? "No asset fetch on — nearby list stays live." : "Assets fetch on.");
+  }, []);
+  // The pure verb functions speak localIds (1042/1177/1203) — the row id
+  // ("lamp") is only a picker key. Resolve it here; held stays a localId.
+  const textModeSelectedLocalId = useCallback(() => {
+    const o = TEXT_MODE_OBJECTS.find((x) => x.id === textModeSelectedObject);
+    return o ? o.localId : null;
+  }, [textModeSelectedObject]);
+  const textModeTouch = useCallback(() => {
+    const r = textModeObjectVerb("touch", textModeHeldObject, textModeSelectedLocalId());
+    setTextModeStatus(r.status);
+    setTextModeHeldObject(r.held);
+  }, [textModeHeldObject, textModeSelectedLocalId]);
+  const textModeGrab = useCallback(() => {
+    const r = textModeObjectVerb("grab", textModeHeldObject, textModeSelectedLocalId());
+    setTextModeStatus(r.status);
+    setTextModeHeldObject(r.held);
+  }, [textModeHeldObject, textModeSelectedLocalId]);
+  const textModeRelease = useCallback(() => {
+    const r = textModeObjectVerb("release", textModeHeldObject, textModeSelectedLocalId());
+    setTextModeStatus(r.status);
+    setTextModeHeldObject(r.held);
+  }, [textModeHeldObject, textModeSelectedLocalId]);
+  const textModeNudge = useCallback(
+    (dx, dy) => {
+      const r = textModeObjectVerb("nudge", textModeHeldObject, textModeSelectedLocalId());
+      setTextModeStatus(r.status);
+      setTextModeHeldObject(r.held);
+    },
+    [textModeHeldObject, textModeSelectedLocalId]
+  );
+  const textModeCreateLandmark = useCallback(() => {
+    const r = textModeLandmarkVerb("create", textModeLandmarkName, textModeSelectedLandmark, true);
+    if (r.created) {
+      const n = textModeCreatedCount + 1;
+      setTextModeCreated((s) => (s || []).concat([{ id: "created" + n, name: r.created, desc: "" }]));
+      setTextModeCreatedCount(n);
+      setTextModeLandmarkName("");
+      setTextModeSelectedLandmark("created" + n);
+    }
+    setTextModeStatus(r.status);
+  }, [textModeLandmarkName, textModeSelectedLandmark, textModeCreatedCount]);
+  const textModeTeleportLandmark = useCallback(() => {
+    const all = TEXT_MODE_LANDMARKS.concat(
+      textModeCreated.map((c) => ({ id: c.id, name: c.name, desc: c.desc }))
+    );
+    const lm = all.find((l) => l.id === textModeSelectedLandmark) || null;
+    const r = textModeLandmarkVerb("teleport", "", lm ? lm.name : null, true);
+    setTextModeStatus(r.status);
+  }, [textModeSelectedLandmark, textModeCreated]);
+  const textModePlayGesture = useCallback(
+    () => setTextModeStatus(textModeUuidVerb("gesture", textModeGestureUuid)),
+    [textModeGestureUuid]
+  );
+  const textModeStartAnim = useCallback(
+    () => setTextModeStatus(textModeUuidVerb("animStart", textModeAnimUuid)),
+    [textModeAnimUuid]
+  );
+  const textModeStopAnim = useCallback(
+    () => setTextModeStatus(textModeUuidVerb("animStop", textModeAnimUuid)),
+    [textModeAnimUuid]
+  );
+  const textModeStopAllAnims = useCallback(
+    () => setTextModeStatus(textModeUuidVerb("animStopAll", textModeAnimUuid)),
+    [textModeAnimUuid]
+  );
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3770,6 +3877,17 @@ export function useAppState() {
       automationEnabled,
       automationRules,
       automationMinimised,
+      textModePanelOpen,
+      textModeNoFetch,
+      textModeStatus,
+      textModeSelectedObject,
+      textModeHeldObject,
+      textModeSelectedLandmark,
+      textModeCreated,
+      textModeLandmarkName,
+      textModeGestureUuid,
+      textModeAnimUuid,
+      textModeMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -4003,6 +4121,24 @@ export function useAppState() {
       setAutomationEnabled,
       setAutomationRule,
       toggleAutomationMinimise,
+      toggleTextModePanel,
+      setTextModeNoFetch,
+      setTextModeSelectedObject,
+      setTextModeSelectedLandmark,
+      setTextModeLandmarkName,
+      setTextModeGestureUuid,
+      setTextModeAnimUuid,
+      toggleTextModeMinimise,
+      textModeTouch,
+      textModeGrab,
+      textModeRelease,
+      textModeNudge,
+      textModeCreateLandmark,
+      textModeTeleportLandmark,
+      textModePlayGesture,
+      textModeStartAnim,
+      textModeStopAnim,
+      textModeStopAllAnims,
       setHudPicker,
       setTarget,
       setTargetPicker,

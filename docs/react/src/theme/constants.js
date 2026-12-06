@@ -910,6 +910,76 @@ export const AUTOMATION_RULES = [
   { id: "autoaway", name: "AUTO-AWAY", summary: "away after 10 minutes idle" },
 ];
 
+// D269 (A-list item 11, piece 9): the O1 registry's text_mode panel
+// (DESIGN_LANGUAGE §4.10) — the U-60 Radegast text-only mode surface:
+// the core TextModeSettings.noAssetFetch gate (base-seed
+// core/mode/TextModeSettings.kt) plus the three verb families the PC
+// shell's TextModePanel wires to the live session (pc-seed TextMode.kt):
+// nearby objects (Touch / Grab / Release / nudge ±X/±Y in 0.5 m steps),
+// landmarks (create + teleport), and gestures/animations (play by item
+// UUID, start/stop by animation UUID, stop all). The gate gates
+// DOWNLOADS only (D60.4): ObjectUpdate still flows, so the nearby list
+// stays live with the gate on. Touch is tap (grab + de-grab); Grab
+// holds one object at a time; the surface is always ZERO — text mode
+// has no pick. Object-sit has NO verb (spec §13 gap G7). Defaults are
+// measured, not guessed (measure.cjs): phone/tablet/desktop (0, 384)
+// and flip (0, 0). The three pure verb functions are shared verbatim
+// with the vanilla mockup (docs/index.html); check.py extracts both
+// copies and evals them over the same transition table.
+export const TEXT_MODE_PANEL = {
+  id: "textModePanel",
+  name: "TEXT MODE",
+  set: "Text Mode · Default",
+  w: 200,
+  h: 360,
+  x: 0,
+  y: 384,
+  flipX: 0,
+  flipY: 0,
+};
+export const TEXT_MODE_OBJECTS = [
+  { id: "lamp", name: "Sunset Lamp v3", localId: 1042, x: 128, y: 64, z: 21 },
+  { id: "door", name: "Roof Access Door", localId: 1177, x: 96, y: 40, z: 21 },
+  { id: "sign", name: "Bay City Notice", localId: 1203, x: 112, y: 88, z: 21 },
+];
+export const TEXT_MODE_LANDMARKS = [
+  { id: "home", name: "Home", desc: "Da Boom" },
+  { id: "baycity", name: "Bay City", desc: "Hollywood <112, 44, 51>" },
+];
+export function textModeObjectVerb(verb, held, selectedId) {
+  if (verb === "touch") {
+    if (selectedId == null) return { status:"Select an object first.", held:held };
+    return { status:"Touched object " + selectedId + ".", held:held };
+  }
+  if (verb === "grab") {
+    if (selectedId == null) return { status:"Select an object first.", held:held };
+    if (held != null) return { status:"Already holding object " + held + " \u2014 release it first.", held:held };
+    return { status:"Grabbing object " + selectedId + " \u2014 use Move, then Release.", held:selectedId };
+  }
+  if (verb === "release") {
+    if (held == null) return { status:"Nothing is grabbed.", held:held };
+    return { status:"Released object " + held + ".", held:null };
+  }
+  if (held == null) return { status:"Grab an object first \u2014 there is nothing to move.", held:held };
+  return { status:"Moved the grabbed object.", held:held };
+}
+export function textModeLandmarkVerb(verb, name, selectedName, folderKnown) {
+  if (verb === "create") {
+    if (!folderKnown) return { status:"Inventory still loading \u2014 landmarks need the Landmarks folder first.", created:null };
+    if (!name || !name.trim()) return { status:"Give the landmark a name first.", created:null };
+    return { status:"Landmark \u201c" + name.trim() + "\u201d requested \u2014 the simulator assigns its id.", created:name.trim() };
+  }
+  if (selectedName == null) return { status:"Select a landmark first.", created:null };
+  return { status:"Teleporting to landmark\u2026", created:null };
+}
+export function textModeUuidVerb(verb, uuid) {
+  const ok = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(uuid || "");
+  if (verb === "gesture") return ok ? "Playing gesture\u2026" : "That is not an inventory item UUID.";
+  if (verb === "animStart") return ok ? "Starting animation\u2026" : "That is not an animation UUID.";
+  if (verb === "animStop") return ok ? "Stopping animation\u2026" : "That is not an animation UUID.";
+  return "Stopping all animations\u2026";
+}
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

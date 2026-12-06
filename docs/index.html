@@ -1046,6 +1046,85 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D269: the TEXT MODE panel (registry text_mode) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The set row carries the no-asset-fetch
+                   gate and the status line (role=status, aria-live=polite)
+                   carries the last verb result; the body scrolls inside
+                   the fixed 360px panel and shows exactly the NEARBY
+                   OBJECTS section at rest; minimise collapses to the bar.
+                   No SIT verb (spec §13 gap G7). -->
+              <sc-if value="{{ textModePanel }}" hint-placeholder-val="{{ false }}">
+                <div data-text-mode-panel="true" style="{{ textModePanel.style }}" onPointerDown="{{ textModePanel.down }}" onKeyDown="{{ textModePanel.keyDown }}" tabindex="0" role="group" aria-label="{{ textModePanel.label }}">
+                  <div style="{{ textModePanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ textModePanel.name }}</span>
+                    <span onClick="{{ textModePanel.minimise }}" onKeyDown="{{ textModePanel.minimiseKeyDown }}" style="{{ textModePanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ textModePanel.hide }}" onKeyDown="{{ textModePanel.hideKeyDown }}" style="{{ textModePanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! textModePanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ textModePanel.setName }}</span>
+                    <span onClick="{{ textModePanel.noFetchPick }}" onKeyDown="{{ textModePanel.noFetchKeyDown }}" role="switch" aria-checked="{{ textModePanel.noFetch }}" aria-label="No asset fetch" tabindex="0" style="{{ textModePanel.toggleStyle }}"><span style="{{ textModePanel.knobStyle }}"></span></span>
+                  </div>
+                  <div role="status" aria-live="polite" style="display:flex;align-items:center;flex:none;min-height:28px;padding:0 8px;border-bottom:1px solid var(--outv,#365047);font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ textModePanel.status }}</div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <div style="display:flex;align-items:center;flex:none;min-height:24px;padding:0 8px;font:700 9px/1 var(--font,'JetBrains Mono');letter-spacing:.12em;color:var(--pri,#6CFF9A)">NEARBY OBJECTS</div>
+                    <sc-for list="{{ textModePanel.objects }}" as="to" hint-placeholder-count="3">
+                      <div onClick="{{ to.select }}" onKeyDown="{{ to.selectKeyDown }}" role="button" tabindex="0" aria-label="Select {{ to.name }}" style="{{ to.rowStyle }}">
+                        <i data-lucide="box" style="width:16px;height:16px;flex:none;color:var(--ink2,#A7C8BC)"></i>
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:{{ to.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ to.name }}</span>
+                          <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ to.sub }}</span>
+                        </span>
+                        <sc-if value="{{ to.held }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font:700 9px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--pri,#6CFF9A)">HELD</span></sc-if>
+                      </div>
+                    </sc-for>
+                    <div style="display:flex;gap:6px;flex:none;padding:4px 8px;border-bottom:1px solid var(--outv,#365047)">
+                      <span onClick="{{ textModePanel.touch }}" onKeyDown="{{ textModePanel.touchKeyDown }}" role="button" tabindex="0" aria-label="Touch selected object" style="{{ textModePanel.verbStyle }}">TOUCH</span>
+                      <span onClick="{{ textModePanel.grab }}" onKeyDown="{{ textModePanel.grabKeyDown }}" role="button" tabindex="0" aria-label="Grab selected object" style="{{ textModePanel.verbStyle }}">GRAB</span>
+                      <span onClick="{{ textModePanel.release }}" onKeyDown="{{ textModePanel.releaseKeyDown }}" role="button" tabindex="0" aria-label="Release held object" style="{{ textModePanel.verbStyle }}">RELEASE</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex:none;padding:4px 8px;border-bottom:1px solid var(--outv,#365047)">
+                      <sc-for list="{{ textModePanel.nudge }}" as="tn" hint-placeholder-count="4">
+                        <span onClick="{{ tn.pick }}" onKeyDown="{{ tn.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ tn.aria }}" style="{{ tn.style }}">{{ tn.label }}</span>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;align-items:center;flex:none;min-height:24px;padding:0 8px;font:700 9px/1 var(--font,'JetBrains Mono');letter-spacing:.12em;color:var(--pri,#6CFF9A)">LANDMARKS</div>
+                    <sc-for list="{{ textModePanel.landmarks }}" as="tl" hint-placeholder-count="2">
+                      <div onClick="{{ tl.select }}" onKeyDown="{{ tl.selectKeyDown }}" role="button" tabindex="0" aria-label="Select landmark {{ tl.name }}" style="{{ tl.rowStyle }}">
+                        <i data-lucide="map-pin" style="width:16px;height:16px;flex:none;color:var(--ink2,#A7C8BC)"></i>
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:{{ tl.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ tl.name }}</span>
+                          <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ tl.sub }}</span>
+                        </span>
+                      </div>
+                    </sc-for>
+                    <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                      <input value="{{ textModePanel.landmarkName }}" onChange="{{ textModePanel.landmarkNameChange }}" placeholder="Landmark name" aria-label="New landmark name" style="flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+                      <span onClick="{{ textModePanel.createLandmark }}" onKeyDown="{{ textModePanel.createLandmarkKeyDown }}" role="button" tabindex="0" aria-label="Create landmark here" style="{{ textModePanel.verbStyle }}">CREATE</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex:none;padding:4px 8px;border-bottom:1px solid var(--outv,#365047)">
+                      <span onClick="{{ textModePanel.teleportLandmark }}" onKeyDown="{{ textModePanel.teleportLandmarkKeyDown }}" role="button" tabindex="0" aria-label="Teleport to selected landmark" style="{{ textModePanel.verbStyle }}">TELEPORT TO LANDMARK</span>
+                    </div>
+                    <div style="display:flex;align-items:center;flex:none;min-height:24px;padding:0 8px;font:700 9px/1 var(--font,'JetBrains Mono');letter-spacing:.12em;color:var(--pri,#6CFF9A)">GESTURES + ANIMATIONS</div>
+                    <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                      <input value="{{ textModePanel.gestureUuid }}" onChange="{{ textModePanel.gestureUuidChange }}" placeholder="Gesture item UUID" aria-label="Gesture item UUID" style="flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+                      <span onClick="{{ textModePanel.playGesture }}" onKeyDown="{{ textModePanel.playGestureKeyDown }}" role="button" tabindex="0" aria-label="Play gesture" style="{{ textModePanel.verbStyle }}">PLAY</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                      <input value="{{ textModePanel.animUuid }}" onChange="{{ textModePanel.animUuidChange }}" placeholder="Animation UUID" aria-label="Animation UUID" style="flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+                      <span onClick="{{ textModePanel.startAnim }}" onKeyDown="{{ textModePanel.startAnimKeyDown }}" role="button" tabindex="0" aria-label="Start animation" style="{{ textModePanel.verbStyle }}">START</span>
+                      <span onClick="{{ textModePanel.stopAnim }}" onKeyDown="{{ textModePanel.stopAnimKeyDown }}" role="button" tabindex="0" aria-label="Stop animation" style="{{ textModePanel.verbStyle }}">STOP</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex:none;padding:4px 8px">
+                      <span onClick="{{ textModePanel.stopAllAnims }}" onKeyDown="{{ textModePanel.stopAllAnimsKeyDown }}" role="button" tabindex="0" aria-label="Stop all animations" style="{{ textModePanel.verbStyle }}">STOP ALL ANIMATIONS</span>
+                    </div>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2262,6 +2341,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="bot" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ automationPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ automationPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ textModePickerRow.pick }}" onKeyDown="{{ textModePickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ textModePickerRow.label }}" style="{{ textModePickerRow.rowStyle }}">
+              <i data-lucide="type" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ textModePickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ textModePickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -4014,6 +4098,104 @@ const AUTOMATION_RULES = [
   { id:"autoaway",  name:"AUTO-AWAY",         summary:"away after 10 minutes idle" },
 ];
 
+// D269 (A-list item 11, piece 9): the O1 registry's text_mode panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It is the U-60 Radegast text-only mode surface:
+// the core TextModeSettings.noAssetFetch gate (base-seed
+// core/mode/TextModeSettings.kt — skip every scene-asset download:
+// textures, meshes, materials, animations, sounds, gestures) plus the
+// three verb families the PC shell's TextModePanel wires to the live
+// session (pc-seed TextMode.kt): nearby objects (Touch / Grab / Release
+// / nudge ±X/±Y in 0.5 m steps), landmarks (create + teleport), and
+// gestures/animations (play by item UUID, start/stop by animation UUID,
+// stop all). The gate gates DOWNLOADS only (D60.4): ObjectUpdate still
+// flows into the SceneStore, so the nearby list stays live with the gate
+// on — the status line says so when the gate flips. Touch is tap (grab +
+// de-grab, the libomv ClickObject shape); Grab holds one object at a
+// time (a second Grab is refused, never stacked); the surface is always
+// ZERO — text mode has no pick, so it never invents UV data. Object-sit
+// has NO verb (spec §13 gap G7) and is not offered. Failures arrive as
+// the status line (the PC panel's onStatus / ViewerNotice contract —
+// this panel never invents its own error text for a failed verb), so
+// the status line is role="status" aria-live="polite" (the
+// screen-reader lens: the panel announces its verb results in DOM
+// order, every control named). Defaults are measured, not guessed
+// (measure.cjs): phone/tablet/desktop (0, 384) and flip (0, 0). The
+// phone scene holds no zero-close 200x360 rect with all seven sibling
+// panels open; (0, 384) covers exactly one close, AREA SEARCH's, at the
+// lowest overlap of any single-cover position (104,196 px² — Dance
+// 3,024 + ANIMATION OVERRIDE 2,964 + POSER 11,232 + PHOTO TOOLS 11,232
+// + MATERIAL EDITOR 16,800 + AREA SEARCH 46,400 + joystick 12,544),
+// and at first layout (only ZHAO + Combat on) it covers zero closes —
+// it does overlap the joystick body (12,544 px²), a scene control
+// reachable by dragging/nudging the panel. Flip (0, 0) covers two
+// closes, ZHAO's + Combat Meter's, at 37,580 px² — the measured minimum
+// for a 360-tall panel on the 404-tall flip scene; no one-cover
+// position exists. Height 360 = bar ~32 + set row 56 (44 + 12 padding)
+// + status line 28 + a 244px scrolling body that shows exactly the
+// whole NEARBY OBJECTS section at rest (label 24 + 3 rows 132 + verb
+// row 44 + nudge row 44); landmarks + gestures scroll below, the
+// BLACKLIST/AUTOMATION precedent. The gate starts OFF (fail-safe: a
+// corrupt settings file can never silently blind the client —
+// TextModeSettings.parse fails safe to false); the first object and
+// the first landmark start selected so TOUCH / GRAB / TELEPORT work
+// immediately (the PC panel has no default selection — a mockup
+// choice, recorded).
+const TEXT_MODE_PANEL = { id:"textModePanel", name:"TEXT MODE", set:"Text Mode \u00b7 Default",
+  w:200, h:360, x:0, y:384, flipX:0, flipY:0 };
+// The nearby objects are the mockup's three non-avatar TARGETS (the PC
+// panel's refreshObjects filters !isAvatar): localId + region-space
+// position are what the scene store knows (formatObjectRow), the name
+// is what the ObjectName cap supplies. Positions are sample data.
+const TEXT_MODE_OBJECTS = [
+  { id:"lamp", name:"Sunset Lamp v3",  localId:1042, x:128, y:64, z:21 },
+  { id:"door", name:"Roof Access Door", localId:1177, x:96,  y:40, z:21 },
+  { id:"sign", name:"Bay City Notice",  localId:1203, x:112, y:88, z:21 },
+];
+const TEXT_MODE_LANDMARKS = [
+  { id:"home",    name:"Home",     desc:"Da Boom" },
+  { id:"baycity", name:"Bay City", desc:"Hollywood <112, 44, 51>" },
+];
+// The three pure verb functions — the panel's whole status contract,
+// shared verbatim with the React port (constants.js); check.py extracts
+// both copies and evals them over the same transition table. Status
+// strings are the PC panel's own words wherever the PC panel has them
+// (TextMode.kt runVerb/onStatus); the "Select … first." lines are
+// mockup-only (the PC panel acts on a null selection by doing nothing).
+function textModeObjectVerb(verb, held, selectedId) {
+  if (verb === "touch") {
+    if (selectedId == null) return { status:"Select an object first.", held:held };
+    return { status:"Touched object " + selectedId + ".", held:held };
+  }
+  if (verb === "grab") {
+    if (selectedId == null) return { status:"Select an object first.", held:held };
+    if (held != null) return { status:"Already holding object " + held + " \u2014 release it first.", held:held };
+    return { status:"Grabbing object " + selectedId + " \u2014 use Move, then Release.", held:selectedId };
+  }
+  if (verb === "release") {
+    if (held == null) return { status:"Nothing is grabbed.", held:held };
+    return { status:"Released object " + held + ".", held:null };
+  }
+  if (held == null) return { status:"Grab an object first \u2014 there is nothing to move.", held:held };
+  return { status:"Moved the grabbed object.", held:held };
+}
+function textModeLandmarkVerb(verb, name, selectedName, folderKnown) {
+  if (verb === "create") {
+    if (!folderKnown) return { status:"Inventory still loading \u2014 landmarks need the Landmarks folder first.", created:null };
+    if (!name || !name.trim()) return { status:"Give the landmark a name first.", created:null };
+    return { status:"Landmark \u201c" + name.trim() + "\u201d requested \u2014 the simulator assigns its id.", created:name.trim() };
+  }
+  if (selectedName == null) return { status:"Select a landmark first.", created:null };
+  return { status:"Teleporting to landmark\u2026", created:null };
+}
+function textModeUuidVerb(verb, uuid) {
+  const ok = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(uuid || "");
+  if (verb === "gesture") return ok ? "Playing gesture\u2026" : "That is not an inventory item UUID.";
+  if (verb === "animStart") return ok ? "Starting animation\u2026" : "That is not an animation UUID.";
+  if (verb === "animStop") return ok ? "Stopping animation\u2026" : "That is not an animation UUID.";
+  return "Stopping all animations\u2026";
+}
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -4366,6 +4548,17 @@ class Component extends DCLogic {
     // master starts on and all six rules start off (auto-accept is opt-in),
     // so the count reads "0 of 6 rules on".
     automationPanelOpen: false, automationEnabled: true, automationRules: { teleport:false, inventory:false, groups:false, friends:false, away:false, autoaway:false }, automationMinimised: false,
+    // D269: the TEXT MODE panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under TEXT_MODE_PANEL.id; the
+    // no-asset-fetch gate starts OFF (fail-safe: assets fetch), the first
+    // object + first landmark start selected, the status reads "Ready —
+    // 3 objects nearby." and the UUID + landmark-name fields start empty.
+    // Created landmarks append to textModeCreated (ids created1, created2…)
+    // and render after the two samples.
+    textModePanelOpen: false, textModeNoFetch: false, textModeStatus: "Ready \u2014 3 objects nearby.",
+    textModeSelectedObject: "lamp", textModeHeldObject: null, textModeSelectedLandmark: "home",
+    textModeCreated: [], textModeCreatedCount: 0, textModeLandmarkName: "",
+    textModeGestureUuid: "", textModeAnimUuid: "", textModeMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4705,6 +4898,35 @@ class Component extends DCLogic {
   toggleAutomationPanel(force) { this.setState(s => ({ automationPanelOpen: force !== undefined ? force : !s.automationPanelOpen })); }
   setAutomationEnabled(on) { this.setState({ automationEnabled: on }); }
   setAutomationRule(id, on) { if (!this.state.automationEnabled) return; this.setState(s => ({ automationRules: { ...s.automationRules, [id]: on } })); }
+
+  // D269: the TEXT MODE panel — open/close (explicit value or flip),
+  // minimise, the no-asset-fetch gate, and the three verb families.
+  // Every verb goes through the pure textMode*Verb functions (same
+  // source as the React port); the panel only writes the returned
+  // status + held/created into state. The gate flip also rewrites the
+  // status line (the D60.4 reassurance: the nearby list stays live
+  // with the gate on). Nudge is a no-op without a hold — the pure
+  // function says so, the button stays enabled like the PC panel's.
+  toggleTextModePanel(force) { this.setState(s => ({ textModePanelOpen: force !== undefined ? force : !s.textModePanelOpen })); }
+  setTextModeNoFetch(on) { this.setState({ textModeNoFetch: on, textModeStatus: on ? "No asset fetch on \u2014 nearby list stays live." : "Assets fetch on." }); }
+  selectTextModeObject(id) { this.setState({ textModeSelectedObject: id }); }
+  // The pure verb functions speak localIds (1042/1177/1203) — the row id
+  // ("lamp") is only a picker key. Resolve it here; held stays a localId.
+  textModeSelectedLocalId() { const o = TEXT_MODE_OBJECTS.find(o => o.id === this.state.textModeSelectedObject); return o ? o.localId : null; }
+  textModeTouch() { const r = textModeObjectVerb("touch", this.state.textModeHeldObject, this.textModeSelectedLocalId()); this.setState({ textModeStatus: r.status, textModeHeldObject: r.held }); }
+  textModeGrab() { const r = textModeObjectVerb("grab", this.state.textModeHeldObject, this.textModeSelectedLocalId()); this.setState({ textModeStatus: r.status, textModeHeldObject: r.held }); }
+  textModeRelease() { const r = textModeObjectVerb("release", this.state.textModeHeldObject, this.textModeSelectedLocalId()); this.setState({ textModeStatus: r.status, textModeHeldObject: r.held }); }
+  textModeNudge(dx, dy) { const r = textModeObjectVerb("nudge", this.state.textModeHeldObject, this.textModeSelectedLocalId()); this.setState({ textModeStatus: r.status, textModeHeldObject: r.held }); }
+  selectTextModeLandmark(id) { this.setState({ textModeSelectedLandmark: id }); }
+  setTextModeLandmarkName(v) { this.setState({ textModeLandmarkName: v }); }
+  textModeCreateLandmark() { const r = textModeLandmarkVerb("create", this.state.textModeLandmarkName, this.state.textModeSelectedLandmark, true); if (r.created) { const n = this.state.textModeCreatedCount + 1; this.setState(s => ({ textModeStatus: r.status, textModeCreated: (s.textModeCreated || []).concat([{ id:"created" + n, name:r.created, desc:"" }]), textModeCreatedCount: n, textModeLandmarkName: "", textModeSelectedLandmark: "created" + n })); } else { this.setState({ textModeStatus: r.status }); } }
+  textModeTeleportLandmark() { const lm = (TEXT_MODE_LANDMARKS.concat((this.state.textModeCreated || []).map(c => ({ id:c.id, name:c.name, desc:c.desc })))).find(l => l.id === this.state.textModeSelectedLandmark) || null; const r = textModeLandmarkVerb("teleport", "", lm ? lm.name : null, true); this.setState({ textModeStatus: r.status }); }
+  setTextModeGestureUuid(v) { this.setState({ textModeGestureUuid: v }); }
+  setTextModeAnimUuid(v) { this.setState({ textModeAnimUuid: v }); }
+  textModePlayGesture() { this.setState({ textModeStatus: textModeUuidVerb("gesture", this.state.textModeGestureUuid) }); }
+  textModeStartAnim() { this.setState({ textModeStatus: textModeUuidVerb("animStart", this.state.textModeAnimUuid) }); }
+  textModeStopAnim() { this.setState({ textModeStatus: textModeUuidVerb("animStop", this.state.textModeAnimUuid) }); }
+  textModeStopAllAnims() { this.setState({ textModeStatus: textModeUuidVerb("animStopAll", this.state.textModeAnimUuid) }); }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -8706,6 +8928,121 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.automationPanelOpen ? V.ink : V.ink2 },
     };
+    // D269: the TEXT MODE panel — a floating docked-model panel (registry
+    // text_mode), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS/hudOn:
+    // it opens from the picker's LAYOUT PANELS section. Minimised collapses
+    // to the bar (the registry's 48-dp header strip, rendered here as the
+    // bar alone). The set row carries the no-asset-fetch gate (starts OFF)
+    // and the status line carries the last verb result as role="status"
+    // aria-live="polite" (the screen-reader lens); the body scrolls
+    // inside the fixed 360px panel and shows exactly the NEARBY OBJECTS
+    // section at rest. The drag/nudge handlers stand down when the event
+    // starts in a text field (the D266 guard — this panel has three).
+    // Verbs go through the pure textMode*Verb functions; the panel only
+    // writes the returned status + held/created into state. No SIT verb
+    // (spec §13 gap G7, recorded not hidden).
+    const textModeDef = this.D().keypad ? { x: TEXT_MODE_PANEL.flipX, y: TEXT_MODE_PANEL.flipY } : { x: TEXT_MODE_PANEL.x, y: TEXT_MODE_PANEL.y };
+    const textModePos = s.hudPos[TEXT_MODE_PANEL.id] || textModeDef;
+    const textModeLandmarks = TEXT_MODE_LANDMARKS.concat((s.textModeCreated || []).map(c => ({ id:c.id, name:c.name, desc:c.desc })));
+    const textModeVerbStyle = { flex: "1", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: V.rs,
+      background: V.sec2, color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]), font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".06em", cursor: "pointer" };
+    const textModePanel = s.textModePanelOpen ? {
+      name: TEXT_MODE_PANEL.name,
+      down: (e) => { if (e.target.closest && e.target.closest("input,select,textarea")) return; this.hudDrag(TEXT_MODE_PANEL.id, e, textModeDef); },
+      keyDown: (e) => { if (e.target.closest && e.target.closest("input,select,textarea")) return; this.hudNudge(TEXT_MODE_PANEL.id, e, textModeDef); },
+      label: TEXT_MODE_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleTextModePanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleTextModePanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ textModeMinimised: !st.textModeMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ textModeMinimised: !st.textModeMinimised })); } },
+      minimised: s.textModeMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: textModePos.x + "px", top: textModePos.y + "px", width: TEXT_MODE_PANEL.w + "px",
+        height: s.textModeMinimised ? "auto" : TEXT_MODE_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: TEXT_MODE_PANEL.set,
+      noFetch: s.textModeNoFetch,
+      noFetchPick: () => this.setTextModeNoFetch(!s.textModeNoFetch),
+      noFetchKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setTextModeNoFetch(!s.textModeNoFetch); } },
+      toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: s.textModeNoFetch ? V.priC : V.surf2 },
+      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: s.textModeNoFetch ? "translateX(18px)" : "translateX(0)", background: s.textModeNoFetch ? V.onpriC : V.ink2, transition: "transform .18s ease" },
+      status: s.textModeStatus,
+      objects: TEXT_MODE_OBJECTS.map(o => {
+        const selected = s.textModeSelectedObject === o.id;
+        const held = s.textModeHeldObject === o.localId;
+        return {
+          id: o.id, name: o.name, sub: "object " + o.localId + " \u2014 (" + o.x + ", " + o.y + ", " + o.z + ")",
+          selected, held, nameColor: selected ? V.pri : V.ink,
+          select: () => this.selectTextModeObject(o.id),
+          selectKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.selectTextModeObject(o.id); } },
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv, cursor: "pointer" },
+        };
+      }),
+      touch: () => this.textModeTouch(),
+      touchKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeTouch(); } },
+      grab: () => this.textModeGrab(),
+      grabKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeGrab(); } },
+      release: () => this.textModeRelease(),
+      releaseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeRelease(); } },
+      nudge: ["-X", "+X", "-Y", "+Y"].map(d => {
+        const dx = d === "-X" ? -0.5 : d === "+X" ? 0.5 : 0;
+        const dy = d === "-Y" ? -0.5 : d === "+Y" ? 0.5 : 0;
+        return {
+          id: d, label: d, aria: "Move held object " + d + ", 0.5 metres",
+          pick: () => this.textModeNudge(dx, dy),
+          pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeNudge(dx, dy); } },
+          style: textModeVerbStyle,
+        };
+      }),
+      verbStyle: textModeVerbStyle,
+      landmarks: textModeLandmarks.map(l => {
+        const selected = s.textModeSelectedLandmark === l.id;
+        return {
+          id: l.id, name: l.name, sub: l.desc || "",
+          selected, nameColor: selected ? V.pri : V.ink,
+          select: () => this.selectTextModeLandmark(l.id),
+          selectKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.selectTextModeLandmark(l.id); } },
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv, cursor: "pointer" },
+        };
+      }),
+      landmarkName: s.textModeLandmarkName,
+      landmarkNameChange: (e) => this.setTextModeLandmarkName(e.target.value),
+      createLandmark: () => this.textModeCreateLandmark(),
+      createLandmarkKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeCreateLandmark(); } },
+      teleportLandmark: () => this.textModeTeleportLandmark(),
+      teleportLandmarkKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeTeleportLandmark(); } },
+      gestureUuid: s.textModeGestureUuid,
+      gestureUuidChange: (e) => this.setTextModeGestureUuid(e.target.value),
+      playGesture: () => this.textModePlayGesture(),
+      playGestureKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModePlayGesture(); } },
+      animUuid: s.textModeAnimUuid,
+      animUuidChange: (e) => this.setTextModeAnimUuid(e.target.value),
+      startAnim: () => this.textModeStartAnim(),
+      startAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeStartAnim(); } },
+      stopAnim: () => this.textModeStopAnim(),
+      stopAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeStopAnim(); } },
+      stopAllAnims: () => this.textModeStopAllAnims(),
+      stopAllAnimsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.textModeStopAllAnims(); } },
+    } : null;
+    // D269: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the TEXT MODE panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const textModePickerRow = {
+      name: "TEXT MODE",
+      meta: s.textModePanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.textModePanelOpen ? "Close text mode panel" : "Open text mode panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleTextModePanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleTextModePanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.textModePanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -9511,7 +9848,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

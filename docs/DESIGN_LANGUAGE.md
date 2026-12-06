@@ -1066,7 +1066,7 @@ the four the plan names first, then the rest in registry order.
 | `area_search` | AREA SEARCH | Designed — D266 (fifth) |
 | `blacklist` | BLACKLIST | Designed — D267 (sixth) |
 | `automation` | AUTOMATION | Designed — D268 (seventh) |
-| `text_mode` | TEXT MODE | Not designed yet — eighth |
+| `text_mode` | TEXT MODE | Designed — D269 (eighth) |
 | `camera` | CAMERA | Not designed yet — ninth |
 | `voice` | VOICE | Not designed yet — tenth |
 | `offers` | OFFERS | Not designed yet — eleventh |
@@ -1658,6 +1658,126 @@ unmute, unlist, or reset per rule, only on and off.
   call with no auto setting), so this panel is designed from the
   registry entry + the SL auto-accept / auto-away convention, not
   ported.
+
+#### The TEXT MODE panel (D269)
+
+The registry's `text_mode` is the **U-60 Radegast text-only mode
+surface** — the client that never fetches what it cannot show.
+Its ground truth is real, not conventional: the core
+`TextModeSettings.noAssetFetch` (linkpoint-base
+`core/mode/TextModeSettings.kt`) is the one session option that
+gates the downloads, and the PC shell's `TextModePanel`
+(linkpoint-pc `TextMode.kt`) is the verb UI over the live session.
+The panel ports that surface into the design repo's floating-panel
+chrome; it mints no new session semantics. It has no worn
+counterpart — no text-mode attachment exists — and it edits a
+session gate + issues verbs, not a list: there is nothing to
+unmute, unlist, or reset, only the gate and the verbs.
+
+- **Contents.** A set row (`Text Mode · Default`) carrying the
+  no-asset-fetch gate switch, a status line, and a scrolling body
+  of three sections. The gate is the core's `noAssetFetch`: ON
+  skips every scene-asset download (textures, meshes, materials,
+  animations, sounds, gestures). It starts OFF — fail-safe, the
+  core's parse fails safe to false, so a corrupt settings file
+  can never silently blind the client. The gate gates DOWNLOADS
+  only (D60.4): ObjectUpdate still flows into the SceneStore, so
+  the nearby list stays live with the gate on, and the status
+  line says so when the gate flips ("No asset fetch on — nearby
+  list stays live."). NEARBY OBJECTS: the three non-avatar
+  objects from the scene store (the PC panel's `refreshObjects`
+  filters `!isAvatar`), each row its name + `object <localId> —
+  (x, y, z)` (the PC `formatObjectRow` shape; the name is what
+  the ObjectName cap supplies), selectable, the first selected
+  at first layout so the verbs work immediately (the PC panel
+  has no default selection — a mockup choice, recorded). The
+  verb row is TOUCH / GRAB / RELEASE and the nudge row is −X /
+  +X / −Y / +Y in 0.5 m steps. Touch is tap (grab + de-grab,
+  the libomv ClickObject shape); Grab holds one object at a time
+  (a second Grab is refused, never stacked — "Already holding
+  object N — release it first."); the held row carries a HELD
+  tag; nudge without a hold reports "Grab an object first —
+  there is nothing to move." and the buttons stay enabled, the
+  PC panel's shape. The surface is always ZERO — text mode has
+  no pick, so it never invents UV data. Object-sit has NO verb
+  (spec §13 gap G7) and is not offered. LANDMARKS: the two
+  sample landmarks (Home — Da Boom; Bay City — Hollywood
+  <112, 44, 51>), a name field + CREATE (the PC rule: the
+  Landmarks folder must be known and the name non-blank — the
+  mockup's folder is known, so an empty name reports "Give the
+  landmark a name first."), and TELEPORT TO LANDMARK for the
+  selected landmark. Creating appends the landmark (ids
+  created1, created2…) and selects it. GESTURES + ANIMATIONS: a
+  gesture-item UUID field + PLAY, an animation UUID field +
+  START / STOP, and STOP ALL ANIMATIONS (the Radegast pulse).
+  A malformed UUID reports "That is not an inventory item
+  UUID." / "That is not an animation UUID." (the PC panel's
+  `parseUuidOrNull` contract). Every verb result lands in the
+  status line (the PC panel's `onStatus` / ViewerNotice
+  contract — the panel never invents its own error text for a
+  failed verb), so the status line is `role="status"`
+  `aria-live="polite"` (the screen-reader lens: results are
+  announced in DOM order, every control named, no reordering
+  via CSS).
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×360 — bar ~32 +
+  set row 56 (44 min-height + 12 padding) + status line 28 + a
+  244px scrolling body that shows exactly the whole NEARBY
+  OBJECTS section at rest (label 24 + 3 rows 132 + verb row 44 +
+  nudge row 44); landmarks + gestures scroll below (the
+  BLACKLIST / AUTOMATION precedent). The min/close chrome carries
+  `position:relative` (the D263 halo fix). The panel HAS text
+  fields (landmark name, two UUIDs), so the D266 drag/nudge
+  guard applies — drag and nudge stand down when the event
+  starts in an input.
+- **Default position.** Phone/tablet/desktop `(0, 384)` and flip
+  `(0, 0)` — measured by the D269 probe, not guessed. The phone
+  scene holds no zero-close 200×360 rect at all with all seven
+  sibling panels open; (0, 384) covers exactly one close, AREA
+  SEARCH's, at the lowest overlap of any single-cover position
+  (104,196 px² — Dance HUD v4 3,024 + ANIMATION OVERRIDE 2,964 +
+  POSER 11,232 + PHOTO TOOLS 11,232 + MATERIAL EDITOR 16,800 +
+  AREA SEARCH 46,400 + joystick 12,544). At first layout, with
+  only ZHAO II · AO and Combat Meter on, the same seat covers
+  zero closes (ZHAO ends at y=312, Combat at y=142; the panel
+  starts at y=384) — it does overlap the joystick body (12,544
+  px²), a scene control reachable by dragging/nudging the panel.
+  Flip (0, 0) covers two closes, ZHAO's + Combat Meter's, at
+  37,580 px² — the measured minimum for a 360-tall panel on the
+  404-tall flip scene; no one-cover position exists. The covered
+  closes belong to worn HUDs, and the panel drags/nudges per
+  D216/D88 to reveal them.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the TEXT MODE row is a navigation, not a toggle —
+  it opens the panel and closes the picker explicitly in both
+  renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239). Back/RSK does not close it
+  either — the registry panels are not in the `goBack` chain,
+  the same as its seven siblings; the close × is the dismiss path.
+- **Divergence, recorded not hidden.** The landmark create form
+  has a name field only — the PC panel also takes a description,
+  which this panel omits; a description field is a follow-up,
+  not this cycle. The PC panel's object list refreshes from the
+  live scene snapshot; the mockup's three rows are sample data
+  (localIds + positions), and REFRESH is not a button here — the
+  list is the scene store's current content as the mockup
+  renders it. The full text shell (six Radegast tabs, two menus,
+  the WinUI text-mode window) is the U-60 follow-up, not this
+  panel — this panel is the floating verb surface, not the shell.
+- **Android ground truth.** No text-mode UI exists in
+  Linkpoint-Android (checked at the D269 cycle — the android
+  seed holds no such surface; the registry entry is the only
+  trace), so the panel is ported from the base core setting +
+  the PC shell panel, not from Android. The base core setting
+  and the PC panel agree on the shape (one gate + three verb
+  families + the status-line contract), so no contradiction
+  needed resolving.
 
 ---
 

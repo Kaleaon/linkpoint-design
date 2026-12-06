@@ -21,6 +21,9 @@ import {
   filterBlacklist,
   AUTOMATION_PANEL,
   AUTOMATION_RULES,
+  TEXT_MODE_PANEL,
+  TEXT_MODE_OBJECTS,
+  TEXT_MODE_LANDMARKS,
   DEVICES,
   TARGETS,
   CSUB,
@@ -2940,6 +2943,588 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D269 (A-list item 11, piece 9): the O1 registry's text_mode panel
+          (DESIGN_LANGUAGE §4.10) — the U-60 Radegast text-only mode
+          surface: the core no-asset-fetch gate plus the three verb
+          families the PC shell's TextModePanel wires to the live session
+          (nearby objects, landmarks, gestures/animations). Rendered
+          beside the worn HUDs under the same chrome contract:
+          drag-by-title-bar, keyboard nudge, whole-panel clamp, 24x24
+          close, 44px rows, focus-visible ring. It is NOT in HUDS/hudOn:
+          it opens from the picker's LAYOUT PANELS section. Minimised
+          collapses to the bar (the registry's 48-dp header strip,
+          rendered here as the bar alone). The set row carries the gate
+          and the status line (role=status, aria-live=polite) carries the
+          last verb result; the body scrolls inside the fixed 360px
+          panel and shows exactly the NEARBY OBJECTS section at rest.
+          The drag/nudge handlers stand down in text fields (the D266
+          guard — this panel has three). Verbs go through the pure
+          textMode*Verb functions in constants.js; the actions only
+          write the returned status + held/created into state. No SIT
+          verb (spec §13 gap G7). */}
+      {state.textModePanelOpen ? (
+        (() => {
+          const textModeDef = DEVICES[state.device]?.keypad
+            ? { x: TEXT_MODE_PANEL.flipX, y: TEXT_MODE_PANEL.flipY }
+            : { x: TEXT_MODE_PANEL.x, y: TEXT_MODE_PANEL.y };
+          const textModePos = state.hudPos[TEXT_MODE_PANEL.id] || textModeDef;
+          const textModeLandmarks = TEXT_MODE_LANDMARKS.concat(
+            state.textModeCreated.map((c) => ({ id: c.id, name: c.name, desc: c.desc }))
+          );
+          const inField = (e) =>
+            e.target && e.target.closest && e.target.closest("input,select,textarea");
+          const verbStyle = {
+            flex: 1,
+            minHeight: "44px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: V.rs,
+            background: V.sec2,
+            color: ink(V.sec2, [V.bg, V.onpri, V.ink]),
+            font: "700 10px/1 " + t.font,
+            letterSpacing: ".06em",
+            cursor: "pointer",
+          };
+          const sectionLabelStyle = {
+            display: "flex",
+            alignItems: "center",
+            flex: "none",
+            minHeight: "24px",
+            padding: "0 8px",
+            font: "700 9px/1 " + t.font,
+            letterSpacing: ".12em",
+            color: V.pri,
+          };
+          const inputStyle = {
+            flex: 1,
+            minWidth: 0,
+            border: 0,
+            outline: "none",
+            background: "transparent",
+            color: V.ink,
+            font: "400 12px/1 " + t.font,
+          };
+          const verbKey = (e, fn) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              fn();
+            }
+          };
+          return (
+            <div
+              data-text-mode-panel="true"
+              onPointerDown={(e) => {
+                if (inField(e)) return;
+                actions.hudDrag(TEXT_MODE_PANEL.id, e, textModeDef);
+              }}
+              onKeyDown={(e) => {
+                if (inField(e)) return;
+                actions.hudNudge(TEXT_MODE_PANEL.id, e, textModeDef);
+              }}
+              tabIndex={0}
+              role="group"
+              aria-label={TEXT_MODE_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: textModePos.x + "px",
+                top: textModePos.y + "px",
+                width: TEXT_MODE_PANEL.w + "px",
+                height: state.textModeMinimised ? "auto" : TEXT_MODE_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {TEXT_MODE_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleTextModeMinimise();
+                  }}
+                  onKeyDown={(e) => verbKey(e, () => actions.toggleTextModeMinimise())}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={"Close " + TEXT_MODE_PANEL.name}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleTextModePanel(false);
+                  }}
+                  onKeyDown={(e) => verbKey(e, () => actions.toggleTextModePanel(false))}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.textModeMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {TEXT_MODE_PANEL.set}
+                    </span>
+                    <FormSwitch
+                      checked={state.textModeNoFetch}
+                      onChange={(v) => actions.setTextModeNoFetch(v)}
+                      aria-label="No asset fetch"
+                    />
+                  </div>
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      flex: "none",
+                      minHeight: "28px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                      font: "400 10px/1.3 " + t.font,
+                      color: V.ink2,
+                    }}
+                  >
+                    {state.textModeStatus}
+                  </div>
+                  <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+                    <div style={sectionLabelStyle}>NEARBY OBJECTS</div>
+                    {TEXT_MODE_OBJECTS.map((o) => {
+                      const selected = state.textModeSelectedObject === o.id;
+                      const held = state.textModeHeldObject === o.localId;
+                      return (
+                        <div
+                          key={o.id}
+                          onClick={() => actions.setTextModeSelectedObject(o.id)}
+                          onKeyDown={(e) =>
+                            verbKey(e, () => actions.setTextModeSelectedObject(o.id))
+                          }
+                          role="button"
+                          tabIndex={0}
+                          aria-label={"Select " + o.name}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minHeight: "44px",
+                            padding: "0 8px",
+                            borderBottom: "1px solid " + V.outv,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Icon name="box" size={16} style={{ color: V.ink2, flex: "none" }} />
+                          <span
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "2px",
+                            }}
+                          >
+                            <span
+                              style={{
+                                font: "600 11px/1.3 " + t.font,
+                                color: selected ? V.pri : V.ink,
+                                overflow: "hidden",
+                                whiteSpace: "nowrap",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {o.name}
+                            </span>
+                            <span
+                              style={{
+                                font: "400 10px/1.3 " + t.font,
+                                color: V.ink2,
+                                overflow: "hidden",
+                                whiteSpace: "nowrap",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {"object " + o.localId + " — (" + o.x + ", " + o.y + ", " + o.z + ")"}
+                            </span>
+                          </span>
+                          {held ? (
+                            <span
+                              style={{
+                                flex: "none",
+                                font: "700 9px/1 " + t.font,
+                                letterSpacing: ".08em",
+                                color: V.pri,
+                              }}
+                            >
+                              HELD
+                            </span>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "6px",
+                        flex: "none",
+                        padding: "4px 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      }}
+                    >
+                      <KInteractive
+                        as="span"
+                        label="Touch selected object"
+                        onClick={() => actions.textModeTouch()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeTouch())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        TOUCH
+                      </KInteractive>
+                      <KInteractive
+                        as="span"
+                        label="Grab selected object"
+                        onClick={() => actions.textModeGrab()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeGrab())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        GRAB
+                      </KInteractive>
+                      <KInteractive
+                        as="span"
+                        label="Release held object"
+                        onClick={() => actions.textModeRelease()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeRelease())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        RELEASE
+                      </KInteractive>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "6px",
+                        flex: "none",
+                        padding: "4px 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      }}
+                    >
+                      {["-X", "+X", "-Y", "+Y"].map((d) => {
+                        const dx = d === "-X" ? -0.5 : d === "+X" ? 0.5 : 0;
+                        const dy = d === "-Y" ? -0.5 : d === "+Y" ? 0.5 : 0;
+                        return (
+                          <KInteractive
+                            as="span"
+                            key={d}
+                            label={"Move held object " + d + ", 0.5 metres"}
+                            onClick={() => actions.textModeNudge(dx, dy)}
+                            onKeyDown={(e) =>
+                              verbKey(e, () => actions.textModeNudge(dx, dy))
+                            }
+                            role="button"
+                            tabIndex={0}
+                            style={verbStyle}
+                          >
+                            {d}
+                          </KInteractive>
+                        );
+                      })}
+                    </div>
+                    <div style={sectionLabelStyle}>LANDMARKS</div>
+                    {textModeLandmarks.map((l) => {
+                      const selected = state.textModeSelectedLandmark === l.id;
+                      return (
+                        <div
+                          key={l.id}
+                          onClick={() => actions.setTextModeSelectedLandmark(l.id)}
+                          onKeyDown={(e) =>
+                            verbKey(e, () => actions.setTextModeSelectedLandmark(l.id))
+                          }
+                          role="button"
+                          tabIndex={0}
+                          aria-label={"Select landmark " + l.name}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minHeight: "44px",
+                            padding: "0 8px",
+                            borderBottom: "1px solid " + V.outv,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Icon
+                            name="map-pin"
+                            size={16}
+                            style={{ color: V.ink2, flex: "none" }}
+                          />
+                          <span
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "2px",
+                            }}
+                          >
+                            <span
+                              style={{
+                                font: "600 11px/1.3 " + t.font,
+                                color: selected ? V.pri : V.ink,
+                                overflow: "hidden",
+                                whiteSpace: "nowrap",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {l.name}
+                            </span>
+                            <span
+                              style={{
+                                font: "400 10px/1.3 " + t.font,
+                                color: V.ink2,
+                                overflow: "hidden",
+                                whiteSpace: "nowrap",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {l.desc || ""}
+                            </span>
+                          </span>
+                        </div>
+                      );
+                    })}
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        flex: "none",
+                        minHeight: "44px",
+                        padding: "6px 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      }}
+                    >
+                      <input
+                        value={state.textModeLandmarkName}
+                        onChange={(e) => actions.setTextModeLandmarkName(e.target.value)}
+                        placeholder="Landmark name"
+                        aria-label="New landmark name"
+                        style={inputStyle}
+                      />
+                      <KInteractive
+                        as="span"
+                        label="Create landmark here"
+                        onClick={() => actions.textModeCreateLandmark()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeCreateLandmark())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        CREATE
+                      </KInteractive>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "6px",
+                        flex: "none",
+                        padding: "4px 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      }}
+                    >
+                      <KInteractive
+                        as="span"
+                        label="Teleport to selected landmark"
+                        onClick={() => actions.textModeTeleportLandmark()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeTeleportLandmark())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        TELEPORT TO LANDMARK
+                      </KInteractive>
+                    </div>
+                    <div style={sectionLabelStyle}>GESTURES + ANIMATIONS</div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        flex: "none",
+                        minHeight: "44px",
+                        padding: "6px 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      }}
+                    >
+                      <input
+                        value={state.textModeGestureUuid}
+                        onChange={(e) => actions.setTextModeGestureUuid(e.target.value)}
+                        placeholder="Gesture item UUID"
+                        aria-label="Gesture item UUID"
+                        style={inputStyle}
+                      />
+                      <KInteractive
+                        as="span"
+                        label="Play gesture"
+                        onClick={() => actions.textModePlayGesture()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModePlayGesture())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        PLAY
+                      </KInteractive>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        flex: "none",
+                        minHeight: "44px",
+                        padding: "6px 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      }}
+                    >
+                      <input
+                        value={state.textModeAnimUuid}
+                        onChange={(e) => actions.setTextModeAnimUuid(e.target.value)}
+                        placeholder="Animation UUID"
+                        aria-label="Animation UUID"
+                        style={inputStyle}
+                      />
+                      <KInteractive
+                        as="span"
+                        label="Start animation"
+                        onClick={() => actions.textModeStartAnim()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeStartAnim())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        START
+                      </KInteractive>
+                      <KInteractive
+                        as="span"
+                        label="Stop animation"
+                        onClick={() => actions.textModeStopAnim()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeStopAnim())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        STOP
+                      </KInteractive>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "6px",
+                        flex: "none",
+                        padding: "4px 8px",
+                      }}
+                    >
+                      <KInteractive
+                        as="span"
+                        label="Stop all animations"
+                        onClick={() => actions.textModeStopAllAnims()}
+                        onKeyDown={(e) => verbKey(e, () => actions.textModeStopAllAnims())}
+                        role="button"
+                        tabIndex={0}
+                        style={verbStyle}
+                      >
+                        STOP ALL ANIMATIONS
+                      </KInteractive>
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -3496,6 +4081,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.automationPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleTextModePanel();
+              }}
+              label={
+                state.textModePanelOpen
+                  ? "Close text mode panel"
+                  : "Open text mode panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.textModePanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="type"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                TEXT MODE
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.textModePanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>
