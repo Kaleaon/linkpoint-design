@@ -94,3 +94,236 @@ export function buildBugMailto(
 export function bugReportCanSend(title, notes) {
   return !!(String(title || "").trim() || String(notes || "").trim());
 }
+
+// D255 (M5 piece 2): Save Snapshot + Captured Reports list + the
+// Automatic Bug Reporting settings panel — Android BugReportUi.kt's
+// DiagnosticsAndBugReportsContent "bug_reporting_settings" panel,
+// "reports_header" + BugReportCard list, and the manual panel's
+// "Save Snapshot" submit (which captures into the list, it does not
+// send mail). Labels, the default endpoint and the validation rule
+// are Android verbatim, from BugReportModels.kt (BugReportSeverity /
+// BugReportStatus labels, BugReportFormatter.DEFAULT_ENDPOINT) and
+// AutoBugReporter.isValidEndpoint. The accent column is the
+// BugReportCard mapping (fatal/native -> err, renderer/network ->
+// warn, non-fatal -> tertiary, user -> primary); the design's
+// tertiary slot is sec2. MAX_STORED_REPORTS = 50 caps the list.
+export const BUG_SEVERITIES = [
+  { key: "fatal_crash", label: "Fatal Crash", accent: "err" },
+  { key: "native_anr", label: "Native / ANR", accent: "err" },
+  { key: "renderer_error", label: "Renderer / Shader", accent: "warn" },
+  { key: "network_error", label: "Network / Grid", accent: "warn" },
+  { key: "non_fatal", label: "Non-Fatal Error", accent: "sec2" },
+  { key: "user_feedback", label: "User Report", accent: "pri" },
+];
+export const BUG_STATUSES = [
+  { key: "pending", label: "Pending" },
+  { key: "sent", label: "Sent" },
+  { key: "failed", label: "Send Failed" },
+  { key: "dismissed", label: "Dismissed" },
+];
+export const BUG_DEFAULT_ENDPOINT =
+  "https://bug-report-endpoint.kalaeon.workers.dev/report";
+export const BUG_MAX_STORED_REPORTS = 50;
+// Android's AutoBugReporter.isValidEndpoint, verbatim rule: trim;
+// empty or any whitespace fails; no user-info; https needs a host
+// with a dot (or localhost); http needs 127.0.0.1 or localhost.
+export function bugIsValidEndpoint(raw) {
+  const t = String(raw || "").trim();
+  if (!t || /\s/.test(t)) return false;
+  let u;
+  try {
+    u = new URL(t);
+  } catch {
+    return false;
+  }
+  if (u.username || u.password) return false;
+  const host = (u.hostname || "").toLowerCase();
+  if (!host) return false;
+  if (u.protocol === "https:")
+    return host.includes(".") || host === "localhost";
+  if (u.protocol === "http:")
+    return host === "127.0.0.1" || host === "localhost";
+  return false;
+}
+// Android's formatReportTime is "yyyy-MM-dd HH:mm:ss" in the system
+// zone; the mockup pins UTC so both renderers agree exactly.
+export function bugFormatTime(ms) {
+  const d = new Date(Number(ms) || 0);
+  const p = (n) => String(n).padStart(2, "0");
+  return (
+    d.getUTCFullYear() +
+    "-" +
+    p(d.getUTCMonth() + 1) +
+    "-" +
+    p(d.getUTCDate()) +
+    " " +
+    p(d.getUTCHours()) +
+    ":" +
+    p(d.getUTCMinutes()) +
+    ":" +
+    p(d.getUTCSeconds())
+  );
+}
+export function bugSeverityLabel(key) {
+  return (BUG_SEVERITIES.find((s) => s.key === key) || {}).label || key;
+}
+export function bugStatusLabel(key) {
+  return (BUG_STATUSES.find((s) => s.key === key) || {}).label || key;
+}
+export function bugSeverityAccent(key) {
+  return (BUG_SEVERITIES.find((s) => s.key === key) || {}).accent || "pri";
+}
+// The mockup's sample captured reports — the same three in both
+// renderers (check.py asserts them identical). R1 is the previous
+// session's fatal crash (the piece-3 dialog's report, pending); R2
+// is a sent test capture; R3 is the live event-queue HTTP 500
+// failure (failed, x3, with Android's exact upload-error shape).
+// Device/region/layout/palette are the mockup's sample session.
+export const BUG_SAMPLE_REPORTS = [
+  {
+    id: "bug-r1",
+    fingerprint: "c41f9a02",
+    title: "Linkpoint crashed during your previous session",
+    message: "Fatal crash captured at startup from the previous session.",
+    severity: "fatal_crash",
+    status: "pending",
+    occurrenceCount: 1,
+    timestampMs: 1796462062000,
+    sceneObjectCount: 1204,
+    sceneDrawnCount: 812,
+    hasScene: true,
+    hasSnapshot: true,
+    snapshotWidthPx: 393,
+    snapshotHeightPx: 852,
+    lastUploadError: null,
+    userNotes: "",
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 3,
+    stackTrace:
+      "java.lang.RuntimeException: Filament engine destroyed while a frame was in flight\n\tat app.linkpoint.viewer.world.WorldView.onDestroy(WorldView.kt:214)\n\tat app.linkpoint.viewer.MainActivity.onDestroy(MainActivity.kt:96)",
+    sceneReport:
+      "# Full 3D Scene Report\n- Objects: 1,204 (812 drawn)\n- Attachments: 14 worn\n- Render filters: none active",
+    breadcrumbs: [
+      { category: "lifecycle", message: "App backgrounded" },
+      { category: "render", message: "Filament frame 18,204 submitted" },
+      { category: "crash", message: "Uncaught RuntimeException on main" },
+    ],
+  },
+  {
+    id: "bug-r2",
+    fingerprint: "7d2e51b8",
+    title: "Diagnostic test bug report",
+    message:
+      "Triggered manually from Diagnostics to verify automatic bug capture and sanitization.",
+    severity: "non_fatal",
+    status: "sent",
+    occurrenceCount: 1,
+    timestampMs: 1796457731000,
+    sceneObjectCount: 0,
+    sceneDrawnCount: 0,
+    hasScene: false,
+    hasSnapshot: false,
+    snapshotWidthPx: 0,
+    snapshotHeightPx: 0,
+    lastUploadError: null,
+    userNotes: "",
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 0,
+    stackTrace: "",
+    sceneReport: "",
+    breadcrumbs: [],
+  },
+  {
+    id: "bug-r3",
+    fingerprint: "9a04c6e1",
+    title: "Event queue HTTP 500",
+    message:
+      "The grid event queue returned HTTP 500 — session error, retrying.",
+    severity: "network_error",
+    status: "failed",
+    occurrenceCount: 3,
+    timestampMs: 1796424423000,
+    sceneObjectCount: 1204,
+    sceneDrawnCount: 812,
+    hasScene: true,
+    hasSnapshot: false,
+    snapshotWidthPx: 0,
+    snapshotHeightPx: 0,
+    lastUploadError: "Endpoint unreachable — timeout after 30s",
+    userNotes:
+      "Happens on every login to Agni after the 22:40 region restart.",
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 3,
+    stackTrace: "",
+    sceneReport:
+      "# Full 3D Scene Report\n- Objects: 1,204 (812 drawn)",
+    breadcrumbs: [
+      { category: "network", message: "Event queue POST -> 500" },
+      { category: "network", message: "Retry 1/3 after 5s" },
+    ],
+  },
+];
+// Android's manual-panel submit ("Save Snapshot") capture: the
+// composed title, or "Scene Snapshot (N objs)" when blank; the
+// message is the notes or the title. The fingerprint derives from
+// the timestamp so a capture is deterministic for a given moment.
+export function bugCaptureFromCompose(title, notes, scene, snap, nowMs) {
+  const t = String(title || "").trim();
+  const n = String(notes || "").trim();
+  const sceneCount = scene ? BUG_SCENE_OBJECTS : 0;
+  const sceneDrawn = scene ? BUG_SCENE_DRAWN : 0;
+  return {
+    id: "bug-" + String(nowMs),
+    fingerprint: (Number(nowMs) % 0xffffffff).toString(16).padStart(8, "0"),
+    title: t || "Scene Snapshot (" + sceneCount.toLocaleString("en-US") + " objs)",
+    message: n || t || "Scene Snapshot (" + sceneCount.toLocaleString("en-US") + " objs)",
+    severity: "user_feedback",
+    status: "pending",
+    occurrenceCount: 1,
+    timestampMs: Number(nowMs) || 0,
+    sceneObjectCount: sceneCount,
+    sceneDrawnCount: sceneDrawn,
+    hasScene: !!scene,
+    hasSnapshot: !!snap,
+    snapshotWidthPx: snap ? 393 : 0,
+    snapshotHeightPx: snap ? 852 : 0,
+    lastUploadError: null,
+    userNotes: n,
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 3,
+    stackTrace: "",
+    sceneReport: scene
+      ? "# Full 3D Scene Report\n- Objects: " +
+        sceneCount.toLocaleString("en-US") +
+        " (" +
+        sceneDrawn +
+        " drawn)"
+      : "",
+    breadcrumbs: [],
+  };
+}
+// Android's manual-panel submit enable rule: a title, or the scene
+// toggle, or a snapshot attached. Notes alone do not satisfy it.
+export function bugCanSaveSnapshot(title, scene, snap) {
+  return !!(String(title || "").trim() || scene || snap);
+}

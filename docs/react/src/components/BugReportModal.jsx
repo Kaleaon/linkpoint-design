@@ -12,6 +12,7 @@ import {
   BUG_MAX_TITLE,
   BUG_MAX_NOTES,
   BUG_REDACTION_LINE,
+  bugCanSaveSnapshot,
   bugReportSubject,
   bugReportBody,
   buildBugMailto,
@@ -48,6 +49,12 @@ export default function BugReportModal() {
 
   const isOpen = !!bugOpen;
   const canSend = bugReportCanSend(bugTitle, bugNotes);
+  // D255 (M5 piece 2): SAVE SNAPSHOT is Android's manual-panel submit
+  // — it captures the composed report into the Captured Reports list
+  // instead of sending mail, under Android's rule (title, or scene,
+  // or snapshot). A secondary button, never data-primary: sending
+  // mail stays the primary action.
+  const canSave = bugCanSaveSnapshot(bugTitle, bugScene, bugSnap);
 
   const gridLabel =
     (actions.allGrids().find((g) => g.key === loginGrid) || {}).label ||
@@ -482,6 +489,12 @@ export default function BugReportModal() {
                 }}
               >
                 {keyBtn("CANCEL", () => actions.closeBugReport(), false, false)}
+                {keyBtn(
+                  "SAVE SNAPSHOT",
+                  () => actions.saveBugSnapshot(),
+                  false,
+                  !canSave
+                )}
                 {keyBtn(
                   "SEND VIA EMAIL",
                   () => actions.sendBugReportEmail(),

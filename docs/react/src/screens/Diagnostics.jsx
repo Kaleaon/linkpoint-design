@@ -6,6 +6,14 @@ import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import FormInput from "../components/FormInput.jsx";
+import FormSwitch from "../components/FormSwitch.jsx";
+import BugReportCard from "../components/BugReportCard.jsx";
+import {
+  BUG_DEFAULT_ENDPOINT,
+  BUG_SEVERITIES,
+  bugIsValidEndpoint,
+} from "../data/bugreport.js";
 
 export default function Diagnostics() {
   const { state, actions } = useApp();
@@ -543,6 +551,369 @@ export default function Diagnostics() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* D255 (M5 piece 2): Automatic Bug Reporting + Captured Reports —
+          Android BugReportUi.kt's DiagnosticsAndBugReportsContent
+          "bug_reporting_settings" panel, "reports_header" + BugReportCard
+          list. Every string is Android verbatim; the upload is simulated
+          (the mockup has no endpoint to POST to), the snapshot renders
+          as a dimensions line, and the Downloads export names the file
+          Android would write. */}
+      <div
+        data-bugreports
+        style={{
+          ...cardStyle(),
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px",
+        }}
+      >
+        <div>
+          <div
+            style={{
+              font: "700 12px/1 " + t.dfont,
+              letterSpacing: ".08em",
+              color: V.ink,
+            }}
+          >
+            Automatic Bug Reporting
+          </div>
+          <div
+            style={{
+              font: "400 11px/1.5 " + t.font,
+              color: V.ink2,
+              marginTop: "6px",
+            }}
+          >
+            {(() => {
+              const reps = state.bugReports || [];
+              const p = reps.filter((r) => r.status === "pending").length;
+              const s = reps.filter((r) => r.status === "sent").length;
+              const f = reps.filter((r) => r.status === "failed").length;
+              return (
+                reps.length +
+                " captured · " +
+                p +
+                " pending · " +
+                s +
+                " sent · " +
+                f +
+                " failed"
+              );
+            })()}
+          </div>
+        </div>
+        {[
+          {
+            title: "Automatic Crash, ANR & Error Capture",
+            summary:
+              "Captures uncaught exceptions, Android 11+ native/ANR exits, coroutine failures, and shader errors automatically.",
+            checked: state.bugAutoCapture,
+            onChange: (v) => actions.setBugAutoCapture(v),
+          },
+          {
+            title: "Auto-Save Reports to Downloads",
+            summary:
+              "Automatically saves sanitized Markdown copies to Downloads/Linkpoint when crashes or errors are captured (Android 10+).",
+            checked: state.bugAutoSave,
+            onChange: (v) => actions.setBugAutoSave(v),
+          },
+          {
+            title: "Auto-Upload to Logging / Reporting Endpoint",
+            summary:
+              "Automatically POSTs sanitized Schema v1 JSON bug reports in the background at launch, after capture, on login, and when connectivity returns.",
+            checked: state.bugAutoUpload,
+            onChange: (v) => actions.setBugAutoUpload(v),
+          },
+        ].map((sw) => (
+          <div
+            key={sw.title}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              minHeight: "44px",
+              cursor: "pointer",
+            }}
+            onClick={() => sw.onChange(!sw.checked)}
+          >
+            <FormSwitch
+              checked={sw.checked}
+              onChange={sw.onChange}
+              aria-label={sw.title}
+            />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span
+                style={{
+                  display: "block",
+                  font: "600 12px/1.35 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                {sw.title}
+              </span>
+              <span
+                style={{
+                  display: "block",
+                  font: "400 11px/1.4 " + t.font,
+                  color: V.ink2,
+                  marginTop: "2px",
+                }}
+              >
+                {sw.summary}
+              </span>
+            </span>
+          </div>
+        ))}
+        <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+          Ingest key: not configured in this build — reports stay queued
+          safely on device.
+        </div>
+        <div>
+          <div
+            style={{
+              font: "600 10px/1.4 " + t.font,
+              letterSpacing: ".2em",
+              color: V.ink2,
+            }}
+          >
+            Bug Collector HTTPS Endpoint
+          </div>
+          <FormInput
+            value={state.bugEndpointDraft}
+            onChange={(e) =>
+              actions.setBugEndpointDraft(String(e.target.value || ""))
+            }
+            type="text"
+            placeholder={BUG_DEFAULT_ENDPOINT}
+            aria-label="Bug Collector HTTPS Endpoint"
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              height: "44px",
+              padding: "0 8px",
+              marginTop: "8px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.bg,
+              font: "400 12px/1 " + t.font,
+              color: V.ink,
+            }}
+          />
+          {String(state.bugEndpointDraft || "").trim() !== "" &&
+          !bugIsValidEndpoint(state.bugEndpointDraft) ? (
+            <div
+              style={{
+                font: "400 11px/1.5 " + t.font,
+                color: V.err,
+                marginTop: "6px",
+              }}
+            >
+              {"Endpoint must be a valid https:// URL (or http://localhost for local testing)."}
+            </div>
+          ) : null}
+        </div>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <KInteractive
+            as="button"
+            onClick={() => actions.saveBugEndpoint()}
+            style={{ ...actBtn(false), flex: 1 }}
+            aria-label="Save bug reporting endpoint"
+          >
+            Save Endpoint
+          </KInteractive>
+          <KInteractive
+            as="button"
+            onClick={() => actions.testBugCapture()}
+            style={{ ...actBtn(false), flex: 1 }}
+            aria-label="Capture a test bug report"
+          >
+            <Icon name="bug" size={13} />
+            <span>Test Capture</span>
+          </KInteractive>
+        </div>
+        {bugIsValidEndpoint(state.bugEndpoint) ? (
+          <KInteractive
+            as="button"
+            onClick={() => actions.sendBugPending()}
+            style={{
+              ...actBtn(true),
+              opacity:
+                state.bugUploading ||
+                (state.bugReports || []).filter(
+                  (r) => r.status === "pending" || r.status === "failed"
+                ).length === 0
+                  ? 0.5
+                  : 1,
+            }}
+            aria-label="Send pending bug reports to configured logging endpoint now"
+          >
+            <Icon name="cloud-upload" size={13} />
+            <span>
+              {state.bugUploading
+                ? "Sending Reports..."
+                : "Send Pending Reports Now (" +
+                  (state.bugReports || []).filter(
+                    (r) => r.status === "pending" || r.status === "failed"
+                  ).length +
+                  ")"}
+            </span>
+          </KInteractive>
+        ) : null}
+        {state.bugLastUpload ? (
+          <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+            Reporting: {state.bugLastUpload}
+          </div>
+        ) : null}
+        {state.bugLastExport ? (
+          <div
+            style={{ font: "400 11px/1.5 " + t.font, color: V.ok || "#22c55e" }}
+          >
+            Downloads: {state.bugLastExport}
+          </div>
+        ) : null}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
+          <span
+            style={{
+              flex: 1,
+              font: "700 12px/1 " + t.dfont,
+              letterSpacing: ".08em",
+              color: V.ink,
+            }}
+          >
+            Captured Reports (
+            {(() => {
+              const reps = state.bugReports || [];
+              return state.bugSeverityFilter
+                ? reps.filter((r) => r.severity === state.bugSeverityFilter)
+                    .length
+                : reps.length;
+            })()}
+            )
+          </span>
+          {(state.bugReports || []).length > 0 ? (
+            <>
+              <KInteractive
+                as="button"
+                onClick={() => actions.saveAllBugReports()}
+                style={{
+                  ...actBtn(false),
+                  border: "none",
+                  background: "transparent",
+                }}
+                aria-label="Save all captured bug reports to Downloads folder"
+              >
+                <Icon name="download" size={13} />
+                <span>Save All</span>
+              </KInteractive>
+              <KInteractive
+                as="button"
+                onClick={() => actions.clearBugReports()}
+                style={{
+                  ...actBtn(false),
+                  border: "none",
+                  background: "transparent",
+                  color: V.err,
+                }}
+                aria-label="Clear all captured bug reports"
+              >
+                <span>Clear All</span>
+              </KInteractive>
+            </>
+          ) : null}
+        </div>
+        <div style={{ display: "flex", gap: "6px", overflowX: "auto" }}>
+          {(() => {
+            const reps = state.bugReports || [];
+            const chips = [
+              {
+                key: null,
+                label: "All (" + reps.length + ")",
+                active: !state.bugSeverityFilter,
+              },
+            ].concat(
+              BUG_SEVERITIES.filter((sev) =>
+                reps.some((r) => r.severity === sev.key)
+              ).map((sev) => ({
+                key: sev.key,
+                label:
+                  sev.label +
+                  " (" +
+                  reps.filter((r) => r.severity === sev.key).length +
+                  ")",
+                active: state.bugSeverityFilter === sev.key,
+              }))
+            );
+            return chips.map((c) => (
+              <KInteractive
+                key={c.key || "all"}
+                as="button"
+                onClick={() =>
+                  actions.setBugSeverityFilter(
+                    state.bugSeverityFilter === c.key ? null : c.key
+                  )
+                }
+                style={{
+                  minHeight: "48px",
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "0 12px",
+                  borderRadius: V.rs,
+                  border: "1px solid " + (c.active ? V.pri : V.outv),
+                  background: c.active ? V.pri : "transparent",
+                  color: c.active ? V.onpri : V.ink,
+                  font: "700 11px/1 " + t.font,
+                  letterSpacing: ".1em",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+                aria-label={"Filter reports: " + c.label}
+              >
+                {c.label}
+              </KInteractive>
+            ));
+          })()}
+        </div>
+        {(() => {
+          const reps = state.bugReports || [];
+          const filtered = state.bugSeverityFilter
+            ? reps.filter((r) => r.severity === state.bugSeverityFilter)
+            : reps;
+          if (filtered.length === 0)
+            return (
+              <div style={{ font: "400 12px/1.6 " + t.font, color: V.ink2 }}>
+                No bug reports captured yet. Any crash, ANR, shader error,
+                or network failure will appear here automatically.
+              </div>
+            );
+          return filtered.map((r) => (
+            <BugReportCard
+              key={r.id}
+              report={r}
+              expanded={state.bugExpandedId === r.id}
+              canUpload={
+                bugIsValidEndpoint(state.bugEndpoint) && r.status !== "sent"
+              }
+              onToggleExpand={() =>
+                actions.setBugExpandedId(
+                  state.bugExpandedId === r.id ? null : r.id
+                )
+              }
+              onUpload={() => actions.uploadBugReport(r.id)}
+              onSave={() => actions.saveBugReport(r.id)}
+              onCopy={() => actions.copyBugReport(r.id)}
+              onShare={() => actions.shareBugReport(r.id)}
+              onDelete={() => actions.deleteBugReport(r.id)}
+            />
+          ));
+        })()}
       </div>
     </div>
   );

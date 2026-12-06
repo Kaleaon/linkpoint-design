@@ -3059,10 +3059,70 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   starts on the primary and returns to the trigger; the
   sheet caps at 82% height with its own scroll so the form
   fits the 320×533 flip frame. Not in this piece (queued):
-  Save Snapshot + the Captured Reports list, the
-  Automatic Bug Reporting settings panel, and the
-  post-crash dialog + login banner — those need a reports
-  store and a sample crash, and land as M5 pieces 2–3.
+  the post-crash dialog + login banner — those need a
+  sample crash, and land as M5 piece 3.
+- **Captured reports (M5 piece 2, D255).** Android's
+  Diagnostics screen is also the reports store
+  (`BugReportUi.kt`): an "Automatic Bug Reporting" panel
+  and a "Captured Reports (N)" list under it, both ported
+  in both renderers (vanilla `bugReports` computed object +
+  `data-bugreports` block; React `Diagnostics.jsx` +
+  `BugReportCard.jsx`, sharing `data/bugreport.js`). The
+  panel carries Android's three switches verbatim —
+  "Automatic Crash, ANR & Error Capture", "Auto-Save
+  Reports to Downloads", "Auto-Upload to Logging /
+  Reporting Endpoint" — with Android's summaries, the
+  counts subtitle ("N captured · P pending · S sent · F
+  failed"), and the ingest-key line ("Ingest key: not
+  configured in this build — reports stay queued safely on
+  device", the mockup holds no key). The endpoint field
+  takes Android's placeholder (the live default,
+  `https://bug-report-endpoint.kalaeon.workers.dev/report`)
+  and Android's validation rule verbatim (trim; empty or
+  any whitespace fails; no user-info; `https` needs a host
+  with a dot or `localhost`; `http` needs `127.0.0.1` or
+  `localhost`) with Android's error copy; Save Endpoint,
+  Test Capture (which captures a sanitized test report with
+  Android's exact message) and Send Pending Reports Now
+  (only with a valid endpoint saved, disabled while
+  uploading or with nothing pending) are all 48 px. The
+  list header has Save All / Clear All (48 px), severity
+  filter chips (All + one per severity present, with
+  counts, 48 px, tapping the active chip clears it), and
+  the empty state ("No bug reports captured yet. Any
+  crash, ANR, shader error, or network failure will appear
+  here automatically."). Each card shows Android's
+  subtitle ("severity · status · xN · time", labels from
+  `BugReportModels.kt` — "Fatal Crash", "Native / ANR",
+  "Renderer / Shader", "Network / Grid", "Non-Fatal
+  Error", "User Report"; "Pending", "Sent", "Send Failed",
+  "Dismissed" — with the severity accent on the left
+  edge), the message clamped to ~3 lines, the Includes
+  line, the last upload error, and an expandable block
+  (device / region / theme line, notes, snapshot
+  dimensions, stack trace capped at 180 px, scene preview
+  capped at 220 px, breadcrumbs). The card's primary
+  action is "Send bug report" by email (C3 — never
+  GitHub); the icon row is Upload (only with a valid
+  endpoint and an unsent report), Save to Downloads,
+  Copy, Share, Delete, all 48 px. SAVE SNAPSHOT is the
+  modal's second action and Android's manual-panel submit:
+  it captures the composed report into the list under
+  Android's rule (a title, or the scene toggle, or a
+  snapshot — notes alone do not count), with the
+  "Scene Snapshot (N objs)" title fallback, then closes
+  and clears the form. The list caps at 50 reports
+  (Android's `MAX_STORED_REPORTS`). Honest-simulation
+  notes: the mockup has no endpoint to POST to, so the
+  upload flips the report to Sent after a 1.2 s beat and
+  records the summary line; no bitmap exists, so the
+  snapshot is a dimensions line; the Downloads export
+  names the file Android would write; timestamps render
+  in UTC (Android uses the system zone) so both renderers
+  agree exactly. The mockup seeds three sample reports —
+  the previous session's fatal crash (pending), a sent
+  test capture, and the live event-queue HTTP 500 failure
+  (failed, ×3).
 
 ### B.20 Offline Grid (`OfflineGrid.jsx`, 767 lines) — local OpenSim control
 

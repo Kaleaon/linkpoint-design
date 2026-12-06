@@ -1208,6 +1208,90 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   </sc-for>
                 </div>
               </sc-if>
+
+              <!-- D255 (M5 piece 2): the Automatic Bug Reporting panel +
+                   Captured Reports list on Diagnostics — Android
+                   BugReportUi.kt verbatim strings; the upload is a
+                   simulation, the snapshot line carries dimensions
+                   only, and the Downloads export names the file
+                   Android would write. -->
+              <sc-if value="{{ showBugReports }}" hint-placeholder-val="{{ false }}">
+                <div data-bugreports style="margin:0;border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf,#101A1C);padding:14px;display:flex;flex-direction:column;gap:12px">
+                  <div>
+                    <div style="font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ bugReports.settingsTitle }}</div>
+                    <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">{{ bugReports.settingsSubtitle }}</div>
+                  </div>
+                  <sc-for list="{{ bugReports.switches }}" as="sw" hint-placeholder-count="3">
+                    <div style="display:flex;align-items:center;gap:10px;min-height:44px">
+                      <span style="flex:1;min-width:0">
+                        <span style="display:block;font:600 12px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ sw.title }}</span>
+                        <span style="display:block;font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:2px">{{ sw.summary }}</span>
+                      </span>
+                      <span onClick="{{ sw.pick }}" onKeyDown="{{ sw.keyDown }}" role="switch" tabindex="0" aria-checked="{{ sw.on }}" aria-label="{{ sw.title }}" style="{{ sw.switchStyle }}"><span style="{{ sw.knobStyle }}"></span></span>
+                    </div>
+                  </sc-for>
+                  <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ bugReports.ingestKey }}</div>
+                  <div>
+                    <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC)">Bug Collector HTTPS Endpoint</div>
+                    <input value="{{ bugReports.endpointVal }}" onChange="{{ bugReports.endpointChange }}" type="text" placeholder="{{ bugReports.endpointPlaceholder }}" aria-label="Bug Collector HTTPS Endpoint" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+                    <sc-if value="{{ bugReports.endpointError }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--err,#FF6B6B);margin-top:6px">{{ bugReports.endpointError }}</div></sc-if>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <div onClick="{{ bugReports.saveEndpointPick }}" onKeyDown="{{ bugReports.saveEndpointKeyDown }}" role="button" tabindex="0" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink,#D7F5E6);cursor:pointer;text-align:center;padding:0 8px">Save Endpoint</div>
+                    <div onClick="{{ bugReports.testPick }}" onKeyDown="{{ bugReports.testKeyDown }}" role="button" tabindex="0" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink,#D7F5E6);cursor:pointer;text-align:center;padding:0 8px"><i data-lucide="bug" style="width:13px;height:13px"></i>Test Capture</div>
+                  </div>
+                  <sc-if value="{{ bugReports.showSendPending }}" hint-placeholder-val="{{ false }}">
+                    <div onClick="{{ bugReports.sendPendingPick }}" onKeyDown="{{ bugReports.sendPendingKeyDown }}" role="button" tabindex="0" aria-label="Send pending bug reports to configured logging endpoint now" style="{{ bugReports.sendPendingStyle }}"><i data-lucide="cloud-upload" style="width:13px;height:13px"></i>{{ bugReports.sendPendingLabel }}</div>
+                  </sc-if>
+                  <sc-if value="{{ bugReports.lastUpload }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ bugReports.lastUpload }}</div></sc-if>
+                  <sc-if value="{{ bugReports.lastExport }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ok,#22C55E)">{{ bugReports.lastExport }}</div></sc-if>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span style="flex:1;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ bugReports.listTitle }}</span>
+                    <sc-if value="{{ bugReports.hasReports }}" hint-placeholder-val="{{ true }}">
+                      <span onClick="{{ bugReports.saveAllPick }}" onKeyDown="{{ bugReports.saveAllKeyDown }}" role="button" tabindex="0" aria-label="Save all captured bug reports to Downloads folder" style="min-height:48px;display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer"><i data-lucide="download" style="width:13px;height:13px"></i>Save All</span>
+                      <span onClick="{{ bugReports.clearAllPick }}" onKeyDown="{{ bugReports.clearAllKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;padding:0 10px;color:var(--err,#FF6B6B);font:700 11px/1 var(--font,'JetBrains Mono');cursor:pointer">Clear All</span>
+                    </sc-if>
+                  </div>
+                  <div style="display:flex;gap:6px;overflow-x:auto">
+                    <sc-for list="{{ bugReports.filters }}" as="f" hint-placeholder-count="4">
+                      <div onClick="{{ f.pick }}" onKeyDown="{{ f.pickKeyDown }}" role="button" tabindex="0" aria-label="Filter reports: {{ f.label }}" style="{{ f.style }}">{{ f.label }}</div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ bugReports.empty }}" hint-placeholder-val="{{ false }}"><div style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ bugReports.emptyText }}</div></sc-if>
+                  <sc-for list="{{ bugReports.cards }}" as="r" hint-placeholder-count="3">
+                    <div data-bugreport-card="{{ r.fingerprint }}" style="border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf2,#1B2A2D);padding:12px;display:flex;flex-direction:column;gap:8px">
+                      <div data-bugreport-accent style="{{ r.accentStyle }}">
+                        <div style="font:600 13px/1.25 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ r.title }}</div>
+                        <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ r.subtitle }}</div>
+                      </div>
+                      <div style="{{ r.messageStyle }}">{{ r.message }}</div>
+                      <sc-if value="{{ r.includes }}" hint-placeholder-val="{{ true }}"><div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ r.includes }}</div></sc-if>
+                      <sc-if value="{{ r.uploadError }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--err,#FF6B6B)">{{ r.uploadError }}</div></sc-if>
+                      <sc-if value="{{ r.expanded }}" hint-placeholder-val="{{ false }}">
+                        <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);white-space:pre-line">{{ r.deviceLine }}</div>
+                        <sc-if value="{{ r.notes }}" hint-placeholder-val="{{ false }}"><div style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ r.notes }}</div></sc-if>
+                        <sc-if value="{{ r.snapshotLine }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ r.snapshotLine }}</div></sc-if>
+                        <sc-if value="{{ r.stackTrace }}" hint-placeholder-val="{{ false }}"><div style="max-height:180px;overflow-y:auto;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);padding:8px;font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);white-space:pre-wrap">{{ r.stackTrace }}</div></sc-if>
+                        <sc-if value="{{ r.sceneTitle }}" hint-placeholder-val="{{ false }}">
+                          <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ r.sceneTitle }}</div>
+                          <div style="max-height:220px;overflow-y:auto;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);padding:8px;font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);white-space:pre-wrap">{{ r.sceneReport }}</div>
+                        </sc-if>
+                        <sc-if value="{{ r.breadcrumbs }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);white-space:pre-line">{{ r.breadcrumbs }}</div></sc-if>
+                      </sc-if>
+                      <a href="{{ r.mailto }}" data-bugreport-card-mailto style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;text-decoration:none;text-align:center;padding:0 8px"><i data-lucide="bug" style="width:13px;height:13px"></i>Send bug report</a>
+                      <div style="display:flex;align-items:center;gap:4px">
+                        <div onClick="{{ r.expandPick }}" onKeyDown="{{ r.expandKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">{{ r.expandLabel }}</div>
+                        <span style="flex:1"></span>
+                        <sc-if value="{{ r.canUpload }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.uploadPick }}" onKeyDown="{{ r.uploadKeyDown }}" role="button" tabindex="0" aria-label="Upload report to reporting endpoint" style="{{ r.uploadStyle }}"><i data-lucide="cloud-upload" style="width:18px;height:18px"></i></div></sc-if>
+                        <div onClick="{{ r.savePick }}" onKeyDown="{{ r.saveKeyDown }}" role="button" tabindex="0" aria-label="Save report to Downloads" style="{{ r.saveStyle }}"><i data-lucide="download" style="width:18px;height:18px"></i></div>
+                        <div onClick="{{ r.copyPick }}" onKeyDown="{{ r.copyKeyDown }}" role="button" tabindex="0" aria-label="Copy report" style="{{ r.copyStyle }}"><i data-lucide="copy" style="width:18px;height:18px"></i></div>
+                        <div onClick="{{ r.sharePick }}" onKeyDown="{{ r.shareKeyDown }}" role="button" tabindex="0" aria-label="Share report" style="{{ r.shareStyle }}"><i data-lucide="share-2" style="width:18px;height:18px"></i></div>
+                        <div onClick="{{ r.deletePick }}" onKeyDown="{{ r.deleteKeyDown }}" role="button" tabindex="0" aria-label="Delete report" style="{{ r.deleteStyle }}"><i data-lucide="trash-2" style="width:18px;height:18px"></i></div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
             </div>
           </sc-if>
 
@@ -2144,6 +2228,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           </sc-if>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
             <div onClick="{{ bugReport.cancelPick }}" onKeyDown="{{ bugReport.cancelKeyDown }}" role="button" tabindex="0" style="{{ bugReport.cancelStyle }}">CANCEL</div>
+            <div onClick="{{ bugReport.savePick }}" onKeyDown="{{ bugReport.saveKeyDown }}" role="button" tabindex="0" data-bugreport-save aria-disabled="{{ bugReport.saveDisabled }}" style="{{ bugReport.saveStyle }}">SAVE SNAPSHOT</div>
             <div onClick="{{ bugReport.sendPick }}" onKeyDown="{{ bugReport.sendKeyDown }}" role="button" tabindex="0" data-primary="{{ bugReport.canSend }}" aria-disabled="{{ bugReport.sendDisabled }}" style="{{ bugReport.sendStyle }}">SEND VIA EMAIL</div>
           </div>
         </sc-if>
@@ -2586,6 +2671,218 @@ function buildBugMailto(title, notes, scene, snap, version, gridLabel, layoutNam
 // not satisfy the gate the way they do Android's endpoint send.
 function bugReportCanSend(title, notes) {
   return !!(String(title || "").trim() || String(notes || "").trim());
+}
+// D255 (M5 piece 2): Save Snapshot + Captured Reports list + the
+// Automatic Bug Reporting settings panel — Android BugReportUi.kt's
+// DiagnosticsAndBugReportsContent "bug_reporting_settings" panel,
+// "reports_header" + BugReportCard list, and the manual panel's
+// "Save Snapshot" submit (which captures into the list, it does not
+// send mail). Labels, the default endpoint and the validation rule
+// are Android verbatim, from BugReportModels.kt (BugReportSeverity /
+// BugReportStatus labels, BugReportFormatter.DEFAULT_ENDPOINT) and
+// AutoBugReporter.isValidEndpoint. The accent column is the
+// BugReportCard mapping (fatal/native -> err, renderer/network ->
+// warn, non-fatal -> tertiary, user -> primary); the design's
+// tertiary slot is sec2. MAX_STORED_REPORTS = 50 caps the list.
+// Mirrors docs/react/src/data/bugreport.js exactly; check.py
+// asserts the two agree.
+const BUG_SEVERITIES = [
+  { key: "fatal_crash", label: "Fatal Crash", accent: "err" },
+  { key: "native_anr", label: "Native / ANR", accent: "err" },
+  { key: "renderer_error", label: "Renderer / Shader", accent: "warn" },
+  { key: "network_error", label: "Network / Grid", accent: "warn" },
+  { key: "non_fatal", label: "Non-Fatal Error", accent: "sec2" },
+  { key: "user_feedback", label: "User Report", accent: "pri" },
+];
+const BUG_STATUSES = [
+  { key: "pending", label: "Pending" },
+  { key: "sent", label: "Sent" },
+  { key: "failed", label: "Send Failed" },
+  { key: "dismissed", label: "Dismissed" },
+];
+const BUG_DEFAULT_ENDPOINT = "https://bug-report-endpoint.kalaeon.workers.dev/report";
+const BUG_MAX_STORED_REPORTS = 50;
+// Android's AutoBugReporter.isValidEndpoint, verbatim rule: trim;
+// empty or any whitespace fails; no user-info; https needs a host
+// with a dot (or localhost); http needs 127.0.0.1 or localhost.
+function bugIsValidEndpoint(raw) {
+  const t = String(raw || "").trim();
+  if (!t || /\s/.test(t)) return false;
+  let u;
+  try { u = new URL(t); } catch (e) { return false; }
+  if (u.username || u.password) return false;
+  const host = (u.hostname || "").toLowerCase();
+  if (!host) return false;
+  if (u.protocol === "https:") return host.includes(".") || host === "localhost";
+  if (u.protocol === "http:") return host === "127.0.0.1" || host === "localhost";
+  return false;
+}
+// Android's formatReportTime is "yyyy-MM-dd HH:mm:ss" in the system
+// zone; the mockup pins UTC so both renderers agree exactly.
+function bugFormatTime(ms) {
+  const d = new Date(Number(ms) || 0);
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate())
+    + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds());
+}
+function bugSeverityLabel(key) {
+  return (BUG_SEVERITIES.find((s) => s.key === key) || {}).label || key;
+}
+function bugStatusLabel(key) {
+  return (BUG_STATUSES.find((s) => s.key === key) || {}).label || key;
+}
+function bugSeverityAccent(key) {
+  return (BUG_SEVERITIES.find((s) => s.key === key) || {}).accent || "pri";
+}
+// The mockup's sample captured reports — the same three in both
+// renderers (check.py asserts them identical). R1 is the previous
+// session's fatal crash (the piece-3 dialog's report, pending); R2
+// is a sent test capture; R3 is the live event-queue HTTP 500
+// failure (failed, x3, with Android's exact upload-error shape).
+// Device/region/layout/palette are the mockup's sample session.
+const BUG_SAMPLE_REPORTS = [
+  {
+    id: "bug-r1",
+    fingerprint: "c41f9a02",
+    title: "Linkpoint crashed during your previous session",
+    message: "Fatal crash captured at startup from the previous session.",
+    severity: "fatal_crash",
+    status: "pending",
+    occurrenceCount: 1,
+    timestampMs: 1796462062000,
+    sceneObjectCount: 1204,
+    sceneDrawnCount: 812,
+    hasScene: true,
+    hasSnapshot: true,
+    snapshotWidthPx: 393,
+    snapshotHeightPx: 852,
+    lastUploadError: null,
+    userNotes: "",
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 3,
+    stackTrace:
+      "java.lang.RuntimeException: Filament engine destroyed while a frame was in flight\n\tat app.linkpoint.viewer.world.WorldView.onDestroy(WorldView.kt:214)\n\tat app.linkpoint.viewer.MainActivity.onDestroy(MainActivity.kt:96)",
+    sceneReport:
+      "# Full 3D Scene Report\n- Objects: 1,204 (812 drawn)\n- Attachments: 14 worn\n- Render filters: none active",
+    breadcrumbs: [
+      { category: "lifecycle", message: "App backgrounded" },
+      { category: "render", message: "Filament frame 18,204 submitted" },
+      { category: "crash", message: "Uncaught RuntimeException on main" },
+    ],
+  },
+  {
+    id: "bug-r2",
+    fingerprint: "7d2e51b8",
+    title: "Diagnostic test bug report",
+    message:
+      "Triggered manually from Diagnostics to verify automatic bug capture and sanitization.",
+    severity: "non_fatal",
+    status: "sent",
+    occurrenceCount: 1,
+    timestampMs: 1796457731000,
+    sceneObjectCount: 0,
+    sceneDrawnCount: 0,
+    hasScene: false,
+    hasSnapshot: false,
+    snapshotWidthPx: 0,
+    snapshotHeightPx: 0,
+    lastUploadError: null,
+    userNotes: "",
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 0,
+    stackTrace: "",
+    sceneReport: "",
+    breadcrumbs: [],
+  },
+  {
+    id: "bug-r3",
+    fingerprint: "9a04c6e1",
+    title: "Event queue HTTP 500",
+    message:
+      "The grid event queue returned HTTP 500 — session error, retrying.",
+    severity: "network_error",
+    status: "failed",
+    occurrenceCount: 3,
+    timestampMs: 1796424423000,
+    sceneObjectCount: 1204,
+    sceneDrawnCount: 812,
+    hasScene: true,
+    hasSnapshot: false,
+    snapshotWidthPx: 0,
+    snapshotHeightPx: 0,
+    lastUploadError: "Endpoint unreachable — timeout after 30s",
+    userNotes:
+      "Happens on every login to Agni after the 22:40 region restart.",
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 3,
+    stackTrace: "",
+    sceneReport:
+      "# Full 3D Scene Report\n- Objects: 1,204 (812 drawn)",
+    breadcrumbs: [
+      { category: "network", message: "Event queue POST -> 500" },
+      { category: "network", message: "Retry 1/3 after 5s" },
+    ],
+  },
+];
+// Android's manual-panel submit ("Save Snapshot") capture: the
+// composed title, or "Scene Snapshot (N objs)" when blank; the
+// message is the notes or the title. The fingerprint derives from
+// the timestamp so a capture is deterministic for a given moment.
+function bugCaptureFromCompose(title, notes, scene, snap, nowMs) {
+  const t = String(title || "").trim();
+  const n = String(notes || "").trim();
+  const sceneCount = scene ? BUG_SCENE_OBJECTS : 0;
+  const sceneDrawn = scene ? BUG_SCENE_DRAWN : 0;
+  return {
+    id: "bug-" + String(nowMs),
+    fingerprint: (Number(nowMs) % 0xffffffff).toString(16).padStart(8, "0"),
+    title: t || "Scene Snapshot (" + sceneCount.toLocaleString("en-US") + " objs)",
+    message: n || t || "Scene Snapshot (" + sceneCount.toLocaleString("en-US") + " objs)",
+    severity: "user_feedback",
+    status: "pending",
+    occurrenceCount: 1,
+    timestampMs: Number(nowMs) || 0,
+    sceneObjectCount: sceneCount,
+    sceneDrawnCount: sceneDrawn,
+    hasScene: !!scene,
+    hasSnapshot: !!snap,
+    snapshotWidthPx: snap ? 393 : 0,
+    snapshotHeightPx: snap ? 852 : 0,
+    lastUploadError: null,
+    userNotes: n,
+    deviceModel: "Pixel 8",
+    androidVersion: "15",
+    abi: "arm64-v8a",
+    regionName: "Da Boom",
+    layoutPack: "terminal",
+    paletteName: "ink",
+    materialCount: 3,
+    stackTrace: "",
+    sceneReport: scene
+      ? "# Full 3D Scene Report\n- Objects: " + sceneCount.toLocaleString("en-US") + " (" + sceneDrawn + " drawn)"
+      : "",
+    breadcrumbs: [],
+  };
+}
+// Android's manual-panel submit enable rule: a title, or the scene
+// toggle, or a snapshot attached. Notes alone do not satisfy it.
+function bugCanSaveSnapshot(title, scene, snap) {
+  return !!(String(title || "").trim() || scene || snap);
 }
 function updateRunFromVersion(tag) {
   const parts = String(tag || "").replace(/^v/, "").split(".");
@@ -3036,6 +3333,20 @@ class Component extends DCLogic {
     // sent mail itself. Fields clear on close, per Android's
     // post-send clear.
     bugOpen: false, bugTitle: "", bugNotes: "", bugScene: true, bugSnap: true, bugSent: false,
+    // D255 (M5 piece 2): the captured-reports store + the Automatic
+    // Bug Reporting settings. bugReports seeds from
+    // BUG_SAMPLE_REPORTS (a copy — the methods always replace the
+    // array, never mutate a seed in place); the three auto switches
+    // default to Android's shipped values (capture + auto-save on,
+    // auto-upload off — the endpoint is unset until the user saves
+    // one); bugEndpointDraft is the field's working copy, bugEndpoint
+    // the saved value; bugLastUpload / bugLastExport are Android's
+    // lastUploadSummary / lastDownloadsExport lines; bugSeverityFilter
+    // is null (All) or a severity key; bugExpandedId is the one open
+    // card, or null.
+    bugReports: BUG_SAMPLE_REPORTS.slice(), bugAutoCapture: true, bugAutoSave: true, bugAutoUpload: false,
+    bugEndpoint: "", bugEndpointDraft: "", bugUploading: false, bugLastUpload: null, bugLastExport: null,
+    bugSeverityFilter: null, bugExpandedId: null,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -3774,6 +4085,107 @@ class Component extends DCLogic {
     this.setState({ bugSent: true });
     this.notify("Report ready — opening your email app to " + BUG_REPORT_EMAIL);
     this.focusBugPrimary();
+  }
+  // D255 (M5 piece 2): the captured-reports store + Automatic Bug
+  // Reporting settings — Android BugReportUi.kt's
+  // DiagnosticsAndBugReportsContent. The modal's SAVE SNAPSHOT is
+  // Android's manual-panel submit: it captures the composed report
+  // into the list (it does not send mail) under Android's enable
+  // rule (title, or scene, or snapshot — notes alone do not count),
+  // then closes and clears the fields like Android's post-capture
+  // clear. The upload is simulated — the mockup has no endpoint to
+  // POST to — so a pending/failed report flips to SENT after a
+  // 1.2 s beat and the summary line records it; nothing here claims
+  // a real network send. Downloads export and the share sheet are
+  // the same kind of simulation: the toast names the file that
+  // Android would write.
+  saveBugSnapshot() {
+    if (!bugCanSaveSnapshot(this.state.bugTitle, this.state.bugScene, this.state.bugSnap)) return;
+    const rep = bugCaptureFromCompose(this.state.bugTitle, this.state.bugNotes, this.state.bugScene, this.state.bugSnap, Date.now());
+    const sceneObjs = rep.sceneObjectCount;
+    this.setState(st => ({
+      bugReports: [rep, ...(st.bugReports || [])].slice(0, BUG_MAX_STORED_REPORTS),
+      bugOpen: false, bugSent: false, bugTitle: "", bugNotes: "", bugScene: true, bugSnap: true,
+    }));
+    this.notify("Bug report saved with full diagnostics (" + sceneObjs.toLocaleString("en-US") + " scene objs" + (rep.hasSnapshot ? " + snapshot" : "") + ").");
+  }
+  testBugCapture() {
+    const rep = {
+      id: "bug-" + String(Date.now()), fingerprint: (Date.now() % 0xffffffff).toString(16).padStart(8, "0"),
+      title: "Diagnostic test bug report",
+      message: "Triggered manually from Diagnostics to verify automatic bug capture and sanitization.",
+      severity: "non_fatal", status: "pending", occurrenceCount: 1, timestampMs: Date.now(),
+      sceneObjectCount: 0, sceneDrawnCount: 0, hasScene: false, hasSnapshot: false,
+      snapshotWidthPx: 0, snapshotHeightPx: 0, lastUploadError: null, userNotes: "",
+      deviceModel: "Pixel 8", androidVersion: "15", abi: "arm64-v8a", regionName: "Da Boom",
+      layoutPack: "terminal", paletteName: "ink", materialCount: 0, stackTrace: "", sceneReport: "", breadcrumbs: [],
+    };
+    this.setState(st => ({ bugReports: [rep, ...(st.bugReports || [])].slice(0, BUG_MAX_STORED_REPORTS) }));
+    this.notify("Captured sanitized test bug report.");
+  }
+  saveBugEndpoint() {
+    const draft = String(this.state.bugEndpointDraft || "");
+    if (draft.trim() !== "" && !bugIsValidEndpoint(draft)) return;
+    this.setState({ bugEndpoint: draft.trim() });
+    this.notify(draft.trim() === "" ? "Upload endpoint cleared." : "Saved bug reporting endpoint.");
+  }
+  sendBugPending() {
+    const reps = this.state.bugReports || [];
+    const n = reps.filter(r => r.status === "pending" || r.status === "failed").length;
+    if (this.state.bugUploading || !bugIsValidEndpoint(this.state.bugEndpoint) || n === 0) return;
+    this.setState({ bugUploading: true });
+    this.notify("Sending " + n + " pending report(s) to reporting endpoint...");
+    this.bugUpT = setTimeout(() => {
+      this.setState(st => ({
+        bugUploading: false,
+        bugReports: (st.bugReports || []).map(r => (r.status === "pending" || r.status === "failed") ? { ...r, status: "sent", lastUploadError: null } : r),
+        bugLastUpload: "Sent " + n + " report(s) to the reporting endpoint.",
+      }));
+    }, 1200);
+  }
+  uploadBugReport(id) {
+    const rep = (this.state.bugReports || []).find(r => r.id === id);
+    if (!rep || rep.status === "sent" || !bugIsValidEndpoint(this.state.bugEndpoint)) return;
+    this.setState(st => ({
+      bugReports: (st.bugReports || []).map(r => r.id === id ? { ...r, status: "sent", lastUploadError: null } : r),
+      bugLastUpload: "Sent report " + rep.fingerprint + " to the reporting endpoint.",
+    }));
+    this.notify("Sent report " + rep.fingerprint + " to the reporting endpoint.");
+  }
+  saveBugReport(id) {
+    const rep = (this.state.bugReports || []).find(r => r.id === id);
+    if (!rep) return;
+    const label = "Saved to Downloads/Linkpoint/linkpoint-bug-" + rep.fingerprint + ".md";
+    this.setState({ bugLastExport: label });
+    this.notify(label);
+  }
+  saveAllBugReports() {
+    const n = (this.state.bugReports || []).length;
+    if (n === 0) return;
+    const label = "Saved " + n + " report(s) to Downloads/Linkpoint";
+    this.setState({ bugLastExport: label });
+    this.notify(label);
+  }
+  copyBugReport(id) {
+    const rep = (this.state.bugReports || []).find(r => r.id === id);
+    if (!rep) return;
+    this.notify("Copied report " + rep.fingerprint + " to clipboard.");
+  }
+  shareBugReport(id) {
+    const rep = (this.state.bugReports || []).find(r => r.id === id);
+    if (!rep) return;
+    this.notify("Sharing report " + rep.fingerprint + "…");
+  }
+  deleteBugReport(id) {
+    const rep = (this.state.bugReports || []).find(r => r.id === id);
+    if (!rep) return;
+    this.setState(st => ({ bugReports: (st.bugReports || []).filter(r => r.id !== id) }));
+    this.notify("Deleted report " + rep.fingerprint + ".");
+  }
+  clearBugReports() {
+    if ((this.state.bugReports || []).length === 0) return;
+    this.setState({ bugReports: [], bugSeverityFilter: null, bugExpandedId: null });
+    this.notify("Cleared all captured reports.");
   }
   // D254: after the step change (compose -> sent) the focused button
   // unmounts, so focus the new step's data-primary button (SEND VIA
@@ -5620,6 +6032,16 @@ class Component extends DCLogic {
         sendKeyDown: kd(() => this.sendBugReportEmail()),
         sendStyle: btnStyle(true, !canSend),
         sendDisabled: !canSend,
+        // D255 (M5 piece 2): SAVE SNAPSHOT is Android's manual-panel
+        // submit — it captures the composed report into the Captured
+        // Reports list instead of sending mail, under Android's rule
+        // (title, or scene, or snapshot). A secondary button, never
+        // data-primary: sending mail stays the primary action.
+        savePick: () => this.saveBugSnapshot(),
+        saveKeyDown: kd(() => this.saveBugSnapshot()),
+        saveEnabled: bugCanSaveSnapshot(s.bugTitle, s.bugScene, s.bugSnap),
+        saveStyle: btnStyle(false, !bugCanSaveSnapshot(s.bugTitle, s.bugScene, s.bugSnap)),
+        saveDisabled: !bugCanSaveSnapshot(s.bugTitle, s.bugScene, s.bugSnap),
         cancelPick: () => this.closeBugReport(),
         cancelKeyDown: kd(() => this.closeBugReport()),
         cancelStyle: btnStyle(false, false),
@@ -5628,6 +6050,150 @@ class Component extends DCLogic {
         doneStyle: btnStyle(true, false),
         closePick: () => this.closeBugReport(),
         closeKeyDown: kd(() => this.closeBugReport()),
+      };
+    })();
+
+    // D255 (M5 piece 2): the Automatic Bug Reporting settings panel +
+    // Captured Reports list, on Diagnostics only — the D249 idiom (a
+    // custom block inside #card-list, not CARDS rows: switches with
+    // summaries, a text field and per-report cards do not fit the
+    // card row's title/body/actions shape). Every string is Android's
+    // BugReportUi.kt verbatim; the upload is simulated (the mockup
+    // has no endpoint to POST to), the Downloads export names the
+    // file Android would write, and the snapshot preview is a
+    // dimensions line — the mockup holds no bitmap to show.
+    const bugReports = (() => {
+      // No `norm` guard here: `norm` is declared later in this function
+      // (TDZ — the guard used to throw on Diagnostics); the template's
+      // `showBugReports` gate (scr + norm, declared after) hides the
+      // block whenever a loading/empty/error state is active.
+      if (scr !== "Diagnostics") return null;
+      const reps = s.bugReports || [];
+      const pending = reps.filter(r => r.status === "pending").length;
+      const sent = reps.filter(r => r.status === "sent").length;
+      const failed = reps.filter(r => r.status === "failed").length;
+      const endpointValid = bugIsValidEndpoint(s.bugEndpoint);
+      const draftBlank = String(s.bugEndpointDraft || "").trim() === "";
+      const draftValid = draftBlank || bugIsValidEndpoint(s.bugEndpointDraft);
+      const pendingN = pending + failed;
+      const grid = (this.allGrids().find(g => g.key === s.loginGrid) || {});
+      const gridLabel = grid.label || "Agni (Main)";
+      const pObj = PALETTES[s.palette] || PALETTES.ink;
+      const layoutName = lObj.name || "Terminal", paletteName = pObj.name || "Ink Terminal";
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const switchStyle = (on) => ({ width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 });
+      const knobStyle = (on) => ({ position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" });
+      const toggleKey = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+      const swDef = [
+        { key: "capture", title: "Automatic Crash, ANR & Error Capture",
+          summary: "Captures uncaught exceptions, Android 11+ native/ANR exits, coroutine failures, and shader errors automatically.",
+          on: s.bugAutoCapture, pick: () => this.setState(st => ({ bugAutoCapture: !st.bugAutoCapture })) },
+        { key: "save", title: "Auto-Save Reports to Downloads",
+          summary: "Automatically saves sanitized Markdown copies to Downloads/Linkpoint when crashes or errors are captured (Android 10+).",
+          on: s.bugAutoSave, pick: () => this.setState(st => ({ bugAutoSave: !st.bugAutoSave })) },
+        { key: "upload", title: "Auto-Upload to Logging / Reporting Endpoint",
+          summary: "Automatically POSTs sanitized Schema v1 JSON bug reports in the background at launch, after capture, on login, and when connectivity returns.",
+          on: s.bugAutoUpload, pick: () => this.setState(st => ({ bugAutoUpload: !st.bugAutoUpload })) },
+      ];
+      const switches = swDef.map(sw => ({ ...sw, switchStyle: switchStyle(sw.on), knobStyle: knobStyle(sw.on), keyDown: toggleKey(sw.pick) }));
+      const chipStyle = (active) => ({ minHeight: "48px", display: "flex", alignItems: "center", padding: "0 12px",
+        borderRadius: V.rs, border: "1px solid " + (active ? V.pri : V.outv),
+        background: active ? V.pri : "transparent", color: active ? V.onpri : V.ink,
+        font: "700 11px/1 " + t.font, letterSpacing: ".1em", cursor: "pointer", whiteSpace: "nowrap" });
+      const filters = [{ key: null, label: "All (" + reps.length + ")", active: !s.bugSeverityFilter,
+        pick: () => this.setState({ bugSeverityFilter: null }), style: chipStyle(!s.bugSeverityFilter) }]
+        .concat(BUG_SEVERITIES.filter(sev => reps.some(r => r.severity === sev.key)).map(sev => {
+          const n = reps.filter(r => r.severity === sev.key).length;
+          const active = s.bugSeverityFilter === sev.key;
+          return { key: sev.key, label: sev.label + " (" + n + ")", active,
+            pick: () => this.setState(st => ({ bugSeverityFilter: st.bugSeverityFilter === sev.key ? null : sev.key })),
+            style: chipStyle(active) };
+        }));
+      filters.forEach(f => { f.pickKeyDown = kd(f.pick); });
+      const iconBtn = (danger) => ({ width: "48px", height: "48px", flex: "none", display: "flex", alignItems: "center",
+        justifyContent: "center", borderRadius: V.rs, border: "1px solid " + V.outv, background: "transparent",
+        color: danger ? V.err : V.ink, cursor: "pointer" });
+      const filtered = s.bugSeverityFilter ? reps.filter(r => r.severity === s.bugSeverityFilter) : reps;
+      const cards = filtered.map(r => {
+        const accent = V[bugSeverityAccent(r.severity)] || V.pri;
+        const expanded = s.bugExpandedId === r.id;
+        const mailto = buildBugMailto(r.title, r.userNotes || r.message, r.hasScene, r.hasSnapshot, s.viewerVersion, gridLabel, layoutName, paletteName);
+        const attach = [];
+        if (r.hasScene) attach.push("3D Scene (" + r.sceneDrawnCount + "/" + r.sceneObjectCount + " objs)");
+        if (r.hasSnapshot) attach.push("Snapshot (" + r.snapshotWidthPx + "x" + r.snapshotHeightPx + ")");
+        return {
+          id: r.id, fingerprint: r.fingerprint, title: r.title,
+          subtitle: bugSeverityLabel(r.severity) + " · " + bugStatusLabel(r.status) + " · x" + r.occurrenceCount + " · " + bugFormatTime(r.timestampMs),
+          accentStyle: { borderLeft: "4px solid " + accent, paddingLeft: "10px" },
+          message: r.message,
+          messageStyle: { font: "400 12px/1.6 " + t.font, color: V.ink, marginTop: "8px",
+            maxHeight: expanded ? "none" : "58px", overflow: "hidden" },
+          includes: attach.length ? "Includes: " + attach.join(" · ") : null,
+          uploadError: r.lastUploadError ? "Last upload error: " + r.lastUploadError : null,
+          expanded,
+          deviceLine: "Device: " + r.deviceModel + " · Android " + r.androidVersion + " · " + r.abi + "\nRegion: " + r.regionName + " · Theme: " + r.layoutPack + "/" + r.paletteName + " · Materials: " + r.materialCount,
+          notes: r.userNotes ? "Notes: " + r.userNotes : null,
+          snapshotLine: r.hasSnapshot ? "Snapshot: " + r.snapshotWidthPx + "x" + r.snapshotHeightPx + " JPEG — preview unavailable in the mockup, no bitmap is attached." : null,
+          stackTrace: r.stackTrace || null,
+          sceneTitle: r.hasScene ? "Full 3D Scene Report (" + r.sceneObjectCount + " scene objs · " + r.sceneDrawnCount + " drawn):" : null,
+          sceneReport: r.hasScene ? r.sceneReport : null,
+          breadcrumbs: r.breadcrumbs.length ? "Recent Breadcrumbs:\n" + r.breadcrumbs.slice(-8).map(b => "• [" + b.category + "] " + b.message).join("\n") : null,
+          mailto,
+          expandLabel: expanded ? "Hide Details" : "Details",
+          expandPick: () => this.setState(st => ({ bugExpandedId: st.bugExpandedId === r.id ? null : r.id })),
+          expandKeyDown: kd(() => this.setState(st => ({ bugExpandedId: st.bugExpandedId === r.id ? null : r.id }))),
+          canUpload: endpointValid && r.status !== "sent",
+          uploadPick: () => this.uploadBugReport(r.id),
+          uploadKeyDown: kd(() => this.uploadBugReport(r.id)),
+          uploadStyle: iconBtn(false),
+          savePick: () => this.saveBugReport(r.id),
+          saveKeyDown: kd(() => this.saveBugReport(r.id)),
+          saveStyle: iconBtn(false),
+          copyPick: () => this.copyBugReport(r.id),
+          copyKeyDown: kd(() => this.copyBugReport(r.id)),
+          copyStyle: iconBtn(false),
+          sharePick: () => this.shareBugReport(r.id),
+          shareKeyDown: kd(() => this.shareBugReport(r.id)),
+          shareStyle: iconBtn(false),
+          deletePick: () => this.deleteBugReport(r.id),
+          deleteKeyDown: kd(() => this.deleteBugReport(r.id)),
+          deleteStyle: iconBtn(true),
+        };
+      });
+      return {
+        settingsTitle: "Automatic Bug Reporting",
+        settingsSubtitle: reps.length + " captured · " + pending + " pending · " + sent + " sent · " + failed + " failed",
+        switches,
+        ingestKey: "Ingest key: not configured in this build — reports stay queued safely on device.",
+        endpointVal: s.bugEndpointDraft,
+        endpointChange: (e) => this.setState({ bugEndpointDraft: String(e.target.value || "") }),
+        endpointPlaceholder: BUG_DEFAULT_ENDPOINT,
+        endpointError: draftValid ? null : "Endpoint must be a valid https:// URL (or http://localhost for local testing).",
+        saveEndpointPick: () => this.saveBugEndpoint(),
+        saveEndpointKeyDown: kd(() => this.saveBugEndpoint()),
+        testPick: () => this.testBugCapture(),
+        testKeyDown: kd(() => this.testBugCapture()),
+        showSendPending: endpointValid,
+        sendPendingLabel: s.bugUploading ? "Sending Reports..." : "Send Pending Reports Now (" + pendingN + ")",
+        sendPendingDisabled: s.bugUploading || pendingN === 0,
+        sendPendingStyle: { minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
+          border: "1px solid " + V.pri, borderRadius: V.rs, background: V.pri, color: V.onpri,
+          font: "700 11px/1 " + t.font, letterSpacing: ".14em", cursor: "pointer", textAlign: "center", padding: "0 8px",
+          opacity: (s.bugUploading || pendingN === 0) ? 0.5 : 1 },
+        sendPendingPick: () => this.sendBugPending(),
+        sendPendingKeyDown: kd(() => this.sendBugPending()),
+        lastUpload: s.bugLastUpload ? "Reporting: " + s.bugLastUpload : null,
+        lastExport: s.bugLastExport ? "Downloads: " + s.bugLastExport : null,
+        listTitle: "Captured Reports (" + filtered.length + ")",
+        hasReports: reps.length > 0,
+        saveAllPick: () => this.saveAllBugReports(),
+        saveAllKeyDown: kd(() => this.saveAllBugReports()),
+        clearAllPick: () => this.clearBugReports(),
+        clearAllKeyDown: kd(() => this.clearBugReports()),
+        filters,
+        empty: filtered.length === 0,
+        emptyText: "No bug reports captured yet. Any crash, ANR, shader error, or network failure will appear here automatically.",
+        cards,
       };
     })();
 
@@ -6296,7 +6862,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport,
+      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport, bugReports,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its
@@ -6787,6 +7353,10 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
       // D248 (A4 piece 3): the 24-row action list renders under the
       // diagram, on Settings only; the bind dialog is its own sheet.
       showBindings: scr === "Settings" && norm, bindings, bindDialog,
+      // D255 (M5 piece 2): the Automatic Bug Reporting panel +
+      // Captured Reports list render under the Diagnostics card
+      // list, on Diagnostics only.
+      showBugReports: scr === "Diagnostics" && norm,
       msgs, regions, invTree: invTreeVisible,
       invRecents: ["Sunset Lamp v3", "Roof Kit", "Hollywood LM", "Brass texture"]
         .map(name => ({ name, pick: () => this.notify(name + " — OPEN"), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.notify(name + " — OPEN"); } } })),

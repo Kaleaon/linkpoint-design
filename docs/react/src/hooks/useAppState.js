@@ -40,7 +40,12 @@ import {
   updateIsAvailable,
 } from "../data/update.js";
 import {
+  BUG_MAX_STORED_REPORTS,
   BUG_REPORT_EMAIL,
+  BUG_SAMPLE_REPORTS,
+  bugCanSaveSnapshot,
+  bugCaptureFromCompose,
+  bugIsValidEndpoint,
   bugReportCanSend,
 } from "../data/bugreport.js";
 import {
@@ -304,6 +309,30 @@ export function useAppState() {
   const [bugScene, setBugScene] = useState(true);
   const [bugSnap, setBugSnap] = useState(true);
   const [bugSent, setBugSent] = useState(false);
+  // D255 (M5 piece 2): the captured-reports store + the Automatic
+  // Bug Reporting settings — Android BugReportUi.kt's
+  // DiagnosticsAndBugReportsContent. Seeds are the shared
+  // BUG_SAMPLE_REPORTS (same three as vanilla); the three auto
+  // switches default to Android's shipped values (capture +
+  // auto-save on, auto-upload off — the endpoint is unset until the
+  // user saves one); bugLastUpload / bugLastExport are Android's
+  // lastUploadSummary / lastDownloadsExport lines; bugSeverityFilter
+  // is null (All) or a severity key; bugExpandedId is the one open
+  // card, or null.
+  const [bugReports, setBugReports] = useState(() =>
+    BUG_SAMPLE_REPORTS.map((r) => ({ ...r }))
+  );
+  const [bugAutoCapture, setBugAutoCapture] = useState(true);
+  const [bugAutoSave, setBugAutoSave] = useState(true);
+  const [bugAutoUpload, setBugAutoUpload] = useState(false);
+  const [bugEndpoint, setBugEndpoint] = useState("");
+  const [bugEndpointDraft, setBugEndpointDraft] = useState("");
+  const [bugUploading, setBugUploading] = useState(false);
+  const [bugLastUpload, setBugLastUpload] = useState(null);
+  const [bugLastExport, setBugLastExport] = useState(null);
+  const [bugSeverityFilter, setBugSeverityFilter] = useState(null);
+  const [bugExpandedId, setBugExpandedId] = useState(null);
+  const bugUpRef = useRef(null);
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -2367,12 +2396,183 @@ export function useAppState() {
     notify("Report ready — opening your email app to " + BUG_REPORT_EMAIL);
   }, [bugTitle, bugNotes, notify]);
 
+  // D255 (M5 piece 2): the captured-reports store + Automatic Bug
+  // Reporting settings. The modal's SAVE SNAPSHOT is Android's
+  // manual-panel submit — it captures the composed report into the
+  // list (it does not send mail) under Android's enable rule, then
+  // closes and clears the fields like Android's post-capture clear.
+  // The upload is simulated — the mockup has no endpoint to POST
+  // to — so a pending/failed report flips to SENT after a 1.2 s
+  // beat and the summary line records it; nothing here claims a real
+  // network send. Downloads export and the share sheet are the same
+  // kind of simulation: the toast names the file Android would
+  // write.
+  const saveBugSnapshot = useCallback(() => {
+    if (!bugCanSaveSnapshot(bugTitle, bugScene, bugSnap)) return;
+    const rep = bugCaptureFromCompose(
+      bugTitle,
+      bugNotes,
+      bugScene,
+      bugSnap,
+      Date.now()
+    );
+    setBugReports((prev) => [rep, ...prev].slice(0, BUG_MAX_STORED_REPORTS));
+    setBugOpen(false);
+    setBugSent(false);
+    setBugTitle("");
+    setBugNotes("");
+    setBugScene(true);
+    setBugSnap(true);
+    notify(
+      "Bug report saved with full diagnostics (" +
+        rep.sceneObjectCount.toLocaleString("en-US") +
+        " scene objs" +
+        (rep.hasSnapshot ? " + snapshot" : "") +
+        ")."
+    );
+  }, [bugTitle, bugNotes, bugScene, bugSnap, notify]);
+  const testBugCapture = useCallback(() => {
+    const now = Date.now();
+    const rep = {
+      id: "bug-" + String(now),
+      fingerprint: (now % 0xffffffff).toString(16).padStart(8, "0"),
+      title: "Diagnostic test bug report",
+      message:
+        "Triggered manually from Diagnostics to verify automatic bug capture and sanitization.",
+      severity: "non_fatal",
+      status: "pending",
+      occurrenceCount: 1,
+      timestampMs: now,
+      sceneObjectCount: 0,
+      sceneDrawnCount: 0,
+      hasScene: false,
+      hasSnapshot: false,
+      snapshotWidthPx: 0,
+      snapshotHeightPx: 0,
+      lastUploadError: null,
+      userNotes: "",
+      deviceModel: "Pixel 8",
+      androidVersion: "15",
+      abi: "arm64-v8a",
+      regionName: "Da Boom",
+      layoutPack: "terminal",
+      paletteName: "ink",
+      materialCount: 0,
+      stackTrace: "",
+      sceneReport: "",
+      breadcrumbs: [],
+    };
+    setBugReports((prev) => [rep, ...prev].slice(0, BUG_MAX_STORED_REPORTS));
+    notify("Captured sanitized test bug report.");
+  }, [notify]);
+  const saveBugEndpoint = useCallback(() => {
+    const draft = String(bugEndpointDraft || "");
+    if (draft.trim() !== "" && !bugIsValidEndpoint(draft)) return;
+    setBugEndpoint(draft.trim());
+    notify(
+      draft.trim() === ""
+        ? "Upload endpoint cleared."
+        : "Saved bug reporting endpoint."
+    );
+  }, [bugEndpointDraft, notify]);
+  const sendBugPending = useCallback(() => {
+    const n = bugReports.filter(
+      (r) => r.status === "pending" || r.status === "failed"
+    ).length;
+    if (bugUploading || !bugIsValidEndpoint(bugEndpoint) || n === 0) return;
+    setBugUploading(true);
+    notify("Sending " + n + " pending report(s) to reporting endpoint...");
+    bugUpRef.current = setTimeout(() => {
+      setBugReports((prev) =>
+        prev.map((r) =>
+          r.status === "pending" || r.status === "failed"
+            ? { ...r, status: "sent", lastUploadError: null }
+            : r
+        )
+      );
+      setBugUploading(false);
+      setBugLastUpload("Sent " + n + " report(s) to the reporting endpoint.");
+    }, 1200);
+  }, [bugReports, bugUploading, bugEndpoint, notify]);
+  const uploadBugReport = useCallback(
+    (id) => {
+      const rep = bugReports.find((r) => r.id === id);
+      if (!rep || rep.status === "sent" || !bugIsValidEndpoint(bugEndpoint))
+        return;
+      setBugReports((prev) =>
+        prev.map((r) =>
+          r.id === id ? { ...r, status: "sent", lastUploadError: null } : r
+        )
+      );
+      setBugLastUpload(
+        "Sent report " + rep.fingerprint + " to the reporting endpoint."
+      );
+      notify("Sent report " + rep.fingerprint + " to the reporting endpoint.");
+    },
+    [bugReports, bugEndpoint, notify]
+  );
+  const saveBugReport = useCallback(
+    (id) => {
+      const rep = bugReports.find((r) => r.id === id);
+      if (!rep) return;
+      const label =
+        "Saved to Downloads/Linkpoint/linkpoint-bug-" +
+        rep.fingerprint +
+        ".md";
+      setBugLastExport(label);
+      notify(label);
+    },
+    [bugReports, notify]
+  );
+  const saveAllBugReports = useCallback(() => {
+    if (bugReports.length === 0) return;
+    const label =
+      "Saved " + bugReports.length + " report(s) to Downloads/Linkpoint";
+    setBugLastExport(label);
+    notify(label);
+  }, [bugReports, notify]);
+  const copyBugReport = useCallback(
+    (id) => {
+      const rep = bugReports.find((r) => r.id === id);
+      if (!rep) return;
+      notify("Copied report " + rep.fingerprint + " to clipboard.");
+    },
+    [bugReports, notify]
+  );
+  const shareBugReport = useCallback(
+    (id) => {
+      const rep = bugReports.find((r) => r.id === id);
+      if (!rep) return;
+      notify("Sharing report " + rep.fingerprint + "…");
+    },
+    [bugReports, notify]
+  );
+  const deleteBugReport = useCallback(
+    (id) => {
+      const rep = bugReports.find((r) => r.id === id);
+      if (!rep) return;
+      setBugReports((prev) => prev.filter((r) => r.id !== id));
+      notify("Deleted report " + rep.fingerprint + ".");
+    },
+    [bugReports, notify]
+  );
+  const clearBugReports = useCallback(() => {
+    if (bugReports.length === 0) return;
+    setBugReports([]);
+    setBugSeverityFilter(null);
+    setBugExpandedId(null);
+    notify("Cleared all captured reports.");
+  }, [bugReports, notify]);
+
   // D253: clear the update timers if the app unmounts mid-check or
-  // mid-download, so a late tick cannot reopen the modal.
+  // mid-download, so a late tick cannot reopen the modal. D255: the
+  // bug-upload timer joins them, so a late tick cannot flip a report
+  // after unmount.
   useEffect(
     () => () => {
       if (updateCheckRef.current) clearTimeout(updateCheckRef.current);
       if (updateDlRef.current) clearInterval(updateDlRef.current);
+      if (bugUpRef.current) clearTimeout(bugUpRef.current);
     },
     []
   );
@@ -2797,6 +2997,17 @@ export function useAppState() {
       bugScene,
       bugSnap,
       bugSent,
+      bugReports,
+      bugAutoCapture,
+      bugAutoSave,
+      bugAutoUpload,
+      bugEndpoint,
+      bugEndpointDraft,
+      bugUploading,
+      bugLastUpload,
+      bugLastExport,
+      bugSeverityFilter,
+      bugExpandedId,
       navPeek,
       cPad,
       cHeld,
@@ -3050,10 +3261,27 @@ export function useAppState() {
       openBugReport,
       closeBugReport,
       sendBugReportEmail,
+      saveBugSnapshot,
+      testBugCapture,
+      saveBugEndpoint,
+      sendBugPending,
+      uploadBugReport,
+      saveBugReport,
+      saveAllBugReports,
+      copyBugReport,
+      shareBugReport,
+      deleteBugReport,
+      clearBugReports,
       setBugTitle,
       setBugNotes,
       setBugScene,
       setBugSnap,
+      setBugAutoCapture,
+      setBugAutoSave,
+      setBugAutoUpload,
+      setBugEndpointDraft,
+      setBugSeverityFilter,
+      setBugExpandedId,
       setExchangeRate,
       dispatchIntent,
       getEventBus,
