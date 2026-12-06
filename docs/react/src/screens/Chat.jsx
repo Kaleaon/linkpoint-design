@@ -525,7 +525,7 @@ export default function Chat() {
             aria-expanded={rosterOpen}
             style={{
               flex: "none",
-              height: "36px",
+              height: "44px",
               padding: "0 10px",
               display: "flex",
               alignItems: "center",

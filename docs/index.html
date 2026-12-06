@@ -686,7 +686,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   </div>
                   <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
                     <div style="{{ r.actWrap }}">
-                      <sc-for list="{{ r.acts }}" as="a" hint-placeholder-count="4">
+                      <sc-for list="{{ r.acts }}" as="a" hint-placeholder-count="5">
                         <div onClick="{{ a.pick }}" style="{{ a.style }}">{{ a.label }}</div>
                       </sc-for>
                     </div>
@@ -7452,7 +7452,7 @@ class Component extends DCLogic {
 
     const rList = rSrc.map(([name, dm, brg, meta, icon]) => {
       const id = name, tone = bandTone(dm), open = s.rOpen === id, menu = s.rMenu === id;
-      const acts = (objMode ? ["INSPECT", "TOUCH", "DERENDER", "TRACK"] : ["PROFILE", "IM", "TRACK", "TELEPORT TO"])
+      const acts = (objMode ? ["INSPECT", "TOUCH", "DERENDER", "TRACK"] : ["PROFILE", "IM", "TRACK", "TELEPORT TO", "OFFER TELEPORT"])
         .map(label => ({ label, style: actChip(null), pick: () => {
           this.setState({ rOpen: null });
           if (label === "TELEPORT TO") this.setState({ screen: "Map" });
