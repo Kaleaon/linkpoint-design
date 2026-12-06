@@ -3355,7 +3355,13 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   VAHER / PAY KIT SANDALWOOD, and the Objects detail PAY L$... — now
   open the modal instead (the pie's preset is not preselected;
   Transactions preselects 100 / 250; Objects carries the selected
-  object's real owner). The
+  object's real owner). D273 (D252 piece 2a) landed the vanilla
+  openers: a PAY L$ action on every Friends row, a Send Linden Dollars
+  card on Transactions with the same two resident picks and presets,
+  and a PAY L$ action on the Sunset Lamp v3 Objects row; openPay takes
+  the same optional preset React's openPayment takes, and a passed
+  preset survives the PayPriceReply fetch. The pie has no vanilla
+  counterpart — vanilla has no pie menu. The
   mockup's old static "Pay L$" system dialog is gone: it was a one-shot
   confirm whose primary button sent nothing and whose balance-after math
   was wrong (L$ 3,120 against a L$ 4,250 balance after L$ 450). Queued:

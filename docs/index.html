@@ -5558,16 +5558,23 @@ class Component extends DCLogic {
   // single tap: reviewPay only advances to CONFIRM, and confirmPay only
   // runs from CONFIRM with a valid evaluation (both buttons are also
   // disabled until valid — structural prevention).
-  openPay(target) {
+  // D273 (D252 piece 2a): vanilla openers — openPay takes the optional
+  // preset React openPayment takes (Transactions preselects 100 / 250);
+  // a passed preset survives the PayPriceReply fetch, the suggested
+  // custom is only pre-filled when no preset was passed.
+  openPay(target, preset) {
     const t = target || PAY_TARGETS.object;
-    this.setState({ payOpen: true, payTarget: t, payStep: "entry", payPreset: null,
+    const hasPreset = typeof preset === "number";
+    this.setState({ payOpen: true, payTarget: t, payStep: "entry", payPreset: hasPreset ? preset : null,
       payCustom: "", payNote: "", payError: null,
       payPriceState: t.kind === "object" ? "loading" : "ready", dialog: null });
     if (t.kind === "object") {
       clearTimeout(this.payT);
       this.payT = setTimeout(() => {
         if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
-        this.setState({ payPriceState: "ready", payCustom: paySuggestedCustom(this.state.payTarget) });
+        const next = { payPriceState: "ready" };
+        if (!hasPreset) next.payCustom = paySuggestedCustom(this.state.payTarget);
+        this.setState(next);
       }, 600);
     }
   }
@@ -7423,7 +7430,11 @@ class Component extends DCLogic {
         { sub: "SAVED", icon: "folder-archive", title: "Beach & Swimwear", right: "SAVED", body: "5 items · Boardshorts, sunglasses, sandals", actions: [{ label: "WEAR OUTFIT", pick: () => this.notify("Wearing Beach & Swimwear") }] },
       ],
       Objects: [
-        { sub: "NEARBY", icon: "box", title: "Sunset Lamp v3", right: "4 prims", body: "Owner: Kit Sandalwood · Scripted dimmer", actions: [{ label: "TOUCH", primary: true, pick: () => this.notify("Touched Sunset Lamp v3") }, { label: "INSPECT", pick: () => this.setSub("Objects", "INSPECT") }] },
+        // D273 (D252 piece 2a): the lamp row carries a PAY L$ opener into
+        // the confirmed modal on PAY_TARGETS.object (React Objects detail
+        // has the same PAY L$ action with the real owner); the door has no
+        // payPrice yet, so per-object payPrice stays queued.
+        { sub: "NEARBY", icon: "box", title: "Sunset Lamp v3", right: "4 prims", body: "Owner: Kit Sandalwood · Scripted dimmer", actions: [{ label: "TOUCH", primary: true, pick: () => this.notify("Touched Sunset Lamp v3") }, { label: "INSPECT", pick: () => this.setSub("Objects", "INSPECT") }, { label: "PAY L$", pick: () => this.openPay(PAY_TARGETS.object) }] },
         { sub: "NEARBY", icon: "door-closed", title: "Roof Access Door", right: "12 prims", body: "Owner: Da Boom Parcel · Auto-open script", actions: [{ label: "TOUCH", pick: () => this.notify("Door activated") }] },
         { sub: "NEARBY", icon: "armchair", title: "Lounge Chair Deluxe", right: "8 prims", body: "Owner: Nyx Vaher · 14 sit animations", actions: [{ label: "SIT", primary: true, pick: () => this.notify("Sat on Lounge Chair") }] },
         { sub: "NEARBY", icon: "trash-2", title: "Temp Build Platform", right: "1 prim", body: "Owner: Ruth Resident · Temporary object", actions: [{ label: "DEREZ / RETURN", dim: true, pick: () => this.notify("Derezzed Temp Build Platform") }] },
@@ -7448,6 +7459,13 @@ class Component extends DCLogic {
       // ALL lists every movement; PAYMENTS narrows to money leaving the account,
       // so the outgoing rows carry both tags and the incoming ones only ALL.
       Transactions: [
+        // D273 (D252 piece 2a): the send entry point — React sendLindenDollars
+        // dialog has no vanilla twin, so the two resident PAY picks live as
+        // card actions here (same labels and presets as React); the custom
+        // amount keypad pick is the queued SEND keypad recipient picker.
+        { sub: ["ALL", "PAYMENTS"], icon: "send", title: "Send Linden Dollars", body: "Send money to a resident — the confirmed payment modal opens, never a one-tap send.",
+          actions: [{ label: "PAY NYX VAHER (L$ 100)", primary: true, pick: () => this.openPay({ kind: "resident", name: "Nyx Vaher" }, 100) },
+            { label: "PAY KIT SANDALWOOD (L$ 250)", pick: () => this.openPay({ kind: "resident", name: "Kit Sandalwood" }, 250) }] },
         { sub: ["ALL"], icon: "arrow-down-left", title: "Received L$ 1,200", right: "5h ago", body: "From Marlowe Quill for “Roof Kit”", style: { borderColor: V.ok } },
         { sub: ["ALL", "PAYMENTS"], icon: "arrow-up-right", title: "Paid L$ 350", right: "Yesterday", body: "To Bay City Land Co. for Parcel Rent", style: { borderColor: V.sec } },
         { sub: ["ALL", "PAYMENTS"], icon: "arrow-up-right", title: "Paid L$ 500", right: "Sep 12", body: "To Kit Sandalwood for Sculpted Light Rig" },
@@ -7466,7 +7484,11 @@ class Component extends DCLogic {
         // Pending requests aren't friends yet, so they only belong on the unfiltered ALL view.
         ...(curTab === "ONLINE" || s.dismissed.friendReq ? [] : [{ icon: "user-plus", title: "Kit Sandalwood", right: "14:28", body: "“met you at the Bay City build jam”", style: { borderColor: V.sec2 },
           actions: [{ label: "DECLINE", dim: true, pick: () => this.dismiss("friendReq") }, { label: "ACCEPT", primary: true, pick: () => this.dismiss("friendReq") }] }]),
-        ...friendRows.filter(([, , online]) => curTab !== "ONLINE" || online).map(([n, m, online, rights]) => ({ title: n, body: m, icon: online ? "circle-dot" : "circle", right: online ? "IM" : "", rights })),
+        // D273 (D252 piece 2a): every friend row carries a PAY L$ opener
+        // into the confirmed modal (React Friends has the same per-friend
+        // PAY L$ action); residents need no PayPriceReply fetch.
+        ...friendRows.filter(([, , online]) => curTab !== "ONLINE" || online).map(([n, m, online, rights]) => ({ title: n, body: m, icon: online ? "circle-dot" : "circle", right: online ? "IM" : "", rights,
+          actions: [{ label: "PAY L$", pick: () => this.openPay({ kind: "resident", name: n }) }] })),
       ],
       Groups: [
         ...(s.dismissed.groupNotice ? [] : [{ sub: "GROUPS", icon: "megaphone", title: "Notice · Bay City Builders", right: "2h", body: "Build jam Saturday 14:00 SLT — landmark attached.", style: { borderColor: V.pri },
