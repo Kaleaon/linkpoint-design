@@ -501,8 +501,16 @@ export default function Chat() {
           gap: "8px",
         }}
       >
+        {/* D278 (B2 piece 2): the bar runs compact below 600dp — the
+            non-compact bar overflows its share of the GROUP top row at
+            flip width in every voice mode (measured: MUTED +26px,
+            SPEAKING +34px, PTT +112px past the 185px beside the
+            ROSTER button; PTT also overflows at phone width by 39px).
+            Compact drops the toggle label and shortens HOLD TO TALK
+            to HOLD, so all three modes fit with room for the channel
+            name to ellipsize. Tablet/desktop keep the full labels. */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <VoiceChatBar channelName={voiceChannel} />
+          <VoiceChatBar channelName={voiceChannel} compact={isMobile} />
         </div>
         {curTab === "GROUP" && (
           <button

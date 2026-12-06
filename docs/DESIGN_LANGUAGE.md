@@ -2156,6 +2156,48 @@ either renderer — so there is nothing to fix there. Still queued:
 the same no-ellipsis shape on the sweep-head and rule-head
 subtitle rows (unmeasured), and the remaining §15 candidates.
 
+**Landed — D278 (B2 piece 2).** The next four §15 rows were
+measured in the rendered DOM at phone (393dp), flip (320dp), and
+foldable (840dp, the narrowest split device) widths before
+anything was changed — three do not reproduce, one does, and
+only in the React port. The IM header (item 4) does not
+reproduce: the split detail pane's title (`flex:1`, wraps) +
+BLOCK/UNBLOCK (`flex:none`, 44px) sits inside the 44% pane at
+foldable width with the title painting nowhere near the button,
+in both label states — BLOCK and the longer UNBLOCK both measured
+inside the pane with zero tail-paint. The Radar rows (item 7) do
+not reproduce: the four vanilla action chips and six moderator
+chips all sit inside the frame on phone and flip, wrapping
+2+2 / 4+2, with zero label overflow — the chips wrap by
+construction in both renderers. The Area Search rows (item 8) do
+not reproduce: all eight rows sit inside the 200px panel on phone
+and flip, the name ellipsizes, and the TP button holds 44×44
+inside the panel — the name column is the flexible sibling, as
+the law requires. The group header (item 5) has no vanilla
+counterpart at all — no Back + name + Notices + Leave row exists
+in either renderer, and vanilla has no VoiceChatBar and no roster
+drawer (React-only, the D271 note) — so the GROUP screen's only
+horizontal strip is the chips strip, which scrolls by design
+(the ALL (8) chip lands fully visible at max scroll, the peeking
+chip is the scroll affordance, D257 class). But the React GROUP
+top row — VoiceChatBar (`flex:1`) + ROSTER (`flex:none`) — DOES
+reproduce at narrow widths, measured with the real font metrics,
+not estimated: beside the 103px ROSTER button the bar gets 185px
+at flip width (258px at phone), while its fixed chrome totals
+211px muted, 219px speaking, and 297px in PTT — overflowing by
+26px, 34px, and 112px at flip, and by 39px at phone in PTT
+alone. The fix is the bar's existing `compact` prop, now wired
+from Chat's `isMobile` (below 600dp, phone + flip): compact
+drops the mode-toggle label — the icon + its colour carry the
+mode and the aria-label carries the full wording — and shortens
+HOLD TO TALK to HOLD, so all three modes fit with room for the
+channel name to ellipsize (compact totals 159px muted, 146px
+speaking, 158px PTT at flip, against 185px available).
+Tablet/desktop keep the full labels. Two drifts noted, not fixed
+here: vanilla's Radar actions lack React's OFFER TELEPORT, and
+the ROSTER toggle is 36px tall in React (below the 44px floor)
+with no vanilla counterpart — both queued.
+
 **What this section does not do.** It mints no renderer code
 (`KButton` gains variant/size props in the adoption follow-up,
 not here); it fixes no B2 row beyond the stack-header title of

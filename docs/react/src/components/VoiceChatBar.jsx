@@ -82,9 +82,17 @@ export default function VoiceChatBar({
           size={16}
           style={{ color: isSpeaking ? V.onpriC : modeColor }}
         />
-        <span style={{ font: "700 10px/1 " + t.dfont, letterSpacing: ".1em" }}>
-          {modeLabel}
-        </span>
+        {/* D278 (B2 piece 2): the toggle label is dropped in compact
+            mode — at flip width the bar's fixed chrome (toggle + waves +
+            hold) exceeds the 185px the bar gets beside the ROSTER
+            button, and the label is the sheddable part: the icon + its
+            colour carry the mode, and the aria-label above carries the
+            full "Toggle voice mode: currently …" wording. */}
+        {!compact && (
+          <span style={{ font: "700 10px/1 " + t.dfont, letterSpacing: ".1em" }}>
+            {modeLabel}
+          </span>
+        )}
       </KInteractive>
 
       {/* Middle: Channel & Speaking wave bars */}
@@ -159,7 +167,13 @@ export default function VoiceChatBar({
             userSelect: "none",
           }}
         >
-          HOLD TO TALK
+          {/* D278 (B2 piece 2): compact shortens the hold label to
+              "HOLD" — "HOLD TO TALK" is the widest fixed control in the
+              bar (117px measured) and the PTT case overflows the flip
+              width by 112px with the full label. The aria-label above
+              still reads "Push to talk button", and the PTT toggle
+              beside it names the mode. */}
+          {compact ? "HOLD" : "HOLD TO TALK"}
         </KInteractive>
       ) : (
         <KInteractive
