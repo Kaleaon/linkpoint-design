@@ -568,6 +568,46 @@ export const HUDS = [
 ];
 export const HUD_DEFAULT = { ao: true, meter: true };
 
+// D261 (A-list item 11, piece 2): the O1 registry's animation_override
+// panel (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one
+// of the five worn HUDs above. It EDITS the override set the ZHAO II · AO
+// attachment applies: the attachment stays the compact in-world control
+// (its first cell is pri while the AO is on, surf2 while off); the panel
+// is the editor. Defaults are measured, not guessed: phone/tablet/desktop
+// (181, 414) sits zero-overlap against all five rendered HUD boxes
+// (dance renders to y=412 in vanilla, the fly column starts at y=576) —
+// the D217 method; flip (12, 180) is the measured compromise (D261
+// recovery): the flip scene is 320x404 and the two default closes sit
+// 154px apart (Combat 107, ZHAO 261) — 2px short of the 156px panel,
+// so no in-scene position covers zero closes. (12, 180) sits inside
+// the scene (bottom 336) and covers exactly one close, the ZHAO
+// attachment's own (the panel edits that attachment); the other four
+// stay reachable, and the panel drags/nudges per D216/D88 to reveal it.
+// The first draft's (12, 276) was wrong on both counts: it overflowed
+// the 404 scene bottom by 28px and covered Dance HUD v4's close.
+export const AO_PANEL = {
+  id: "aoPanel",
+  name: "ANIMATION OVERRIDE",
+  set: "ZHAO II · Default",
+  w: 200,
+  h: 156,
+  x: 181,
+  y: 414,
+  flipX: 12,
+  flipY: 180,
+};
+export const AO_SLOTS = [
+  { id: "stand", label: "STAND", anim: "ZHAO Stand 3" },
+  { id: "walk", label: "WALK", anim: "ZHAO Walk 2" },
+  { id: "run", label: "RUN", anim: "ZHAO Run 1" },
+  { id: "sit", label: "SIT", anim: "ZHAO Sit 2" },
+  { id: "ground", label: "GROUND SIT", anim: "ZHAO Ground Sit 1" },
+  { id: "fly", label: "FLY", anim: "ZHAO Fly 1" },
+  { id: "hover", label: "HOVER", anim: "ZHAO Hover 1" },
+  { id: "fall", label: "FALL", anim: "ZHAO Fall 1" },
+  { id: "typing", label: "TYPING", anim: "ZHAO Typing 1" },
+];
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

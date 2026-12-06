@@ -4,6 +4,9 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL } from "../data/content.js";
 import {
   HUDS,
+  AO_PANEL,
+  AO_SLOTS,
+  DEVICES,
   TARGETS,
   CSUB,
   subView,
@@ -15,6 +18,7 @@ import { GESTURES_ACTIVE, GESTURES_INVENTORY } from "../data/gestures.js";
 import { payTargetFromPie } from "../data/payment.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import FormSwitch from "../components/FormSwitch.jsx";
 import RadialPieMenu from "../components/RadialPieMenu.jsx";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
@@ -920,20 +924,270 @@ export default function World3D() {
                 boxSizing: "content-box",
               }}
             >
-              {Array.from({ length: n }, (_, i) => (
-                <span
-                  key={i}
-                  style={{
-                    background: i === 0 ? V.pri : V.surf2,
-                    opacity: i === 0 ? 0.95 : 0.75,
-                    border: "1px solid " + V.outv,
-                  }}
-                />
-              ))}
+              {Array.from({ length: n }, (_, i) => {
+                // D261: the AO attachment's first cell is pri while the
+                // override is on, surf2 while off — the live state the
+                // AO panel edits.
+                const on0 =
+                  i === 0 && !(h.id === "ao" && !state.aoEnabled);
+                return (
+                  <span
+                    key={i}
+                    style={{
+                      background: on0 ? V.pri : V.surf2,
+                      opacity: on0 ? 0.95 : 0.75,
+                      border: "1px solid " + V.outv,
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
         );
       })}
+
+      {/* D261: the AO panel (registry animation_override) — a floating
+          docked-model panel beside the worn HUDs, under the same chrome
+          contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+          24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS /
+          hudOn: it opens from the picker's LAYOUT PANELS section.
+          Minimised collapses to the bar (the registry's 48-dp header
+          strip, rendered here as the bar alone). The slot list scrolls
+          inside the fixed 156px panel; the set row + enable switch stay
+          visible. */}
+      {state.aoPanelOpen ? (
+        (() => {
+          const aoDef = DEVICES[state.device]?.keypad
+            ? { x: AO_PANEL.flipX, y: AO_PANEL.flipY }
+            : { x: AO_PANEL.x, y: AO_PANEL.y };
+          const aoPos = state.hudPos[AO_PANEL.id] || aoDef;
+          return (
+            <div
+              data-ao-panel="true"
+              onPointerDown={(e) => actions.hudDrag(AO_PANEL.id, e, aoDef)}
+              onKeyDown={(e) => actions.hudNudge(AO_PANEL.id, e, aoDef)}
+              tabIndex={0}
+              role="group"
+              aria-label={AO_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: aoPos.x + "px",
+                top: aoPos.y + "px",
+                width: AO_PANEL.w + "px",
+                height: state.aoMinimised ? "auto" : AO_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {AO_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleAoMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleAoMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={`Close ${AO_PANEL.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleAoPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleAoPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.aoMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {AO_PANEL.set}
+                    </span>
+                    <FormSwitch
+                      checked={state.aoEnabled}
+                      onChange={(v) => actions.setAoEnabled(v)}
+                      aria-label="Animation override enabled"
+                    />
+                  </div>
+                  <div
+                    style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+                  >
+                    {AO_SLOTS.map((sl) => {
+                      const active = state.aoActiveSlot === sl.id;
+                      return (
+                        <div
+                          key={sl.id}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minHeight: "44px",
+                            padding: "0 8px",
+                            borderBottom: "1px solid " + V.outv,
+                            opacity: state.aoEnabled ? 1 : 0.55,
+                          }}
+                        >
+                          <span
+                            style={{
+                              font: "700 10px/1 " + t.font,
+                              letterSpacing: ".1em",
+                              color: V.ink2,
+                              width: "64px",
+                              flex: "none",
+                            }}
+                          >
+                            {sl.label}
+                          </span>
+                          <span
+                            style={{
+                              flex: 1,
+                              font: "400 11px/1.3 " + t.font,
+                              color: active ? V.pri : V.ink,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {sl.anim}
+                          </span>
+                          <KInteractive
+                            as="span"
+                            label={"Play " + sl.anim}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              actions.playAoSlot(sl);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                actions.playAoSlot(sl);
+                              }
+                            }}
+                            role="button"
+                            aria-disabled={!state.aoEnabled}
+                            tabIndex={0}
+                            style={{
+                              width: "44px",
+                              height: "44px",
+                              flex: "none",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: V.rs,
+                              background: active ? V.pri : V.sec2,
+                              color: active
+                                ? V.onpri
+                                : ink(V.sec2, [V.bg, V.onpri, V.ink]),
+                              opacity: state.aoEnabled ? 1 : 0.45,
+                              cursor: "pointer",
+                            }}
+                          >
+                            <Icon name="play" size={16} />
+                          </KInteractive>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
 
       <KInteractive
         label="Open HUD picker"
@@ -1227,6 +1481,74 @@ export default function World3D() {
                 </KInteractive>
               );
             })}
+            {/* D261: LAYOUT PANELS — floating panels from the layout
+                registry, not worn HUDs. They open over the world view
+                with the same drag, clamp and close chrome; the row is a
+                navigation (it opens the panel and closes this sheet),
+                not a toggle. */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "9px",
+                margin: "12px 0 6px",
+              }}
+            >
+              <Icon name="layout-grid" size={17} style={{ color: V.pri }} />
+              <span
+                style={{
+                  flex: 1,
+                  font: "600 12px/1 " + t.font,
+                  letterSpacing: ".2em",
+                  color: V.pri,
+                }}
+              >
+                LAYOUT PANELS
+              </span>
+            </div>
+            <div
+              style={{
+                font: "400 11px/1.6 " + t.font,
+                color: V.ink2,
+                marginBottom: "6px",
+              }}
+            >
+              Panels from the layout registry — floating editors, not
+              attachments. Tap one to open it over the world view.
+            </div>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleAoPanel();
+              }}
+              label={
+                state.aoPanelOpen
+                  ? "Close animation override panel"
+                  : "Open animation override panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.aoPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="person-standing"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                ANIMATION OVERRIDE
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.aoPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
           </div>
         </div>
       ) : null}

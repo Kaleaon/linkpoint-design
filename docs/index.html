@@ -791,6 +791,36 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-for>
 
+              <!-- D261: the AO panel (registry animation_override) — a
+                   floating docked-model panel beside the worn HUDs, under
+                   the same chrome contract. The slot list scrolls inside
+                   the fixed panel height; minimise collapses to the bar. -->
+              <sc-if value="{{ aoPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-ao-panel="true" style="{{ aoPanel.style }}" onPointerDown="{{ aoPanel.down }}" onKeyDown="{{ aoPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ aoPanel.label }}">
+                  <div style="{{ aoPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ aoPanel.name }}</span>
+                    <span onClick="{{ aoPanel.minimise }}" onKeyDown="{{ aoPanel.minimiseKeyDown }}" style="{{ aoPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ aoPanel.hide }}" onKeyDown="{{ aoPanel.hideKeyDown }}" style="{{ aoPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! aoPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ aoPanel.setName }}</span>
+                    <span onClick="{{ aoPanel.enablePick }}" onKeyDown="{{ aoPanel.enableKeyDown }}" role="switch" aria-checked="{{ aoPanel.enabled }}" aria-label="Animation override enabled" tabindex="0" style="{{ aoPanel.toggleStyle }}"><span style="{{ aoPanel.knobStyle }}"></span></span>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ aoPanel.rows }}" as="ar" hint-placeholder-count="9">
+                      <div style="{{ ar.rowStyle }}">
+                        <span style="font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--ink2,#A7C8BC);width:64px;flex:none">{{ ar.label }}</span>
+                        <span style="flex:1;font:400 11px/1.3 var(--font,'JetBrains Mono');color:{{ ar.animColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ ar.anim }}</span>
+                        <span onClick="{{ ar.play }}" onKeyDown="{{ ar.playKeyDown }}" style="{{ ar.playStyle }}" role="button" aria-disabled="{{ ar.disabled }}" aria-label="Play {{ ar.anim }}" tabindex="0"><i data-lucide="play" style="width:16px;height:16px"></i></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -1963,6 +1993,21 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ hl.meta }}</span>
               </div>
             </sc-for>
+            <!-- D261: LAYOUT PANELS — floating panels from the layout
+                 registry, not worn HUDs. They open over the world view
+                 with the same drag, clamp and close chrome; the row is a
+                 navigation (it opens the panel and closes this sheet),
+                 not a toggle. -->
+            <div style="display:flex;align-items:center;gap:9px;margin:12px 0 6px">
+              <i data-lucide="layout-grid" style="width:17px;height:17px;color:var(--pri,#6CFF9A)"></i>
+              <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">LAYOUT PANELS</span>
+            </div>
+            <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:6px">Panels from the layout registry — floating editors, not attachments. Tap one to open it over the world view.</div>
+            <div onClick="{{ aoPickerRow.pick }}" onKeyDown="{{ aoPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ aoPickerRow.label }}" style="{{ aoPickerRow.rowStyle }}">
+              <i data-lucide="person-standing" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ aoPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ aoPickerRow.meta }}</span>
+            </div>
           </div>
         </div>
         </sc-if>
@@ -3451,6 +3496,37 @@ const HUDS = [
 ];
 const HUD_DEFAULT = { ao:true, meter:true };
 
+// D261 (A-list item 11, piece 2): the O1 registry's animation_override
+// panel (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one
+// of the five worn HUDs above. It EDITS the override set the ZHAO II · AO
+// attachment applies: the attachment stays the compact in-world control
+// (its first cell is pri while the AO is on, surf2 while off); the panel
+// is the editor. Defaults are measured, not guessed: phone/tablet/desktop
+// (181, 414) sits zero-overlap against all five rendered HUD boxes
+// (dance renders to y=412 in vanilla, the fly column starts at y=576) —
+// the D217 method; flip (12, 180) is the measured compromise (D261
+// recovery): the flip scene is 320x404 and the two default closes sit
+// 154px apart (Combat 107, ZHAO 261) — 2px short of the 156px panel,
+// so no in-scene position covers zero closes. (12, 180) sits inside
+// the scene (bottom 336) and covers exactly one close, the ZHAO
+// attachment's own (the panel edits that attachment); the other four
+// stay reachable, and the panel drags/nudges per D216/D88 to reveal it.
+// The first draft's (12, 276) was wrong on both counts: it overflowed
+// the 404 scene bottom by 28px and covered Dance HUD v4's close.
+const AO_PANEL = { id:"aoPanel", name:"ANIMATION OVERRIDE", set:"ZHAO II \u00b7 Default",
+  w:200, h:156, x:181, y:414, flipX:12, flipY:180 };
+const AO_SLOTS = [
+  { id:"stand",  label:"STAND",      anim:"ZHAO Stand 3" },
+  { id:"walk",   label:"WALK",       anim:"ZHAO Walk 2" },
+  { id:"run",    label:"RUN",        anim:"ZHAO Run 1" },
+  { id:"sit",    label:"SIT",        anim:"ZHAO Sit 2" },
+  { id:"ground", label:"GROUND SIT", anim:"ZHAO Ground Sit 1" },
+  { id:"fly",    label:"FLY",        anim:"ZHAO Fly 1" },
+  { id:"hover",  label:"HOVER",      anim:"ZHAO Hover 1" },
+  { id:"fall",   label:"FALL",       anim:"ZHAO Fall 1" },
+  { id:"typing", label:"TYPING",     anim:"ZHAO Typing 1" },
+];
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -3772,6 +3848,10 @@ class Component extends DCLogic {
       // 4-option list — "Balanced" maps to Mid per GraphicsPreset.byKey.
       maxObjects: "1000", lodFactor: "1.25×", shadowScale: "1.00×", vram: "256 MB" },
     cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, target: null, targetPicker: false, navPeek: false,
+    // D261: the AO panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under AO_PANEL.id, the AO
+    // is on, and the avatar is standing.
+    aoPanelOpen: false, aoEnabled: true, aoActiveSlot: "stand", aoMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4010,8 +4090,11 @@ class Component extends DCLogic {
   }
   // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
   // D216: clamped so the whole panel stays inside the scene.
-  hudDrag(id, e) {
-    const start = this.state.hudPos[id] || { x: (HUDS.find(h => h.id === id) || {}).x || 12, y: (HUDS.find(h => h.id === id) || {}).y || 90 };
+  // D261: def is the caller's default position (the AO panel's, which is
+  // not a HUDS entry); HUD panels keep the HUDS lookup.
+  hudDrag(id, e, def) {
+    const found = def || (HUDS.find(h => h.id === id) || {});
+    const start = this.state.hudPos[id] || { x: found.x || 12, y: found.y || 90 };
     const sx = e.clientX, sy = e.clientY;
     const b = this.hudClampBounds(e.currentTarget);
     const move = (ev) => this.setState(s => ({ hudPos: { ...s.hudPos, [id]: this.hudClampPos(start.x + (ev.clientX - sx), start.y + (ev.clientY - sy), b) } }));
@@ -4023,12 +4106,13 @@ class Component extends DCLogic {
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
   // D216: clamped the same as a pointer drag, so a keyboard nudge can
   // never push a panel off-screen either.
-  hudNudge(id, e) {
+  // D261: def0 is the caller's default position (the AO panel's).
+  hudNudge(id, e, def0) {
     const step = e.shiftKey ? 1 : 10;
     const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
     if (!d) return;
     e.preventDefault(); e.stopPropagation();
-    const def = HUDS.find(h => h.id === id) || {};
+    const def = def0 || HUDS.find(h => h.id === id) || {};
     const b = this.hudClampBounds(e.currentTarget);
     this.setState(s => {
       const cur = s.hudPos[id] || { x: def.x || 12, y: def.y || 90 };
@@ -4036,6 +4120,18 @@ class Component extends DCLogic {
     });
   }
   toggleHud(id) { this.setState(s => ({ hudOn: { ...s.hudOn, [id]: !s.hudOn[id] } })); }
+
+  // D261: the AO panel — open/close (explicit value or flip), enable,
+  // and slot preview. Play notifies like the Gestures sheet (the mockup
+  // has no avatar to animate) and marks the slot active; it is a no-op
+  // while the AO is off, and the button carries aria-disabled there.
+  toggleAoPanel(force) { this.setState(s => ({ aoPanelOpen: force !== undefined ? force : !s.aoPanelOpen })); }
+  setAoEnabled(on) { this.setState({ aoEnabled: on }); }
+  playAoSlot(sl) {
+    if (!this.state.aoEnabled) return;
+    this.setState({ aoActiveSlot: sl.id });
+    this.notify("Playing " + sl.anim);
+  }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -7558,7 +7654,9 @@ class Component extends DCLogic {
           boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
         barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri },
         bodyStyle: { display: "grid", gridTemplateColumns: "repeat(" + hudCols[h.kind] + ",1fr)", gap: "3px", padding: "5px", height: (h.h - 26) + "px" },
-        cells: Array.from({ length: n }, (_, i) => ({ background: i === 0 ? V.pri : V.surf2, opacity: i === 0 ? .95 : .75, border: "1px solid " + V.outv })),
+        // D261: the AO attachment's first cell is pri while the override
+        // is on, surf2 while off — the live state the AO panel edits.
+        cells: Array.from({ length: n }, (_, i) => { const on0 = i === 0 && !(h.id === "ao" && !s.aoEnabled); return { background: on0 ? V.pri : V.surf2, opacity: on0 ? .95 : .75, border: "1px solid " + V.outv }; }),
       };
     });
     const hudList = HUDS.map(h => ({
@@ -7569,6 +7667,64 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.hudOn[h.id] ? V.ink : V.ink2 },
     }));
+    // D261: the AO panel — a floating docked-model panel (registry
+    // animation_override), rendered beside the worn HUDs under the same
+    // chrome contract: drag-by-title-bar, keyboard nudge, whole-panel
+    // clamp, 24x24 close, 44px rows, focus-visible ring. It is NOT in
+    // HUDS/hudOn: it opens from the picker's LAYOUT PANELS section.
+    // Minimised collapses to the bar (the registry's 48-dp header strip,
+    // rendered here as the bar alone). The slot list scrolls inside the
+    // fixed 156px panel; the set row + enable switch stay visible.
+    const aoDef = this.D().keypad ? { x: AO_PANEL.flipX, y: AO_PANEL.flipY } : { x: AO_PANEL.x, y: AO_PANEL.y };
+    const aoPos = s.hudPos[AO_PANEL.id] || aoDef;
+    const aoPanel = s.aoPanelOpen ? {
+      name: AO_PANEL.name,
+      down: (e) => this.hudDrag(AO_PANEL.id, e, aoDef),
+      keyDown: (e) => this.hudNudge(AO_PANEL.id, e, aoDef),
+      label: AO_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleAoPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleAoPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ aoMinimised: !st.aoMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ aoMinimised: !st.aoMinimised })); } },
+      minimised: s.aoMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: aoPos.x + "px", top: aoPos.y + "px", width: AO_PANEL.w + "px",
+        height: s.aoMinimised ? "auto" : AO_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: AO_PANEL.set,
+      enabled: s.aoEnabled,
+      enablePick: () => this.setAoEnabled(!s.aoEnabled),
+      enableKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setAoEnabled(!s.aoEnabled); } },
+      toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: s.aoEnabled ? V.priC : V.surf2 },
+      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: s.aoEnabled ? "translateX(18px)" : "translateX(0)", background: s.aoEnabled ? V.onpriC : V.ink2, transition: "transform .18s ease" },
+      rows: AO_SLOTS.map(sl => ({
+        id: sl.id, label: sl.label, anim: sl.anim, active: s.aoActiveSlot === sl.id, disabled: !s.aoEnabled,
+        animColor: s.aoActiveSlot === sl.id ? V.pri : V.ink,
+        play: () => this.playAoSlot(sl),
+        playKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.playAoSlot(sl); } },
+        rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+          borderBottom: "1px solid " + V.outv, opacity: s.aoEnabled ? 1 : .55 },
+        playStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+          borderRadius: V.rs, background: s.aoActiveSlot === sl.id ? V.pri : V.sec2,
+          color: s.aoActiveSlot === sl.id ? V.onpri : this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+          opacity: s.aoEnabled ? 1 : .45, cursor: "pointer" },
+      })),
+    } : null;
+    // D261: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the AO panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const aoPickerRow = {
+      name: "ANIMATION OVERRIDE",
+      meta: s.aoPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.aoPanelOpen ? "Close animation override panel" : "Open animation override panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleAoPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleAoPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.aoPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -8374,7 +8530,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

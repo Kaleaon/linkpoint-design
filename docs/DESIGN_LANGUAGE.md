@@ -1059,7 +1059,7 @@ the four the plan names first, then the rest in registry order.
 
 | id | title | Design status |
 | --- | --- | --- |
-| `animation_override` | ANIMATION OVERRIDE (AO) | Not designed yet — first in the queue |
+| `animation_override` | ANIMATION OVERRIDE (AO) | Designed — D261 (first) |
 | `poser` | POSER | Not designed yet — second |
 | `photo_tools` | PHOTO TOOLS | Not designed yet — third |
 | `material_editor` | MATERIAL EDITOR | Not designed yet — fourth |
@@ -1090,6 +1090,71 @@ focus-visible ring — the same chrome every floating panel in this
 repo already carries. Their default position, size, and contents
 are each cycle's own design, recorded in that cycle's section, not
 decided here.
+
+#### The AO panel (D261)
+
+The registry's `animation_override` is the **editor** for the
+override set the ZHAO II · AO attachment applies — the two are
+related, not merged. The attachment stays the compact in-world
+control: its first cell is pri while the AO is on, surf2 while off,
+so the attachment always shows the live state the panel edits.
+Opening the panel does not hide the attachment; both can be open,
+and the defaults below are measured so the panel covers no other
+panel's close × (the D115 rule).
+
+- **Contents.** One override set, `ZHAO II · Default`, with nine
+  slots — Stand (`ZHAO Stand 3`), Walk (`ZHAO Walk 2`), Run
+  (`ZHAO Run 1`), Sit (`ZHAO Sit 2`), Ground sit
+  (`ZHAO Ground Sit 1`), Fly (`ZHAO Fly 1`), Hover
+  (`ZHAO Hover 1`), Fall (`ZHAO Fall 1`), Typing
+  (`ZHAO Typing 1`). The set row carries the set name and the AO
+  enable switch; each slot row carries its label, its animation
+  name, and a 44×44 play button. Playing a slot notifies
+  (`Playing <anim>`, the Gestures-sheet precedent — the mockup has
+  no avatar to animate) and marks that slot active (pri). The
+  enable switch off dims the rows, disables play, and flips the
+  attachment's first cell to surf2.
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×156: bar + set row
+  + a scrolling slot list (~1.7 rows visible — the scroll is the
+  design, the panel stays compact).
+- **Default position.** Phone/tablet/desktop `(181, 414)` —
+  zero-overlap against all five rendered HUD boxes (dance renders
+  to y=412 in vanilla, the fly column starts at y=576). Flip
+  `(12, 180)` — the flip scene is 320×404 (measured, not the
+  436 the first draft assumed) and holds no 200×156 free
+  rectangle with all five HUDs on. Worse, zero-cover is
+  impossible at this size: the two default closes sit 154px
+  apart (Combat 107, ZHAO 261), 2px short of the 156px panel,
+  so every in-scene position covers at least one close ×
+  (proven by measurement, D261 recovery). `(12, 180)` sits
+  inside the scene (bottom 336) and covers exactly one close,
+  the ZHAO attachment's own — the panel edits that attachment,
+  so it is the most forgivable one to cover; the other four
+  stay reachable, and the panel drags/nudges per D216/D88 to
+  reveal it. One more flip close is covered for a different,
+  pre-existing reason: Dance HUD v4's close × sits under the
+  D250 Gestures chip's count badge on the 320-wide scene,
+  whether or not the AO panel is open (proven by the first
+  draft's `(12, 276)` run, where the AO panel did not reach
+  it) — a D250 follow-up, queued, not fixed here. The first draft's `(12, 276)` was wrong on both
+  counts: it overflowed the 404 scene bottom by 28px and
+  covered Dance HUD v4's close ×.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the ANIMATION OVERRIDE row is a navigation, not a
+  toggle — it opens the panel and closes the picker explicitly in
+  both renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239).
+- **No Android ground truth.** No AnimationOverride/AO UI exists
+  in Linkpoint-Android (checked at the D261 cycle — the android
+  seed holds no such surface), so this panel is designed from the
+  registry entry + the SL AO convention, not ported.
 
 ---
 

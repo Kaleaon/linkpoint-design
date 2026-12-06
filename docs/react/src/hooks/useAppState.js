@@ -6,6 +6,8 @@ import { DEVICES,
   FLOATERS,
   HUD_DEFAULT,
   HUDS,
+  AO_PANEL,
+  AO_SLOTS,
   CBTN,
   GRIDS,
   SUBVIEW_PARENT,
@@ -272,6 +274,13 @@ export function useAppState() {
   const [hudOn, setHudOn] = useState({ ...HUD_DEFAULT });
   const [hudPos, setHudPos] = useState({});
   const [hudPicker, setHudPicker] = useState(false);
+  // D261: the AO panel — closed by default (FLOATING, closed per the
+  // registry); its position lives in hudPos under AO_PANEL.id, the AO
+  // is on, and the avatar is standing.
+  const [aoPanelOpen, setAoPanelOpen] = useState(false);
+  const [aoEnabled, setAoEnabled] = useState(true);
+  const [aoActiveSlot, setAoActiveSlot] = useState("stand");
+  const [aoMinimised, setAoMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -1883,11 +1892,14 @@ export function useAppState() {
       : { x, y };
   // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
   // D216: clamped so the whole panel stays inside the scene.
+  // D261: def is the caller's default position (the AO panel's, which is
+  // not a HUDS entry); HUD panels keep the HUDS lookup.
   const hudDrag = useCallback(
-    (id, e) => {
+    (id, e, def) => {
+      const found = def || HUDS.find((h) => h.id === id) || {};
       const start = hudPos[id] || {
-        x: (HUDS.find((h) => h.id === id) || {}).x || 12,
-        y: (HUDS.find((h) => h.id === id) || {}).y || 90,
+        x: found.x || 12,
+        y: found.y || 90,
       };
       const sx = e.clientX,
         sy = e.clientY;
@@ -1913,13 +1925,14 @@ export function useAppState() {
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
   // D216: clamped the same as a pointer drag, so a keyboard nudge can
   // never push a panel off-screen either.
-  const hudNudge = useCallback((id, e) => {
+  // D261: def0 is the caller's default position (the AO panel's).
+  const hudNudge = useCallback((id, e, def0) => {
     const step = e.shiftKey ? 1 : 10;
     const d = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }[e.key];
     if (!d) return;
     e.preventDefault();
     e.stopPropagation();
-    const def = HUDS.find((h) => h.id === id) || {};
+    const def = def0 || HUDS.find((h) => h.id === id) || {};
     const b = hudClampBounds(e.currentTarget);
     setHudPos((s) => {
       const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
@@ -1929,6 +1942,24 @@ export function useAppState() {
   const toggleHud = useCallback(
     (id) => setHudOn((s) => ({ ...s, [id]: !s[id] })),
     []
+  );
+
+  // D261: the AO panel — open/close (explicit value or flip), minimise,
+  // and slot preview. Play notifies like the Gestures sheet (the mockup
+  // has no avatar to animate) and marks the slot active; it is a no-op
+  // while the AO is off.
+  const toggleAoPanel = useCallback(
+    (force) => setAoPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleAoMinimise = useCallback(() => setAoMinimised((s) => !s), []);
+  const playAoSlot = useCallback(
+    (sl) => {
+      if (!aoEnabled) return;
+      setAoActiveSlot(sl.id);
+      notify("Playing " + sl.anim);
+    },
+    [aoEnabled, notify]
   );
 
   // Keyboard move for a floater (D105): the panel div is mouse-only
@@ -3546,6 +3577,10 @@ export function useAppState() {
       hudOn,
       hudPos,
       hudPicker,
+      aoPanelOpen,
+      aoEnabled,
+      aoActiveSlot,
+      aoMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3748,6 +3783,10 @@ export function useAppState() {
       hudDrag,
       hudNudge,
       toggleHud,
+      toggleAoPanel,
+      setAoEnabled,
+      playAoSlot,
+      toggleAoMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,
