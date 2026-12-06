@@ -33,6 +33,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import BalancePill from "./BalancePill.jsx";
 
 // The pivot's peer sections, in order. Screens are the mockup's own names;
 // ids are the Ktheme PIVOT_SECTIONS ids (lowercase, one or two words).
@@ -327,17 +328,30 @@ export default function PivotHeader({ subtitle = "" }) {
           )}
         </div>
       </div>
-      {subtitle ? (
-        <div
+      {/* The subtitle row always renders — the balance pill lives here,
+          and the vanilla pivot head renders its subtitle row (and the
+          pill) even when the subtitle is empty (3D View), so this must
+          too, or the two renderers disagree on where the pill is. */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          marginTop: `${s.subtitleGap}px`,
+        }}
+      >
+        <span
           style={{
+            flex: 1,
+            minWidth: 0,
             font: `300 ${s.subtitle}px/1.4 ${FONT_STACK}`,
             color: V.ink2,
-            marginTop: `${s.subtitleGap}px`,
           }}
         >
           {subtitle}
-        </div>
-      ) : null}
+        </span>
+        <BalancePill />
+      </div>
     </div>
   );
 }

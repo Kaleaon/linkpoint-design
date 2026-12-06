@@ -4,6 +4,7 @@ import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { HEAD } from "../data/content.js";
 import Icon from "./Icon.jsx";
+import BalancePill from "./BalancePill.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
@@ -164,6 +165,7 @@ function StackHead({ title, subtitle, scr }) {
             </KInteractive>
           ))
         : null}
+      <BalancePill />
     </div>
   );
 }
@@ -296,13 +298,24 @@ function SweepHead({ title, subtitle, scr }) {
       <div
         style={{
           flex: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
           padding: "0 12px 8px",
-          font: "400 11px/1.4 " + t.font,
-          letterSpacing: ".06em",
-          color: V.ink2,
         }}
       >
-        {subtitle}
+        <span
+          style={{
+            flex: 1,
+            minWidth: 0,
+            font: "400 11px/1.4 " + t.font,
+            letterSpacing: ".06em",
+            color: V.ink2,
+          }}
+        >
+          {subtitle}
+        </span>
+        <BalancePill />
       </div>
     </>
   );
@@ -435,13 +448,24 @@ function RuleHead({ title, subtitle, scr }) {
       </div>
       <div
         style={{
-          textAlign: "center",
-          font: "400 10px/1.4 " + t.font,
-          letterSpacing: ".16em",
-          color: V.ink2,
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
         }}
       >
-        {subtitle}
+        <span
+          style={{
+            flex: 1,
+            minWidth: 0,
+            textAlign: "center",
+            font: "400 10px/1.4 " + t.font,
+            letterSpacing: ".16em",
+            color: V.ink2,
+          }}
+        >
+          {subtitle}
+        </span>
+        <BalancePill />
       </div>
       <div style={{ height: "1px", background: V.outv, marginTop: "12px" }} />
     </div>
@@ -566,6 +590,7 @@ function EditorialHead({ title, subtitle, scr }) {
                   <Icon name={hi.icon} size={15} />
                 </div>
               ))}
+            <BalancePill />
           </div>
         )}
       </div>

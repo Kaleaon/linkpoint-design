@@ -439,7 +439,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <span style="font:600 20px/1 var(--dfont,'Antonio');letter-spacing:.12em;color:var(--pri,#F2A65A);flex:none">{{ title }}</span>
             <span style="width:38px;height:14px;background:var(--pri,#F2A65A);border-radius:0 7px 7px 0;flex:none"></span>
           </div>
-          <div style="flex:none;padding:0 12px 8px;font:400 11px/1.4 var(--font,'Antonio');letter-spacing:.06em;color:var(--ink2,#D0B3E6)">{{ subtitle }}</div>
+          <div style="flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 8px">
+            <span style="flex:1;min-width:0;font:400 11px/1.4 var(--font,'Antonio');letter-spacing:.06em;color:var(--ink2,#D0B3E6)">{{ subtitle }}</span>
+            <div onClick="{{ balancePill.pick }}" onKeyDown="{{ balancePill.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ balancePill.ariaLabel }}" style="{{ balancePill.style }}"><span>{{ balancePill.label }}</span></div>
+          </div>
           </sc-if>
 
           <sc-if value="{{ hasHeader }}" hint-placeholder-val="{{ true }}">
@@ -459,6 +462,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div onClick="{{ hi.pick }}" onKeyDown="{{ hi.pickKeyDown }}" style="width:44px;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);display:flex;align-items:center;justify-content:center;color:var(--pri,#6CFF9A);cursor:pointer" role="button" aria-label="{{ hi.label }}" tabindex="0"><i data-lucide="{{ hi.icon }}" style="width:18px;height:18px"></i></div>
             </sc-for>
             </sc-if>
+            <div onClick="{{ balancePill.pick }}" onKeyDown="{{ balancePill.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ balancePill.ariaLabel }}" style="{{ balancePill.style }}"><span>{{ balancePill.label }}</span></div>
           </div>
           </sc-if>
 
@@ -467,7 +471,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <span style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink,#F0F8FF)">{{ pivotTitle }}</span>
             <span onClick="{{ pivotNextPick }}" onKeyDown="{{ pivotNextKeyDown }}" role="button" tabindex="0" aria-label="Next screen" style="flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4;cursor:pointer">{{ pivotNext }}</span>
           </div>
-          <div style="flex:none;padding:2px 16px 10px;font:300 12px/1.4 var(--font,'Open Sans');color:var(--ink2,#B8CAD6)">{{ subtitle }}</div>
+          <div style="flex:none;display:flex;align-items:center;gap:8px;padding:2px 16px 10px">
+            <span style="flex:1;min-width:0;font:300 12px/1.4 var(--font,'Open Sans');color:var(--ink2,#B8CAD6)">{{ subtitle }}</span>
+            <div onClick="{{ balancePill.pick }}" onKeyDown="{{ balancePill.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ balancePill.ariaLabel }}" style="{{ balancePill.style }}"><span>{{ balancePill.label }}</span></div>
+          </div>
           </sc-if>
 
           <sc-if value="{{ isRuleHead }}" hint-placeholder-val="{{ false }}">
@@ -475,14 +482,20 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <div style="height:1px;background:var(--pri,#D4AF37)"></div>
             <div style="height:3px;border-bottom:1px solid var(--pri,#D4AF37)"></div>
             <div style="text-align:center;padding:12px 0 10px;font:600 15px/1.1 var(--dfont,'Jost');letter-spacing:var(--tls,.35em);color:var(--pri,#D4AF37);text-indent:var(--tls,.35em)">{{ title }}</div>
-            <div style="text-align:center;font:400 10px/1.4 var(--font,'Jost');letter-spacing:.16em;color:var(--ink2,#C9BDA2)">{{ subtitle }}</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="flex:1;min-width:0;text-align:center;font:400 10px/1.4 var(--font,'Jost');letter-spacing:.16em;color:var(--ink2,#C9BDA2)">{{ subtitle }}</span>
+              <div onClick="{{ balancePill.pick }}" onKeyDown="{{ balancePill.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ balancePill.ariaLabel }}" style="{{ balancePill.style }}"><span>{{ balancePill.label }}</span></div>
+            </div>
             <div style="height:1px;background:var(--outv,#4B4332);margin-top:12px"></div>
           </div>
           </sc-if>
 
           <sc-if value="{{ isPressHead }}" hint-placeholder-val="{{ false }}">
           <div style="flex:none;padding:18px 18px 10px;border-bottom:2px solid var(--ink,#2C2C2C)">
-            <div style="font:600 27px/1.12 var(--font,'Source Serif 4');letter-spacing:-.01em;color:var(--ink,#2C2C2C);text-transform:capitalize">{{ title }}</div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="flex:1;min-width:0;font:600 27px/1.12 var(--font,'Source Serif 4');letter-spacing:-.01em;color:var(--ink,#2C2C2C);text-transform:capitalize">{{ title }}</span>
+              <div onClick="{{ balancePill.pick }}" onKeyDown="{{ balancePill.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ balancePill.ariaLabel }}" style="{{ balancePill.style }}"><span>{{ balancePill.label }}</span></div>
+            </div>
             <div style="font:400 12px/1.5 var(--font,'Source Serif 4');color:var(--ink2,#454545);margin-top:6px;max-width:46ch">{{ subtitle }}</div>
           </div>
           </sc-if>
@@ -2659,6 +2672,59 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D274 (D252 piece 2b): the Balance & Payments dialog — Android
+         BalanceAndPaymentsDialog (LindenPaymentModal.kt at f1b4c402).
+         Same sheet shape as the payment modal: role=dialog, aria-modal,
+         focus trap, Escape; CLOSE is data-primary (no destructive
+         action lives here, so Close is the safe default). The balance
+         card Refresh re-asserts the session balance; the notices
+         list is the session PaymentNotice log (seeded with the Marlowe
+         receipt the Transactions screen asserts). -->
+    <sc-if value="{{ bal }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div data-balance-modal role="dialog" aria-modal="true" aria-labelledby="bal-dialog-title" aria-describedby="bal-dialog-desc" tabindex="-1" style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="{{ bal.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ bal.kind }}</span>
+          <span onClick="{{ bal.closePick }}" role="button" tabindex="0" onKeyDown="{{ bal.closeKeyDown }}" aria-label="Close dialog" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="bal-dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ bal.title }}</div>
+        <div id="bal-dialog-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ bal.subtitle }}</div>
+        <div style="margin-top:12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px 12px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1;min-width:0">
+              <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC)">Current Balance</div>
+              <div style="font:700 20px/1.2 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A)">{{ bal.balanceText }}</div>
+            </div>
+            <span onClick="{{ bal.refreshPick }}" onKeyDown="{{ bal.refreshKeyDown }}" role="button" tabindex="0" aria-label="Refresh L$ balance" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--pri,#6CFF9A);cursor:pointer"><i data-lucide="refresh-cw" style="width:18px;height:18px"></i></span>
+          </div>
+        </div>
+        <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">{{ bal.noticesTitle }}</div>
+        <sc-if value="{{ bal.isEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ bal.emptyText }}</div>
+        </sc-if>
+        <sc-for list="{{ bal.noticeRows }}" as="nr" hint-placeholder-count="1">
+          <div style="border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:8px 12px;margin-top:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font:600 12.5px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ nr.name }}</span>
+              <span style="font:700 13px/1.35 var(--font,'JetBrains Mono');color:{{ nr.amountColor }};flex:none">{{ nr.signed }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">
+              <span style="display:flex;align-items:center;gap:4px;font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><i data-lucide="{{ nr.statusIcon }}" style="width:14px;height:14px;color:{{ nr.statusColor }}"></i>{{ nr.meta }}</span>
+              <span style="font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);flex:none">{{ nr.time }}</span>
+            </div>
+            <sc-if value="{{ nr.hasDetail }}" hint-placeholder-val="{{ false }}">
+              <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:3px">{{ nr.detail }}</div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+          <div onClick="{{ bal.closePick }}" onKeyDown="{{ bal.closeKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ bal.closeStyle }}">CLOSE</div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
     <!-- D253 (M4, item 8): the app self-update popup — Android
          UpdateUiState (Available / Downloading / NeedsInstallPermission /
          Failed). Same sheet shape as the payment modal: role=dialog,
@@ -4759,6 +4825,14 @@ class Component extends DCLogic {
     // after ~600ms in openPay.
     payOpen: false, payTarget: null, payStep: "entry", payPreset: null, payCustom: "", payNote: "",
     payBalance: 4250, payPriceState: "ready", payError: null,
+    // D274 (D252 piece 2b): the session payment-notice log Android's
+    // BalanceAndPaymentsDialog reads (LindenPaymentModal.kt at
+    // f1b4c402). Seeded with the session's latest receipt — the
+    // Transactions screen's LAST PAYMENT, +L$ 1,200 from Marlowe Quill
+    // for "Roof Kit" (TX-84920412, Today 14:32 SLT, Settled); confirmed
+    // payments append here in confirmPay with their balance-after.
+    balOpen: false,
+    payNotices: [{ id: "n-marlow-1200", time: "14:32:07", status: "RECEIVED", direction: "INCOMING", amount: 1200, targetName: "Marlowe Quill", isResident: true, ownerName: "", balanceAfter: 4250, detail: "Roof Kit" }],
     // D253 (M4, item 8): the app self-update popup — Android's
     // UpdateUiState. updateOpen gates the sheet; updateState is
     // "idle" | "checking" | "uptodate" | "available" | "downloading" |
@@ -5424,6 +5498,9 @@ class Component extends DCLogic {
     // unless the user is typing in its amount/note field, where Back
     // cancels the edit instead (D239 rule).
     if (this.state.payOpen && !this.state.textEntry) { this.closePay(); return; }
+    // D274 (D252 piece 2b): RSK closes the Balance & Payments dialog —
+    // it has no text inputs, so no text-entry branch is needed.
+    if (this.state.balOpen) { this.closeBalance(); return; }
     // D259 (P4): the upload studio is the topmost overlay too — RSK
     // dismisses it, unless a text edit is in flight (then RSK cancels
     // the edit, the textEntry branch below). React has this branch;
@@ -5498,6 +5575,15 @@ class Component extends DCLogic {
     // a no-op (D239), so the branch yields while the amount/note field
     // has focus.
     if (this.state.payOpen && !this.state.textEntry) {
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      const primary = dlg && dlg.querySelector('[data-primary="true"]');
+      if (primary && typeof primary.click === "function") primary.click();
+      return;
+    }
+    // D274 (D252 piece 2b): LSK clicks the balance dialog's
+    // data-primary — CLOSE, its only action (no destructive action
+    // lives in this dialog, so Close is the safe default).
+    if (this.state.balOpen) {
       const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
       const primary = dlg && dlg.querySelector('[data-primary="true"]');
       if (primary && typeof primary.click === "function") primary.click();
@@ -5579,6 +5665,16 @@ class Component extends DCLogic {
     }
   }
   closePay() { clearTimeout(this.payT); this.setState({ payOpen: false, payTarget: null, payStep: "entry", payError: null }); }
+  // D274 (D252 piece 2b): the Balance & Payments dialog — Android
+  // BalanceAndPaymentsDialog (LindenPaymentModal.kt at f1b4c402),
+  // opened by tapping the top-bar L$ pill. Open/close join the
+  // dialogFocusSync rule (focus lands on CLOSE, returns to the pill);
+  // Escape / RSK / LSK follow the pay-modal branches. Refresh
+  // re-asserts the session balance with the pay modal's "Balance
+  // synced" acknowledgement.
+  openBalance() { this.setState({ balOpen: true }); }
+  closeBalance() { this.setState({ balOpen: false }); }
+  refreshBalance() { const fmt = (n) => "L$ " + Number(n).toLocaleString("en-US"); this.notify("Balance synced: " + fmt(this.state.payBalance) + " (~$" + (this.state.payBalance / 248.5).toFixed(2) + " USD)"); }
   // D252 (P5): after a step change the focused button unmounts, so focus
   // the new step's data-primary button (Review on ENTRY, Back on
   // CONFIRM) instead of dropping focus to the body.
@@ -6157,7 +6253,17 @@ class Component extends DCLogic {
     if (!ev.valid || this.state.payStep !== "confirm") { this.setState({ payError: ev.error }); return; }
     const amount = ev.amount;
     const name = this.state.payTarget ? this.state.payTarget.name : "—";
-    this.setState(st => ({ payBalance: st.payBalance - amount, payOpen: false, payTarget: null, payStep: "entry", payCustom: "", payNote: "", payPreset: null, payError: null }));
+    const tgt = this.state.payTarget || PAY_TARGETS.object;
+    // D274 (D252 piece 2b): a confirmed payment joins the session
+    // PaymentNotice log the Balance & Payments dialog reads — status
+    // CONFIRMED (the money moved), balance-after the new balance,
+    // the resident note as the detail. The time is the session clock
+    // (HH:mm:ss, Android's PaymentNoticeRow format).
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const time = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+    this.setState(st => ({ payBalance: st.payBalance - amount, payOpen: false, payTarget: null, payStep: "entry", payCustom: "", payNote: "", payPreset: null, payError: null,
+      payNotices: (st.payNotices || []).concat([{ id: "n-" + Date.now(), time, status: "CONFIRMED", direction: "OUTGOING", amount, targetName: name, isResident: tgt.kind === "resident", ownerName: tgt.kind === "object" ? (tgt.owner || "") : "", balanceAfter: st.payBalance - amount, detail: (st.payNote || "").trim() }]) }));
     this.notify("Sent L$ " + amount + " to " + name);
   }
   // D237: menu focus, mirroring dialogFocusSync (D78) — open focuses the
@@ -6434,6 +6540,9 @@ class Component extends DCLogic {
       if (this.state.bindConflict) { e.preventDefault(); e.stopPropagation(); this.resolveConflict(false); }
       else if (this.state.bindTarget) { e.preventDefault(); e.stopPropagation(); this.closeBind(); }
       else if (this.state.payOpen) { e.preventDefault(); e.stopPropagation(); this.closePay(); }
+      // D274 (D252 piece 2b): Escape closes the Balance & Payments
+      // dialog — same overlay rule as the payment modal.
+      else if (this.state.balOpen) { e.preventDefault(); e.stopPropagation(); this.closeBalance(); }
       // D253 (M4): Escape closes the update modal — except while
       // downloading, which Android's download dialog forbids
       // (closeUpdate refuses the state, so this branch is a no-op
@@ -6458,7 +6567,7 @@ class Component extends DCLogic {
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it. D253: the update sheet
     // joins the same rule — one overlay is ever open.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.balOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -6689,14 +6798,14 @@ class Component extends DCLogic {
     // system sheet (one overlay is ever open, so one trigger suffices).
     // D252: the payment modal joins the same rule. D253: the update
     // modal too. D254: the bug-report modal too. D256: the crash
-    // dialog too.
-    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.updateOpen || !!this.state.bugOpen || !!this.state.crashOpen;
+    // dialog too. D274: the Balance & Payments dialog too.
+    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.balOpen || !!this.state.updateOpen || !!this.state.bugOpen || !!this.state.crashOpen;
     const modalOpen = !!this.state.offlineAccountModal;
     if (dialogOpen && !this.__dialogWasOpen) {
       this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
       const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
       schedule(() => {
-        if (!this.state.dialog && !this.state.payOpen && !this.state.updateOpen && !this.state.bugOpen && !this.state.crashOpen) return;
+        if (!this.state.dialog && !this.state.payOpen && !this.state.balOpen && !this.state.updateOpen && !this.state.bugOpen && !this.state.crashOpen) return;
         const dlg = document.querySelector('[role="dialog"]');
         if (!dlg) return;
         const primaryEl = dlg.querySelector('[data-primary="true"]');
@@ -7929,6 +8038,66 @@ class Component extends DCLogic {
         }),
         closePick: () => this.closePay(),
         closeKeyDown: kd(() => this.closePay()),
+      };
+    })();
+
+    // D274 (D252 piece 2b): the tappable balance pill + Balance &
+    // Payments dialog — Android BalanceAndPaymentsDialog
+    // (LindenPaymentModal.kt at f1b4c402), opened by the top-bar L$
+    // pill (Root.kt HeaderActionIcons, testTag topbar_balance_pill).
+    // The pill is fully rounded with the live balance text, pri on
+    // surf — the LINK pill's pair (Android's primaryContainer has no
+    // token here). It lives in all five header looks, which covers
+    // all 13 packs in the header band. The console frame (sweep nav)
+    // has no 44px home for it — its telemetry segments are 16–22px —
+    // so the pill is not in the console chrome; that placement is a
+    // queued layout decision, not invented here. The dialog shows the
+    // balance card (Current Balance + Refresh, the pay modal's
+    // "Balance synced" acknowledgement) and the session PaymentNotice
+    // log; CLOSE is data-primary — no destructive action lives in
+    // this dialog, so Close is the safe default. Notice detail is a
+    // single-line ellipsis; Android allows two lines.
+    const balFmt = (n) => "L$ " + Number(n).toLocaleString("en-US");
+    const balancePill = {
+      label: s.payBalance == null ? "L$ —" : balFmt(s.payBalance),
+      ariaLabel: "L$ balance " + (s.payBalance == null ? "—" : balFmt(s.payBalance)) + " — refresh balance and view payments",
+      pick: () => this.openBalance(),
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.openBalance(); } },
+      style: { flex: "none", display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 12px", borderRadius: "999px", border: "1px solid " + V.pri, background: V.surf, color: V.pri, font: "700 12px/1 " + t.font, letterSpacing: ".06em", cursor: "pointer", whiteSpace: "nowrap" },
+    };
+    const bal = (() => {
+      if (!s.balOpen) return null;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const btnStyle = (primary, disabled) => M(dbBase, primary ? { background: V.pri, color: V.onpri, borderColor: V.pri } : null,
+        disabled ? { opacity: 0.5, cursor: "default" } : null);
+      const notices = s.payNotices || [];
+      const statusOf = (n) => n.status === "FAILED" ? { label: "Failed", color: V.err, icon: "alert-triangle" }
+        : n.status === "SENT" ? { label: "Sent", color: V.info, icon: "check" }
+        : n.status === "RECEIVED" ? { label: "Received", color: V.ok, icon: "check" }
+        : { label: "Confirmed", color: V.ok, icon: "check" };
+      const noticeRows = notices.map((n) => {
+        const st = statusOf(n);
+        const signed = n.direction === "OUTGOING" ? "-L$ " + Number(n.amount).toLocaleString("en-US")
+          : n.direction === "INCOMING" ? "+L$ " + Number(n.amount).toLocaleString("en-US")
+          : (n.amount > 0 ? "L$ " + Number(n.amount).toLocaleString("en-US") : "L$ —");
+        const meta = st.label + (!n.isResident && n.ownerName ? " · Owner: " + n.ownerName : "") + (n.balanceAfter != null ? " · Bal: " + balFmt(n.balanceAfter) : "");
+        return { name: n.targetName || "—", signed, amountColor: n.status === "FAILED" ? V.err : V.pri,
+          statusIcon: st.icon, statusColor: st.color, meta, time: n.time || "",
+          detail: n.detail || "", hasDetail: !!(n.detail || "") };
+      });
+      return {
+        icon: "banknote", kind: "BALANCE & PAYMENTS",
+        title: "L$ Balance & Payments", subtitle: "Live Region Balance & Session Transfers",
+        balanceText: s.payBalance == null ? "L$ —" : balFmt(s.payBalance),
+        refreshPick: () => this.refreshBalance(),
+        refreshKeyDown: kd(() => this.refreshBalance()),
+        noticesTitle: "Session Payment Notices (" + notices.length + ")",
+        isEmpty: notices.length === 0,
+        emptyText: "No L$ payment notices in this session yet.",
+        noticeRows,
+        closePick: () => this.closeBalance(),
+        closeKeyDown: kd(() => this.closeBalance()),
+        closeStyle: btnStyle(true, false),
       };
     })();
 
@@ -9919,7 +10088,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport, bugReports, crash, crashBanner, uploadStudio,
+      segWrap, cardListStyle, stateBlock, dialog, pay, balancePill, bal, update, bugReport, bugReports, crash, crashBanner, uploadStudio,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its

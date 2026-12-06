@@ -7,6 +7,7 @@ import ConsoleFrame from "./ConsoleFrame.jsx";
 import FloatersDesktop from "./FloatersDesktop.jsx";
 import SystemDialog from "./SystemDialog.jsx";
 import PaymentModal from "./PaymentModal.jsx";
+import BalanceDialog from "./BalanceDialog.jsx";
 import UpdateModal from "./UpdateModal.jsx";
 import BugReportModal from "./BugReportModal.jsx";
 import CrashDialog from "./CrashDialog.jsx";
@@ -62,6 +63,7 @@ export default function DeviceFrame() {
           <ControlPanels />
           <SystemDialog />
           <PaymentModal />
+          <BalanceDialog />
           <UpdateModal />
           <BugReportModal />
           <CrashDialog />

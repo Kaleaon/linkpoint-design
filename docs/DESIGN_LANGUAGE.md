@@ -3364,10 +3364,39 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   counterpart — vanilla has no pie menu. The
   mockup's old static "Pay L$" system dialog is gone: it was a one-shot
   confirm whose primary button sent nothing and whose balance-after math
-  was wrong (L$ 3,120 against a L$ 4,250 balance after L$ 450). Queued:
-  the tappable balance pill → Balance & Payments dialog (session payment
-  notices), the SEND keypad's recipient picker, a live PayPrice fetch,
+  was wrong (L$ 3,120 against a L$ 4,250 balance after L$ 450). D274
+  (D252 piece 2b) landed the tappable balance pill → Balance & Payments
+  dialog in both renderers — Android `BalanceAndPaymentsDialog`
+  (LindenPaymentModal.kt at f1b4c402), opened by the top-bar `L$` pill
+  (Root.kt `HeaderActionIcons`, testTag `topbar_balance_pill`). The pill
+  is fully rounded with the live balance text ("L$ 4,250"), pri on surf
+  (the LINK pill's pair — Android's primaryContainer has no token here),
+  44px min-height, aria-label "L$ balance … — refresh balance and view
+  payments"; it lives in all five header looks (stack title cluster;
+  sweep / pivot / rule subtitle row; press title cluster), which covers
+  all 13 packs in the header band. The dialog is the same sheet shape
+  as the payment modal (role=dialog, aria-modal, focus trap, Escape,
+  LSK → data-primary, RSK/Back → close, focus return to the pill):
+  title "L$ Balance & Payments", subtitle "Live Region Balance &
+  Session Transfers", a balance card (Current Balance + big amount +
+  44px Refresh, the pay modal's "Balance synced" acknowledgement) and
+  the session PaymentNotice log under "Session Payment Notices (N)".
+  CLOSE is data-primary — no destructive action lives in this dialog,
+  so Close is the safe default. Each notice row carries the target +
+  signed amount (−L$ / +L$), the status (Sent / Confirmed / Received /
+  Failed — ok colour for Confirmed/Received, info for Sent, err for
+  Failed) with owner and balance-after, the HH:mm:ss time, and the
+  detail (payment note, or the receipt's description) as a single-line
+  ellipsis — Android allows two lines. The log is seeded with the
+  session's latest receipt (+L$ 1,200 from Marlowe Quill for "Roof
+  Kit", Confirmed, Bal: L$ 4,250, 14:32:07 — the receipt the
+  Transactions screen asserts, TX-84920412, Today 14:32 SLT, Settled);
+  a confirmed payment appends its own notice with its balance-after.
+  Queued: the SEND keypad's recipient picker, a live PayPrice fetch,
   and the vanilla balance unification with the Transactions subtitle.
+  The console frame (sweep nav) has no 44px home for the pill — its
+  telemetry segments are 16–22px — so the pill is not in the console
+  chrome; that placement is a layout decision, not invented here.
   The pie PAY on a parcel (FloatersDesktop, "Heliotrope Land") opens the
   modal as a generic vendor object — parcels have no Android payment
   surface, so that mapping is a mockup stand-in, not a ported behaviour.**

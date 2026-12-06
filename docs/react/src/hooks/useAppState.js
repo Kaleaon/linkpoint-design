@@ -403,6 +403,16 @@ export function useAppState() {
   const [payError, setPayError] = useState(null);
   const [payPriceState, setPayPriceState] = useState("ready");
   const payFetchRef = useRef(null);
+  // D274 (D252 piece 2b): the Balance & Payments dialog — Android
+  // BalanceAndPaymentsDialog (LindenPaymentModal.kt at f1b4c402).
+  // paymentNotices is the session PaymentNotice log, seeded with the
+  // session's latest receipt (Transactions "LAST PAYMENT" / TX-84920412,
+  // Today 14:32 SLT, Settled); confirmed payments append in
+  // confirmPayment. showBalanceDialog gates the sheet.
+  const [paymentNotices, setPaymentNotices] = useState([
+    { id: "n-marlow-1200", time: "14:32:07", status: "RECEIVED", direction: "INCOMING", amount: 1200, targetName: "Marlowe Quill", isResident: true, ownerName: "", balanceAfter: 4250, detail: "Roof Kit" },
+  ]);
+  const [showBalanceDialog, setShowBalanceDialog] = useState(false);
   // D253 (M4, item 8): the app self-update popup — Android
   // UpdateUiState at 93fcd098. updateOpen gates the modal;
   // updateState "idle" | "checking" | "uptodate" | "available" |
@@ -2931,6 +2941,16 @@ export function useAppState() {
     setPayError(null);
   }, []);
 
+  // D274 (D252 piece 2b): the Balance & Payments dialog — Android
+  // BalanceAndPaymentsDialog, opened by the top-bar L$ pill.
+  const openBalanceDialog = useCallback(() => {
+    setShowBalanceDialog(true);
+  }, []);
+
+  const closeBalanceDialog = useCallback(() => {
+    setShowBalanceDialog(false);
+  }, []);
+
   // D252 (P5): preset and custom are mutually exclusive, like the
   // vanilla twin — picking a chip clears the custom input, and typing
   // a custom amount clears the preset. The raw setters would leave a
@@ -2975,12 +2995,41 @@ export function useAppState() {
       null
     );
     if (!ev.valid) return;
-    setLindenBalance((prev) => prev - ev.amount);
+    // D274 (D252 piece 2b): a confirmed payment joins the session
+    // PaymentNotice log the Balance & Payments dialog reads — status
+    // CONFIRMED (the money moved), balance-after the new balance,
+    // the resident note as the detail, HH:mm:ss session time.
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const time =
+      pad2(now.getHours()) +
+      ":" +
+      pad2(now.getMinutes()) +
+      ":" +
+      pad2(now.getSeconds());
+    const newBalance = lindenBalance - ev.amount;
     const name = payTarget.name;
+    setLindenBalance(newBalance);
+    setPaymentNotices((prev) => [
+      ...prev,
+      {
+        id: "n-" + Date.now(),
+        time,
+        status: "CONFIRMED",
+        direction: "OUTGOING",
+        amount: ev.amount,
+        targetName: name,
+        isResident: payTarget.kind === "resident",
+        ownerName:
+          payTarget.kind === "object" ? payTarget.owner || "" : "",
+        balanceAfter: newBalance,
+        detail: (payNote || "").trim(),
+      },
+    ]);
     setPayTarget(null);
     setPayError(null);
     notify("Sent L$ " + ev.amount + " to " + name);
-  }, [payTarget, payStep, payPreset, payCustom, lindenBalance, notify]);
+  }, [payTarget, payStep, payPreset, payCustom, lindenBalance, payNote, notify]);
 
   const retryPayPrice = useCallback(() => {
     if (!payTarget || payTarget.kind !== "object") return;
@@ -4088,6 +4137,8 @@ export function useAppState() {
       lindenBalance,
       exchangeRate,
       lastSyncedAt,
+      paymentNotices,
+      showBalanceDialog,
       recoveryState,
       reconnectAttempts,
       nextRetryDelay,
@@ -4323,6 +4374,8 @@ export function useAppState() {
       setLindenBalance,
       openPayment,
       closePayment,
+      openBalanceDialog,
+      closeBalanceDialog,
       setPayPreset,
       setPayCustom,
       setPayNote,
