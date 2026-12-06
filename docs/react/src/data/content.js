@@ -5,7 +5,7 @@
 // Diagnostics card lists, including their accept/decline/toggle callbacks).
 
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { PALETTES, FAMILIES } from "../theme/palettes.js";
 import { updateStatusText } from "./update.js";
 
 // Ported from `nvAll`/`nvList` — the 7-item navigation model shared by every
@@ -871,6 +871,82 @@ export const DETAIL = {
 // Builds the CARDS[scr] arrays exactly like the mockup, wiring each card's
 // actions to the same state transitions (dismiss/pin/toggleSetting/tab+screen
 // navigation/cycle layout & palette).
+// D258 (P2): the preset-groups block — Android AppearancePicker.kt
+// (c3c5a6e0), AppearanceColourPackSection. All groups start minimized;
+// the active-preset summary stays visible even then; the family chips
+// filter which groups render; a group's preview strip is the active
+// palette's five tokens when it holds the active preset, else the
+// first six palettes' pri. Accents are token keys (the component
+// resolves them against V) — Android SettingsThemeStyle
+// presetGroupAccent: TERMINAL_NEON -> info, CONSOLE_AMBER -> pri,
+// METAL_JEWEL -> tertiary, DAYLIGHT -> secondary; the repo has no
+// tertiary token, so tertiary reads as sec2 and secondary as sec.
+const PRESET_GROUP_ACCENT = {
+  "TERMINAL & NEON": "info",
+  "CONSOLE & AMBER": "pri",
+  "METAL & JEWEL": "sec2",
+  DAYLIGHT: "sec",
+};
+
+function buildPresetGroups(state, actions) {
+  const fam = state.presetFamily || "ALL";
+  const expanded = state.presetExpanded || [];
+  const active = PALETTES[state.palette];
+  const activeFam =
+    (FAMILIES.find((f) => f.keys.includes(state.palette)) || {}).name || "";
+  const visible =
+    fam === "ALL" ? FAMILIES : FAMILIES.filter((f) => f.name === fam);
+  const allExpanded =
+    visible.length > 0 && visible.every((f) => expanded.includes(f.name));
+  const sw5 = (p) =>
+    ["bg", "surf", "pri", "sec", "sec2"].map((k) => p.c[k]);
+  return {
+    title: `Colour Presets (${Object.keys(PALETTES).length})`,
+    expandLabel: allExpanded ? "MINIMIZE ALL" : "EXPAND ALL",
+    expandPick: () => actions.togglePresetExpandAll(),
+    activeName: active.name,
+    activeFamily: activeFam,
+    activeSwatches: sw5(active),
+    families: [
+      { name: "ALL", label: "All" },
+      ...FAMILIES.map((f) => ({ name: f.name, label: f.name })),
+    ].map((f) => ({
+      ...f,
+      selected: fam === f.name,
+      pick: () => actions.setPresetFamily(f.name),
+    })),
+    groups: visible.map((f) => {
+      const rows = f.keys.filter((k) => PALETTES[k]);
+      const holdsActive = rows.includes(state.palette);
+      const isExp = expanded.includes(f.name);
+      return {
+        name: f.name,
+        accent: PRESET_GROUP_ACCENT[f.name] || "pri",
+        count: rows.length,
+        expanded: isExp,
+        containsActive: holdsActive,
+        activeName: holdsActive ? active.name : null,
+        preview: holdsActive
+          ? sw5(active)
+          : rows.slice(0, 6).map((k) => PALETTES[k].c.pri),
+        togglePick: () => actions.togglePresetGroup(f.name),
+        rows: rows.map((k) => {
+          const p = PALETTES[k];
+          return {
+            key: k,
+            name: p.name,
+            note: p.note,
+            light: !!p.light,
+            selected: k === state.palette,
+            swatches: sw5(p),
+            pick: () => actions.setPalette(k),
+          };
+        }),
+      };
+    }),
+  };
+}
+
 export function buildCards({ state, actions, layoutName, paletteName }) {
   const { dismissed, toggles, pinned, dense, prefs } = state;
   const used = cacheUsed(state.cacheCleared);
@@ -1760,23 +1836,18 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         icon: "droplets",
         title: "Colour pack",
         right: paletteName,
-        body: "37 Ktheme palettes grouped by family; any pack drops into any layout (296 combinations).",
+        body: "51 Ktheme palettes grouped by family; any pack drops into any layout (663 combinations).",
         actions: [
           { label: "BROWSE PACKS", pick: () => actions.cyclePalette() },
           { label: "SYSTEM MATCH", pick: () => actions.setPalette("ink") },
         ],
       },
+      // D258 (P2): the flat 51-option select is gone — the presets now
+      // live in collapsible family groups (Android AppearancePicker).
       {
         icon: "droplet",
-        title: "Colour palette",
-        body: "Pick a palette directly instead of cycling through them.",
-        select: true,
-        options: Object.keys(PALETTES).map((k) => ({
-          label: PALETTES[k].name,
-          value: k,
-        })),
-        value: state.palette,
-        onChange: (v) => actions.setPalette(v),
+        title: "Colour presets",
+        presetGroups: buildPresetGroups(state, actions),
       },
       {
         icon: "type",

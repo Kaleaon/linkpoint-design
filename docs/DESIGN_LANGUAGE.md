@@ -2552,6 +2552,33 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   ("Viewer Preferences" / "Configure rendering quality,
   input controls, audio mixing, network limits, and
   privacy controls") as the screen's header text.
+- **APPEARANCE — Colour presets (D258, P2): the port of Android's
+  `AppearancePicker.kt` (`c3c5a6e0`), `AppearanceColourPackSection`.**
+  The flat 51-option palette select is gone: the presets live in
+  four collapsible family groups in Android's `PRESET_GROUP_ORDER`
+  — TERMINAL & NEON (16), CONSOLE & AMBER (12), METAL & JEWEL (12),
+  DAYLIGHT (11) — all starting minimized, each header carrying the
+  family label, the preset count, a preview strip, and the active
+  preset's name when the group holds it. The header row reads
+  "Colour Presets (51)" with an EXPAND ALL / MINIMIZE ALL button
+  that flips the visible set together; the active-preset summary
+  (five swatches — bg / surf / pri / sec / sec2 — plus "Active:
+  \<name\>" and "\<family\> · Tap any preset group below to expand")
+  stays visible even when every group is minimized; the All + four
+  family chips filter which groups render. An expanded group shows
+  one row per preset: the same five-token swatch strip, the name,
+  the palette note, and a sun / moon glyph for its light / dark
+  flag; the selected row carries a 2px group-accent border. The
+  group accent is Android's `SettingsThemeStyle.presetGroupAccent`
+  — TERMINAL & NEON reads info, CONSOLE & AMBER pri, METAL &
+  JEWEL tertiary, DAYLIGHT secondary — with tertiary mapped to
+  sec2, the third accent in the repo's pri / sec / sec2 trio, and
+  secondary to sec. The quick paths stay: BROWSE PACKS still cycles
+  all 51 and SYSTEM MATCH still jumps to Ink; the DEVICE-panel
+  picker stays flat (a different surface — the quick picker, not the
+  Settings section). On Apple the groups are native disclosure
+  sections with the same semantics — all collapsed at first open,
+  the active preset always named at the top.
 - **CONTROLS (D246, A4 piece 1): the Settings half of
   Android's ControlsSettingsScreen (M1, `738b1860` /
   `cb2c91d2`).** The port of the `InputConfig` defaults,

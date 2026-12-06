@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventBus, intentReducer } from "../../../shared/eventBus.js";
 import { LAYOUTS } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { PALETTES, FAMILIES } from "../theme/palettes.js";
 import { DEVICES,
   FLOATERS,
   HUD_DEFAULT,
@@ -147,6 +147,10 @@ export function useAppState() {
   const [softKeyMenu, setSoftKeyMenu] = useState(false);
   const [textEntry, setTextEntry] = useState(false);
   const [dense, setDense] = useState(false);
+  // D258 (P2): Appearance preset groups — Android AppearancePicker.kt.
+  // All groups start minimized; presetFamily filters the groups shown.
+  const [presetExpanded, setPresetExpanded] = useState([]);
+  const [presetFamily, setPresetFamily] = useState("ALL");
   const [tabs, setTabs] = useState({
     Chat: "LOCAL",
     Friends: "ALL",
@@ -1035,6 +1039,29 @@ export function useAppState() {
     (key) => setToggles((s) => ({ ...s, [key]: !s[key] })),
     []
   );
+  // D258 (P2): preset-group toggles — Android AppearanceColourPackSection.
+  const togglePresetGroup = useCallback(
+    (name) =>
+      setPresetExpanded((cur) =>
+        cur.includes(name)
+          ? cur.filter((n) => n !== name)
+          : [...cur, name]
+      ),
+    []
+  );
+  const togglePresetExpandAll = useCallback(() => {
+    setPresetExpanded((cur) => {
+      const visible =
+        presetFamily === "ALL"
+          ? FAMILIES.map((f) => f.name)
+          : [presetFamily];
+      const all =
+        visible.length > 0 && visible.every((n) => cur.includes(n));
+      return all
+        ? cur.filter((n) => !visible.includes(n))
+        : [...new Set([...cur, ...visible])];
+    });
+  }, [presetFamily]);
   const setTelemetryVerbosity = useCallback((mode) => {
     const validMode = mode === "advanced" ? "advanced" : "simple";
     setPrefs((s) => ({ ...s, telemetryVerbosity: validMode }));
@@ -3174,6 +3201,8 @@ export function useAppState() {
       softKeyMenu,
       textEntry,
       dense,
+      presetExpanded,
+      presetFamily,
       tabs,
       chip,
       tileOk,
@@ -3335,6 +3364,9 @@ export function useAppState() {
       openSoftKeyMenu: () => setSoftKeyMenu(true),
       closeSoftKeyMenu: () => setSoftKeyMenu(false),
       setDense,
+      togglePresetGroup,
+      togglePresetExpandAll,
+      setPresetFamily,
       allGrids,
       openAddGrid,
       cancelAddGrid,

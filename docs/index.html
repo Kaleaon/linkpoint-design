@@ -1057,6 +1057,63 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       </sc-for>
                     </div>
                   </sc-if>
+                  <!-- D258 (P2): collapsible colour-preset groups — Android
+                       AppearanceColourPackSection. All groups start
+                       minimized; the active-preset summary stays visible;
+                       family chips filter the groups shown. -->
+                  <sc-if value="{{ c.presetGroups }}" hint-placeholder-val="{{ false }}">
+                    <div data-preset-groups style="margin-top:11px;display:flex;flex-direction:column;gap:8px">
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <span style="flex:1;font:700 10.5px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;color:var(--ink,#D7F5E6)">{{ c.presetGroups.title }}</span>
+                        <div onClick="{{ c.presetGroups.expandPick }}" onKeyDown="{{ c.presetGroups.expandKeyDown }}" role="button" tabindex="0" aria-label="{{ c.presetGroups.expandLabel }} preset groups" style="height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10.5px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;color:var(--pri,#6CFF9A);cursor:pointer">{{ c.presetGroups.expandLabel }}</div>
+                      </div>
+                      <div data-preset-active style="display:flex;align-items:center;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:8px 10px">
+                        <span style="display:flex;gap:3px;flex:none">
+                          <sc-for list="{{ c.presetGroups.activeSwatches }}" as="sw" hint-placeholder-count="5"><span style="{{ sw }}"></span></sc-for>
+                        </span>
+                        <span style="flex:1;min-width:0">
+                          <span style="display:block;font:600 11.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Active: {{ c.presetGroups.activeName }}</span>
+                          <span style="display:block;font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.presetGroups.activeFamily }} · Tap any preset group below to expand</span>
+                        </span>
+                      </div>
+                      <div role="radiogroup" aria-label="Filter preset groups by family" style="display:flex;gap:6px;overflow-x:auto">
+                        <sc-for list="{{ c.presetGroups.families }}" as="pf" hint-placeholder-count="5">
+                          <div onClick="{{ pf.pick }}" onKeyDown="{{ pf.pickKeyDown }}" role="radio" aria-checked="{{ pf.selected }}" tabindex="0" style="{{ pf.style }}">{{ pf.label }}</div>
+                        </sc-for>
+                      </div>
+                      <sc-for list="{{ c.presetGroups.groups }}" as="g" hint-placeholder-count="4">
+                        <div data-preset-group="{{ g.name }}" style="{{ g.style }}">
+                          <div onClick="{{ g.togglePick }}" onKeyDown="{{ g.toggleKeyDown }}" role="button" tabindex="0" aria-expanded="{{ g.expanded }}" aria-label="{{ g.name }} preset group, {{ g.count }} presets" style="min-height:56px;display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer">
+                            <i data-lucide="{{ g.chevron }}" style="width:14px;height:14px;flex:none;color:var(--pri,#6CFF9A)"></i>
+                            <span style="flex:1;min-width:0">
+                              <span style="display:block;font:600 11.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ g.name }} · {{ g.count }}</span>
+                              <sc-if value="{{ g.activeName }}" hint-placeholder-val="{{ false }}"><span style="display:block;font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Active: {{ g.activeName }}</span></sc-if>
+                            </span>
+                            <span style="display:flex;gap:3px;flex:none">
+                              <sc-for list="{{ g.preview }}" as="pv" hint-placeholder-count="5"><span style="{{ pv }}"></span></sc-for>
+                            </span>
+                          </div>
+                          <sc-if value="{{ g.expanded }}" hint-placeholder-val="{{ false }}">
+                            <div style="border-top:1px solid var(--outv,#365047);padding:8px 10px;display:flex;flex-direction:column;gap:8px">
+                              <sc-for list="{{ g.rows }}" as="pr" hint-placeholder-count="5">
+                                <div onClick="{{ pr.pick }}" onKeyDown="{{ pr.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ pr.selected }}" aria-label="Apply preset {{ pr.name }}" style="{{ pr.style }}">
+                                  <span style="display:flex;gap:3px;flex:none">
+                                    <sc-for list="{{ pr.swatches }}" as="ps" hint-placeholder-count="5"><span style="{{ ps }}"></span></sc-for>
+                                  </span>
+                                  <span style="flex:1;min-width:0">
+                                    <span style="display:block;font:600 11.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ pr.name }}</span>
+                                    <span style="display:block;font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ pr.note }}</span>
+                                  </span>
+                                  <sc-if value="{{ pr.light }}" hint-placeholder-val="{{ false }}"><i data-lucide="sun" style="width:13px;height:13px;flex:none;color:var(--sec2,#8AD0B0)"></i></sc-if>
+                                  <sc-if value="{{ pr.dark }}" hint-placeholder-val="{{ true }}"><i data-lucide="moon" style="width:13px;height:13px;flex:none;color:var(--sec2,#8AD0B0)"></i></sc-if>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
                 </div>
               </sc-for>
               <!-- D249: the diagram + bindings ride INSIDE #card-list now —
@@ -2631,6 +2688,12 @@ const FAMILIES = [
   { name: "METAL & JEWEL",   keys: ["navy", "cobalt", "gold", "deco", "emerald", "royals", "deep", "charcoal", "slateg", "rose", "burgundy", "celestial"] },
   { name: "DAYLIGHT",        keys: ["aero", "paper", "nouveau", "calm", "solarpunk", "material_design", "liquid_glass", "bauhaus", "midcentury", "frost", "parchment"] },
 ];
+// D258 (P2): per-family group accent — Android SettingsThemeStyle
+// presetGroupAccent: TERMINAL_NEON -> info, CONSOLE_AMBER -> pri,
+// METAL_JEWEL -> tertiary, DAYLIGHT -> secondary. The design repo has
+// no tertiary token, so tertiary reads as sec2 (the third accent in
+// the pri/sec/sec2 trio) and secondary as sec.
+const PRESET_GROUP_ACCENT = { "TERMINAL & NEON": "info", "CONSOLE & AMBER": "pri", "METAL & JEWEL": "sec2", "DAYLIGHT": "sec" };
 
 
 const DEVICES = {
@@ -3408,6 +3471,10 @@ class Component extends DCLogic {
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
     gesturesOpen: false, gestureActive: { wave: true, bow: true },
+    // D258 (P2): the Appearance preset groups — Android
+    // AppearancePicker.kt (c3c5a6e0): all groups start minimized;
+    // presetFamily filters the groups shown ("ALL" shows all four).
+    presetExpanded: [], presetFamily: "ALL",
     // D252 (P5): the confirmed L$ payment modal — Android
     // LindenPaymentModal.kt at f1b4c402. payOpen gates the sheet;
     // payTarget is a PAY_TARGETS entry (object sample by default);
@@ -3746,6 +3813,19 @@ class Component extends DCLogic {
   dismiss(key) { this.setState(s => ({ dismissed: { ...s.dismissed, [key]: true } })); }
   toggleSetting(key) { this.setState(s => ({ toggles: { ...s.toggles, [key]: !s.toggles[key] } })); }
   setPref(key, v) { this.setState(s => ({ prefs: { ...s.prefs, [key]: v } })); }
+  // D258 (P2): Appearance preset groups — Android
+  // AppearanceColourPackSection: tapping a group header toggles it;
+  // EXPAND ALL / MINIMIZE ALL flips the visible set together.
+  togglePresetGroup(name) { this.setState(s => ({ presetExpanded: (s.presetExpanded || []).includes(name) ? (s.presetExpanded || []).filter(n => n !== name) : [...(s.presetExpanded || []), name] })); }
+  togglePresetExpandAll() {
+    this.setState(s => {
+      const visible = (s.presetFamily === "ALL" ? FAMILIES : FAMILIES.filter(f => f.name === s.presetFamily)).map(f => f.name);
+      const cur = s.presetExpanded || [];
+      const all = visible.length > 0 && visible.every(n => cur.includes(n));
+      return { presetExpanded: all ? cur.filter(n => !visible.includes(n)) : [...new Set([...cur, ...visible])] };
+    });
+  }
+  setPresetFamily(name) { this.setState({ presetFamily: name }); }
   // D247 (A4 piece 2): gamepad diagram actions — Android InputConfig +
   // VisualGameControllerPanel: a preset applies its bindings AND its
   // left-stick mode together; the matching preset is recomputed from the
@@ -5851,7 +5931,9 @@ class Component extends DCLogic {
         { icon: "palette", title: "Layout pack", right: lObj.name, body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(LAYOUTS, "layout") }] },
         { icon: "layout", title: "Nav layout", body: "Tabs, rail, tiles, sweep console or desktop floaters — set by the pack.", select: true, options: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => ({ label: LAYOUTS[k].name, value: k })), value: s.layout, onChange: (v) => this.set("layout", v) },
         { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "51 Ktheme palettes grouped by family; any pack drops into any layout (663 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
-        { icon: "droplet", title: "Colour palette", body: "Pick a palette directly instead of cycling through them.", select: true, options: Object.keys(PALETTES).map(k => ({ label: PALETTES[k].name, value: k })), value: s.palette, onChange: (v) => this.set("palette", v) },
+        // D258 (P2): the flat 51-option select is gone — the presets now
+        // live in collapsible family groups (Android AppearancePicker).
+        { icon: "droplet", title: "Colour presets", presetGroups: true },
         { icon: "type", title: "Large type & high contrast", body: "Scales body to 18px, forces AA contrast, disables shimmer", toggle: true, on: s.toggles.largeType, togglePick: () => this.toggleSetting("largeType") },
         { icon: "rows-3", title: "Compact density", body: s.dense ? "ON \u00b7 Lumiya-style dense rows" : "OFF \u00b7 comfortable rows", toggle: true, on: s.dense, togglePick: () => this.set("dense", !s.dense),
           actions: [{ label: s.dense ? "SWITCH TO COMFORTABLE" : "SWITCH TO COMPACT", primary: true, pick: () => this.set("dense", !s.dense) }] },
@@ -6053,6 +6135,60 @@ class Component extends DCLogic {
       // path lookups and top-level (in)equality — so "selected" needs a
       // precomputed boolean per option rather than an inline `? :`.
       options: c.select ? (c.options || []).map(opt => ({ ...opt, selected: opt.value === c.value })) : c.options,
+      // D258 (P2): the preset-groups block — Android
+      // AppearanceColourPackSection. All groups start minimized; the
+      // active-preset summary stays visible even then; the family chips
+      // filter which groups render; a group's preview strip is the
+      // active palette's five tokens when it holds the active preset,
+      // else the first six palettes' pri.
+      presetGroups: !c.presetGroups ? null : (() => {
+        const fam = s.presetFamily || "ALL";
+        const expanded = s.presetExpanded || [];
+        const active = PALETTES[s.palette];
+        const activeFam = (FAMILIES.find(f => f.keys.includes(s.palette)) || {}).name || "";
+        const visible = fam === "ALL" ? FAMILIES : FAMILIES.filter(f => f.name === fam);
+        const allExpanded = visible.length > 0 && visible.every(f => expanded.includes(f.name));
+        const sw = (cols, size) => cols.map(col => ({ width: size, height: size, flex: "none", borderRadius: "2px", border: "1px solid var(--outv,#365047)", background: col }));
+        const sw5 = (p) => ["bg", "surf", "pri", "sec", "sec2"].map(k => p.c[k]);
+        return {
+          title: "Colour Presets (" + Object.keys(PALETTES).length + ")",
+          expandLabel: allExpanded ? "MINIMIZE ALL" : "EXPAND ALL",
+          expandPick: () => this.togglePresetExpandAll(),
+          expandKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.togglePresetExpandAll(); } },
+          activeName: active.name, activeFamily: activeFam,
+          activeSwatches: sw(sw5(active), "14px"),
+          families: [{ name: "ALL", label: "All" }, ...FAMILIES.map(f => ({ name: f.name, label: f.name }))].map(f => ({
+            ...f, selected: fam === f.name,
+            style: { flex: "none", height: "44px", display: "flex", alignItems: "center", padding: "0 12px", border: "1px solid " + (fam === f.name ? V.pri : V.outv), borderRadius: V.rs, font: "600 10.5px/1 " + t.font, letterSpacing: ".08em", color: fam === f.name ? V.pri : V.ink, background: fam === f.name ? V.surf2 : "transparent", cursor: "pointer" },
+            pick: () => this.setPresetFamily(f.name),
+            pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setPresetFamily(f.name); } },
+          })),
+          groups: visible.map(f => {
+            const rows = f.keys.filter(k => PALETTES[k]);
+            const holdsActive = rows.includes(s.palette);
+            const isExp = expanded.includes(f.name);
+            const accent = V[PRESET_GROUP_ACCENT[f.name] || "pri"];
+            return {
+              name: f.name, count: rows.length, expanded: isExp, containsActive: holdsActive,
+              activeName: holdsActive ? active.name : null,
+              chevron: isExp ? "chevron-down" : "chevron-right",
+              style: { border: (holdsActive || isExp ? "1.5px solid " + accent : "1px solid " + V.outv), borderRadius: V.rs, background: V.surf, overflow: "hidden" },
+              preview: sw(holdsActive ? sw5(active) : rows.slice(0, 6).map(k => PALETTES[k].c.pri), "14px"),
+              togglePick: () => this.togglePresetGroup(f.name),
+              toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.togglePresetGroup(f.name); } },
+              rows: rows.map(k => {
+                const p = PALETTES[k];
+                const sel = k === s.palette;
+                return { key: k, name: p.name, note: p.note, light: !!p.light, dark: !p.light, selected: sel,
+                  style: { minHeight: "56px", display: "flex", alignItems: "center", gap: "8px", border: sel ? "2px solid " + accent : "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "8px 10px", cursor: "pointer" },
+                  swatches: sw(sw5(p), "18px"),
+                  pick: () => this.set("palette", k),
+                  pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("palette", k); } } };
+              }),
+            };
+          }),
+        };
+      })(),
     }));
 
     const dlg = s.dialog && DIALOGS[s.dialog];

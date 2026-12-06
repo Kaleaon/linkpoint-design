@@ -7,6 +7,7 @@ import {
 import Icon from "./Icon.jsx";
 import Toggle from "./Toggle.jsx";
 import SegmentedMeter from "./SegmentedMeter.jsx";
+import PresetGroups from "./PresetGroups.jsx";
 
 // Ported from the CARDS.map(...) block + the `isCards` template section
 // (sc-if value="{{ isCards }}"). One card renders: icon+title+right/badge/
@@ -218,6 +219,7 @@ export default function Card({ c }) {
           ))}
         </div>
       ) : null}
+      {c.presetGroups ? <PresetGroups pg={c.presetGroups} /> : null}
     </div>
   );
 }
