@@ -281,6 +281,13 @@ export function useAppState() {
   const [aoEnabled, setAoEnabled] = useState(true);
   const [aoActiveSlot, setAoActiveSlot] = useState("stand");
   const [aoMinimised, setAoMinimised] = useState(false);
+  // D262: the POSER panel — closed by default (FLOATING, closed per the
+  // registry); its position lives in hudPos under POSER_PANEL.id, the
+  // avatar starts frozen in the Stand Neutral pose.
+  const [poserPanelOpen, setPoserPanelOpen] = useState(false);
+  const [poserFrozen, setPoserFrozen] = useState(true);
+  const [poserActivePose, setPoserActivePose] = useState("stand");
+  const [poserMinimised, setPoserMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -1962,6 +1969,24 @@ export function useAppState() {
     [aoEnabled, notify]
   );
 
+  // D262: the POSER panel — open/close (explicit value or flip), minimise,
+  // and pose apply. Apply notifies like the Gestures sheet (the mockup
+  // has no avatar to pose) and marks the pose active; it is a no-op
+  // while unfrozen.
+  const togglePoserPanel = useCallback(
+    (force) => setPoserPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const togglePoserMinimise = useCallback(() => setPoserMinimised((s) => !s), []);
+  const applyPoserPose = useCallback(
+    (p) => {
+      if (!poserFrozen) return;
+      setPoserActivePose(p.id);
+      notify("Posing " + p.pose);
+    },
+    [poserFrozen, notify]
+  );
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3581,6 +3606,10 @@ export function useAppState() {
       aoEnabled,
       aoActiveSlot,
       aoMinimised,
+      poserPanelOpen,
+      poserFrozen,
+      poserActivePose,
+      poserMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3787,6 +3816,10 @@ export function useAppState() {
       setAoEnabled,
       playAoSlot,
       toggleAoMinimise,
+      togglePoserPanel,
+      setPoserFrozen,
+      applyPoserPose,
+      togglePoserMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,

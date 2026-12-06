@@ -1060,7 +1060,7 @@ the four the plan names first, then the rest in registry order.
 | id | title | Design status |
 | --- | --- | --- |
 | `animation_override` | ANIMATION OVERRIDE (AO) | Designed — D261 (first) |
-| `poser` | POSER | Not designed yet — second |
+| `poser` | POSER | Designed — D262 (second) |
 | `photo_tools` | PHOTO TOOLS | Not designed yet — third |
 | `material_editor` | MATERIAL EDITOR | Not designed yet — fourth |
 | `area_search` | AREA SEARCH | Not designed yet — fifth |
@@ -1155,6 +1155,67 @@ panel's close × (the D115 rule).
   in Linkpoint-Android (checked at the D261 cycle — the android
   seed holds no such surface), so this panel is designed from the
   registry entry + the SL AO convention, not ported.
+
+#### The POSER panel (D262)
+
+The registry's `poser` is the **pose editor** for the avatar — the
+panel that holds the avatar in a preset pose. It has no worn
+counterpart: there is no poser attachment in the mockup, and the
+panel edits nothing another surface shows, so unlike the AO panel
+there is no attachment cell to flip. The pose set follows Joe's
+Avatar Poser app's convention (poses as data, in the Neutral /
+Emote / Action / Combat categories) and the SL poser convention
+(a posed avatar holds the pose while frozen, and resumes its AO
+animations when released) — not a port of either; no Poser UI
+exists in Linkpoint-Android (checked at the D262 cycle — the
+android seed holds no such surface).
+
+- **Contents.** One pose set, `Poser · Default`, with eight poses
+  — Stand Neutral, Relaxed Lean, Seated Crossed (Neutral), Wave
+  Hello, Bow (Emote), Point, Dance Spin (Action), Combat Ready
+  (Combat). The set row carries the set name and the FREEZE switch;
+  each pose row carries its category, its pose name, and a 44×44
+  apply button. Applying a pose notifies (`Posing <pose>`, the
+  Gestures-sheet precedent — the mockup has no avatar to pose) and
+  marks that pose active (pri). The freeze switch off dims the
+  rows, disables apply, and the avatar resumes its AO animations.
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×156: bar + set row
+  + a scrolling pose list (~1.7 rows visible — the scroll is the
+  design, the panel stays compact).
+- **Default position.** Phone/tablet/desktop `(128, 572)` — the
+  ONLY free 200×156 pocket on the phone scene with all five HUDs
+  on and the AO panel open at its default (181, 414): 2px below
+  the AO panel, 2px right of the joystick, 3px left of the fly
+  column, covering no close (measured by the D262 probe, not
+  guessed). Flip `(0, 116)` — the flip scene is 320×404 and holds
+  no free 200×156 rectangle at all, so it covers exactly one
+  close, the ZHAO attachment's own — the same single cover the AO
+  panel itself takes on flip (D261) — with a 9px margin above the
+  Combat/Bento close centres; the panel drags/nudges per D216/D88
+  to reveal it. The flip measurement also caught a probe artifact
+  worth recording: a close-reachability read taken while the
+  device frame sits half off-viewport returns null hits (the
+  points are outside the viewport, not covered) — the D262 probe
+  scrolls the frame into view before asserting reachability.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the POSER row is a navigation, not a toggle — it
+  opens the panel and closes the picker explicitly in both
+  renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239).
+- **No Android ground truth.** No Poser UI exists in
+  Linkpoint-Android (checked at the D262 cycle), so this panel is
+  designed from the registry entry + the SL poser convention +
+  the Avatar Poser app's pose categories, not ported. Joint-level
+  posing (drag-bones / sliders, the Avatar Poser app's other half)
+  does not fit a 200×156 floating panel and is not designed here —
+  a follow-up, not this cycle.
 
 ---
 

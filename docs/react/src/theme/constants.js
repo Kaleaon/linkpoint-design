@@ -608,6 +608,46 @@ export const AO_SLOTS = [
   { id: "typing", label: "TYPING", anim: "ZHAO Typing 1" },
 ];
 
+// D262 (A-list item 11, piece 3): the O1 registry's poser panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It POSES the avatar: a preset pose set in the
+// Avatar Poser app's categories (Neutral / Emote / Action / Combat,
+// poses as data — applied with a notify, the mockup has no avatar to
+// animate), held by a FREEZE switch (SL convention: a posed avatar holds
+// the pose while frozen; unfrozen it resumes its AO animations).
+// Defaults are measured, not guessed (d262-measure): (128, 572) is the
+// ONLY free 200x156 pocket on phone/tablet/desktop with all five HUDs
+// on + the AO panel open at (181, 414) — 2px below the AO panel, 2px
+// right of the joystick, 3px left of the fly column, covering no close;
+// flip (0, 116) is the measured compromise (D261 precedent): the
+// 320x404 scene holds no free 200x156 rect at all, so it covers exactly
+// one close — the ZHAO attachment's own, the same single cover the AO
+// panel itself takes on flip — with a 9px margin above the Combat/Bento
+// close centres. No Android ground truth exists for this panel (checked:
+// the android seed holds no Poser UI) — designed from the registry entry
+// + the SL poser convention + the Avatar Poser app's pose categories.
+export const POSER_PANEL = {
+  id: "poserPanel",
+  name: "POSER",
+  set: "Poser · Default",
+  w: 200,
+  h: 156,
+  x: 128,
+  y: 572,
+  flipX: 0,
+  flipY: 116,
+};
+export const POSER_POSES = [
+  { id: "stand", label: "NEUTRAL", pose: "Stand Neutral" },
+  { id: "relax", label: "NEUTRAL", pose: "Relaxed Lean" },
+  { id: "sit", label: "NEUTRAL", pose: "Seated Crossed" },
+  { id: "wave", label: "EMOTE", pose: "Wave Hello" },
+  { id: "bow", label: "EMOTE", pose: "Bow" },
+  { id: "point", label: "ACTION", pose: "Point" },
+  { id: "dance", label: "ACTION", pose: "Dance Spin" },
+  { id: "combat", label: "COMBAT", pose: "Combat Ready" },
+];
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

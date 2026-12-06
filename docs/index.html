@@ -821,6 +821,36 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D262: the POSER panel (registry poser) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The pose list scrolls inside the fixed
+                   panel height; minimise collapses to the bar. -->
+              <sc-if value="{{ poserPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-poser-panel="true" style="{{ poserPanel.style }}" onPointerDown="{{ poserPanel.down }}" onKeyDown="{{ poserPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ poserPanel.label }}">
+                  <div style="{{ poserPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ poserPanel.name }}</span>
+                    <span onClick="{{ poserPanel.minimise }}" onKeyDown="{{ poserPanel.minimiseKeyDown }}" style="{{ poserPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ poserPanel.hide }}" onKeyDown="{{ poserPanel.hideKeyDown }}" style="{{ poserPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! poserPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ poserPanel.setName }}</span>
+                    <span onClick="{{ poserPanel.freezePick }}" onKeyDown="{{ poserPanel.freezeKeyDown }}" role="switch" aria-checked="{{ poserPanel.frozen }}" aria-label="Freeze avatar in pose" tabindex="0" style="{{ poserPanel.toggleStyle }}"><span style="{{ poserPanel.knobStyle }}"></span></span>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ poserPanel.rows }}" as="pr" hint-placeholder-count="8">
+                      <div style="{{ pr.rowStyle }}">
+                        <span style="font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--ink2,#A7C8BC);width:64px;flex:none">{{ pr.label }}</span>
+                        <span style="flex:1;font:400 11px/1.3 var(--font,'JetBrains Mono');color:{{ pr.poseColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ pr.pose }}</span>
+                        <span onClick="{{ pr.apply }}" onKeyDown="{{ pr.applyKeyDown }}" style="{{ pr.applyStyle }}" role="button" aria-disabled="{{ pr.disabled }}" aria-label="Apply {{ pr.pose }}" tabindex="0"><i data-lucide="play" style="width:16px;height:16px"></i></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2007,6 +2037,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="person-standing" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ aoPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ aoPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ poserPickerRow.pick }}" onKeyDown="{{ poserPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ poserPickerRow.label }}" style="{{ poserPickerRow.rowStyle }}">
+              <i data-lucide="accessibility" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ poserPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ poserPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -3527,6 +3562,39 @@ const AO_SLOTS = [
   { id:"typing", label:"TYPING",     anim:"ZHAO Typing 1" },
 ];
 
+// D262 (A-list item 11, piece 3): the O1 registry's poser panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs above. It POSES the avatar: a preset pose set in
+// the Avatar Poser app's categories (Neutral / Emote / Action / Combat,
+// poses as data — applied with a notify, the mockup has no avatar to
+// animate), held by a FREEZE switch (SL convention: a posed avatar holds
+// the pose while frozen; unfrozen it resumes its AO animations). Defaults
+// are measured, not guessed (d262-measure, phone/tablet/desktop scene
+// 393x744 with all five HUDs on + the AO panel open at (181, 414)):
+// (128, 572) is the ONLY free 200x156 pocket — 2px below the AO panel,
+// 2px right of the joystick, 3px left of the fly column, covering no
+// close; flip (0, 116) is the measured compromise (D261 precedent):
+// the 320x404 scene holds no free 200x156 rect at all, so it covers
+// exactly one close — the ZHAO attachment's own, the same single cover
+// the AO panel itself takes on flip — with a 9px margin above the
+// Combat/Bento close centres; the panel drags/nudges per D216/D88 to
+// reveal it. No Android ground truth exists for this panel (checked:
+// the android seed holds no Poser UI) — it is designed from the
+// registry entry + the SL poser convention + Joe's Avatar Poser app's
+// pose categories, not ported.
+const POSER_PANEL = { id:"poserPanel", name:"POSER", set:"Poser \u00b7 Default",
+  w:200, h:156, x:128, y:572, flipX:0, flipY:116 };
+const POSER_POSES = [
+  { id:"stand",  label:"NEUTRAL", pose:"Stand Neutral" },
+  { id:"relax",  label:"NEUTRAL", pose:"Relaxed Lean" },
+  { id:"sit",    label:"NEUTRAL", pose:"Seated Crossed" },
+  { id:"wave",   label:"EMOTE",   pose:"Wave Hello" },
+  { id:"bow",    label:"EMOTE",   pose:"Bow" },
+  { id:"point",  label:"ACTION",  pose:"Point" },
+  { id:"dance",  label:"ACTION",  pose:"Dance Spin" },
+  { id:"combat", label:"COMBAT",  pose:"Combat Ready" },
+];
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -3852,6 +3920,10 @@ class Component extends DCLogic {
     // registry); its position lives in hudPos under AO_PANEL.id, the AO
     // is on, and the avatar is standing.
     aoPanelOpen: false, aoEnabled: true, aoActiveSlot: "stand", aoMinimised: false,
+    // D262: the POSER panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under POSER_PANEL.id, the
+    // avatar starts frozen in the Stand Neutral pose.
+    poserPanelOpen: false, poserFrozen: true, poserActivePose: "stand", poserMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4131,6 +4203,18 @@ class Component extends DCLogic {
     if (!this.state.aoEnabled) return;
     this.setState({ aoActiveSlot: sl.id });
     this.notify("Playing " + sl.anim);
+  }
+
+  // D262: the POSER panel — open/close (explicit value or flip), freeze,
+  // and pose apply. Apply notifies like the Gestures sheet (the mockup
+  // has no avatar to pose) and marks the pose active; it is a no-op
+  // while unfrozen, and the button carries aria-disabled there.
+  togglePoserPanel(force) { this.setState(s => ({ poserPanelOpen: force !== undefined ? force : !s.poserPanelOpen })); }
+  setPoserFrozen(on) { this.setState({ poserFrozen: on }); }
+  applyPoserPose(p) {
+    if (!this.state.poserFrozen) return;
+    this.setState({ poserActivePose: p.id });
+    this.notify("Posing " + p.pose);
   }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
@@ -7725,6 +7809,67 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.aoPanelOpen ? V.ink : V.ink2 },
     };
+    // D262: the POSER panel — a floating docked-model panel (registry
+    // poser), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in
+    // HUDS/hudOn: it opens from the picker's LAYOUT PANELS section.
+    // Minimised collapses to the bar (the registry's 48-dp header strip,
+    // rendered here as the bar alone). The pose list scrolls inside the
+    // fixed 156px panel; the set row + freeze switch stay visible.
+    // Freeze off dims the rows and disables apply (the avatar resumes
+    // its AO animations); there is no attachment cell to flip — the
+    // panel has no worn counterpart.
+    const poserDef = this.D().keypad ? { x: POSER_PANEL.flipX, y: POSER_PANEL.flipY } : { x: POSER_PANEL.x, y: POSER_PANEL.y };
+    const poserPos = s.hudPos[POSER_PANEL.id] || poserDef;
+    const poserPanel = s.poserPanelOpen ? {
+      name: POSER_PANEL.name,
+      down: (e) => this.hudDrag(POSER_PANEL.id, e, poserDef),
+      keyDown: (e) => this.hudNudge(POSER_PANEL.id, e, poserDef),
+      label: POSER_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.togglePoserPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.togglePoserPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ poserMinimised: !st.poserMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ poserMinimised: !st.poserMinimised })); } },
+      minimised: s.poserMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: poserPos.x + "px", top: poserPos.y + "px", width: POSER_PANEL.w + "px",
+        height: s.poserMinimised ? "auto" : POSER_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: POSER_PANEL.set,
+      frozen: s.poserFrozen,
+      freezePick: () => this.setPoserFrozen(!s.poserFrozen),
+      freezeKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setPoserFrozen(!s.poserFrozen); } },
+      toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: s.poserFrozen ? V.priC : V.surf2 },
+      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: s.poserFrozen ? "translateX(18px)" : "translateX(0)", background: s.poserFrozen ? V.onpriC : V.ink2, transition: "transform .18s ease" },
+      rows: POSER_POSES.map(p => ({
+        id: p.id, label: p.label, pose: p.pose, active: s.poserActivePose === p.id, disabled: !s.poserFrozen,
+        poseColor: s.poserActivePose === p.id ? V.pri : V.ink,
+        apply: () => this.applyPoserPose(p),
+        applyKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.applyPoserPose(p); } },
+        rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+          borderBottom: "1px solid " + V.outv, opacity: s.poserFrozen ? 1 : .55 },
+        applyStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+          borderRadius: V.rs, background: s.poserActivePose === p.id ? V.pri : V.sec2,
+          color: s.poserActivePose === p.id ? V.onpri : this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+          opacity: s.poserFrozen ? 1 : .45, cursor: "pointer" },
+      })),
+    } : null;
+    // D262: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the POSER panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const poserPickerRow = {
+      name: "POSER",
+      meta: s.poserPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.poserPanelOpen ? "Close poser panel" : "Open poser panel",
+      pick: () => { this.setState({ hudPicker: false }); this.togglePoserPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.togglePoserPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.poserPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -8530,7 +8675,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },
