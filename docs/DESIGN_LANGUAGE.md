@@ -2107,6 +2107,30 @@ focusable button, Enter/Space opens — the `KInteractive`
 contract, and the flip keypad nav model of §4.6) and lists
 actions in order: primary action first, destructive last.
 
+**Landed — D276 (B1 piece 2).** The ⋯ overflow and the IM-header
+Block are in, in both renderers. Incoming message rows carry one
+44×44 ⋯ (lucide `more-horizontal`, the Profile "More options"
+pattern) beside the bubble; own and system rows carry none.
+The menu is an inline card under the row — no scrim — with two
+44px rows, View profile first, Block / Unblock <sender> last in
+the err treatment; the label flips off a session `blockedSenders`
+set (`msgMenu` holds the open message id). Row tap opens the
+sender's profile; the landmark and lure cards stop propagation
+so their buttons never do. The IM-header Block is a ghost/danger
+text button in the split detail pane's Chat header ("Nyx Vaher ·
+IM", partner carried explicitly on the detail entry); on phone
+the detail pane does not render, so the ⋯ menu is the Block path
+there. Close contract: toggling the same ⋯, opening another ⋯,
+picking an action, Escape, RSK/Back, or navigation — all close
+the menu. The bubble carries `minWidth: 0` in both renderers so
+the ⋯ fits at flip width: the landmark card's nowrap region name
+sets a min-content wider than the row at 320dp, and without the
+shrink the ⋯ rode 28px out of the frame (probe-caught, fixed in
+this cycle — the card already clips and the name ellipsizes). Still queued, not papered over: the Mute List screen
+keeps its own six sample entries — the three Block surfaces do
+not yet share one store (the D267 divergence, unification
+queued).
+
 **What this section does not do.** It mints no renderer code
 (`KButton` gains variant/size props in the adoption follow-up,
 not here); it fixes no B2 row (the 15 candidates stay queued);

@@ -581,11 +581,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <div style="{{ chatBodyStyle }}">
               <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="7">
                 <div style="{{ m.align }}">
-                  <div style="{{ m.bubble }}">
+                  <div onClick="{{ m.rowPick }}" style="{{ m.bubble }}">
                     <div style="{{ m.headStyle }}">[{{ m.ts }}] {{ m.sender }}</div>
                     <div style="{{ m.textStyle }}">{{ m.text }}</div>
                     <sc-if value="{{ m.hasLandmarkCard }}" hint-placeholder-val="{{ false }}">
-                      <div style="margin-top:8px;max-height:140px;height:128px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);overflow:hidden;background:var(--bg,#0A1112);display:flex;flex-direction:row">
+                      <div onClick="{{ stopProp }}" style="margin-top:8px;max-height:140px;height:128px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);overflow:hidden;background:var(--bg,#0A1112);display:flex;flex-direction:row">
                         <div style="width:96px;height:100%;flex:none;background:repeating-linear-gradient(135deg,var(--surf2,#1B2A2D) 0 8px,transparent 8px 16px);border-right:1px solid var(--outv,#365047);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pri,#8AD0B0)">
                           <span style="font:700 9px/1 var(--dfont,'JetBrains Mono');letter-spacing:.08em;text-transform:uppercase">{{ m.landmark.rating }}</span>
                         </div>
@@ -603,7 +603,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       </div>
                     </sc-if>
                     <sc-if value="{{ m.isLure }}" hint-placeholder-val="{{ false }}">
-                      <div style="margin-top:8px;max-height:140px;padding:8px 10px;border:1px solid var(--sec2,#F2B880);border-radius:var(--rs,4px);background:var(--bg,#0A1112);display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+                      <div onClick="{{ stopProp }}" style="margin-top:8px;max-height:140px;padding:8px 10px;border:1px solid var(--sec2,#F2B880);border-radius:var(--rs,4px);background:var(--bg,#0A1112);display:flex;flex-direction:column;justify-content:space-between;gap:6px">
                         <div style="display:flex;align-items:center;gap:6px">
                           <span style="font:600 11px/1.2 var(--dfont,'JetBrains Mono');color:var(--sec2,#F2B880);letter-spacing:.06em">TELEPORT OFFER</span>
                           <sc-if value="{{ m.lureState }}" hint-placeholder-val="{{ false }}">
@@ -621,7 +621,16 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       </div>
                     </sc-if>
                   </div>
+                  <sc-if value="{{ m.showOverflow }}" hint-placeholder-val="{{ false }}">
+                    <div onClick="{{ m.overflowPick }}" onKeyDown="{{ m.overflowKeyDown }}" role="button" tabindex="0" aria-label="Message actions for {{ m.sender }}" data-msg-overflow="true" style="flex:none;align-self:center;width:44px;height:44px;margin-left:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);display:flex;align-items:center;justify-content:center;cursor:pointer"><i data-lucide="more-horizontal" style="width:18px;height:18px;color:var(--ink2,#A7C8BC)"></i></div>
+                  </sc-if>
                 </div>
+                <sc-if value="{{ m.menuOpen }}" hint-placeholder-val="{{ false }}">
+                  <div data-msg-menu="true" style="flex:none;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);overflow:hidden">
+                    <div onClick="{{ m.menuViewPick }}" onKeyDown="{{ m.menuViewKeyDown }}" role="button" tabindex="0" style="min-height:44px;display:flex;align-items:center;padding:0 12px;font:600 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink,#D7F5E6);cursor:pointer">View profile</div>
+                    <div onClick="{{ m.menuBlockPick }}" onKeyDown="{{ m.menuBlockKeyDown }}" role="button" tabindex="0" style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-top:1px solid var(--outv,#365047);font:600 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--err,#F26D6D);cursor:pointer">{{ m.menuBlockLabel }}</div>
+                  </div>
+                </sc-if>
               </sc-for>
               <sc-if value="{{ chatTyping }}" hint-placeholder-val="{{ false }}">
               <div style="{{ typingStyle }}">&gt; {{ chatTypingWho }} is typing<span style="animation:blink 1s steps(1) infinite">_</span></div>
@@ -2310,8 +2319,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         <div style="flex:none;width:44%;border-left:1px solid var(--outv,#365047);background:var(--surf,#101A1C);display:flex;flex-direction:column">
           <sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ true }}">
           <div style="flex:none;padding:14px 16px 10px;border-bottom:1px solid var(--outv,#365047)">
-            <div style="font:600 13px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ detailTitle }}</div>
-            <div style="font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ detailSub }}</div>
+            <div style="display:flex;align-items:flex-start;gap:8px">
+              <div style="flex:1;min-width:0">
+                <div style="font:600 13px/1.2 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ detailTitle }}</div>
+                <div style="font:400 10.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:4px">{{ detailSub }}</div>
+              </div>
+              <sc-if value="{{ showImBlock }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ imBlockPick }}" onKeyDown="{{ imBlockKeyDown }}" role="button" tabindex="0" aria-label="{{ imBlockAria }}" data-im-block="true" style="flex:none;min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);font:600 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:{{ imBlockColor }};cursor:pointer">{{ imBlockLabel }}</div>
+              </sc-if>
+            </div>
           </div>
           <div style="flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
             <sc-for list="{{ detailRows }}" as="dr" hint-placeholder-count="6">
@@ -4723,6 +4739,12 @@ function payEvaluate(target, preset, custom, balance, selfName) {
 class Component extends DCLogic {
   state = { layout: "terminal", palette: "ink", device: "ios", screen: "Chat", dialog: null, dense: false, tabs: { Chat: "LOCAL", Friends: "ALL", Diagnostics: "AGNI" }, chip: "Nyx Vaher", tileOk: true, invOpen: { Objects: true },
     dismissed: {}, pinned: {}, lureState: {},
+    // D276 (B1 piece 2): the message-row ⋯ menu — blockedSenders is the
+    // session block set (name -> true); msgMenu is the mId of the message
+    // whose overflow menu is open, or null. The Mute List screen keeps
+    // its own six sample entries — the two stores are not yet unified
+    // (the D267 divergence, queued not papered over).
+    blockedSenders: {}, msgMenu: null,
     toggles: { largeType: false, push: true, voice: true, chatCmds: true, autoresponse: true,
       rlv: false, shadows: false, battery: true, timestamps: true, imLogs: true, mediaAuto: false,
       showOnline: true, typingSent: true, cacheOnExit: false,
@@ -5459,7 +5481,7 @@ class Component extends DCLogic {
     if (id !== "Inventory") {
       this.setState({ invSelectMode: false, invSelected: [], invMoveModal: false });
     }
-    this.setState({ screen: id, dialog: null });
+    this.setState({ screen: id, dialog: null, msgMenu: null });
   }
 
   // D237 (F1 piece 3a): the flip screen stack. componentDidUpdate runs
@@ -5513,6 +5535,9 @@ class Component extends DCLogic {
     if (this.state.hudPicker) { this.set("hudPicker", false); return; }
     if (this.state.targetPicker) { this.set("targetPicker", false); return; }
     if (this.state.gesturesOpen) { this.set("gesturesOpen", false); return; }
+    // D276 (B1 piece 2): RSK closes the open message-row ⋯ menu before
+    // the screen stack pops — the menu is transient UI, not a screen.
+    if (this.state.msgMenu) { this.set("msgMenu", null); return; }
     // D239 (F1 piece 3b): RSK cancels a text edit without committing
     // (§4.6 soft-key bar) — focus leaves the field for the nearest
     // control below it (the tab bar under a composer), else above it,
@@ -5556,8 +5581,9 @@ class Component extends DCLogic {
   // (the bar labels it); in the destination menu it selects the focused
   // row (or focuses the first row); in text entry it is a no-op — the T9
   // OPTIONS sheet is not in the mockup. Anywhere else it opens the
-  // destination menu: the menu IS the screen's context menu here, since
-  // per-row menus do not exist in the mockup.
+  // destination menu: the menu IS the screen's context menu here. (D276:
+  // per-row ⋯ menus now exist on Chat message rows, opened by the ⋯
+  // button itself — LSK still opens the screen destination menu.)
   softKeyLeft() {
     // D248: the bind dialog's primary (Overwrite on the conflict sheet)
     // is the LSK action while it is open — the button is a DOM element
@@ -5674,6 +5700,21 @@ class Component extends DCLogic {
   // synced" acknowledgement.
   openBalance() { this.setState({ balOpen: true }); }
   closeBalance() { this.setState({ balOpen: false }); }
+  // D276 (B1 piece 2): the message-row ⋯ overflow menu (§4.11) — one
+  // trailing 44×44 control per incoming message row, opening View
+  // profile + Block/Unblock; the IM-header Block calls the same toggle
+  // for the detail pane's conversation partner. Block is session state
+  // (blockedSenders), not yet synced to the Mute List screen (D267).
+  toggleMsgMenu(mId) { this.setState({ msgMenu: this.state.msgMenu === mId ? null : mId }); }
+  closeMsgMenu() { this.setState({ msgMenu: null }); }
+  toggleBlockSender(name) {
+    const blocked = !!this.state.blockedSenders[name];
+    const next = { ...this.state.blockedSenders };
+    if (blocked) delete next[name]; else next[name] = true;
+    this.setState({ blockedSenders: next, msgMenu: null });
+    this.notify((blocked ? "Unblocked " : "Blocked ") + name);
+  }
+  openMsgProfile(name) { this.setState({ msgMenu: null }); this.set("chip", name); this.goScreen("Profile"); }
   refreshBalance() { const fmt = (n) => "L$ " + Number(n).toLocaleString("en-US"); this.notify("Balance synced: " + fmt(this.state.payBalance) + " (~$" + (this.state.payBalance / 248.5).toFixed(2) + " USD)"); }
   // D252 (P5): after a step change the focused button unmounts, so focus
   // the new step's data-primary button (Review on ENTRY, Back on
@@ -6557,6 +6598,8 @@ class Component extends DCLogic {
       else if (this.state.uploadStudioOpen) { e.preventDefault(); e.stopPropagation(); this.closeUploadStudio(); }
       else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
+      // D276 (B1 piece 2): Escape closes the open message-row ⋯ menu.
+      else if (this.state.msgMenu) { e.preventDefault(); e.stopPropagation(); this.set("msgMenu", null); }
       return;
     }
     // D237: the trap also covers the LSK destination menu sheet — it
@@ -7208,7 +7251,12 @@ class Component extends DCLogic {
     }]) : null;
 
     const wrapBase = { width: "100%", display: "flex", justifyContent: "flex-start" };
-    const bubBase = { maxWidth: "88%", padding: "8px 10px", border: "1px solid " + V.outv, borderRadius: V.rp, background: V.surf };
+    // D276 (B1 piece 2): minWidth 0 — the ⋯ sibling takes 54px of the
+    // row, so at flip width the bubble must shrink below its
+    // min-content (the landmark card's nowrap region name); the card
+    // already clips (overflow:hidden) and the name ellipsizes, so the
+    // shrink is graceful instead of pushing the ⋯ out of the frame.
+    const bubBase = { maxWidth: "88%", minWidth: "0", padding: "8px 10px", border: "1px solid " + V.outv, borderRadius: V.rp, background: V.surf };
     const headBase = { font: "400 10px/1.3 " + t.font, color: V.pri, marginBottom: "3px" };
     const textBase = { font: "400 13px/1.45 " + t.font, color: V.ink };
     const localMsgs = [
@@ -7334,6 +7382,24 @@ class Component extends DCLogic {
         bubble: baseBubble,
         headStyle: !bleed ? M(headBase, m.sys ? { color: V.info } : m.me ? { color: V.onpriC } : null) : { font: "400 10px/1.3 " + t.font, color: acc, letterSpacing: ".06em", marginBottom: "3px" },
         textStyle: !bleed ? M(textBase, m.sys ? { color: V.info } : m.me ? { color: V.onpriC } : null) : M(textBase, m.sys ? { color: V.info } : null),
+        // D276 (B1 piece 2): the ⋯ overflow lives on incoming messages
+        // only — own + system rows have no sender to view or block, so
+        // they carry no trailing control and no row tap. Row tap opens
+        // the sender's profile (Android :178); the ⋯ is the keyboard /
+        // D-pad path to the same actions, and the landmark / lure cards
+        // stop propagation in the template so their buttons never open
+        // the profile by accident.
+        showOverflow: !m.me && !m.sys,
+        menuOpen: s.msgMenu === mId,
+        isBlocked: !!s.blockedSenders[m.sender],
+        overflowPick: () => this.toggleMsgMenu(mId),
+        overflowKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.toggleMsgMenu(mId); } },
+        rowPick: (!m.me && !m.sys) ? () => this.openMsgProfile(m.sender) : () => {},
+        menuViewPick: () => this.openMsgProfile(m.sender),
+        menuViewKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.openMsgProfile(m.sender); } },
+        menuBlockPick: () => this.toggleBlockSender(m.sender),
+        menuBlockKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.toggleBlockSender(m.sender); } },
+        menuBlockLabel: (s.blockedSenders[m.sender] ? "Unblock " : "Block ") + m.sender,
         isLure: isLure,
         lureState: lureRes,
         showLureButtons: showLureButtons,
@@ -8769,7 +8835,7 @@ class Component extends DCLogic {
     }));
 
     const detail = {
-      Chat: { title: "Nyx Vaher · IM", sub: "online · Da Boom · voice off",
+      Chat: { title: "Nyx Vaher · IM", sub: "online · Da Boom · voice off", partner: "Nyx Vaher",
         rows: [["14:21 Nyx", "the roof build is up — teleport when you're free"], ["14:22 you", "on my way, just rezzing the last sculpt"], ["14:25 Nyx", "bring the light rig if you have it"], ["14:26 you", "packing it now"]] },
       Outfits: { title: "Urban Casual v2", sub: "outfit · 12 items worn · active outfit",
         rows: [["BASE AVATAR", "Ruth Classic Mesh"], ["ATTACHMENTS", "8 rigged mesh items · 4 HUDs"], ["FOLDER", "My Outfits / Urban Casual v2"], ["ACTIONS", "Wear · Replace · Add · Take Off"]] },
@@ -10538,6 +10604,19 @@ closeNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
       paneRows: paneMiniRows.map(([head, body]) => ({ head, body })),
       paneCaption: "minimap · north up · draw distance " + s.prefs.draw,
       detailTitle: dd.title, detailSub: dd.sub, detailRows: dd.rows.map(([head, body]) => ({ head, body })),
+      // D276 (B1 piece 2): the IM-header Block (§4.11 decision 2) — one
+      // control per screen in the detail pane's conversation header, so
+      // it never crowds; the detail pane only renders on split devices,
+      // so on phone the message-row ⋯ menu is the Block path. The partner
+      // is the detail entry's partner (Nyx Vaher for Chat); the label
+      // flips Block/Unblock off the same session block set.
+      showImBlock: scr === "Chat" && !!dd.partner,
+      imBlockLabel: (s.blockedSenders[dd.partner] ? "UNBLOCK" : "BLOCK"),
+      imBlockAria: (s.blockedSenders[dd.partner] ? "Unblock " : "Block ") + dd.partner,
+      imBlockBlocked: !!s.blockedSenders[dd.partner],
+      imBlockColor: s.blockedSenders[dd.partner] ? "var(--pri,#6CFF9A)" : "var(--err,#F26D6D)",
+      imBlockPick: () => this.toggleBlockSender(dd.partner),
+      imBlockKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.toggleBlockSender(dd.partner); } },
       title, subtitle: condPack ? (condPack.sub || null) : subtitle,
       hasHeader: headLook === "stack",
       isSweepHead: headLook === "sweep" && !isConsole,

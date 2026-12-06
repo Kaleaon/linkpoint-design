@@ -790,6 +790,8 @@ export const DETAIL = {
   Chat: {
     title: "Nyx Vaher · IM",
     sub: "online · Da Boom · voice off",
+    // D276 (B1 piece 2): the IM-header Block targets this partner.
+    partner: "Nyx Vaher",
     rows: [
       ["14:21 Nyx", "the roof build is up — teleport when you're free"],
       ["14:22 you", "on my way, just rezzing the last sculpt"],

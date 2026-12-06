@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
@@ -12,6 +12,7 @@ import {
   parseSlurl,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
+import KInteractive from "../components/KInteractive.jsx";
 import VoiceChatBar from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
 import { useKeyboardInset } from "../hooks/useKeyboardInset.js";
@@ -27,6 +28,9 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
 
   return (
     <div
+      // D276 (B1 piece 2): the card sits inside a bubble whose tap opens
+      // the sender's profile — the card's own buttons must not.
+      onClick={(e) => e.stopPropagation()}
       style={{
         marginTop: "8px",
         maxHeight: "140px",
@@ -201,6 +205,9 @@ function LureCard({ msg, state, actions, V, t }) {
 
   return (
     <div
+      // D276 (B1 piece 2): the card sits inside a bubble whose tap opens
+      // the sender's profile — the card's own buttons must not.
+      onClick={(e) => e.stopPropagation()}
       style={{
         marginTop: "8px",
         maxHeight: "140px",
@@ -315,6 +322,20 @@ export default function Chat() {
   const [selectedMember, setSelectedMember] = useState(null);
   const [composeText, setComposeText] = useState("");
 
+  // D276 (B1 piece 2): Escape closes the open message-row ⋯ menu (the
+  // SplitDetail ⌘K-effect pattern: a window keydown while open).
+  useEffect(() => {
+    if (!state.msgMenu) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        actions.closeMsgMenu();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [state.msgMenu, actions.closeMsgMenu]);
+
   // D225 (W15): keyboard avoidance — the composer rides above the
   // on-screen keyboard by its measured height (Joe's rule); the message
   // list above shrinks, the field + send stay visible.
@@ -396,6 +417,12 @@ export default function Chat() {
   };
   const bubBase = {
     maxWidth: "88%",
+    // D276 (B1 piece 2): minWidth 0 — the ⋯ sibling takes 54px of the
+    // row, so at flip width the bubble must shrink below its
+    // min-content (the landmark card's nowrap region name); the card
+    // already clips (overflow:hidden) and the name ellipsizes, so the
+    // shrink is graceful instead of pushing the ⋯ out of the frame.
+    minWidth: 0,
     padding: "8px 10px",
     border: "1px solid " + V.outv,
     borderRadius: V.rp,
@@ -599,33 +626,122 @@ export default function Chat() {
 
             const slurlData = parseSlurl(m.text, m.linkUrl, m.linkTitle);
 
-            return (
-              <div key={i} style={align}>
-                <div style={bubble}>
-                  <div style={headStyle}>
-                    [{m.ts}] {m.sender}
-                  </div>
-                  <div style={textStyle}>{m.text}</div>
+            // D276 (B1 piece 2): the ⋯ overflow lives on incoming
+            // messages only — own + system rows have no sender to view
+            // or block, so they carry no trailing control and no row tap.
+            // Row tap opens the sender's profile (Android :178); the ⋯
+            // is the keyboard / D-pad path to the same actions. The menu
+            // is an inline card under the row (no scrim), primary first,
+            // destructive last — the §4.11 general overflow rule.
+            const mId = m.id || m.ts + "-" + i;
+            const showOverflow = !m.me && !m.sys;
+            const menuOpen = state.msgMenu === mId;
+            const isBlocked = !!state.blockedSenders[m.sender];
+            const overflowStyle = {
+              flex: "none",
+              alignSelf: "center",
+              width: "44px",
+              height: "44px",
+              marginLeft: "8px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.surf,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              color: V.ink2,
+            };
+            const menuRowStyle = {
+              minHeight: "44px",
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              padding: "0 12px",
+              font: "600 11px/1 " + t.font,
+              letterSpacing: ".14em",
+              cursor: "pointer",
+              background: "transparent",
+              border: "none",
+              textAlign: "left",
+            };
 
-                  {m.isLure ? (
-                    <LureCard
-                      msg={m}
-                      state={state}
-                      actions={actions}
-                      V={V}
-                      t={t}
-                    />
-                  ) : slurlData ? (
-                    <LandmarkCard
-                      slurlData={slurlData}
-                      state={state}
-                      actions={actions}
-                      V={V}
-                      t={t}
-                    />
+            return (
+              <Fragment key={i}>
+                <div style={align}>
+                  <div
+                    style={bubble}
+                    onClick={() => {
+                      if (showOverflow) actions.openMsgProfile(m.sender);
+                    }}
+                  >
+                    <div style={headStyle}>
+                      [{m.ts}] {m.sender}
+                    </div>
+                    <div style={textStyle}>{m.text}</div>
+
+                    {m.isLure ? (
+                      <LureCard
+                        msg={m}
+                        state={state}
+                        actions={actions}
+                        V={V}
+                        t={t}
+                      />
+                    ) : slurlData ? (
+                      <LandmarkCard
+                        slurlData={slurlData}
+                        state={state}
+                        actions={actions}
+                        V={V}
+                        t={t}
+                      />
+                    ) : null}
+                  </div>
+                  {showOverflow ? (
+                    <KInteractive
+                      as="button"
+                      onClick={() => actions.toggleMsgMenu(mId)}
+                      aria-label={"Message actions for " + m.sender}
+                      data-msg-overflow="true"
+                      style={overflowStyle}
+                    >
+                      <Icon name="more-horizontal" size={18} />
+                    </KInteractive>
                   ) : null}
                 </div>
-              </div>
+                {menuOpen ? (
+                  <div
+                    data-msg-menu="true"
+                    style={{
+                      flex: "none",
+                      border: "1px solid " + V.outv,
+                      borderRadius: V.rs,
+                      background: V.surf,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <KInteractive
+                      as="button"
+                      onClick={() => actions.openMsgProfile(m.sender)}
+                      style={{ ...menuRowStyle, color: V.ink }}
+                    >
+                      View profile
+                    </KInteractive>
+                    <KInteractive
+                      as="button"
+                      onClick={() => actions.toggleBlockSender(m.sender)}
+                      style={{
+                        ...menuRowStyle,
+                        color: V.err,
+                        borderTop: "1px solid " + V.outv,
+                      }}
+                    >
+                      {(isBlocked ? "Unblock " : "Block ") + m.sender}
+                    </KInteractive>
+                  </div>
+                ) : null}
+              </Fragment>
             );
           })}
           {state.chatTyping ? (

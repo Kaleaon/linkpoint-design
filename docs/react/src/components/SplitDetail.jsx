@@ -3,6 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { DETAIL, RADAR_AVATARS } from "../data/content.js";
 import Icon from "./Icon.jsx";
+import KInteractive from "./KInteractive.jsx";
 import RadarScope from "./RadarScope.jsx";
 import { SkeletonDetail } from "./Skeletons.jsx";
 import Heading from "./Heading.jsx";
@@ -250,20 +251,51 @@ export default function SplitDetail() {
           borderBottom: "1px solid " + V.outv,
         }}
       >
-        <Heading
-          level={2}
-          style={{ font: "600 13px/1.2 " + t.font, color: V.ink }}
-        >
-          {dd.title}
-        </Heading>
-        <div
-          style={{
-            font: "400 10.5px/1.4 " + t.font,
-            color: V.ink2,
-            marginTop: "4px",
-          }}
-        >
-          {dd.sub}
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Heading
+              level={2}
+              style={{ font: "600 13px/1.2 " + t.font, color: V.ink }}
+            >
+              {dd.title}
+            </Heading>
+            <div
+              style={{
+                font: "400 10.5px/1.4 " + t.font,
+                color: V.ink2,
+                marginTop: "4px",
+              }}
+            >
+              {dd.sub}
+            </div>
+          </div>
+          {scr === "Chat" && dd.partner ? (
+            <KInteractive
+              as="button"
+              onClick={() => actions.toggleBlockSender(dd.partner)}
+              aria-label={
+                (state.blockedSenders[dd.partner] ? "Unblock " : "Block ") +
+                dd.partner
+              }
+              data-im-block="true"
+              style={{
+                flex: "none",
+                minHeight: "44px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 12px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.bg,
+                font: "600 11px/1 " + t.font,
+                letterSpacing: ".14em",
+                color: state.blockedSenders[dd.partner] ? V.pri : V.err,
+                cursor: "pointer",
+              }}
+            >
+              {state.blockedSenders[dd.partner] ? "UNBLOCK" : "BLOCK"}
+            </KInteractive>
+          ) : null}
         </div>
       </div>
       <div

@@ -200,6 +200,13 @@ export function useAppState() {
   // Chat composer — ported from the mockup's sendChat (index.html:2320):
   // sent messages per channel key, plus the simulated reply typing state.
   const [chatSent, setChatSent] = useState({});
+  // D276 (B1 piece 2): the message-row ⋯ menu — blockedSenders is the
+  // session block set (name -> true); msgMenu is the mId of the message
+  // whose overflow menu is open, or null. The Mute List screen keeps
+  // its own six sample entries — the two stores are not yet unified
+  // (the D267 divergence, queued not papered over).
+  const [blockedSenders, setBlockedSenders] = useState({});
+  const [msgMenu, setMsgMenu] = useState(null);
   const [chatTyping, setChatTyping] = useState(false);
   const [chatTypingWho, setChatTypingWho] = useState("");
   const [toggles, setToggles] = useState({
@@ -1840,6 +1847,34 @@ export function useAppState() {
     setTabs((s) => ({ ...s, Chat: "IM" }));
     setChip(name);
     setScreen("Chat");
+  }, []);
+
+  // D276 (B1 piece 2): the message-row ⋯ overflow menu (§4.11) — one
+  // trailing 44×44 control per incoming message row, opening View
+  // profile + Block/Unblock; the IM-header Block calls the same toggle
+  // for the detail pane's conversation partner.
+  const toggleMsgMenu = useCallback((mId) => {
+    setMsgMenu((prev) => (prev === mId ? null : mId));
+  }, []);
+  const closeMsgMenu = useCallback(() => setMsgMenu(null), []);
+  const toggleBlockSender = useCallback(
+    (name) => {
+      const blocked = !!blockedSenders[name];
+      setBlockedSenders((prev) => {
+        const next = { ...prev };
+        if (next[name]) delete next[name];
+        else next[name] = true;
+        return next;
+      });
+      setMsgMenu(null);
+      notify((blocked ? "Unblocked " : "Blocked ") + name);
+    },
+    [blockedSenders, notify]
+  );
+  const openMsgProfile = useCallback((name) => {
+    setMsgMenu(null);
+    setChip(name);
+    setScreen("Profile");
   }, []);
 
   // ---- cache management ---------------------------------------------------
@@ -3532,6 +3567,8 @@ export function useAppState() {
       }
       setScreen(id);
       setDialog(null);
+      // D276 (B1 piece 2): a stale ⋯ menu never survives navigation.
+      setMsgMenu(null);
     },
     [navMode, flFocus]
   );
@@ -3708,6 +3745,12 @@ export function useAppState() {
       setGesturesOpen(false);
       return;
     }
+    // D276 (B1 piece 2): RSK closes the open message-row ⋯ menu before
+    // the screen stack pops — the menu is transient UI, not a screen.
+    if (msgMenu) {
+      setMsgMenu(null);
+      return;
+    }
     // D239 (F1 piece 3b): RSK cancels a text edit without committing
     // (§4.6 soft-key bar) — focus leaves the field for the nearest
     // control below it (the tab bar under a composer), else above it,
@@ -3755,7 +3798,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, uploadStudioOpen, closeUploadStudio, crashOpen, closeCrashDialog, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, uploadStudioOpen, closeUploadStudio, crashOpen, closeCrashDialog, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, msgMenu, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -3951,6 +3994,8 @@ export function useAppState() {
       pinned,
       lureState,
       chatSent,
+      blockedSenders,
+      msgMenu,
       chatTyping,
       chatTypingWho,
       toggles,
@@ -4189,6 +4234,10 @@ export function useAppState() {
       pin,
       respondLure,
       sendChat,
+      toggleMsgMenu,
+      closeMsgMenu,
+      toggleBlockSender,
+      openMsgProfile,
       teleportToRegion,
       saveLandmark,
       cycleLayout,
