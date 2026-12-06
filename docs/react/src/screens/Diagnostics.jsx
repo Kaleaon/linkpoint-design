@@ -911,6 +911,7 @@ export default function Diagnostics() {
               onCopy={() => actions.copyBugReport(r.id)}
               onShare={() => actions.shareBugReport(r.id)}
               onDelete={() => actions.deleteBugReport(r.id)}
+              onReopen={() => actions.reopenCrashPrompt(r.id)}
             />
           ));
         })()}

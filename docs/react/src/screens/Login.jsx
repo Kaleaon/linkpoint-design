@@ -6,6 +6,10 @@ import Icon from "../components/Icon.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
+import {
+  bugFormatTime,
+  bugSeverityLabel,
+} from "../data/bugreport.js";
 
 // Refined Login / Splash Page component using LinkpointLogo
 export default function Login() {
@@ -159,6 +163,175 @@ export default function Login() {
             gap: "6px",
           }}
         >
+          {/* D256 (M5 piece 3): PostCrashLoginBanner — Android
+              BugReportUi.kt's PostCrashLoginBanner, on the Login screen
+              only, while a pending crash exists. The one-tap send opens
+              the crash dialog in its sent view (the dialog is where the
+              mail is composed); Save names the Downloads file and shows
+              the inline notice; Details reopens the dialog; the close
+              dismisses the prompt (the banner leaves with the report's
+              pending status). */}
+          {state.pendingCrash ? (
+            <div
+              data-crash-banner
+              style={{
+                border: "1px solid " + V.err,
+                borderRadius: V.rs,
+                background: V.surf2,
+                padding: "12px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+                marginBottom: "6px",
+              }}
+            >
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "9px" }}
+              >
+                <Icon name="bug" size={16} style={{ color: V.err }} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "600 12px/1.3 " + t.font,
+                    letterSpacing: ".08em",
+                    color: V.err,
+                  }}
+                >
+                  Crash Detected — Send Bug Report
+                </span>
+                <span
+                  onClick={() => actions.closeCrashDialog()}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Dismiss crash report"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      actions.closeCrashDialog();
+                    }
+                  }}
+                  style={{
+                    font: "400 11px/1 " + t.font,
+                    color: V.ink2,
+                    cursor: "pointer",
+                  }}
+                >
+                  CLOSE
+                </span>
+              </div>
+              <div
+                style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}
+              >
+                {bugSeverityLabel(state.pendingCrash.severity) +
+                  " · " +
+                  bugFormatTime(state.pendingCrash.timestampMs)}
+              </div>
+              <div
+                style={{ font: "600 13px/1.25 " + t.font, color: V.ink }}
+              >
+                {state.pendingCrash.title}
+              </div>
+              <div
+                style={{ font: "400 11.5px/1.5 " + t.font, color: V.ink2 }}
+              >
+                {
+                  "A sanitized crash report is ready. Send it to Tinker's collection by email, save it to Downloads, or inspect the details."
+                }
+              </div>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <div
+                  onClick={() => actions.openCrashDialogSent()}
+                  role="button"
+                  tabIndex={0}
+                  data-primary="true"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      actions.openCrashDialogSent();
+                    }
+                  }}
+                  style={{
+                    flex: 1,
+                    minHeight: "48px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    border: "1px solid " + V.err,
+                    borderRadius: V.rs,
+                    background: V.err,
+                    color: V.onerr,
+                    font: "700 11px/1 " + t.font,
+                    letterSpacing: ".14em",
+                    cursor: "pointer",
+                    textAlign: "center",
+                    padding: "0 8px",
+                  }}
+                >
+                  SEND BUG REPORT
+                </div>
+                <div
+                  onClick={() => actions.saveCrashReport()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      actions.saveCrashReport();
+                    }
+                  }}
+                  style={{
+                    minHeight: "48px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "0 12px",
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    font: "700 11px/1 " + t.font,
+                    letterSpacing: ".14em",
+                    color: V.ink,
+                    cursor: "pointer",
+                  }}
+                >
+                  SAVE
+                </div>
+                <div
+                  onClick={() => actions.openCrashDialog()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      actions.openCrashDialog();
+                    }
+                  }}
+                  style={{
+                    minHeight: "48px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "0 12px",
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    font: "700 11px/1 " + t.font,
+                    letterSpacing: ".14em",
+                    color: V.ink,
+                    cursor: "pointer",
+                  }}
+                >
+                  DETAILS
+                </div>
+              </div>
+              {state.crashSaveNotice ? (
+                <div
+                  aria-live="polite"
+                  style={{ font: "400 11px/1.5 " + t.font, color: V.ok }}
+                >
+                  {state.crashSaveNotice}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           <div
             style={{
               display: "flex",

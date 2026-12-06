@@ -40,12 +40,15 @@ import {
   updateIsAvailable,
 } from "../data/update.js";
 import {
+  BUG_CRASH_NOTES_MAX,
+  BUG_CRASH_SENTENCE,
   BUG_MAX_STORED_REPORTS,
   BUG_REPORT_EMAIL,
   BUG_SAMPLE_REPORTS,
   bugCanSaveSnapshot,
   bugCaptureFromCompose,
   bugIsValidEndpoint,
+  bugPendingCrash,
   bugReportCanSend,
 } from "../data/bugreport.js";
 import {
@@ -333,6 +336,26 @@ export function useAppState() {
   const [bugSeverityFilter, setBugSeverityFilter] = useState(null);
   const [bugExpandedId, setBugExpandedId] = useState(null);
   const bugUpRef = useRef(null);
+  // D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+  // Android BugReportUi.kt's CrashDetectedDialog + PostCrashLoginBanner,
+  // driven by AutoBugReporter pendingCrashPrompt. crashOpen gates the
+  // sheet; crashNotes is the dialog's "What were you doing?" field
+  // (Android's 1000 cap); crashShowTrace toggles the sanitized stack
+  // trace; crashSaveNotice is the inline Downloads notice in ok
+  // colour; crashSent flips the sheet to the composed-email view
+  // after SEND BUG REPORT, like D254's bugSent; crashPromptShown is
+  // the once-per-session auto-open flag (the dialog opens the first
+  // time Login is shown with a pending crash, then never again until
+  // a report is reopened from Diagnostics).
+  const [crashOpen, setCrashOpen] = useState(false);
+  const [crashNotes, setCrashNotes] = useState("");
+  const [crashShowTrace, setCrashShowTrace] = useState(false);
+  const [crashSaveNotice, setCrashSaveNotice] = useState(null);
+  const [crashSent, setCrashSent] = useState(false);
+  const [crashPromptShown, setCrashPromptShown] = useState(false);
+  // The pending crash, shared by the dialog, the Login banner and the
+  // auto-open effect — the first pending fatal/native report, or null.
+  const pendingCrash = useMemo(() => bugPendingCrash(bugReports), [bugReports]);
   const [navPeek, setNavPeek] = useState(false);
   const [cPad, setCPad] = useState(true);
   const [cHeld, setCHeld] = useState("");
@@ -2564,6 +2587,170 @@ export function useAppState() {
     notify("Cleared all captured reports.");
   }, [bugReports, notify]);
 
+  // D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+  // Android BugReportUi.kt's CrashDetectedDialog + PostCrashLoginBanner
+  // with AutoBugReporter dismiss/reopen semantics. The transport is
+  // EMAIL (C3), so "Send bug report" composes the mailto exactly like
+  // D254 and never opens a GitHub issue; the GitHub truncation notice
+  // does not apply (no URL-length trim on the mailto path). Dismiss
+  // (Not now / close / Escape) flips a pending report to DISMISSED,
+  // per dismissCrashPrompt — the report stays in the Captured Reports
+  // list; reopenCrashPrompt flips it back to pending and reopens the
+  // dialog. Share / Copy / Upload save the notes into the report
+  // first, like Android; plain dismiss does not. The save is the
+  // Downloads simulation (same label as saveBugReport) and changes no
+  // status. The sent view's OPEN IN EMAIL APP is the send: it marks
+  // the report SENT and dismisses the prompt; DONE only closes (the
+  // mail app may never have opened).
+  const dismissCrashPrompt = useCallback(() => {
+    if (!pendingCrash) return;
+    const id = pendingCrash.id;
+    setBugReports((prev) =>
+      prev.map((r) =>
+        r.id === id && r.status === "pending"
+          ? { ...r, status: "dismissed" }
+          : r
+      )
+    );
+  }, [pendingCrash]);
+  const openCrashDialog = useCallback(() => {
+    if (!pendingCrash) return;
+    setCrashOpen(true);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+    setCrashPromptShown(true);
+  }, [pendingCrash]);
+  const openCrashDialogSent = useCallback(() => {
+    if (!pendingCrash) return;
+    setCrashOpen(true);
+    setCrashSent(true);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+    setCrashPromptShown(true);
+  }, [pendingCrash]);
+  const closeCrashDialog = useCallback(() => {
+    dismissCrashPrompt();
+    setCrashOpen(false);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+  }, [dismissCrashPrompt]);
+  // D256: the sent view's DONE only closes — the mail app may never
+  // have opened, so the report stays pending (the banner keeps
+  // showing it). The vanilla donePick twin.
+  const closeCrashDialogNoDismiss = useCallback(() => {
+    setCrashOpen(false);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+  }, []);
+  const reopenCrashPrompt = useCallback(
+    (id) => {
+      const rep = bugReports.find((r) => r.id === id);
+      if (!rep || (rep.severity !== "fatal_crash" && rep.severity !== "native_anr"))
+        return;
+      setBugReports((prev) =>
+        prev.map((r) =>
+          r.id === id && r.status === "dismissed"
+            ? { ...r, status: "pending" }
+            : r
+        )
+      );
+      setCrashOpen(true);
+      setCrashSent(false);
+      setCrashNotes("");
+      setCrashShowTrace(false);
+      setCrashSaveNotice(null);
+      setCrashPromptShown(true);
+    },
+    [bugReports]
+  );
+  const saveCrashNotes = useCallback(() => {
+    if (!pendingCrash) return;
+    const notes = String(crashNotes || "").trim();
+    if (!notes) return;
+    const id = pendingCrash.id;
+    const capped = notes.slice(0, BUG_CRASH_NOTES_MAX);
+    setBugReports((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, userNotes: capped } : r))
+    );
+  }, [pendingCrash, crashNotes]);
+  const sendCrashReport = useCallback(() => {
+    if (!pendingCrash) return;
+    setCrashSent(true);
+  }, [pendingCrash]);
+  const sendCrashEmail = useCallback(() => {
+    if (!pendingCrash) return;
+    saveCrashNotes();
+    const id = pendingCrash.id;
+    setBugReports((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status: "sent" } : r))
+    );
+    setCrashOpen(false);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+    notify("Bug report opened in your email app.");
+  }, [pendingCrash, saveCrashNotes, notify]);
+  const saveCrashReport = useCallback(() => {
+    if (!pendingCrash) return;
+    const label =
+      "Saved to Downloads/Linkpoint/linkpoint-bug-" +
+      pendingCrash.fingerprint +
+      ".md";
+    setCrashSaveNotice(label);
+    notify(label);
+  }, [pendingCrash, notify]);
+  const shareCrashReport = useCallback(() => {
+    if (!pendingCrash) return;
+    saveCrashNotes();
+    dismissCrashPrompt();
+    setCrashOpen(false);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+    notify("Sharing report " + pendingCrash.fingerprint + "…");
+  }, [pendingCrash, saveCrashNotes, dismissCrashPrompt, notify]);
+  const uploadCrashReport = useCallback(() => {
+    if (!pendingCrash || !bugIsValidEndpoint(bugEndpoint)) return;
+    saveCrashNotes();
+    const id = pendingCrash.id;
+    setBugReports((prev) =>
+      prev.map((r) =>
+        r.id === id ? { ...r, status: "sent", lastUploadError: null } : r
+      )
+    );
+    setBugLastUpload(
+      "Sent report " + pendingCrash.fingerprint + " to the reporting endpoint."
+    );
+    setCrashOpen(false);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+    notify(
+      "Sent report " + pendingCrash.fingerprint + " to the reporting endpoint."
+    );
+  }, [pendingCrash, bugEndpoint, saveCrashNotes, notify]);
+  const copyCrashReport = useCallback(() => {
+    if (!pendingCrash) return;
+    saveCrashNotes();
+    dismissCrashPrompt();
+    setCrashOpen(false);
+    setCrashSent(false);
+    setCrashNotes("");
+    setCrashShowTrace(false);
+    setCrashSaveNotice(null);
+    notify("Copied report " + pendingCrash.fingerprint + " to clipboard.");
+  }, [pendingCrash, saveCrashNotes, dismissCrashPrompt, notify]);
+
   // D253: clear the update timers if the app unmounts mid-check or
   // mid-download, so a late tick cannot reopen the modal. D255: the
   // bug-upload timer joins them, so a late tick cannot flip a report
@@ -2675,6 +2862,19 @@ export function useAppState() {
     }
   }, [screen]);
 
+  // D256 (M5 piece 3): the crash dialog opens the first time Login is
+  // shown with a pending crash (Android auto-displays it at startup).
+  // The crashPromptShown flag stops it re-firing; the open-modal guard
+  // keeps it from stacking over another sheet.
+  useEffect(() => {
+    if (screen !== "Login") return;
+    if (crashPromptShown || crashOpen) return;
+    if (bugOpen || updateOpen || payTarget || dialog) return;
+    if (!pendingCrash) return;
+    setCrashOpen(true);
+    setCrashPromptShown(true);
+  }, [screen, crashPromptShown, crashOpen, bugOpen, updateOpen, payTarget, dialog, pendingCrash]);
+
   // D237 (F1 piece 3a): Back (RSK), §4.6 rules 1/3/4 — an open overlay
   // closes first, otherwise walk the session stack, bottoming out at
   // Chat (empty stack = no-op in the mockup; handset exit lives outside
@@ -2700,6 +2900,15 @@ export function useAppState() {
     if (updateOpen) {
       if (!textEntry) {
         closeUpdate();
+        return;
+      }
+    }
+    // D256 (M5 piece 3): the crash dialog is the topmost overlay too
+    // — RSK dismisses it on either step, unless a text edit is in
+    // flight (then RSK cancels the edit, the textEntry branch below).
+    if (crashOpen) {
+      if (!textEntry) {
+        closeCrashDialog();
         return;
       }
     }
@@ -2783,7 +2992,7 @@ export function useAppState() {
     screenStackRef.current = stack.slice(0, -1);
     poppingRef.current = true;
     screenPick(prev);
-  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
+  }, [payTarget, closePayment, updateOpen, closeUpdate, bugOpen, closeBugReport, crashOpen, closeCrashDialog, dialog, softKeyMenu, offlineAccountModal, hudPicker, targetPicker, gesturesOpen, screenPick, textEntry, screen, tabs, rMode, searchTab, setTab]);
 
   // D237 (F1 piece 3a): LSK — dialog primary, menu focused row, no-op
   // in text entry (no T9 sheet in the mockup), destination menu
@@ -2836,6 +3045,17 @@ export function useAppState() {
       if (primary) primary.click();
       return;
     }
+    // D256 (M5 piece 3): LSK clicks the crash dialog's data-primary
+    // — SEND BUG REPORT in compose, OPEN IN EMAIL APP once sent. A
+    // text edit in flight wins, as everywhere else.
+    if (crashOpen) {
+      if (textEntry) return;
+      const sheet = document.querySelector("[data-crash-modal]");
+      const primary =
+        sheet && sheet.querySelector('[data-primary="true"]');
+      if (primary) primary.click();
+      return;
+    }
     // D254 (M5 piece 1): LSK clicks the bug-report modal's
     // data-primary — SEND VIA EMAIL in compose, OPEN IN EMAIL APP
     // once sent. A text edit in flight wins, as everywhere else.
@@ -2849,7 +3069,7 @@ export function useAppState() {
     }
     if (textEntry) return;
     setSoftKeyMenu(true);
-  }, [dialog, softKeyMenu, payTarget, updateOpen, bugOpen, textEntry, dispatchIntent]);
+  }, [dialog, softKeyMenu, payTarget, updateOpen, bugOpen, crashOpen, textEntry, dispatchIntent]);
 
   // D237 (F1 piece 3a): flip keypad keys — the handset's physical soft
   // keys. The mockup probe dispatches synthetic KeyboardEvents keyed
@@ -3008,6 +3228,12 @@ export function useAppState() {
       bugLastExport,
       bugSeverityFilter,
       bugExpandedId,
+      crashOpen,
+      crashNotes,
+      crashShowTrace,
+      crashSaveNotice,
+      crashSent,
+      pendingCrash,
       navPeek,
       cPad,
       cHeld,
@@ -3272,6 +3498,20 @@ export function useAppState() {
       shareBugReport,
       deleteBugReport,
       clearBugReports,
+      openCrashDialog,
+      openCrashDialogSent,
+      closeCrashDialog,
+      closeCrashDialogNoDismiss,
+      dismissCrashPrompt,
+      reopenCrashPrompt,
+      sendCrashReport,
+      sendCrashEmail,
+      saveCrashReport,
+      shareCrashReport,
+      uploadCrashReport,
+      copyCrashReport,
+      setCrashNotes,
+      setCrashShowTrace,
       setBugTitle,
       setBugNotes,
       setBugScene,

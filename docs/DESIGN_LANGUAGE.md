@@ -3058,9 +3058,8 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   in React. Escape / RSK close it, Tab stays inside, focus
   starts on the primary and returns to the trigger; the
   sheet caps at 82% height with its own scroll so the form
-  fits the 320×533 flip frame. Not in this piece (queued):
-  the post-crash dialog + login banner — those need a
-  sample crash, and land as M5 piece 3.
+  fits the 320×533 flip frame. The post-crash dialog +
+  login banner landed as M5 piece 3 (below).
 - **Captured reports (M5 piece 2, D255).** Android's
   Diagnostics screen is also the reports store
   (`BugReportUi.kt`): an "Automatic Bug Reporting" panel
@@ -3123,6 +3122,54 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   the previous session's fatal crash (pending), a sent
   test capture, and the live event-queue HTTP 500 failure
   (failed, ×3).
+- **Post-crash dialog + login banner (M5 piece 3, D256).**
+  Android's `CrashDetectedDialog` + `PostCrashLoginBanner`
+  (`BugReportUi.kt`, driven by `AutoBugReporter`
+  `pendingCrashPrompt`), ported in both renderers (vanilla
+  `crash` / `crashBanner` computed objects +
+  `data-crash-modal` sheet + `data-crash-banner`; React
+  `CrashDialog.jsx` + the banner in `Login.jsx`, sharing
+  `data/bugreport.js`). The pending crash is the first
+  report with a crash severity (Fatal Crash or Native /
+  ANR) whose status is still pending — the seeded fatal
+  crash is the dialog's report. The dialog opens
+  automatically the first time Login is shown with a
+  pending crash (Android auto-displays it at startup),
+  once per session; the banner stays on Login while the
+  crash is pending. The dialog carries Android's copy
+  verbatim: title \"Previous Crash Detected\", subtitle
+  \"severity · time\", the report title, the past-tense
+  redaction sentence (\"Linkpoint crashed during your
+  previous session. Passwords, auth tokens, session IDs,
+  capability URLs, and public IPs were redacted
+  automatically.\"), the optional \"What were you doing?\"
+  notes field (1000 chars), the \"Inspect Sanitized Stack
+  Trace\" toggle (monospace, capped at 160 px, falling back
+  to the message when the trace is blank), and the
+  \"Included diagnostics: Full 3D Scene (812/1204 objs) ·
+  Snapshot (393×852)\" line. The primary is SEND BUG
+  REPORT in the err pair (Android's error-container
+  button) and opens the composed-email view — the
+  transport is EMAIL (C3), never GitHub, so Android's
+  GitHub truncation notice has no counterpart here; OPEN
+  IN EMAIL APP is the send (it marks the report SENT,
+  like Android's send, and dismisses the prompt), while
+  DONE only closes (the mail app may never have opened).
+  Save to Downloads names the file Android would write
+  and changes no status; Share / Copy / Upload save the
+  notes into the report first, like Android (Upload only
+  with a valid endpoint saved, and flips the report to
+  Sent). Closing by any path — Not now, CLOSE, Escape /
+  RSK — dismisses the prompt per Android: the report
+  flips PENDING to DISMISSED and stays in the list, and
+  a dismissed crash report carries REOPEN on its
+  Diagnostics card (Android's `reopenCrashPrompt` flips
+  it back to pending and reopens the dialog). The
+  banner's one-tap send opens the dialog in its sent
+  view; Save and Details do what they say. Focus starts
+  on the primary and returns to the trigger; Tab stays
+  inside; the sheet caps at 82% height with its own
+  scroll. M5 is complete with this piece.
 
 ### B.20 Offline Grid (`OfflineGrid.jsx`, 767 lines) — local OpenSim control
 

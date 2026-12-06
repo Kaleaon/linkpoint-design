@@ -23,7 +23,9 @@ import {
 // mailto: anchor — the C3 email transport, never GitHub — and the
 // icon row is Upload (only with a valid endpoint and an unsent
 // report), Save to Downloads, Copy, Share, Delete, all 48px like
-// Android's IconButtons. The mockup holds no bitmap, so the
+// Android's IconButtons. D256 (M5 piece 3): a dismissed crash report
+// also carries REOPEN — Android's reopenCrashPrompt flips it back to
+// pending and reopens the dialog. The mockup holds no bitmap, so the
 // snapshot renders as a dimensions line, not an image.
 export default function BugReportCard({
   report,
@@ -35,6 +37,7 @@ export default function BugReportCard({
   onCopy,
   onShare,
   onDelete,
+  onReopen,
 }) {
   const { state, actions } = useApp();
   const { V, t } = useTheme();
@@ -281,6 +284,34 @@ export default function BugReportCard({
       </a>
       <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
         {keyBtn(expanded ? "Hide Details" : "Details", onToggleExpand)}
+        {report.status === "dismissed" &&
+        (report.severity === "fatal_crash" ||
+          report.severity === "native_anr") &&
+        onReopen ? (
+          <div
+            onClick={onReopen}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onReopen();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            style={{
+              minHeight: "48px",
+              display: "flex",
+              alignItems: "center",
+              padding: "0 12px",
+              color: V.pri,
+              font: "700 11px/1 " + t.font,
+              letterSpacing: ".14em",
+              cursor: "pointer",
+            }}
+          >
+            REOPEN
+          </div>
+        ) : null}
         <span style={{ flex: 1 }} />
         {canUpload ? (
           <KInteractive

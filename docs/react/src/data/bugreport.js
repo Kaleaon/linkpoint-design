@@ -322,6 +322,34 @@ export function bugCaptureFromCompose(title, notes, scene, snap, nowMs) {
     breadcrumbs: [],
   };
 }
+// D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+// Android BugReportUi.kt's CrashDetectedDialog (line 112) and
+// PostCrashLoginBanner (line 376), driven by AutoBugReporter
+// pendingCrashPrompt. The pending crash is the first report with a
+// crash severity (fatal JVM crash or Android 11+ native/ANR) whose
+// status is still pending — the list is newest-first, so the first
+// match is the most recent unacknowledged crash. The dialog's notes
+// field caps at 1000 (Android's notes.take(1000)); the redaction
+// sentence is Android's past-tense post-crash copy, verbatim — the
+// compose-time form keeps the present-tense BUG_REDACTION_LINE
+// (D254). Mirrors the vanilla helpers in docs/index.html exactly;
+// check.py asserts the two agree.
+export const BUG_CRASH_NOTES_MAX = 1000;
+export const BUG_CRASH_SENTENCE =
+  "Linkpoint crashed during your previous session. Passwords, auth tokens, session IDs, capability URLs, and public IPs were redacted automatically.";
+export function bugPendingCrash(reps) {
+  const list = Array.isArray(reps) ? reps : [];
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    if (
+      r &&
+      (r.severity === "fatal_crash" || r.severity === "native_anr") &&
+      r.status === "pending"
+    )
+      return r;
+  }
+  return null;
+}
 // Android's manual-panel submit enable rule: a title, or the scene
 // toggle, or a snapshot attached. Notes alone do not satisfy it.
 export function bugCanSaveSnapshot(title, scene, snap) {

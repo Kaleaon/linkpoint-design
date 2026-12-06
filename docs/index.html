@@ -1281,6 +1281,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <a href="{{ r.mailto }}" data-bugreport-card-mailto style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;text-decoration:none;text-align:center;padding:0 8px"><i data-lucide="bug" style="width:13px;height:13px"></i>Send bug report</a>
                       <div style="display:flex;align-items:center;gap:4px">
                         <div onClick="{{ r.expandPick }}" onKeyDown="{{ r.expandKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">{{ r.expandLabel }}</div>
+                        <sc-if value="{{ r.canReopen }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.reopenPick }}" onKeyDown="{{ r.reopenKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--pri,#6CFF9A);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">REOPEN</div></sc-if>
                         <span style="flex:1"></span>
                         <sc-if value="{{ r.canUpload }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.uploadPick }}" onKeyDown="{{ r.uploadKeyDown }}" role="button" tabindex="0" aria-label="Upload report to reporting endpoint" style="{{ r.uploadStyle }}"><i data-lucide="cloud-upload" style="width:18px;height:18px"></i></div></sc-if>
                         <div onClick="{{ r.savePick }}" onKeyDown="{{ r.saveKeyDown }}" role="button" tabindex="0" aria-label="Save report to Downloads" style="{{ r.saveStyle }}"><i data-lucide="download" style="width:18px;height:18px"></i></div>
@@ -1706,6 +1707,26 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <!-- LINKPOINT-LOGO:END -->
                 </div>
                 <div style="width:100%;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rp,4px);background:var(--surf,#101A1C);padding:12px;display:flex;flex-direction:column;gap:6px">
+                  <sc-if value="{{ crashBanner }}" hint-placeholder-val="{{ false }}">
+                    <div data-crash-banner style="border:1px solid var(--err,#FF6B6B);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:6px">
+                      <div style="display:flex;align-items:center;gap:9px">
+                        <i data-lucide="bug" style="width:16px;height:16px;color:var(--err,#FF6B6B)"></i>
+                        <span style="flex:1;font:600 12px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--err,#FF6B6B)">{{ crashBanner.title }}</span>
+                        <span onClick="{{ crashBanner.closePick }}" role="button" tabindex="0" onKeyDown="{{ crashBanner.closeKeyDown }}" aria-label="Dismiss crash report" style="font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+                      </div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ crashBanner.subtitle }}</div>
+                      <div style="font:600 13px/1.25 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ crashBanner.reportTitle }}</div>
+                      <div style="font:400 11.5px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ crashBanner.body }}</div>
+                      <div style="display:flex;gap:8px">
+                        <div onClick="{{ crashBanner.sendPick }}" onKeyDown="{{ crashBanner.sendKeyDown }}" role="button" tabindex="0" data-primary="true" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--err,#FF6B6B);border-radius:var(--rs,4px);background:var(--err,#FF6B6B);color:var(--onerr,#1F1F1F);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer;text-align:center;padding:0 8px">SEND BUG REPORT</div>
+                        <div onClick="{{ crashBanner.savePick }}" onKeyDown="{{ crashBanner.saveKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink,#D7F5E6);cursor:pointer">SAVE</div>
+                        <div onClick="{{ crashBanner.detailsPick }}" onKeyDown="{{ crashBanner.detailsKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink,#D7F5E6);cursor:pointer">DETAILS</div>
+                      </div>
+                      <sc-if value="{{ crashBanner.saveNotice }}" hint-placeholder-val="{{ false }}">
+                        <div aria-live="polite" style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ok,#22C55E)">{{ crashBanner.saveNotice }}</div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
                   <div style="display:flex;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);overflow:hidden;margin-bottom:2px">
                     <sc-for list="{{ loginTabs }}" as="lt" hint-placeholder-count="2">
                       <div onClick="{{ lt.pick }}" onKeyDown="{{ lt.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ lt.label }}" style="{{ lt.style }}">{{ lt.label }}</div>
@@ -2230,6 +2251,71 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             <div onClick="{{ bugReport.cancelPick }}" onKeyDown="{{ bugReport.cancelKeyDown }}" role="button" tabindex="0" style="{{ bugReport.cancelStyle }}">CANCEL</div>
             <div onClick="{{ bugReport.savePick }}" onKeyDown="{{ bugReport.saveKeyDown }}" role="button" tabindex="0" data-bugreport-save aria-disabled="{{ bugReport.saveDisabled }}" style="{{ bugReport.saveStyle }}">SAVE SNAPSHOT</div>
             <div onClick="{{ bugReport.sendPick }}" onKeyDown="{{ bugReport.sendKeyDown }}" role="button" tabindex="0" data-primary="{{ bugReport.canSend }}" aria-disabled="{{ bugReport.sendDisabled }}" style="{{ bugReport.sendStyle }}">SEND VIA EMAIL</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- D256 (M5 piece 3): CrashDetectedDialog — Android BugReportUi.kt.
+         Stateful flow sheet like the bug-report modal, NOT a DIALOGS
+         entry. Err accent (Android error-container button). The sent
+         view shows the composed email with a real mailto anchor. -->
+    <sc-if value="{{ crash }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div data-crash-modal role="dialog" aria-modal="true" aria-labelledby="crash-dialog-title" aria-describedby="crash-dialog-desc" tabindex="-1" style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--err,#FF6B6B);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <i data-lucide="{{ crash.icon }}" style="width:18px;height:18px;color:var(--err,#FF6B6B)"></i>
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--err,#FF6B6B)">{{ crash.kind }}</span>
+          <span onClick="{{ crash.closePick }}" role="button" tabindex="0" onKeyDown="{{ crash.closeKeyDown }}" aria-label="Dismiss crash report" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="crash-dialog-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ crash.title }}</div>
+        <div id="crash-dialog-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ crash.subtitle }}</div>
+        <sc-if value="{{ crash.isSent }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">To</span>
+              <span data-crash-to style="font:500 12.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">tinker-ai@muse.ai</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+              <span style="font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Subject</span>
+              <span data-crash-subject style="font:500 12.5px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);text-align:right">{{ crash.subject }}</span>
+            </div>
+            <div data-crash-body style="margin-top:10px;max-height:160px;overflow-y:auto;white-space:pre-wrap;font:400 11.5px/1.6 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ crash.body }}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <a href="{{ crash.mailto }}" data-crash-mailto data-primary="true" onClick="{{ crash.mailtoPick }}" style="flex:1 1 40%;min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--err,#FF6B6B);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--onerr,#1F1F1F);background:var(--err,#FF6B6B);text-align:center;padding:0 8px;cursor:pointer;text-decoration:none">OPEN IN EMAIL APP</a>
+            <div onClick="{{ crash.donePick }}" onKeyDown="{{ crash.doneKeyDown }}" role="button" tabindex="0" style="{{ crash.doneStyle }}">DONE</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ !crash.isSent }}" hint-placeholder-val="{{ true }}">
+          <div style="font:600 13px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);margin-top:14px">{{ crash.reportTitle }}</div>
+          <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ crash.redaction }}</div>
+          <div style="font:600 10px/1.4 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--ink2,#A7C8BC);margin-top:14px">What were you doing? (optional)</div>
+          <textarea value="{{ crash.notesVal }}" onChange="{{ crash.notesChange }}" rows="3" placeholder="What you were doing when it crashed" aria-label="What were you doing? (optional)" style="width:100%;box-sizing:border-box;min-height:88px;padding:10px 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1.5 var(--font,'JetBrains Mono');resize:vertical"></textarea>
+          <div onClick="{{ crash.tracePick }}" onKeyDown="{{ crash.traceKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--pri,#6CFF9A);cursor:pointer;margin-top:6px">{{ crash.traceLabel }}</div>
+          <sc-if value="{{ crash.showTrace }}" hint-placeholder-val="{{ false }}">
+            <div style="max-height:160px;overflow-y:auto;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);padding:8px;font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);white-space:pre-wrap">{{ crash.traceText }}</div>
+          </sc-if>
+          <sc-if value="{{ crash.attachments }}" hint-placeholder-val="{{ true }}">
+            <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);margin-top:10px">{{ crash.attachments }}</div>
+          </sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <div onClick="{{ crash.sendPick }}" onKeyDown="{{ crash.sendKeyDown }}" role="button" tabindex="0" data-primary="true" style="{{ crash.sendStyle }}">SEND BUG REPORT</div>
+            <div onClick="{{ crash.savePick }}" onKeyDown="{{ crash.saveKeyDown }}" role="button" tabindex="0" style="{{ crash.saveStyle }}">SAVE TO DOWNLOADS</div>
+          </div>
+          <sc-if value="{{ crash.saveNotice }}" hint-placeholder-val="{{ false }}">
+            <div aria-live="polite" style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ok,#22C55E);margin-top:10px">{{ crash.saveNotice }}</div>
+          </sc-if>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div onClick="{{ crash.sharePick }}" onKeyDown="{{ crash.shareKeyDown }}" role="button" tabindex="0" style="{{ crash.shareStyle }}">SHARE</div>
+            <sc-if value="{{ crash.uploadVisible }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ crash.uploadPick }}" onKeyDown="{{ crash.uploadKeyDown }}" role="button" tabindex="0" style="{{ crash.uploadStyle }}">UPLOAD</div>
+            </sc-if>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px">
+            <div onClick="{{ crash.copyPick }}" onKeyDown="{{ crash.copyKeyDown }}" role="button" tabindex="0" style="{{ crash.copyStyle }}">COPY MARKDOWN</div>
+            <div onClick="{{ crash.dismissPick }}" onKeyDown="{{ crash.dismissKeyDown }}" role="button" tabindex="0" style="{{ crash.dismissStyle }}">NOT NOW</div>
           </div>
         </sc-if>
       </div>
@@ -2879,6 +2965,28 @@ function bugCaptureFromCompose(title, notes, scene, snap, nowMs) {
     breadcrumbs: [],
   };
 }
+// D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+// Android BugReportUi.kt's CrashDetectedDialog (line 112) and
+// PostCrashLoginBanner (line 376), driven by AutoBugReporter
+// pendingCrashPrompt. The pending crash is the first report with a
+// crash severity (fatal JVM crash or Android 11+ native/ANR) whose
+// status is still pending — the list is newest-first, so the first
+// match is the most recent unacknowledged crash. The dialog's notes
+// field caps at 1000 (Android's notes.take(1000)); the redaction
+// sentence is Android's past-tense post-crash copy, verbatim — the
+// compose-time form keeps the present-tense BUG_REDACTION_LINE
+// (D254). Mirrors docs/react/src/data/bugreport.js exactly;
+// check.py asserts the two agree.
+const BUG_CRASH_NOTES_MAX = 1000;
+const BUG_CRASH_SENTENCE = "Linkpoint crashed during your previous session. Passwords, auth tokens, session IDs, capability URLs, and public IPs were redacted automatically.";
+function bugPendingCrash(reps) {
+  const list = Array.isArray(reps) ? reps : [];
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    if (r && (r.severity === "fatal_crash" || r.severity === "native_anr") && r.status === "pending") return r;
+  }
+  return null;
+}
 // Android's manual-panel submit enable rule: a title, or the scene
 // toggle, or a snapshot attached. Notes alone do not satisfy it.
 function bugCanSaveSnapshot(title, scene, snap) {
@@ -3347,6 +3455,18 @@ class Component extends DCLogic {
     bugReports: BUG_SAMPLE_REPORTS.slice(), bugAutoCapture: true, bugAutoSave: true, bugAutoUpload: false,
     bugEndpoint: "", bugEndpointDraft: "", bugUploading: false, bugLastUpload: null, bugLastExport: null,
     bugSeverityFilter: null, bugExpandedId: null,
+    // D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+    // Android BugReportUi.kt's CrashDetectedDialog + PostCrashLoginBanner,
+    // driven by AutoBugReporter pendingCrashPrompt. crashOpen gates the
+    // sheet; crashNotes is the dialog's "What were you doing?" field
+    // (Android's 1000 cap); crashShowTrace toggles the sanitized stack
+    // trace; crashSaveNotice is the inline Downloads notice in ok
+    // colour; crashSent flips the sheet to the composed-email view
+    // after SEND BUG REPORT, like D254's bugSent; crashPromptShown is
+    // the once-per-session auto-open flag (the dialog opens the first
+    // time Login is shown with a pending crash, then never again until
+    // a report is reopened from Diagnostics).
+    crashOpen: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null, crashSent: false, crashPromptShown: false,
     cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -3897,6 +4017,15 @@ class Component extends DCLogic {
       if (primary && typeof primary.click === "function") primary.click();
       return;
     }
+    // D256 (M5 piece 3): LSK clicks the crash dialog's data-primary
+    // — SEND BUG REPORT in compose, OPEN IN EMAIL APP once sent. In
+    // text entry LSK is a no-op (D239).
+    if (this.state.crashOpen && !this.state.textEntry) {
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[role="dialog"]') : null;
+      const primary = dlg && dlg.querySelector('[data-primary="true"]');
+      if (primary && typeof primary.click === "function") primary.click();
+      return;
+    }
     // D254 (M5 piece 1): LSK clicks the bug-report modal's
     // data-primary — SEND VIA EMAIL in compose, OPEN IN EMAIL APP
     // once sent. In text entry LSK is a no-op (D239).
@@ -4085,6 +4214,138 @@ class Component extends DCLogic {
     this.setState({ bugSent: true });
     this.notify("Report ready — opening your email app to " + BUG_REPORT_EMAIL);
     this.focusBugPrimary();
+  }
+  // D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+  // Android BugReportUi.kt's CrashDetectedDialog + PostCrashLoginBanner
+  // with AutoBugReporter dismiss/reopen semantics. The transport is
+  // EMAIL (C3), so "Send bug report" composes the mailto exactly like
+  // D254 and never opens a GitHub issue; the GitHub truncation notice
+  // does not apply (no URL-length trim on the mailto path). Dismiss
+  // (Not now / close / Escape) flips a pending report to DISMISSED,
+  // per dismissCrashPrompt — the report stays in the Captured Reports
+  // list; reopenCrashPrompt flips it back to pending and reopens the
+  // dialog. Share / Copy / Upload save the notes into the report
+  // first, like Android; plain dismiss does not. The save is the
+  // Downloads simulation (same label as saveBugReport) and changes no
+  // status. The sent view's OPEN IN EMAIL APP is the send: it marks
+  // the report SENT and dismisses the prompt; DONE only closes (the
+  // mail app may never have opened).
+  pendingCrashReport() {
+    return bugPendingCrash(this.state.bugReports || []);
+  }
+  openCrashDialog() {
+    if (!this.pendingCrashReport()) return;
+    this.setState({ crashOpen: true, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null, crashPromptShown: true });
+    this.focusCrashPrimary();
+  }
+  openCrashDialogSent() {
+    if (!this.pendingCrashReport()) return;
+    this.setState({ crashOpen: true, crashSent: true, crashNotes: "", crashShowTrace: false, crashSaveNotice: null, crashPromptShown: true });
+    this.focusCrashPrimary();
+  }
+  dismissCrashPrompt() {
+    const rep = this.pendingCrashReport();
+    if (!rep) return;
+    this.setState(st => ({
+      bugReports: (st.bugReports || []).map(r => r.id === rep.id && r.status === "pending" ? { ...r, status: "dismissed" } : r),
+    }));
+  }
+  closeCrashDialog() {
+    this.dismissCrashPrompt();
+    this.setState({ crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null });
+  }
+  reopenCrashPrompt(id) {
+    const rep = (this.state.bugReports || []).find(r => r.id === id);
+    if (!rep || (rep.severity !== "fatal_crash" && rep.severity !== "native_anr")) return;
+    this.setState(st => ({
+      bugReports: (st.bugReports || []).map(r => r.id === id && r.status === "dismissed" ? { ...r, status: "pending" } : r),
+      crashOpen: true, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null, crashPromptShown: true,
+    }));
+    this.focusCrashPrimary();
+  }
+  saveCrashNotes() {
+    const rep = this.pendingCrashReport();
+    const notes = String(this.state.crashNotes || "").trim();
+    if (!rep || !notes) return;
+    this.setState(st => ({
+      bugReports: (st.bugReports || []).map(r => r.id === rep.id ? { ...r, userNotes: notes.slice(0, BUG_CRASH_NOTES_MAX) } : r),
+    }));
+  }
+  sendCrashReport() {
+    if (!this.pendingCrashReport()) return;
+    this.setState({ crashSent: true });
+    this.focusCrashPrimary();
+  }
+  sendCrashEmail() {
+    const rep = this.pendingCrashReport();
+    if (!rep) return;
+    this.saveCrashNotes();
+    this.setState(st => ({
+      bugReports: (st.bugReports || []).map(r => r.id === rep.id ? { ...r, status: "sent" } : r),
+      crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null,
+    }));
+    this.notify("Bug report opened in your email app.");
+  }
+  saveCrashReport() {
+    const rep = this.pendingCrashReport();
+    if (!rep) return;
+    const label = "Saved to Downloads/Linkpoint/linkpoint-bug-" + rep.fingerprint + ".md";
+    this.setState({ crashSaveNotice: label });
+    this.notify(label);
+  }
+  shareCrashReport() {
+    const rep = this.pendingCrashReport();
+    if (!rep) return;
+    this.saveCrashNotes();
+    this.dismissCrashPrompt();
+    this.setState({ crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null });
+    this.notify("Sharing report " + rep.fingerprint + "…");
+  }
+  uploadCrashReport() {
+    const rep = this.pendingCrashReport();
+    if (!rep || !bugIsValidEndpoint(this.state.bugEndpoint)) return;
+    this.saveCrashNotes();
+    this.setState(st => ({
+      bugReports: (st.bugReports || []).map(r => r.id === rep.id ? { ...r, status: "sent", lastUploadError: null } : r),
+      bugLastUpload: "Sent report " + rep.fingerprint + " to the reporting endpoint.",
+      crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null,
+    }));
+    this.notify("Sent report " + rep.fingerprint + " to the reporting endpoint.");
+  }
+  copyCrashReport() {
+    const rep = this.pendingCrashReport();
+    if (!rep) return;
+    this.saveCrashNotes();
+    this.dismissCrashPrompt();
+    this.setState({ crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null });
+    this.notify("Copied report " + rep.fingerprint + " to clipboard.");
+  }
+  // D254: after the step change (compose -> sent) the focused button
+  // unmounts, so focus the new step's data-primary button (SEND BUG
+  // REPORT, then OPEN IN EMAIL APP), like focusUpdatePrimary.
+  focusCrashPrimary() {
+    const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+    schedule(() => {
+      if (!this.state.crashOpen) return;
+      const dlg = (typeof document !== "undefined") ? document.querySelector('[data-crash-modal]') : null;
+      if (!dlg) return;
+      const primaryEl = dlg.querySelector('[data-primary="true"]');
+      if (primaryEl && typeof primaryEl.focus === "function") { primaryEl.focus(); return; }
+      const focusables = this.dialogFocusables(dlg);
+      if (focusables.length > 0 && typeof focusables[0].focus === "function") focusables[0].focus();
+    });
+  }
+  // D256: the crash dialog opens the first time Login is shown with a
+  // pending crash (Android auto-displays it at startup). Runs from
+  // componentDidUpdate after every setState; the crashPromptShown
+  // flag stops it re-firing, and the open-modal guard keeps it from
+  // stacking over another sheet.
+  crashPromptSync() {
+    if (this.state.screen !== "Login") return;
+    if (this.state.crashPromptShown || this.state.crashOpen) return;
+    if (this.state.bugOpen || this.state.updateOpen || this.state.payOpen || this.state.dialog) return;
+    if (!this.pendingCrashReport()) return;
+    this.setState({ crashOpen: true, crashPromptShown: true });
   }
   // D255 (M5 piece 2): the captured-reports store + Automatic Bug
   // Reporting settings — Android BugReportUi.kt's
@@ -4496,6 +4757,9 @@ class Component extends DCLogic {
       // (closeUpdate refuses the state, so this branch is a no-op
       // in flight rather than falling through to the dialog below).
       else if (this.state.updateOpen) { e.preventDefault(); e.stopPropagation(); this.closeUpdate(); }
+      // D256 (M5 piece 3): Escape dismisses the crash dialog — same
+      // as Not now (Android's onDismissRequest is dismissCrashPrompt).
+      else if (this.state.crashOpen) { e.preventDefault(); e.stopPropagation(); this.closeCrashDialog(); }
       // D254 (M5 piece 1): Escape closes the bug-report modal.
       else if (this.state.bugOpen) { e.preventDefault(); e.stopPropagation(); this.closeBugReport(); }
       else if (this.state.dialog) { e.preventDefault(); e.stopPropagation(); this.set("dialog", null); }
@@ -4510,7 +4774,7 @@ class Component extends DCLogic {
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it. D253: the update sheet
     // joins the same rule — one overlay is ever open.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen || this.state.bugOpen)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -4740,14 +5004,15 @@ class Component extends DCLogic {
     // and returns to the chip that opened it on close, same as the
     // system sheet (one overlay is ever open, so one trigger suffices).
     // D252: the payment modal joins the same rule. D253: the update
-    // modal too. D254: the bug-report modal too.
-    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.updateOpen || !!this.state.bugOpen;
+    // modal too. D254: the bug-report modal too. D256: the crash
+    // dialog too.
+    const dialogOpen = !!this.state.dialog || !!this.state.bindTarget || !!this.state.bindConflict || !!this.state.payOpen || !!this.state.updateOpen || !!this.state.bugOpen || !!this.state.crashOpen;
     const modalOpen = !!this.state.offlineAccountModal;
     if (dialogOpen && !this.__dialogWasOpen) {
       this.__dialogTrigger = (typeof document !== "undefined") ? document.activeElement : null;
       const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
       schedule(() => {
-        if (!this.state.dialog && !this.state.payOpen && !this.state.updateOpen && !this.state.bugOpen) return;
+        if (!this.state.dialog && !this.state.payOpen && !this.state.updateOpen && !this.state.bugOpen && !this.state.crashOpen) return;
         const dlg = document.querySelector('[role="dialog"]');
         if (!dlg) return;
         const primaryEl = dlg.querySelector('[data-primary="true"]');
@@ -4863,7 +5128,7 @@ class Component extends DCLogic {
       btn.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); this.crashPromptSync(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -6053,6 +6318,114 @@ class Component extends DCLogic {
       };
     })();
 
+    // D256 (M5 piece 3): CrashDetectedDialog + PostCrashLoginBanner —
+    // Android BugReportUi.kt's CrashDetectedDialog + PostCrashLoginBanner.
+    // A stateful flow modal like the bug-report modal, NOT a DIALOGS
+    // entry. Compose state: optional notes (1000 cap) + the sanitized
+    // stack-trace toggle; sent state: the composed email with a real
+    // mailto: anchor — the user's mail app sends it, the mockup never
+    // claims to have sent mail itself. The transport is EMAIL (C3),
+    // never GitHub: the banner's one-tap send opens the dialog in its
+    // sent view, and the dialog's GitHub truncation notice has no
+    // counterpart here (no URL-length trim on the mailto path). The
+    // primary is the err pair (Android's error-container button);
+    // closing by any path dismisses the prompt per Android — the
+    // report flips PENDING to DISMISSED and stays in the list.
+    const crash = (() => {
+      if (!s.crashOpen) return null;
+      const rep = bugPendingCrash(s.bugReports || []);
+      if (!rep) return null;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      const btnStyle = (primary, disabled) => M(dbBase, primary ? { background: V.err, color: V.onerr, borderColor: V.err } : null,
+        disabled ? { opacity: 0.5, cursor: "default" } : null);
+      const grid = (this.allGrids().find(g => g.key === s.loginGrid) || {});
+      const gridLabel = grid.label || "Agni (Main)";
+      const pObj = PALETTES[s.palette] || PALETTES.ink;
+      const layoutName = lObj.name || "Terminal", paletteName = pObj.name || "Ink Terminal";
+      const notes = String(s.crashNotes || "");
+      const mailto = buildBugMailto(rep.title, notes, rep.hasScene, rep.hasSnapshot, s.viewerVersion, gridLabel, layoutName, paletteName);
+      const subject = bugReportSubject(rep.title);
+      const body = bugReportBody(rep.title, notes, rep.hasScene, rep.hasSnapshot, s.viewerVersion, gridLabel, layoutName, paletteName);
+      const attach = [];
+      if (rep.hasScene) attach.push("Full 3D Scene (" + rep.sceneDrawnCount + "/" + rep.sceneObjectCount + " objs)");
+      if (rep.hasSnapshot) attach.push("Snapshot (" + rep.snapshotWidthPx + "x" + rep.snapshotHeightPx + ")");
+      const toggleKey = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+      return {
+        icon: "bug",
+        kind: "PREVIOUS CRASH DETECTED",
+        title: s.crashSent ? "Report ready" : "Previous Crash Detected",
+        subtitle: bugSeverityLabel(rep.severity) + " · " + bugFormatTime(rep.timestampMs),
+        reportTitle: rep.title,
+        redaction: BUG_CRASH_SENTENCE,
+        isSent: s.crashSent,
+        notesVal: notes,
+        notesChange: (e) => this.setState({ crashNotes: String(e.target.value || "").slice(0, BUG_CRASH_NOTES_MAX) }),
+        showTrace: s.crashShowTrace,
+        tracePick: () => this.setState(st => ({ crashShowTrace: !st.crashShowTrace })),
+        traceKeyDown: toggleKey(() => this.setState(st => ({ crashShowTrace: !st.crashShowTrace }))),
+        traceLabel: s.crashShowTrace ? "Hide Sanitized Stack Trace" : "Inspect Sanitized Stack Trace",
+        traceText: (rep.stackTrace && rep.stackTrace.trim()) ? rep.stackTrace : rep.message,
+        attachments: attach.length ? "Included diagnostics: " + attach.join(" · ") : null,
+        mailto, subject, body,
+        sendPick: () => this.sendCrashReport(),
+        sendKeyDown: kd(() => this.sendCrashReport()),
+        sendStyle: btnStyle(true, false),
+        mailtoPick: () => this.sendCrashEmail(),
+        mailtoKeyDown: kd(() => this.sendCrashEmail()),
+        donePick: () => this.setState({ crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null }),
+        doneKeyDown: kd(() => this.setState({ crashOpen: false, crashSent: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null })),
+        doneStyle: btnStyle(true, false),
+        savePick: () => this.saveCrashReport(),
+        saveKeyDown: kd(() => this.saveCrashReport()),
+        saveStyle: btnStyle(false, false),
+        saveNotice: s.crashSaveNotice,
+        uploadVisible: bugIsValidEndpoint(s.bugEndpoint),
+        uploadPick: () => this.uploadCrashReport(),
+        uploadKeyDown: kd(() => this.uploadCrashReport()),
+        uploadStyle: btnStyle(false, false),
+        sharePick: () => this.shareCrashReport(),
+        shareKeyDown: kd(() => this.shareCrashReport()),
+        shareStyle: btnStyle(false, false),
+        copyPick: () => this.copyCrashReport(),
+        copyKeyDown: kd(() => this.copyCrashReport()),
+        copyStyle: btnStyle(false, false),
+        dismissPick: () => this.closeCrashDialog(),
+        dismissKeyDown: kd(() => this.closeCrashDialog()),
+        dismissStyle: btnStyle(false, false),
+        closePick: () => this.closeCrashDialog(),
+        closeKeyDown: kd(() => this.closeCrashDialog()),
+      };
+    })();
+
+    // D256 (M5 piece 3): the PostCrashLoginBanner — Android
+    // BugReportUi.kt's PostCrashLoginBanner, on the Login screen only,
+    // while a pending crash exists. The banner's one-tap send opens
+    // the crash dialog in its sent view (the dialog is where the mail
+    // is composed); Save names the Downloads file and shows the
+    // inline notice; Details reopens the dialog; the close dismisses
+    // the prompt (the banner leaves with the report's pending status).
+    const crashBanner = (() => {
+      if (scr !== "Login") return null;
+      const rep = bugPendingCrash(s.bugReports || []);
+      if (!rep) return null;
+      const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } };
+      return {
+        title: "Crash Detected — Send Bug Report",
+        subtitle: bugSeverityLabel(rep.severity) + " · " + bugFormatTime(rep.timestampMs),
+        reportTitle: rep.title,
+        body: "A sanitized crash report is ready. Send it to Tinker's collection by email, save it to Downloads, or inspect the details.",
+        saveNotice: s.crashSaveNotice,
+        sendPick: () => this.openCrashDialogSent(),
+        sendKeyDown: kd(() => this.openCrashDialogSent()),
+        savePick: () => this.saveCrashReport(),
+        saveKeyDown: kd(() => this.saveCrashReport()),
+        detailsPick: () => this.openCrashDialog(),
+        detailsKeyDown: kd(() => this.openCrashDialog()),
+        closePick: () => this.closeCrashDialog(),
+        closeKeyDown: kd(() => this.closeCrashDialog()),
+      };
+    })();
+
     // D255 (M5 piece 2): the Automatic Bug Reporting settings panel +
     // Captured Reports list, on Diagnostics only — the D249 idiom (a
     // custom block inside #card-list, not CARDS rows: switches with
@@ -6158,6 +6531,13 @@ class Component extends DCLogic {
           deletePick: () => this.deleteBugReport(r.id),
           deleteKeyDown: kd(() => this.deleteBugReport(r.id)),
           deleteStyle: iconBtn(true),
+          // D256 (M5 piece 3): a dismissed crash report can be
+          // reopened — Android's reopenCrashPrompt flips it back to
+          // pending and reopens the dialog. Only crash severities
+          // carry a prompt to reopen.
+          canReopen: r.status === "dismissed" && (r.severity === "fatal_crash" || r.severity === "native_anr"),
+          reopenPick: () => this.reopenCrashPrompt(r.id),
+          reopenKeyDown: kd(() => this.reopenCrashPrompt(r.id)),
         };
       });
       return {
@@ -6862,7 +7242,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
             cursor: dis ? "not-allowed" : "pointer",
             font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
       }),
-      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport, bugReports,
+      segWrap, cardListStyle, stateBlock, dialog, pay, update, bugReport, bugReports, crash, crashBanner,
       // Chat body + composer share the elbow's left inset in Sweep so the bar,
       // the tab row and the transcript all run off the same inner corner.
       // In console mode the map IS the content region: no card margin or border, and its
