@@ -2634,26 +2634,79 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   piece-3 bind dialog, not this panel. On Apple the
   diagram is the same surface with native buttons; the
   puck preview is a tap, not a drag.
-- **GRAPHICS: the four pickers are native pickers; the
+- **GRAPHICS: the pickers are native pickers; the
   values are the port's.** Draw Distance 64 / 96 / 128 /
   256 / 512 m (with the port's parentheticals — "Indoor /
   Low Lag", "Standard Mainland", "High Vista", "Ultra
-  Scenic", "Full Sim"), Quality Preset Low / Balanced
-  (Recommended) / High / Ultra, Target Framerate 30 / 60 /
+  Scenic", "Full Sim"), Quality Preset Low / Low-Mid / Mid
+  (Recommended) / Mid-High / High / High-Ultra / Ultra
+  (D251, A6 — the Android 7-tier ladder, summaries verbatim
+  under the picker), Target Framerate 30 / 60 /
   120 fps / Uncapped, Max Avatar Complexity (ARC) 35,000 /
   80,000 / 150,000 / No Limit (with the port's
   parentheticals — "Jellydoll Crowds", "Standard",
-  "High", "Render All"). On Apple these are native menu
-  pickers (iOS) / pop-up buttons (macOS). The framerate
-  options are capability-gated: 120 fps is offered only
-  where the display supports it (ProMotion on iOS; the
-  display's refresh on macOS), and Uncapped is labelled as
-  a benchmark mode. The two toggles — Real-Time
+  "High", "Render All"), Max Rendered Objects 300 / 500 /
+  1,000 (Default) / 1,600 / 2,500, Object & Mesh Detail
+  (LOD Factor) 0.50 / 0.75 / 1.25 (Default) / 2.00 / 4.00×,
+  GPU Texture Memory (VRAM Budget) 64 / 128 / 256 (Default) /
+  512 / 1,024 MB, Shadow Map Resolution Scale 0.50 / 0.75 /
+  1.00 (Default) / 1.25 / 1.50× (offered only while shadows
+  are on — Android's `if (shadowDetail >= 1)` gate). On Apple
+  these are native menu pickers (iOS) / pop-up buttons
+  (macOS). The framerate options are capability-gated: 120 fps
+  is offered only where the display supports it (ProMotion on
+  iOS; the display's refresh on macOS), and Uncapped is
+  labelled as a benchmark mode. The seven toggles — Real-Time
   Atmospheric Shadows, Battery & Thermal Throttle
-  Protection — become native switches. These values are
-  renderer settings (Filament quality, draw distance, ARC
-  cap), not design tokens; the settings screen owns their
-  labels, the renderer owns their effect.
+  Protection, Dynamic Resolution Scaling, Predictive Texture
+  Preloading, Hardware Bone Skinning (GPU), Atmospheric /
+  Dynamic Sky Lighting, Glow / Bloom — become native
+  switches. These values are renderer settings (Filament
+  quality, draw distance, ARC cap), not design tokens; the
+  settings screen owns their labels, the renderer owns their
+  effect.
+- **Graphics completion (D251, A6 / P3): the rest of Android's
+  GraphicsSettingsSection (`6bb511b5`, +625;
+  `WorldRenderOptimization`, `AdaptiveVSyncController`).**
+  The 7-tier Quality Preset ladder replaces the old 4-option
+  list (Low / Balanced / High / Ultra) in both renderers and
+  on the 3D View GFX strip, which cycles the same values so
+  the two surfaces can never drift apart; "Balanced" maps to
+  Mid per `GraphicsPreset.byKey`, and each tier carries
+  Android's summary verbatim (Low "64m draw · 500 objects ·
+  0.75x LOD · no shadows · max battery" through Ultra "512m
+  draw · 2500 objects · 4.0x LOD · max shadows, VRAM &
+  avatars"). The nine further controls land at the Android
+  defaults and endpoints, as stepped selects where Android
+  uses sliders — the repo has no slider component (D246
+  idiom): Max Rendered Objects 300–2,500 (default 1,000);
+  Dynamic Resolution Scaling on; Predictive Texture
+  Preloading on; LOD Factor 0.50–4.00× (default 1.25×);
+  Hardware Bone Skinning on; Atmospheric / Dynamic Sky
+  Lighting on; Shadow Map Resolution Scale 0.50–1.50×
+  (default 1.00×, gated on shadows); Glow / Bloom on; VRAM
+  Budget 64–1,024 MB (default 256 MB). Recorded
+  divergences, not hidden: the delta's eleventh item, "Keep
+  3D World Ready in Background", exists nowhere in the
+  Android source (no "World Ready" string in the repo at
+  `3616dcf`) — it was not ported and stays queued as a
+  design question, not an Android control. Shadows stays the
+  design's on/off toggle (default off); Android's 3-way
+  radio (None / Sun-Moon / Sun-Moon+Projectors, default 2)
+  is not ported, and the toggle does not distinguish the two
+  on-levels — a queued refinement. The existing design
+  defaults are kept, not re-based to Android: draw 96 m
+  (Android 128 m), ARC 80,000 (Android 120,000). Out of
+  scope by the delta's own note: the XR rows (OpenXR stereo
+  preview, IPD 55–74 mm, IMU head tracking). Not in this
+  landing, queued: the V-Sync policy chips (Adaptive /
+  Strict / Low Latency — the design's frame-rate cap row is
+  their counterpart) and the saved named graphics presets
+  (Save / Load / Delete / Reset to Mid, max 12). The
+  `content.js` `buildCards` Settings rows are untouched, per
+  the D246 precedent — `CARD_SCREENS` is empty, so the React
+  render surface is the bespoke `Settings.jsx` panel, not the
+  card data.
 - **AUDIO & VOICE: volume is a native slider; the voice
   label is corrected.** The port's Master Volume select
   (Muted / 25% / 50% / 70% Default / 100%) becomes a

@@ -228,10 +228,17 @@ export default function Settings() {
                   onChange={(e) => actions.setPref("quality", e.target.value)}
                   style={selectStyle}
                 >
+                  {/* D251 (A6): the 7-tier Android GraphicsPreset ladder
+                      (Low..Ultra, Mid recommended) — "Balanced" maps to Mid
+                      per GraphicsPreset.byKey; the tier summaries are
+                      Android's, verbatim, shown in the line below the grid. */}
                   <option value="Low">Low (Maximum Performance)</option>
-                  <option value="Balanced">Balanced (Recommended)</option>
-                  <option value="High">High (Fitted Mesh & ALM)</option>
-                  <option value="Ultra">Ultra (Shadows & Full Shaders)</option>
+                  <option value="Low-Mid">Low-Mid</option>
+                  <option value="Mid">Mid (Recommended)</option>
+                  <option value="Mid-High">Mid-High</option>
+                  <option value="High">High (Fitted Mesh &amp; ALM)</option>
+                  <option value="High-Ultra">High-Ultra</option>
+                  <option value="Ultra">Ultra (Shadows &amp; Full Shaders)</option>
                 </select>
               </div>
 
@@ -274,6 +281,113 @@ export default function Settings() {
                   <option value="No Limit">No Limit (Render All)</option>
                 </select>
               </div>
+
+              {/* D251 (A6): the rest of Android's GraphicsSettingsSection
+                  (6bb511b5), stepped selects at the Android defaults and
+                  endpoints — the repo has no slider component (D246 idiom). */}
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-maxObjects" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Max Rendered Objects
+                </label>
+                <select
+                  id="pref-maxObjects"
+                  value={prefs.maxObjects}
+                  onChange={(e) => actions.setPref("maxObjects", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="300">300 (Minimum)</option>
+                  <option value="500">500</option>
+                  <option value="1000">1000 (Default)</option>
+                  <option value="1600">1600</option>
+                  <option value="2500">2500 (Maximum)</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-lodFactor" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Object &amp; Mesh Detail (LOD Factor)
+                </label>
+                <select
+                  id="pref-lodFactor"
+                  value={prefs.lodFactor}
+                  onChange={(e) => actions.setPref("lodFactor", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="0.50×">0.50× (Lowest Detail)</option>
+                  <option value="0.75×">0.75×</option>
+                  <option value="1.25×">1.25× (Default)</option>
+                  <option value="2.00×">2.00×</option>
+                  <option value="4.00×">4.00× (Maximum Detail)</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-vram" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  GPU Texture Memory (VRAM Budget)
+                </label>
+                <select
+                  id="pref-vram"
+                  value={prefs.vram}
+                  onChange={(e) => actions.setPref("vram", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="64 MB">64 MB</option>
+                  <option value="128 MB">128 MB</option>
+                  <option value="256 MB">256 MB (Default)</option>
+                  <option value="512 MB">512 MB</option>
+                  <option value="1024 MB">1024 MB</option>
+                </select>
+              </div>
+
+              {/* Android's `if (shadowDetail >= 1)` gate, in toggle form:
+                  the scale picker only exists while shadows are on. */}
+              {toggles.shadows && (
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                >
+                  <label htmlFor="pref-shadowScale" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                    Shadow Map Resolution Scale
+                  </label>
+                  <select
+                    id="pref-shadowScale"
+                    value={prefs.shadowScale}
+                    onChange={(e) => actions.setPref("shadowScale", e.target.value)}
+                    style={selectStyle}
+                  >
+                    <option value="0.50×">0.50× (Softest)</option>
+                    <option value="0.75×">0.75×</option>
+                    <option value="1.00×">1.00× (Default)</option>
+                    <option value="1.25×">1.25×</option>
+                    <option value="1.50×">1.50× (Sharpest)</option>
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* The selected tier's Android summary, verbatim — the same
+                copy the vanilla card shows as the quality row's body. */}
+            <div
+              style={{
+                font: "400 11px/1.4 " + t.font,
+                color: V.ink2,
+              }}
+            >
+              {{
+                Low: "64m draw · 500 objects · 0.75x LOD · no shadows · max battery",
+                "Low-Mid": "96m draw · 750 objects · 1.0x LOD · dynamic sky · no shadows",
+                Mid: "128m draw · 1000 objects · 1.25x LOD · sun shadows · glow on",
+                "Mid-High": "160m draw · 1300 objects · 1.5x LOD · crisp sun shadows · dynamic res",
+                High: "224m draw · 1600 objects · 2.0x LOD · sun + projector shadows · native res",
+                "High-Ultra": "320m draw · 2000 objects · 2.5x LOD · high-res shadows & projectors",
+                Ultra: "512m draw · 2500 objects · 4.0x LOD · max shadows, VRAM & avatars",
+              }[prefs.quality] ||
+                "Custom settings — move the slider or pick a tier to apply a standard Second Life quality profile"}
             </div>
 
             <div
@@ -322,7 +436,110 @@ export default function Settings() {
                   onChange={() => actions.toggleSetting("battery")}
                   style={{ accentColor: V.pri, cursor: "pointer" }}
                 />
-                <span>Battery & Thermal Throttle Protection</span>
+                <span>Battery &amp; Thermal Throttle Protection</span>
+              </label>
+
+              {/* D251 (A6): the remaining Android GraphicsSettingsSection
+                  toggles, same label-wrapped 44px rows as the D246
+                  CONTROLS toggles. */}
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.dynamicResolution}
+                  onChange={() => actions.toggleSetting("dynamicResolution")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Dynamic Resolution Scaling</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.predictivePreload}
+                  onChange={() => actions.toggleSetting("predictivePreload")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Predictive Texture Preloading</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.gpuSkinning}
+                  onChange={() => actions.toggleSetting("gpuSkinning")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Hardware Bone Skinning (GPU)</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.skyIbl}
+                  onChange={() => actions.toggleSetting("skyIbl")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Atmospheric / Dynamic Sky Lighting</span>
+              </label>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.glow}
+                  onChange={() => actions.toggleSetting("glow")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Glow / Bloom</span>
               </label>
             </div>
           </div>

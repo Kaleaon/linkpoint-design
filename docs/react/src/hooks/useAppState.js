@@ -172,6 +172,14 @@ export function useAppState() {
     gamepadEnabled: true,
     invertLookY: false,
     invertLookX: false,
+    // D251 (A6): graphics — Android GraphicsSettingsSection (6bb511b5):
+    // dynamicResolutionEnabled / predictiveTexturePreloading /
+    // gpuSkinningEnabled / dynamicSkyIbl / glowOn, all on by default.
+    dynamicResolution: true,
+    predictivePreload: true,
+    gpuSkinning: true,
+    skyIbl: true,
+    glow: true,
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
@@ -187,7 +195,7 @@ export function useAppState() {
     }
     return {
       draw: "96 m",
-      quality: "Balanced",
+      quality: "Mid",
       fps: "60 fps",
       complexity: "80 000",
       volume: "70%",
@@ -205,6 +213,15 @@ export function useAppState() {
       stickDeadzone: "15%",
       lookSensitivity: "1.00×",
       turnSpeed: "2.1 rad/s",
+      // D251 (A6): graphics — Android GraphicsPreset / Prefs defaults
+      // (maxDrawnObjects 1000, lodFactor 1.25, shadowResolutionScale 1.0,
+      // vramBudgetMb 256), as stepped selects; quality is now the 7-tier
+      // Android ladder (Low..Ultra, Mid recommended) instead of the old
+      // 4-option list — "Balanced" maps to Mid per GraphicsPreset.byKey.
+      maxObjects: "1000",
+      lodFactor: "1.25×",
+      shadowScale: "1.00×",
+      vram: "256 MB",
     };
   });
   const [cacheCleared, setCacheCleared] = useState({});

@@ -2582,10 +2582,14 @@ class Component extends DCLogic {
       showOnline: true, typingSent: true, cacheOnExit: false,
       // D246 (A4 piece 1): hardware input — Android ControlsSettingsScreen
       // (InputConfig.keyboardEnabled / gamepadEnabled / invertLookY / invertLookX).
-      keyboardEnabled: true, gamepadEnabled: true, invertLookY: false, invertLookX: false },
+      keyboardEnabled: true, gamepadEnabled: true, invertLookY: false, invertLookX: false,
+      // D251 (A6): graphics — Android GraphicsSettingsSection (6bb511b5):
+      // dynamicResolutionEnabled / predictiveTexturePreloading /
+      // gpuSkinningEnabled / dynamicSkyIbl / glowOn, all on by default.
+      dynamicResolution: true, predictivePreload: true, gpuSkinning: true, skyIbl: true, glow: true },
     // Everything the preferences screens expose as a <select>: one flat bag so a
     // new preference is one entry here plus one card, not a new state key each time.
-    prefs: { draw: "96 m", quality: "Balanced", fps: "60 fps", complexity: "80 000",
+    prefs: { draw: "96 m", quality: "Mid", fps: "60 fps", complexity: "80 000",
       volume: "70%", translate: "Off", maturity: "Moderate", bandwidth: "1 500 kbps",
       cacheLimit: 512, cacheLoc: "Internal storage", telemetryVerbosity: "simple",
       // D246 (A4 piece 1): controls — Android InputConfig defaults
@@ -2594,7 +2598,13 @@ class Component extends DCLogic {
       // repo has no slider component, so Android's slider ranges become
       // stepped options with the same defaults and endpoints.
       gamepadPreset: "SL Standard", leftStickMode: "Twin-Stick (Move & Strafe)",
-      stickDeadzone: "15%", lookSensitivity: "1.00×", turnSpeed: "2.1 rad/s" },
+      stickDeadzone: "15%", lookSensitivity: "1.00×", turnSpeed: "2.1 rad/s",
+      // D251 (A6): graphics — Android GraphicsPreset / Prefs defaults
+      // (maxDrawnObjects 1000, lodFactor 1.25, shadowResolutionScale 1.0,
+      // vramBudgetMb 256), as stepped selects; quality is now the 7-tier
+      // Android ladder (Low..Ultra, Mid recommended) instead of the old
+      // 4-option list — "Balanced" maps to Mid per GraphicsPreset.byKey.
+      maxObjects: "1000", lodFactor: "1.25×", shadowScale: "1.00×", vram: "256 MB" },
     cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, target: null, targetPicker: false, navPeek: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
@@ -4509,11 +4519,26 @@ class Component extends DCLogic {
         { sect: true, title: "GRAPHICS & PERFORMANCE" },
         { icon: "activity", title: "Telemetry verbosity", right: (s.prefs.telemetryVerbosity || "simple") === "advanced" ? "Advanced" : "Simple", body: "Choose plain-language labels or raw protocol telemetry for HUD overlays.", select: true, options: [{ label: "Simple (Friendly)", value: "simple" }, { label: "Advanced (Technical)", value: "advanced" }], value: s.prefs.telemetryVerbosity || "simple", onChange: (v) => this.setPref("telemetryVerbosity", v) },
         { icon: "eye", title: "Draw distance", right: s.prefs.draw, body: "How far objects and avatars stream in. Past 128 m mobile data and battery both suffer.", select: true, options: ["64 m", "96 m", "128 m", "192 m", "256 m"].map(v => ({ label: v, value: v })), value: s.prefs.draw, onChange: (v) => this.setPref("draw", v) },
-        { icon: "gauge", title: "Graphics quality", right: s.prefs.quality, body: "Preset for LOD factor, particle count, reflections and terrain detail.", select: true, options: ["Low", "Balanced", "High", "Ultra"].map(v => ({ label: v, value: v })), value: s.prefs.quality, onChange: (v) => this.setPref("quality", v) },
+        { icon: "gauge", title: "Graphics quality", right: s.prefs.quality, body: ({ "Low": "64m draw · 500 objects · 0.75x LOD · no shadows · max battery", "Low-Mid": "96m draw · 750 objects · 1.0x LOD · dynamic sky · no shadows", "Mid": "128m draw · 1000 objects · 1.25x LOD · sun shadows · glow on", "Mid-High": "160m draw · 1300 objects · 1.5x LOD · crisp sun shadows · dynamic res", "High": "224m draw · 1600 objects · 2.0x LOD · sun + projector shadows · native res", "High-Ultra": "320m draw · 2000 objects · 2.5x LOD · high-res shadows & projectors", "Ultra": "512m draw · 2500 objects · 4.0x LOD · max shadows, VRAM & avatars" })[s.prefs.quality] || "Custom settings — move the slider or pick a tier to apply a standard Second Life quality profile", select: true, options: ["Low", "Low-Mid", "Mid", "Mid-High", "High", "High-Ultra", "Ultra"].map(v => ({ label: v, value: v })), value: s.prefs.quality, onChange: (v) => this.setPref("quality", v) },
         { icon: "activity", title: "Frame rate cap", right: s.prefs.fps, body: "Capping below the panel refresh is the single biggest battery win on mobile.", select: true, options: ["30 fps", "45 fps", "60 fps", "Uncapped"].map(v => ({ label: v, value: v })), value: s.prefs.fps, onChange: (v) => this.setPref("fps", v) },
         { icon: "user-round-x", title: "Avatar complexity limit", right: s.prefs.complexity, body: "Avatars heavier than this render as a coloured silhouette (jellydoll).", select: true, options: ["20 000", "40 000", "80 000", "160 000", "No limit"].map(v => ({ label: v, value: v })), value: s.prefs.complexity, onChange: (v) => this.setPref("complexity", v) },
         { icon: "sun", title: "Shadows & advanced lighting", body: "Off by default on mobile \u2014 roughly a third of the frame budget on a phone GPU.", toggle: true, on: s.toggles.shadows, togglePick: () => this.toggleSetting("shadows") },
+        // D251 (A6): shadow-map scale, Android's `if (shadowDetail >= 1)` gate
+        // in select form — the row only exists while shadows are on.
+        ...(s.toggles.shadows ? [{ icon: "sun-dim", title: "Shadow map resolution scale", right: s.prefs.shadowScale, body: "Directional Sun/Moon shadow map resolution multiplier.", select: true, options: ["0.50×", "0.75×", "1.00×", "1.25×", "1.50×"].map(v => ({ label: v, value: v })), value: s.prefs.shadowScale, onChange: (v) => this.setPref("shadowScale", v) }] : []),
         { icon: "battery-charging", title: "Battery saver", body: "Drops to 30 fps, stops object streaming and pauses the scene when backgrounded.", toggle: true, on: s.toggles.battery, togglePick: () => this.toggleSetting("battery") },
+
+        // D251 (A6): graphics completion — the rest of Android's
+        // GraphicsSettingsSection (6bb511b5) in the D246 select/toggle idiom,
+        // in Android's tab order (General, Mesh & Avatars, Lighting, Hardware).
+        { icon: "layers", title: "Max rendered objects", right: s.prefs.maxObjects, body: "Caps simultaneous visible objects closest to the camera to prevent CPU/GPU stalls.", select: true, options: ["300", "500", "1000", "1600", "2500"].map(v => ({ label: v, value: v })), value: s.prefs.maxObjects, onChange: (v) => this.setPref("maxObjects", v) },
+        { icon: "scaling", title: "Dynamic resolution scaling", body: "Automatically adjusts GPU render scale under heavy scenes to hold smooth FPS.", toggle: true, on: s.toggles.dynamicResolution, togglePick: () => this.toggleSetting("dynamicResolution") },
+        { icon: "download", title: "Predictive texture preloading", body: "Preloads low-res mipmaps (32\u2013128px) in the expanded frustum before objects enter view.", toggle: true, on: s.toggles.predictivePreload, togglePick: () => this.toggleSetting("predictivePreload") },
+        { icon: "shapes", title: "Object & mesh detail (LOD factor)", right: s.prefs.lodFactor, body: "Matches RenderVolumeLODFactor (0.5x\u20134.0x). Higher keeps distant mesh detail; lower boosts FPS.", select: true, options: ["0.50×", "0.75×", "1.25×", "2.00×", "4.00×"].map(v => ({ label: v, value: v })), value: s.prefs.lodFactor, onChange: (v) => this.setPref("lodFactor", v) },
+        { icon: "bone", title: "Hardware bone skinning (GPU)", body: "Rigged avatars & Animesh skin on GPU via mobile-compiled prim_lit_skinned.", toggle: true, on: s.toggles.gpuSkinning, togglePick: () => this.toggleSetting("gpuSkinning") },
+        { icon: "cloud-sun", title: "Atmospheric / dynamic sky lighting", body: "Sky, reflections and IBL lighting follow the region's EEP day cycle.", toggle: true, on: s.toggles.skyIbl, togglePick: () => this.toggleSetting("skyIbl") },
+        { icon: "sparkles", title: "Glow / bloom", body: "Glowing faces bloom \u2014 bright emissives soften into the scene.", toggle: true, on: s.toggles.glow, togglePick: () => this.toggleSetting("glow") },
+        { icon: "memory-stick", title: "GPU texture memory (VRAM budget)", right: s.prefs.vram, body: "Caps decoded GPU texture memory with LRU eviction for smooth mobile performance.", select: true, options: ["64 MB", "128 MB", "256 MB", "512 MB", "1024 MB"].map(v => ({ label: v, value: v })), value: s.prefs.vram, onChange: (v) => this.setPref("vram", v) },
 
         // D246 (A4 piece 1): CONTROLS — the Settings half of Android's
         // ControlsSettingsScreen (M1, 738b1860 / cb2c91d2): hardware input
@@ -5926,7 +5951,7 @@ mapStarKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefa
       // surfaces can never drift apart.
       gfxStrip: [
         [teleAdv ? "DRAW" : "VIEW DISTANCE", "draw", ["64 m", "96 m", "128 m", "192 m", "256 m"]],
-        [teleAdv ? "QUALITY" : "GRAPHICS", "quality", ["Low", "Balanced", "High", "Ultra"]],
+        [teleAdv ? "QUALITY" : "GRAPHICS", "quality", ["Low", "Low-Mid", "Mid", "Mid-High", "High", "High-Ultra", "Ultra"]],
         [teleAdv ? "FPS" : "FRAME RATE", "fps", ["30 fps", "45 fps", "60 fps", "Uncapped"]],
       ].map(([label, key, opts]) => ({ label, value: s.prefs[key],
         pick: () => { const n = opts[(opts.indexOf(s.prefs[key]) + 1) % opts.length]; this.setPref(key, n); this.notify(label + " — " + n); },

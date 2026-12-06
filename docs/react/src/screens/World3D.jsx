@@ -21,7 +21,9 @@ const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // surfaces can never drift apart.
 const GFX_STRIP = [
   ["DRAW", "draw", ["64 m", "96 m", "128 m", "192 m", "256 m"]],
-  ["QUALITY", "quality", ["Low", "Balanced", "High", "Ultra"]],
+  // D251 (A6): the 7-tier Android GraphicsPreset ladder — the strip cycles
+  // the same values the Settings quality select offers.
+  ["QUALITY", "quality", ["Low", "Low-Mid", "Mid", "Mid-High", "High", "High-Ultra", "Ultra"]],
   ["FPS", "fps", ["30 fps", "45 fps", "60 fps", "Uncapped"]],
 ];
 
