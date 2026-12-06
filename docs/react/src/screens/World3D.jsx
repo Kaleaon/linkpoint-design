@@ -16,6 +16,9 @@ import {
   AREA_SEARCH_PANEL,
   AREA_SEARCH_RESULTS,
   filterAreaSearch,
+  BLACKLIST_PANEL,
+  BLACKLIST_ENTRIES,
+  filterBlacklist,
   DEVICES,
   TARGETS,
   CSUB,
@@ -2345,6 +2348,344 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D267: the BLACKLIST panel — a floating docked-model panel
+          (registry blacklist), rendered beside the worn HUDs under the
+          same chrome contract: drag-by-title-bar, keyboard nudge,
+          whole-panel clamp, 24x24 close, 44px rows, focus-visible ring.
+          It is NOT in HUDS/hudOn: it opens from the picker's LAYOUT
+          PANELS section. Minimised collapses to the bar (the registry's
+          48-dp header strip, rendered here as the bar alone). The rows
+          are inert — UNMUTE is the only action — so the row carries no
+          click handler; the count line is the Mute List screen's own
+          header copy, recomputed from what is left. No text field, so
+          no D266 drag/nudge guard is needed here. */}
+      {state.blacklistPanelOpen ? (
+        (() => {
+          const blacklistDef = DEVICES[state.device]?.keypad
+            ? { x: BLACKLIST_PANEL.flipX, y: BLACKLIST_PANEL.flipY }
+            : { x: BLACKLIST_PANEL.x, y: BLACKLIST_PANEL.y };
+          const blacklistPos = state.hudPos[BLACKLIST_PANEL.id] || blacklistDef;
+          const blacklistRemaining = filterBlacklist(
+            BLACKLIST_ENTRIES,
+            state.blacklistUnmuted,
+            "all"
+          );
+          const blacklistResidents = blacklistRemaining.filter(
+            (r) => r.kind === "avatar"
+          ).length;
+          const blacklistObjects =
+            blacklistRemaining.length - blacklistResidents;
+          const blacklistCount =
+            blacklistRemaining.length === 0
+              ? "Nobody blocked"
+              : blacklistRemaining.length +
+                " blocked · " +
+                blacklistResidents +
+                " resident" +
+                (blacklistResidents === 1 ? "" : "s") +
+                " / " +
+                blacklistObjects +
+                " object" +
+                (blacklistObjects === 1 ? "" : "s");
+          const blacklistRows = filterBlacklist(
+            BLACKLIST_ENTRIES,
+            state.blacklistUnmuted,
+            state.blacklistFilter
+          );
+          const blacklistEmptyText =
+            blacklistRemaining.length === 0
+              ? "Nobody blocked"
+              : state.blacklistFilter === "avatar"
+                ? "No blocked residents"
+                : "No blocked objects";
+          return (
+            <div
+              data-blacklist-panel="true"
+              onPointerDown={(e) => {
+                actions.hudDrag(BLACKLIST_PANEL.id, e, blacklistDef);
+              }}
+              onKeyDown={(e) => {
+                actions.hudNudge(BLACKLIST_PANEL.id, e, blacklistDef);
+              }}
+              tabIndex={0}
+              role="group"
+              aria-label={BLACKLIST_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: blacklistPos.x + "px",
+                top: blacklistPos.y + "px",
+                width: BLACKLIST_PANEL.w + "px",
+                height: state.blacklistMinimised ? "auto" : BLACKLIST_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {BLACKLIST_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleBlacklistMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleBlacklistMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={"Close " + BLACKLIST_PANEL.name}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleBlacklistPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleBlacklistPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.blacklistMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      flex: "none",
+                      minHeight: "28px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                      font: "400 10px/1.3 " + t.font,
+                      color: V.ink2,
+                    }}
+                  >
+                    {blacklistCount}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                      flex: "none",
+                      padding: "4px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    {["all", "avatar", "object"].map((f) => {
+                      const active = state.blacklistFilter === f;
+                      const label =
+                        f === "all"
+                          ? "ALL"
+                          : f === "avatar"
+                            ? "RESIDENTS"
+                            : "OBJECTS";
+                      return (
+                        <KInteractive
+                          as="span"
+                          key={f}
+                          label={"Show " + label}
+                          onClick={() => actions.setBlacklistFilter(f)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              actions.setBlacklistFilter(f);
+                            }
+                          }}
+                          role="button"
+                          aria-pressed={active}
+                          tabIndex={0}
+                          style={{
+                            flex: 1,
+                            minHeight: "44px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: V.rs,
+                            border: "1px solid " + (active ? V.pri : V.outv),
+                            background: active ? V.pri : "transparent",
+                            color: active ? V.onpri : V.ink2,
+                            font: "700 10px/1 " + t.font,
+                            letterSpacing: ".08em",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {label}
+                        </KInteractive>
+                      );
+                    })}
+                  </div>
+                  <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+                    {blacklistRows.map((r) => (
+                      <div
+                        key={r.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          minHeight: "44px",
+                          padding: "4px 8px",
+                          borderBottom: "1px solid " + V.outv,
+                        }}
+                      >
+                        <Icon
+                          name={r.kind === "avatar" ? "volume-x" : "box"}
+                          size={16}
+                          style={{ color: V.ink2, flex: "none" }}
+                        />
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <span
+                            style={{
+                              display: "block",
+                              font: "400 11px/1.3 " + t.font,
+                              color: V.ink,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {r.name}
+                          </span>
+                          <span
+                            style={{
+                              display: "block",
+                              font: "400 10px/1.3 " + t.font,
+                              color: V.ink2,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {r.scope + " · " + r.date}
+                          </span>
+                        </span>
+                        <KInteractive
+                          as="span"
+                          label={"Unmute " + r.name}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            actions.unmuteBlacklist(r);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              actions.unmuteBlacklist(r);
+                            }
+                          }}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={"Unmute " + r.name}
+                          style={{
+                            minWidth: "44px",
+                            height: "44px",
+                            flex: "none",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "0 8px",
+                            borderRadius: V.rs,
+                            background: V.sec2,
+                            color: ink(V.sec2, [V.bg, V.onpri, V.ink]),
+                            font: "700 10px/1 " + t.font,
+                            letterSpacing: ".08em",
+                            cursor: "pointer",
+                          }}
+                        >
+                          UNMUTE
+                        </KInteractive>
+                      </div>
+                    ))}
+                    {blacklistRows.length === 0 ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          minHeight: "44px",
+                          padding: "0 8px",
+                          font: "400 11px/1.3 " + t.font,
+                          color: V.ink2,
+                        }}
+                      >
+                        {blacklistEmptyText}
+                      </div>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -2835,6 +3176,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.areaSearchPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleBlacklistPanel();
+              }}
+              label={
+                state.blacklistPanelOpen
+                  ? "Close blacklist panel"
+                  : "Open blacklist panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.blacklistPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="volume-x"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                BLACKLIST
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.blacklistPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>

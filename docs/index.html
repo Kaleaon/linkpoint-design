@@ -970,6 +970,46 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D267: the BLACKLIST panel (registry blacklist) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The count line + filter row stay visible;
+                   the entries scroll inside the fixed panel height; minimise
+                   collapses to the bar. Rows are inert — UNMUTE is the only
+                   action. -->
+              <sc-if value="{{ blacklistPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-blacklist-panel="true" style="{{ blacklistPanel.style }}" onPointerDown="{{ blacklistPanel.down }}" onKeyDown="{{ blacklistPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ blacklistPanel.label }}">
+                  <div style="{{ blacklistPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ blacklistPanel.name }}</span>
+                    <span onClick="{{ blacklistPanel.minimise }}" onKeyDown="{{ blacklistPanel.minimiseKeyDown }}" style="{{ blacklistPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ blacklistPanel.hide }}" onKeyDown="{{ blacklistPanel.hideKeyDown }}" style="{{ blacklistPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! blacklistPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;flex:none;min-height:28px;padding:0 8px;border-bottom:1px solid var(--outv,#365047);font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ blacklistPanel.count }}</div>
+                  <div style="display:flex;gap:6px;flex:none;padding:4px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <sc-for list="{{ blacklistPanel.filters }}" as="bf" hint-placeholder-count="3">
+                      <span onClick="{{ bf.pick }}" onKeyDown="{{ bf.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ bf.active }}" aria-label="Show {{ bf.label }}" style="{{ bf.style }}">{{ bf.label }}</span>
+                    </sc-for>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ blacklistPanel.rows }}" as="br" hint-placeholder-count="6">
+                      <div style="{{ br.rowStyle }}">
+                        <i data-lucide="{{ br.icon }}" style="width:16px;height:16px;flex:none;color:var(--ink2,#A7C8BC)"></i>
+                        <span style="flex:1;min-width:0">
+                          <span style="display:block;font:400 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ br.name }}</span>
+                          <span style="display:block;font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ br.scope }}</span>
+                        </span>
+                        <span onClick="{{ br.unmute }}" onKeyDown="{{ br.unmuteKeyDown }}" role="button" tabindex="0" aria-label="Unmute {{ br.name }}" style="{{ br.unmuteStyle }}">UNMUTE</span>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ blacklistPanel.empty }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:center;min-height:44px;padding:0 8px;font:400 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ blacklistPanel.emptyText }}</div>
+                    </sc-if>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2176,6 +2216,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="search" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ areaSearchPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ areaSearchPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ blacklistPickerRow.pick }}" onKeyDown="{{ blacklistPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ blacklistPickerRow.label }}" style="{{ blacklistPickerRow.rowStyle }}">
+              <i data-lucide="volume-x" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ blacklistPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ blacklistPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -3845,6 +3890,46 @@ function areaSearchFiltered(list, q, f) {
   return list.filter(r => (f === "all" || r.kind === f) && (!needle || r.name.toLowerCase().indexOf(needle) !== -1));
 }
 
+// D267 (A-list item 11, piece 7): the O1 registry's blacklist panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It edits the session's working copy of the mute /
+// block list the Mute List screen shows: the same 6 entries (3 residents
+// / 3 objects) with their mute scope + date, verbatim from the screen's
+// sample data. UNMUTE removes the row from the panel (and notifies with
+// the screen's exact copy, "Unmuted <name>") — the Mute List screen
+// itself is the static record and does not yet reflect panel unmutes;
+// unifying the screen, the React Block & Mute Manager and this panel
+// into one store is a queued follow-up, not this cycle. No Android
+// ground truth exists (checked: the android seed holds no mute /
+// blacklist UI — the only "mute" hits are a Mutex name and an HTTP
+// error string) — designed from the registry entry + the mockup's own
+// Mute List sample data + the SL mute/blacklist convention, not ported.
+// Defaults are measured, not guessed (d267-measure): phone/tablet/
+// desktop (0, 0) and flip (0, 0) — the top-left corner covers exactly
+// one close, Combat Meter's, at the lowest overlap of any single-cover
+// position at this size (10,916 px² phone / 13,604 px² flip); the phone
+// scene holds no zero-close 200x244 rect with all five sibling panels
+// open. Height 244 = bar ~32 + set row 28 + filter row 52 + list 132
+// (exactly 3 full 44px rows; the count line carries the "more below"
+// signal — the AREA SEARCH peek does not fit at this size).
+const BLACKLIST_PANEL = { id:"blacklistPanel", name:"BLACKLIST",
+  w:200, h:244, x:0, y:0, flipX:0, flipY:0 };
+const BLACKLIST_ENTRIES = [
+  { id:"griefing", kind:"avatar", name:"Griefing Spambot 9000", scope:"Muted text, voice & gestures", date:"Sep 14" },
+  { id:"confetti", kind:"avatar", name:"Rezday Confetti Bot", scope:"Muted text & particles", date:"Sep 09" },
+  { id:"marrow",   kind:"avatar", name:"Marrow Ashdown", scope:"Muted voice only", date:"Aug 28" },
+  { id:"emitter",  kind:"object", name:"Noisy Emitter Prim", scope:"Muted object sounds", date:"Sep 11" },
+  { id:"vendor",   kind:"object", name:"Annoying Vendor Script", scope:"Muted chat spam", date:"Sep 02" },
+  { id:"adboard",  kind:"object", name:"Roadside Ad Board", scope:"Muted chat spam", date:"Aug 30" },
+];
+// Pure filter: drop the unmuted ids, then the kind filter
+// ("all" | "avatar" | "object"); the source list is already in the
+// screen's order, so the result keeps it.
+function blacklistFiltered(list, unmuted, f) {
+  const muted = unmuted || [];
+  return list.filter(r => muted.indexOf(r.id) === -1 && (f === "all" || r.kind === f));
+}
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -4187,6 +4272,11 @@ class Component extends DCLogic {
     // registry); its position lives in hudPos under AREA_SEARCH_PANEL.id; the
     // query starts empty and the filter on "all", so all 8 sample results show.
     areaSearchPanelOpen: false, areaSearchQuery: "", areaSearchFilter: "all", areaSearchSelected: null, areaSearchMinimised: false,
+    // D267: the BLACKLIST panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under BLACKLIST_PANEL.id; the
+    // filter starts on "all" and the unmuted set starts empty, so all 6
+    // sample entries show.
+    blacklistPanelOpen: false, blacklistFilter: "all", blacklistUnmuted: [], blacklistMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4509,6 +4599,14 @@ class Component extends DCLogic {
   setAreaSearchFilter(f) { this.setState({ areaSearchFilter: f }); }
   selectAreaSearchResult(r) { this.setState({ areaSearchSelected: r.id }); }
   teleportAreaSearchResult(r) { this.notify("Teleporting to " + r.name); }
+
+  // D267: the BLACKLIST panel — open/close (explicit value or flip),
+  // filter, and unmute. Unmuting only marks the row (it leaves the
+  // panel's working copy) and notifies with the Mute List screen's
+  // exact copy; the mockup has no grid mute to actually clear.
+  toggleBlacklistPanel(force) { this.setState(s => ({ blacklistPanelOpen: force !== undefined ? force : !s.blacklistPanelOpen })); }
+  setBlacklistFilter(f) { this.setState({ blacklistFilter: f }); }
+  unmuteBlacklist(r) { this.setState(s => ({ blacklistUnmuted: (s.blacklistUnmuted || []).concat([r.id]) })); this.notify("Unmuted " + r.name); }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -8372,6 +8470,79 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.areaSearchPanelOpen ? V.ink : V.ink2 },
     };
+    // D267: the BLACKLIST panel — a floating docked-model panel (registry
+    // blacklist), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS/hudOn:
+    // it opens from the picker's LAYOUT PANELS section. Minimised collapses
+    // to the bar (the registry's 48-dp header strip, rendered here as the
+    // bar alone). The rows are inert — UNMUTE is the only action — so the
+    // row carries no click handler; the count line is the Mute List
+    // screen's own header copy, recomputed from what is left.
+    const blacklistDef = this.D().keypad ? { x: BLACKLIST_PANEL.flipX, y: BLACKLIST_PANEL.flipY } : { x: BLACKLIST_PANEL.x, y: BLACKLIST_PANEL.y };
+    const blacklistPos = s.hudPos[BLACKLIST_PANEL.id] || blacklistDef;
+    const blacklistRemaining = blacklistFiltered(BLACKLIST_ENTRIES, s.blacklistUnmuted, "all");
+    const blacklistResidents = blacklistRemaining.filter(r => r.kind === "avatar").length;
+    const blacklistObjects = blacklistRemaining.length - blacklistResidents;
+    const blacklistCount = blacklistRemaining.length === 0 ? "Nobody blocked"
+      : blacklistRemaining.length + " blocked \u00b7 " + blacklistResidents + " resident" + (blacklistResidents === 1 ? "" : "s")
+      + " / " + blacklistObjects + " object" + (blacklistObjects === 1 ? "" : "s");
+    const blacklistRows = blacklistFiltered(BLACKLIST_ENTRIES, s.blacklistUnmuted, s.blacklistFilter);
+    const blacklistPanel = s.blacklistPanelOpen ? {
+      name: BLACKLIST_PANEL.name,
+      down: (e) => this.hudDrag(BLACKLIST_PANEL.id, e, blacklistDef),
+      keyDown: (e) => this.hudNudge(BLACKLIST_PANEL.id, e, blacklistDef),
+      label: BLACKLIST_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleBlacklistPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleBlacklistPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ blacklistMinimised: !st.blacklistMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ blacklistMinimised: !st.blacklistMinimised })); } },
+      minimised: s.blacklistMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: blacklistPos.x + "px", top: blacklistPos.y + "px", width: BLACKLIST_PANEL.w + "px",
+        height: s.blacklistMinimised ? "auto" : BLACKLIST_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      count: blacklistCount,
+      filters: ["all", "avatar", "object"].map(f => ({
+        id: f, label: f === "all" ? "ALL" : f === "avatar" ? "RESIDENTS" : "OBJECTS", active: s.blacklistFilter === f,
+        pick: () => this.setBlacklistFilter(f),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setBlacklistFilter(f); } },
+        style: { flex: "1", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: V.rs,
+          border: "1px solid " + (s.blacklistFilter === f ? V.pri : V.outv),
+          background: s.blacklistFilter === f ? V.pri : "transparent",
+          color: s.blacklistFilter === f ? V.onpri : V.ink2,
+          font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      })),
+      rows: blacklistRows.map(r => ({
+        id: r.id, name: r.name, scope: r.scope + " \u00b7 " + r.date, icon: r.kind === "avatar" ? "volume-x" : "box",
+        unmute: (e) => { e.stopPropagation(); this.unmuteBlacklist(r); },
+        unmuteKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.unmuteBlacklist(r); } },
+        rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "4px 8px",
+          borderBottom: "1px solid " + V.outv },
+        unmuteStyle: { minWidth: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+          padding: "0 8px", borderRadius: V.rs, background: V.sec2,
+          color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
+          font: "700 10px/1 var(--font,'JetBrains Mono')", letterSpacing: ".08em", cursor: "pointer" },
+      })),
+      empty: blacklistRows.length === 0,
+      emptyText: blacklistRemaining.length === 0 ? "Nobody blocked"
+        : s.blacklistFilter === "avatar" ? "No blocked residents" : "No blocked objects",
+    } : null;
+    // D267: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the BLACKLIST panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const blacklistPickerRow = {
+      name: "BLACKLIST",
+      meta: s.blacklistPanelOpen ? "OPEN" : "FLOATING \\u00b7 closed",
+      label: s.blacklistPanelOpen ? "Close blacklist panel" : "Open blacklist panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleBlacklistPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleBlacklistPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.blacklistPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -9177,7 +9348,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

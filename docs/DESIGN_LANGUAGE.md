@@ -1064,7 +1064,7 @@ the four the plan names first, then the rest in registry order.
 | `photo_tools` | PHOTO TOOLS | Designed — D263 (third) |
 | `material_editor` | MATERIAL EDITOR | Designed — D264 (fourth) |
 | `area_search` | AREA SEARCH | Designed — D266 (fifth) |
-| `blacklist` | BLACKLIST | Not designed yet — sixth |
+| `blacklist` | BLACKLIST | Designed — D267 (sixth) |
 | `automation` | AUTOMATION | Not designed yet — seventh |
 | `text_mode` | TEXT MODE | Not designed yet — eighth |
 | `camera` | CAMERA | Not designed yet — ninth |
@@ -1475,6 +1475,94 @@ SL distance order.
   Linkpoint-Android (checked at the D266 cycle — the android seed
   holds no such surface), so this panel is designed from the
   registry entry + the SL Area Search convention, not ported.
+
+#### The BLACKLIST panel (D267)
+
+The registry's `blacklist` is the **mute / block list** — the
+panel that edits the list of residents and objects whose text,
+voice, particles and sounds the viewer suppresses, the SL
+mute/blacklist convention. It is the floating HUD form of the
+Mute List screen (`mute_list`, code 3040): that screen is the
+static record — six blocked entries, three residents and three
+objects, with their mute scope and date — and this panel edits
+the session's working copy of the same six. It has no worn
+counterpart — no blacklist attachment exists. The sample set is
+the screen's own data, verbatim: Griefing Spambot 9000
+("Muted text, voice & gestures · Sep 14"), Rezday Confetti Bot
+("Muted text & particles · Sep 09"), Marrow Ashdown ("Muted
+voice only · Aug 28"), Noisy Emitter Prim ("Muted object
+sounds · Sep 11"), Annoying Vendor Script ("Muted chat spam ·
+Sep 02"), Roadside Ad Board ("Muted chat spam · Aug 30").
+
+- **Contents.** A count line (the Mute List screen's own header
+  copy, recomputed from what is left — "6 blocked · 3 residents
+  / 3 objects", falling to "Nobody blocked" when the last entry
+  is unmuted), a filter row (three segmented buttons — ALL /
+  RESIDENTS / OBJECTS, 44px, the active one pri), and a
+  scrolling entries list. Each row carries a kind icon
+  (volume-x for a resident, box for an object), the name, the
+  mute scope + date ("Muted text, voice & gestures · Sep 14"),
+  and a 44px UNMUTE button (tonal sec2). Rows are inert —
+  UNMUTE is the only action: tapping it removes the row from
+  the panel's working copy and notifies (`Unmuted <name>`, the
+  Mute List screen's exact copy — the mockup has no grid mute
+  to actually clear). The filter applies to what is left, so
+  unmuting the last resident under RESIDENTS shows "No blocked
+  residents", and unmuting all six shows "Nobody blocked"
+  (display-only, 44px). The panel has no text field, so no
+  D266 drag/nudge guard is needed — the shared `hudDrag` /
+  `hudNudge` run unguarded here, as on the other panels.
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×244 — bar ~32 +
+  set row 28 + filter row 52 + a scrolling list 132px tall,
+  exactly 3 full 44px rows; the count line carries the "more
+  below" signal, since the AREA SEARCH peek (a 42px second row)
+  does not fit at this size. The min/close chrome carries
+  `position:relative` (the D263 halo fix).
+- **Default position.** Phone/tablet/desktop `(0, 0)` and flip
+  `(0, 0)` — the top-left corner, the same seat on both: it
+  covers exactly one close, Combat Meter's, at the lowest
+  overlap of any single-cover position at this size (10,916 px²
+  phone — Combat Meter 5,796 + Bento Hands 4,400 + Vehicle
+  Control 720 — and 13,604 px² flip, the same three plus the
+  joystick 2,688). The tablet leg covers the same single close,
+  Combat Meter's, at the same 10,916 px² — the tablet scene lays
+  the three worn HUDs out at the same offsets (measured live by
+  the D267 probe; the D267 measure did not cover tablet). The
+  phone scene holds no zero-close 200×244
+  rect at all with all five sibling panels open; the (0, 0)
+  corner wins outright — every neighbouring position covers the
+  same close at a higher overlap (measured by the D267 probe,
+  not guessed). The covered close belongs to a worn HUD, and the
+  panel drags/nudges per D216/D88 to reveal it.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the BLACKLIST row is a navigation, not a
+  toggle — it opens the panel and closes the picker explicitly in
+  both renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239). Back/RSK does not close it
+  either — the registry panels are not in the `goBack` chain,
+  the same as its five siblings; the close × is the dismiss path.
+- **Divergence, recorded not hidden.** The panel edits the
+  session's working copy; the Mute List screen (vanilla cards)
+  and the React Block & Mute Manager (local state, with UUIDs,
+  per-channel flags and a SOUNDS category the panel does not
+  carry) are separate records and do not yet reflect panel
+  unmutes. Unifying the three surfaces into one store is a
+  queued follow-up, not decided here — the panel, the screen
+  and the manager agree on the six names, scopes and dates, and
+  that agreement is the contract this cycle asserts.
+- **No Android ground truth.** No mute / blacklist UI exists in
+  Linkpoint-Android (checked at the D267 cycle — the android
+  seed holds no such surface; the only "mute" hits are a Mutex
+  name and an HTTP error string), so this panel is designed from
+  the registry entry + the mockup's own Mute List sample data +
+  the SL mute/blacklist convention, not ported.
 
 ---
 

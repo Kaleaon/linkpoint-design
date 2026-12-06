@@ -808,6 +808,56 @@ export const filterAreaSearch = (list, q, f) => {
   );
 };
 
+// D267 (A-list item 11, piece 7): the O1 registry's blacklist panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It edits the session's working copy of the mute /
+// block list the Mute List screen shows: the same 6 entries (3 residents
+// / 3 objects) with their mute scope + date, verbatim from the screen's
+// sample data. UNMUTE removes the row from the panel (and notifies with
+// the screen's exact copy, "Unmuted <name>") — the Mute List screen
+// itself is the static record and does not yet reflect panel unmutes;
+// unifying the screen, the React Block & Mute Manager and this panel
+// into one store is a queued follow-up, not this cycle. No Android
+// ground truth exists (checked: the android seed holds no mute /
+// blacklist UI — the only "mute" hits are a Mutex name and an HTTP
+// error string) — designed from the registry entry + the mockup's own
+// Mute List sample data + the SL mute/blacklist convention, not ported.
+// Defaults are measured, not guessed (d267-measure): phone/tablet/
+// desktop (0, 0) and flip (0, 0) — the top-left corner covers exactly
+// one close, Combat Meter's, at the lowest overlap of any single-cover
+// position at this size (10,916 px² phone / 13,604 px² flip); the phone
+// scene holds no zero-close 200x244 rect with all five sibling panels
+// open. Height 244 = bar ~32 + set row 28 + filter row 52 + list 132
+// (exactly 3 full 44px rows; the count line carries the "more below"
+// signal — the AREA SEARCH peek does not fit at this size).
+export const BLACKLIST_PANEL = {
+  id: "blacklistPanel",
+  name: "BLACKLIST",
+  w: 200,
+  h: 244,
+  x: 0,
+  y: 0,
+  flipX: 0,
+  flipY: 0,
+};
+export const BLACKLIST_ENTRIES = [
+  { id: "griefing", kind: "avatar", name: "Griefing Spambot 9000", scope: "Muted text, voice & gestures", date: "Sep 14" },
+  { id: "confetti", kind: "avatar", name: "Rezday Confetti Bot", scope: "Muted text & particles", date: "Sep 09" },
+  { id: "marrow", kind: "avatar", name: "Marrow Ashdown", scope: "Muted voice only", date: "Aug 28" },
+  { id: "emitter", kind: "object", name: "Noisy Emitter Prim", scope: "Muted object sounds", date: "Sep 11" },
+  { id: "vendor", kind: "object", name: "Annoying Vendor Script", scope: "Muted chat spam", date: "Sep 02" },
+  { id: "adboard", kind: "object", name: "Roadside Ad Board", scope: "Muted chat spam", date: "Aug 30" },
+];
+// Pure filter: drop the unmuted ids, then the kind filter
+// ("all" | "avatar" | "object"); the source list is already in the
+// screen's order, so the result keeps it.
+export const filterBlacklist = (list, unmuted, f) => {
+  const muted = unmuted || [];
+  return list.filter(
+    (r) => muted.indexOf(r.id) === -1 && (f === "all" || r.kind === f)
+  );
+};
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

@@ -315,6 +315,14 @@ export function useAppState() {
   const [areaSearchFilter, setAreaSearchFilter] = useState("all");
   const [areaSearchSelected, setAreaSearchSelected] = useState(null);
   const [areaSearchMinimised, setAreaSearchMinimised] = useState(false);
+  // D267: the BLACKLIST panel — closed by default (FLOATING, closed per
+  // the registry); its position lives in hudPos under
+  // BLACKLIST_PANEL.id; the filter starts on "all" and the unmuted set
+  // starts empty, so all 6 sample entries show.
+  const [blacklistPanelOpen, setBlacklistPanelOpen] = useState(false);
+  const [blacklistFilter, setBlacklistFilter] = useState("all");
+  const [blacklistUnmuted, setBlacklistUnmuted] = useState([]);
+  const [blacklistMinimised, setBlacklistMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2069,6 +2077,23 @@ export function useAppState() {
     [notify]
   );
 
+  // D267: the BLACKLIST panel — open/close (explicit value or flip),
+  // minimise, filter, and unmute. Unmuting only marks the row (it
+  // leaves the panel's working copy) and notifies with the Mute List
+  // screen's exact copy; the mockup has no grid mute to actually clear.
+  const toggleBlacklistPanel = useCallback(
+    (force) => setBlacklistPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleBlacklistMinimise = useCallback(() => setBlacklistMinimised((s) => !s), []);
+  const unmuteBlacklist = useCallback(
+    (r) => {
+      setBlacklistUnmuted((s) => (s || []).concat([r.id]));
+      notify("Unmuted " + r.name);
+    },
+    [notify]
+  );
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3703,6 +3728,10 @@ export function useAppState() {
       areaSearchFilter,
       areaSearchSelected,
       areaSearchMinimised,
+      blacklistPanelOpen,
+      blacklistFilter,
+      blacklistUnmuted,
+      blacklistMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3928,6 +3957,10 @@ export function useAppState() {
       setAreaSearchSelected,
       teleportAreaSearchResult,
       toggleAreaSearchMinimise,
+      toggleBlacklistPanel,
+      setBlacklistFilter,
+      unmuteBlacklist,
+      toggleBlacklistMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,
