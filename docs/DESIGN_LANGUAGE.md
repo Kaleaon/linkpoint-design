@@ -2198,6 +2198,37 @@ here: vanilla's Radar actions lack React's OFFER TELEPORT, and
 the ROSTER toggle is 36px tall in React (below the 44px floor)
 with no vanilla counterpart — both queued.
 
+**Landed — D280 (B2 piece 3).** The remaining §15 rows (items 12–15)
+were measured in the rendered DOM at phone (393dp) and flip (320dp)
+widths before anything was changed — one reproduces, three do not.
+The bug-report card footer (item 13) DOES reproduce, at flip width
+only: Details + the flex:1 spacer + four 50px icons need 301px in a
+232px card, so Share (right 508) and Delete (right 562) paint past
+the card and past the 320dp frame, unreachable; at phone width the
+row fits and the spacer absorbs the slack. The fix is the
+row-arrangement law applied as a scrollable strip (the D201 tab-strip
+/ D257 chip-row precedent): `overflow-x:auto` on the footer row in
+both renderers, so the icons stay reachable by scrolling at flip
+width and nothing changes where the row already fits — shrinking the
+icons cannot fix it, four 44px icons + Details still need ~250px.
+The other three do not reproduce. The login bottom row (item 12) is
+not a row in the design at all: CONNECT + SETTINGS are full-width
+stacked buttons in both renderers, both inside the frame at both
+widths with zero horizontal overflow. The WorldChatBar range toggle
+(item 14) has no design-side equivalent: the composer is a field +
+48×44 send in both renderers (React `Chat.jsx` carries zero
+range/WHISPER/SHOUT hits), and the composer row fits at both widths.
+The payment modal rows (item 15) are `flex-wrap:wrap` in both
+renderers: CANCEL + Review L$ 20 sit on one row at flip width and
+BACK + Confirm Pay L$ 20 on one row after Review, all inside the
+sheet with zero row overflow — the growing Review label wraps
+instead of clipping. Still queued: the sweep-head and rule-head
+subtitle ellipsis follow-up from D277 (unmeasured); the D278 drifts
+(vanilla Radar actions lack React's OFFER TELEPORT; ROSTER toggle
+36px tall in React); items 10 (bottom nav, 6 tabs — the known D20
+divergence) and 11 (cockpit toolbar — scrolls by design in Android,
+no design-side equivalent row) were not re-measured here.
+
 **What this section does not do.** It mints no renderer code
 (`KButton` gains variant/size props in the adoption follow-up,
 not here); it fixes no B2 row beyond the stack-header title of

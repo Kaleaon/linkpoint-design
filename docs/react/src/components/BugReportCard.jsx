@@ -282,7 +282,12 @@ export default function BugReportCard({
         <Icon name="bug" size={13} />
         Send bug report
       </a>
-      <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+      {/* D280 (B2 piece 3, §15 item 13): the footer row scrolls horizontally
+          at narrow widths — Details + up to 5 48px icons need ~301px and the
+          flip card is 232px, so Share/Delete ran off the card. overflowX auto
+          is the D201/D257 scrollable-strip precedent; the flex:1 spacer still
+          absorbs slack where it fits. */}
+      <div style={{ display: "flex", alignItems: "center", gap: "4px", overflowX: "auto" }}>
         {keyBtn(expanded ? "Hide Details" : "Details", onToggleExpand)}
         {report.status === "dismissed" &&
         (report.severity === "fatal_crash" ||

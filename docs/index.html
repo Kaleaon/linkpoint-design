@@ -1771,7 +1771,13 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                         <sc-if value="{{ r.breadcrumbs }}" hint-placeholder-val="{{ false }}"><div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);white-space:pre-line">{{ r.breadcrumbs }}</div></sc-if>
                       </sc-if>
                       <a href="{{ r.mailto }}" data-bugreport-card-mailto style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;text-decoration:none;text-align:center;padding:0 8px"><i data-lucide="bug" style="width:13px;height:13px"></i>Send bug report</a>
-                      <div style="display:flex;align-items:center;gap:4px">
+                      <!-- D280 (B2 piece 3, §15 item 13): the footer row scrolls
+                           horizontally at narrow widths — Details + up to 5
+                           48px icons need ~301px and the flip card is 232px,
+                           so Share/Delete ran off the card. overflow-x:auto
+                           is the D201/D257 scrollable-strip precedent; the
+                           flex:1 spacer still absorbs slack where it fits. -->
+                      <div style="display:flex;align-items:center;gap:4px;overflow-x:auto">
                         <div onClick="{{ r.expandPick }}" onKeyDown="{{ r.expandKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--ink,#D7F5E6);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">{{ r.expandLabel }}</div>
                         <sc-if value="{{ r.canReopen }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.reopenPick }}" onKeyDown="{{ r.reopenKeyDown }}" role="button" tabindex="0" style="min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--pri,#6CFF9A);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">REOPEN</div></sc-if>
                         <span style="flex:1"></span>
