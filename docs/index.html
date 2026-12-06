@@ -851,6 +851,38 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D263: the PHOTO TOOLS panel (registry photo_tools) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The effect list scrolls inside the fixed
+                   panel height; minimise collapses to the bar. -->
+              <sc-if value="{{ photoPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-photo-panel="true" style="{{ photoPanel.style }}" onPointerDown="{{ photoPanel.down }}" onKeyDown="{{ photoPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ photoPanel.label }}">
+                  <div style="{{ photoPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ photoPanel.name }}</span>
+                    <span onClick="{{ photoPanel.minimise }}" onKeyDown="{{ photoPanel.minimiseKeyDown }}" style="{{ photoPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ photoPanel.hide }}" onKeyDown="{{ photoPanel.hideKeyDown }}" style="{{ photoPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! photoPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ photoPanel.setName }}</span>
+                    <span onClick="{{ photoPanel.reset }}" onKeyDown="{{ photoPanel.resetKeyDown }}" role="button" aria-label="Reset photo setup" tabindex="0" style="flex:none;display:flex;position:relative;align-items:center;height:44px;padding:0 8px;font:600 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);cursor:pointer">RESET</span>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ photoPanel.rows }}" as="pt" hint-placeholder-count="6">
+                      <div style="{{ pt.rowStyle }}">
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:{{ pt.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ pt.name }}</span>
+                          <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ pt.summary }}</span>
+                        </span>
+                        <span onClick="{{ pt.toggle }}" onKeyDown="{{ pt.toggleKeyDown }}" role="switch" aria-checked="{{ pt.on }}" aria-label="{{ pt.name }} enabled" tabindex="0" style="{{ pt.toggleStyle }}"><span style="{{ pt.knobStyle }}"></span></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2042,6 +2074,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="accessibility" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ poserPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ poserPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ photoPickerRow.pick }}" onKeyDown="{{ photoPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ photoPickerRow.label }}" style="{{ photoPickerRow.rowStyle }}">
+              <i data-lucide="aperture" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ photoPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ photoPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -3595,6 +3632,38 @@ const POSER_POSES = [
   { id:"combat", label:"COMBAT",  pose:"Combat Ready" },
 ];
 
+// D263: the PHOTO TOOLS panel (registry photo_tools) — a floating
+// docked-model panel, NOT one of the five worn HUDs. It edits the photo
+// setup: the six post-processing effect groups from the linkpoint-base
+// core model (PhotoTools.kt — DepthOfFieldSettings, LensFlareSettings,
+// VignetteSettings, BlackAndWhiteSettings, MotionBlurSettings,
+// ShadowDistanceSettings), each an on/off switch. The core's
+// PhotoSettings.DEFAULT is everything off / unset (null = shell
+// default, nothing invents a Filament value), so the panel starts with
+// all six off and the summaries name the parameters without inventing
+// values. Motion blur has no Filament 1.81.0 built-in (core survey
+// F293.3) — the summary says so. Defaults are measured, not guessed
+// (d263-measure): (128, 412) is the last free 200x156 pocket on the
+// phone scene with AO + POSER closed — 2px right of the joystick,
+// directly below Dance, 4px above POSER's default, 3px left of the fly
+// column; with the AO panel open it overlaps the AO panel's body but
+// covers no close (the AO close sits at x 352+, the photo panel ends
+// at 328). Flip (0, 0) is the top-left corner pocket — the 320x404
+// scene holds no free 200x156 rect at all, so it covers exactly one
+// close, Combat Meter's. No Android ground truth exists for this panel
+// (checked: the android seed holds no Phototools UI) — designed from
+// the registry entry + the base core PhotoTools model, not ported.
+const PHOTO_TOOLS_PANEL = { id:"photoPanel", name:"PHOTO TOOLS", set:"Photo Tools \u00b7 Default",
+  w:200, h:156, x:128, y:412, flipX:0, flipY:0 };
+const PHOTO_TOOLS = [
+  { id:"dof",      name:"DEPTH OF FIELD",  summary:"focus \u00b7 aperture \u00b7 rings \u00b7 CoC" },
+  { id:"flare",    name:"LENS FLARE",      summary:"starburst \u00b7 ghosts \u00b7 halo" },
+  { id:"vignette", name:"VIGNETTE",        summary:"midpoint \u00b7 roundness \u00b7 feather" },
+  { id:"bw",       name:"BLACK & WHITE",   summary:"saturation 0 \u00b7 colour grade" },
+  { id:"motion",   name:"MOTION BLUR",     summary:"strength \u00b7 custom material only" },
+  { id:"shadow",   name:"SHADOW DISTANCE", summary:"shadow far \u00b7 3 cascades" },
+];
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -3924,6 +3993,10 @@ class Component extends DCLogic {
     // registry); its position lives in hudPos under POSER_PANEL.id, the
     // avatar starts frozen in the Stand Neutral pose.
     poserPanelOpen: false, poserFrozen: true, poserActivePose: "stand", poserMinimised: false,
+    // D263: the PHOTO TOOLS panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under PHOTO_TOOLS_PANEL.id, and
+    // every effect starts off (the core PhotoSettings.DEFAULT).
+    photoPanelOpen: false, photoTools: { dof:false, flare:false, vignette:false, bw:false, motion:false, shadow:false }, photoMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4216,6 +4289,14 @@ class Component extends DCLogic {
     this.setState({ poserActivePose: p.id });
     this.notify("Posing " + p.pose);
   }
+
+  // D263: the PHOTO TOOLS panel — open/close (explicit value or flip), effect
+  // toggle, and reset. Toggling is silent (the switch + the row name turning
+  // pri is the feedback, the AO enable / POSER freeze precedent); reset
+  // notifies, the apply precedent — the mockup has no renderer to retune.
+  togglePhotoPanel(force) { this.setState(s => ({ photoPanelOpen: force !== undefined ? force : !s.photoPanelOpen })); }
+  setPhotoTool(id, on) { this.setState(s => ({ photoTools: { ...s.photoTools, [id]: on } })); }
+  resetPhotoTools() { this.setState({ photoTools: { dof:false, flare:false, vignette:false, bw:false, motion:false, shadow:false } }); this.notify("Photo setup reset"); }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -7776,7 +7857,7 @@ class Component extends DCLogic {
         background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
         boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
       barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
-      btnStyle: { cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
       setName: AO_PANEL.set,
       enabled: s.aoEnabled,
       enablePick: () => this.setAoEnabled(!s.aoEnabled),
@@ -7837,7 +7918,7 @@ class Component extends DCLogic {
         background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
         boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
       barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
-      btnStyle: { cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
       setName: POSER_PANEL.set,
       frozen: s.poserFrozen,
       freezePick: () => this.setPoserFrozen(!s.poserFrozen),
@@ -7869,6 +7950,66 @@ class Component extends DCLogic {
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.togglePoserPanel(); } },
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.poserPanelOpen ? V.ink : V.ink2 },
+    };
+    // D263: the PHOTO TOOLS panel — a floating docked-model panel (registry
+    // photo_tools), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in
+    // HUDS/hudOn: it opens from the picker's LAYOUT PANELS section.
+    // Minimised collapses to the bar (the registry's 48-dp header strip,
+    // rendered here as the bar alone). The effect list scrolls inside the
+    // fixed 156px panel; the set row + RESET stay visible. Each effect
+    // row carries its name, its parameter summary, and a switch; the
+    // switch is the control (silent, the AO/POSER set-row precedent) and
+    // the row name turns pri while the effect is on. RESET restores the
+    // core PhotoSettings.DEFAULT (all six off) and notifies.
+    const photoDef = this.D().keypad ? { x: PHOTO_TOOLS_PANEL.flipX, y: PHOTO_TOOLS_PANEL.flipY } : { x: PHOTO_TOOLS_PANEL.x, y: PHOTO_TOOLS_PANEL.y };
+    const photoPos = s.hudPos[PHOTO_TOOLS_PANEL.id] || photoDef;
+    const photoPanel = s.photoPanelOpen ? {
+      name: PHOTO_TOOLS_PANEL.name,
+      down: (e) => this.hudDrag(PHOTO_TOOLS_PANEL.id, e, photoDef),
+      keyDown: (e) => this.hudNudge(PHOTO_TOOLS_PANEL.id, e, photoDef),
+      label: PHOTO_TOOLS_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.togglePhotoPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.togglePhotoPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ photoMinimised: !st.photoMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ photoMinimised: !st.photoMinimised })); } },
+      minimised: s.photoMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: photoPos.x + "px", top: photoPos.y + "px", width: PHOTO_TOOLS_PANEL.w + "px",
+        height: s.photoMinimised ? "auto" : PHOTO_TOOLS_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: PHOTO_TOOLS_PANEL.set,
+      reset: () => this.resetPhotoTools(),
+      resetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.resetPhotoTools(); } },
+      rows: PHOTO_TOOLS.map(t => {
+        const on = !!s.photoTools[t.id];
+        return {
+          id: t.id, name: t.name, summary: t.summary, on,
+          nameColor: on ? V.pri : V.ink,
+          toggle: () => this.setPhotoTool(t.id, !on),
+          toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setPhotoTool(t.id, !on); } },
+          toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 },
+          knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" },
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv },
+        };
+      }),
+    } : null;
+    // D263: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the PHOTO TOOLS panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const photoPickerRow = {
+      name: "PHOTO TOOLS",
+      meta: s.photoPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.photoPanelOpen ? "Close photo tools panel" : "Open photo tools panel",
+      pick: () => { this.setState({ hudPicker: false }); this.togglePhotoPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.togglePhotoPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.photoPanelOpen ? V.ink : V.ink2 },
     };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
@@ -8675,7 +8816,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

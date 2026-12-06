@@ -288,6 +288,15 @@ export function useAppState() {
   const [poserFrozen, setPoserFrozen] = useState(true);
   const [poserActivePose, setPoserActivePose] = useState("stand");
   const [poserMinimised, setPoserMinimised] = useState(false);
+  // D263: the PHOTO TOOLS panel — closed by default (FLOATING, closed per
+  // the registry); its position lives in hudPos under
+  // PHOTO_TOOLS_PANEL.id, and every effect starts off (the core
+  // PhotoSettings.DEFAULT).
+  const [photoPanelOpen, setPhotoPanelOpen] = useState(false);
+  const [photoTools, setPhotoTools] = useState({
+    dof: false, flare: false, vignette: false, bw: false, motion: false, shadow: false,
+  });
+  const [photoMinimised, setPhotoMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -1987,6 +1996,25 @@ export function useAppState() {
     [poserFrozen, notify]
   );
 
+  // D263: the PHOTO TOOLS panel — open/close (explicit value or flip),
+  // minimise, effect toggle, and reset. Toggling is silent (the switch
+  // + the row name turning pri is the feedback, the AO enable / POSER
+  // freeze precedent); reset notifies, the apply precedent — the mockup
+  // has no renderer to retune.
+  const togglePhotoPanel = useCallback(
+    (force) => setPhotoPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const togglePhotoMinimise = useCallback(() => setPhotoMinimised((s) => !s), []);
+  const setPhotoTool = useCallback(
+    (id, on) => setPhotoTools((s) => ({ ...s, [id]: on })),
+    []
+  );
+  const resetPhotoTools = useCallback(() => {
+    setPhotoTools({ dof: false, flare: false, vignette: false, bw: false, motion: false, shadow: false });
+    notify("Photo setup reset");
+  }, [notify]);
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3610,6 +3638,9 @@ export function useAppState() {
       poserFrozen,
       poserActivePose,
       poserMinimised,
+      photoPanelOpen,
+      photoTools,
+      photoMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3820,6 +3851,10 @@ export function useAppState() {
       setPoserFrozen,
       applyPoserPose,
       togglePoserMinimise,
+      togglePhotoPanel,
+      setPhotoTool,
+      resetPhotoTools,
+      togglePhotoMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,

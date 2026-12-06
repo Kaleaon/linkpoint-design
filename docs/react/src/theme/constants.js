@@ -648,6 +648,47 @@ export const POSER_POSES = [
   { id: "combat", label: "COMBAT", pose: "Combat Ready" },
 ];
 
+// D263 (A-list item 11, piece 4): the O1 registry's photo tools panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It edits the photo setup: the six post-processing
+// effect groups from the linkpoint-base core model (PhotoTools.kt —
+// DepthOfFieldSettings, LensFlareSettings, VignetteSettings,
+// BlackAndWhiteSettings, MotionBlurSettings, ShadowDistanceSettings),
+// each an on/off switch. The core's PhotoSettings.DEFAULT is everything
+// off / unset (null = shell default, nothing invents a Filament value),
+// so the panel starts with all six off and the summaries name the
+// parameters without inventing values. Motion blur has no Filament
+// 1.81.0 built-in (core survey F293.3) — the summary says so. Defaults
+// are measured, not guessed (d263-measure): (128, 412) is the last free
+// 200x156 pocket on the phone scene with AO + POSER closed — 2px right
+// of the joystick, directly below Dance, 4px above POSER's default, 3px
+// left of the fly column; with the AO panel open it overlaps the AO
+// panel's body but covers no close (the AO close sits at x 352+, the
+// photo panel ends at 328). Flip (0, 0) is the top-left corner pocket —
+// the 320x404 scene holds no free 200x156 rect at all, so it covers
+// exactly one close, Combat Meter's. No Android ground truth exists for
+// this panel (checked: the android seed holds no Phototools UI) —
+// designed from the registry entry + the base core PhotoTools model.
+export const PHOTO_TOOLS_PANEL = {
+  id: "photoPanel",
+  name: "PHOTO TOOLS",
+  set: "Photo Tools · Default",
+  w: 200,
+  h: 156,
+  x: 128,
+  y: 412,
+  flipX: 0,
+  flipY: 0,
+};
+export const PHOTO_TOOLS = [
+  { id: "dof", name: "DEPTH OF FIELD", summary: "focus · aperture · rings · CoC" },
+  { id: "flare", name: "LENS FLARE", summary: "starburst · ghosts · halo" },
+  { id: "vignette", name: "VIGNETTE", summary: "midpoint · roundness · feather" },
+  { id: "bw", name: "BLACK & WHITE", summary: "saturation 0 · colour grade" },
+  { id: "motion", name: "MOTION BLUR", summary: "strength · custom material only" },
+  { id: "shadow", name: "SHADOW DISTANCE", summary: "shadow far · 3 cascades" },
+];
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

@@ -1061,7 +1061,7 @@ the four the plan names first, then the rest in registry order.
 | --- | --- | --- |
 | `animation_override` | ANIMATION OVERRIDE (AO) | Designed — D261 (first) |
 | `poser` | POSER | Designed — D262 (second) |
-| `photo_tools` | PHOTO TOOLS | Not designed yet — third |
+| `photo_tools` | PHOTO TOOLS | Designed — D263 (third) |
 | `material_editor` | MATERIAL EDITOR | Not designed yet — fourth |
 | `area_search` | AREA SEARCH | Not designed yet — fifth |
 | `blacklist` | BLACKLIST | Not designed yet — sixth |
@@ -1216,6 +1216,95 @@ android seed holds no such surface).
   posing (drag-bones / sliders, the Avatar Poser app's other half)
   does not fit a 200×156 floating panel and is not designed here —
   a follow-up, not this cycle.
+
+#### The PHOTO TOOLS panel (D263)
+
+The registry's `photo_tools` is the **photo-setup editor** — the
+panel that switches the six post-processing effects on and off. It
+has no worn counterpart: there is no photo attachment in the
+mockup, and the panel edits the rendered view itself, not a surface
+another panel shows. The effect set comes from the linkpoint-base
+core model (`PhotoTools.kt` — `PhotoSettings`: depth of field, lens
+flare, vignette, black & white, motion blur, shadow distance), not
+from a port: no Phototools UI exists in Linkpoint-Android (checked
+at the D263 cycle — the android seed holds no such surface), and
+the Android drawer the audit traces (`PhototoolsDrawer.kt`,
+`cb2c91d2`) was not re-read line by line. The core's
+`PhotoSettings.DEFAULT` is everything off / unset — null means the
+shell leaves its own default alone, and nothing in the core invents
+a Filament value — so the panel starts with all six effects off and
+the summaries name the parameters without inventing values. Motion
+blur has no Filament 1.81.0 built-in (core survey F293.3); the
+setting is carried so a shell can implement it with a custom
+post-process material, and the row summary says so rather than
+pretending the effect exists.
+
+- **Contents.** One setup, `Photo Tools · Default`, with six
+  effects — Depth of Field (focus · aperture · rings · CoC), Lens
+  Flare (starburst · ghosts · halo), Vignette (midpoint · roundness
+  · feather), Black & White (saturation 0 · colour grade), Motion
+  Blur (strength · custom material only), Shadow Distance (shadow
+  far · 3 cascades). The set row carries the set name and a RESET
+  button; each effect row carries its name, its parameter summary,
+  and a switch. Toggling is silent — the switch + the row name
+  turning pri is the feedback (the AO enable / POSER freeze
+  precedent) — and RESET restores the core `PhotoSettings.DEFAULT`
+  (all six off) and notifies (`Photo setup reset`, the apply
+  precedent — the mockup has no renderer to retune).
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×156: bar + set row
+  + a scrolling effect list (~1.7 rows visible — the scroll is the
+  design, the panel stays compact).
+- **Chrome fix (D263 probe finding).** The rendered probe caught the
+  D76 close-x halo (`[aria-label="Close panel"]::after`, inset -4px 0
+  -28px -32px) misbehaving on the registry panels: the halo assumes
+  its span is `position:relative` — the worn HUDs carry it inline,
+  but the AO / POSER / PHOTO panels' close spans did not, so the
+  halo's containing block was the panel itself and the invisible hit
+  area was nearly panel-sized, swallowing the next panel's close ×
+  (the photo panel's halo covered the POSER close). All three
+  panels' min/close chrome now carries `position:relative` in both
+  renderers, and RESET is positioned too — its centre sits inside the
+  halo's 28px downward spill, so without that a RESET click would
+  close the panel instead of resetting.
+- **Default position.** Phone/tablet/desktop `(128, 412)` — the
+  LAST free 200×156 pocket on the phone scene with all five HUDs
+  on and the AO + POSER panels closed: 2px right of the joystick,
+  directly below Dance (which ends at y=412), 4px above POSER's
+  default, 3px left of the fly column (measured by the D263 probe,
+  not guessed). With the AO panel open the photo panel overlaps
+  the AO panel's body — the phone scene holds no free 200×156
+  rectangle at all with AO + POSER open — but it covers no close:
+  the AO close sits at x 352+, the photo panel ends at x 328, and
+  the POSER close sits 4px below the photo panel's bottom edge, so
+  every close stays reachable and both panels drag/nudge per
+  D216/D88 to separate. Flip `(0, 0)` — the top-left corner
+  pocket: the 320×404 flip scene holds no free 200×156 rectangle
+  at all, so it covers exactly one close, Combat Meter's (a
+  display meter with no editor behind it — the least-used close on
+  the flip scene); ZHAO, Bento, Dance and Vehicle closes stay
+  reachable, and the panel drags/nudges per D216/D88 to reveal it.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the PHOTO TOOLS row is a navigation, not a toggle —
+  it opens the panel and closes the picker explicitly in both
+  renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239).
+- **No Android ground truth.** No Phototools UI exists in
+  Linkpoint-Android (checked at the D263 cycle), so this panel is
+  designed from the registry entry + the base core `PhotoTools`
+  model, not ported. Per-effect parameter editing (sliders for
+  focus distance, aperture, halo radius and the rest) does not fit
+  a 200×156 floating panel and is not designed here — the summaries
+  name the parameters; numeric editing is a follow-up, not this
+  cycle. The snapshot/readback seam for taking the photo itself has
+  no core contract yet (per `PhotoTools.kt`) — the panel edits the
+  setup, it does not take the photo.
 
 ---
 
