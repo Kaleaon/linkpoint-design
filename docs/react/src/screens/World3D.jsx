@@ -19,6 +19,8 @@ import {
   BLACKLIST_PANEL,
   BLACKLIST_ENTRIES,
   filterBlacklist,
+  AUTOMATION_PANEL,
+  AUTOMATION_RULES,
   DEVICES,
   TARGETS,
   CSUB,
@@ -2686,6 +2688,258 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D268: the AUTOMATION panel — a floating docked-model panel
+          (registry automation), rendered beside the worn HUDs under the
+          same chrome contract: drag-by-title-bar, keyboard nudge,
+          whole-panel clamp, 24x24 close, 44px rows, focus-visible ring.
+          It is NOT in HUDS/hudOn: it opens from the picker's LAYOUT
+          PANELS section. Minimised collapses to the bar (the registry's
+          48-dp header strip, rendered here as the bar alone). The master
+          switch in the set row gates all six rules (a rule toggle is a
+          no-op while the master is off, in the action and via
+          FormSwitch disabled); master off dims the rows to 0.55 (the AO
+          enable precedent) and the count line reads "Automation off".
+          Toggling a rule is silent (the PHOTO TOOLS precedent); the rule
+          list scrolls inside the fixed 232px panel. No text field, so
+          no D266 drag/nudge guard is needed here. */}
+      {state.automationPanelOpen ? (
+        (() => {
+          const automationDef = DEVICES[state.device]?.keypad
+            ? { x: AUTOMATION_PANEL.flipX, y: AUTOMATION_PANEL.flipY }
+            : { x: AUTOMATION_PANEL.x, y: AUTOMATION_PANEL.y };
+          const automationPos = state.hudPos[AUTOMATION_PANEL.id] || automationDef;
+          const automationOnCount = AUTOMATION_RULES.filter(
+            (t) => !!state.automationRules[t.id]
+          ).length;
+          const automationCount = !state.automationEnabled
+            ? "Automation off"
+            : automationOnCount + " of 6 rules on";
+          return (
+            <div
+              data-automation-panel="true"
+              onPointerDown={(e) => {
+                actions.hudDrag(AUTOMATION_PANEL.id, e, automationDef);
+              }}
+              onKeyDown={(e) => {
+                actions.hudNudge(AUTOMATION_PANEL.id, e, automationDef);
+              }}
+              tabIndex={0}
+              role="group"
+              aria-label={AUTOMATION_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: automationPos.x + "px",
+                top: automationPos.y + "px",
+                width: AUTOMATION_PANEL.w + "px",
+                height: state.automationMinimised ? "auto" : AUTOMATION_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {AUTOMATION_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleAutomationMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleAutomationMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={"Close " + AUTOMATION_PANEL.name}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleAutomationPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleAutomationPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.automationMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {AUTOMATION_PANEL.set}
+                    </span>
+                    <FormSwitch
+                      checked={state.automationEnabled}
+                      onChange={(v) => actions.setAutomationEnabled(v)}
+                      aria-label="Automation enabled"
+                    />
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      flex: "none",
+                      minHeight: "28px",
+                      padding: "0 8px",
+                      borderBottom: "1px solid " + V.outv,
+                      font: "400 10px/1.3 " + t.font,
+                      color: V.ink2,
+                    }}
+                  >
+                    {automationCount}
+                  </div>
+                  <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+                    {AUTOMATION_RULES.map((t) => {
+                      const on = state.automationEnabled && !!state.automationRules[t.id];
+                      return (
+                        <div
+                          key={t.id}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minHeight: "44px",
+                            padding: "0 8px",
+                            borderBottom: "1px solid " + V.outv,
+                            opacity: state.automationEnabled ? 1 : 0.55,
+                          }}
+                        >
+                          <span
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "2px",
+                            }}
+                          >
+                            <span
+                              style={{
+                                font: "600 11px/1.3 " + t.font,
+                                color: on ? V.pri : V.ink,
+                                overflow: "hidden",
+                                whiteSpace: "nowrap",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {t.name}
+                            </span>
+                            <span
+                              style={{
+                                font: "400 10px/1.3 " + t.font,
+                                color: V.ink2,
+                                overflow: "hidden",
+                                whiteSpace: "nowrap",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {t.summary}
+                            </span>
+                          </span>
+                          <FormSwitch
+                            checked={on}
+                            disabled={!state.automationEnabled}
+                            onChange={(v) => actions.setAutomationRule(t.id, v)}
+                            aria-label={t.name + " enabled"}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -3209,6 +3463,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.blacklistPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleAutomationPanel();
+              }}
+              label={
+                state.automationPanelOpen
+                  ? "Close automation panel"
+                  : "Open automation panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.automationPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="bot"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                AUTOMATION
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.automationPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>

@@ -1065,7 +1065,7 @@ the four the plan names first, then the rest in registry order.
 | `material_editor` | MATERIAL EDITOR | Designed — D264 (fourth) |
 | `area_search` | AREA SEARCH | Designed — D266 (fifth) |
 | `blacklist` | BLACKLIST | Designed — D267 (sixth) |
-| `automation` | AUTOMATION | Not designed yet — seventh |
+| `automation` | AUTOMATION | Designed — D268 (seventh) |
 | `text_mode` | TEXT MODE | Not designed yet — eighth |
 | `camera` | CAMERA | Not designed yet — ninth |
 | `voice` | VOICE | Not designed yet — tenth |
@@ -1563,6 +1563,101 @@ Sep 02"), Roadside Ad Board ("Muted chat spam · Aug 30").
   name and an HTTP error string), so this panel is designed from
   the registry entry + the mockup's own Mute List sample data +
   the SL mute/blacklist convention, not ported.
+
+#### The AUTOMATION panel (D268)
+
+The registry's `automation` is the **rule set that answers offers
+and presence on the avatar's behalf** while the avatar is away or
+busy — the SL auto-accept / auto-away convention (Firestorm's
+auto-accept teleport, inventory, group and friend offers, its
+auto-reply while away, and its auto-away on idle). The core
+already accepts offers manually (`ViewerSession.acceptOffer` for
+Lure / Friendship / Inventory `PendingOffer`s) — this panel is
+the automatic half of that same surface, one rule per offer kind.
+It has no worn counterpart — no automation attachment exists —
+and it edits session rules, not a list: there is nothing to
+unmute, unlist, or reset per rule, only on and off.
+
+- **Contents.** A set row (`Automation · Default`) carrying the
+  master enable switch, a count line, and a scrolling rules list
+  of six toggles. The rules, in panel order:
+  TELEPORT OFFERS ("friends' lures accept themselves"),
+  INVENTORY OFFERS ("items from friends accept themselves"),
+  GROUP INVITATIONS ("group invites accept themselves"), FRIEND
+  REQUESTS ("friend requests accept themselves"), AWAY REPLY
+  ("IMs get your away reply while away" — the autoresponse the
+  Notices empty state already names: "Autoresponse stays on
+  while you are away"), AUTO-AWAY ("away after 10 minutes
+  idle"). The count line reads "N of 6 rules on" while the master
+  is on and "Automation off" while it is off. The master is the
+  validation gate (the workflow-automation lens: one gate for the
+  whole rule set) — a rule toggle is a no-op while the master is
+  off, in the action and (React) via the switch's disabled state,
+  and master off dims the rows to 0.55 (the AO enable precedent).
+  Toggling a rule is silent (the PHOTO TOOLS precedent): the
+  switch + the row name turning pri is the feedback. Rules start
+  OFF under a master that starts ON — auto-accept is opt-in,
+  because silently accepting offers is a griefing vector; the
+  count reads "0 of 6 rules on" at first layout.
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×232 — bar ~32 +
+  set row 56 (44 min-height + 12 padding) + count line 28 + a
+  scrolling list 112px tall, ~2.5 rows visible; the count line
+  carries the "more below" signal (the BLACKLIST precedent). The
+  min/close chrome carries
+  `position:relative` (the D263 halo fix). The panel has no text
+  field, so no D266 drag/nudge guard is needed — the shared
+  `hudDrag` / `hudNudge` run unguarded here, as on the other
+  panels.
+- **Default position.** Phone/tablet/desktop `(192, 108)` and flip
+  `(0, 0)` — measured by the D268 probe, not guessed. The phone
+  scene holds no zero-close 200×232 rect at all with all six
+  sibling panels open; (192, 108) covers exactly one close,
+  Vehicle Control's, at the lowest overlap of any single-cover
+  position (20,364 px² — Bento Hands 8,624 + Vehicle Control
+  9,900 + Dance HUD v4 528 + MATERIAL EDITOR 224 + BLACKLIST
+  1,088). At first layout, with only ZHAO II · AO and Combat
+  Meter on, the same seat is completely free and covers zero
+  closes (ZHAO ends at x=160, Combat at x=138; the panel starts
+  at x=192). With all six siblings open, Combat Meter's close is
+  already covered by the BLACKLIST panel at (0, 0) before
+  AUTOMATION opens — Vehicle Control's is the single NEW cover
+  the panel adds, measured against that baseline. Flip (0, 0)
+  covers exactly one close, Combat
+  Meter's, at 11,972 px² (Combat 5,796 + Bento Hands 4,400 +
+  Vehicle Control 432 + joystick 1,344). The tablet leg covers
+  the same single new close, Vehicle Control's, at the same 20,364
+  px² — the tablet scene lays the worn HUDs and the sibling
+  panels out at the same offsets, and Combat Meter's close is
+  already covered by BLACKLIST there too (measured live by the D268
+  probe). The covered close belongs to a worn HUD, and the panel
+  drags/nudges per D216/D88 to reveal it.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the AUTOMATION row is a navigation, not a
+  toggle — it opens the panel and closes the picker explicitly in
+  both renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239). Back/RSK does not close it
+  either — the registry panels are not in the `goBack` chain,
+  the same as its six siblings; the close × is the dismiss path.
+- **Divergence, recorded not hidden.** The away reply's message
+  text has no editor here — the rule only switches the reply on
+  and off; where the message itself is composed is a follow-up
+  (the Notices / profile surface owns it). The AUTO-AWAY idle
+  threshold (10 minutes) is fixed in this panel, not a stepped
+  select — a threshold control is a follow-up, not this cycle.
+- **No Android ground truth.** No automation UI exists in
+  Linkpoint-Android (checked at the D268 cycle — the android
+  seed holds no such surface; the only "auto" hits are
+  `AutoMirrored` icons, and `acceptOffer` is a manual session
+  call with no auto setting), so this panel is designed from the
+  registry entry + the SL auto-accept / auto-away convention, not
+  ported.
 
 ---
 

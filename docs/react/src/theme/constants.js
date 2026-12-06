@@ -858,6 +858,58 @@ export const filterBlacklist = (list, unmuted, f) => {
   );
 };
 
+// D268 (A-list item 11, piece 8): the O1 registry's automation panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It is the rule set that answers offers and presence
+// on the avatar's behalf while away or busy: the SL auto-accept /
+// auto-away convention (Firestorm's auto-accept teleport, inventory,
+// group and friend offers + auto-reply while away + auto-away on idle).
+// The core already accepts offers manually (ViewerSession.acceptOffer
+// for Lure / Friendship / Inventory PendingOffers) — this panel is the
+// automatic half of that same surface, one rule per offer kind. No
+// Android ground truth exists (checked: the android seed holds no
+// automation UI — the only "auto" hits are AutoMirrored icons, and
+// acceptOffer is a manual session call with no auto setting) — designed
+// from the registry entry + the SL convention, not ported. The master
+// switch is the validation gate (the workflow-automation lens: one gate
+// for the whole rule set — a rule toggle is a no-op while the master is
+// off, the AO enable precedent); toggling a rule is silent (switch +
+// row name turning pri is the feedback, the PHOTO TOOLS precedent).
+// Defaults are measured, not guessed (d268-measure): phone/tablet/
+// desktop (192, 108) and flip (0, 0). The phone scene holds no zero-close
+// 200x232 rect with all six sibling panels open; (192, 108) covers
+// exactly one close, Vehicle Control's, at the lowest overlap of any
+// single-cover position (20,364 px² — Bento Hands 8,624 + Vehicle
+// Control 9,900 + Dance 528 + MATERIAL EDITOR 224 + BLACKLIST 1,088),
+// and at first layout (only ZHAO + Combat on) it is completely free and
+// covers zero closes. Flip (0, 0) covers exactly one close, Combat
+// Meter's, at 11,972 px² (Combat 5,796 + Bento 4,400 + Vehicle 432 +
+// joystick 1,344). Height 232 = bar ~32 + set row 56 (44 + 12 padding)
+// + count line 28 +
+// list 112 (~2.5 rows visible; the count line carries the "more below"
+// signal, the BLACKLIST precedent). Rules start OFF (auto-accept is
+// opt-in — silently accepting offers is a griefing vector) under a
+// master that starts ON.
+export const AUTOMATION_PANEL = {
+  id: "automationPanel",
+  name: "AUTOMATION",
+  set: "Automation · Default",
+  w: 200,
+  h: 232,
+  x: 192,
+  y: 108,
+  flipX: 0,
+  flipY: 0,
+};
+export const AUTOMATION_RULES = [
+  { id: "teleport", name: "TELEPORT OFFERS", summary: "friends' lures accept themselves" },
+  { id: "inventory", name: "INVENTORY OFFERS", summary: "items from friends accept themselves" },
+  { id: "groups", name: "GROUP INVITATIONS", summary: "group invites accept themselves" },
+  { id: "friends", name: "FRIEND REQUESTS", summary: "friend requests accept themselves" },
+  { id: "away", name: "AWAY REPLY", summary: "IMs get your away reply while away" },
+  { id: "autoaway", name: "AUTO-AWAY", summary: "away after 10 minutes idle" },
+];
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

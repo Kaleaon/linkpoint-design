@@ -1010,6 +1010,42 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D268: the AUTOMATION panel (registry automation) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The set row + master switch and the count
+                   line stay visible; the rules scroll inside the fixed panel
+                   height; minimise collapses to the bar. A rule toggle is a
+                   no-op while the master is off (the gate lives in the
+                   action); toggling is silent. -->
+              <sc-if value="{{ automationPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-automation-panel="true" style="{{ automationPanel.style }}" onPointerDown="{{ automationPanel.down }}" onKeyDown="{{ automationPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ automationPanel.label }}">
+                  <div style="{{ automationPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ automationPanel.name }}</span>
+                    <span onClick="{{ automationPanel.minimise }}" onKeyDown="{{ automationPanel.minimiseKeyDown }}" style="{{ automationPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ automationPanel.hide }}" onKeyDown="{{ automationPanel.hideKeyDown }}" style="{{ automationPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! automationPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ automationPanel.setName }}</span>
+                    <span onClick="{{ automationPanel.enablePick }}" onKeyDown="{{ automationPanel.enableKeyDown }}" role="switch" aria-checked="{{ automationPanel.enabled }}" aria-label="Automation enabled" tabindex="0" style="{{ automationPanel.toggleStyle }}"><span style="{{ automationPanel.knobStyle }}"></span></span>
+                  </div>
+                  <div style="display:flex;align-items:center;flex:none;min-height:28px;padding:0 8px;border-bottom:1px solid var(--outv,#365047);font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ automationPanel.count }}</div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ automationPanel.rows }}" as="ar" hint-placeholder-count="6">
+                      <div style="{{ ar.rowStyle }}">
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:{{ ar.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ ar.name }}</span>
+                          <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ ar.summary }}</span>
+                        </span>
+                        <span onClick="{{ ar.toggle }}" onKeyDown="{{ ar.toggleKeyDown }}" role="switch" aria-checked="{{ ar.on }}" aria-disabled="{{ ar.disabled }}" aria-label="{{ ar.name }} enabled" tabindex="0" style="{{ ar.toggleStyle }}"><span style="{{ ar.knobStyle }}"></span></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2221,6 +2257,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="volume-x" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ blacklistPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ blacklistPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ automationPickerRow.pick }}" onKeyDown="{{ automationPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ automationPickerRow.label }}" style="{{ automationPickerRow.rowStyle }}">
+              <i data-lucide="bot" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ automationPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ automationPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -3930,6 +3971,49 @@ function blacklistFiltered(list, unmuted, f) {
   return list.filter(r => muted.indexOf(r.id) === -1 && (f === "all" || r.kind === f));
 }
 
+// D268 (A-list item 11, piece 8): the O1 registry's automation panel
+// (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
+// the five worn HUDs. It is the rule set that answers offers and presence
+// on the avatar's behalf while away or busy: the SL auto-accept /
+// auto-away convention (Firestorm's auto-accept teleport, inventory,
+// group and friend offers + auto-reply while away + auto-away on idle).
+// The core already accepts offers manually (ViewerSession.acceptOffer
+// for Lure / Friendship / Inventory PendingOffers) — this panel is the
+// automatic half of that same surface, one rule per offer kind. No
+// Android ground truth exists (checked: the android seed holds no
+// automation UI — the only "auto" hits are AutoMirrored icons, and
+// acceptOffer is a manual session call with no auto setting) — designed
+// from the registry entry + the SL convention, not ported. The master
+// switch is the validation gate (the workflow-automation lens: one gate
+// for the whole rule set — a rule toggle is a no-op while the master is
+// off, the AO enable precedent); toggling a rule is silent (switch +
+// row name turning pri is the feedback, the PHOTO TOOLS precedent).
+// Defaults are measured, not guessed (d268-measure): phone/tablet/
+// desktop (192, 108) and flip (0, 0). The phone scene holds no zero-close
+// 200x232 rect with all six sibling panels open; (192, 108) covers
+// exactly one close, Vehicle Control's, at the lowest overlap of any
+// single-cover position (20,364 px² — Bento Hands 8,624 + Vehicle
+// Control 9,900 + Dance 528 + MATERIAL EDITOR 224 + BLACKLIST 1,088),
+// and at first layout (only ZHAO + Combat on) it is completely free and
+// covers zero closes. Flip (0, 0) covers exactly one close, Combat
+// Meter's, at 11,972 px² (Combat 5,796 + Bento 4,400 + Vehicle 432 +
+// joystick 1,344). Height 232 = bar ~32 + set row 56 (44 + 12 padding)
+// + count line 28 +
+// list 112 (~2.5 rows visible; the count line carries the "more below"
+// signal, the BLACKLIST precedent). Rules start OFF (auto-accept is
+// opt-in — silently accepting offers is a griefing vector) under a
+// master that starts ON.
+const AUTOMATION_PANEL = { id:"automationPanel", name:"AUTOMATION", set:"Automation \u00b7 Default",
+  w:200, h:232, x:192, y:108, flipX:0, flipY:0 };
+const AUTOMATION_RULES = [
+  { id:"teleport",  name:"TELEPORT OFFERS",   summary:"friends' lures accept themselves" },
+  { id:"inventory", name:"INVENTORY OFFERS",  summary:"items from friends accept themselves" },
+  { id:"groups",    name:"GROUP INVITATIONS", summary:"group invites accept themselves" },
+  { id:"friends",   name:"FRIEND REQUESTS",   summary:"friend requests accept themselves" },
+  { id:"away",      name:"AWAY REPLY",        summary:"IMs get your away reply while away" },
+  { id:"autoaway",  name:"AUTO-AWAY",         summary:"away after 10 minutes idle" },
+];
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -4277,6 +4361,11 @@ class Component extends DCLogic {
     // filter starts on "all" and the unmuted set starts empty, so all 6
     // sample entries show.
     blacklistPanelOpen: false, blacklistFilter: "all", blacklistUnmuted: [], blacklistMinimised: false,
+    // D268: the AUTOMATION panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under AUTOMATION_PANEL.id; the
+    // master starts on and all six rules start off (auto-accept is opt-in),
+    // so the count reads "0 of 6 rules on".
+    automationPanelOpen: false, automationEnabled: true, automationRules: { teleport:false, inventory:false, groups:false, friends:false, away:false, autoaway:false }, automationMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4607,6 +4696,15 @@ class Component extends DCLogic {
   toggleBlacklistPanel(force) { this.setState(s => ({ blacklistPanelOpen: force !== undefined ? force : !s.blacklistPanelOpen })); }
   setBlacklistFilter(f) { this.setState({ blacklistFilter: f }); }
   unmuteBlacklist(r) { this.setState(s => ({ blacklistUnmuted: (s.blacklistUnmuted || []).concat([r.id]) })); this.notify("Unmuted " + r.name); }
+
+  // D268: the AUTOMATION panel — open/close (explicit value or flip), master
+  // enable, and per-rule toggles. A rule toggle is a no-op while the master
+  // is off (the AO enable precedent — the gate is the validation, not the
+  // dim); toggling a rule is silent, the PHOTO TOOLS precedent (the switch
+  // + the row name turning pri is the feedback).
+  toggleAutomationPanel(force) { this.setState(s => ({ automationPanelOpen: force !== undefined ? force : !s.automationPanelOpen })); }
+  setAutomationEnabled(on) { this.setState({ automationEnabled: on }); }
+  setAutomationRule(id, on) { if (!this.state.automationEnabled) return; this.setState(s => ({ automationRules: { ...s.automationRules, [id]: on } })); }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -8543,6 +8641,71 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.blacklistPanelOpen ? V.ink : V.ink2 },
     };
+    // D268: the AUTOMATION panel — a floating docked-model panel (registry
+    // automation), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS/hudOn:
+    // it opens from the picker's LAYOUT PANELS section. Minimised collapses
+    // to the bar (the registry's 48-dp header strip, rendered here as the
+    // bar alone). The master switch in the set row gates all six rules
+    // (a rule toggle is a no-op while the master is off); master off dims
+    // the rows to 0.55 (the AO enable precedent) and the count line reads
+    // "Automation off". Toggling a rule is silent (the PHOTO TOOLS
+    // precedent); the rule list scrolls inside the fixed 232px panel.
+    const automationDef = this.D().keypad ? { x: AUTOMATION_PANEL.flipX, y: AUTOMATION_PANEL.flipY } : { x: AUTOMATION_PANEL.x, y: AUTOMATION_PANEL.y };
+    const automationPos = s.hudPos[AUTOMATION_PANEL.id] || automationDef;
+    const automationOnCount = AUTOMATION_RULES.filter(t => !!s.automationRules[t.id]).length;
+    const automationCount = !s.automationEnabled ? "Automation off" : automationOnCount + " of 6 rules on";
+    const automationPanel = s.automationPanelOpen ? {
+      name: AUTOMATION_PANEL.name,
+      down: (e) => this.hudDrag(AUTOMATION_PANEL.id, e, automationDef),
+      keyDown: (e) => this.hudNudge(AUTOMATION_PANEL.id, e, automationDef),
+      label: AUTOMATION_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleAutomationPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleAutomationPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ automationMinimised: !st.automationMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ automationMinimised: !st.automationMinimised })); } },
+      minimised: s.automationMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: automationPos.x + "px", top: automationPos.y + "px", width: AUTOMATION_PANEL.w + "px",
+        height: s.automationMinimised ? "auto" : AUTOMATION_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: AUTOMATION_PANEL.set,
+      enabled: s.automationEnabled,
+      enablePick: () => this.setAutomationEnabled(!s.automationEnabled),
+      enableKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setAutomationEnabled(!s.automationEnabled); } },
+      toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: s.automationEnabled ? V.priC : V.surf2 },
+      knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: s.automationEnabled ? "translateX(18px)" : "translateX(0)", background: s.automationEnabled ? V.onpriC : V.ink2, transition: "transform .18s ease" },
+      count: automationCount,
+      rows: AUTOMATION_RULES.map(t => {
+        const on = s.automationEnabled && !!s.automationRules[t.id];
+        return {
+          id: t.id, name: t.name, summary: t.summary, on, disabled: !s.automationEnabled,
+          nameColor: on ? V.pri : V.ink,
+          toggle: () => this.setAutomationRule(t.id, !s.automationRules[t.id]),
+          toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setAutomationRule(t.id, !s.automationRules[t.id]); } },
+          toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 },
+          knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" },
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv, opacity: s.automationEnabled ? 1 : .55 },
+        };
+      }),
+    } : null;
+    // D268: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the AUTOMATION panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const automationPickerRow = {
+      name: "AUTOMATION",
+      meta: s.automationPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.automationPanelOpen ? "Close automation panel" : "Open automation panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleAutomationPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleAutomationPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.automationPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -9348,7 +9511,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

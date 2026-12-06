@@ -323,6 +323,21 @@ export function useAppState() {
   const [blacklistFilter, setBlacklistFilter] = useState("all");
   const [blacklistUnmuted, setBlacklistUnmuted] = useState([]);
   const [blacklistMinimised, setBlacklistMinimised] = useState(false);
+  // D268: the AUTOMATION panel — closed by default (FLOATING, closed per
+  // the registry); its position lives in hudPos under
+  // AUTOMATION_PANEL.id; the master starts on and all six rules start
+  // off (auto-accept is opt-in), so the count reads "0 of 6 rules on".
+  const [automationPanelOpen, setAutomationPanelOpen] = useState(false);
+  const [automationEnabled, setAutomationEnabled] = useState(true);
+  const [automationRules, setAutomationRules] = useState({
+    teleport: false,
+    inventory: false,
+    groups: false,
+    friends: false,
+    away: false,
+    autoaway: false,
+  });
+  const [automationMinimised, setAutomationMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2094,6 +2109,25 @@ export function useAppState() {
     [notify]
   );
 
+  // D268: the AUTOMATION panel — open/close (explicit value or flip),
+  // minimise, master enable, and per-rule toggles. A rule toggle is a
+  // no-op while the master is off (the AO enable precedent — the gate is
+  // the validation, not the dim); toggling a rule is silent, the PHOTO
+  // TOOLS precedent (the switch + the row name turning pri is the
+  // feedback).
+  const toggleAutomationPanel = useCallback(
+    (force) => setAutomationPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleAutomationMinimise = useCallback(() => setAutomationMinimised((s) => !s), []);
+  const setAutomationRule = useCallback(
+    (id, on) => {
+      if (!automationEnabled) return;
+      setAutomationRules((s) => ({ ...s, [id]: on }));
+    },
+    [automationEnabled]
+  );
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3732,6 +3766,10 @@ export function useAppState() {
       blacklistFilter,
       blacklistUnmuted,
       blacklistMinimised,
+      automationPanelOpen,
+      automationEnabled,
+      automationRules,
+      automationMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3961,6 +3999,10 @@ export function useAppState() {
       setBlacklistFilter,
       unmuteBlacklist,
       toggleBlacklistMinimise,
+      toggleAutomationPanel,
+      setAutomationEnabled,
+      setAutomationRule,
+      toggleAutomationMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,
