@@ -984,6 +984,113 @@ are a pre-W1 snapshot missing the `onok` / `onerr` / `onwarn` trio
 item, and the values fix itself is a design→Android job for the
 Android loop, not this repo.
 
+### 4.10 O1 panel registry — the 32 entries (A-list item 11, D260, 2026-12-05)
+
+§4.9 records the O1 geometry and the switch rules; this section
+records the other half of the model — the registry itself, the
+single source of which panels exist. Source, read fresh this cycle:
+`LpLayoutModel.kt` at Linkpoint-Android main
+`e59864f6e06c4b12ba9ba0e190a0b72460f01e3e` (1,005 lines, saved at
+`hidden_files/android-lplayoutmodel.kt` in the design-check goal) —
+the same line count and the same 32 entries as the D242 read, so
+§4.9's summary stands and this section is the full record, not a
+correction. **Design stays canonical** for the screen set: the
+registry is the Android-side panel model, recorded here so the
+design side names the same panels with the same ids, codes and
+default slots — it mints no panel UI and changes no renderer.
+
+**The entry shape** (`LpPanelDef`, O1 spec §4.1): `id` (the stable
+key), `code` (a numeric string, or null — the extras carry none),
+`title` (the display name), `defaultSlot` (BASE / LEFT / RIGHT /
+BOTTOM / FLOATING / HIDDEN — HIDDEN is a real slot, not an absence),
+`allowedSlots`, `defaultOpen`, `minWidthDp` / `minHeightDp` (0
+throughout — no panel in the registry carries a minimum size),
+`canFloat` / `canClose` / `canMinimise`, `bridgeExtra` (true only
+for the 11 extras). State rules that govern every entry: a closed
+panel's slot is HIDDEN and it carries no float rect;
+`prevSlot` / `prevFloatRectDp` remember where it lived so reopening
+restores it (A-O1-3); minimised collapses the panel to its slot's
+48-dp header strip (`HEADER_STRIP_DP`, §4.9).
+
+**The 21 registered design screens** (all `bridgeExtra = false`;
+every `sideDef` entry floats, closes and minimises unless noted).
+The four open at first layout are `world_3d`, `radar`, `chat`,
+`friends` — the §4.9 default-open set.
+
+| id | code | title | default slot | open | Design screen |
+| --- | --- | --- | --- | --- | --- |
+| `world_3d` | 1010 | 3D VIEW | BASE | open | 3D View (B.1) — the only BASE entry; cannot float, close or minimise |
+| `radar` | 1020 | RADAR | RIGHT | open | Radar (B.5) |
+| `map` | 1030 | MAP | RIGHT | closed | Map (B.6) |
+| `teleport` | 1040 | TELEPORT | FLOATING | closed | Teleport (B.11) |
+| `parcel` | 1050 | PARCEL | FLOATING | closed | Parcel (B.14) |
+| `objects` | 1060 | OBJECTS | RIGHT | closed | Objects (B.13) |
+| `chat` | 2010 | CHAT | BOTTOM | open | Chat (B.2) — cannot close |
+| `friends` | 2020 | FRIENDS | LEFT | open | Friends (B.4) |
+| `groups` | 2030 | GROUPS | LEFT | closed | Groups (B.9) |
+| `notices` | 2040 | NOTICES | LEFT | closed | Notices (B.10) |
+| `mute_list` | 2050 | MUTE LIST | HIDDEN | closed | Mute List (B.16) |
+| `inventory` | 3010 | INVENTORY | RIGHT | closed | Inventory (B.7) |
+| `outfits` | 3020 | OUTFITS | RIGHT | closed | Outfits (B.12) |
+| `profile` | 3030 | PROFILE | FLOATING | closed | Profile (B.8) |
+| `transactions` | 3040 | TRANSACTIONS | FLOATING | closed | Transactions (B.15) |
+| `search` | 4020 | SEARCH | FLOATING | closed | Search (B.22) |
+| `settings` | 4030 | SETTINGS | FLOATING | closed | Settings (B.17) |
+| `cache` | 5010 | CACHE | HIDDEN | closed | Cache (B.18) |
+| `diagnostics` | 5020 | DIAGNOSTICS | HIDDEN | closed | Diagnostics (B.19) |
+| `offline_grid` | 5030 | OFFLINE GRID | HIDDEN | closed | Offline Grid (B.20) |
+| `grid_console` | 5040 | GRID CONSOLE | HIDDEN | closed | Grid Console (B.21) |
+
+The 22nd design screen, **Login, is not registered** (D-O1-4 — it
+has no grid session yet, §4.7), and **NEARBY is an alias view of
+RADAR, not a panel** (O1 §4.3). The codes read as families by their
+hundreds digit — 1xxx world/map, 2xxx comms, 3xxx
+inventory/identity, 4xxx find/settings, 5xxx system — and **4010
+is unassigned in the source** (the numbering jumps from 3040 to
+4020): recorded as observed, not invented, and no design panel
+claims it.
+
+**The 11 bridge extras** (`bridgeExtra = true`; every one: code
+null, default slot FLOATING, closed, allowed LEFT / RIGHT /
+FLOATING / HIDDEN, floats, closes and minimises). They have no
+design screen — that is the M10 item. Designing them as HUD
+surfaces is porting-plan step 11, one per cycle, in this order:
+the four the plan names first, then the rest in registry order.
+
+| id | title | Design status |
+| --- | --- | --- |
+| `animation_override` | ANIMATION OVERRIDE (AO) | Not designed yet — first in the queue |
+| `poser` | POSER | Not designed yet — second |
+| `photo_tools` | PHOTO TOOLS | Not designed yet — third |
+| `material_editor` | MATERIAL EDITOR | Not designed yet — fourth |
+| `area_search` | AREA SEARCH | Not designed yet — fifth |
+| `blacklist` | BLACKLIST | Not designed yet — sixth |
+| `automation` | AUTOMATION | Not designed yet — seventh |
+| `text_mode` | TEXT MODE | Not designed yet — eighth |
+| `camera` | CAMERA | Not designed yet — ninth |
+| `voice` | VOICE | Not designed yet — tenth |
+| `offers` | OFFERS | Not designed yet — eleventh |
+
+**How the extras are designed when their cycle comes** (the
+`hud-system` discipline: one HUD layer above the world, overlays
+above the HUD). The extras default to FLOATING in the model, which
+is why step 11 designs them as HUD surfaces in this repo — but
+they are docked-model panels that float, not in-world attachments,
+and the two must not be confused: the mockup's five HUDs (ZHAO II
+· AO, Combat Meter, Bento Hands, Dance HUD v4, Vehicle Control) are
+worn attachments rendered over the 3D view, with their own picker
+and their own defaults (AO + meter on at first layout); no O1
+panel is one of them, and the registry's `animation_override` is a
+separate panel from the mockup's AO attachment sample — its design
+will say how the two relate rather than silently merging them.
+What the extras take from the mockup's HUD chrome, once designed:
+drag-by-title-bar with the whole-panel clamp (D216), the unified
+24×24 min/close chrome (D212), the 44px touch floor, and the
+focus-visible ring — the same chrome every floating panel in this
+repo already carries. Their default position, size, and contents
+are each cycle's own design, recorded in that cycle's section, not
+decided here.
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation
