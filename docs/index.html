@@ -883,6 +883,53 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D264: the MATERIAL EDITOR panel (registry material_editor) — a floating
+                   docked-model panel beside the worn HUDs, under the same
+                   chrome contract. The factor list scrolls inside the fixed
+                   panel height; minimise collapses to the bar. Select rows use
+                   the house <select> idiom; the DOUBLE-SIDED row is a switch;
+                   BASE COLOR / EMISSIVE / TEXTURES are display-only rows. -->
+              <sc-if value="{{ materialPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-material-panel="true" style="{{ materialPanel.style }}" onPointerDown="{{ materialPanel.down }}" onKeyDown="{{ materialPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ materialPanel.label }}">
+                  <div style="{{ materialPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ materialPanel.name }}</span>
+                    <span onClick="{{ materialPanel.minimise }}" onKeyDown="{{ materialPanel.minimiseKeyDown }}" style="{{ materialPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ materialPanel.hide }}" onKeyDown="{{ materialPanel.hideKeyDown }}" style="{{ materialPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! materialPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ materialPanel.setName }}</span>
+                    <span onClick="{{ materialPanel.reset }}" onKeyDown="{{ materialPanel.resetKeyDown }}" role="button" aria-label="Reset material to defaults" tabindex="0" style="flex:none;display:flex;position:relative;align-items:center;height:44px;padding:0 8px;font:600 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);cursor:pointer">RESET</span>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ materialPanel.rows }}" as="mt" hint-placeholder-count="7">
+                      <div style="{{ mt.rowStyle }}">
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:{{ mt.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ mt.name }}</span>
+                          <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ mt.summary }}</span>
+                        </span>
+                        <sc-if value="{{ mt.sel }}" hint-placeholder-val="{{ false }}">
+                          <select onChange="{{ mt.selectChange }}" aria-label="{{ mt.name }}" style="{{ mt.selectStyle }}">
+                            <sc-for list="{{ mt.options }}" as="opt" hint-placeholder-count="2">
+                              <option value="{{ opt.value }}" selected="{{ opt.selected }}">{{ opt.label }}</option>
+                            </sc-for>
+                          </select>
+                        </sc-if>
+                        <sc-if value="{{ mt.toggle }}" hint-placeholder-val="{{ false }}"><span onClick="{{ mt.toggle }}" onKeyDown="{{ mt.toggleKeyDown }}" role="switch" aria-checked="{{ mt.on }}" aria-label="{{ mt.name }} enabled" tabindex="0" style="{{ mt.toggleStyle }}"><span style="{{ mt.knobStyle }}"></span></span></sc-if>
+                        <sc-if value="{{ mt.display }}" hint-placeholder-val="{{ false }}">
+                          <span style="flex:none;display:flex;align-items:center;gap:6px;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">
+                            <sc-if value="{{ mt.swatch }}" hint-placeholder-val="{{ false }}"><span style="width:16px;height:16px;flex:none;border:1px solid var(--outv,#365047);background:{{ mt.swatch }}"></span></sc-if>
+                            {{ mt.value }}
+                          </span>
+                        </sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
                 <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
@@ -2079,6 +2126,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="aperture" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ photoPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ photoPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ materialPickerRow.pick }}" onKeyDown="{{ materialPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ materialPickerRow.label }}" style="{{ materialPickerRow.rowStyle }}">
+              <i data-lucide="palette" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ materialPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ materialPickerRow.meta }}</span>
             </div>
           </div>
         </div>
@@ -3664,6 +3716,51 @@ const PHOTO_TOOLS = [
   { id:"shadow",   name:"SHADOW DISTANCE", summary:"shadow far \u00b7 3 cascades" },
 ];
 
+// D264: the MATERIAL EDITOR panel (registry material_editor) — a floating
+// docked-model panel, NOT one of the five worn HUDs. It edits the PBR
+// material of the selected face: the factor set of the linkpoint-base core
+// model (GltfMaterial.kt — baseColorFactor, metallicFactor, roughnessFactor,
+// emissiveFactor, alphaMode, alphaCutoff, doubleSided, the five TextureSlots).
+// The panel edits the mockup's only standalone material asset, the Brass PBR
+// from the upload studio (brass-pbr.json: baseColor 0.72/0.55/0.26/1.00,
+// metallic 1.00, roughness 0.35, OPAQUE) — the mockup has no live selection
+// wiring to a renderer, so a live shell would bind it to the selected face's
+// resolved material (base asset -> override -> sDefault, ResolvedPbr) and the
+// per-face override path (0x4175) is not modelled here. Factors step 0.05
+// (21 options) so the Brass roughness 0.35 is representable exactly — a 0.25
+// grid could not hold it. Metallic is binary in practice (0 dielectric, 1
+// metal) but the core clamps [0,1] and transition pixels use in-betweens,
+// so the full range is offered. Base colour, emissive and the texture slots
+// are shown, not edited — a colour picker surface is a follow-up (the POSER
+// joint-level-posing precedent). Defaults are measured, not guessed
+// (d264-measure + d264-measure2): (0, 312) covers ZERO closes with all five
+// HUDs + AO + POSER + PHOTO open (the D115 rule) and is completely free at
+// first layout (only ZHAO + Combat on), stacking exactly under ZHAO, which
+// ends at y=312; the cost is body overlap with Dance (65%), the AO panel's
+// left edge and the PHOTO panel's left edge — the phone scene holds no free
+// 200x156 rect with all panels open. Flip (120, 0) is the top-right corner
+// no panel uses: the lowest-overlap flip position (8028 px²), covering
+// exactly the Combat + Bento closes — the two single-close flip positions
+// coincide with PHOTO's (0,0) and POSER's (0,116) defaults, which would bury
+// those panels. No Android ground truth exists for this panel (checked: the
+// android seed holds no Material Editor UI) — designed from the registry
+// entry + the base core GltfMaterial model, not ported.
+const MATERIAL_EDITOR_PANEL = { id:"materialPanel", name:"MATERIAL EDITOR", set:"Brass \u00b7 PBR",
+  w:200, h:156, x:0, y:312, flipX:120, flipY:0 };
+const MATERIAL_FACTOR_STEPS = [...Array(21)].map((_, i) => (i * 0.05).toFixed(2));
+const MATERIAL_EDITOR = [
+  { id:"metallic", kind:"select", name:"METALLIC", summary:"factor \u00b7 0 dielectric \u00b7 1 metal" },
+  { id:"roughness", kind:"select", name:"ROUGHNESS", summary:"factor \u00b7 0 mirror \u00b7 1 matte" },
+  { id:"baseColor", kind:"display", name:"BASE COLOR", summary:"0.72 \u00b7 0.55 \u00b7 0.26 \u00b7 alpha 1.00", swatch:"#B88C42", value:"#B88C42" },
+  { id:"emissive", kind:"display", name:"EMISSIVE", summary:"emissive factor \u00b7 no glow", value:"none \u00b7 0, 0, 0" },
+  { id:"alphaMode", kind:"select", name:"ALPHA MODE", summary:"how the alpha channel is read" },
+  { id:"alphaCutoff", kind:"select", name:"ALPHA CUTOFF", summary:"cutoff \u00b7 below this alpha is cut", gate:"MASK" },
+  { id:"doubleSided", kind:"switch", name:"DOUBLE-SIDED", summary:"render both faces" },
+  { id:"textures", kind:"display", name:"TEXTURES", summary:"base \u00b7 normal \u00b7 metallic-rough \u00b7 emissive \u00b7 occlusion", value:"5 slots \u00b7 none set" },
+];
+const MATERIAL_BRASS = { metallic:"1.00", roughness:"0.35", alphaMode:"OPAQUE", alphaCutoff:"0.50", doubleSided:false };
+const MATERIAL_DEFAULTS = { metallic:"1.00", roughness:"1.00", alphaMode:"OPAQUE", alphaCutoff:"0.50", doubleSided:false };
+
 const TARGETS = [
   { id:"nyx",  icon:"user",    name:"Nyx Vaher",        meta:"avatar \u00b7 8m \u00b7 friend" },
   { id:"kit",  icon:"user",    name:"Kit Sandalwood",   meta:"avatar \u00b7 17m" },
@@ -3997,6 +4094,11 @@ class Component extends DCLogic {
     // registry); its position lives in hudPos under PHOTO_TOOLS_PANEL.id, and
     // every effect starts off (the core PhotoSettings.DEFAULT).
     photoPanelOpen: false, photoTools: { dof:false, flare:false, vignette:false, bw:false, motion:false, shadow:false }, photoMinimised: false,
+    // D264: the MATERIAL EDITOR panel — closed by default (FLOATING, closed per the
+    // registry); its position lives in hudPos under MATERIAL_EDITOR_PANEL.id, and
+    // the factors start at the Brass sample (metallic 1.00, roughness 0.35,
+    // OPAQUE, cutoff 0.50, single-sided).
+    materialPanelOpen: false, material: { ...MATERIAL_BRASS }, materialMinimised: false,
     // D250 (A5): the Gestures sheet — open flag + the active-gesture set
     // (ids in GESTURES.active start on; inventory ids flip on here when
     // activated, so the Active section is exactly this map's true keys).
@@ -4297,6 +4399,18 @@ class Component extends DCLogic {
   togglePhotoPanel(force) { this.setState(s => ({ photoPanelOpen: force !== undefined ? force : !s.photoPanelOpen })); }
   setPhotoTool(id, on) { this.setState(s => ({ photoTools: { ...s.photoTools, [id]: on } })); }
   resetPhotoTools() { this.setState({ photoTools: { dof:false, flare:false, vignette:false, bw:false, motion:false, shadow:false } }); this.notify("Photo setup reset"); }
+
+  // D264: the MATERIAL EDITOR panel — open/close (explicit value or flip),
+  // factor setters, and reset. Factor changes are silent (the select shows
+  // the value, the AO/POSER set-row precedent); reset restores the glTF spec
+  // defaults — the GltfMaterial() defaults, which round-trip to the empty
+  // glTF object — and notifies. Reset touches only the five editable
+  // factors; base colour, emissive and textures are display-only and are
+  // not reset by it.
+  toggleMaterialPanel(force) { this.setState(s => ({ materialPanelOpen: force !== undefined ? force : !s.materialPanelOpen })); }
+  setMaterialFactor(id, v) { this.setState(s => ({ material: { ...s.material, [id]: v } })); }
+  setMaterialDoubleSided(on) { this.setState(s => ({ material: { ...s.material, doubleSided: on } })); }
+  resetMaterial() { this.setState({ material: { ...MATERIAL_DEFAULTS } }); this.notify("Material reset to defaults"); }
 
   // Contrast-aware ink. A static "is this token dark" map cannot be right across 11
   // independent colour packs, so resolve the actual background and pick whichever
@@ -8011,6 +8125,79 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.photoPanelOpen ? V.ink : V.ink2 },
     };
+    // D264: the MATERIAL EDITOR panel — a floating docked-model panel (registry
+    // material_editor), rendered beside the worn HUDs under the same chrome
+    // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+    // 24x24 close, 44px rows, focus-visible ring. It is NOT in
+    // HUDS/hudOn: it opens from the picker's LAYOUT PANELS section.
+    // Minimised collapses to the bar (the registry's 48-dp header strip,
+    // rendered here as the bar alone). The factor list scrolls inside the
+    // fixed 156px panel; the set row + RESET stay visible. Select rows use
+    // the house <select> idiom (Cache POLICY / CONTROLS selects); the
+    // ALPHA CUTOFF row renders only while the mode is MASK (the A6
+    // shadow-scale gate precedent); the DOUBLE-SIDED row is a switch; the
+    // BASE COLOR / EMISSIVE / TEXTURES rows are display-only (swatch +
+    // value), with no control — a colour picker surface is a follow-up.
+    // RESET restores the glTF spec defaults (MATERIAL_DEFAULTS) and
+    // notifies; it touches only the five editable factors.
+    const materialDef = this.D().keypad ? { x: MATERIAL_EDITOR_PANEL.flipX, y: MATERIAL_EDITOR_PANEL.flipY } : { x: MATERIAL_EDITOR_PANEL.x, y: MATERIAL_EDITOR_PANEL.y };
+    const materialPos = s.hudPos[MATERIAL_EDITOR_PANEL.id] || materialDef;
+    const materialPanel = s.materialPanelOpen ? {
+      name: MATERIAL_EDITOR_PANEL.name,
+      down: (e) => this.hudDrag(MATERIAL_EDITOR_PANEL.id, e, materialDef),
+      keyDown: (e) => this.hudNudge(MATERIAL_EDITOR_PANEL.id, e, materialDef),
+      label: MATERIAL_EDITOR_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleMaterialPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleMaterialPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ materialMinimised: !st.materialMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ materialMinimised: !st.materialMinimised })); } },
+      minimised: s.materialMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: materialPos.x + "px", top: materialPos.y + "px", width: MATERIAL_EDITOR_PANEL.w + "px",
+        height: s.materialMinimised ? "auto" : MATERIAL_EDITOR_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: MATERIAL_EDITOR_PANEL.set,
+      reset: () => this.resetMaterial(),
+      resetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.resetMaterial(); } },
+      rows: MATERIAL_EDITOR.filter(t => !t.gate || s.material.alphaMode === t.gate).map(t => {
+        const base = { id: t.id, kind: t.kind, name: t.name, summary: t.summary,
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv } };
+        if (t.kind === "select") {
+          const cur = s.material[t.id];
+          const options = t.id === "alphaMode"
+            ? ["OPAQUE", "MASK", "BLEND"].map(v => ({ value: v, label: v, selected: v === cur }))
+            : MATERIAL_FACTOR_STEPS.map(v => ({ value: v, label: v, selected: v === cur }));
+          return { ...base, sel: true, options, value: cur, nameColor: V.ink,
+            selectChange: (e) => this.setMaterialFactor(t.id, e.target.value),
+            selectStyle: { marginLeft: "10px", background: V.surf2, color: V.ink, border: "1px solid " + V.outv, borderRadius: "4px", padding: "4px 8px", font: "400 12px/1 var(--font, 'JetBrains Mono')", maxWidth: "84px", textOverflow: "ellipsis", whiteSpace: "nowrap", overflow: "hidden" } };
+        }
+        if (t.kind === "switch") {
+          const on = !!s.material.doubleSided;
+          return { ...base, on, nameColor: on ? V.pri : V.ink,
+            toggle: () => this.setMaterialDoubleSided(!on),
+            toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setMaterialDoubleSided(!on); } },
+            toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 },
+            knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" } };
+        }
+        return { ...base, display: true, swatch: t.swatch || null, value: t.value, nameColor: V.ink };
+      }),
+    } : null;
+    // D264: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the MATERIAL EDITOR panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const materialPickerRow = {
+      name: "MATERIAL EDITOR",
+      meta: s.materialPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.materialPanelOpen ? "Close material editor panel" : "Open material editor panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleMaterialPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleMaterialPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.materialPanelOpen ? V.ink : V.ink2 },
+    };
     const tgt = TARGETS.find(x => x.id === s.target) || null;
     const targetList = TARGETS.map(x => ({
       icon: x.icon, name: x.name, meta: x.meta, pick: () => this.setState({ target: x.id, targetPicker: false }),
@@ -8816,7 +9003,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

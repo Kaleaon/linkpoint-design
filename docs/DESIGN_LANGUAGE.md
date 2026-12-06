@@ -1062,7 +1062,7 @@ the four the plan names first, then the rest in registry order.
 | `animation_override` | ANIMATION OVERRIDE (AO) | Designed — D261 (first) |
 | `poser` | POSER | Designed — D262 (second) |
 | `photo_tools` | PHOTO TOOLS | Designed — D263 (third) |
-| `material_editor` | MATERIAL EDITOR | Not designed yet — fourth |
+| `material_editor` | MATERIAL EDITOR | Designed — D264 (fourth) |
 | `area_search` | AREA SEARCH | Not designed yet — fifth |
 | `blacklist` | BLACKLIST | Not designed yet — sixth |
 | `automation` | AUTOMATION | Not designed yet — seventh |
@@ -1305,6 +1305,96 @@ pretending the effect exists.
   cycle. The snapshot/readback seam for taking the photo itself has
   no core contract yet (per `PhotoTools.kt`) — the panel edits the
   setup, it does not take the photo.
+
+#### The MATERIAL EDITOR panel (D264)
+
+The registry's `material_editor` is the **material editor** — the
+panel that edits the PBR material of the selected face. It has no
+worn counterpart: there is no material attachment in the mockup,
+and the panel edits the rendered surface itself, not a surface
+another panel shows. The factor set comes from the linkpoint-base
+core model (`GltfMaterial.kt` — `GltfMaterial`: baseColorFactor,
+metallicFactor, roughnessFactor, emissiveFactor, alphaMode,
+alphaCutoff, doubleSided, the five `TextureSlot`s), not from a
+port: no Material Editor UI exists in Linkpoint-Android (checked
+at the D264 cycle — the android seed holds no such surface), and
+the base holds the model only. The panel edits the mockup's only
+standalone material asset, the Brass PBR from the upload studio
+(`brass-pbr.json`: baseColor 0.72 / 0.55 / 0.26 / 1.00, metallic
+1.00, roughness 0.35, OPAQUE) — the mockup has no live selection
+wiring to a renderer, so a live shell would bind the panel to the
+selected face's resolved material (base asset → override →
+sDefault, `ResolvedPbr`) and the per-face override path (0x4175)
+is not modelled here.
+
+- **Contents.** One material, `Brass · PBR`, with eight rows —
+  Metallic (stepped select 0.00–1.00 in 0.05 steps, starting
+  1.00), Roughness (same steps, starting 0.35), Base Color
+  (display: swatch + `#B88C42`, the 0.72 / 0.55 / 0.26 factors),
+  Emissive (display: none · 0, 0, 0), Alpha Mode (select
+  OPAQUE / MASK / BLEND, starting OPAQUE), Alpha Cutoff (stepped
+  select 0.00–1.00 in 0.05 steps, starting 0.50 — offered only
+  while the mode is MASK, the A6 shadow-scale gate precedent),
+  Double-Sided (switch, starting off), Textures (display: 5
+  slots · none set — base, normal, metallic-roughness, emissive,
+  occlusion). The 0.05 factor steps exist so the Brass roughness
+  0.35 is representable exactly; a 0.25 grid could not hold it.
+  Metallic is binary in practice (0 dielectric, 1 metal) but the
+  core clamps [0, 1] and transition pixels use in-betweens, so the
+  full range is offered and the row summary steers to the ends.
+  Factor changes are silent — the select shows the value (the
+  AO/POSER set-row precedent). The set row carries the material
+  name and a RESET button; RESET restores the glTF spec defaults
+  (the `GltfMaterial()` defaults — baseColor white 1, 1, 1, 1,
+  metallic 1.00, roughness 1.00, emissive black, OPAQUE, cutoff
+  0.50, single-sided, no textures — which round-trip to the empty
+  glTF object) and notifies (`Material reset to defaults`). RESET
+  touches only the five editable factors; base colour, emissive
+  and textures are display-only and are not reset by it. Base
+  colour, emissive colour and texture assignment are not editable
+  in this panel — a colour picker surface is a follow-up, not
+  this cycle (the POSER joint-level-posing precedent).
+- **Chrome.** The HUD contract from §4.10 above: drag-by-title-bar
+  with the whole-panel clamp (D216), keyboard nudge (D88),
+  24×24 minimise + close (D212), 44px rows, focus-visible ring.
+  Minimise collapses to the bar alone (the registry's 48-dp header
+  strip, rendered as the bar). The panel is 200×156: bar + set row
+  + a scrolling factor list (~1.7 rows visible — the scroll is the
+  design, the panel stays compact). The min/close chrome carries
+  `position:relative` (the D263 halo fix), and RESET is positioned
+  too, for the same reason.
+- **Default position.** Phone/tablet/desktop `(0, 312)` — the
+  best zero-close pocket on the phone scene with all five HUDs on
+  and the AO + POSER + PHOTO panels open (measured by the D264
+  probes, not guessed): it covers ZERO closes (the D115 rule) and
+  is completely free at first layout (only ZHAO + Combat on),
+  stacking exactly under ZHAO, which ends at y=312. The cost is
+  body overlap — Dance HUD v4's body (65%), the AO panel's left
+  edge, the PHOTO panel's left edge, and Vehicle Control's bottom
+  edge (288 px²) — 13,986 px² in all — because the phone scene
+  holds no free 200×156 rectangle at all with AO + POSER + PHOTO
+  open; every close stays reachable and the panels drag/nudge per
+  D216/D88 to separate. Flip `(120, 0)` — the
+  top-right corner pocket: the lowest-overlap flip position
+  (8028 px²); it covers exactly the Combat + Bento closes on the
+  320×404 flip scene. The two
+  single-close flip positions coincide with PHOTO's (0, 0) and
+  POSER's (0, 116) defaults, which would bury those panels, so
+  the corner is the least-bad seat; both covered closes belong to
+  worn HUDs, and the panel drags/nudges per D216/D88 to reveal
+  them.
+- **Open path.** The HUD picker's LAYOUT PANELS section (below
+  WORN HUDS): the MATERIAL EDITOR row is a navigation, not a
+  toggle — it opens the panel and closes the picker explicitly in
+  both renderers. It does not join `hudOn`/`HUDS`, and it does not
+  count in the picker button's HUD badge. Escape does not close
+  it (it is a persistent panel, not a modal); the close ×, the
+  minimise button, and the picker row close it, and the close ×
+  is D-pad reachable on flip (D239).
+- **No Android ground truth.** No Material Editor UI exists in
+  Linkpoint-Android (checked at the D264 cycle), so this panel is
+  designed from the registry entry + the base core `GltfMaterial`
+  model, not ported.
 
 ---
 

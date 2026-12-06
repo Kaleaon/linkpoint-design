@@ -12,6 +12,8 @@ import { DEVICES,
   GRIDS,
   SUBVIEW_PARENT,
   VIEWER_VERSION,
+  MATERIAL_BRASS,
+  MATERIAL_DEFAULTS,
   subView,
 } from "../theme/constants.js";
 import { DIALOGS } from "../theme/dialogs.js";
@@ -297,6 +299,13 @@ export function useAppState() {
     dof: false, flare: false, vignette: false, bw: false, motion: false, shadow: false,
   });
   const [photoMinimised, setPhotoMinimised] = useState(false);
+  // D264: the MATERIAL EDITOR panel — closed by default (FLOATING, closed per
+  // the registry); its position lives in hudPos under
+  // MATERIAL_EDITOR_PANEL.id, and the factors start at the Brass sample
+  // (metallic 1.00, roughness 0.35, OPAQUE, cutoff 0.50, single-sided).
+  const [materialPanelOpen, setMaterialPanelOpen] = useState(false);
+  const [material, setMaterial] = useState({ ...MATERIAL_BRASS });
+  const [materialMinimised, setMaterialMinimised] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   // D250 (A5): the Gestures sheet — open flag + the active-gesture set
@@ -2015,6 +2024,28 @@ export function useAppState() {
     notify("Photo setup reset");
   }, [notify]);
 
+  // D264: the MATERIAL EDITOR panel — open/close (explicit value or flip),
+  // minimise, factor setters, and reset. Factor changes are silent (the
+  // select shows the value, the AO/POSER set-row precedent); reset restores
+  // the glTF spec defaults and notifies.
+  const toggleMaterialPanel = useCallback(
+    (force) => setMaterialPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleMaterialMinimise = useCallback(() => setMaterialMinimised((s) => !s), []);
+  const setMaterialFactor = useCallback(
+    (id, v) => setMaterial((s) => ({ ...s, [id]: v })),
+    []
+  );
+  const setMaterialDoubleSided = useCallback(
+    (on) => setMaterial((s) => ({ ...s, doubleSided: on })),
+    []
+  );
+  const resetMaterial = useCallback(() => {
+    setMaterial({ ...MATERIAL_DEFAULTS });
+    notify("Material reset to defaults");
+  }, [notify]);
+
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
   // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
@@ -3641,6 +3672,9 @@ export function useAppState() {
       photoPanelOpen,
       photoTools,
       photoMinimised,
+      materialPanelOpen,
+      material,
+      materialMinimised,
       target,
       targetPicker,
       gesturesOpen,
@@ -3855,6 +3889,11 @@ export function useAppState() {
       setPhotoTool,
       resetPhotoTools,
       togglePhotoMinimise,
+      toggleMaterialPanel,
+      setMaterialFactor,
+      setMaterialDoubleSided,
+      resetMaterial,
+      toggleMaterialMinimise,
       setHudPicker,
       setTarget,
       setTargetPicker,

@@ -689,6 +689,74 @@ export const PHOTO_TOOLS = [
   { id: "shadow", name: "SHADOW DISTANCE", summary: "shadow far · 3 cascades" },
 ];
 
+// D264: the MATERIAL EDITOR panel (registry material_editor) — a floating
+// docked-model panel, NOT one of the five worn HUDs. It edits the PBR
+// material of the selected face: the factor set of the linkpoint-base core
+// model (GltfMaterial.kt — baseColorFactor, metallicFactor, roughnessFactor,
+// emissiveFactor, alphaMode, alphaCutoff, doubleSided, the five TextureSlots).
+// The panel edits the mockup's only standalone material asset, the Brass PBR
+// from the upload studio (brass-pbr.json: baseColor 0.72/0.55/0.26/1.00,
+// metallic 1.00, roughness 0.35, OPAQUE) — the mockup has no live selection
+// wiring to a renderer, so a live shell would bind it to the selected face's
+// resolved material (base asset -> override -> sDefault, ResolvedPbr) and the
+// per-face override path (0x4175) is not modelled here. Factors step 0.05
+// (21 options) so the Brass roughness 0.35 is representable exactly — a 0.25
+// grid could not hold it. Metallic is binary in practice (0 dielectric, 1
+// metal) but the core clamps [0,1] and transition pixels use in-betweens,
+// so the full range is offered. Base colour, emissive and the texture slots
+// are shown, not edited — a colour picker surface is a follow-up (the POSER
+// joint-level-posing precedent). Defaults are measured, not guessed
+// (d264-measure + d264-measure2): (0, 312) covers ZERO closes with all five
+// HUDs + AO + POSER + PHOTO open (the D115 rule) and is completely free at
+// first layout (only ZHAO + Combat on), stacking exactly under ZHAO, which
+// ends at y=312; the cost is body overlap with Dance (65%), the AO panel's
+// left edge and the PHOTO panel's left edge — the phone scene holds no free
+// 200x156 rect with all panels open. Flip (120, 0) is the top-right corner
+// no panel uses: the lowest-overlap flip position (8028 px²), covering
+// exactly the Combat + Bento closes — the two single-close flip positions
+// coincide with PHOTO's (0,0) and POSER's (0,116) defaults, which would bury
+// those panels. No Android ground truth exists for this panel (checked: the
+// android seed holds no Material Editor UI) — designed from the registry
+// entry + the base core GltfMaterial model, not ported.
+export const MATERIAL_EDITOR_PANEL = {
+  id: "materialPanel",
+  name: "MATERIAL EDITOR",
+  set: "Brass · PBR",
+  w: 200,
+  h: 156,
+  x: 0,
+  y: 312,
+  flipX: 120,
+  flipY: 0,
+};
+export const MATERIAL_FACTOR_STEPS = Array.from({ length: 21 }, (_, i) =>
+  (i * 0.05).toFixed(2)
+);
+export const MATERIAL_EDITOR = [
+  { id: "metallic", kind: "select", name: "METALLIC", summary: "factor · 0 dielectric · 1 metal" },
+  { id: "roughness", kind: "select", name: "ROUGHNESS", summary: "factor · 0 mirror · 1 matte" },
+  { id: "baseColor", kind: "display", name: "BASE COLOR", summary: "0.72 · 0.55 · 0.26 · alpha 1.00", swatch: "#B88C42", value: "#B88C42" },
+  { id: "emissive", kind: "display", name: "EMISSIVE", summary: "emissive factor · no glow", value: "none · 0, 0, 0" },
+  { id: "alphaMode", kind: "select", name: "ALPHA MODE", summary: "how the alpha channel is read" },
+  { id: "alphaCutoff", kind: "select", name: "ALPHA CUTOFF", summary: "cutoff · below this alpha is cut", gate: "MASK" },
+  { id: "doubleSided", kind: "switch", name: "DOUBLE-SIDED", summary: "render both faces" },
+  { id: "textures", kind: "display", name: "TEXTURES", summary: "base · normal · metallic-rough · emissive · occlusion", value: "5 slots · none set" },
+];
+export const MATERIAL_BRASS = {
+  metallic: "1.00",
+  roughness: "0.35",
+  alphaMode: "OPAQUE",
+  alphaCutoff: "0.50",
+  doubleSided: false,
+};
+export const MATERIAL_DEFAULTS = {
+  metallic: "1.00",
+  roughness: "1.00",
+  alphaMode: "OPAQUE",
+  alphaCutoff: "0.50",
+  doubleSided: false,
+};
+
 export const TARGETS = [
   { id: "nyx", icon: "user", name: "Nyx Vaher", meta: "avatar · 8m · friend" },
   { id: "kit", icon: "user", name: "Kit Sandalwood", meta: "avatar · 17m" },

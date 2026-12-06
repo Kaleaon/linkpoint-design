@@ -10,6 +10,9 @@ import {
   POSER_POSES,
   PHOTO_TOOLS_PANEL,
   PHOTO_TOOLS,
+  MATERIAL_EDITOR_PANEL,
+  MATERIAL_EDITOR,
+  MATERIAL_FACTOR_STEPS,
   DEVICES,
   TARGETS,
   CSUB,
@@ -1688,6 +1691,317 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D264: the MATERIAL EDITOR panel (registry material_editor) — a floating
+          docked-model panel beside the worn HUDs, under the same chrome
+          contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
+          24x24 close, 44px rows, focus-visible ring. It is NOT in HUDS /
+          hudOn: it opens from the picker's LAYOUT PANELS section.
+          Minimised collapses to the bar (the registry's 48-dp header
+          strip, rendered here as the bar alone). The factor list scrolls
+          inside the fixed 156px panel; the set row + RESET stay visible. */}
+      {state.materialPanelOpen ? (
+        (() => {
+          const materialDef = DEVICES[state.device]?.keypad
+            ? { x: MATERIAL_EDITOR_PANEL.flipX, y: MATERIAL_EDITOR_PANEL.flipY }
+            : { x: MATERIAL_EDITOR_PANEL.x, y: MATERIAL_EDITOR_PANEL.y };
+          const materialPos = state.hudPos[MATERIAL_EDITOR_PANEL.id] || materialDef;
+          const panelSelectStyle = {
+            marginLeft: "10px",
+            background: V.surf2,
+            color: V.ink,
+            border: "1px solid " + V.outv,
+            borderRadius: "4px",
+            padding: "4px 8px",
+            font: "400 12px/1 " + t.font,
+            maxWidth: "84px",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+          };
+          return (
+            <div
+              data-material-panel="true"
+              onPointerDown={(e) => actions.hudDrag(MATERIAL_EDITOR_PANEL.id, e, materialDef)}
+              onKeyDown={(e) => actions.hudNudge(MATERIAL_EDITOR_PANEL.id, e, materialDef)}
+              tabIndex={0}
+              role="group"
+              aria-label={MATERIAL_EDITOR_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: materialPos.x + "px",
+                top: materialPos.y + "px",
+                width: MATERIAL_EDITOR_PANEL.w + "px",
+                height: state.materialMinimised ? "auto" : MATERIAL_EDITOR_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {MATERIAL_EDITOR_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleMaterialMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleMaterialMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={`Close ${MATERIAL_EDITOR_PANEL.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleMaterialPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleMaterialPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.materialMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {MATERIAL_EDITOR_PANEL.set}
+                    </span>
+                    <KInteractive
+                      as="span"
+                      label="Reset material to defaults"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        actions.resetMaterial();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          actions.resetMaterial();
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Reset material to defaults"
+                      style={{
+                        flex: "none",
+                        display: "flex",
+                        position: "relative",
+                        alignItems: "center",
+                        height: "44px",
+                        padding: "0 8px",
+                        font: "600 11px/1 " + t.font,
+                        color: V.pri,
+                        cursor: "pointer",
+                      }}
+                    >
+                      RESET
+                    </KInteractive>
+                  </div>
+                  <div
+                    style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+                  >
+                    {MATERIAL_EDITOR.filter((row) => !row.gate || state.material.alphaMode === row.gate).map((row) => {
+                      const rowStyle = {
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        minHeight: "44px",
+                        padding: "0 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      };
+                      const nameCol = (
+                        <span
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "2px",
+                          }}
+                        >
+                          <span
+                            style={{
+                              font: "600 11px/1.3 " + t.font,
+                              color: row.kind === "switch" && state.material.doubleSided ? V.pri : V.ink,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {row.name}
+                          </span>
+                          <span
+                            style={{
+                              font: "400 10px/1.3 " + t.font,
+                              color: V.ink2,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {row.summary}
+                          </span>
+                        </span>
+                      );
+                      if (row.kind === "select") {
+                        const cur = state.material[row.id];
+                        const options = row.id === "alphaMode" ? ["OPAQUE", "MASK", "BLEND"] : MATERIAL_FACTOR_STEPS;
+                        return (
+                          <div key={row.id} style={rowStyle}>
+                            {nameCol}
+                            <select
+                              value={cur}
+                              onChange={(e) => actions.setMaterialFactor(row.id, e.target.value)}
+                              style={panelSelectStyle}
+                              aria-label={row.name}
+                            >
+                              {options.map((v) => (
+                                <option key={v} value={v}>{v}</option>
+                              ))}
+                            </select>
+                          </div>
+                        );
+                      }
+                      if (row.kind === "switch") {
+                        const on = !!state.material.doubleSided;
+                        return (
+                          <div key={row.id} style={rowStyle}>
+                            {nameCol}
+                            <FormSwitch
+                              checked={on}
+                              onChange={(v) => actions.setMaterialDoubleSided(v)}
+                              aria-label={row.name + " enabled"}
+                            />
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={row.id} style={rowStyle}>
+                          {nameCol}
+                          <span
+                            style={{
+                              flex: "none",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              font: "600 11px/1.3 " + t.font,
+                              color: V.ink2,
+                            }}
+                          >
+                            {row.swatch ? (
+                              <span
+                                style={{
+                                  width: "16px",
+                                  height: "16px",
+                                  flex: "none",
+                                  border: "1px solid " + V.outv,
+                                  background: row.swatch,
+                                }}
+                              />
+                            ) : null}
+                            {row.value}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
       <KInteractive
         label="Open HUD picker"
         onClick={() => actions.setHudPicker(true)}
@@ -2112,6 +2426,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.photoPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleMaterialPanel();
+              }}
+              label={
+                state.materialPanelOpen
+                  ? "Close material editor panel"
+                  : "Open material editor panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.materialPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="palette"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                MATERIAL EDITOR
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.materialPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
           </div>
