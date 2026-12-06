@@ -1954,6 +1954,165 @@ to vanilla is a follow-up, queued not fixed.
   carry the compact voice control is the next voice item, not
   this panel.
 
+### 4.11 Button system — taxonomy, floors, rows, and the Block rework (B1, D275, 2026-12-06)
+
+Joe's Dec 6 button-overhaul order ("Review ALL the buttons in
+Linkpoint Android and design a better UI for them") worked
+design-first: the Android inventory is
+`button-audit.md` in the design-check goal (571 extracted call
+sites over 59 UI files at Linkpoint-Android main
+`e59864f6`, independent grep 607 — the extractor missed
+`FilledTonalIconButton` and some multi-line forms), and this
+section is the design it lands as. The design side had no button
+taxonomy before it: React's only shared primitive is
+`KInteractive` — keyboard Enter/Space handling, disabled state,
+`aria-label`, `role` — a behaviour wrapper with no variant and no
+size, `KButton` is a re-export of it, and vanilla has no named
+button classes at all, so every button in both renderers is an
+ad-hoc inline style. The taxonomy below is canonical for both
+renderers; the renderers adopt it one component at a time, which
+is the follow-up, not this section. The skill lens is
+`component-library-patterns`: tokens as the single source of
+truth, composition over prop explosion, one variant taxonomy with
+an accessibility contract (keyboard nav + ARIA + contrast), and
+its anti-patterns — token-less hardcoded values, prop explosion —
+are what this section is written against.
+
+**The classes** (one size, six variants; danger is a treatment,
+not a class). A button is `KButton` + variant + an optional icon
+slot; no per-variant props beyond variant / icon / disabled —
+the skill's composition rule, not a ten-prop component. There is
+no sm/md/lg: the design has one floor and one visual language,
+and a small visual gets the halo treatment instead of a smaller
+hit area (the D36 switch precedent).
+
+| Design class | Android class (sites) | Use — the one job it does |
+| --- | --- | --- |
+| `primary` | `Button` (132) | The one commit action per surface — CONNECT, SAVE, SEND in its filled form. pri bg, onpri text. |
+| `tonal` | `FilledTonalButton` (18) | The secondary commit — a real action that is not the surface's one commit. sec2 bg, onsec2 text. |
+| `outline` | `OutlinedButton` (101) | The alternative action — CANCEL, BACK, a second choice that must stay visible. Transparent bg, pri border + text. |
+| `ghost` | `TextButton` (76) | The quiet action — header and inline actions, dismissals, "Full Chat". No bg, no border, pri text. |
+| `icon` | `IconButton` (93) + `FilledTonalIconButton` (12) | The single-glyph action — send, close, back, profile. 44×44, glyph 18–24px, never a bare glyph with no target. |
+| `chip` | `FilterChip` (47) / `AssistChip` (9) / `ThemedHudChip` (119) | The selectable / toggleable label — filters, modes, HUD cockpit actions. See the chip rules below. |
+| `danger` (treatment) | — | err bg or err text on `primary` / `ghost` — DELETE, Block-as-destructive. Never a sixth class: a destructive primary is still a primary, and its onerr/err pair must clear 4.5 (D24). |
+
+**The floor question — decided.** The design floor stays 44px
+and the Android floor stays 48dp; neither side moves and the two
+are not unified. The design floor is the token
+`touchTargetMinMobile` — `var(--ktheme-touch-target-min-mobile,
+44px)` (`react/src/theme/computeTheme.js:65`) — in force since
+the D23–D59 program; 44px is the iOS HIG minimum and the
+design's long-standing floor. The Android floor is
+`MIN_CONTROL_ROW_HEIGHT = 48.dp`
+(`AccessibleControls.kt`), Material's floor. Both exceed WCAG
+2.2 §2.5.8's 24px minimum, so the 4px difference is comfort,
+not compliance. The port rule: a control designed at 44 in the
+design renders at 48 on Android — the platform absorbs the 4px,
+and a control that needs 48 on Android never forces the design
+above 44. The one place the floors visibly differ today is
+chips: Android `FilterChip`/`AssistChip` render 32dp (the M3
+default, 47 + 9 sites) while the design's chips carry the 44px
+hit area — the design rule is that a chip's *visual* may be
+32–36px but its *hit area* is 44px, the invisible expansion, the
+visual unchanged (the D36 precedent). Android's 10 sub-floor
+controls (audit §14 — one 36dp hard-sized login delete-grid,
+nine 40dp) are ported to the 44px design floor when they land
+here.
+
+**Chip rules.** A chip's label is single-line with ellipsis; no
+chip grows without bound — `ThemedHudChip` has no max width and
+its label-driven growth (the voice pill, the range toggle's
+WHISPER) is the pattern to avoid: a state-changing label lives
+in a fixed-width slot, or the row carries a flexible sibling
+that absorbs the growth and the field shrinks, never the chip.
+Chips in a row scroll (`horizontalScroll`) or wrap
+(`FlowRow` / `flex-wrap`); a chip row never relies on the row
+shrinking a label. A chip is always a button (`role=button`,
+Enter/Space, focus-visible ring) — never a bare styled span.
+
+**Right-edge rules — the row-arrangement law (Complaint 1).**
+Joe's first complaint is a row-arrangement problem, not a
+button-size problem: the app has a 48dp floor almost everywhere,
+but several rows put fixed controls at the right edge with no
+scroll, wrap, or flexible sibling. Every row that places fixed
+controls at its right edge must carry at least one of: (1) a
+scrolling container, (2) a wrapping container, (3) a flexible
+sibling (`flex:1` / `weight(1f)`) that absorbs overflow. Plus:
+no label without ellipsis or max width at the right edge (the
+balance-pill lesson — `maxLines = 1` with no ellipsis); and the
+test width is the flip scene, 320dp — the narrowest device, where
+the top bar is the first thing to break. A row that can carry
+none of the three must collapse its trailing actions into one
+44×44 ⋯ menu (the overflow rule below) instead of dropping them
+or clipping them. The 15 candidates from audit §15 are the B2
+worklist, worst four first — the top bar (`Root.kt:534–601`, M3
+TopAppBar actions do not scroll, up to 5 × 48dp + the balance
+pill), friend rows (`PeopleScreens.kt:352–387`, 6 IconButtons +
+Block in a ListItem trailing slot), offer rows
+(`InfoScreens.kt:1957–1974`, Accept + Decline + Block in a plain
+Row, Accept's label growing to "Pay L$X & Join"), and the voice
+noise-suppression row (`VoiceUi.kt:317–328`, 5 FilterChips, no
+scroll, ~340dp — over on 320dp) — and B2 fixes them one row at a
+time against this law; this section states the law, it fixes no
+row. The AO / HUD half of the complaint is the same law inside
+panels: the panels themselves are safe (`ThemedToolPanel`, 48dp
+close), the clipping is in their content rows, and the one panel
+row that can clip is the noise-suppression row above.
+
+**The Block rework — decided (Complaint 2).** The Block control
+leaves the per-message transcript row entirely. Evidence: Android
+`ChatScreen.kt:592` puts a Block/Unblock `TextButton` at the
+right edge of *every* incoming message row (48dp min height,
+next to the sender profile IconButton `:577`) — that is the
+crowding Joe named. The send rows themselves are clean in both
+Android surfaces (`WorldChatBar.kt:~30–95`: history 48 + range
+toggle + field `weight(1f)` + send 48; `ChatScreen.kt:663`:
+field `weight(1f)` + send 48) and in the design (field + 48×44
+send, D34) — no Block was ever in a send row, so the rework
+belongs to the transcript and header rows, not the composer.
+Decision, three parts:
+
+1. **Message rows carry exactly one trailing control** — a
+   44×44 ⋯ overflow — opening a menu with **View profile** and
+   **Block** (or **Unblock** when blocked). It replaces both the
+   per-message profile button and the per-message Block button:
+   2 controls → 1, and the variable-width text button ("Block"
+   → "Unblock", 7 chars) becomes a fixed 44px icon button.
+   Row tap still opens the profile (the Android `:178`
+   precedent — the row itself stays the profile affordance).
+2. **Block stays in the per-conversation header.** The IM header
+   Block/Unblock (Android `:205`) is one control per screen,
+   not one per message, so it never crowds; the design adds it
+   to its Chat IM header. Group headers keep Notices / Leave —
+   they are not Block, and their crowding is a B2
+   row-arrangement item, not a removal.
+3. **Block stays in the Mute List screen** (B.16) — the manager
+   surface, unchanged.
+
+What the design must ADD (queued, B1 piece 2): the ⋯ overflow
+menu to Chat message rows in both renderers, plus the IM-header
+Block. The design has no per-message Block today, so there is
+nothing to remove here — the rework is a port of the decision,
+not a deletion. The other six Block locations (friend row
+`:387`, radar chip `:880`, radar row `:941`, offer `:1974`,
+action sheets `:276` / `:479`) are not per-message rows; they
+stay where they are, subject to B2's row-arrangement fixes —
+the friend row and the offer row are both in the B2 worst four.
+
+**Overflow (⋯) rule — the general form.** Any row that cannot
+fit its actions under the row-arrangement law collapses its
+trailing actions into one 44×44 ⋯ menu instead of dropping them
+or clipping them. The menu is keyboard- and D-pad-reachable (a
+focusable button, Enter/Space opens — the `KInteractive`
+contract, and the flip keypad nav model of §4.6) and lists
+actions in order: primary action first, destructive last.
+
+**What this section does not do.** It mints no renderer code
+(`KButton` gains variant/size props in the adoption follow-up,
+not here); it fixes no B2 row (the 15 candidates stay queued);
+it does not change the 44px floor anywhere; the live site is
+unaffected (docs-only).
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation
