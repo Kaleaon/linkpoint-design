@@ -7,6 +7,7 @@ import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
+import BuyPicker from "../components/BuyPicker.jsx";
 import SendPicker from "../components/SendPicker.jsx";
 
 const TRANSACTIONS_DATA = [
@@ -105,6 +106,9 @@ export default function Transactions() {
   // D288 (D252 piece 2c): the SEND recipient picker sheet — the 6
   // friends in Friends order, Nyx + Kit first (the recent recipients).
   const [sendPickerOpen, setSendPickerOpen] = useState(false);
+  // D300 (D252 piece 2c follow-up): the BUY picker sheet — the two
+  // LindeX packages + the custom-amount keypad row (BuyPicker.jsx).
+  const [buyPickerOpen, setBuyPickerOpen] = useState(false);
 
   const filteredTx = TRANSACTIONS_DATA.filter((tx) => {
     if (curSub === "PAYMENTS" && tx.type !== "debit") return false;
@@ -205,36 +209,24 @@ export default function Transactions() {
     });
   };
 
-  const buyLindenDollars = () => {
-    actions.setDialog({
-      icon: "banknote",
-      kind: "LINDEX EXCHANGE",
-      title: "Buy Linden Dollars (L$)",
-      body: "Choose a package or enter a custom amount via keypad:",
-      meta: "LindeX Exchange Rate: ~248.5 L$/USD · Billing on file: Visa (...4412)",
-      buttons: [
-        {
-          label: "L$ 1,000 ($4.02)",
-          pick: () => {
-            setBalance((b) => b + 1000);
-            actions.notify("Purchased L$ 1,000 via LindeX");
-          },
-        },
-        {
-          label: "L$ 2,500 ($10.06)",
-          primary: true,
-          pick: () => {
-            setBalance((b) => b + 2500);
-            actions.notify("Purchased L$ 2,500 via LindeX");
-          },
-        },
-        {
-          label: "CUSTOM AMOUNT (KEYPAD)...",
-          pick: () => openBuyKeypad(),
-        },
-        { label: "CANCEL", dim: true },
-      ],
-    });
+  // D300 (D252 piece 2c follow-up): buyLindenDollars is REMOVED — it
+  // was a setDialog object, and both renderers' dialog buttons are
+  // toast-only by design (D237: SystemDialog dispatches DIALOG_ACTION
+  // and never calls b.pick; the shared intentReducer only toasts +
+  // closes), so its BUY / CUSTOM AMOUNT picks never ran — and the
+  // picks were doubly dead: they called an undefined setBalance (the
+  // live setter is actions.setLindenBalance, as openBuyKeypad already
+  // uses), so even a running pick would have thrown. The hero BUY L$
+  // button led to a dead-end dialog and the buy keypad was unreachable.
+  // The live entry point is the BUY picker sheet below (own sheet,
+  // real picks), mirroring the D288 SEND picker. A package pick credits
+  // the shared balance directly — the mockup's simulated purchase, the
+  // semantics the old picks intended; the D252 confirm step governs
+  // sends, not this simulated buy.
+  const buyPackage = (amt) => {
+    actions.setLindenBalance((b) => b + amt);
+    actions.notify(`Purchased L$ ${amt.toLocaleString()} via LindeX`);
+    setBuyPickerOpen(false);
   };
 
   // D288 (D252 piece 2c): sendLindenDollars is REMOVED — it was a
@@ -338,7 +330,7 @@ export default function Transactions() {
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             <KInteractive
               as="button"
-              onClick={buyLindenDollars}
+              onClick={() => setBuyPickerOpen(true)}
               style={actBtn(true)}
               aria-label="Buy Linden Dollars"
             >
@@ -747,7 +739,18 @@ export default function Transactions() {
         )}
       </div>
 
-      {/* SEND recipient picker sheet (D288) + Block-Matrix Numeric Keypad Modal */}
+      {/* SEND recipient picker sheet (D288) + BUY picker sheet (D300) + Block-Matrix Numeric Keypad Modal */}
+      {buyPickerOpen && (
+        <BuyPicker
+          open={buyPickerOpen}
+          onPick={(amount) => {
+            setBuyPickerOpen(false);
+            if (amount === "custom") openBuyKeypad();
+            else buyPackage(amount);
+          }}
+          onCancel={() => setBuyPickerOpen(false)}
+        />
+      )}
       {sendPickerOpen && (
         <SendPicker
           open={sendPickerOpen}

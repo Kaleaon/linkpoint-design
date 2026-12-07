@@ -3708,8 +3708,22 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   dialog and the send keypad was unreachable; the picker sheet is now
   the live entry point. The buyLindenDollars dialog carries the same
   dead-pick defect (its BUY / CUSTOM AMOUNT picks never run, so the
-  buy keypad is unreachable too) — queued, not fixed here. D289 (D252
-  piece 2d) landed the live PayPrice fetch (per-object payPrice, above).
+  buy keypad is unreachable too). D300 (D252 piece 2c follow-up) fixed
+  it the same way: the dead setDialog is gone, replaced by a BUY picker
+  sheet (React BuyPicker.jsx — the two LindeX packages L$ 1,000 ($4.02)
+  / L$ 2,500 ($10.06) as real rows plus CUSTOM AMOUNT (KEYPAD)...
+  opening the working keypad, 44px rows, Escape / RSK / CLOSE closes
+  via the portal). The picks were doubly dead: toast-only dispatch AND
+  an undefined setBalance (the live setter is actions.setLindenBalance).
+  A package pick credits the shared balance directly — the mockup's
+  simulated purchase; the D252 confirm step governs sends, not this
+  simulated buy. Vanilla has no buy flow at all (no BUY button on its
+  Transactions screen) — a coverage gap, not added here. The same cycle
+  closed the LSK destination menu's Escape gap in vanilla (dialogKeyDown
+  had no softKeyMenu branch — RSK / CLOSE worked, Escape did nothing,
+  though the Tab trap already covered the menu); React's menu already
+  gets Escape from its portal. D289 (D252 piece 2d) landed the live
+  PayPrice fetch (per-object payPrice, above).
   D290 (D252 piece 2e) unified the vanilla balance: the Transactions HEAD
   subtitle and the split-detail title now read the shared session balance
   (s.payBalance) instead of the frozen 4,250 literals, and React's

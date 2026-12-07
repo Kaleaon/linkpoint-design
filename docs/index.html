@@ -6730,6 +6730,12 @@ class Component extends DCLogic {
       else if (this.state.msgMenu) { e.preventDefault(); e.stopPropagation(); this.set("msgMenu", null); }
       // D288 (D252 piece 2c): Escape closes the SEND recipient picker.
       else if (this.state.sendPicker) { e.preventDefault(); e.stopPropagation(); this.closeSendPicker(); }
+      // D300 (D252 piece 2c follow-up): Escape closes the LSK
+      // destination menu — the same class as the picker miss D288
+      // caught: RSK (goBack) + CLOSE worked, Escape did nothing, so a
+      // keyboard user had no Escape path out of the menu even though
+      // the Tab trap already covered it.
+      else if (this.state.softKeyMenu) { e.preventDefault(); e.stopPropagation(); this.closeSoftKeyMenu(); }
       return;
     }
     // D237: the trap also covers the LSK destination menu sheet — it
