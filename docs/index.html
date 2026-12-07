@@ -3190,6 +3190,28 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <sc-if value="{{ buyPicker }}" hint-placeholder-val="{{ false }}">
+    <div data-buy-picker role="dialog" aria-modal="true" aria-labelledby="bp-title" aria-describedby="bp-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">BUY LINDEN DOLLARS</span>
+          <span onClick="{{ closeBuyPicker }}" role="button" tabindex="0" onKeyDown="{{ closeBuyPickerKeyDown }}" aria-label="Close buy picker" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="bp-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Choose a package</div>
+        <div id="bp-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">LindeX Exchange Rate: ~248.5 L$/USD · Billing on file: Visa (...4412). D-pad moves · Center selects · RSK closes</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
+          <sc-for list="{{ buyPickerRows }}" as="m" hint-placeholder-count="3">
+            <div onClick="{{ m.pick }}" onKeyDown="{{ m.pickKeyDown }}" role="button" tabindex="0" data-buy-option="{{ m.key }}" aria-label="{{ m.aria }}" style="{{ m.style }}">{{ m.label }}</div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ buyCustomOpen }}" hint-placeholder-val="{{ false }}">
+          <input data-buy-custom-input value="{{ buyCustomVal }}" onChange="{{ buyCustomChange }}" type="text" inputmode="numeric" placeholder="Enter positive L$ integer" aria-label="Custom L$ amount to buy" style="width:100%;box-sizing:border-box;height:44px;padding:0 8px;margin-top:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--bg,#0A1112);color:var(--ink,#D7F5E6);font:400 12px/1 var(--font,'JetBrains Mono')" />
+          <div onClick="{{ buyCustomPick }}" onKeyDown="{{ buyCustomKeyDown }}" role="button" tabindex="0" aria-label="{{ buyCustomLabel }}" aria-disabled="{{ buyCustomDisabled }}" data-buy-custom-confirm style="{{ buyCustomStyle }}">{{ buyCustomLabel }}</div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
       <div style="{{ toastStyle }}">{{ toast }}</div>
     </sc-if>
@@ -5013,7 +5035,7 @@ class Component extends DCLogic {
     // D237 (F1 piece 3a): the flip screen stack (Back walks it), the LSK
     // destination menu, and the text-entry flag the soft-key bar labels
     // read. screenStack holds screens, oldest first, capped at 20.
-    screenStack: [], softKeyMenu: false, sendPicker: false, textEntry: false,
+    screenStack: [], softKeyMenu: false, sendPicker: false, buyPicker: false, buyCustomOpen: false, buyCustom: "", textEntry: false,
     cDock: ["fly", "sit", "snap", "mini", "inv", "home", "ao", "sun"],
     flOpen: { Chat: true, Radar: true, Friends: true, Inventory: true, Map: true }, flMin: {}, flRect: {},
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
@@ -5616,6 +5638,12 @@ class Component extends DCLogic {
     // is an overlay like the destination menu, never under the pay modal
     // (picking a resident closes the picker and opens the modal).
     if (this.state.sendPicker) { this.closeSendPicker(); return; }
+    // D309 (D252 piece 2c follow-up): RSK closes the BUY picker — same
+    // overlay class as the SEND picker; while the custom-amount input
+    // has focus (textEntry), RSK cancels the edit instead (the D239
+    // rule), so the branch is guarded and the textEntry branch below
+    // handles that case.
+    if (this.state.buyPicker && !this.state.textEntry) { this.closeBuyPicker(); return; }
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
     if (this.state.hudPicker) { this.set("hudPicker", false); return; }
     if (this.state.targetPicker) { this.set("targetPicker", false); return; }
@@ -5756,6 +5784,20 @@ class Component extends DCLogic {
       if (first && typeof first.focus === "function") first.focus();
       return;
     }
+    // D309 (D252 piece 2c follow-up): LSK on the BUY picker picks the
+    // focused row (same idiom as the SEND picker) — the custom-amount
+    // confirm button counts too. While the custom-amount input has
+    // focus the text-entry branch below wins (LSK is a no-op in text
+    // entry), so this branch is guarded on !textEntry.
+    if (this.state.buyPicker && !this.state.textEntry) {
+      const sheet = document.querySelector('[data-buy-picker]');
+      if (!sheet) return;
+      const ae = document.activeElement;
+      if (ae && sheet.contains(ae) && (ae.getAttribute("data-buy-option") || ae.getAttribute("data-buy-custom-confirm"))) { ae.click(); return; }
+      const first = sheet.querySelector('[data-buy-option]');
+      if (first && typeof first.focus === "function") first.focus();
+      return;
+    }
     if (this.state.textEntry) return;
     this.openSoftKeyMenu();
   }
@@ -5770,6 +5812,28 @@ class Component extends DCLogic {
   // step (vanilla has no BlockKeypad; T9 text entry on flip, D235).
   openSendPicker() { this.set("sendPicker", true); }
   closeSendPicker() { this.set("sendPicker", false); }
+  // D309 (D252 piece 2c follow-up): the BUY picker — the vanilla port
+  // of React BuyPicker.jsx (D300). Same sheet shape as the SEND picker
+  // (role=dialog, Escape / RSK / CLOSE, focus trap, first-row focus +
+  // return focus); the two LindeX packages credit payBalance directly
+  // — the mockup's simulated purchase, same as React's buyPackage; the
+  // D252 confirm step governs sends, not this simulated buy. The
+  // custom row opens the pay modal's digits-only input inline in the
+  // sheet (vanilla has no BlockKeypad; React's custom row opens its
+  // keypad) — the BUY confirm stays disabled until a positive integer.
+  openBuyPicker() { this.set("buyPicker", true); }
+  closeBuyPicker() { this.setState({ buyPicker: false, buyCustomOpen: false, buyCustom: "" }); }
+  buyPackage(amount) {
+    const amt = Number(amount) || 0;
+    if (!(amt > 0)) return;
+    this.setState(st => ({ payBalance: (st.payBalance || 0) + amt, buyPicker: false, buyCustomOpen: false, buyCustom: "" }));
+    this.notify("Purchased L$ " + amt.toLocaleString("en-US") + " via LindeX");
+  }
+  buyCustomPick() {
+    const amt = parseInt((this.state.buyCustom || "").replace(/\D/g, ""), 10);
+    if (!(amt > 0)) return;
+    this.buyPackage(amt);
+  }
   // D252 (P5): the confirmed L$ payment modal. Objects simulate the
   // PayPriceReply fetch (Android's LaunchedEffect requestObjectPayPrice):
   // "loading" for ~600ms, then the per-object outcome (D289:
@@ -6466,6 +6530,41 @@ class Component extends DCLogic {
     }
     this.__pickerWasOpen = open;
   }
+  // D309 (D252 piece 2c follow-up): the BUY picker sheet — the same
+  // focus contract as the SEND picker (first row on open, return focus
+  // on close), plus the custom-amount input: when the custom row opens
+  // the inline input under an already-open sheet, focus moves into the
+  // input so a keyboard user can type the amount without tabbing.
+  buyPickerFocusSync() {
+    const open = !!this.state.buyPicker;
+    if (open && !this.__buyPickerWasOpen) {
+      this.__buyPickerTrigger = (typeof document !== "undefined") ? document.activeElement : null;
+      const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        if (!this.state.buyPicker) return;
+        const sheet = document.querySelector('[data-buy-picker]');
+        if (!sheet) return;
+        const first = sheet.querySelector('[data-buy-option]');
+        if (first && typeof first.focus === "function") first.focus();
+        else if (typeof sheet.focus === "function") sheet.focus();
+      });
+    } else if (!open && this.__buyPickerWasOpen) {
+      const t = this.__buyPickerTrigger;
+      this.__buyPickerTrigger = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+    const customOpen = open && !!this.state.buyCustomOpen;
+    if (customOpen && !this.__buyCustomWasOpen) {
+      const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        if (!this.state.buyPicker || !this.state.buyCustomOpen) return;
+        const inp = document.querySelector('[data-buy-custom-input]');
+        if (inp && typeof inp.focus === "function") inp.focus();
+      });
+    }
+    this.__buyCustomWasOpen = customOpen;
+    this.__buyPickerWasOpen = open;
+  }
   // D237: the soft-key bar's text-entry labels track real focus — focusin
   // fires on every focus move (target is the new element), focusout's
   // relatedTarget is where focus is going. Same INPUT/TEXTAREA/SELECT +
@@ -6737,6 +6836,8 @@ class Component extends DCLogic {
       else if (this.state.msgMenu) { e.preventDefault(); e.stopPropagation(); this.set("msgMenu", null); }
       // D288 (D252 piece 2c): Escape closes the SEND recipient picker.
       else if (this.state.sendPicker) { e.preventDefault(); e.stopPropagation(); this.closeSendPicker(); }
+      // D309 (D252 piece 2c follow-up): Escape closes the BUY picker.
+      else if (this.state.buyPicker) { e.preventDefault(); e.stopPropagation(); this.closeBuyPicker(); }
       // D300 (D252 piece 2c follow-up): Escape closes the LSK
       // destination menu — the same class as the picker miss D288
       // caught: RSK (goBack) + CLOSE worked, Escape did nothing, so a
@@ -6753,7 +6854,7 @@ class Component extends DCLogic {
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it. D253: the update sheet
     // joins the same rule — one overlay is ever open.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.sendPicker || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.balOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.sendPicker || this.state.buyPicker || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.balOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -6844,7 +6945,8 @@ class Component extends DCLogic {
     // D248: the bind sheet carries role="dialog" too, so the D-pad walk
     // scopes to it while a bind is open. D252: the payment modal too.
     // D253: the update modal too. D288: the SEND recipient picker too.
-    if (this.state.dialog || this.state.softKeyMenu || this.state.sendPicker || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen) {
+    // D309: the BUY picker too.
+    if (this.state.dialog || this.state.softKeyMenu || this.state.sendPicker || this.state.buyPicker || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen) {
       const dlg = document.querySelector('[role="dialog"]');
       if (dlg) return dlg;
     }
@@ -7107,7 +7209,7 @@ class Component extends DCLogic {
       btn.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.sendPickerFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); this.crashPromptSync(); }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.sendPickerFocusSync(); this.buyPickerFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); this.crashPromptSync(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -7797,6 +7899,13 @@ class Component extends DCLogic {
           actions: [{ label: "PAY NYX VAHER (L$ 100)", primary: true, pick: () => this.openPay({ kind: "resident", name: "Nyx Vaher" }, 100) },
             { label: "PAY KIT SANDALWOOD (L$ 250)", pick: () => this.openPay({ kind: "resident", name: "Kit Sandalwood" }, 250) },
             { label: "CUSTOM AMOUNT (KEYPAD)...", pick: () => this.openSendPicker() }] },
+        // D309 (D252 piece 2c follow-up): the vanilla BUY entry point —
+        // the port of React's BuyPicker.jsx sheet (D300): the two LindeX
+        // packages + a custom-amount row. The card carries one opener
+        // (BUY L$...) into the sheet, mirroring how the Send card's
+        // CUSTOM AMOUNT row opens the SEND picker sheet.
+        { sub: ["ALL", "PAYMENTS"], icon: "banknote", title: "Buy Linden Dollars", body: "Buy L$ from the LindeX exchange — packages or a custom amount. Your balance updates immediately.",
+          actions: [{ label: "BUY L$...", primary: true, pick: () => this.openBuyPicker() }] },
         { sub: ["ALL"], icon: "arrow-down-left", title: "Received L$ 1,200", right: "5h ago", body: "From Marlowe Quill for “Roof Kit”", style: { borderColor: V.ok } },
         { sub: ["ALL", "PAYMENTS"], icon: "arrow-up-right", title: "Paid L$ 350", right: "Yesterday", body: "To Bay City Land Co. for Parcel Rent", style: { borderColor: V.sec } },
         { sub: ["ALL", "PAYMENTS"], icon: "arrow-up-right", title: "Paid L$ 500", right: "Sep 12", body: "To Kit Sandalwood for Sculpted Light Rig" },
@@ -8981,6 +9090,7 @@ class Component extends DCLogic {
     const bindPrimary = bindDialog ? (bindDialog.buttons || []).find(b => b.primary) : null;
     const softKeys = s.softKeyMenu ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
       : s.sendPicker ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
+      : s.buyPicker && !s.textEntry ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
       : (pay && !s.textEntry) ? { lsk: pay.isConfirm ? "BACK" : pay.isFailed ? "RETRY" : pay.isNotPayable ? "CLOSE" : "REVIEW", center: "OK", rsk: "CANCEL" }
       : bindDialog ? { lsk: bindPrimary ? bindPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : dlg ? { lsk: dlgPrimary ? dlgPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
@@ -9008,6 +9118,31 @@ class Component extends DCLogic {
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSendPicker(); this.openPay({ kind: "resident", name: n }); } },
       style: { flex: "none", display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px solid " + V.outv, borderRadius: V.rs, font: "600 12px/1 " + t.font, letterSpacing: ".14em", color: V.ink, cursor: "pointer", background: "transparent" },
     }));
+    // D309 (D252 piece 2c follow-up): BUY picker rows — the two LindeX
+    // packages + the custom row, mirroring React BuyPicker.jsx (D300)
+    // labels and amounts; the custom row opens the inline digits-only
+    // amount input below the rows (vanilla has no BlockKeypad). The
+    // custom BUY confirm reads the parsed amount and stays dimmed +
+    // aria-disabled until a positive integer is typed (the D245 ToS
+    // idiom the pay modal's Review uses).
+    const buyRowStyle = { flex: "none", display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px solid " + V.outv, borderRadius: V.rs, font: "600 12px/1 " + t.font, letterSpacing: ".14em", color: V.ink, cursor: "pointer", background: "transparent" };
+    const buyPickerRows = [
+      { key: "1000", label: "L$ 1,000 ($4.02)", aria: "Buy L$ 1,000 ($4.02)",
+        pick: () => this.buyPackage(1000),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.buyPackage(1000); } },
+        style: buyRowStyle },
+      { key: "2500", label: "L$ 2,500 ($10.06)", aria: "Buy L$ 2,500 ($10.06)",
+        pick: () => this.buyPackage(2500),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.buyPackage(2500); } },
+        style: buyRowStyle },
+      { key: "custom", label: "CUSTOM AMOUNT...", aria: "Buy a custom amount",
+        pick: () => this.set("buyCustomOpen", true),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("buyCustomOpen", true); } },
+        style: buyRowStyle },
+    ];
+    const buyCustomAmt = parseInt((s.buyCustom || "").replace(/\D/g, ""), 10);
+    const buyCustomValid = buyCustomAmt > 0;
+    const buyCustomStyle = { flex: "none", display: "flex", alignItems: "center", justifyContent: "center", minHeight: "44px", padding: "0 12px", marginTop: "8px", border: "1px solid " + (buyCustomValid ? V.pri : V.outv), borderRadius: V.rs, font: "700 12px/1 " + t.font, letterSpacing: ".14em", color: buyCustomValid ? V.onpri : V.ink2, cursor: buyCustomValid ? "pointer" : "default", background: buyCustomValid ? V.pri : "transparent", opacity: buyCustomValid ? 1 : 0.5 };
 
     const detail = {
       Chat: { title: "Nyx Vaher · IM", sub: "online · Da Boom · voice off", partner: "Nyx Vaher",
@@ -10747,6 +10882,18 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       sendPicker: s.sendPicker, sendPickerRows,
       closeSendPicker: () => this.closeSendPicker(),
       closeSendPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSendPicker(); } },
+      // D309 (D252 piece 2c follow-up): BUY picker sheet — the vanilla
+      // port of React BuyPicker.jsx (D300).
+      buyPicker: s.buyPicker, buyPickerRows, buyCustomOpen: s.buyCustomOpen,
+      buyCustomVal: s.buyCustom,
+      buyCustomChange: (e) => { const v = paySanitizeDigits(e.target.value); this.setState({ buyCustom: v }); },
+      buyCustomLabel: buyCustomValid ? "BUY L$ " + buyCustomAmt.toLocaleString("en-US") : "BUY L$...",
+      buyCustomDisabled: !buyCustomValid,
+      buyCustomStyle,
+      buyCustomPick: () => this.buyCustomPick(),
+      buyCustomKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.buyCustomPick(); } },
+      closeBuyPicker: () => this.closeBuyPicker(),
+      closeBuyPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeBuyPicker(); } },
       // The world view gets the whole frame: nav collapses to a floating button so
       // the scene is never boxed in by a rail or a tab bar.
       navItems,

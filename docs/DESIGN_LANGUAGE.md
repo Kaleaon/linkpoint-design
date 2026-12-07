@@ -3722,8 +3722,15 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   an undefined setBalance (the live setter is actions.setLindenBalance).
   A package pick credits the shared balance directly — the mockup's
   simulated purchase; the D252 confirm step governs sends, not this
-  simulated buy. Vanilla has no buy flow at all (no BUY button on its
-  Transactions screen) — a coverage gap, not added here. The same cycle
+  simulated buy. D309 (D252 piece 2c follow-up) ports the picker to
+  vanilla: a Buy Linden Dollars card on the Transactions screen opens
+  the same sheet (same rows, rate line and card; role=dialog, Escape /
+  RSK / CLOSE, focus trap, first-row focus + return focus), and its
+  package picks credit the shared payBalance the same way. The custom
+  row differs deliberately: React opens its BlockKeypad, which vanilla
+  does not have, so vanilla opens the pay modal's digits-only
+  custom-amount input inline in the sheet (44px, BUY disabled until a
+  positive integer) instead. The same cycle
   closed the LSK destination menu's Escape gap in vanilla (dialogKeyDown
   had no softKeyMenu branch — RSK / CLOSE worked, Escape did nothing,
   though the Tab trap already covered the menu); React's menu already
