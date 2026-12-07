@@ -113,6 +113,18 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
    sheet's 18px top padding, bottom edge covers ~3.5px of the dialog title's
    first line at the right edge only. */
 [aria-label="Close dialog"]::after{content:"";position:absolute;inset:-17px -10px}
+/* D287: the crash-dialog/banner CLOSE ("Dismiss crash report") and the
+   soft-key menu CLOSE ("Close destination menu") keep their 11px
+   micro-label visuals, but the hit area is expanded to 45x53 via ::after
+   (house 44px floor) — the D74 item, now caught by their own aria-labels.
+   The crash-dialog and soft-key-menu sheets share the D74 sheet shape
+   (18px top padding, title below), so the spill profile matches D74. The
+   banner's halo spills ~2.5px past the banner top into the 6px column gap
+   and ~6px of the subtitle's first line at the right edge only, both
+   non-interactive; its span gains position:relative in this same cycle,
+   without which the ::after would have no containing block. The banner
+   CLOSE is the only one of the eleven header CLOSE spans that lacked it. */
+[aria-label="Dismiss crash report"]::after,[aria-label="Close destination menu"]::after{content:"";position:absolute;inset:-17px -10px}
 /* D76: the worn-HUD panel close × keeps its 12px icon in the ~20px title bar,
    but the hit area is expanded to 44x44 via an ASYMMETRIC ::after (house 44px
    floor) — the D72-queued item. A symmetric halo would spill 16px over the
@@ -2210,7 +2222,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div style="display:flex;align-items:center;gap:9px">
                         <i data-lucide="bug" style="width:16px;height:16px;color:var(--err,#FF6B6B)"></i>
                         <span style="flex:1;font:600 12px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--err,#FF6B6B)">{{ crashBanner.title }}</span>
-                        <span onClick="{{ crashBanner.closePick }}" role="button" tabindex="0" onKeyDown="{{ crashBanner.closeKeyDown }}" aria-label="Dismiss crash report" style="font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+                        <span onClick="{{ crashBanner.closePick }}" role="button" tabindex="0" onKeyDown="{{ crashBanner.closeKeyDown }}" aria-label="Dismiss crash report" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
                       </div>
                       <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ crashBanner.subtitle }}</div>
                       <div style="font:600 13px/1.25 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ crashBanner.reportTitle }}</div>

@@ -211,6 +211,7 @@ export default function Login() {
                     }
                   }}
                   style={{
+                    position: "relative",
                     font: "400 11px/1 " + t.font,
                     color: V.ink2,
                     cursor: "pointer",
