@@ -40,7 +40,7 @@ import {
   PAY_DEFAULT_VENDOR,
   PAY_TARGETS,
   payEvaluate,
-  payIsPayable,
+  payFetchOutcome,
   paySuggestedCustom,
 } from "../data/payment.js";
 import {
@@ -410,6 +410,9 @@ export function useAppState() {
   const [payError, setPayError] = useState(null);
   const [payPriceState, setPayPriceState] = useState("ready");
   const payFetchRef = useRef(null);
+  // D289 (D252 piece 2d): the session's name-keyed set of objects whose
+  // first PayPrice fetch already failed — the chair fails once, then loads.
+  const payFailedOnceRef = useRef({});
   // D274 (D252 piece 2b): the Balance & Payments dialog — Android
   // BalanceAndPaymentsDialog (LindenPaymentModal.kt at f1b4c402).
   // paymentNotices is the session PaymentNotice log, seeded with the
@@ -2944,9 +2947,10 @@ export function useAppState() {
   // Android LindenPaymentModal.kt at f1b4c402: two steps, ENTRY then
   // CONFIRM; MoneyTransferRequest is never sent on a single tap. The
   // object flow simulates the PayPriceReply fetch (600ms, like the
-  // vanilla twin); the sample vendor always loads, so the failed /
-  // not-payable branches are code-verified only until per-object
-  // payPrice arrives (queued, piece 2).
+  // vanilla twin), resolved per object (D289: payFetchOutcome — the
+  // lamp loads, the door reports not-payable, the chair's first fetch
+  // fails and its retry loads); the failed / not-payable branches are
+  // now exercised, not code-only.
   const openPayment = useCallback((target, preset) => {
     if (payFetchRef.current) clearTimeout(payFetchRef.current);
     const resolved = target || PAY_TARGETS.object;
@@ -2961,8 +2965,10 @@ export function useAppState() {
     if (isObject) {
       setPayPriceState("loading");
       payFetchRef.current = setTimeout(() => {
-        setPayPriceState(payIsPayable(resolved) ? "ready" : "notpayable");
-        if (typeof preset !== "number")
+        const outcome = payFetchOutcome(resolved, payFailedOnceRef.current);
+        if (outcome === "failed") payFailedOnceRef.current[resolved.name] = true;
+        setPayPriceState(outcome);
+        if (outcome === "ready" && typeof preset !== "number")
           setPayCustom(paySuggestedCustom(resolved));
       }, 600);
     } else {
@@ -3073,7 +3079,9 @@ export function useAppState() {
     setPayError(null);
     if (payFetchRef.current) clearTimeout(payFetchRef.current);
     payFetchRef.current = setTimeout(() => {
-      setPayPriceState("ready");
+      // D289: the retry re-runs the same per-object fetch — the chair is
+      // marked failed-once by its first fetch, so it loads here.
+      setPayPriceState(payFetchOutcome(resolved, payFailedOnceRef.current));
       setPayCustom(paySuggestedCustom(resolved));
     }, 600);
   }, [payTarget]);

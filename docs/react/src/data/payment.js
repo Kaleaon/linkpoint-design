@@ -21,6 +21,24 @@ export const PAY_TARGETS = {
     owner: "Kit Sandalwood",
     payPrice: { defaultPayPrice: 450, rawButtons: [50, 100, 250, 450] },
   },
+  // D289 (D252 piece 2d): per-object payPrice — every nearby object
+  // carries its own PayPriceReply. The door's reply disables every
+  // option (auto-open script, no pay script) so the fetch resolves
+  // "notpayable"; the chair's first fetch fails (transient region
+  // hiccup, failFirstFetch) and its retry loads its own amounts.
+  door: {
+    kind: "object",
+    name: "Roof Access Door",
+    owner: "Da Boom Parcel",
+    payPrice: { defaultPayPrice: PAY_HIDE, rawButtons: [PAY_HIDE, PAY_HIDE, PAY_HIDE, PAY_HIDE] },
+  },
+  chair: {
+    kind: "object",
+    name: "Lounge Chair Deluxe",
+    owner: "Nyx Vaher",
+    payPrice: { defaultPayPrice: 100, rawButtons: [25, 50, 100, 200] },
+    failFirstFetch: true,
+  },
   resident: { kind: "resident", name: "Nyx Vaher", owner: null, payPrice: null },
 };
 
@@ -33,8 +51,9 @@ export const PAY_DEFAULT_VENDOR = {
 };
 
 // A pie target { name, type } → a payment target. "avatar" pays a
-// resident; "object" pays the object (Sunset Lamp v3 is the mockup's
-// sample vendor, anything else gets the default vendor); anything
+// resident; "object" pays the object — a known nearby object (lamp,
+// door, chair) returns its own PAY_TARGETS entry with its own
+// PayPriceReply, anything else gets the default vendor; anything
 // else (the FloatersDesktop parcel) pays as a generic vendor object
 // — parcels have no Android payment surface, so this is a mockup
 // stand-in, not a ported behaviour. A caller that knows the object's
@@ -48,8 +67,12 @@ export function payTargetFromPie(target) {
       owner: null,
       payPrice: null,
     };
-  if (target.type === "object" && target.name === PAY_TARGETS.object.name)
-    return PAY_TARGETS.object;
+  if (target.type === "object") {
+    const known = Object.values(PAY_TARGETS).find(
+      (t) => t.kind === "object" && t.name === target.name
+    );
+    if (known) return known;
+  }
   return {
     kind: "object",
     name: target.name,
@@ -86,6 +109,19 @@ export function paySuggestedCustom(target) {
 export function payIsPayable(target) {
   if (!target || target.kind === "resident") return true;
   return payAllowCustom(target) || payVisiblePresets(target).length > 0;
+}
+
+// D289 (D252 piece 2d): the live PayPrice fetch resolves per object.
+// "ready" — the reply carries pay options; "notpayable" — the reply
+// disables every option (payIsPayable false); "failed" — the fetch
+// itself failed, once per session per object (failFirstFetch), so a
+// retry re-fetches and loads. failedOnce is the session's name-keyed
+// set of objects whose first fetch already failed.
+export function payFetchOutcome(target, failedOnce) {
+  if (!target || target.kind === "resident") return "ready";
+  if (!payIsPayable(target)) return "notpayable";
+  if (target.failFirstFetch && !(failedOnce || {})[target.name]) return "failed";
+  return "ready";
 }
 
 export function paySanitizeDigits(raw, maxDigits) {

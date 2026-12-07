@@ -164,6 +164,7 @@ export default function PaymentModal() {
         <div
           style={{
             width: "100%",
+            boxSizing: "border-box",
             background: V.surf,
             borderTop: "1px solid " + V.pri,
             borderRadius: V.rl + " " + V.rl + " 0 0",

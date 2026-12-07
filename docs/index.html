@@ -2617,7 +2617,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
          not-payable branches are its PayPriceReply states. -->
     <sc-if value="{{ pay }}" hint-placeholder-val="{{ false }}">
     <div style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
-      <div role="dialog" aria-modal="true" aria-labelledby="pay-dialog-title" aria-describedby="pay-dialog-desc" tabindex="-1" style="width:100%;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+      <div role="dialog" aria-modal="true" aria-labelledby="pay-dialog-title" aria-describedby="pay-dialog-desc" tabindex="-1" style="width:100%;box-sizing:border-box;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
         <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
           <i data-lucide="{{ pay.icon }}" style="width:18px;height:18px;color:var(--pri,#6CFF9A)"></i>
           <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">{{ pay.kind }}</span>
@@ -4717,6 +4717,15 @@ const PAY_MAX_DESCRIPTION_BYTES = 254;
 const PAY_TARGETS = {
   object: { kind: "object", name: "Sunset Lamp v3", owner: "Kit Sandalwood",
     payPrice: { defaultPayPrice: 450, rawButtons: [50, 100, 250, 450] } },
+  // D289 (D252 piece 2d): per-object payPrice — every nearby object
+  // carries its own PayPriceReply. The door's reply disables every
+  // option (auto-open script, no pay script) so the fetch resolves
+  // "notpayable"; the chair's first fetch fails (transient region
+  // hiccup, failFirstFetch) and its retry loads its own amounts.
+  door: { kind: "object", name: "Roof Access Door", owner: "Da Boom Parcel",
+    payPrice: { defaultPayPrice: PAY_HIDE, rawButtons: [PAY_HIDE, PAY_HIDE, PAY_HIDE, PAY_HIDE] } },
+  chair: { kind: "object", name: "Lounge Chair Deluxe", owner: "Nyx Vaher",
+    payPrice: { defaultPayPrice: 100, rawButtons: [25, 50, 100, 200] }, failFirstFetch: true },
   resident: { kind: "resident", name: "Nyx Vaher", owner: null, payPrice: null },
 };
 // A vendor with no PayPriceReply of its own resolves every slot to the
@@ -4745,6 +4754,18 @@ function paySuggestedCustom(target) {
 function payIsPayable(target) {
   if (!target || target.kind === "resident") return true;
   return payAllowCustom(target) || payVisiblePresets(target).length > 0;
+}
+// D289 (D252 piece 2d): the live PayPrice fetch resolves per object.
+// "ready" — the reply carries pay options; "notpayable" — the reply
+// disables every option (payIsPayable false); "failed" — the fetch
+// itself failed, once per session per object (failFirstFetch), so a
+// retry re-fetches and loads. failedOnce is the session's name-keyed
+// set of objects whose first fetch already failed.
+function payFetchOutcome(target, failedOnce) {
+  if (!target || target.kind === "resident") return "ready";
+  if (!payIsPayable(target)) return "notpayable";
+  if (target.failFirstFetch && !(failedOnce || {})[target.name]) return "failed";
+  return "ready";
 }
 function paySanitizeDigits(raw, maxDigits) {
   return String(raw == null ? "" : raw).replace(/[^0-9]/g, "").slice(0, maxDigits || 9);
@@ -4890,9 +4911,12 @@ class Component extends DCLogic {
     // Transactions hero value); payPriceState is "loading" | "ready" |
     // "failed" | "notpayable" for the object's PayPriceReply fetch,
     // simulated here — the mockup has no grid, so the fetch resolves
-    // after ~600ms in openPay.
+    // after ~600ms in openPay, per object (D289: payFetchOutcome —
+    // the lamp loads, the door reports not-payable, the chair's first
+    // fetch fails); payPriceFailedOnce is the session's name-keyed set
+    // of objects whose first fetch already failed.
     payOpen: false, payTarget: null, payStep: "entry", payPreset: null, payCustom: "", payNote: "",
-    payBalance: 4250, payPriceState: "ready", payError: null,
+    payBalance: 4250, payPriceState: "ready", payError: null, payPriceFailedOnce: {},
     // D274 (D252 piece 2b): the session payment-notice log Android's
     // BalanceAndPaymentsDialog reads (LindenPaymentModal.kt at
     // f1b4c402). Seeded with the session's latest receipt — the
@@ -5737,8 +5761,10 @@ class Component extends DCLogic {
   closeSendPicker() { this.set("sendPicker", false); }
   // D252 (P5): the confirmed L$ payment modal. Objects simulate the
   // PayPriceReply fetch (Android's LaunchedEffect requestObjectPayPrice):
-  // "loading" for ~600ms, then "ready" with the suggested custom amount
-  // pre-filled; residents need no fetch. The modal never sends on a
+  // "loading" for ~600ms, then the per-object outcome (D289:
+  // payFetchOutcome — the lamp loads with its own amounts, the door
+  // reports not-payable, the chair's first fetch fails and its retry
+  // loads); residents need no fetch. The modal never sends on a
   // single tap: reviewPay only advances to CONFIRM, and confirmPay only
   // runs from CONFIRM with a valid evaluation (both buttons are also
   // disabled until valid — structural prevention).
@@ -5756,8 +5782,11 @@ class Component extends DCLogic {
       clearTimeout(this.payT);
       this.payT = setTimeout(() => {
         if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
-        const next = { payPriceState: "ready" };
-        if (!hasPreset) next.payCustom = paySuggestedCustom(this.state.payTarget);
+        const tgt = this.state.payTarget;
+        const outcome = payFetchOutcome(tgt, this.state.payPriceFailedOnce);
+        const next = { payPriceState: outcome };
+        if (outcome === "failed") next.payPriceFailedOnce = { ...this.state.payPriceFailedOnce, [tgt.name]: true };
+        if (outcome === "ready" && !hasPreset) next.payCustom = paySuggestedCustom(tgt);
         this.setState(next);
       }, 600);
     }
@@ -7704,11 +7733,14 @@ class Component extends DCLogic {
       Objects: [
         // D273 (D252 piece 2a): the lamp row carries a PAY L$ opener into
         // the confirmed modal on PAY_TARGETS.object (React Objects detail
-        // has the same PAY L$ action with the real owner); the door has no
-        // payPrice yet, so per-object payPrice stays queued.
+        // has the same PAY L$ action with the real owner). D289 (piece
+        // 2d): the door and the chair carry one too, on their own
+        // payPrice entries — the door's reply disables every option, the
+        // chair's first fetch fails; the platform has none (a temporary
+        // object carries no pay surface).
         { sub: "NEARBY", icon: "box", title: "Sunset Lamp v3", right: "4 prims", body: "Owner: Kit Sandalwood · Scripted dimmer", actions: [{ label: "TOUCH", primary: true, pick: () => this.notify("Touched Sunset Lamp v3") }, { label: "INSPECT", pick: () => this.setSub("Objects", "INSPECT") }, { label: "PAY L$", pick: () => this.openPay(PAY_TARGETS.object) }] },
-        { sub: "NEARBY", icon: "door-closed", title: "Roof Access Door", right: "12 prims", body: "Owner: Da Boom Parcel · Auto-open script", actions: [{ label: "TOUCH", pick: () => this.notify("Door activated") }] },
-        { sub: "NEARBY", icon: "armchair", title: "Lounge Chair Deluxe", right: "8 prims", body: "Owner: Nyx Vaher · 14 sit animations", actions: [{ label: "SIT", primary: true, pick: () => this.notify("Sat on Lounge Chair") }] },
+        { sub: "NEARBY", icon: "door-closed", title: "Roof Access Door", right: "12 prims", body: "Owner: Da Boom Parcel · Auto-open script", actions: [{ label: "TOUCH", pick: () => this.notify("Door activated") }, { label: "PAY L$", pick: () => this.openPay(PAY_TARGETS.door) }] },
+        { sub: "NEARBY", icon: "armchair", title: "Lounge Chair Deluxe", right: "8 prims", body: "Owner: Nyx Vaher · 14 sit animations", actions: [{ label: "SIT", primary: true, pick: () => this.notify("Sat on Lounge Chair") }, { label: "PAY L$", pick: () => this.openPay(PAY_TARGETS.chair) }] },
         { sub: "NEARBY", icon: "trash-2", title: "Temp Build Platform", right: "1 prim", body: "Owner: Ruth Resident · Temporary object", actions: [{ label: "DEREZ / RETURN", dim: true, pick: () => this.notify("Derezzed Temp Build Platform") }] },
         // INSPECT is the selected object's record — the same fields the tablet's
         // split-detail pane shows, as cards for the devices that have no split pane.
@@ -8149,7 +8181,7 @@ class Component extends DCLogic {
         isFailed: isObject && s.payPriceState === "failed",
         isNotPayable: isObject && s.payPriceState === "notpayable",
         isReady: ready,
-        isEntry: !isConfirm,
+        isEntry: !isConfirm && ready,
         isConfirm,
         showPresets: !isConfirm && ready && presets.length > 0,
         presetsLabel: isObject ? "Vendor Amounts" : "Quick Amounts",
@@ -8191,7 +8223,8 @@ class Component extends DCLogic {
           clearTimeout(this.payT);
           this.payT = setTimeout(() => {
             if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
-            this.setState({ payPriceState: "ready", payCustom: paySuggestedCustom(this.state.payTarget) });
+            const tgt = this.state.payTarget;
+            this.setState({ payPriceState: payFetchOutcome(tgt, this.state.payPriceFailedOnce), payCustom: paySuggestedCustom(tgt) });
           }, 600);
         },
         retryKeyDown: kd(() => {
@@ -8199,7 +8232,8 @@ class Component extends DCLogic {
           clearTimeout(this.payT);
           this.payT = setTimeout(() => {
             if (!this.state.payOpen || !this.state.payTarget || this.state.payTarget.kind !== "object") return;
-            this.setState({ payPriceState: "ready", payCustom: paySuggestedCustom(this.state.payTarget) });
+            const tgt = this.state.payTarget;
+            this.setState({ payPriceState: payFetchOutcome(tgt, this.state.payPriceFailedOnce), payCustom: paySuggestedCustom(tgt) });
           }, 600);
         }),
         closePick: () => this.closePay(),
@@ -8913,14 +8947,17 @@ class Component extends DCLogic {
     // D248: the bind dialog is an overlay too — its primary button
     // (Overwrite on the conflict sheet) is the LSK action while open.
     // D252 (P5): the payment modal too — Review on ENTRY, Back on
-    // CONFIRM (Confirm Pay is never the LSK label). While the user is
-    // typing in the modal's amount/note field the text-entry labels
-    // win (D239: LSK is a no-op in text entry).
+    // CONFIRM (Confirm Pay is never the LSK label). D289: RETRY on
+    // the failed branch, CLOSE on the not-payable branch; during
+    // loading there is no primary yet, so the label stays REVIEW for
+    // the action that is coming. While the user is typing in the
+    // modal's amount/note field the text-entry labels win (D239:
+    // LSK is a no-op in text entry).
     const dlgPrimary = dlg ? (dlg.buttons || []).find(b => b.primary) : null;
     const bindPrimary = bindDialog ? (bindDialog.buttons || []).find(b => b.primary) : null;
     const softKeys = s.softKeyMenu ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
       : s.sendPicker ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
-      : (pay && !s.textEntry) ? { lsk: pay.isConfirm ? "BACK" : "REVIEW", center: "OK", rsk: "CANCEL" }
+      : (pay && !s.textEntry) ? { lsk: pay.isConfirm ? "BACK" : pay.isFailed ? "RETRY" : pay.isNotPayable ? "CLOSE" : "REVIEW", center: "OK", rsk: "CANCEL" }
       : bindDialog ? { lsk: bindPrimary ? bindPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : dlg ? { lsk: dlgPrimary ? dlgPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : s.textEntry ? { lsk: "OPTIONS", center: "DONE", rsk: "CANCEL" }

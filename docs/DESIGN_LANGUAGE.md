@@ -3630,9 +3630,17 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   destructive Confirm is never the default / LSK / Enter target — data-primary
   sits on Review in ENTRY and on Back in CONFIRM; Escape, CLOSE, Cancel and
   RSK all close. The object flow simulates the PayPriceReply fetch (loading,
-  load-failed with Retry, not-payable); the sample vendor always loads, so
-  the failed / not-payable branches are code-verified only until per-object
-  payPrice arrives. The four one-shot paths the mockup had — Friends PAY
+  load-failed with Retry, not-payable), resolved per object (D289, D252
+  piece 2d — the live PayPrice fetch): the Sunset Lamp v3 loads with its
+  own vendor amounts (450 default, 50 / 100 / 250 / 450); the Roof Access
+  Door reports not-payable (its reply disables every option — auto-open
+  script, no pay script); the Lounge Chair Deluxe fails its first fetch
+  (a transient region hiccup) and its RETRY loads its own amounts (100
+  default, 25 / 50 / 100 / 200). The failed / not-payable branches are
+  now exercised in the rendered probe, not code-only; the chair fails
+  once per session, so a later open loads straight away. The Temp Build
+  Platform carries no PAY L$ action — a temporary object has no pay
+  surface. The four one-shot paths the mockup had — Friends PAY
   L$..., the pie PAY in FloatersDesktop / World3D, Transactions PAY NYX
   VAHER / PAY KIT SANDALWOOD, and the Objects detail PAY L$... — now
   open the modal instead (the pie's preset is not preselected;
@@ -3700,9 +3708,9 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   dialog and the send keypad was unreachable; the picker sheet is now
   the live entry point. The buyLindenDollars dialog carries the same
   dead-pick defect (its BUY / CUSTOM AMOUNT picks never run, so the
-  buy keypad is unreachable too) — queued, not fixed here. Queued: a
-  live PayPrice fetch, and the vanilla balance unification with the
-  Transactions subtitle.
+  buy keypad is unreachable too) — queued, not fixed here. D289 (D252
+  piece 2d) landed the live PayPrice fetch (per-object payPrice, above).
+  Queued: the vanilla balance unification with the Transactions subtitle.
   The console frame (sweep nav) has no 44px home for the pill — its
   telemetry segments are 16–22px — so the pill is not in the console
   chrome; that placement is a layout decision, not invented here.

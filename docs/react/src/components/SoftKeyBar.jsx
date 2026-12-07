@@ -19,6 +19,26 @@ export function softKeyLabels(state) {
       rsk: "CANCEL",
     };
   }
+  // D289 (D252 piece 2d): the payment modal names its data-primary on
+  // the flip bar — Review on ENTRY, Back on CONFIRM, RETRY on the
+  // failed branch, CLOSE on the not-payable branch (during loading
+  // there is no primary yet, so the label stays REVIEW for the action
+  // that is coming). Confirm Pay is never the LSK label. A text edit
+  // in flight wins, as everywhere else.
+  if (state.payTarget && !state.textEntry) {
+    return {
+      lsk:
+        state.payStep === "confirm"
+          ? "BACK"
+          : state.payPriceState === "failed"
+            ? "RETRY"
+            : state.payPriceState === "notpayable"
+              ? "CLOSE"
+              : "REVIEW",
+      center: "OK",
+      rsk: "CANCEL",
+    };
+  }
   if (state.textEntry)
     return { lsk: "OPTIONS", center: "DONE", rsk: "CANCEL" };
   return { lsk: "OPTIONS", center: "OK", rsk: "BACK" };
