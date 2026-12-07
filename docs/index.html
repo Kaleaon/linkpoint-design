@@ -7291,7 +7291,11 @@ class Component extends DCLogic {
       Outfits: ["OUTFITS", "> 1 worn · 14 saved · Ruth Resident"],
       Objects: ["OBJECTS", "> 4 nearby · 25 prims in draw distance"],
       Parcel: ["PARCEL", "> Linden Public Park · Da Boom · general"],
-      Transactions: ["L$ TRANSACTIONS", "> balance L$ 4 250 · 14 in the last 30 days"],
+      // D290 (D252 piece 2e): the Transactions subtitle reads the shared
+      // session balance (s.payBalance), not the frozen 4,250 literal —
+      // React's HEAD already computes it live (content.js:781). The
+      // space-thousands form is the vanilla HEAD-row convention.
+      Transactions: ["L$ TRANSACTIONS", "> balance L$ " + (s.payBalance == null ? "—" : s.payBalance.toLocaleString("en-US").replace(/,/g, " ")) + " · 14 in the last 30 days"],
       "Mute List": ["MUTE LIST", "> 6 blocked · 3 residents / 3 objects"],
       "3D View": ["", ""], Login: ["", ""],
     };
@@ -8994,7 +8998,9 @@ class Component extends DCLogic {
         rows: [["PARCEL", "Da Boom <128, 128, 26>"], ["PERMISSIONS", "copy · modify · no transfer"], ["SCRIPT STATE", "1 script running · 0.02ms CPU time"], ["ACTIONS", "Touch · Pay L$ · Inspect · Derezz"]] },
       Parcel: { title: "Linden Public Park", sub: "parcel · 4096 sq.m. · general rating",
         rows: [["OWNER", "Governor Linden"], ["PRIM USAGE", "1 240 / 1 875 prims (66%)"], ["AUDIO STREAM", "http://stream.sl-radio.net:8000/live"], ["FLAGS", "Voice Enabled · No Script Restrict · Edit Land"]] },
-      Transactions: { title: "L$ Balance: 4,250", sub: "last 30 days · 14 transactions",
+      // D290 (D252 piece 2e): the detail title reads the shared session
+      // balance too (s.payBalance), not the frozen 4,250 literal.
+      Transactions: { title: "L$ Balance: " + (s.payBalance == null ? "—" : s.payBalance.toLocaleString("en-US")), sub: "last 30 days · 14 transactions",
         rows: [["LAST PAYMENT", "+L$ 1,200 from Marlowe Quill"], ["TOTAL SPENT", "L$ 3,450 this month"], ["TOTAL EARNED", "L$ 8,900 this month"], ["FILTER", "All transactions"]] },
       "Mute List": { title: "Blocked Entities", sub: "6 blocked items · 3 residents · 3 objects",
         rows: [["SETTINGS", "Block text chat · voice · inventory offers"], ["LAST BLOCKED", "Spam Bot v4 (yesterday)"], ["STORAGE", "Synced with Second Life server"]] },

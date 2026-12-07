@@ -786,7 +786,12 @@ export const HEAD = (
   };
 };
 
-export const DETAIL = {
+// D290 (D252 piece 2e): DETAIL is a function of the session balance,
+// following the HEAD precedent above — the Transactions title reads the
+// live balance instead of the frozen 4,250 literal, so a confirmed
+// payment moves the detail pane with the pill, the subtitle and the
+// modal. Defaults keep the 4,250 seed when no state is passed.
+export const DETAIL = (lindenBalance = 4250, exchangeRate = 248.5) => ({
   Chat: {
     title: "Nyx Vaher · IM",
     sub: "online · Da Boom · voice off",
@@ -830,8 +835,16 @@ export const DETAIL = {
     ],
   },
   Transactions: {
-    title: "L$ Balance: 4,250 (~$17.10 USD)",
-    sub: "rate 1 USD = 248.5 L$ · 14 transactions in last 30 days",
+    title:
+      "L$ Balance: " +
+      lindenBalance.toLocaleString("en-US") +
+      " (~$" +
+      (lindenBalance / exchangeRate).toFixed(2) +
+      " USD)",
+    sub:
+      "rate 1 USD = " +
+      exchangeRate +
+      " L$ · 14 transactions in last 30 days",
     rows: [
       ["LAST PAYMENT", "+L$ 1,200 from Marlowe Quill"],
       ["TOTAL SPENT", "L$ 3,450 this month"],
@@ -868,7 +881,7 @@ export const DETAIL = {
       ["SCRIPTS", "1 204 running · 0.8ms frame time"],
     ],
   },
-};
+});
 
 // Builds the CARDS[scr] arrays exactly like the mockup, wiring each card's
 // actions to the same state transitions (dismiss/pin/toggleSetting/tab+screen

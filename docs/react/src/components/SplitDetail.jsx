@@ -21,7 +21,9 @@ export default function SplitDetail() {
 
   const isSplit = d.split && !isFloat && scr !== "Login";
   const isLoading = state?.cond === "loading";
-  const dd = DETAIL[scr];
+  // D290 (D252 piece 2e): DETAIL is a function of the session balance —
+  // the Transactions title reads it live, like the HEAD subtitle.
+  const dd = DETAIL(state?.lindenBalance, state?.exchangeRate)[scr];
   const paneMode = state?.paneMode || "both";
   const cyclePaneMode = actions.cyclePaneMode;
   const paneTitle =

@@ -3710,7 +3710,16 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   dead-pick defect (its BUY / CUSTOM AMOUNT picks never run, so the
   buy keypad is unreachable too) — queued, not fixed here. D289 (D252
   piece 2d) landed the live PayPrice fetch (per-object payPrice, above).
-  Queued: the vanilla balance unification with the Transactions subtitle.
+  D290 (D252 piece 2e) unified the vanilla balance: the Transactions HEAD
+  subtitle and the split-detail title now read the shared session balance
+  (s.payBalance) instead of the frozen 4,250 literals, and React's
+  DETAIL.Transactions title is live the same way — DETAIL is now a
+  function of (lindenBalance, exchangeRate), following the HEAD precedent
+  — so a confirmed payment moves every balance surface together (pill,
+  dialog, modal, subtitle, detail title). The vanilla subtitle keeps its
+  space-thousands form (4 150 after a L$ 100 payment); the USD
+  conversion React's subtitle carries stays a separate queued drift
+  (D281). D252 piece 2 is now CLOSED — the remainder list is empty.
   The console frame (sweep nav) has no 44px home for the pill — its
   telemetry segments are 16–22px — so the pill is not in the console
   chrome; that placement is a layout decision, not invented here.
