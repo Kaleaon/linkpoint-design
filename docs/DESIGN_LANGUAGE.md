@@ -3674,8 +3674,35 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   Kit", Confirmed, Bal: L$ 4,250, 14:32:07 — the receipt the
   Transactions screen asserts, TX-84920412, Today 14:32 SLT, Settled);
   a confirmed payment appends its own notice with its balance-after.
-  Queued: the SEND keypad's recipient picker, a live PayPrice fetch,
-  and the vanilla balance unification with the Transactions subtitle.
+  D288 (D252 piece 2c) landed the SEND keypad's recipient picker: the
+  picker is its own sheet, not a dialog — both renderers' dialog
+  buttons are toast-only by design (D237: SystemDialog dispatches
+  DIALOG_ACTION and never calls `b.pick`; the shared intentReducer
+  only toasts + closes), so a dialog cannot carry the per-resident
+  picks. The sheet lists the 6 friends in Friends order (Nyx +
+  Kit first — the recent recipients), each labelled with its
+  online/offline meta, 44px rows, D-pad / keyboard navigable, Escape /
+  RSK / CLOSE closes, LSK picks the focused row (vanilla) — the
+  recognition-pickers-and-palettes ladder (6 options = a visible list,
+  no filter, no free text). Picking a resident opens the amount step:
+  React's BlockKeypad, titled "SEND TO <name>" with the available
+  balance and presets 50 / 100 / 250 / 500 capped at the balance;
+  vanilla's confirmed modal directly, whose digits-only custom-amount
+  input is the amount step (vanilla has no BlockKeypad; T9 text entry
+  on flip). The keypad's confirm routes through the confirmed payment
+  modal (openPayment with the amount as preset) — the old keypad
+  confirm deducted the balance directly and notified "Sent L$ … to
+  recipient" with no recipient named and no confirmation step, a
+  one-tap send against the D252 rule; cancel returns to the picker.
+  Found in the same pass: React's sendLindenDollars dialog is REMOVED
+  — its PAY NYX / PAY KIT / CUSTOM AMOUNT picks never ran (same
+  toast-only cause), so the hero SEND L$ button led to a dead-end
+  dialog and the send keypad was unreachable; the picker sheet is now
+  the live entry point. The buyLindenDollars dialog carries the same
+  dead-pick defect (its BUY / CUSTOM AMOUNT picks never run, so the
+  buy keypad is unreachable too) — queued, not fixed here. Queued: a
+  live PayPrice fetch, and the vanilla balance unification with the
+  Transactions subtitle.
   The console frame (sweep nav) has no 44px home for the pill — its
   telemetry segments are 16–22px — so the pill is not in the console
   chrome; that placement is a layout decision, not invented here.

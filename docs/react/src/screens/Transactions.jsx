@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { FRIEND_ROWS } from "../data/content.js";
 import { subView } from "../theme/constants.js";
 import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
+import SendPicker from "../components/SendPicker.jsx";
 
 const TRANSACTIONS_DATA = [
   {
@@ -100,6 +102,9 @@ export default function Transactions() {
   // so this screen now reads it directly.
   const balance = state.lindenBalance;
   const [keypadConfig, setKeypadConfig] = useState(null);
+  // D288 (D252 piece 2c): the SEND recipient picker sheet — the 6
+  // friends in Friends order, Nyx + Kit first (the recent recipients).
+  const [sendPickerOpen, setSendPickerOpen] = useState(false);
 
   const filteredTx = TRANSACTIONS_DATA.filter((tx) => {
     if (curSub === "PAYMENTS" && tx.type !== "debit") return false;
@@ -174,24 +179,29 @@ export default function Transactions() {
     });
   };
 
-  const openSendKeypad = () => {
+  // D288 (D252 piece 2c): the SEND keypad, now recipient-aware. The
+  // picker names the recipient first; the keypad titles itself for
+  // them, and its confirm routes through the confirmed payment modal
+  // (openPayment with the amount as preset) — the old confirm deducted
+  // the balance directly and notified "Sent L$ … to recipient" with no
+  // recipient named and no confirmation step, a one-tap send against
+  // the D252 rule. Cancel returns to the picker, not out of the flow.
+  const openSendKeypad = (recipientName) => {
     setKeypadConfig({
-      title: "SEND LINDEN DOLLARS",
+      title: "SEND TO " + String(recipientName || "").toUpperCase(),
       subtitle: `Available Balance: L$ ${balance.toLocaleString()}`,
       systemCode: "FIN-01-SEND",
       initialValue: 100,
       presets: [50, 100, 250, 500],
       max: balance,
       onConfirm: (amt) => {
-        if (balance >= amt) {
-          actions.setLindenBalance((b) => b - amt);
-          actions.notify(`Sent L$ ${amt.toLocaleString()} to recipient`);
-          setKeypadConfig(null);
-        } else {
-          actions.notify("Insufficient L$ balance");
-        }
+        setKeypadConfig(null);
+        actions.openPayment({ kind: "resident", name: recipientName }, amt);
       },
-      onCancel: () => setKeypadConfig(null),
+      onCancel: () => {
+        setKeypadConfig(null);
+        setSendPickerOpen(true);
+      },
     });
   };
 
@@ -227,42 +237,16 @@ export default function Transactions() {
     });
   };
 
-  const sendLindenDollars = () => {
-    actions.setDialog({
-      icon: "send",
-      kind: "TRANSFER FUNDS",
-      title: "Send Linden Dollars",
-      body: "Send money to a resident currently in region or choose custom amount:",
-      meta: "Current Balance: L$ " + balance.toLocaleString(),
-      buttons: [
-        {
-          label: "PAY NYX VAHER (L$ 100)",
-          primary: true,
-          // D252 (P5): was a single-tap send that deducted the local
-          // balance and notified "Sent L$…" on click — Android's
-          // LindenPaymentModal forbids that. Now opens the two-step
-          // confirmed payment modal with the L$ 100 preset selected.
-          pick: () =>
-            actions.openPayment({ kind: "resident", name: "Nyx Vaher" }, 100),
-        },
-        {
-          label: "PAY KIT SANDALWOOD (L$ 250)",
-          // D252 (P5): same one-shot send as above — now the two-step
-          // modal with the L$ 250 preset selected.
-          pick: () =>
-            actions.openPayment(
-              { kind: "resident", name: "Kit Sandalwood" },
-              250
-            ),
-        },
-        {
-          label: "CUSTOM AMOUNT (KEYPAD)...",
-          pick: () => openSendKeypad(),
-        },
-        { label: "CANCEL", dim: true },
-      ],
-    });
-  };
+  // D288 (D252 piece 2c): sendLindenDollars is REMOVED — it was a
+  // setDialog object, and both renderers' dialog buttons are toast-only
+  // by design (D237: SystemDialog dispatches DIALOG_ACTION and never
+  // calls b.pick; the shared intentReducer only toasts + closes), so
+  // its PAY NYX / PAY KIT / CUSTOM AMOUNT picks never ran: the hero
+  // SEND L$ button led to a dead-end dialog, and the send keypad was
+  // unreachable. The live entry point is the SEND recipient picker
+  // sheet below (own sheet, real picks), and the two quick resident
+  // picks still live as working card actions in vanilla (D273) and as
+  // the picker's first two rows here.
 
   const totalCredit = TRANSACTIONS_DATA.filter(
     (tx) => tx.type === "credit"
@@ -364,7 +348,7 @@ export default function Transactions() {
 
             <KInteractive
               as="button"
-              onClick={sendLindenDollars}
+              onClick={() => setSendPickerOpen(true)}
               style={actBtn(false)}
               aria-label="Send Linden Dollars"
             >
@@ -763,7 +747,18 @@ export default function Transactions() {
         )}
       </div>
 
-      {/* Block-Matrix Numeric Keypad Modal */}
+      {/* SEND recipient picker sheet (D288) + Block-Matrix Numeric Keypad Modal */}
+      {sendPickerOpen && (
+        <SendPicker
+          open={sendPickerOpen}
+          recipients={FRIEND_ROWS}
+          onPick={(name) => {
+            setSendPickerOpen(false);
+            openSendKeypad(name);
+          }}
+          onCancel={() => setSendPickerOpen(false)}
+        />
+      )}
       {keypadConfig && <BlockKeypad {...keypadConfig} />}
     </div>
   );

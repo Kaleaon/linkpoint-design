@@ -3156,6 +3156,33 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     </div>
     </sc-if>
 
+    <!-- D288 (D252 piece 2c): the SEND recipient picker — its own sheet,
+         not a dialog (both renderers' dialog buttons are toast-only by
+         design, D237, so a dialog cannot carry the per-resident picks).
+         Same sheet shape as the destination menu (role=dialog,
+         aria-modal, focus trap, Escape, RSK closes, LSK picks the
+         focused row); the 6 friends in Friends order, Nyx + Kit first
+         (the recent recipients), each labelled with its online/offline
+         meta. Picking one opens the confirmed payment modal for that
+         resident — the modal's custom-amount input is the amount step. -->
+    <sc-if value="{{ sendPicker }}" hint-placeholder-val="{{ false }}">
+    <div data-send-picker role="dialog" aria-modal="true" aria-labelledby="sp-title" aria-describedby="sp-desc" tabindex="-1" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.62);display:flex;align-items:flex-end">
+      <div style="width:100%;max-height:82%;overflow-y:auto;background:var(--surf,#101A1C);border-top:1px solid var(--pri,#6CFF9A);border-radius:var(--rl,10px) var(--rl,10px) 0 0;padding:18px 16px 22px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+          <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">SEND LINDEN DOLLARS</span>
+          <span onClick="{{ closeSendPicker }}" role="button" tabindex="0" onKeyDown="{{ closeSendPickerKeyDown }}" aria-label="Close recipient picker" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">CLOSE</span>
+        </div>
+        <div id="sp-title" style="font:600 15px/1.35 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">Choose recipient</div>
+        <div id="sp-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">Pick who to send L$ to — the confirmed payment modal opens for the amount. D-pad moves · Center selects · RSK closes</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
+          <sc-for list="{{ sendPickerRows }}" as="m" hint-placeholder-count="6">
+            <div onClick="{{ m.pick }}" onKeyDown="{{ m.pickKeyDown }}" role="button" tabindex="0" data-recipient="{{ m.name }}" aria-label="Send L$ to {{ m.name }}" style="{{ m.style }}">{{ m.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
       <div style="{{ toastStyle }}">{{ toast }}</div>
     </sc-if>
@@ -4951,7 +4978,7 @@ class Component extends DCLogic {
     // D237 (F1 piece 3a): the flip screen stack (Back walks it), the LSK
     // destination menu, and the text-entry flag the soft-key bar labels
     // read. screenStack holds screens, oldest first, capped at 20.
-    screenStack: [], softKeyMenu: false, textEntry: false,
+    screenStack: [], softKeyMenu: false, sendPicker: false, textEntry: false,
     cDock: ["fly", "sit", "snap", "mini", "inv", "home", "ao", "sun"],
     flOpen: { Chat: true, Radar: true, Friends: true, Inventory: true, Map: true }, flMin: {}, flRect: {},
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
@@ -5550,6 +5577,10 @@ class Component extends DCLogic {
     if (this.state.uploadStudioOpen && !this.state.textEntry) { this.closeUploadStudio(); return; }
     if (this.state.dialog) { this.set("dialog", null); return; }
     if (this.state.softKeyMenu) { this.closeSoftKeyMenu(); return; }
+    // D288 (D252 piece 2c): RSK closes the SEND recipient picker — it
+    // is an overlay like the destination menu, never under the pay modal
+    // (picking a resident closes the picker and opens the modal).
+    if (this.state.sendPicker) { this.closeSendPicker(); return; }
     if (this.state.offlineAccountModal) { this.setState({ offlineAccountModal: false }); return; }
     if (this.state.hudPicker) { this.set("hudPicker", false); return; }
     if (this.state.targetPicker) { this.set("targetPicker", false); return; }
@@ -5677,11 +5708,33 @@ class Component extends DCLogic {
       if (first && typeof first.focus === "function") first.focus();
       return;
     }
+    // D288 (D252 piece 2c): LSK on the SEND recipient picker picks the
+    // focused row (same idiom as the destination menu) — the picker is
+    // its own sheet, not a dialog, so the dialog-primary branch above
+    // cannot carry it.
+    if (this.state.sendPicker) {
+      const sheet = document.querySelector('[data-send-picker]');
+      if (!sheet) return;
+      const ae = document.activeElement;
+      if (ae && sheet.contains(ae) && ae.getAttribute("data-recipient")) { ae.click(); return; }
+      const first = sheet.querySelector('[data-recipient]');
+      if (first && typeof first.focus === "function") first.focus();
+      return;
+    }
     if (this.state.textEntry) return;
     this.openSoftKeyMenu();
   }
   openSoftKeyMenu() { this.set("softKeyMenu", true); }
   closeSoftKeyMenu() { this.set("softKeyMenu", false); }
+  // D288 (D252 piece 2c): the SEND recipient picker — its own sheet, not
+  // a dialog: both renderers' dialog buttons are toast-only by design
+  // (D237), so a dialog cannot carry the per-resident picks. The picker
+  // lists the 6 friends (Nyx + Kit first — the recent recipients the
+  // send flow already offered); picking one opens the confirmed payment
+  // modal for that resident, whose custom-amount input is the amount
+  // step (vanilla has no BlockKeypad; T9 text entry on flip, D235).
+  openSendPicker() { this.set("sendPicker", true); }
+  closeSendPicker() { this.set("sendPicker", false); }
   // D252 (P5): the confirmed L$ payment modal. Objects simulate the
   // PayPriceReply fetch (Android's LaunchedEffect requestObjectPayPrice):
   // "loading" for ~600ms, then "ready" with the suggested custom amount
@@ -6350,6 +6403,29 @@ class Component extends DCLogic {
     }
     this.__menuWasOpen = open;
   }
+  // D288 (D252 piece 2c): the SEND recipient picker sheet — same focus
+  // contract as the destination menu (first row on open, return focus
+  // on close), so the D-pad walk starts on a row, not on the sheet.
+  sendPickerFocusSync() {
+    const open = !!this.state.sendPicker;
+    if (open && !this.__pickerWasOpen) {
+      this.__pickerTrigger = (typeof document !== "undefined") ? document.activeElement : null;
+      const schedule = (typeof requestAnimationFrame === "function") ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+      schedule(() => {
+        if (!this.state.sendPicker) return;
+        const sheet = document.querySelector('[data-send-picker]');
+        if (!sheet) return;
+        const first = sheet.querySelector('[data-recipient]');
+        if (first && typeof first.focus === "function") first.focus();
+        else if (typeof sheet.focus === "function") sheet.focus();
+      });
+    } else if (!open && this.__pickerWasOpen) {
+      const t = this.__pickerTrigger;
+      this.__pickerTrigger = null;
+      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    }
+    this.__pickerWasOpen = open;
+  }
   // D237: the soft-key bar's text-entry labels track real focus — focusin
   // fires on every focus move (target is the new element), focusout's
   // relatedTarget is where focus is going. Same INPUT/TEXTAREA/SELECT +
@@ -6619,6 +6695,8 @@ class Component extends DCLogic {
       else if (this.state.offlineAccountModal) { e.preventDefault(); e.stopPropagation(); this.setState({ offlineAccountModal: false }); }
       // D276 (B1 piece 2): Escape closes the open message-row ⋯ menu.
       else if (this.state.msgMenu) { e.preventDefault(); e.stopPropagation(); this.set("msgMenu", null); }
+      // D288 (D252 piece 2c): Escape closes the SEND recipient picker.
+      else if (this.state.sendPicker) { e.preventDefault(); e.stopPropagation(); this.closeSendPicker(); }
       return;
     }
     // D237: the trap also covers the LSK destination menu sheet — it
@@ -6629,7 +6707,7 @@ class Component extends DCLogic {
     // overlaps the system sheet (a chip click cannot reach through an
     // overlay), so the same query serves it. D253: the update sheet
     // joins the same rule — one overlay is ever open.
-    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.balOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
+    if (e.key === "Tab" && (this.state.dialog || this.state.softKeyMenu || this.state.sendPicker || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.balOpen || this.state.updateOpen || this.state.bugOpen || this.state.crashOpen || this.state.uploadStudioOpen)) {
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return;
       const focusables = this.dialogFocusables(dlg);
@@ -6719,8 +6797,8 @@ class Component extends DCLogic {
     if (typeof document === "undefined") return null;
     // D248: the bind sheet carries role="dialog" too, so the D-pad walk
     // scopes to it while a bind is open. D252: the payment modal too.
-    // D253: the update modal too.
-    if (this.state.dialog || this.state.softKeyMenu || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen) {
+    // D253: the update modal too. D288: the SEND recipient picker too.
+    if (this.state.dialog || this.state.softKeyMenu || this.state.sendPicker || this.state.bindTarget || this.state.bindConflict || this.state.payOpen || this.state.updateOpen) {
       const dlg = document.querySelector('[role="dialog"]');
       if (dlg) return dlg;
     }
@@ -6983,7 +7061,7 @@ class Component extends DCLogic {
       btn.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }
-  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); this.crashPromptSync(); }
+  componentDidUpdate() { this.icons(); this.dialogFocusSync(); this.softKeyMenuFocusSync(); this.sendPickerFocusSync(); this.screenStackSync(); this.scrollReset(); this.scrollActiveTab(); this.scrollActiveTile(); this.scrollLoginConnect(); this.crashPromptSync(); }
   // Render each glyph INSIDE its <i> instead of letting lucide replace the node —
   // replacement detaches the element React owns, so a changed icon name never repaints.
   icons() {
@@ -7655,11 +7733,14 @@ class Component extends DCLogic {
       Transactions: [
         // D273 (D252 piece 2a): the send entry point — React sendLindenDollars
         // dialog has no vanilla twin, so the two resident PAY picks live as
-        // card actions here (same labels and presets as React); the custom
-        // amount keypad pick is the queued SEND keypad recipient picker.
+        // card actions here (same labels and presets as React); D288
+        // (D252 piece 2c) adds the third pick — the SEND keypad recipient
+        // picker, a sheet listing all 6 friends, whose pick opens the
+        // confirmed modal for a custom amount.
         { sub: ["ALL", "PAYMENTS"], icon: "send", title: "Send Linden Dollars", body: "Send money to a resident — the confirmed payment modal opens, never a one-tap send.",
           actions: [{ label: "PAY NYX VAHER (L$ 100)", primary: true, pick: () => this.openPay({ kind: "resident", name: "Nyx Vaher" }, 100) },
-            { label: "PAY KIT SANDALWOOD (L$ 250)", pick: () => this.openPay({ kind: "resident", name: "Kit Sandalwood" }, 250) }] },
+            { label: "PAY KIT SANDALWOOD (L$ 250)", pick: () => this.openPay({ kind: "resident", name: "Kit Sandalwood" }, 250) },
+            { label: "CUSTOM AMOUNT (KEYPAD)...", pick: () => this.openSendPicker() }] },
         { sub: ["ALL"], icon: "arrow-down-left", title: "Received L$ 1,200", right: "5h ago", body: "From Marlowe Quill for “Roof Kit”", style: { borderColor: V.ok } },
         { sub: ["ALL", "PAYMENTS"], icon: "arrow-up-right", title: "Paid L$ 350", right: "Yesterday", body: "To Bay City Land Co. for Parcel Rent", style: { borderColor: V.sec } },
         { sub: ["ALL", "PAYMENTS"], icon: "arrow-up-right", title: "Paid L$ 500", right: "Sep 12", body: "To Kit Sandalwood for Sculpted Light Rig" },
@@ -8838,6 +8919,7 @@ class Component extends DCLogic {
     const dlgPrimary = dlg ? (dlg.buttons || []).find(b => b.primary) : null;
     const bindPrimary = bindDialog ? (bindDialog.buttons || []).find(b => b.primary) : null;
     const softKeys = s.softKeyMenu ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
+      : s.sendPicker ? { lsk: "SELECT", center: "OK", rsk: "CLOSE" }
       : (pay && !s.textEntry) ? { lsk: pay.isConfirm ? "BACK" : "REVIEW", center: "OK", rsk: "CANCEL" }
       : bindDialog ? { lsk: bindPrimary ? bindPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
       : dlg ? { lsk: dlgPrimary ? dlgPrimary.label : "SELECT", center: "OK", rsk: "CANCEL" }
@@ -8851,6 +8933,19 @@ class Component extends DCLogic {
       pick: () => { this.closeSoftKeyMenu(); this.goScreen(n.id); },
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSoftKeyMenu(); this.goScreen(n.id); } },
       style: { flex: "none", display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px solid " + (n.id === scr ? V.pri : V.outv), borderRadius: V.rs, font: "600 12px/1 " + t.font, letterSpacing: ".14em", color: n.id === scr ? V.pri : V.ink, cursor: "pointer", background: n.id === scr ? "rgba(108,255,154,.08)" : "transparent" },
+    }));
+    // D288 (D252 piece 2c): the SEND recipient picker rows — the 6
+    // friends in Friends order (Nyx + Kit first: the recent recipients),
+    // each labelled with its online/offline meta so the choice is
+    // recognition, not recall (recognition-pickers-and-palettes: 6
+    // options = a visible list, no filter, no free text). Picking one
+    // closes the picker and opens the confirmed payment modal for that
+    // resident — the modal's custom-amount input is the amount step.
+    const sendPickerRows = friendRows.map(([n, m]) => ({
+      name: n, label: n + " · " + m,
+      pick: () => { this.closeSendPicker(); this.openPay({ kind: "resident", name: n }); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSendPicker(); this.openPay({ kind: "resident", name: n }); } },
+      style: { flex: "none", display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px solid " + V.outv, borderRadius: V.rs, font: "600 12px/1 " + t.font, letterSpacing: ".14em", color: V.ink, cursor: "pointer", background: "transparent" },
     }));
 
     const detail = {
@@ -10582,6 +10677,10 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       isKeypad: !!d.keypad, softKeys, softKeyMenu: s.softKeyMenu, softKeyMenuRows,
       closeSoftKeyMenu: () => this.closeSoftKeyMenu(),
       closeSoftKeyMenuKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSoftKeyMenu(); } },
+      // D288 (D252 piece 2c): SEND recipient picker sheet.
+      sendPicker: s.sendPicker, sendPickerRows,
+      closeSendPicker: () => this.closeSendPicker(),
+      closeSendPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSendPicker(); } },
       // The world view gets the whole frame: nav collapses to a floating button so
       // the scene is never boxed in by a rail or a tab bar.
       navItems,
