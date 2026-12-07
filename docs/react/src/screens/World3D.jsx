@@ -4321,7 +4321,12 @@ export default function World3D() {
         ) : null}
       </KInteractive>
 
-      <VirtualJoystick />
+      {/* D307: the touch-only joystick is hidden on the keypad device —
+          on the 320x404 flip scene it overlapped the AO panel by
+          6,944px^2 (d307 probe) and its drag surface is dead weight
+          without touch; flip movement stays on the pad grid below,
+          which gains the chevrons' Enter/Space handling here. */}
+      {!DEVICES[state.device]?.keypad && <VirtualJoystick />}
       <div
         style={{
           position: "absolute",
@@ -5185,6 +5190,27 @@ export default function World3D() {
                       : actions.cHold(p.k)
                   }
                   onTouchEnd={() => p.k !== "cam" && actions.holdEnd()}
+                  // D307: the pad grid is the flip device's movement
+                  // control once the joystick hides there, so the four
+                  // direction buttons take the chevrons' Enter/Space
+                  // handling (hold on keydown, release on keyup). The
+                  // cam cell keeps its pointer-only toggle: the joystick
+                  // has no camera control to mirror.
+                  onKeyDown={(e) => {
+                    if (p.k === "cam") return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      actions.cHold(p.k);
+                    }
+                  }}
+                  onKeyUp={(e) => {
+                    if (p.k === "cam") return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (actions.holdEnd) actions.holdEnd();
+                      actions.cHold("");
+                    }
+                  }}
                   aria-label={
                     p.k === "cam" ? "Toggle camera mode" : `Move ${p.k}`
                   }

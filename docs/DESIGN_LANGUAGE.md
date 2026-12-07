@@ -2513,7 +2513,12 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   Home indicator only by accident of the mockup canvas. In landscape
   the Dynamic Island / sensor housing intrudes from one side: the
   joystick mirrors to the clear side and no primary control sits in
-  the housing's shadow (A.1).
+  the housing's shadow (A.1). On the flip keypad device the joystick
+  is hidden entirely (D307): on the 320×404 flip scene it overlapped
+  the AO panel by 6,944px², and its drag surface is dead weight
+  without touch — flip movement stays on the move pad / pad grid,
+  whose direction buttons take the chevrons' Enter/Space handling so
+  the D-pad can hold a direction.
 - **HUD panels** (`HUDS` in `theme/constants.js:477` — AO, Combat
   Meter, Bento Hands, Dance HUD, Vehicle Control) carry absolute
   mockup-canvas positions (e.g. meter `x: 12, y: 96` top-left;

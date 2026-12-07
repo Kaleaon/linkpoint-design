@@ -1248,6 +1248,12 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <sc-if value="{{ gestureCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ gestureCount }}</span></sc-if>
               </div>
 
+              <!-- D307: the touch-only joystick is hidden on the keypad
+                   device — on the 320x404 flip scene it overlapped the AO
+                   panel by 6,944px^2 (d307 probe) and its drag surface is
+                   dead weight without touch; flip movement stays on the
+                   move pad (vanilla console scene) / pad grid (React). -->
+              <sc-if value="{{ ! isKeypad }}" hint-placeholder-val="{{ true }}">
               <div style="position:absolute;left:14px;bottom:72px;width:112px;height:112px">
                 <div style="position:absolute;inset:0;border:1px solid var(--outv,#365047);border-radius:50%;background:var(--surf,#101A1C);opacity:.8"></div>
                 <div style="position:absolute;left:50%;top:5px;transform:translateX(-50%);color:var(--pri,#6CFF9A)"><i data-lucide="chevron-up" style="width:24px;height:24px"></i></div>
@@ -1255,6 +1261,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <div style="position:absolute;top:50%;left:5px;transform:translateY(-50%);color:var(--pri,#6CFF9A)"><i data-lucide="chevron-left" style="width:24px;height:24px"></i></div>
                 <div style="position:absolute;top:50%;right:5px;transform:translateY(-50%);color:var(--pri,#6CFF9A)"><i data-lucide="chevron-right" style="width:24px;height:24px"></i></div>
               </div>
+              </sc-if>
               <div style="position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px">
                 <div style="width:46px;height:46px;border-radius:var(--rs,4px);background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;color:var(--pri,#6CFF9A)"><i data-lucide="arrow-up-from-line" style="width:20px;height:20px"></i></div>
                 <div style="width:46px;height:46px;border-radius:var(--rs,4px);background:var(--surf,#101A1C);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;color:var(--pri,#6CFF9A)"><i data-lucide="arrow-down-from-line" style="width:20px;height:20px"></i></div>
