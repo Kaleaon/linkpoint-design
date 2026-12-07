@@ -4916,7 +4916,11 @@ class Component extends DCLogic {
     // fetch fails); payPriceFailedOnce is the session's name-keyed set
     // of objects whose first fetch already failed.
     payOpen: false, payTarget: null, payStep: "entry", payPreset: null, payCustom: "", payNote: "",
-    payBalance: 4250, payPriceState: "ready", payError: null, payPriceFailedOnce: {},
+    // D293 (D281): exchangeRate is the LindeX benchmark rate (L$ per USD,
+    // React useAppState.js:720 default) — the Transactions subtitle/detail
+    // USD figures and the balance-sync notices read it, so one rate drives
+    // every surface instead of a fourth hardcoded 248.5 literal.
+    payBalance: 4250, exchangeRate: 248.5, payPriceState: "ready", payError: null, payPriceFailedOnce: {},
     // D274 (D252 piece 2b): the session payment-notice log Android's
     // BalanceAndPaymentsDialog reads (LindenPaymentModal.kt at
     // f1b4c402). Seeded with the session's latest receipt — the
@@ -5816,7 +5820,7 @@ class Component extends DCLogic {
     this.notify((blocked ? "Unblocked " : "Blocked ") + name);
   }
   openMsgProfile(name) { this.setState({ msgMenu: null }); this.set("chip", name); this.goScreen("Profile"); }
-  refreshBalance() { const fmt = (n) => "L$ " + Number(n).toLocaleString("en-US"); this.notify("Balance synced: " + fmt(this.state.payBalance) + " (~$" + (this.state.payBalance / 248.5).toFixed(2) + " USD)"); }
+  refreshBalance() { const fmt = (n) => "L$ " + Number(n).toLocaleString("en-US"); this.notify("Balance synced: " + fmt(this.state.payBalance) + " (~$" + (this.state.payBalance / (this.state.exchangeRate ?? 248.5)).toFixed(2) + " USD)"); }
   // D252 (P5): after a step change the focused button unmounts, so focus
   // the new step's data-primary button (Review on ENTRY, Back on
   // CONFIRM) instead of dropping focus to the body.
@@ -7295,7 +7299,10 @@ class Component extends DCLogic {
       // session balance (s.payBalance), not the frozen 4,250 literal —
       // React's HEAD already computes it live (content.js:781). The
       // space-thousands form is the vanilla HEAD-row convention.
-      Transactions: ["L$ TRANSACTIONS", "> balance L$ " + (s.payBalance == null ? "—" : s.payBalance.toLocaleString("en-US").replace(/,/g, " ")) + " · 14 in the last 30 days"],
+      // D293 (D281): the subtitle also carries the USD conversion React's
+      // HEAD has — (~$X.XX USD) at the session exchange rate — closing
+      // the D281 drift; the L$ figure keeps the space-thousands form.
+      Transactions: ["L$ TRANSACTIONS", "> balance L$ " + (s.payBalance == null ? "—" : s.payBalance.toLocaleString("en-US").replace(/,/g, " ") + " (~$" + (s.payBalance / (s.exchangeRate ?? 248.5)).toFixed(2) + " USD)") + " · 14 in the last 30 days"],
       "Mute List": ["MUTE LIST", "> 6 blocked · 3 residents / 3 objects"],
       "3D View": ["", ""], Login: ["", ""],
     };
@@ -8179,8 +8186,8 @@ class Component extends DCLogic {
         isObject,
         ownerName: isObject ? (tgt.owner || "—") : null,
         balanceText: s.payBalance == null ? "L$ —" : fmt(s.payBalance),
-        refreshPick: () => this.notify("Balance synced: " + fmt(s.payBalance) + " (~$" + (s.payBalance / 248.5).toFixed(2) + " USD)"),
-        refreshKeyDown: kd(() => this.notify("Balance synced: " + fmt(s.payBalance) + " (~$" + (s.payBalance / 248.5).toFixed(2) + " USD)")),
+        refreshPick: () => this.notify("Balance synced: " + fmt(s.payBalance) + " (~$" + (s.payBalance / (s.exchangeRate ?? 248.5)).toFixed(2) + " USD)"),
+        refreshKeyDown: kd(() => this.notify("Balance synced: " + fmt(s.payBalance) + " (~$" + (s.payBalance / (s.exchangeRate ?? 248.5)).toFixed(2) + " USD)")),
         isLoading: isObject && s.payPriceState === "loading",
         isFailed: isObject && s.payPriceState === "failed",
         isNotPayable: isObject && s.payPriceState === "notpayable",
@@ -9000,7 +9007,10 @@ class Component extends DCLogic {
         rows: [["OWNER", "Governor Linden"], ["PRIM USAGE", "1 240 / 1 875 prims (66%)"], ["AUDIO STREAM", "http://stream.sl-radio.net:8000/live"], ["FLAGS", "Voice Enabled · No Script Restrict · Edit Land"]] },
       // D290 (D252 piece 2e): the detail title reads the shared session
       // balance too (s.payBalance), not the frozen 4,250 literal.
-      Transactions: { title: "L$ Balance: " + (s.payBalance == null ? "—" : s.payBalance.toLocaleString("en-US")), sub: "last 30 days · 14 transactions",
+      // D293 (D281): the title also carries React DETAIL's USD figure and
+      // the sub its rate line ("rate 1 USD = 248.5 L$ · ...") — the same
+      // D281 drift as the HEAD subtitle, same fix, same rate.
+      Transactions: { title: "L$ Balance: " + (s.payBalance == null ? "—" : s.payBalance.toLocaleString("en-US") + " (~$" + (s.payBalance / (s.exchangeRate ?? 248.5)).toFixed(2) + " USD)"), sub: "rate 1 USD = " + (s.exchangeRate ?? 248.5) + " L$ · 14 transactions in last 30 days",
         rows: [["LAST PAYMENT", "+L$ 1,200 from Marlowe Quill"], ["TOTAL SPENT", "L$ 3,450 this month"], ["TOTAL EARNED", "L$ 8,900 this month"], ["FILTER", "All transactions"]] },
       "Mute List": { title: "Blocked Entities", sub: "6 blocked items · 3 residents · 3 objects",
         rows: [["SETTINGS", "Block text chat · voice · inventory offers"], ["LAST BLOCKED", "Spam Bot v4 (yesterday)"], ["STORAGE", "Synced with Second Life server"]] },
