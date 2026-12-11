@@ -363,7 +363,7 @@ export default function FloatersDesktop() {
                   justifyContent: "center",
                   font: "600 8px/1 " + t.dfont,
                 }}
-                aria-label="Toggle Mode"
+                aria-label={`${state.cCam === "ORBIT" ? "ORB" : "LOOK"}, toggle camera mode`}
               >
                 {state.cCam === "ORBIT" ? "ORB" : "LOOK"}
               </button>

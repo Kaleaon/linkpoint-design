@@ -1073,10 +1073,47 @@ async function taskA11yAudit() {
 
           const issues = [];
           const interactiveSelector =
-            'button, [role="button"], a[href], input, select, textarea, [tabindex]';
+            'button, [role="button"], [role="tab"], a[href], input, select, textarea, [tabindex]';
           const interactiveElements = Array.from(
             document.querySelectorAll(interactiveSelector)
           );
+
+          function normalizeLabelText(str) {
+            if (typeof str !== "string") return "";
+            return str
+              .toLowerCase()
+              .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+          }
+
+          function getVisibleTextExcludingHidden(node) {
+            if (!node) return "";
+            if (node.nodeType === 3) {
+              return node.textContent || "";
+            }
+            if (node.nodeType !== 1) return "";
+            const tag = node.tagName.toLowerCase();
+            if (
+              tag === "script" ||
+              tag === "style" ||
+              tag === "noscript" ||
+              tag === "svg"
+            ) {
+              return "";
+            }
+            if (node.getAttribute("aria-hidden") === "true") {
+              return "";
+            }
+            const style = window.getComputedStyle(node);
+            if (style.display === "none" || style.visibility === "hidden") {
+              return "";
+            }
+            return Array.from(node.childNodes)
+              .map(getVisibleTextExcludingHidden)
+              .filter(Boolean)
+              .join(" ");
+          }
 
           let auditedNodes = 0;
 
@@ -1108,6 +1145,37 @@ async function taskA11yAudit() {
                 snippet: el.outerHTML.slice(0, 80),
                 message: `Interactive element <${el.tagName.toLowerCase()}> lacks accessible name (aria-label, text content, title, or alt)`,
               });
+            }
+
+            // WCAG 2.2 SC 2.5.3 Label in Name check
+            const tagName = el.tagName.toLowerCase();
+            if (
+              ariaLabel &&
+              tagName !== "select" &&
+              tagName !== "input" &&
+              tagName !== "textarea" &&
+              role !== "group" &&
+              role !== "region" &&
+              role !== "main" &&
+              role !== "dialog" &&
+              role !== "combobox" &&
+              role !== "listbox" &&
+              role !== "textbox"
+            ) {
+              const rawVisible = getVisibleTextExcludingHidden(el).trim();
+              const normalizedVisible = normalizeLabelText(rawVisible);
+              const normalizedAriaLabel = normalizeLabelText(ariaLabel);
+              if (
+                normalizedVisible &&
+                !normalizedAriaLabel.includes(normalizedVisible)
+              ) {
+                issues.push({
+                  type: "wcag-label-in-name",
+                  element: el.tagName.toLowerCase(),
+                  snippet: el.outerHTML.slice(0, 120),
+                  message: `WCAG 2.2 SC 2.5.3 Label in Name violation: aria-label "${ariaLabel}" does not contain visible text "${rawVisible}"`,
+                });
+              }
             }
 
             // Tabindex check

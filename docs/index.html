@@ -96,7 +96,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
    track itself is the focusable element, so the focus ring stays on it. */
 [role="switch"]::after{content:"";position:absolute;inset:-10px -2px}
 /* D40: the login logo-animation toggle keeps its ~85x19 visual pill, but the hit area is expanded to ~85x45 via ::after (house 44px floor). The toggle is position:absolute, so the ::after has its containing block; the halo spills 13px above/below into non-interactive space (decorative gradient strips above, the role=img logo below) and 0px sideways. */
-[aria-label="Toggle logo animation"]::after{content:"";position:absolute;inset:-13px 0}
+[aria-label$="toggle logo animation"]::after{content:"";position:absolute;inset:-13px 0}
 /* D73: the worn-HUD picker DONE and target-picker CLOSE labels keep their
    11px micro-label visuals, but the hit area is expanded to >=44x44 via
    ::after (house 44px floor). The labels are position:relative spans, so the
@@ -300,16 +300,16 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             </sc-for>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px">
-            <div onMouseDown="{{ flyUpDown }}" onMouseUp="{{ flyRelease }}" onMouseLeave="{{ flyRelease }}" role="button" tabindex="0" aria-label="Fly Up" onKeyDown="{{ flyUpDownKeyDown }}" onKeyUp="{{ flyReleaseKeyUp }}" style="{{ cfFly.up }}">UP</div>
-            <div onMouseDown="{{ flyDnDown }}" onMouseUp="{{ flyRelease }}" onMouseLeave="{{ flyRelease }}" role="button" tabindex="0" aria-label="Fly Down" onKeyDown="{{ flyDnDownKeyDown }}" onKeyUp="{{ flyReleaseKeyUp }}" style="{{ cfFly.dn }}">DN</div>
-            <div onClick="{{ toggleRun }}" role="button" tabindex="0" aria-label="Toggle run" onKeyDown="{{ toggleRunKeyDown }}" style="{{ cfFly.run }}">RUN</div>
-            <div onClick="{{ togglePad }}" role="button" tabindex="0" aria-label="Hide move pad" onKeyDown="{{ togglePadKeyDown }}" style="{{ cfFly.hide }}">HIDE</div>
+            <div onMouseDown="{{ flyUpDown }}" onMouseUp="{{ flyRelease }}" onMouseLeave="{{ flyRelease }}" role="button" tabindex="0" aria-label="UP, fly up" onKeyDown="{{ flyUpDownKeyDown }}" onKeyUp="{{ flyReleaseKeyUp }}" style="{{ cfFly.up }}">UP</div>
+            <div onMouseDown="{{ flyDnDown }}" onMouseUp="{{ flyRelease }}" onMouseLeave="{{ flyRelease }}" role="button" tabindex="0" aria-label="DN, fly down" onKeyDown="{{ flyDnDownKeyDown }}" onKeyUp="{{ flyReleaseKeyUp }}" style="{{ cfFly.dn }}">DN</div>
+            <div onClick="{{ toggleRun }}" role="button" tabindex="0" aria-label="RUN, toggle run" onKeyDown="{{ toggleRunKeyDown }}" style="{{ cfFly.run }}">RUN</div>
+            <div onClick="{{ togglePad }}" role="button" tabindex="0" aria-label="HIDE, hide move pad" onKeyDown="{{ togglePadKeyDown }}" style="{{ cfFly.hide }}">HIDE</div>
           </div>
         </div>
         </sc-if>
 
         <sc-if value="{{ cfPadShut }}" hint-placeholder-val="{{ false }}">
-          <div onClick="{{ togglePad }}" role="button" tabindex="0" aria-label="Show move pad" onKeyDown="{{ togglePadKeyDown }}" style="{{ cfPadShow }}">MOVE PAD</div>
+          <div onClick="{{ togglePad }}" role="button" tabindex="0" aria-label="MOVE PAD, show move pad" onKeyDown="{{ togglePadKeyDown }}" style="{{ cfPadShow }}">MOVE PAD</div>
         </sc-if>
       </div>
       </sc-if>
@@ -338,7 +338,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         <div onClick="{{ endEdit }}" onKeyDown="{{ endEditKeyDown }}" role="button" tabindex="0" aria-label="End edit" style="{{ cfScrim }}"></div>
         <div style="{{ cfEditStrip }}">
           <span>DOCK EDIT — MINUS REMOVES, PLUS ADDS</span>
-          <span onClick="{{ endEdit }}" onKeyDown="{{ endEditKeyDown }}" role="button" tabindex="0" aria-label="Finish editing dock" style="{{ cfEditDone }}">DONE</span>
+          <span onClick="{{ endEdit }}" onKeyDown="{{ endEditKeyDown }}" role="button" tabindex="0" aria-label="DONE, finish editing dock" style="{{ cfEditDone }}">DONE</span>
         </div>
       </sc-if>
     </div>
@@ -360,7 +360,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         </div>
         <div style="display:grid;grid-template-columns:repeat(3, 24px);gap:3px;justify-content:center">
           <button type="button" onClick="{{ camOrbitUp }}" style="{{ camHudGridBtnStyle }}" aria-label="Orbit Up">▲</button>
-          <button type="button" onClick="{{ camModeToggle }}" style="{{ camHudModeBtnStyle }}" aria-label="Toggle Mode">{{ camModeText }}</button>
+          <button type="button" onClick="{{ camModeToggle }}" style="{{ camHudModeBtnStyle }}" aria-label="{{ camModeText }}, toggle camera mode">{{ camModeText }}</button>
           <button type="button" onClick="{{ camOrbitDown }}" style="{{ camHudGridBtnStyle }}" aria-label="Orbit Down">▼</button>
           <button type="button" onClick="{{ camOrbitLeft }}" style="{{ camHudGridBtnStyle }}" aria-label="Orbit Left">◄</button>
           <button type="button" onClick="{{ camReset }}" style="{{ camHudGridBtnStyle }}" aria-label="Reset View">↺</button>
@@ -400,7 +400,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         <div onClick="{{ tk.pick }}" onKeyDown="{{ tk.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ tk.label }}" style="{{ tk.style }}">{{ tk.label }}</div>
       </sc-for>
       <div style="flex:1;min-width:8px"></div>
-      <div onClick="{{ toggleCamHud }}" onKeyDown="{{ toggleCamHudKeyDown }}" style="{{ camHudBtnStyle }}" role="button" tabindex="0" aria-label="Toggle Camera HUD">
+      <div onClick="{{ toggleCamHud }}" onKeyDown="{{ toggleCamHudKeyDown }}" style="{{ camHudBtnStyle }}" role="button" tabindex="0" aria-label="CAM HUD, toggle camera HUD">
         <i data-lucide="video" style="width:12px;height:12px;flex:none"></i>
         <span>CAM HUD</span>
       </div>
@@ -464,7 +464,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           <sc-if value="{{ isPivotHead }}" hint-placeholder-val="{{ false }}">
           <div style="flex:none;padding:14px 0 2px 16px;display:flex;align-items:baseline;gap:22px;overflow:hidden">
             <span style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink,#F0F8FF)">{{ pivotTitle }}</span>
-            <span onClick="{{ pivotNextPick }}" onKeyDown="{{ pivotNextKeyDown }}" role="button" tabindex="0" aria-label="Next screen" style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4;cursor:pointer">{{ pivotNext }}</span>
+            <span onClick="{{ pivotNextPick }}" onKeyDown="{{ pivotNextKeyDown }}" role="button" tabindex="0" aria-label="{{ pivotNext }}, next screen" style="flex:none;font:300 40px/1 var(--dfont,'Open Sans');color:var(--ink2,#B8CAD6);opacity:.4;cursor:pointer">{{ pivotNext }}</span>
           </div>
           <div style="flex:none;padding:2px 16px 10px;font:300 12px/1.4 var(--font,'Open Sans');color:var(--ink2,#B8CAD6)">{{ subtitle }}</div>
           </sc-if>
@@ -557,7 +557,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div onClick="{{ ch.pick }}" role="button" tabindex="0" aria-label="{{ ch.ariaLabel }}" onKeyDown="{{ ch.pickKey }}" style="{{ ch.style }}">
                 <span style="{{ ch.dot }}"></span>
                 <span style="font:400 12px/1 var(--font,'JetBrains Mono');white-space:nowrap">{{ ch.name }}</span>
-                <sc-if value="{{ ch.badge }}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--font,'JetBrains Mono')">{{ ch.badge }}</span></sc-if>
+                <sc-if value="{{ ch.badge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--font,'JetBrains Mono')">{{ ch.badge }}</span></sc-if>
               </div>
             </sc-for>
           </div>
@@ -792,7 +792,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 
               <div onClick="{{ openHudPicker }}" onKeyDown="{{ openHudPickerKeyDown }}" style="{{ hudBtnStyle }}" role="button" aria-label="Open HUD picker" tabindex="0">
                 <i data-lucide="layers" style="width:21px;height:21px"></i>
-                <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
+                <sc-if value="{{ hudCount }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ hudCountStyle }}">{{ hudCount }}</span></sc-if>
               </div>
 
               <div style="position:absolute;left:14px;bottom:72px;width:112px;height:112px">
@@ -883,8 +883,8 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </div>
               <div style="display:flex;gap:8px;padding:14px 16px">
-                <div onClick="{{ profileIm }}" onKeyDown="{{ profileImKeyDown }}" role="button" tabindex="0" aria-label="Send IM" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;cursor:pointer"><i data-lucide="message-square" style="width:16px;height:16px"></i>IM</div>
-                <div onClick="{{ profileOfferTp }}" onKeyDown="{{ profileOfferTpKeyDown }}" role="button" tabindex="0" aria-label="Offer Teleport" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;cursor:pointer"><i data-lucide="zap" style="width:16px;height:16px"></i>OFFER TP</div>
+                <div onClick="{{ profileIm }}" onKeyDown="{{ profileImKeyDown }}" role="button" tabindex="0" aria-label="IM, send message" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;cursor:pointer"><i data-lucide="message-square" style="width:16px;height:16px"></i>IM</div>
+                <div onClick="{{ profileOfferTp }}" onKeyDown="{{ profileOfferTpKeyDown }}" role="button" tabindex="0" aria-label="OFFER TP, offer teleport" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;cursor:pointer"><i data-lucide="zap" style="width:16px;height:16px"></i>OFFER TP</div>
                 <div onClick="{{ profileMore }}" onKeyDown="{{ profileMoreKeyDown }}" style="width:44px;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);display:flex;align-items:center;justify-content:center;cursor:pointer" role="button" aria-label="More options" tabindex="0"><i data-lucide="more-horizontal" style="width:18px;height:18px"></i></div>
               </div>
               <sc-for list="{{ profileBlocks }}" as="pb" hint-placeholder-count="3">
@@ -904,7 +904,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                     <div style="font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;color:var(--pri,#6CFF9A)">LOCAL GRID ENGINE</div>
                     <div style="font:700 15px/1.3 var(--dfont,'JetBrains Mono');margin-top:4px;color:var(--ink,#D7F5E6)">OpenSim Local Server</div>
                   </div>
-                  <div onClick="{{ toggleOfflineGrid }}" onKeyDown="{{ toggleOfflineGridKeyDown }}" style="padding:8px 14px;border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer;background:var(--pri,#6CFF9A);color:var(--onpri,#03240F)" role="button" aria-label="Toggle grid status" tabindex="0">
+                  <div onClick="{{ toggleOfflineGrid }}" onKeyDown="{{ toggleOfflineGridKeyDown }}" style="padding:8px 14px;border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer;background:var(--pri,#6CFF9A);color:var(--onpri,#03240F)" role="button" aria-label="{{ offlineToggleAria }}" tabindex="0">
                     <sc-if value="{{ offlineRunning }}" hint-placeholder-val="{{ true }}">STOP GRID</sc-if>
                     <sc-if value="{{ offlineStopped }}" hint-placeholder-val="{{ false }}">START GRID</sc-if>
                   </div>
@@ -947,7 +947,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <div style="font:600 11px/1.3 var(--font,'JetBrains Mono')">{{ oarFile }}</div>
                   <div style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:2px">Region: {{ oarRegionName }} · Loc: &lt;{{ oarCoords }}&gt; · {{ oarPrims }} prims</div>
                 </div>
-                <div onClick="{{ importOarBackup }}" onKeyDown="{{ importOarBackupKeyDown }}" style="height:44px;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;cursor:pointer" role="button" aria-label="Import OAR" tabindex="0">
+                <div onClick="{{ importOarBackup }}" onKeyDown="{{ importOarBackupKeyDown }}" style="height:44px;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.16em;cursor:pointer" role="button" aria-label="IMPORT OAR BACKUP" tabindex="0">
                   <i data-lucide="download-cloud" style="width:16px;height:16px"></i>IMPORT OAR BACKUP
                 </div>
               </div>
@@ -982,7 +982,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <div style="height:8px;border-radius:4px;background:var(--bg,#0A1112);overflow:hidden;margin-bottom:10px;border:1px solid var(--outv,#365047)">
                   <div style="{{ cacheGaugeStyle }}"></div>
                 </div>
-                <div onClick="{{ clearOfflineCache }}" onKeyDown="{{ clearOfflineCacheKeyDown }}" style="height:44px;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);background:var(--surf2,#1B2A2D);color:var(--err,#FF6C6C);display:flex;align-items:center;justify-content:center;font:700 10.5px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer" role="button" aria-label="Clear cache" tabindex="0">CLEAR OFFLINE CACHE</div>
+                <div onClick="{{ clearOfflineCache }}" onKeyDown="{{ clearOfflineCacheKeyDown }}" style="height:44px;border-radius:var(--rs,4px);border:1px solid var(--outv,#365047);background:var(--surf2,#1B2A2D);color:var(--err,#FF6C6C);display:flex;align-items:center;justify-content:center;font:700 10.5px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer" role="button" aria-label="CLEAR OFFLINE CACHE" tabindex="0">CLEAR OFFLINE CACHE</div>
               </div>
             </div>
           </sc-if>
@@ -1063,7 +1063,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div style="position:relative;padding:20px 16px 12px;display:flex;flex-direction:column;align-items:center">
                 <!-- Refined Linkpoint Logo Section with Animated / Static Toggle -->
                 <div style="width:100%;max-width:240px;position:relative;display:flex;flex-direction:column;align-items:center">
-                  <div style="position:absolute;right:0;top:-10px;display:flex;align-items:center;gap:4px;font:600 9px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;background:var(--surf,#101A1C);padding:4px 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);z-index:2" onClick="{{ toggleLogoAnim }}" onKeyDown="{{ toggleLogoAnimKeyDown }}" role="button" tabindex="0" aria-label="Toggle logo animation">
+                  <div style="position:absolute;right:0;top:-10px;display:flex;align-items:center;gap:4px;font:600 9px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;background:var(--surf,#101A1C);padding:4px 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);z-index:2" onClick="{{ toggleLogoAnim }}" onKeyDown="{{ toggleLogoAnimKeyDown }}" role="button" tabindex="0" aria-label="{{ logoAnimAria }}">
                     <i data-lucide="sparkles" style="width:11px;height:11px;color:var(--pri,#6CFF9A)"></i>
                     <sc-if value="{{ logoAnim }}" hint-placeholder-val="{{ true }}"><span>ANIMATED</span></sc-if>
                     <sc-if value="{{ !logoAnim }}" hint-placeholder-val="{{ false }}"><span>STATIC</span></sc-if>
@@ -1487,7 +1487,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                           <input value="{{ addGridHostVal }}" onChange="{{ addGridHostPick }}" placeholder="login URI (e.g. login.example.com:8002)" aria-label="Login URI" style="{{ addGridInputStyle }}" />
                           <div style="display:flex;gap:6px;margin-top:8px">
                             <div onClick="{{ cancelAddGrid }}" onKeyDown="{{ cancelAddGridKeyDown }}" role="button" tabindex="0" aria-label="Cancel adding grid" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 0;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC);cursor:pointer">CANCEL</div>
-                            <div onClick="{{ saveCustomGrid }}" onKeyDown="{{ saveCustomGridKeyDown }}" role="button" tabindex="0" aria-label="Save custom grid" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 0;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">ADD GRID</div>
+                            <div onClick="{{ saveCustomGrid }}" onKeyDown="{{ saveCustomGridKeyDown }}" role="button" tabindex="0" aria-label="ADD GRID, save custom grid" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 0;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);font:600 10px/1 var(--font,'JetBrains Mono');letter-spacing:.14em;cursor:pointer">ADD GRID</div>
                           </div>
                         </div>
                       </sc-if>
@@ -1503,7 +1503,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ loginOfflineHint }}</div>
                   </sc-if>
                   <div onClick="{{ loginBtnPick }}" onKeyDown="{{ loginBtnKeyDown }}" role="button" tabindex="0" aria-label="{{ loginBtnLabel }}" style="{{ loginBtnStyle }}"><i data-lucide="power" style="width:16px;height:16px"></i>{{ loginBtnLabel }}</div>
-                  <div onClick="{{ loginSettingsPick }}" onKeyDown="{{ loginSettingsKeyDown }}" role="button" tabindex="0" aria-label="Open Settings" style="margin-top:6px;height:44px;border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;cursor:pointer"><i data-lucide="settings" style="width:16px;height:16px"></i>SETTINGS</div>
+                  <div onClick="{{ loginSettingsPick }}" onKeyDown="{{ loginSettingsKeyDown }}" role="button" tabindex="0" aria-label="SETTINGS, open viewer settings" style="margin-top:6px;height:44px;border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;cursor:pointer"><i data-lucide="settings" style="width:16px;height:16px"></i>SETTINGS</div>
                   <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--err,#CF6679);margin-top:6px;border:1px solid var(--err,#CF6679);border-radius:var(--rs,4px);padding:6px">&gt; {{ loginError }}</div>
                   </sc-if>
@@ -1688,10 +1688,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     <sc-if value="{{ isTabs }}" hint-placeholder-val="{{ true }}">
     <div style="{{ tabBarStyle }}">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
-        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.label }}" style="{{ n.tabStyle }}">
+        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.ariaLabel }}" style="{{ n.tabStyle }}">
           <i data-lucide="{{ n.icon }}" style="width:22px;height:22px"></i>
           <span style="font:600 9px/1 var(--font,'JetBrains Mono');letter-spacing:.14em">{{ n.label }}</span>
-          <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:24%;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ n.badge }}</span></sc-if>
+          <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:2px;right:24%;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ n.badge }}</span></sc-if>
         </div>
       </sc-for>
     </div>
@@ -2824,7 +2824,9 @@ class Component extends DCLogic {
       : { flex: "none", display: "flex", background: V.surf, borderTop: "1px solid " + V.outv, padding: "6px 0 10px" };
     const tileBase = { flex: 1, height: "62px", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "7px", cursor: "pointer", background: V.surf, color: V.ink };
     const navItems = nvList.map(n => ({
-      label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge, pick: () => this.set("screen", n.id),
+      label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge,
+      ariaLabel: n.badge ? n.label + ", " + n.badge + " unread" : n.label,
+      pick: () => this.set("screen", n.id),
       railStyle: M(railBase, sel(n.id) ? { background: V.priC, color: V.onpriC } : null),
       tabStyle: M(M(tabBase, pipTabKey), sel(n.id) ? (isPipboy ? pipTabOn : { color: V.pri }) : null),
       tileStyle: M(tileBase, sel(n.id) ? { background: V.pri, color: V.onpri } : null),
@@ -2917,15 +2919,18 @@ class Component extends DCLogic {
     // "ALL (n)" opens the searchable picker for starting a thread with someone not
     // already a chip — the chip row only ever shows existing IM/Group threads.
     const allContacts = friendRows.length + groupChips.length;
-    const chips = LK.chips !== false && scr === "Chat" && chipList.length ? chipList.map(n => ({
-      name: n, pick: () => this.set("chip", n), badge: n === "Kit Sandalwood" ? 2 : 0,
-      ariaLabel: "Chat with " + n,
-      pickKey: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("chip", n); } },
-      dot: { width: "8px", height: "8px", borderRadius: "4px", flex: "none", background: n === "Nyx Vaher" ? V.ok : V.ink2, ...(activeChip === n ? { boxShadow: "0 0 0 1px " + V.onpriC } : null) },
-      style: M(chipBase, activeChip === n ? { borderColor: V.pri, background: V.priC, color: V.onpriC } : null),
-    })).concat([{
+    const chips = LK.chips !== false && scr === "Chat" && chipList.length ? chipList.map(n => {
+      const badge = n === "Kit Sandalwood" ? 2 : 0;
+      return {
+        name: n, pick: () => this.set("chip", n), badge,
+        ariaLabel: badge ? n + ", " + badge + " unread" : n,
+        pickKey: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("chip", n); } },
+        dot: { width: "8px", height: "8px", borderRadius: "4px", flex: "none", background: n === "Nyx Vaher" ? V.ok : V.ink2, ...(activeChip === n ? { boxShadow: "0 0 0 1px " + V.onpriC } : null) },
+        style: M(chipBase, activeChip === n ? { borderColor: V.pri, background: V.priC, color: V.onpriC } : null),
+      };
+    }).concat([{
       name: "ALL (" + allContacts + ")", pick: () => this.openSearch("Chat"), badge: 0,
-      ariaLabel: "View all " + allContacts + " contacts",
+      ariaLabel: "ALL (" + allContacts + "), view all contacts",
       pickKey: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openSearch("Chat"); } },
       dot: { width: "8px", height: "8px", borderRadius: "4px", flex: "none", background: V.pri },
       style: M(chipBase, { borderStyle: "dashed" }),
@@ -4342,7 +4347,7 @@ closeNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
         letterSpacing: ".06em", color: V.ink2 },
       rScopeLabel: objMode ? "objects by distance" : "nearest " + rSrc[0][1] + "m \u00b7 " + bandName(rSrc[0][1]).toLowerCase(),
       isChat: scr === "Chat" && norm, isFriends: scr === "Friends" && norm, isRadar: scr === "Radar" && norm, isMap: scr === "Map" && norm,
-      isWorld: scr === "3D View" && norm, isTree: scr === "Inventory" && norm, isProfile: scr === "Profile" && norm, isLogin: scr === "Login", logoAnim: s.logoAnim !== false, toggleLogoAnim: () => this.setState(st => ({ logoAnim: !st.logoAnim })),
+      isWorld: scr === "3D View" && norm, isTree: scr === "Inventory" && norm, isProfile: scr === "Profile" && norm, isLogin: scr === "Login", logoAnim: s.logoAnim !== false, logoAnimAria: (s.logoAnim !== false ? "ANIMATED" : "STATIC") + ", toggle logo animation", toggleLogoAnim: () => this.setState(st => ({ logoAnim: !st.logoAnim })),
 toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState(st => ({ logoAnim: !this.state.logoAnim })); } },
       isCards: !!CARDS[scr] && norm, cards,
       msgs, regions, invTree: invTreeVisible,
@@ -4533,6 +4538,7 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
       offlineSub: curSub,
       offlineRunning: s.offlineRunning !== false,
       offlineStopped: s.offlineRunning === false,
+      offlineToggleAria: (s.offlineRunning !== false ? "STOP GRID" : "START GRID") + ", toggle grid status",
       offlineUserFullName: ((s.offlineUser && s.offlineUser.firstName) || "Jane") + " " + ((s.offlineUser && s.offlineUser.lastName) || "Doe"),
       offlineStatusText: s.offlineRunning !== false ? "ONLINE · 127.0.0.1:9000" : "OFFLINE · Server stopped",
       offlineStatusStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10.5px/1 " + t.font, background: s.offlineRunning !== false ? V.priC : (V.err || "#FF6C6C"), color: s.offlineRunning !== false ? (V.onpriC || "#FFFFFF") : (V.onerr || "#FFFFFF") },

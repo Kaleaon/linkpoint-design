@@ -62,7 +62,7 @@ export default function VoiceChatBar({
       {/* Left: Mode toggle & Mic icon */}
       <KInteractive
         onClick={cycleMode}
-        label={`Toggle voice mode: currently ${modeLabel}`}
+        label={`${modeLabel}, toggle voice mode`}
         style={{
           display: "flex",
           alignItems: "center",
@@ -146,7 +146,7 @@ export default function VoiceChatBar({
           onMouseLeave={() => setIsPttHeld(false)}
           onTouchStart={() => setIsPttHeld(true)}
           onTouchEnd={() => setIsPttHeld(false)}
-          label="Push to talk button"
+          label="HOLD TO TALK, push to talk"
           style={{
             minHeight: "40px",
             padding: "0 14px",
@@ -165,7 +165,11 @@ export default function VoiceChatBar({
       ) : (
         <KInteractive
           onClick={cycleMode}
-          label="Quick mute switch"
+          label={
+            voiceMode === "muted"
+              ? "UNMUTE, open microphone"
+              : "MUTE, silence microphone"
+          }
           style={{
             minHeight: "40px",
             padding: "0 10px",

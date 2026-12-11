@@ -473,11 +473,7 @@ export default function Chat() {
             type="button"
             data-testid="toggle-roster-btn"
             onClick={() => setRosterOpen((prev) => !prev)}
-            aria-label={
-              rosterOpen
-                ? "Close participant roster drawer"
-                : "Open participant roster drawer"
-            }
+            aria-label={`ROSTER, ${onlineCount} online`}
             aria-expanded={rosterOpen}
             style={{
               flex: "none",
@@ -498,6 +494,7 @@ export default function Chat() {
             <Icon name="users" size={14} />
             <span>ROSTER</span>
             <span
+              aria-hidden="true"
               style={{
                 font: "600 9px/1 " + t.mfont,
                 padding: "2px 5px",

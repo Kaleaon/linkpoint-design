@@ -69,7 +69,7 @@ export default function ChipRow({ style }) {
               <Tab
                 key={n}
                 index={index}
-                aria-label={`Chat with ${n}`}
+                aria-label={badge > 0 ? `${n}, ${badge} unread` : n}
                 style={{
                   ...chipBase,
                   ...(active
@@ -103,6 +103,7 @@ export default function ChipRow({ style }) {
                 </span>
                 {badge ? (
                   <span
+                    aria-hidden="true"
                     style={{
                       minWidth: "18px",
                       height: "18px",
@@ -129,7 +130,7 @@ export default function ChipRow({ style }) {
         onClick={() => actions.openSearch("Chat")}
         role="button"
         tabIndex={0}
-        aria-label={`View all ${allContacts} contacts`}
+        aria-label={`ALL (${allContacts}), view all contacts`}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();

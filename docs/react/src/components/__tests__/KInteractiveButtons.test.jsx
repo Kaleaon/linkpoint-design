@@ -167,4 +167,77 @@ describe("KInteractive & Standard Button Controls Accessibility", () => {
     const orbitUp = screen.getByRole("button", { name: "Orbit Up" });
     expect(orbitUp.tagName).toBe("BUTTON");
   });
+
+  it("warns in development mode when label or aria-label omits visible child text (SC 2.5.3)", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      render(
+        <>
+          <KInteractive label="Quick mute switch">UNMUTE</KInteractive>
+          <KInteractive aria-label="Save preferences">
+            <span>SAVE CHANGES</span>
+          </KInteractive>
+        </>
+      );
+
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+      expect(warnSpy.mock.calls[0][0]).toMatch(/SC 2\.5\.3/i);
+      expect(warnSpy.mock.calls[0][0]).toContain("Quick mute switch");
+      expect(warnSpy.mock.calls[0][0]).toContain("UNMUTE");
+      expect(warnSpy.mock.calls[1][0]).toContain("Save preferences");
+      expect(warnSpy.mock.calls[1][0]).toContain("SAVE CHANGES");
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("does not warn when accessible name contains visible text or ignores aria-hidden badges", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      render(
+        <>
+          <KInteractive label="SAVE CHANGES, viewer preferences">
+            <span>SAVE CHANGES</span>
+          </KInteractive>
+          <KInteractive aria-label="ROSTER, 3 online">
+            <span>ROSTER</span>
+            <span aria-hidden="true">3</span>
+          </KInteractive>
+          <KInteractive aria-label="ADD FRIEND, find residents">
+            <span>ADD FRIEND...</span>
+          </KInteractive>
+        </>
+      );
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("wires optional description prop to aria-describedby without altering accessible name", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      render(
+        <KInteractive
+          label="HOLD TO TALK"
+          description="Hold button to transmit voice in push-to-talk mode"
+        >
+          HOLD TO TALK
+        </KInteractive>
+      );
+
+      const btn = screen.getByRole("button", { name: "HOLD TO TALK" });
+      const describedById = btn.getAttribute("aria-describedby");
+      expect(describedById).toBeTruthy();
+      const descEl = document.getElementById(describedById);
+      expect(descEl).toBeTruthy();
+      expect(descEl.textContent).toBe(
+        "Hold button to transmit voice in push-to-talk mode"
+      );
+      expect(warnSpy).not.toHaveBeenCalled();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
 });

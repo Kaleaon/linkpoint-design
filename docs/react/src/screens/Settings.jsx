@@ -117,7 +117,7 @@ export default function Settings() {
           as="button"
           onClick={() => actions.notify("Preferences saved to local storage")}
           style={actBtn(true)}
-          aria-label="Save preferences"
+          aria-label="SAVE CHANGES, viewer preferences"
         >
           <Icon name="save" size={13} />
           <span>SAVE CHANGES</span>

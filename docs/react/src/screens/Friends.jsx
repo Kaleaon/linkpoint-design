@@ -206,7 +206,7 @@ export default function Friends() {
               actions.setTab("Search", "FRIENDS");
             }}
             style={actBtn(true)}
-            aria-label="Find and add residents"
+            aria-label="ADD FRIEND, find residents"
           >
             <Icon name="user-plus" size={14} />
             <span>ADD FRIEND...</span>
@@ -481,7 +481,7 @@ export default function Friends() {
                       gap: "4px",
                       font: "600 10px/1 " + t.mfont,
                     }}
-                    aria-label="Toggle see online right"
+                    aria-label="ONLINE, toggle see online right"
                   >
                     <Icon name="eye" size={12} />
                     <span>ONLINE</span>
@@ -507,7 +507,7 @@ export default function Friends() {
                       gap: "4px",
                       font: "600 10px/1 " + t.mfont,
                     }}
-                    aria-label="Toggle see on map right"
+                    aria-label="MAP, toggle see on map right"
                   >
                     <Icon name="map-pin" size={12} />
                     <span>MAP</span>
@@ -538,7 +538,7 @@ export default function Friends() {
                       gap: "4px",
                       font: "600 10px/1 " + t.mfont,
                     }}
-                    aria-label="Toggle edit objects right"
+                    aria-label="EDIT, toggle edit objects right"
                   >
                     <Icon name="edit" size={12} />
                     <span>EDIT</span>
@@ -562,7 +562,7 @@ export default function Friends() {
                     as="button"
                     onClick={() => startIM(f)}
                     style={actBtn(true)}
-                    aria-label={`Instant Message ${f.name}`}
+                    aria-label={`IM ${f.name}`}
                   >
                     <Icon name="message-square" size={13} />
                     <span>IM</span>
@@ -574,7 +574,7 @@ export default function Friends() {
                     as="button"
                     onClick={() => offerTeleport(f)}
                     style={actBtn(false)}
-                    aria-label={`Offer teleport to ${f.name}`}
+                    aria-label={`OFFER TELEPORT to ${f.name}`}
                   >
                     <Icon name="send" size={13} />
                     <span>OFFER TELEPORT</span>
@@ -588,7 +588,7 @@ export default function Friends() {
                     actions.setScreen("Profile");
                   }}
                   style={actBtn(false)}
-                  aria-label={`View profile for ${f.name}`}
+                  aria-label={`PROFILE for ${f.name}`}
                 >
                   <Icon name="user" size={13} />
                   <span>PROFILE</span>
@@ -618,7 +618,7 @@ export default function Friends() {
                     })
                   }
                   style={actBtn(false)}
-                  aria-label={`Pay ${f.name}`}
+                  aria-label={`PAY L$ to ${f.name}`}
                 >
                   <Icon name="banknote" size={13} />
                   <span>PAY L$...</span>
