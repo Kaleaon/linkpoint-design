@@ -6,13 +6,7 @@
     "description": "Eames-era warmth: teal, mustard and burnt orange on warm cream",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "classic",
-      "light",
-      "warm",
-      "50s",
-      "retro"
-    ],
+    "tags": ["classic", "light", "warm", "50s", "retro"],
     "createdAt": "2026-12-03T21:00:00.000Z",
     "updatedAt": "2026-12-03T21:00:00.000Z"
   },
@@ -45,7 +39,7 @@
     "scrim": "#000000",
     "inverseSurface": "#2E2A24",
     "inverseOnSurface": "#F7F1E3",
-    "inversePrimary": "#14665E"
+    "inversePrimary": "#659B96"
   },
   "effects": {
     "metallic": {

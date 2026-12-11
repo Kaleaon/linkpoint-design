@@ -6,13 +6,7 @@
     "description": "Vault blue and safety yellow: corporate post-apocalypse",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "sci-fi",
-      "dark",
-      "blue",
-      "yellow",
-      "retro-future"
-    ],
+    "tags": ["sci-fi", "dark", "blue", "yellow", "retro-future"],
     "createdAt": "2026-12-03T21:00:00.000Z",
     "updatedAt": "2026-12-03T21:00:00.000Z"
   },
@@ -32,7 +26,7 @@
     "onSecondaryContainer": "#CFE6FF",
     "tertiary": "#FFD23F",
     "onTertiary": "#1A1400",
-    "tertiaryContainer": "#8A6D00",
+    "tertiaryContainer": "#7A5F00",
     "onTertiaryContainer": "#FFF3C4",
     "background": "#0A1A33",
     "onBackground": "#FFF3C4",
@@ -40,7 +34,7 @@
     "onSurface": "#FFF3C4",
     "surfaceVariant": "#16386B",
     "onSurfaceVariant": "#D9C98A",
-    "outline": "#4A6FA5",
+    "outline": "#6E95CE",
     "outlineVariant": "#3D6499",
     "scrim": "#000000",
     "inverseSurface": "#FFF3C4",

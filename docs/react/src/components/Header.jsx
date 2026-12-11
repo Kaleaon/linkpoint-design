@@ -41,8 +41,7 @@ export default function Header() {
       return <SweepHead title={title} subtitle={subtitle} scr={scr} />;
     return null;
   }
-  if (headLook === "pivot")
-    return <PivotHeader subtitle={subtitle} />;
+  if (headLook === "pivot") return <PivotHeader subtitle={subtitle} />;
   if (headLook === "rule")
     return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
   if (headLook === "editorial")
@@ -255,32 +254,27 @@ function SweepHead({ title, subtitle, scr }) {
         ) : null}
         {headerIcons
           ? headerIcons.map((hi) => (
-              <span
+              <KInteractive
+                as="button"
                 key={hi.icon}
                 onClick={hi.pick}
-                role="button"
-                tabIndex={0}
-                aria-label={hi.label}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    hi.pick();
-                  }
-                }}
+                label={hi.label}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: "26px",
-                  height: "18px",
-                  background: V.sec,
-                  color: V.bg,
-                  borderRadius: "9px",
+                  width: "44px",
+                  height: "44px",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.surf,
+                  color: V.pri,
                   cursor: "pointer",
+                  flex: "none",
                 }}
               >
-                <Icon name={hi.icon} size={13} />
-              </span>
+                <Icon name={hi.icon} size={18} />
+              </KInteractive>
             ))
           : null}
         <span
@@ -402,21 +396,14 @@ function RuleHead({ title, subtitle, scr }) {
             )}
             {headerIcons &&
               headerIcons.map((hi) => (
-                <div
+                <KInteractive
+                  as="button"
                   key={hi.icon}
                   onClick={hi.pick}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      hi.pick();
-                    }
-                  }}
-                  role="button"
-                  aria-label={hi.label}
-                  tabIndex={0}
+                  label={hi.label}
                   style={{
-                    width: "32px",
-                    height: "32px",
+                    width: "44px",
+                    height: "44px",
                     border: "1px solid " + V.outv,
                     borderRadius: "0px",
                     background: V.surf,
@@ -427,8 +414,8 @@ function RuleHead({ title, subtitle, scr }) {
                     cursor: "pointer",
                   }}
                 >
-                  <Icon name={hi.icon} size={15} />
-                </div>
+                  <Icon name={hi.icon} size={18} />
+                </KInteractive>
               ))}
           </div>
         )}
@@ -538,21 +525,14 @@ function EditorialHead({ title, subtitle, scr }) {
             )}
             {headerIcons &&
               headerIcons.map((hi) => (
-                <div
+                <KInteractive
+                  as="button"
                   key={hi.icon}
                   onClick={hi.pick}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      hi.pick();
-                    }
-                  }}
-                  role="button"
-                  aria-label={hi.label}
-                  tabIndex={0}
+                  label={hi.label}
                   style={{
-                    width: "32px",
-                    height: "32px",
+                    width: "44px",
+                    height: "44px",
                     border: "1px solid " + V.outv,
                     borderRadius: "2px",
                     background: V.surf,
@@ -563,8 +543,8 @@ function EditorialHead({ title, subtitle, scr }) {
                     cursor: "pointer",
                   }}
                 >
-                  <Icon name={hi.icon} size={15} />
-                </div>
+                  <Icon name={hi.icon} size={18} />
+                </KInteractive>
               ))}
           </div>
         )}

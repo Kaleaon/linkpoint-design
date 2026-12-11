@@ -6,11 +6,7 @@
     "description": "Royal purple background with elegant silver metallic accents",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "metallic",
-      "royal",
-      "dark"
-    ],
+    "tags": ["metallic", "royal", "dark"],
     "createdAt": "2026-02-15T20:42:39.611Z",
     "updatedAt": "2026-11-25T00:00:00.000Z"
   },
@@ -38,7 +34,7 @@
     "onSurface": "#F0EBFF",
     "surfaceVariant": "#3D2F5C",
     "onSurfaceVariant": "#C8BFE6",
-    "outline": "#74658E",
+    "outline": "#8A7DA0",
     "outlineVariant": "#4D3F66",
     "scrim": "#000000",
     "inverseSurface": "#F0EBFF",

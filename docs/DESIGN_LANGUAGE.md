@@ -73,20 +73,20 @@ already breaks a 4px grid, so 4px was never the house base (D68). New
 work should land on a rung; an off-grid value needs a per-pack or
 micro-chrome reason, recorded where it lives.
 
-| Token      | Value | Live use                                                                 |
-| ---------- | ----- | ------------------------------------------------------------------------ |
-| `space.0`  | 0px   | Flush / no gap (Press, Rules packs)                                      |
-| `space.1`  | 2px   | Tiles pack gap; form-field micro gaps                                    |
-| `space.2`  | 4px   | Cyberpunk pack gap                                                       |
+| Token      | Value | Live use                                                                    |
+| ---------- | ----- | --------------------------------------------------------------------------- |
+| `space.0`  | 0px   | Flush / no gap (Press, Rules packs)                                         |
+| `space.1`  | 2px   | Tiles pack gap; form-field micro gaps                                       |
+| `space.2`  | 4px   | Cyberpunk pack gap                                                          |
 | `space.3`  | 6px   | Near-modal gap (65 vanilla / 180 React, second only to 8px); Sweep pack gap |
-| `space.4`  | 8px   | The modal value in both renderers (81 vanilla / 186 React)               |
-| `space.5`  | 10px  | `V.pad` low end; Material 3 pack gap                                     |
-| `space.6`  | 12px  | Modern Glass pack gap                                                    |
-| `space.7`  | 14px  | `V.pad` high end                                                         |
-| `space.8`  | 16px  | Utility `.gap16`                                                         |
-| `space.9`  | 20px  | Extended rung, attested in both renderers                                |
-| `space.10` | 24px  | Extended rung, attested vanilla; utility `.gap24`                        |
-| `space.11` | 32px  | Extended rung, attested React                                            |
+| `space.4`  | 8px   | The modal value in both renderers (81 vanilla / 186 React)                  |
+| `space.5`  | 10px  | `V.pad` low end; Material 3 pack gap                                        |
+| `space.6`  | 12px  | Modern Glass pack gap                                                       |
+| `space.7`  | 14px  | `V.pad` high end                                                            |
+| `space.8`  | 16px  | Utility `.gap16`                                                            |
+| `space.9`  | 20px  | Extended rung, attested in both renderers                                   |
+| `space.10` | 24px  | Extended rung, attested vanilla; utility `.gap24`                           |
+| `space.11` | 32px  | Extended rung, attested React                                               |
 
 Named exceptions — live, deliberate, not rungs, and not to be "fixed"
 into the scale without touching their component: the shell pair 26px /
@@ -380,28 +380,28 @@ palette applies over any variation.
 
 The 13 variations sit on 4 navigation models — TABS (8 variations),
 RAIL (3), SWEEP (1), TILES (1). Do not confuse the two axes: the
-nav model is *how you move* (tabs / rail / sweep / tiles); the
-variation is the *named look* (Terminal, LCARS, Metro, …). An
+nav model is _how you move_ (tabs / rail / sweep / tiles); the
+variation is the _named look_ (Terminal, LCARS, Metro, …). An
 earlier revision of this section listed 9 items that mixed the two
 axes, lumped Frutiger Aero and Modern Glass into one "Aero Glass"
 item, and counted Floaters Desktop as a variation — it is not one
 (see §4.5).
 
-| Variation | Nav model | Corner | Density | Motion | Font / display font | Card / head / segment |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Terminal** (`terminal`) | TABS | SHARP (`4px`) | COMPACT | STANDARD | JetBrains Mono / JetBrains Mono | box / stack / fill |
-| **Pip-Boy** (`pipboy`) | TABS | SHARP (`2px`) | COMFORTABLE | STANDARD | Share Tech Mono / Share Tech Mono | box / stack / fill |
-| **Press** (`press`) | TABS | SHARP (`2px`) | COMFORTABLE | STANDARD | Source Serif 4 / Jost | quiet / editorial / text |
-| **Material3** (`material3`) | TABS | ROUNDED (`12–24px`) | STANDARD | STANDARD | Roboto / Roboto | tonal / stack / fill |
-| **Frutiger Aero** (`frutiger_aero`) | TABS | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD | Nunito Sans / Nunito Sans | soft / stack / fill |
-| **Modern Glass** (`modern_glass`) | TABS | ROUNDED (`14–22px`) | STANDARD | EXPRESSIVE | SF Pro / SF Pro | soft / stack / fill |
-| **Brutalist** (`brutalist`) | TABS | SHARP (`0px`) | COMPACT | STANDARD | Arial / Courier New | box / stack / text |
-| **Skeuomorph** (`skeuomorph`) | TABS | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD | Helvetica Neue / Helvetica Neue | soft / stack / fill |
-| **Art Deco** (`art_deco`) | RAIL | SHARP (`0px`) | COMPACT | STANDARD | Jost / Jost | rule / rule / text |
-| **Cyberpunk** (`cyberpunk`) | RAIL | SHARP (`0px`) | COMPACT | EXPRESSIVE | JetBrains Mono / JetBrains Mono | chamfer / sweep / fill |
-| **Swiss Grid** (`swiss`) | RAIL | SHARP (`0px`) | STANDARD | STANDARD | Helvetica Neue / Helvetica Neue | rule / stack / text |
-| **LCARS** (`lcars`) | SWEEP | PILLED (`999px`) | COMPACT | STANDARD | Nunito Sans / Antonio | cap / sweep / fill |
-| **Metro** (`metro`) | TILES | SHARP (`0px`) | COMFORTABLE | STANDARD | Segoe UI, Open Sans / Segoe UI, Open Sans | flat / pivot / pivot |
+| Variation                           | Nav model | Corner              | Density     | Motion     | Font / display font                       | Card / head / segment    |
+| ----------------------------------- | --------- | ------------------- | ----------- | ---------- | ----------------------------------------- | ------------------------ |
+| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | COMPACT     | STANDARD   | JetBrains Mono / JetBrains Mono           | box / stack / fill       |
+| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Share Tech Mono / Share Tech Mono         | box / stack / fill       |
+| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Source Serif 4 / Jost                     | quiet / editorial / text |
+| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | STANDARD    | STANDARD   | Roboto / Roboto                           | tonal / stack / fill     |
+| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                 | soft / stack / fill      |
+| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                           | soft / stack / fill      |
+| **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                       | box / stack / text       |
+| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue           | soft / stack / fill      |
+| **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                               | rule / rule / text       |
+| **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono           | chamfer / sweep / fill   |
+| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue           | rule / stack / text      |
+| **LCARS** (`lcars`)                 | SWEEP     | PILLED (`999px`)    | COMPACT     | STANDARD   | Nunito Sans / Antonio                     | cap / sweep / fill       |
+| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans | flat / pivot / pivot     |
 
 ### 4.1 TABS variations — Terminal, Pip-Boy, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
 
@@ -452,16 +452,17 @@ ordered by the grid, nothing decorative.
 
 Full-bleed console frame following authentic Michael Okuda LCARS
 design rules, elevating beyond base Ktheme's flat rail treatment:
-   - **Upper Swoop & Tangent Elbow**: Frame thickness never repeats at the next turn; the upper horizontal bar (`cfBar`) swoops with a top-left pill curvature, bridges across a uniform 4px gap (`cfBarGap`) into a dedicated end cap pill (`cfBarEnd`) with registry plate (`cfPlate`).
-   - **Concentric Arc Tangency**: The inner elbow curve (`cfCurveFill` + `cfCurveCut`) and the inner content frame share a mathematically exact center with uniform 4px spacing (`C.cur - C.rad = C.gap`).
-   - **Dedicated Elbow Arm (`cfArm`)**: Displays the primary console registry code (`LCARS 4701`).
-   - **Flush Rail Sub-Segments**: Buttons are bars whose thickness varies at every turn with rounded caps only at bar terminations.
-   - **Adaptive Rail Fit** (Nov 30, 2026): the rail must fit its column at every device size. The natural wide pattern totals ~904px against a ~690px tablet column — L$, MUTED and MORE rendered off-device and unreachable. `fitRail`/`fitRailHeights` now scale the pattern's heights together into the column budget (`cf().availH`), preserving the *relative* thickness variation; gaps shrink 4→2px and the arm 42→28px only if scaling alone is not enough, and the terminator absorbs slack with `minHeight: 0` instead of adding a fixed 26px. Floors: 36px per segment (30px last resort), 24px per sub-segment (22px last resort) — below the 44px touch ideal, a deliberate trade: a slightly shorter segment you can reach beats a 44px segment rendered off-screen. Where the pattern fits naturally (phones), it renders untouched.
-   - **Fixed Registry Plate**: the plate (`4471-00`) is a fixed identifier, vertically centred in its end cap and layered above the scene. It was previously derived from the telemetry tick (renumbering every second) and bottom-anchored (digits half-clipped by the scene panel).
-   - **Okuda Three-Tier Typography Scale**: Bold Main Title (`Antonio` condensed 24-36px), Normal supporting telemetry strip (`PING`, `SPEED`, `LAG` or `LOC`, `HEIGHT`, `RESPONSE`), and micro alphanumeric status codes (`01-4471`, `02-4488`) at ≥85% opacity — at 55% they washed out on light segments.
-   - **Bounded Parallax 3D Viewport**: two hill layers move at two rates (0.45× far, 1× near) from a heading wrapped to [-180, 180) and scaled to ±40px (`parShift`), so the scene starts near centre and can never slide past the layers' overhang. The previous `-cHdg × 0.9` formula started the scene ~193px off-centre and accumulated without bound. In-world interactive Firestorm dock buttons with long-press edit mode and movement pad.
-   - **Light-Palette Overlay Rule**: in-scene controls (region chip, move pad, dock) must survive light palettes (Paper & Ink, Solarpunk Civic) whose sky/ground sit a shade off `surf2`. The region chip inverts (`ink` ground, `bg` text) and pad/dock bases take the saturated frame tints (`sec`/`sec2`) when the palette is light-flagged.
-   - **Desktop Floater Integration (`isSweepDesk`)**: Window headers feature the asymmetric LCARS cap badge (`LCARS` / `SYS`) and `22px 22px 14px 14px` corner radii.
+
+- **Upper Swoop & Tangent Elbow**: Frame thickness never repeats at the next turn; the upper horizontal bar (`cfBar`) swoops with a top-left pill curvature, bridges across a uniform 4px gap (`cfBarGap`) into a dedicated end cap pill (`cfBarEnd`) with registry plate (`cfPlate`).
+- **Concentric Arc Tangency**: The inner elbow curve (`cfCurveFill` + `cfCurveCut`) and the inner content frame share a mathematically exact center with uniform 4px spacing (`C.cur - C.rad = C.gap`).
+- **Dedicated Elbow Arm (`cfArm`)**: Displays the primary console registry code (`LCARS 4701`).
+- **Flush Rail Sub-Segments**: Buttons are bars whose thickness varies at every turn with rounded caps only at bar terminations.
+- **Adaptive Rail Fit** (Nov 30, 2026): the rail must fit its column at every device size. The natural wide pattern totals ~904px against a ~690px tablet column — L$, MUTED and MORE rendered off-device and unreachable. `fitRail`/`fitRailHeights` now scale the pattern's heights together into the column budget (`cf().availH`), preserving the _relative_ thickness variation; gaps shrink 4→2px and the arm 42→28px only if scaling alone is not enough, and the terminator absorbs slack with `minHeight: 0` instead of adding a fixed 26px. Floors: 36px per segment (30px last resort), 24px per sub-segment (22px last resort) — below the 44px touch ideal, a deliberate trade: a slightly shorter segment you can reach beats a 44px segment rendered off-screen. Where the pattern fits naturally (phones), it renders untouched.
+- **Fixed Registry Plate**: the plate (`4471-00`) is a fixed identifier, vertically centred in its end cap and layered above the scene. It was previously derived from the telemetry tick (renumbering every second) and bottom-anchored (digits half-clipped by the scene panel).
+- **Okuda Three-Tier Typography Scale**: Bold Main Title (`Antonio` condensed 24-36px), Normal supporting telemetry strip (`PING`, `SPEED`, `LAG` or `LOC`, `HEIGHT`, `RESPONSE`), and micro alphanumeric status codes (`01-4471`, `02-4488`) at ≥85% opacity — at 55% they washed out on light segments.
+- **Bounded Parallax 3D Viewport**: two hill layers move at two rates (0.45× far, 1× near) from a heading wrapped to [-180, 180) and scaled to ±40px (`parShift`), so the scene starts near centre and can never slide past the layers' overhang. The previous `-cHdg × 0.9` formula started the scene ~193px off-centre and accumulated without bound. In-world interactive Firestorm dock buttons with long-press edit mode and movement pad.
+- **Light-Palette Overlay Rule**: in-scene controls (region chip, move pad, dock) must survive light palettes (Paper & Ink, Solarpunk Civic) whose sky/ground sit a shade off `surf2`. The region chip inverts (`ink` ground, `bg` text) and pad/dock bases take the saturated frame tints (`sec`/`sec2`) when the palette is light-flagged.
+- **Desktop Floater Integration (`isSweepDesk`)**: Window headers feature the asymmetric LCARS cap badge (`LCARS` / `SYS`) and `22px 22px 14px 14px` corner radii.
 
 ### 4.4 TILES variation — Metro
 
@@ -469,7 +470,7 @@ Flat, zero-radius tile navigation grid (`rs: 0px`) with live tile
 unread badges, lowercase pivot headers with horizontal next-screen
 peeking, and spacious typography. (Windows Phone Metro / Zune.)
 
-   - **Top Bar in 3D** (Nov 30, 2026): the pivot header is how you tab through screens, so 3D View keeps it in pivot layouts instead of going bare/immersive — previously 3D had no pivot title, no next-screen peek, and no tab-through (only the hamburger drawer). The next-screen title is tappable and advances to that screen. Other packs keep the bare immersive 3D; Sweep keeps its console top bar. The 3D scene's region is Heliotrope <128,64,42> everywhere (console, desktop menu, World3D chip) — the chip previously named a different region (Da Boom) for the same position.
+- **Top Bar in 3D** (Nov 30, 2026): the pivot header is how you tab through screens, so 3D View keeps it in pivot layouts instead of going bare/immersive — previously 3D had no pivot title, no next-screen peek, and no tab-through (only the hamburger drawer). The next-screen title is tappable and advances to that screen. Other packs keep the bare immersive 3D; Sweep keeps its console top bar. The 3D scene's region is Heliotrope <128,64,42> everywhere (console, desktop menu, World3D chip) — the chip previously named a different region (Da Boom) for the same position.
 
 ### 4.5 Floaters Desktop is a desktop mode, not a variation
 
@@ -522,7 +523,7 @@ The pane has two contents, picked by screen:
   existing detail rows, header and composer-echo footer, unchanged.
 - **Radar/map pane** — every other screen gets spatial awareness beside
   it: the header reads `RADAR · MAP` with the live count (`6 avatars ·
-  2 in chat range`), then the Radar scope itself (rings, blips, range
+2 in chat range`), then the Radar scope itself (rings, blips, range
   note — the same scope component the Radar screen renders, shared not
   copied: `RadarScope.jsx` in React, the `rScope`/`rRings`/`rBlips`
   template values in vanilla), then the Map MINI position readout
@@ -555,6 +556,28 @@ stay interactive in the pane (tap opens the same radar actions); the
 pane does not steal the Radar screen's list — `rOpen`/`rMenu` state is
 shared, so opening a blip in the pane opens its row when you return to
 Radar.
+
+### 4.8 Per-Layout Structural Invariants & Cross-Cutting Compliance
+
+Every layout variation in `layout-variations.json` (`docs/react/src/theme/layouts.js`, vanilla `docs/*.js`) is governed by a testable structural contract and a cross-cutting accessibility/token baseline (detailed in `DESIGN_SYSTEM_GUIDELINES.md` §2.1 & §3):
+
+- **Palette Decoupling**: Layout packs declare only structural tokens (`nav`, `font`, `dfont`, `s.{rs,rl,rp,navr,pad,tls}`, `look.{card,head,seg,chips,gap,measure}`, `motionProfile`) and zero hardcoded color literals. Card borders, action-button borders, header rules, and focus rings read exclusively from semantic `V.*` tokens. In `look.js`, borderless flat buttons are gated on `cardKind === "flat"` (Metro) rather than `rs === "0px"`, so sharp-cornered structural layouts (`art_deco`, `cyberpunk`, `swiss`, `brutalist`) retain crisp `1px` token-driven borders.
+- **Per-Layout Invariants (Non-Metro/LCARS/Pip-Boy/Retro-OS)**:
+  - `frutiger_aero`: `TABS`, `12/16/18/12px` radii, `14px` pad / `11px` gap, `soft` blurred glass cards (`backdropFilter: blur(12px)` + inset specular highlight), `stack` head, `fill` seg, `Nunito Sans`.
+  - `art_deco`: `RAIL`, `0px` radii, `11px` pad / `0px` gap, top-hairline `rule` cards, double-ruled centered `rule` head (`44×44px` sharp icon buttons), `text` seg, `Jost` at `.35em` title tracking.
+  - `terminal`: `TABS`, `4/4/8/4px` radii, `12px` pad / `9px` gap, `1px` `box` cards, `stack` head, `fill` seg, `JetBrains Mono` at `.26em` tracking.
+  - `modern_glass`: `TABS`, `14/18/22/14px` radii, `14px` pad / `12px` gap, `soft` cards, `stack` head, `fill` seg, `EXPRESSIVE` motion, `SF Pro` at `.04em` tracking.
+  - `material3`: `TABS`, `12/16/24/999px` radii (`navr: 999px`), `14px` pad / `10px` gap, borderless `tonal` cards (`surf2` elevation), `stack` head, `fill` seg, `Roboto` at `0em` tracking.
+  - `cyberpunk`: `RAIL`, `0px` radii, `10px` pad / `4px` gap, `45°` 8px `chamfer` cards with `1px` primary wireframe borders, `sweep` telemetry head (`44×44px` icon buttons), `fill` seg, segmented meters, `EXPRESSIVE` motion, `JetBrains Mono` at `.2em` tracking.
+  - `press`: `TABS`, `2/3/6/2px` radii, `14px` pad / `0px` gap, bottom-ruled `quiet` cards, `2px` ink-ruled `editorial` head (`44×44px` icon buttons), `text` seg, `Source Serif 4` / `Jost`, `58ch` measure.
+  - `swiss`: `RAIL`, `0px` radii, `16px` pad / `16px` gap, hairline `rule` cards, `stack` head, `text` seg, `chips: false`, `Helvetica Neue` at `.02em` tracking.
+  - `brutalist`: `TABS`, `0px` radii, `8px` pad / `4px` gap, hard `1px` `box` cards and bordered action buttons with zero shadows, `stack` head, `text` seg, `chips: false`, `Arial` / `Courier New`.
+  - `skeuomorph`: `TABS`, `10/12/18/8px` radii, `12px` pad / `8px` gap, elevated `soft` physical cards with specular top highlight, `stack` head, `fill` seg, `Helvetica Neue` at `.01em` tracking.
+- **Cross-Cutting Standards**:
+  - **28-Role `colorScheme`**: Complete 28-role coverage in `layout-variations.json` and every preset JSON.
+  - **WCAG 2.2 AA Contrast**: `>= 4.5:1` for all text/container foreground pairs and semantic status tokens (`ok`, `err`, `warn`, `info`) against `bg`/`surf`; `>= 3.0:1` for non-text UI chrome (`primary`, `error`, `outline`, `inversePrimary`, focus rings).
+  - **Reduced Motion**: Global `@media (prefers-reduced-motion: reduce)` disables all animations, transitions, and ambient effects in both React (`docs/react/src/index.css`) and vanilla (`docs/index.html`).
+  - **Keyboard Focus & Target Size**: Global `:focus-visible` ring covers all interactive roles (`button`, `switch`, `group`, `region`, `tab`, `tabpanel`, `input`, `select`, `a`) in both renderers; mobile/touch interactive targets (`Header` icons across all head looks, `SegmentedTabs` `fill`/`text` tabs, `Card` actions, `BottomTabs`) enforce the `44×44px` floor (`>= 24×24px` in compact desktop floaters).
 
 ---
 
@@ -612,7 +635,7 @@ All theme files created or updated in the Linkpoint ecosystem are app-neutral **
 ## Appendix A — Apple form notes (iOS / iPadOS / macOS)
 
 Added 2026-11-25 by the Linkpoint-Apple continual loop. Pack-level
-guidance for the Apple shell; it constrains *form* (where chrome sits,
+guidance for the Apple shell; it constrains _form_ (where chrome sits,
 what the OS owns, how input works), never colour or tokens — Ktheme
 palettes stay platform-neutral, and the Ktheme → SwiftUI exporter
 (`toSwiftUI`) is the token path into the Apple shell. Nothing here has
@@ -708,7 +731,7 @@ tooling screens (macOS-first diagnostics surfaces).
   re-skins them, and no pack draws its own window controls. The title
   bar itself may carry the pack's title-bar grammar (Terminal bar,
   glass, LCARS elbow, flat — per `adaptation.desktopAdaptation`)
-  *below* the traffic-light row, in a unified toolbar, but the
+  _below_ the traffic-light row, in a unified toolbar, but the
   traffic lights stay system-drawn and system-placed.
 - **Toolbar, not header.** On macOS the in-app header becomes a
   toolbar (with toolbar items, search field, and sidebar toggle where
@@ -734,7 +757,7 @@ tooling screens (macOS-first diagnostics surfaces).
   double-click actions are first-class on macOS and iPad-with-trackpad.
   Every long-press action in the design (e.g. LCARS dock-button edit
   mode) needs a pointer equivalent on macOS (right-click or
-  double-click); no action may be reachable *only* by long-press on a
+  double-click); no action may be reachable _only_ by long-press on a
   pointer platform.
 - **Keyboard:** macOS navigation is keyboard-navigable throughout
   (Tab order follows the visual order; arrow keys move in lists and
@@ -772,7 +795,7 @@ so visionOS needs its own Swift path). The design note belongs here now:
 ### A.7 System dialogs and HIG naming vs the design dictionary
 
 - The design dictionary's state contract (screen → session-state
-  mapping) is unchanged on Apple. What changes is *presentation*:
+  mapping) is unchanged on Apple. What changes is _presentation_:
   where the design specifies a system dialog (permissions, teleport
   lures, pay, group notices), the Apple shell uses the OS dialog for
   that kind, with the design's copy inside it:
@@ -1051,8 +1074,8 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   exactly as in the port.
 - **Long-press is never the only path to moderation.** The port
   opens the moderator menu (`MUTE / DERENDER / FREEZE / EJECT /
-  BAN / REPORT` for avatars; `RETURN / MUTE OWNER / BLOCK /
-  REPORT` for objects) only from a long press
+BAN / REPORT` for avatars; `RETURN / MUTE OWNER / BLOCK /
+REPORT` for objects) only from a long press
   (`radarHold`/`radarRelease`, labelled "MODERATOR — LONG
   PRESS"). On Apple the same menu is reachable three ways: the
   iOS/macOS context menu (long-press on iOS, right-click or
@@ -1257,7 +1280,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   design's own stand-in, kept), avatar as a 76pt rounded
   image overlapping the banner's bottom edge by the same
   36pt, name in 17pt semibold with the `name · online ·
-  region` caption beneath. The overlap is preserved exactly
+region` caption beneath. The overlap is preserved exactly
   because it is the design's signature; the banner respects
   the top safe area and never runs under the Dynamic Island
   (A.1). Avatar and banner are fetched through the asset
@@ -1393,8 +1416,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
 ### B.10 Notices (`Notices.jsx`, 548 lines) — the inbox for offers + system alerts
 
 - **IM / SYSTEM are a native segmented control, not two screens.**
-  The port's sub-views (`theme/constants.js:367` — IM · 01, SYSTEM ·
-  02) become the native segmented control at the top of the list,
+  The port's sub-views (`theme/constants.js:367` — IM · 01, SYSTEM · 02) become the native segmented control at the top of the list,
   same pattern as Friends ALL/ONLINE and Profile 2ND LIFE/PICKS
   (B.4, B.8). IM carries the incoming session offers — group
   notices, teleport offers, inventory offers — SYSTEM carries grid
@@ -1935,7 +1957,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
 - **Gap: the port's list is local state only; the design
   requires a grid-synced mute list.** The port keeps all
   three lists in component `useState` (`INITIAL_MUTED_
-  AVATARS` / `OBJECTS` / `SOUNDS`, with demo entries such
+AVATARS` / `OBJECTS` / `SOUNDS`, with demo entries such
   as "Griefing Spambot 9000" and "Noisy Emitter Prim") and
   every edit is a local filter plus a notify — nothing
   reaches the session. NEW-VERSION-DESIGN §8 v1 lists the
@@ -1968,7 +1990,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   (name, "UUID: <uuid>", UNMUTE) become native rows with
   the same fields; the UUID is copyable in both. The
   object owner's name and the mute reason are kept — the
-  reason is the only place the list records *why* an
+  reason is the only place the list records _why_ an
   object was muted.
 - **BLOCK BY NAME... never adds an entry in the port.**
   The add dialog ("BLOCK ENTITY", "Enter resident name or
@@ -2019,7 +2041,7 @@ Appendix B is complete: all 22 screens have Apple-form notes.
   list with the five section headers in the port's order;
   on iPad and macOS a sidebar with the five categories
   (A.3) and a detail pane. The pills disappear — the
-  sidebar *is* the category picker on regular width.
+  sidebar _is_ the category picker on regular width.
 - **There is no SAVE CHANGES button on Apple.** The port
   applies every preference immediately on change
   (`actions.setPref` / `toggleSetting`) and its SAVE
@@ -2484,14 +2506,14 @@ Appendix B is complete: all 22 screens have Apple-form notes.
 
 ### B.22 Search (`Search.jsx`, 537 lines) — the people picker
 
-*Correction (Session 72, 2026-11-26): this section was rewritten. The
+_Correction (Session 72, 2026-11-26): this section was rewritten. The
 version written in Sessions 9–16 described a grid-directory Search (six
 tabs, `search.ts`, `sl-bridge.ts`, DirFindQuery, pagination) that the live
 port does not contain — every one of its `Search.jsx` line citations above
 537 was dead, and `search.ts` / `sl-bridge.ts` do not exist under
 `docs/react/src/`. The port's Search is a local people picker; the grid
 directory is unbuilt. The still-valid directory rules are kept at the end
-of this section as future-surface rules, marked as such.*
+of this section as future-surface rules, marked as such._
 
 - **The screen is a people picker: three tabs, all local.** The port's
   `TABS` (`Search.jsx:13-17`) lists FRIENDS, NEARBY, SEARCH — friends
