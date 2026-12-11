@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import React, { useState } from "react";
 import FloatersDesktop from "../FloatersDesktop.jsx";
-import { AppContext } from "../../context/AppContext.jsx";
+import { AppContext, AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeContext } from "../../context/ThemeContext.jsx";
 import * as contentModule from "../../data/content.js";
 
@@ -85,6 +85,7 @@ function TestWrapper({ children, onStateController }) {
       flR: (id) =>
         stateRef.current.flRect[id] || { x: 0, y: 0, w: 300, h: 200 },
       flDrag: vi.fn(),
+      flMove: vi.fn(),
       flFocus: vi.fn(),
       flToggle: vi.fn(),
       flToggleShade: vi.fn(),
@@ -220,5 +221,80 @@ describe("FloatersDesktop memoization", () => {
     // Verify preview list content rendered from memoized fBody
     expect(screen.getByText("Nyx Vaher")).toBeDefined();
     expect(screen.getByText("8m")).toBeDefined();
+  });
+
+  it("exposes non-focused floater preview lists as focusable scroll regions that block arrow-key floater movement", () => {
+    let controller;
+    render(
+      <TestWrapper
+        onStateController={(c) => {
+          controller = c;
+        }}
+      >
+        <FloatersDesktop />
+      </TestWrapper>
+    );
+
+    const previewRegion = screen.getByRole("region", {
+      name: "Nearby preview list",
+    });
+    expect(previewRegion.getAttribute("tabindex")).toBe("0");
+    expect(previewRegion.style.overflowY).toBe("auto");
+
+    previewRegion.focus();
+    expect(document.activeElement).toBe(previewRegion);
+
+    for (const key of [
+      "ArrowDown",
+      "ArrowUp",
+      "PageDown",
+      "PageUp",
+      "Home",
+      "End",
+    ]) {
+      fireEvent.keyDown(previewRegion, { key });
+    }
+    expect(controller.actions.flMove).not.toHaveBeenCalled();
+  });
+
+  it("guards useAppState flMove so arrow keys on child elements do not move the floater", () => {
+    function FlMoveHarness() {
+      const { actions } = useApp();
+      const rect = actions.flR("Radar");
+      return (
+        <div
+          data-testid="floater-group"
+          data-x={rect.x}
+          data-y={rect.y}
+          tabIndex={0}
+          onKeyDown={(e) => actions.flMove("Radar", e)}
+        >
+          <button type="button" data-testid="floater-child">
+            Child Control
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <AppProvider>
+        <FlMoveHarness />
+      </AppProvider>
+    );
+
+    const group = screen.getByTestId("floater-group");
+    const child = screen.getByTestId("floater-child");
+    const initialX = Number(group.dataset.x);
+    const initialY = Number(group.dataset.y);
+
+    // Arrow key dispatched on a child element should NOT move the floater
+    fireEvent.keyDown(child, { key: "ArrowDown" });
+    expect(Number(group.dataset.x)).toBe(initialX);
+    expect(Number(group.dataset.y)).toBe(initialY);
+
+    // Arrow key dispatched directly on the floater group SHOULD move the floater
+    fireEvent.keyDown(group, { key: "ArrowDown" });
+    expect(Number(group.dataset.x)).toBe(initialX);
+    expect(Number(group.dataset.y)).toBe(initialY + 10);
   });
 });

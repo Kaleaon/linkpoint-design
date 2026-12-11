@@ -366,9 +366,39 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
     expect(cssContent).toContain("var(--k-focus-ring");
     expect(cssContent).toContain("var(--k-focus-ring-shadow");
     expect(cssContent).not.toContain("outline: 2px solid #6cff9a;");
+    expect(cssContent).toContain("a:focus-visible");
+    expect(cssContent).toContain("textarea:focus-visible");
     // D128: the rule must cover the two roles that were missing from it --
     // the TabGroup tabpanel and the PivotHeader sections viewport.
     expect(cssContent).toContain('[role="tabpanel"]:focus-visible');
     expect(cssContent).toContain('[role="region"]:focus-visible');
+  });
+
+  it("verifies docs/index.html keeps focus-visible selector parity with index.css", () => {
+    const htmlPath = path.resolve(__dirname, "../../../index.html");
+    const htmlContent = fs.readFileSync(htmlPath, "utf-8");
+
+    expect(htmlContent).toContain("var(--k-focus-ring");
+    expect(htmlContent).toContain("var(--k-focus-ring-shadow");
+    expect(htmlContent).toContain("a:focus-visible");
+    expect(htmlContent).toContain('[role="tab"]:focus-visible');
+    expect(htmlContent).toContain('[role="tabpanel"]:focus-visible');
+    expect(htmlContent).toContain('[role="region"]:focus-visible');
+    expect(htmlContent).toContain("textarea:focus-visible");
+  });
+
+  it("verifies dark-surface static pages define high-contrast two-color focus-visible rules", () => {
+    for (const filename of ["privacy.html", "404.html"]) {
+      const htmlPath = path.resolve(__dirname, `../../../${filename}`);
+      const htmlContent = fs.readFileSync(htmlPath, "utf-8");
+
+      expect(htmlContent).toContain("a:focus-visible");
+      expect(htmlContent).toContain("button:focus-visible");
+      expect(htmlContent).toMatch(/outline:\s*2px solid #6CFF9A/i);
+      expect(htmlContent).toMatch(/outline-offset:\s*2px/);
+      expect(htmlContent).toMatch(
+        /box-shadow:\s*0 0 0 1px rgba\(\s*0,\s*0,\s*0,\s*0\.6\s*\)/
+      );
+    }
   });
 });

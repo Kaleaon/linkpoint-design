@@ -1423,6 +1423,7 @@ export function useAppState() {
   // same as a pointer drag (D96 design call).
   const flMove = useCallback(
     (id, e) => {
+      if (e.target !== e.currentTarget) return;
       const step = e.shiftKey ? 1 : 10;
       const d = {
         ArrowUp: [0, -step],
