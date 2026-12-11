@@ -277,8 +277,30 @@ select:focus-visible {
   scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 
-#main-content :is(button, a, input, select, textarea, [tabindex], [role="button"], [role="tab"], [role="switch"]):focus-visible,
-.theme-studio-body :is(button, a, input, select, textarea, [tabindex], [role="button"], [role="tab"], [role="switch"]):focus-visible {
+#main-content
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [tabindex],
+    [role="button"],
+    [role="tab"],
+    [role="switch"]
+  ):focus-visible,
+.theme-studio-body
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [tabindex],
+    [role="button"],
+    [role="tab"],
+    [role="switch"]
+  ):focus-visible {
   scroll-margin-top: 16px;
   scroll-margin-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }

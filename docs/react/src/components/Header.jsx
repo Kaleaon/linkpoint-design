@@ -42,8 +42,7 @@ export default function Header() {
       return <SweepHead title={title} subtitle={subtitle} scr={scr} />;
     return null;
   }
-  if (headLook === "pivot")
-    return <PivotHeader subtitle={subtitle} />;
+  if (headLook === "pivot") return <PivotHeader subtitle={subtitle} />;
   if (headLook === "rule")
     return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
   if (headLook === "editorial")
@@ -264,7 +263,9 @@ function SweepHead({ title, subtitle, scr }) {
         >
           01-4471
         </span>
-        <span style={{ flex: 1, minWidth: 0, height: "6px", background: V.surf2 }} />
+        <span
+          style={{ flex: 1, minWidth: 0, height: "6px", background: V.surf2 }}
+        />
         <Heading
           level={1}
           style={{

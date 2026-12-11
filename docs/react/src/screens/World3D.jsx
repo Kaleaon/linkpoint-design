@@ -837,7 +837,11 @@ export default function World3D() {
                 role="button"
                 tabIndex={0}
                 aria-label="Close panel"
-                style={{ cursor: "pointer", display: "flex", position: "relative" }}
+                style={{
+                  cursor: "pointer",
+                  display: "flex",
+                  position: "relative",
+                }}
               >
                 <Icon name="x" size={12} />
               </KInteractive>
@@ -1079,8 +1083,8 @@ export default function World3D() {
                 marginBottom: "6px",
               }}
             >
-              Tick a HUD to paint it over the world view. Drag anywhere on the panel
-              — or focus it and use the arrow keys — to move it.
+              Tick a HUD to paint it over the world view. Drag anywhere on the
+              panel — or focus it and use the arrow keys — to move it.
             </div>
             {HUDS.map((h) => {
               const on = !!state.hudOn[h.id];

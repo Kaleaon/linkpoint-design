@@ -218,7 +218,10 @@ describe("Docked Theme Studio Trigger & Target Size Compliance", () => {
 
     const { unmount } = render(
       <AppContext.Provider
-        value={{ state: makeState({ screen: "Search" }), actions: makeActions() }}
+        value={{
+          state: makeState({ screen: "Search" }),
+          actions: makeActions(),
+        }}
       >
         <ThemeContext.Provider value={theme}>
           <ShellContext.Provider value={{ openThemeStudio }}>
@@ -238,7 +241,10 @@ describe("Docked Theme Studio Trigger & Target Size Compliance", () => {
 
     render(
       <AppContext.Provider
-        value={{ state: makeState({ screen: "Login" }), actions: makeActions() }}
+        value={{
+          state: makeState({ screen: "Login" }),
+          actions: makeActions(),
+        }}
       >
         <ThemeContext.Provider value={theme}>
           <ShellContext.Provider value={{ openThemeStudio }}>
@@ -321,7 +327,12 @@ describe("Docked Theme Studio Trigger & Target Size Compliance", () => {
         value={{
           state: makeState({
             screen: "Friends",
-            customTheme: { version: 1, active: false, name: "Ink", colors: baseV },
+            customTheme: {
+              version: 1,
+              active: false,
+              name: "Ink",
+              colors: baseV,
+            },
           }),
           actions: makeActions(),
         }}
@@ -330,7 +341,13 @@ describe("Docked Theme Studio Trigger & Target Size Compliance", () => {
           value={{
             V: baseV,
             t: baseT,
-            LK: { seg: "fill", chips: true, card: "box", head: "stack", gap: "9px" },
+            LK: {
+              seg: "fill",
+              chips: true,
+              card: "box",
+              head: "stack",
+              gap: "9px",
+            },
             ink: () => "#0a1112",
             isFloat: false,
             isConsole: false,

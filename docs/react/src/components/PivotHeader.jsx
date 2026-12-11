@@ -29,7 +29,13 @@
 //   still navigate. External navigation (TileNav, rail, tabs) re-syncs
 //   the strip without animating it.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
@@ -119,13 +125,14 @@ export default function PivotHeader({ subtitle = "" }) {
       setHasActive(false);
     }
     // posRef is intentionally not a dep: this syncs TO the app state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex, N]);
 
   const active = hasActive ? ((pos % N) + N) % N : -1;
 
   const measure = useCallback(() => {
-    offsetsRef.current = labelRefs.current.map((el) => (el ? el.offsetLeft : 0));
+    offsetsRef.current = labelRefs.current.map((el) =>
+      el ? el.offsetLeft : 0
+    );
   }, []);
 
   useLayoutEffect(() => {
@@ -175,10 +182,7 @@ export default function PivotHeader({ subtitle = "" }) {
     setSettling(true);
     setDragDx(0);
     markSelected(target, true);
-    settleTimerRef.current = window.setTimeout(
-      normalise,
-      PIVOT_SETTLE_MS + 20
-    );
+    settleTimerRef.current = window.setTimeout(normalise, PIVOT_SETTLE_MS + 20);
   };
 
   const step = (dir) => settleTo(posRef.current + dir); // adjacent only, wraps

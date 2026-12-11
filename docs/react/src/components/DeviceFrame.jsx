@@ -21,10 +21,7 @@ export default function DeviceFrame() {
   const { V, t, isFloat, isConsole } = useTheme();
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
-  const shellValue = useMemo(
-    () => ({ openThemeStudio }),
-    [openThemeStudio]
-  );
+  const shellValue = useMemo(() => ({ openThemeStudio }), [openThemeStudio]);
 
   const frameStyle = {
     position: "relative",
