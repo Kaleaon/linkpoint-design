@@ -1,6 +1,10 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { segLooks } from "../theme/look.js";
+import {
+  segLooks,
+  retroBevelRaised,
+  retroBevelInset,
+} from "../theme/look.js";
 import { CSUB, subView, setSub } from "../theme/constants.js";
 import { TabGroup, TabList, Tab, useTabContext } from "./TabGroup.jsx";
 
@@ -33,14 +37,30 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
     }
   };
 
+  const isRetroOs = state.layout === "retro_os";
   const segLook = LK.seg || "fill";
   const looks = segLooks(V, t.font);
-  const base = looks[segLook];
-  const on = {
-    background: V.priC,
-    color: V.onpriC,
-    borderBottom: "2px solid " + V.pri,
-  };
+  const base = isRetroOs
+    ? {
+        ...looks[segLook],
+        minHeight: "44px",
+        background: V.surf,
+        color: V.ink,
+        letterSpacing: ".08em",
+        ...retroBevelRaised(),
+      }
+    : looks[segLook];
+  const on = isRetroOs
+    ? {
+        background: V.priC,
+        color: V.onpriC,
+        ...retroBevelInset(),
+      }
+    : {
+        background: V.priC,
+        color: V.onpriC,
+        borderBottom: "2px solid " + V.pri,
+      };
   const onLook =
     segLook === "fill"
       ? { ...on, color: V.onpriC }

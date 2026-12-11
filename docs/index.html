@@ -31,6 +31,7 @@
 <script src="./material3.js"></script>
 <script src="./cyberpunk.js"></script>
 <script src="./pipboy.js"></script>
+<script src="./retro_os.js"></script>
 <script src="./swiss.js"></script>
 <script src="./brutalist.js"></script>
 <script src="./skeuomorph.js"></script>
@@ -41,7 +42,7 @@
 <div style="background:#100f0e;border-bottom:1px solid rgba(255,255,255,.14);color:#e8e5df;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;padding:10px 16px;text-align:center">Current Linkpoint release: <a href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11" style="color:#6CFF9A">v2.0.0.11 (Android)</a> &middot; <a href="https://github.com/Kaleaon/Linkpoint-Android/releases/latest" style="color:#6CFF9A">Download the latest release</a> &middot; <a href="https://github.com/Kaleaon/Linkpoint-Android/releases" style="color:#6CFF9A">All releases</a></div>
 
 <x-dc>
-<helmet data-dc-atomics=""><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Antonio:wght@400;600;700&amp;family=Open+Sans:wght@300;400;600&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Jost:wght@300;400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet"><script src="./vendor/lucide.min.js"></script><style>
+<helmet data-dc-atomics=""><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Share+Tech+Mono&amp;family=Antonio:wght@400;600;700&amp;family=Open+Sans:wght@300;400;600&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Jost:wght@300;400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet"><script src="./vendor/lucide.min.js"></script><style>
 
 * {
   scrollbar-width: none !important;
@@ -80,6 +81,9 @@ a{color:#6CFF9A}a:hover{color:#a9ffc7}
 .tag{padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:5px;cursor:pointer;font:500 10.5px/1 "JetBrains Mono",monospace;color:rgba(255,255,255,.78)}
 .tag:hover{border-color:#6CFF9A;color:#6CFF9A}
 a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible,[role="group"]:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--k-focus-ring, currentColor);outline-offset:2px;box-shadow:0 0 0 1px var(--k-focus-ring-shadow, rgba(0,0,0,0.6))}
+[data-layout="retro_os"] button:focus-visible,[data-layout="retro_os"] [role="button"]:focus-visible,[data-layout="retro_os"] [role="switch"]:focus-visible,[data-layout="retro_os"] [role="group"]:focus-visible,[data-layout="retro_os"] input:focus-visible,[data-layout="retro_os"] select:focus-visible{outline:2px dotted var(--k-focus-ring, currentColor);outline-offset:2px;box-shadow:0 0 0 2px var(--k-focus-ring-shadow, rgba(255,255,255,0.85))}
+[data-layout="retro_os"] [role="button"]:active,[data-layout="retro_os"] button:active:not(:disabled){border-top-color:rgba(0,0,0,0.65) !important;border-left-color:rgba(0,0,0,0.65) !important;border-right-color:rgba(255,255,255,0.85) !important;border-bottom-color:rgba(255,255,255,0.85) !important;box-shadow:inset 1px 1px 0 rgba(0,0,0,0.34), inset -1px -1px 0 rgba(255,255,255,0.42) !important}
+@media (prefers-reduced-motion: reduce){[data-layout="pipboy"] [role="button"],[data-layout="pipboy"] [role="tab"]{text-shadow:none !important;transform:none !important}}
 /* D129: the vanilla mockup gains React's skip link (SkipLink.jsx) — the D128
    follow-up: vanilla had no skip navigation at all while React ships one.
    The link is the first child of the device frame (React: first child of
@@ -214,7 +218,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 </div>
 
 <div style="display:flex;flex-direction:column;gap:10px;flex:none">
-<div style="{{ themeVars }}">
+<div style="{{ themeVars }}" data-layout="{{ activeLayout }}">
 <div style="{{ bezelStyle }}">
   <div style="{{ frameStyle }}">
     <a href="#main-content" class="skip-link" onClick="{{ skipToMain }}" onKeyDown="{{ skipToMainKeyDown }}">Skip to main content</a>
@@ -1828,6 +1832,7 @@ const LAYOUTS = window.LAYOUTS;
 const PRIMARY_LAYOUT_KEYS = [
   "terminal",
   "pipboy",
+  "retro_os",
   "swiss",
   "brutalist",
   "skeuomorph",
@@ -1853,10 +1858,10 @@ window.LAYOUT_ALIASES = LAYOUT_ALIASES;
 const mkPal = (name, c, note, light) => ({ name, note, light: !!light, c });
 const PALETTES = {
   ink: mkPal("Ink Terminal", { bg:"#0A1112", surf:"#101A1C", surf2:"#1B2A2D", ink:"#D7F5E6", ink2:"#A7C8BC", muted:"#548774", pri:"#6CFF9A", onpri:"#03240F", priC:"#1F6640", onpriC:"#D7FFE4", sec:"#536373", onsec:"#EAF3FF", sec2:"#8AD0B0", bdg:"#8AD0B0", onbdg:"#0E3021", info:"#8AD0B0", outv:"#365047", ok:"#6CFF9A", onok:"#1F1F1F", err:"#D37283", onerr:"#1F1F1F", warn:"#FFC98A", onwarn:"#000000", sky1:"#1c4a5c", sky2:"#12333a", gnd:"#10241d", gnd2:"#0a1112" }, "ink-terminal-modern, phosphor green on near-black"),
-  pipboy: mkPal("Pip-Boy Phosphor", { bg:"#021207", surf:"#062613", surf2:"#0A381C", ink:"#A8FFBE", ink2:"#6FE38C", muted:"#1C8F38", pri:"#2BFF6A", onpri:"#02150A", priC:"#14532D", onpriC:"#C9FFD6", sec:"#256B41", onsec:"#D9FFE2", sec2:"#6FE38C", bdg:"#2BFF6A", onbdg:"#02150A", info:"#6FE38C", outv:"#1E5C36", ok:"#2BFF6A", onok:"#02150A", err:"#FF8577", onerr:"#1F0500", warn:"#FFB84D", onwarn:"#1F1200", sky1:"#0D3B24", sky2:"#062A18", gnd:"#0A381C", gnd2:"#021207" }, "pipboy, wrist-terminal phosphor green on black-green"),
-  pipboy_amber: mkPal("Pip-Boy Amber", { bg:"#140B02", surf:"#2A1804", surf2:"#3A2208", ink:"#FFD9A0", ink2:"#E8B96A", muted:"#A57119", pri:"#FFB52E", onpri:"#1F1200", priC:"#7A4D00", onpriC:"#FFE9BE", sec:"#755A24", onsec:"#FFF3D6", sec2:"#E8B96A", bdg:"#FFB52E", onbdg:"#1F1200", info:"#E8B96A", outv:"#6B4A14", ok:"#FFB52E", onok:"#1F1200", err:"#FF7A59", onerr:"#2B0D04", warn:"#FFE08A", onwarn:"#241A00", sky1:"#4A2E08", sky2:"#2A1804", gnd:"#3A2208", gnd2:"#140B02" }, "pipboy-amber, wrist-terminal amber phosphor on black-brown"),
+  pipboy: mkPal("Pip-Boy Phosphor", { bg:"#021207", surf:"#062613", surf2:"#0A381C", ink:"#A8FFBE", ink2:"#6FE38C", muted:"#4AC96B", pri:"#2BFF6A", onpri:"#02150A", priC:"#14532D", onpriC:"#C9FFD6", sec:"#256B41", onsec:"#D9FFE2", sec2:"#6FE38C", bdg:"#2BFF6A", onbdg:"#02150A", info:"#6FE38C", outv:"#348A56", ok:"#2BFF6A", onok:"#02150A", err:"#FF8577", onerr:"#1F0500", warn:"#FFB84D", onwarn:"#1F1200", sky1:"#0D3B24", sky2:"#062A18", gnd:"#0A381C", gnd2:"#021207" }, "pipboy, wrist-terminal phosphor green on black-green"),
+  pipboy_amber: mkPal("Pip-Boy Amber", { bg:"#140B02", surf:"#2A1804", surf2:"#3A2208", ink:"#FFD9A0", ink2:"#E8B96A", muted:"#C89236", pri:"#FFB52E", onpri:"#1F1200", priC:"#7A4D00", onpriC:"#FFE9BE", sec:"#755A24", onsec:"#FFF3D6", sec2:"#E8B96A", bdg:"#FFB52E", onbdg:"#1F1200", info:"#E8B96A", outv:"#96742E", ok:"#5EE878", onok:"#04210D", err:"#FF7A59", onerr:"#2B0D04", warn:"#FFE08A", onwarn:"#241A00", sky1:"#4A2E08", sky2:"#2A1804", gnd:"#3A2208", gnd2:"#140B02" }, "pipboy-amber, wrist-terminal amber phosphor on black-brown"),
   vaporwave: mkPal("Vaporwave", { bg:"#1A0B2E", surf:"#241040", surf2:"#2E1854", ink:"#F5E9FF", ink2:"#C9A8E8", muted:"#9E63D6", pri:"#FF71CE", onpri:"#2B0A1E", priC:"#7A1E5C", onpriC:"#FFD6F2", sec:"#01CDFE", onsec:"#04222B", sec2:"#B967FF", bdg:"#FF71CE", onbdg:"#2B0A1E", info:"#01CDFE", outv:"#5B3A8E", ok:"#05FFA1", onok:"#032117", err:"#FF6B81", onerr:"#2B050D", warn:"#FFFB96", onwarn:"#26200A", sky1:"#3D1E6D", sky2:"#1A0B2E", gnd:"#2E1854", gnd2:"#12061F" }, "vaporwave, sunset-grid pink and cyan on deep purple"),
-  retro_os: mkPal("Retro OS", { bg:"#5FA8A0", surf:"#C3C7CB", surf2:"#D6D3CE", ink:"#101010", ink2:"#3D3D3D", muted:"#323232", pri:"#000080", onpri:"#FFFFFF", priC:"#000080", onpriC:"#FFFFFF", sec:"#3A6EA5", onsec:"#FFFFFF", sec2:"#333333", bdg:"#000080", onbdg:"#FFFFFF", info:"#333333", outv:"#7B7B7B", ok:"#006400", onok:"#FFFFFF", err:"#A80000", onerr:"#FFFFFF", warn:"#7A4D00", onwarn:"#FFFFFF", sky1:"#3A6EA5", sky2:"#2E8B8B", gnd:"#8A8D8F", gnd2:"#5F6366" }, "retro-os, 1995 silver bevels and navy on teal", true),
+  retro_os: mkPal("Retro OS", { bg:"#5FA8A0", surf:"#C3C7CB", surf2:"#D6D3CE", ink:"#101010", ink2:"#2B2B2B", muted:"#2E2E2E", pri:"#000080", onpri:"#FFFFFF", priC:"#000080", onpriC:"#FFFFFF", sec:"#2B5785", onsec:"#FFFFFF", sec2:"#333333", bdg:"#000080", onbdg:"#FFFFFF", info:"#333333", outv:"#606060", ok:"#006400", onok:"#FFFFFF", err:"#A80000", onerr:"#FFFFFF", warn:"#7A4D00", onwarn:"#FFFFFF", sky1:"#3A6EA5", sky2:"#2E8B8B", gnd:"#8A8D8F", gnd2:"#5F6366" }, "retro-os, 1995 silver bevels and navy on teal", true),
   cassette: mkPal("Cassette Futurism", { bg:"#D8CDB8", surf:"#EDE6D6", surf2:"#E0D6BE", ink:"#2B2118", ink2:"#5C4A38", muted:"#68533F", pri:"#9A3700", onpri:"#FFF4E0", priC:"#7A4A21", onpriC:"#FFEFD5", sec:"#5A604C", onsec:"#F5F2E4", sec2:"#6E5230", bdg:"#9A3700", onbdg:"#FFF4E0", info:"#6E5230", outv:"#A08B6D", ok:"#385E20", onok:"#F2F7E4", err:"#B02A1E", onerr:"#FFE9E4", warn:"#755200", onwarn:"#FFF3D6", sky1:"#B7A77F", sky2:"#8F8265", gnd:"#6E5B40", gnd2:"#4A3B28" }, "cassette-futurism, cream panels, burnt orange, olive drab", true),
   bauhaus: mkPal("Bauhaus", { bg:"#F2EDE4", surf:"#FAF6EC", surf2:"#E9E2D0", ink:"#141414", ink2:"#4A4A44", muted:"#6B6B63", pri:"#BE1E28", onpri:"#FFFFFF", priC:"#9E1B25", onpriC:"#FFE9E4", sec:"#1D4F9C", onsec:"#FFFFFF", sec2:"#3D3D38", bdg:"#F2A900", onbdg:"#141414", info:"#3D3D38", outv:"#8F8672", ok:"#176B3C", onok:"#FFFFFF", err:"#8F1D2C", onerr:"#FFFFFF", warn:"#7F5700", onwarn:"#FFFFFF", sky1:"#4A7FB5", sky2:"#D9C9A3", gnd:"#3D3D38", gnd2:"#141414" }, "bauhaus, primary red blue yellow on cream", true),
   midcentury: mkPal("Mid-Century", { bg:"#EFE7D8", surf:"#F7F1E3", surf2:"#E7DCC4", ink:"#2E2A24", ink2:"#6B5F4C", muted:"#726551", pri:"#0B5E57", onpri:"#FFFFFF", priC:"#14665E", onpriC:"#E6FFFA", sec:"#D9A441", onsec:"#2E2000", sec2:"#755A2E", bdg:"#A85A14", onbdg:"#FFF6E8", info:"#755A2E", outv:"#B3A488", ok:"#316324", onok:"#F2F9E8", err:"#A83A24", onerr:"#FFEDE6", warn:"#755800", onwarn:"#FFF8E0", sky1:"#7FB3C8", sky2:"#D9C9A3", gnd:"#8A7A52", gnd2:"#5C4F33" }, "mid-century, teal mustard and burnt orange on warm cream", true),
@@ -2772,6 +2777,9 @@ class Component extends DCLogic {
     // Pip-Boy is a wrist computer, not a reskin: its casing, CRT screen
     // treatment and selector keys are layout-level chrome (below).
     const isPipboy = s.layout === "pipboy";
+    const isRetroOs = s.layout === "retro_os";
+    const retroRaised = { borderTop: "2px solid rgba(255,255,255,0.88)", borderLeft: "2px solid rgba(255,255,255,0.88)", borderRight: "2px solid rgba(0,0,0,0.62)", borderBottom: "2px solid rgba(0,0,0,0.62)", boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.45), inset -1px -1px 0 rgba(0,0,0,0.28)" };
+    const retroInset = { borderTop: "2px solid rgba(0,0,0,0.62)", borderLeft: "2px solid rgba(0,0,0,0.62)", borderRight: "2px solid rgba(255,255,255,0.88)", borderBottom: "2px solid rgba(255,255,255,0.88)", boxShadow: "inset 1px 1px 0 rgba(0,0,0,0.34), inset -1px -1px 0 rgba(255,255,255,0.42)" };
     const consoleScene = isConsole && s.screen === "3D View" && s.cond === "normal";
     // The 3D View's sim/location — shared by the in-scene region tag and
     // the console's own top bar so the two never disagree.
@@ -2813,12 +2821,16 @@ class Component extends DCLogic {
     // inset floating capsule (HIG; Ktheme docs/liquid-glass.md), not the flat
     // top-ruled bar — a renderer treatment, same condition as React BottomTabs.
     const isCapsuleTabs = s.layout === "modern_glass" && (s.palette === "liquid_glass" || s.palette === "liquid_glass_dark");
-    // Pip-Boy selector keys: raised hardware keys with a 2px outline and a
-    // drop ledge; the active key lights its top lamp strip in pri.
-    const pipTabKey = isPipboy ? { border: "2px solid " + V.outv, borderRadius: V.navr, background: V.surf, padding: "8px 0 7px", boxShadow: "0 2px 0 rgba(0,0,0,.35)" } : null;
-    const pipTabOn = { background: V.priC, color: V.onpriC, borderColor: V.pri, boxShadow: "inset 0 4px 0 " + V.pri };
+    // Pip-Boy selector keys: chunky raised hardware keys with top highlight,
+    // 3px physical drop ledge, and an unmistakable lit active lamp strip.
+    const pipTabKey = isPipboy ? { border: "2px solid " + V.outv, borderRadius: V.navr || "2px", background: V.surf, padding: "9px 2px 7px", boxShadow: "inset 0 1px 0 rgba(255,255,255,.16), 0 3px 0 rgba(0,0,0,.55)" } : null;
+    const pipTabOn = { background: V.priC, color: V.onpriC, borderColor: V.pri, transform: reducedMotion ? undefined : "translateY(1px)", boxShadow: "inset 0 5px 0 " + V.pri + ", inset 0 -1px 0 rgba(0,0,0,.35), 0 0 8px rgba(0,0,0,.45)" };
+    const retroTabKey = isRetroOs ? { ...retroRaised, borderRadius: "0px", background: V.surf, color: V.ink, padding: "8px 4px", minHeight: "64px" } : null;
+    const retroTabOn = { ...retroInset, background: V.priC, color: V.onpriC };
     const tabBarStyle = isPipboy
-      ? { flex: "none", display: "flex", gap: "6px", background: V.surf2, borderTop: "3px solid " + V.outv, padding: "10px 10px 12px" }
+      ? { flex: "none", display: "flex", gap: "6px", background: V.surf2, borderTop: "3px solid " + V.outv, padding: "10px 10px 12px", boxShadow: "inset 0 2px 6px rgba(0,0,0,.45)" }
+      : isRetroOs
+      ? { flex: "none", display: "flex", gap: "4px", background: V.surf, borderTop: "2px solid rgba(255,255,255,0.88)", padding: "6px 8px 8px", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)" }
       : isCapsuleTabs
       ? { flex: "none", display: "flex", background: V.surf, border: "1px solid " + V.outv, borderRadius: "999px", margin: "0 12px 12px", padding: "6px 4px 10px", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", boxShadow: "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)" }
       : { flex: "none", display: "flex", background: V.surf, borderTop: "1px solid " + V.outv, padding: "6px 0 10px" };
@@ -2826,7 +2838,7 @@ class Component extends DCLogic {
     const navItems = nvList.map(n => ({
       label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge, pick: () => this.set("screen", n.id),
       railStyle: M(railBase, sel(n.id) ? { background: V.priC, color: V.onpriC } : null),
-      tabStyle: M(M(tabBase, pipTabKey), sel(n.id) ? (isPipboy ? pipTabOn : { color: V.pri }) : null),
+      tabStyle: M(M(tabBase, isPipboy ? pipTabKey : isRetroOs ? retroTabKey : null), sel(n.id) ? (isPipboy ? pipTabOn : isRetroOs ? retroTabOn : { color: V.pri }) : null),
       tileStyle: M(tileBase, sel(n.id) ? { background: V.pri, color: V.onpri } : null),
     }));
 
@@ -3712,8 +3724,8 @@ class Component extends DCLogic {
         backgroundImage: "linear-gradient(0deg, transparent 45%, rgba(18,18,10,.85) 48%, rgba(18,18,10,.85) 52%, transparent 55%), radial-gradient(circle at 40% 32%, #8f8a68, #4c4a34 65%, #2c2a1c)",
         boxShadow: "0 2px 5px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,238,.30)" },
       pipScanStyle: { position: "absolute", inset: 0, pointerEvents: "none", zIndex: 300,
-        backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)",
-        boxShadow: "inset 0 0 90px rgba(0,0,0,.40), inset 0 0 14px rgba(0,0,0,.35)" },
+        backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 4px)",
+        boxShadow: "inset 0 0 48px rgba(0,0,0,.22), inset 0 0 8px rgba(0,0,0,.20)" },
 
       fmBar: { flex: "none", display: "flex", alignItems: "stretch", height: "28px", padding: "0 8px",
         background: V.surf, borderBottom: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "2px solid " + V.pri : "1px solid " + V.outv, position: "relative", zIndex: 80 },
@@ -3934,7 +3946,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       composeInputStyle: { flex: 1, minWidth: 0, border: "none", background: "transparent",
         font: "400 13px/1 " + t.font, color: V.ink },
       cfWrap: { flex: 1, minHeight: 0, minWidth: 0, position: "relative", display: "flex", overflow: "hidden", background: V.bg },
-      isConsole, consoleScene, isPipboy,
+      isConsole, consoleScene, isPipboy, isRetroOs, activeLayout: s.layout,
       // In console mode the shell IS the content panel: same markup, reframed into the
       // elbow instead of sitting next to its own rail.
       shellStyle: isFloat
@@ -4227,7 +4239,7 @@ openTargetPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.pr
       clearTargetKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("target", null); } },
       closeHudPickerKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("hudPicker", false); } },
       closeTargetPickerKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("targetPicker", false); } },
-      frameStyle: { position: "relative", overflow: "hidden", borderRadius: isPipboy ? "12px" : "24px", background: V.bg, color: V.ink, fontFamily: t.font, display: "flex", flexDirection: "column", width: d.w + "px", height: d.h + "px", ...(isPipboy ? { boxShadow: "inset 0 0 0 3px rgba(0,0,0,.45)" } : null) },
+      frameStyle: { position: "relative", overflow: "hidden", borderRadius: isPipboy ? "10px" : isRetroOs ? "0px" : "24px", background: V.bg, color: V.ink, fontFamily: t.font, display: "flex", flexDirection: "column", width: d.w + "px", height: d.h + "px", ...(isPipboy ? { border: "3px solid #161710", boxShadow: "inset 0 0 0 2px rgba(0,0,0,.70), inset 0 6px 18px rgba(0,0,0,.45), 0 0 0 2px #1c1d15, 0 2px 6px rgba(0,0,0,.65)" } : isRetroOs ? retroRaised : null) },
       clock: "14:32",
       statusStyle: { flex: "none", position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: (d.notch === "island" ? "16px 26px 8px" : d.notch === "hole" ? "11px 20px 5px" : "9px 22px 4px"),

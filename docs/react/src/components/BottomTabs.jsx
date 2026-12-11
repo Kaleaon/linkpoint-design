@@ -2,7 +2,11 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL, TABS_NAV_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
-import { navActive } from "../theme/look.js";
+import {
+  navActive,
+  retroBevelRaised,
+  retroBevelInset,
+} from "../theme/look.js";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 
 // Ported from the `isTabs` <sc-if> block — bottom tab bar (Terminal,
@@ -35,10 +39,13 @@ export default function BottomTabs({ children, style }) {
     state.layout === "modern_glass" &&
     LIQUID_GLASS_PALETTES.includes(state.palette);
 
-  // Pip-Boy selector keys: raised hardware keys (2px outline, drop ledge)
-  // on a surf2 deck under a 3px rule; the active key lights its top lamp
-  // strip in pri. Same treatment as the vanilla mockup's tab bar.
+  // Pip-Boy selector keys: chunky raised hardware keys (2px outline, top highlight,
+  // 3px physical drop ledge) on a surf2 deck; the active key lights its top lamp
+  // strip in pri with an unmistakable glowing active state.
   const isPipboy = state.layout === "pipboy";
+  // Retro OS taskbar/tabs: authentic directional 3D bevels (raised when inactive,
+  // inverted inset when active/pressed) with modernized >=64px ergonomic hit targets.
+  const isRetroOs = state.layout === "retro_os";
 
   return (
     <nav
@@ -68,11 +75,18 @@ export default function BottomTabs({ children, style }) {
             ? {
                 borderTop: "3px solid " + V.outv,
                 padding: "10px 10px 12px",
+                boxShadow: "inset 0 2px 6px rgba(0,0,0,.45)",
               }
-            : {
-                borderTop: "1px solid " + V.outv,
-                padding: "6px 0 10px",
-              }),
+            : isRetroOs
+              ? {
+                  borderTop: "2px solid rgba(255,255,255,0.88)",
+                  padding: "6px 8px 8px",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
+                }
+              : {
+                  borderTop: "1px solid " + V.outv,
+                  padding: "6px 0 10px",
+                }),
         ...style,
       }}
     >
@@ -88,7 +102,7 @@ export default function BottomTabs({ children, style }) {
             flex: 1,
             minHeight: "64px",
             display: "flex",
-            gap: isPipboy ? "6px" : undefined,
+            gap: isPipboy ? "6px" : isRetroOs ? "4px" : undefined,
           }}
         >
           {items.map((n, index) => {
@@ -102,30 +116,47 @@ export default function BottomTabs({ children, style }) {
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
+                  justifyContent: "center",
                   gap: "4px",
                   minHeight: "64px",
-                  padding: isPipboy ? "8px 0 7px" : "8px 0",
+                  padding: isPipboy
+                    ? "9px 2px 7px"
+                    : isRetroOs
+                      ? "8px 4px"
+                      : "8px 0",
                   cursor: "pointer",
                   color: active ? V.pri : V.ink2,
                   position: "relative",
                   ...(isPipboy
                     ? {
                         border: "2px solid " + (active ? V.pri : V.outv),
-                        borderRadius: V.navr,
+                        borderRadius: V.navr || "2px",
                         background: active ? V.priC : V.surf,
                         color: active ? V.onpriC : V.ink2,
+                        transform: active ? "translateY(1px)" : undefined,
                         boxShadow: active
-                          ? "inset 0 4px 0 " + V.pri
-                          : "0 2px 0 rgba(0,0,0,.35)",
+                          ? "inset 0 5px 0 " +
+                            V.pri +
+                            ", inset 0 -1px 0 rgba(0,0,0,.35), 0 0 8px rgba(0,0,0,.45)"
+                          : "inset 0 1px 0 rgba(255,255,255,.16), 0 3px 0 rgba(0,0,0,.55)",
                       }
-                    : null),
+                    : isRetroOs
+                      ? {
+                          borderRadius: "0px",
+                          background: active ? V.priC : V.surf,
+                          color: active ? V.onpriC : V.ink,
+                          ...(active ? retroBevelInset() : retroBevelRaised()),
+                        }
+                      : null),
                 }}
               >
                 <Icon name={n.icon} size={22} />
                 <span
                   style={{
-                    font: "600 9px/1 " + t.font,
-                    letterSpacing: ".14em",
+                    font:
+                      (isPipboy || isRetroOs ? "700 10px/1 " : "600 9px/1 ") +
+                      t.font,
+                    letterSpacing: isRetroOs ? ".06em" : ".14em",
                   }}
                 >
                   {n.label}

@@ -7,6 +7,7 @@ import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
+import { retroBevelRaised } from "../theme/look.js";
 
 // Ported from the five header <sc-if> blocks (hasHeader/isSweepHead/
 // isPivotHead/isRuleHead/isPressHead) plus the shared title/subtitle lookup.
@@ -52,7 +53,8 @@ export default function Header() {
 
 function StackHead({ title, subtitle, scr }) {
   const { V, t } = useTheme();
-  const { actions } = useApp();
+  const { state, actions } = useApp();
+  const isRetroOs = state.layout === "retro_os";
   const showLink = scr === "Chat";
   const headerIcons =
     scr === "Friends"
@@ -77,6 +79,118 @@ function StackHead({ title, subtitle, scr }) {
             },
           ]
         : null;
+
+  if (isRetroOs) {
+    return (
+      <div
+        style={{
+          flex: "none",
+          margin: "6px 8px 4px",
+          background: V.surf,
+          ...retroBevelRaised(),
+        }}
+      >
+        <div
+          data-testid="retro-os-titlebar"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            minHeight: "44px",
+            padding: "4px 6px 4px 10px",
+            background: V.pri,
+            color: V.onpri,
+          }}
+        >
+          <Heading
+            level={1}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              font: "700 15px/1.15 " + t.dfont,
+              letterSpacing: V.tls,
+              color: V.onpri,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {title}
+          </Heading>
+          {showLink ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                height: "28px",
+                padding: "0 8px",
+                background: V.surf,
+                ...retroBevelRaised(),
+              }}
+            >
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                  borderRadius: "0px",
+                  background: V.ok,
+                }}
+              />
+              <span
+                style={{
+                  font: "700 10px/1 " + t.font,
+                  letterSpacing: ".1em",
+                  color: V.ok,
+                }}
+              >
+                LINK
+              </span>
+            </div>
+          ) : null}
+          {headerIcons
+            ? headerIcons.map((hi) => (
+                <KInteractive
+                  as="button"
+                  key={hi.icon}
+                  onClick={hi.pick}
+                  label={hi.label}
+                  className="retro-bevel-btn"
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    borderRadius: "0px",
+                    background: V.surf,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: V.ink,
+                    cursor: "pointer",
+                    ...retroBevelRaised(),
+                  }}
+                >
+                  <Icon name={hi.icon} size={18} />
+                </KInteractive>
+              ))
+            : null}
+        </div>
+        {subtitle ? (
+          <div
+            style={{
+              padding: "5px 10px",
+              font: "400 11px/1.35 " + t.font,
+              color: V.ink2,
+              background: V.surf2,
+              borderTop: "1px solid " + V.outv,
+            }}
+          >
+            {subtitle}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div
       style={{

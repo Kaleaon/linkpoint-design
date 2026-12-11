@@ -815,3 +815,51 @@ select:focus-visible {
     min-height: 56px;
   }
 }
+
+/* Pip-Boy layout: subtle phosphor glow on primary headings and active selector
+   lamp that never blurs body copy or degrades >=4.5:1 WCAG contrast. */
+[data-layout="pipboy"] h1,
+[data-layout="pipboy"] [role="tab"][aria-selected="true"] {
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.14);
+}
+
+/* Windows 98 / Retro OS layout: crisp high-contrast dotted keyboard focus
+   indicators and authentic inverted inset bevel when buttons/controls are pressed. */
+[data-layout="retro_os"] button:focus-visible,
+[data-layout="retro_os"] [role="button"]:focus-visible,
+[data-layout="retro_os"] [role="switch"]:focus-visible,
+[data-layout="retro_os"] [role="group"]:focus-visible,
+[data-layout="retro_os"] [role="region"]:focus-visible,
+[data-layout="retro_os"] .k-interactive:focus-visible,
+[data-layout="retro_os"] [role="tab"]:focus-visible,
+[data-layout="retro_os"] [role="tabpanel"]:focus-visible,
+[data-layout="retro_os"] input:focus-visible,
+[data-layout="retro_os"] select:focus-visible {
+  outline: 2px dotted var(--k-focus-ring, currentColor);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--k-focus-ring-shadow, rgba(255, 255, 255, 0.85));
+}
+
+[data-layout="retro_os"] button:active:not(:disabled),
+[data-layout="retro_os"] [role="button"]:active,
+[data-layout="retro_os"] .retro-bevel-btn:active {
+  border-top-color: rgba(0, 0, 0, 0.65) !important;
+  border-left-color: rgba(0, 0, 0, 0.65) !important;
+  border-right-color: rgba(255, 255, 255, 0.85) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 0, 0, 0.34),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-layout="pipboy"] h1,
+  [data-layout="pipboy"] [role="tab"][aria-selected="true"] {
+    text-shadow: none;
+  }
+
+  [data-layout="pipboy"] [role="tab"][aria-selected="true"] {
+    transform: none !important;
+  }
+}
+

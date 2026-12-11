@@ -2,12 +2,12 @@ window.LAYOUTS = window.LAYOUTS || {};
 window.LAYOUTS["pipboy"] = {
   name: "Pip-Boy",
   nav: "TABS",
-  font: '"Share Tech Mono","JetBrains Mono",monospace',
-  dfont: '"Share Tech Mono",monospace',
+  font: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
+  dfont: '"Share Tech Mono","JetBrains Mono",monospace',
   s: {
     rs: "2px",
-    rl: "6px",
-    rp: "6px",
+    rl: "2px",
+    rp: "2px",
     navr: "2px",
     pad: "12px",
     tls: ".1em",
@@ -20,5 +20,5 @@ window.LAYOUTS["pipboy"] = {
     gap: "10px",
     measure: null,
   },
-  note: "Wrist-mounted computer in its own olive metal casing — thick machined bezel with corner screws and a side tuning knob, a scanlined CRT screen under a dark vignette, and chunky raised selector keys with a lit lamp strip on the active key. Mono type, 2px corners, one-thumb use on a small screen, paired with the Pip-Boy Phosphor colour pack.",
+  note: "Wrist-mounted computer in its own olive metal casing — thick machined bezel with corner screws, side tuning knob, and recessed CRT viewport; subtle scanline/vignette overlay preserving >=4.5:1 readability; chunky raised selector keys with an unmistakable lit active lamp; monospaced typography and consistent 2px corners.",
 };

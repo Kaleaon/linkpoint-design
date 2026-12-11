@@ -25,6 +25,50 @@ export function fullBorder(width, color) {
   return out;
 }
 
+// Authentic Windows 98 / Retro OS directional 3D bevels:
+// light top/left, dark bottom/right when raised; inverted inset when active/pressed.
+// Uses translucent specular highlight/shadow so bevels stay decoupled from palette hues.
+export const RETRO_BEVEL_LIGHT = "rgba(255, 255, 255, 0.88)";
+export const RETRO_BEVEL_DARK = "rgba(0, 0, 0, 0.62)";
+
+export function retroBevelRaised() {
+  return {
+    borderTopStyle: "solid",
+    borderLeftStyle: "solid",
+    borderRightStyle: "solid",
+    borderBottomStyle: "solid",
+    borderTopWidth: "2px",
+    borderLeftWidth: "2px",
+    borderRightWidth: "2px",
+    borderBottomWidth: "2px",
+    borderTopColor: RETRO_BEVEL_LIGHT,
+    borderLeftColor: RETRO_BEVEL_LIGHT,
+    borderRightColor: RETRO_BEVEL_DARK,
+    borderBottomColor: RETRO_BEVEL_DARK,
+    boxShadow:
+      "inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(0, 0, 0, 0.28)",
+  };
+}
+
+export function retroBevelInset() {
+  return {
+    borderTopStyle: "solid",
+    borderLeftStyle: "solid",
+    borderRightStyle: "solid",
+    borderBottomStyle: "solid",
+    borderTopWidth: "2px",
+    borderLeftWidth: "2px",
+    borderRightWidth: "2px",
+    borderBottomWidth: "2px",
+    borderTopColor: RETRO_BEVEL_DARK,
+    borderLeftColor: RETRO_BEVEL_DARK,
+    borderRightColor: RETRO_BEVEL_LIGHT,
+    borderBottomColor: RETRO_BEVEL_LIGHT,
+    boxShadow:
+      "inset 1px 1px 0 rgba(0, 0, 0, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.42)",
+  };
+}
+
 export function cardLooks(V, pad) {
   const surfC = V.surfaceContainer || V.surf;
   const surfLow = V.surfaceContainerLow || V.surf;
@@ -115,13 +159,15 @@ export function panelLook(V, LK, pad, accent) {
   return { ...base, ...acc };
 }
 
-export function actionButtonStyle(V, font, a) {
+export function actionButtonStyle(V, font, a, layoutId) {
+  const isRetroOs = layoutId === "retro_os";
   const isPill = V.rs === "999px";
-  const isFlat = V.rs === "0px";
+  const isFlat = V.rs === "0px" && !isRetroOs;
   const base = {
     flex: 1,
     height: "44px",
-    borderWidth: isFlat ? 0 : "1px",
+    minHeight: "44px",
+    borderWidth: isFlat ? 0 : isRetroOs ? "2px" : "1px",
     borderStyle: isFlat ? "none" : "solid",
     borderColor: V.outv,
     borderRadius: V.rs,
@@ -133,11 +179,25 @@ export function actionButtonStyle(V, font, a) {
     textTransform: isPill || isFlat ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
+    ...(isRetroOs ? retroBevelRaised() : null),
   };
   if (a.primary)
-    return { ...base, background: V.pri, color: V.onpri, borderColor: V.pri };
-  if (a.dim) return { ...base, color: V.err, borderColor: V.err };
-  return { ...base, background: V.surfaceContainerHigh || V.surf2 };
+    return {
+      ...base,
+      background: V.pri,
+      color: V.onpri,
+      ...(isRetroOs ? null : { borderColor: V.pri }),
+    };
+  if (a.dim)
+    return {
+      ...base,
+      color: V.err,
+      ...(isRetroOs ? { background: V.surf } : { borderColor: V.err }),
+    };
+  return {
+    ...base,
+    background: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
+  };
 }
 
 export function segLooks(V, font) {
