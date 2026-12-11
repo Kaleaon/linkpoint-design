@@ -86,7 +86,6 @@ function TestSetup({ layout, palette, device, screen: screenName, children }) {
     if (palette) actions.setPalette(palette);
     if (device) actions.setDevice(device);
     if (screenName) actions.setScreen(screenName);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return children;
 }

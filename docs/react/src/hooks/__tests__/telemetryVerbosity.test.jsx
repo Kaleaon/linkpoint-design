@@ -104,7 +104,7 @@ describe("Telemetry verbosity component rendering", () => {
     );
 
     // In 'simple' mode (default):
-    expect(getByText(/Da Boom \(Center\)/i)).toBeTruthy();
+    expect(getByText(/Heliotrope \(Center\)/i)).toBeTruthy();
     expect(getByText(/View distance 96m · Smooth \(34 fps\)/i)).toBeTruthy();
 
     // Toggle to 'advanced':
@@ -113,7 +113,7 @@ describe("Telemetry verbosity component rendering", () => {
     });
 
     // In 'advanced' mode:
-    expect(getByText(/Da Boom <128,128,26>/i)).toBeTruthy();
+    expect(getByText(/Heliotrope <128,64,42>/i)).toBeTruthy();
     expect(getByText(/draw 96m · 34 fps/i)).toBeTruthy();
   });
 

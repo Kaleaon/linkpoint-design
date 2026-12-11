@@ -353,7 +353,7 @@ pair per mode (dark `#93000A`/`#FFDAD6`, light `#FFDAD6`/`#410002`);
 secondaryContainer/tertiaryContainer keep the sec/sec2 hue and
 saturation with lightness fitted to the 32 pre-D220 files (dark: ×0.40
 / ×0.65; light: lifted to L=80 / L=82, or +10 when achromatic); outline
-shifts `outv` lightness by ±25 (dark +, light −); the three on-*
+shifts `outv` lightness by ±25 (dark +, light −); the three on-\*
 container keys pick the highest-WCAG-contrast value among onsec, ink,
 onpri, onpriC, `#FFFFFF` and `#1F1F1F`. Effects carry shadows only
 (`{enabled: true, elevation: 3, blur: 6, color: "#00000055"}`) and
