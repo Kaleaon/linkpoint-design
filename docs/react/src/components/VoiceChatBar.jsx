@@ -28,6 +28,7 @@ export default function VoiceChatBar({
       setVoiceMode("ptt");
       actions.notify("Microphone in Push-to-Talk mode");
     } else {
+      setIsPttHeld(false);
       setVoiceMode("muted");
       actions.notify("Microphone muted");
     }
@@ -141,11 +142,32 @@ export default function VoiceChatBar({
       {voiceMode === "ptt" ? (
         <KInteractive
           as="button"
+          aria-pressed={isPttHeld}
           onMouseDown={() => setIsPttHeld(true)}
           onMouseUp={() => setIsPttHeld(false)}
           onMouseLeave={() => setIsPttHeld(false)}
           onTouchStart={() => setIsPttHeld(true)}
           onTouchEnd={() => setIsPttHeld(false)}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Spacebar") {
+              e.preventDefault();
+              if (!e.repeat) {
+                setIsPttHeld(true);
+              }
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              if (!e.repeat) {
+                setIsPttHeld((prev) => !prev);
+              }
+            }
+          }}
+          onKeyUp={(e) => {
+            if (e.key === " " || e.key === "Spacebar") {
+              e.preventDefault();
+              setIsPttHeld(false);
+            }
+          }}
+          onBlur={() => setIsPttHeld(false)}
           label="Push to talk button"
           style={{
             minHeight: "40px",

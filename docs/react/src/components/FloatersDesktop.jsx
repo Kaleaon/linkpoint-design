@@ -21,6 +21,7 @@ import RadialPieMenu from "./RadialPieMenu.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import KInteractive from "./KInteractive.jsx";
 import { retroBevelRaised } from "../theme/look.js";
+import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
 
 // Ported from the `isFloat` block: desktop SL isn't a screen stack, it's N
 // resizable windows over one scene (the `FLOATERS` window model — position,
@@ -700,11 +701,11 @@ export default function FloatersDesktop() {
             {!isShaded && (
               <>
                 {rows ? (
-                  <div
+                  <FocusableScrollRegion
+                    ariaLabel={`${f.title} preview list`}
                     style={{
                       flex: 1,
                       minHeight: 0,
-                      overflowY: "auto",
                       display: "flex",
                       flexDirection: "column",
                       gap: "1px",
@@ -747,7 +748,7 @@ export default function FloatersDesktop() {
                         </span>
                       </div>
                     ))}
-                  </div>
+                  </FocusableScrollRegion>
                 ) : (
                   <div style={{ flex: 1, minHeight: 0, background: V.bg }} />
                 )}
