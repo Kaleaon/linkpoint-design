@@ -10,6 +10,10 @@
     "test:visual": "node tools/ci-runner.mjs --visual",
     "test:unit": "node tools/ci-runner.mjs --unit",
     "test:schema": "node tools/ci-runner.mjs --schema",
+    "test:layouts": "node --test tools/validate-layouts.test.mjs",
+    "validate:layouts": "node tools/validate-layouts.mjs",
+    "audit:layouts": "node tools/validate-layouts.mjs --report-only",
+    "audit:layouts:json": "node tools/validate-layouts.mjs --report-only --json",
     "build": "npm --prefix docs/react run build"
   },
   "devDependencies": {

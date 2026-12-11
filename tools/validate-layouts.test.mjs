@@ -1,0 +1,883 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+import {
+  alphaBlend,
+  contrastRatio,
+  hexToHsl,
+  hueDistance,
+  isAchromatic,
+  isValidHex6,
+  normalizeHex,
+  parseHex,
+  relativeLuminance,
+} from "./layout-validator/color-math.mjs";
+import {
+  REQUIRED_COLOR_SCHEME_ROLES,
+  validateAccessibilityInvariants,
+  validateArchetypeInvariants,
+  validateColorSchemeCoverage,
+  validateLcarsInvariants,
+  validateMetroInvariants,
+  validatePipboyInvariants,
+  validateRetroOsInvariants,
+  validateStatusHueHygiene,
+  validateStructurePaletteDecoupling,
+  validateWcagContrast,
+} from "./layout-validator/rules.mjs";
+import {
+  auditRepository,
+  formatHumanReport,
+  formatJsonReport,
+} from "./layout-validator/index.mjs";
+import { parseArgs } from "./validate-layouts.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+function makeValidColorScheme(overrides = {}) {
+  return {
+    primary: "#00AEEF",
+    onPrimary: "#00151F",
+    primaryContainer: "#005A8D",
+    onPrimaryContainer: "#FFFFFF",
+    secondary: "#CCCCCC",
+    onSecondary: "#000000",
+    secondaryContainer: "#444444",
+    onSecondaryContainer: "#FFFFFF",
+    tertiary: "#999999",
+    onTertiary: "#000000",
+    tertiaryContainer: "#555555",
+    onTertiaryContainer: "#FFFFFF",
+    error: "#FF5F5F",
+    onError: "#000000",
+    errorContainer: "#7A0000",
+    onErrorContainer: "#FFFFFF",
+    background: "#000000",
+    onBackground: "#FFFFFF",
+    surface: "#0F0F0F",
+    onSurface: "#FFFFFF",
+    surfaceVariant: "#1F1F1F",
+    onSurfaceVariant: "#D0D0D0",
+    outline: "#8B8B8B",
+    outlineVariant: "#4B4B4B",
+    scrim: "#000000",
+    inverseSurface: "#FFFFFF",
+    inverseOnSurface: "#000000",
+    inversePrimary: "#005A8D",
+    ...overrides,
+  };
+}
+
+function makePassingImpl() {
+  return {
+    indexCss: `
+      button:focus-visible { outline: 2px solid var(--k-focus-ring); }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    `,
+    reducedMotionHook: `window.matchMedia("(prefers-reduced-motion: reduce)")`,
+    computeThemeJs: `
+      const spatialTokens = {
+        touchTargetMinMobile: "var(--ktheme-touch-target-min-mobile, 44px)",
+        touchTargetMinDesktop: "var(--ktheme-touch-target-min-desktop, 24px)",
+      };
+      let focusRing = V.pri;
+      if (getContrastRatio(focusRing, V.bg) < 3.0) { focusRing = V.ink; }
+    `,
+    lookJs: `
+      export function actionButtonStyle() { return { height: "44px" }; }
+      export function segLooks() { return { pivot: { textTransform: "lowercase" } }; }
+    `,
+    consoleFrameJsx: `
+      const cfBar = {};
+      const cfBarGap = {};
+      const cfBarEnd = {};
+      const cfPlate = {};
+      const cfTitle = { textTransform: "uppercase" };
+    `,
+    deviceFrameJsx: `
+      {state.layout === "pipboy" ? <div style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)" }} /> : null}
+    `,
+    bottomTabsJsx: `
+      const isPipboy = state.layout === "pipboy";
+      const tabStyle = { minHeight: "64px" };
+    `,
+  };
+}
+
+describe("color-math utilities", () => {
+  it("parses and normalizes hex values", () => {
+    assert.equal(isValidHex6("#00AEEF"), true);
+    assert.equal(isValidHex6("#fff"), false);
+    assert.deepEqual(parseHex("#0f8"), { r: 0, g: 255, b: 136, a: 1 });
+    assert.equal(normalizeHex("#0f8"), "#00FF88");
+    assert.equal(parseHex("not-hex"), null);
+  });
+
+  it("computes WCAG 2.2 luminance and contrast ratio accurately", () => {
+    assert.equal(relativeLuminance("#000000"), 0);
+    assert.equal(relativeLuminance("#FFFFFF"), 1);
+    assert.equal(Math.round(contrastRatio("#FFFFFF", "#000000")), 21);
+    assert.equal(contrastRatio("#777777", "#777777"), 1);
+  });
+
+  it("alpha-blends translucent scanlines over backgrounds", () => {
+    assert.equal(alphaBlend("#000000", 0.5, "#FFFFFF"), "#808080");
+    assert.equal(alphaBlend("#000000", 0, "#2BFF6A"), "#2BFF6A");
+  });
+
+  it("computes HSL, hue distance, and achromatic classification", () => {
+    const red = hexToHsl("#FF0000");
+    const cyan = hexToHsl("#00FFFF");
+    assert.equal(red.h, 0);
+    assert.equal(cyan.h, 180);
+    assert.equal(hueDistance(355, 5), 10);
+    assert.equal(isAchromatic("#CCCCCC"), true);
+    assert.equal(isAchromatic("#00AEEF"), false);
+  });
+});
+
+describe("28-role colorScheme coverage", () => {
+  it("passes when all 28 required roles are present and valid", () => {
+    const checks = validateColorSchemeCoverage(
+      makeValidColorScheme(),
+      "test.json"
+    );
+    assert.equal(REQUIRED_COLOR_SCHEME_ROLES.length, 28);
+    assert.ok(checks.every((c) => c.status === "PASS"));
+  });
+
+  it("fails when roles are missing or malformed", () => {
+    const scheme = makeValidColorScheme({ primary: "#FFF" });
+    delete scheme.inversePrimary;
+    const checks = validateColorSchemeCoverage(scheme, "test.json");
+    const coverage = checks.find(
+      (c) => c.id === "color-scheme.28-role-coverage"
+    );
+    const hexCheck = checks.find((c) => c.id === "color-scheme.valid-hex");
+    assert.equal(coverage.status, "FAIL");
+    assert.match(coverage.message, /inversePrimary/);
+    assert.equal(hexCheck.status, "FAIL");
+    assert.match(hexCheck.message, /primary/);
+  });
+});
+
+describe("structure-vs-palette decoupling and parity", () => {
+  it("passes for a decoupled layout in parity across registries", () => {
+    const layoutDef = {
+      id: "metro",
+      name: "Metro",
+      navModel: "TILES",
+      cornerProfile: "SHARP",
+      densityProfile: "COMFORTABLE",
+      motionProfile: "STANDARD",
+      font: '"Segoe UI", sans-serif',
+      displayFont: '"Segoe UI", sans-serif',
+      cardLook: "flat",
+      headLook: "pivot",
+      segLook: "pivot",
+      description: "Flat tiles layout.",
+    };
+    const reactLayout = {
+      id: "metro",
+      nav: "TILES",
+      font: '"Segoe UI",sans-serif',
+      dfont: '"Segoe UI",sans-serif',
+      look: { card: "flat", head: "pivot", seg: "pivot" },
+    };
+    const checks = validateStructurePaletteDecoupling({
+      layoutDef,
+      reactLayout,
+      legacyLayout: reactLayout,
+      source: "docs/layout-variations.json",
+    });
+    assert.ok(checks.every((c) => c.status === "PASS"));
+  });
+
+  it("fails when layout definitions embed hardcoded colors or drift from React", () => {
+    const layoutDef = {
+      id: "metro",
+      navModel: "TILES",
+      cardLook: "flat",
+      headLook: "pivot",
+      segLook: "pivot",
+      font: '"Segoe UI", sans-serif',
+      displayFont: '"Segoe UI", sans-serif',
+      description: "Uses #00AEEF accent",
+    };
+    const reactLayout = {
+      id: "metro",
+      nav: "TABS",
+      font: '"Segoe UI", sans-serif',
+      dfont: '"Segoe UI", sans-serif',
+      look: { card: "box", head: "pivot", seg: "pivot" },
+    };
+    const checks = validateStructurePaletteDecoupling({
+      layoutDef,
+      reactLayout,
+      source: "docs/layout-variations.json",
+    });
+    assert.equal(
+      checks.find((c) => c.id === "decoupling.layout-json-no-colors").status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "decoupling.react-parity").status,
+      "FAIL"
+    );
+  });
+});
+
+describe("WCAG 2.2 contrast and status hue hygiene", () => {
+  it("passes accessible text (>= 4.5:1) and UI chrome (>= 3.0:1) pairs", () => {
+    const checks = validateWcagContrast(makeValidColorScheme(), "test.json");
+    assert.ok(checks.every((c) => c.status === "PASS"));
+  });
+
+  it("fails text below 4.5:1 and outline chrome below 3.0:1", () => {
+    const scheme = makeValidColorScheme({
+      onSurfaceVariant: "#444444",
+      outline: "#222222",
+    });
+    const checks = validateWcagContrast(scheme, "test.json");
+    assert.equal(
+      checks.find(
+        (c) => c.id === "wcag.text-contrast.onSurfaceVariant-on-surface"
+      ).status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "wcag.ui-contrast.outline-on-surface").status,
+      "FAIL"
+    );
+  });
+
+  it("detects status hue collisions between ok, warn, and err", () => {
+    const collidingPalette = {
+      c: {
+        surf: "#000000",
+        ok: "#F09609",
+        warn: "#F0A30A",
+        err: "#F25360",
+      },
+    };
+    const checks = validateStatusHueHygiene(
+      makeValidColorScheme(),
+      collidingPalette,
+      "test.json"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.semantic-triad-distinct").status,
+      "FAIL"
+    );
+  });
+});
+
+describe("accessibility invariants", () => {
+  it("passes when reduced motion, focus-visible, and target floors exist", () => {
+    const checks = validateAccessibilityInvariants(makePassingImpl());
+    assert.ok(checks.every((c) => c.status === "PASS"));
+  });
+
+  it("fails when reduced motion, focus-visible, or target floors are missing", () => {
+    const checks = validateAccessibilityInvariants({
+      indexCss: "body { color: white; }",
+      reducedMotionHook: "",
+      computeThemeJs: "",
+      lookJs: "",
+      bottomTabsJsx: "",
+    });
+    assert.ok(checks.every((c) => c.status === "FAIL"));
+  });
+});
+
+describe("layout-family structural invariants", () => {
+  it("validates Metro invariants (passing and failing fixtures)", () => {
+    const metroLayout = {
+      id: "metro",
+      navModel: "TILES",
+      cornerProfile: "SHARP",
+      cardLook: "flat",
+      headLook: "pivot",
+      segLook: "pivot",
+    };
+    const metroReact = {
+      s: { rs: "0px", rl: "0px", rp: "0px", navr: "0px" },
+    };
+    const goodTheme = {
+      id: "metro-zune",
+      source: "docs/metro-zune.json",
+      data: {
+        colorScheme: makeValidColorScheme({
+          background: "#000000",
+          primary: "#F09609",
+          secondary: "#CCCCCC",
+          tertiary: "#999999",
+        }),
+        effects: { shadows: { enabled: false } },
+        adaptation: {
+          desktopAdaptation: {
+            windowChrome: {
+              cornerStyle: "sharp",
+              panelRadius: 0,
+              controlRadius: 0,
+              shadow: "none",
+            },
+            menuBar: { dropdownRadius: 0 },
+            taskbar: { buttonRadius: 0, quickChatBorderRadius: 0 },
+            cameraHud: { panelRadius: 0, buttonRadius: 0 },
+          },
+        },
+      },
+    };
+    const passChecks = validateMetroInvariants({
+      layoutDef: metroLayout,
+      reactLayout: metroReact,
+      pairedThemes: [goodTheme],
+      impl: makePassingImpl(),
+    });
+    assert.ok(passChecks.every((c) => c.status === "PASS"));
+
+    const badTheme = {
+      id: "metro-cyan",
+      source: "docs/metro-cyan.json",
+      data: {
+        colorScheme: makeValidColorScheme({
+          background: "#111111",
+          primary: "#00AEEF",
+          secondary: "#FF00AA",
+          tertiary: "#00CC6A",
+        }),
+        effects: { shadows: { enabled: true } },
+        adaptation: {
+          desktopAdaptation: {
+            windowChrome: {
+              cornerStyle: "rounded",
+              panelRadius: 8,
+              controlRadius: 8,
+              shadow: "0 4px 12px rgba(0,0,0,0.5)",
+            },
+            menuBar: { dropdownRadius: 8 },
+            taskbar: { buttonRadius: 8, quickChatBorderRadius: 8 },
+            cameraHud: { panelRadius: 8, buttonRadius: 8 },
+          },
+        },
+      },
+    };
+    const failChecks = validateMetroInvariants({
+      layoutDef: metroLayout,
+      reactLayout: metroReact,
+      pairedThemes: [badTheme],
+      impl: makePassingImpl(),
+    });
+    assert.equal(
+      failChecks.find((c) => c.id === "metro.metro-cyan.void-background")
+        .status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "metro.metro-cyan.flat-surfaces").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "metro.metro-cyan.zero-corners").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "metro.metro-cyan.single-accent").status,
+      "FAIL"
+    );
+  });
+
+  it("validates LCARS invariants (passing and failing fixtures)", () => {
+    const lcarsLayout = {
+      id: "lcars",
+      navModel: "SWEEP",
+      cornerProfile: "PILLED",
+      cardLook: "cap",
+      headLook: "sweep",
+      displayFont: '"Antonio", sans-serif',
+    };
+    const lcarsReact = {
+      s: { rs: "999px", rl: "28px", rp: "22px", navr: "0 999px 999px 0" },
+    };
+    const goodTheme = {
+      id: "lcars-tng",
+      source: "docs/lcars-tng.json",
+      data: {
+        colorScheme: makeValidColorScheme({ background: "#000000" }),
+        effects: { shadows: { enabled: false } },
+        adaptation: {
+          desktopAdaptation: {
+            windowChrome: {
+              headerStyle: "lcars-elbow",
+              cornerStyle: "pill",
+              controlRadius: 999,
+            },
+            sweep: { showElbowBar: true, titleCapRadius: "999px" },
+          },
+        },
+      },
+    };
+    const passChecks = validateLcarsInvariants({
+      layoutDef: lcarsLayout,
+      reactLayout: lcarsReact,
+      legacyAliases: { sweep: "lcars" },
+      pairedThemes: [goodTheme],
+      impl: makePassingImpl(),
+    });
+    assert.ok(passChecks.every((c) => c.status === "PASS"));
+
+    const failChecks = validateLcarsInvariants({
+      layoutDef: { ...lcarsLayout, displayFont: '"Roboto", sans-serif' },
+      reactLayout: { s: { rs: "999px", rl: "999px", navr: "999px" } },
+      legacyAliases: {},
+      pairedThemes: [
+        {
+          id: "lcars-tng",
+          source: "docs/lcars-tng.json",
+          data: {
+            colorScheme: makeValidColorScheme({ background: "#120C1C" }),
+            effects: { shadows: { enabled: true } },
+            adaptation: { desktopAdaptation: {} },
+          },
+        },
+      ],
+      impl: makePassingImpl(),
+    });
+    assert.equal(
+      failChecks.find((c) => c.id === "lcars.pill-outer-caps-only").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "lcars.condensed-uppercase-antonio")
+        .status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "lcars.lcars-tng.void-background").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "lcars.lcars-tng.flat-opaque-bars")
+        .status,
+      "FAIL"
+    );
+  });
+
+  it("validates Pip-Boy invariants including scanline contrast preservation", () => {
+    const pipLayout = {
+      id: "pipboy",
+      cornerProfile: "SHARP",
+      font: '"Share Tech Mono", monospace',
+      displayFont: '"Share Tech Mono", monospace',
+    };
+    const pipReact = { s: { rs: "2px", navr: "2px" } };
+    const goodTheme = {
+      id: "pipboy",
+      source: "docs/pipboy.json",
+      data: {
+        colorScheme: makeValidColorScheme({
+          background: "#021207",
+          onBackground: "#A8FFBE",
+          surface: "#062613",
+          onSurface: "#A8FFBE",
+          surfaceVariant: "#0A381C",
+          onSurfaceVariant: "#6FE38C",
+        }),
+        typography: { fontFamily: '"Share Tech Mono", monospace' },
+        adaptation: {
+          desktopAdaptation: {
+            windowChrome: { panelRadius: 2, controlRadius: 2 },
+            taskbar: { buttonRadius: 2 },
+          },
+        },
+      },
+    };
+    const passChecks = validatePipboyInvariants({
+      layoutDef: pipLayout,
+      reactLayout: pipReact,
+      pairedThemes: [goodTheme],
+      impl: makePassingImpl(),
+    });
+    assert.ok(passChecks.every((c) => c.status === "PASS"));
+
+    const lowContrastTheme = {
+      id: "pipboy-amber",
+      source: "docs/pipboy-amber.json",
+      data: {
+        colorScheme: makeValidColorScheme({
+          background: "#140B02",
+          onBackground: "#554422",
+          surface: "#140B02",
+          onSurface: "#554422",
+          surfaceVariant: "#140B02",
+          onSurfaceVariant: "#554422",
+        }),
+        adaptation: {
+          desktopAdaptation: {
+            windowChrome: { panelRadius: 4, controlRadius: 4 },
+            taskbar: { buttonRadius: 4 },
+          },
+        },
+      },
+    };
+    const failChecks = validatePipboyInvariants({
+      layoutDef: pipLayout,
+      reactLayout: pipReact,
+      pairedThemes: [lowContrastTheme],
+      impl: makePassingImpl(),
+    });
+    assert.equal(
+      failChecks.find((c) => c.id === "pipboy.pipboy-amber.2px-corners").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find(
+        (c) =>
+          c.id ===
+          "pipboy.pipboy-amber.scanline-contrast.onBackground-on-background"
+      ).status,
+      "FAIL"
+    );
+  });
+
+  it("validates Retro OS / Win98 invariants (bevels, navy title bar, contrast)", () => {
+    const goodTheme = {
+      id: "retro-os",
+      source: "docs/retro-os.json",
+      data: {
+        colorScheme: makeValidColorScheme({
+          primary: "#000080",
+          onPrimary: "#FFFFFF",
+          background: "#5FA8A0",
+          onBackground: "#101010",
+          surface: "#C3C7CB",
+          onSurface: "#101010",
+          surfaceVariant: "#D6D3CE",
+          onSurfaceVariant: "#3D3D3D",
+        }),
+        adaptation: {
+          componentOverrides: [
+            {
+              selector: ".retro-panel",
+              styles: {
+                "border-top": "2px solid #FFFFFF",
+                "border-left": "2px solid #FFFFFF",
+                "border-bottom": "2px solid #404040",
+                "border-right": "2px solid #404040",
+              },
+            },
+          ],
+          desktopAdaptation: {
+            windowChrome: {
+              headerStyle: "win98-classic",
+              cornerStyle: "sharp",
+              panelRadius: 0,
+              controlRadius: 0,
+            },
+          },
+        },
+      },
+    };
+    const passChecks = validateRetroOsInvariants({
+      pairedThemes: [goodTheme],
+      impl: makePassingImpl(),
+    });
+    assert.ok(passChecks.every((c) => c.status === "PASS"));
+
+    const badTheme = {
+      id: "retro-os",
+      source: "docs/retro-os.json",
+      data: {
+        colorScheme: makeValidColorScheme({
+          primary: "#123456",
+          onPrimary: "#FFFFFF",
+          surface: "#C3C7CB",
+          onSurfaceVariant: "#999999",
+        }),
+        adaptation: {
+          desktopAdaptation: {
+            windowChrome: {
+              headerStyle: "terminal-bar",
+              cornerStyle: "sharp",
+              panelRadius: 4,
+              controlRadius: 4,
+            },
+          },
+        },
+      },
+    };
+    const failChecks = validateRetroOsInvariants({
+      pairedThemes: [badTheme],
+      impl: makePassingImpl(),
+    });
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.classic-navy-titlebar").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.directional-3d-bevels").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find(
+        (c) =>
+          c.id === "retro-os.secondary-contrast.onSurfaceVariant-on-surface"
+      ).status,
+      "FAIL"
+    );
+  });
+
+  it("validates all 10 remaining layout archetypes", () => {
+    const cases = [
+      {
+        layoutDef: {
+          id: "frutiger_aero",
+          navModel: "TABS",
+          cornerProfile: "ROUNDED",
+          densityProfile: "COMFORTABLE",
+          cardLook: "soft",
+          segLook: "fill",
+        },
+        reactLayout: { s: { rs: "12px", rl: "18px" } },
+      },
+      {
+        layoutDef: {
+          id: "art_deco",
+          navModel: "RAIL",
+          cornerProfile: "SHARP",
+          cardLook: "rule",
+          headLook: "rule",
+          segLook: "text",
+          font: '"Jost", sans-serif',
+        },
+        reactLayout: {
+          s: { rs: "0px", rl: "0px", rp: "0px", navr: "0px", tls: ".35em" },
+        },
+      },
+      {
+        layoutDef: {
+          id: "terminal",
+          navModel: "TABS",
+          cornerProfile: "SHARP",
+          densityProfile: "COMPACT",
+          cardLook: "box",
+          font: '"JetBrains Mono", monospace',
+          displayFont: '"JetBrains Mono", monospace',
+        },
+        reactLayout: { s: { rs: "4px", tls: ".26em" } },
+      },
+      {
+        layoutDef: {
+          id: "modern_glass",
+          navModel: "TABS",
+          cornerProfile: "ROUNDED",
+          motionProfile: "EXPRESSIVE",
+          cardLook: "soft",
+          segLook: "fill",
+        },
+        reactLayout: { s: { rs: "14px", rl: "22px" } },
+      },
+      {
+        layoutDef: {
+          id: "material3",
+          navModel: "TABS",
+          cornerProfile: "ROUNDED",
+          cardLook: "tonal",
+          segLook: "fill",
+          font: '"Roboto", sans-serif',
+        },
+        reactLayout: { s: { rs: "12px", rl: "24px", navr: "999px" } },
+      },
+      {
+        layoutDef: {
+          id: "cyberpunk",
+          navModel: "RAIL",
+          cornerProfile: "SHARP",
+          motionProfile: "EXPRESSIVE",
+          cardLook: "chamfer",
+          headLook: "sweep",
+          font: '"JetBrains Mono", monospace',
+          displayFont: '"JetBrains Mono", monospace',
+        },
+        reactLayout: {
+          s: { rs: "0px", rl: "0px", rp: "0px", navr: "0px" },
+        },
+      },
+      {
+        layoutDef: {
+          id: "press",
+          navModel: "TABS",
+          cornerProfile: "SHARP",
+          densityProfile: "COMFORTABLE",
+          cardLook: "quiet",
+          headLook: "editorial",
+          segLook: "text",
+          font: '"Source Serif 4", Georgia, serif',
+        },
+        reactLayout: {
+          s: { rs: "2px", navr: "2px" },
+          look: { measure: "58ch" },
+        },
+      },
+      {
+        layoutDef: {
+          id: "swiss",
+          navModel: "RAIL",
+          cornerProfile: "SHARP",
+          cardLook: "rule",
+          segLook: "text",
+          font: '"Helvetica Neue", Helvetica, sans-serif',
+        },
+        reactLayout: {
+          s: { rs: "0px", rl: "0px", rp: "0px", navr: "0px" },
+          look: { chips: false },
+        },
+      },
+      {
+        layoutDef: {
+          id: "brutalist",
+          navModel: "TABS",
+          cornerProfile: "SHARP",
+          densityProfile: "COMPACT",
+          cardLook: "box",
+          segLook: "text",
+          displayFont: '"Courier New", monospace',
+        },
+        reactLayout: {
+          s: { rs: "0px", rl: "0px", rp: "0px", navr: "0px" },
+          look: { chips: false },
+        },
+      },
+      {
+        layoutDef: {
+          id: "skeuomorph",
+          navModel: "TABS",
+          cornerProfile: "ROUNDED",
+          densityProfile: "COMFORTABLE",
+          cardLook: "soft",
+          segLook: "fill",
+        },
+        reactLayout: {
+          s: { rs: "10px", rl: "18px" },
+          look: { chips: true },
+        },
+      },
+    ];
+
+    for (const c of cases) {
+      const checks = validateArchetypeInvariants(c);
+      assert.equal(checks.length, 1, `Expected 1 check for ${c.layoutDef.id}`);
+      assert.equal(
+        checks[0].status,
+        "PASS",
+        `Expected ${c.layoutDef.id} to pass: ${checks[0].message}`
+      );
+
+      // Mutate cornerProfile to verify failure detection
+      const broken = validateArchetypeInvariants({
+        layoutDef: { ...c.layoutDef, cornerProfile: "INVALID" },
+        reactLayout: c.reactLayout,
+      });
+      assert.equal(
+        broken[0].status,
+        "FAIL",
+        `Expected mutated ${c.layoutDef.id} to fail`
+      );
+    }
+  });
+});
+
+describe("CLI, report formatters, and repository integration", () => {
+  it("parses CLI flags accurately", () => {
+    const parsed = parseArgs([
+      "--json",
+      "--json-out",
+      "out.json",
+      "--layout",
+      "metro,lcars",
+      "--layout",
+      "retro-os",
+      "--report-only",
+      "--strict",
+      "--no-color",
+    ]);
+    assert.equal(parsed.json, true);
+    assert.equal(parsed.jsonOut, "out.json");
+    assert.deepEqual(parsed.layouts, ["metro", "lcars", "retro-os"]);
+    assert.equal(parsed.reportOnly, true);
+    assert.equal(parsed.strict, true);
+    assert.equal(parsed.noColor, true);
+  });
+
+  it("audits all 14 layout targets in the repository and formats human & JSON reports", async () => {
+    const report = await auditRepository(REPO_ROOT);
+    assert.equal(report.schemaVersion, 1);
+    assert.equal(report.layouts.length, 14);
+    assert.ok(report.summary.totalChecks > 500);
+
+    const ids = report.layouts.map((l) => l.id);
+    for (const expectedId of [
+      "metro",
+      "lcars",
+      "pipboy",
+      "retro-os",
+      "frutiger_aero",
+      "art_deco",
+      "terminal",
+      "modern_glass",
+      "material3",
+      "cyberpunk",
+      "press",
+      "swiss",
+      "brutalist",
+      "skeuomorph",
+    ]) {
+      assert.ok(ids.includes(expectedId), `Missing target ${expectedId}`);
+    }
+
+    const human = formatHumanReport(report, { color: false });
+    assert.match(
+      human,
+      /LINKPOINT LAYOUT INVARIANT & ACCESSIBILITY VALIDATION REPORT/
+    );
+    assert.match(human, /Metro \(metro\)/);
+    assert.match(human, /Retro OS \(Win98\) \(retro-os\)/);
+
+    const json = JSON.parse(formatJsonReport(report));
+    assert.equal(json.schemaVersion, 1);
+    assert.equal(json.layouts.length, 14);
+  });
+
+  it("supports --report-only, --json-out, and --layout via CLI subprocess", () => {
+    const tmpOut = path.join(os.tmpdir(), `layout-audit-${Date.now()}.json`);
+    const res = spawnSync(
+      process.execPath,
+      [
+        path.join(REPO_ROOT, "tools/validate-layouts.mjs"),
+        "--report-only",
+        "--quiet",
+        "--layout",
+        "terminal,press",
+        "--json-out",
+        tmpOut,
+      ],
+      { encoding: "utf8" }
+    );
+    assert.equal(res.status, 0, res.stderr);
+    const written = JSON.parse(fs.readFileSync(tmpOut, "utf8"));
+    assert.deepEqual(
+      written.layouts.map((l) => l.id),
+      ["terminal", "press"]
+    );
+    assert.ok(written.layouts.every((l) => l.status === "PASS"));
+    fs.unlinkSync(tmpOut);
+  });
+});
