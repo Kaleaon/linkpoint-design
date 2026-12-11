@@ -7,7 +7,13 @@ import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
 import { KthemeProvider } from "@ktheme/react";
 
-function TestApp({ defaultOpen = true, onClose, triggerId = "test-trigger" }) {
+function TestApp({
+  defaultOpen = true,
+  isModal = true,
+  role = "dialog",
+  onClose,
+  triggerId = "test-trigger",
+}) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   const handleClose = () => {
@@ -30,9 +36,10 @@ function TestApp({ defaultOpen = true, onClose, triggerId = "test-trigger" }) {
 
             <AccessibleDialogPortal
               isOpen={isOpen}
+              isModal={isModal}
               onClose={handleClose}
               ariaLabel="Test Dialog"
-              role="dialog"
+              role={role}
             >
               <div>
                 <h2 id="dlg-title">Test Modal Title</h2>
@@ -142,5 +149,43 @@ describe("AccessibleDialogPortal Component", () => {
     });
 
     expect(document.activeElement).toBe(triggerBtn);
+  });
+
+  it("sets aria-modal='true' when isModal is true and role is dialog or alertdialog", () => {
+    const { unmount } = render(
+      <TestApp defaultOpen={true} isModal={true} role="dialog" />
+    );
+    const dialog = screen.getByRole("dialog", { name: "Test Dialog" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    unmount();
+
+    render(<TestApp defaultOpen={true} isModal={true} role="alertdialog" />);
+    const alertDialog = screen.getByRole("alertdialog", {
+      name: "Test Dialog",
+    });
+    expect(alertDialog.getAttribute("aria-modal")).toBe("true");
+  });
+
+  it("omits aria-modal when isModal is false or role is region", () => {
+    const { unmount: unmountRegion } = render(
+      <TestApp defaultOpen={true} isModal={false} role="region" />
+    );
+    const region = screen.getByRole("region", { name: "Test Dialog" });
+    expect(region.hasAttribute("aria-modal")).toBe(false);
+    const appRoot = document.getElementById("app-root");
+    expect(appRoot.hasAttribute("aria-hidden")).toBe(false);
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    unmountRegion();
+
+    const { unmount: unmountNonModalDialog } = render(
+      <TestApp defaultOpen={true} isModal={false} role="dialog" />
+    );
+    const nonModalDialog = screen.getByRole("dialog", { name: "Test Dialog" });
+    expect(nonModalDialog.hasAttribute("aria-modal")).toBe(false);
+    unmountNonModalDialog();
+
+    render(<TestApp defaultOpen={true} isModal={true} role="region" />);
+    const modalRegion = screen.getByRole("region", { name: "Test Dialog" });
+    expect(modalRegion.hasAttribute("aria-modal")).toBe(false);
   });
 });

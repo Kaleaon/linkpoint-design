@@ -10,6 +10,9 @@ import { PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
 import { LAYOUTS } from "../theme/layouts.js";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
+
+const STUDIO_TABS = ["CUSTOMIZE", "PALETTES", "LAYOUTS"];
 
 function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
   const app = useContext(AppContext);
@@ -29,6 +32,7 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
   };
   const [importError, setImportError] = useState(null);
   const [studioTab, setStudioTab] = useState("CUSTOMIZE");
+  const activeTabIndex = Math.max(0, STUDIO_TABS.indexOf(studioTab));
   const fileRef = useRef(null);
   const theme = state?.customTheme;
   const contrastWarnings = theme?.colors
@@ -136,164 +140,178 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
               </button>
             )}
           </header>
-          <nav className="theme-studio-tabs" aria-label="Theme Studio sections">
-            {["CUSTOMIZE", "PALETTES", "LAYOUTS"].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                aria-selected={studioTab === tab}
-                onClick={() => setStudioTab(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-          </nav>
-          <div className="theme-studio-body">
-            {importError && (
-              <div
-                className="theme-studio-alert"
-                role="alert"
-                aria-live="polite"
-              >
-                <span className="theme-studio-alert-message">
-                  {importError}
-                </span>
-                <button
-                  className="theme-studio-alert-dismiss"
-                  onClick={() => setImportError(null)}
-                  aria-label="Dismiss error"
+          <TabGroup
+            as={null}
+            activeIndex={activeTabIndex}
+            onSelect={(index) => {
+              const nextTab = STUDIO_TABS[index];
+              if (nextTab) setStudioTab(nextTab);
+            }}
+          >
+            <TabList
+              ariaLabel="Theme Studio sections"
+              className="theme-studio-tabs"
+            >
+              {STUDIO_TABS.map((tab, index) => (
+                <Tab key={tab} index={index} as="button" type="button">
+                  {tab}
+                </Tab>
+              ))}
+            </TabList>
+            <TabPanel index={activeTabIndex} className="theme-studio-body">
+              {importError && (
+                <div
+                  className="theme-studio-alert"
+                  role="alert"
+                  aria-live="polite"
                 >
-                  ×
-                </button>
-              </div>
-            )}
-            {studioTab === "PALETTES" && (
-              <section className="theme-preset-section">
-                <h2>Colour palettes</h2>
-                <div className="theme-palette-grid">
-                  {Object.entries(PALETTES).map(([key, palette]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={
-                        state.palette === key
-                          ? "theme-palette-active"
-                          : undefined
-                      }
-                      onClick={() => actions.setPalette?.(key)}
-                      aria-pressed={state.palette === key}
-                    >
-                      <span className="theme-palette-swatch" aria-hidden="true">
-                        <i style={{ background: palette.c.bg }} />
-                        <i style={{ background: palette.c.surf }} />
-                        <i style={{ background: palette.c.pri }} />
-                      </span>
-                      <span>{palette.name}</span>
-                    </button>
-                  ))}
+                  <span className="theme-studio-alert-message">
+                    {importError}
+                  </span>
+                  <button
+                    className="theme-studio-alert-dismiss"
+                    onClick={() => setImportError(null)}
+                    aria-label="Dismiss error"
+                  >
+                    ×
+                  </button>
                 </div>
-              </section>
-            )}
-            {studioTab === "LAYOUTS" && (
-              <section className="theme-preset-section">
-                <h2>App layouts</h2>
-                <div className="theme-layout-grid">
-                  {Object.entries(LAYOUTS).map(([key, layout]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={
-                        state.layout === key ? "theme-layout-active" : undefined
-                      }
-                      onClick={() => actions.setLayout?.(key)}
-                      aria-pressed={state.layout === key}
-                    >
-                      <strong>{layout.name}</strong>
-                      <span>{layout.nav}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-            {studioTab === "CUSTOMIZE" && (
-              <>
-                <label className="theme-name">
-                  THEME NAME
-                  <input
-                    value={theme.name}
-                    maxLength={48}
-                    onChange={(e) => actions.renameTheme?.(e.target.value)}
-                  />
-                </label>
-                <div className="theme-colors">
-                  {EDITABLE_THEME_TOKENS.map(([key, label]) => {
-                    // D81/D82/D85: an imported/saved theme may predate an optional token
-                    // (onerr, onok, onwarn). The effective value is the base palette's — the
-                    // runtime merge fills a missing key from it — so the editor
-                    // shows that until the user picks a colour, instead of
-                    // crashing on theme.colors[key].toUpperCase().
-                    const value =
-                      theme.colors[key] ??
-                      PALETTES[state.palette]?.c?.[key] ??
-                      theme.colors.ink;
-                    return (
-                      <label className="color-field" key={key}>
-                        <span>{label}</span>
-                        <span className="color-control">
-                          <input
-                            type="color"
-                            value={value}
-                            onChange={(e) =>
-                              actions.setThemeColor?.(key, e.target.value)
-                            }
-                            aria-label={`${label} color`}
-                          />
-                          <code>{value.toUpperCase()}</code>
+              )}
+              {studioTab === "PALETTES" && (
+                <section className="theme-preset-section">
+                  <h2>Colour palettes</h2>
+                  <div className="theme-palette-grid">
+                    {Object.entries(PALETTES).map(([key, palette]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={
+                          state.palette === key
+                            ? "theme-palette-active"
+                            : undefined
+                        }
+                        onClick={() => actions.setPalette?.(key)}
+                        aria-pressed={state.palette === key}
+                      >
+                        <span
+                          className="theme-palette-swatch"
+                          aria-hidden="true"
+                        >
+                          <i style={{ background: palette.c.bg }} />
+                          <i style={{ background: palette.c.surf }} />
+                          <i style={{ background: palette.c.pri }} />
                         </span>
-                      </label>
-                    );
-                  })}
-                </div>
-                <div className="theme-actions">
-                  <button onClick={actions.saveTheme}>SAVE TO DEVICE</button>
-                  <button onClick={actions.shareTheme}>COPY SHARE LINK</button>
-                  <button onClick={actions.downloadTheme}>EXPORT JSON</button>
-                  <button onClick={() => fileRef.current?.click()}>
-                    IMPORT
-                  </button>
-                  <button className="theme-reset" onClick={handleReset}>
-                    RESET
-                  </button>
-                </div>
-                <input
-                  ref={fileRef}
-                  className="visually-hidden"
-                  type="file"
-                  accept="application/json,.json"
-                  aria-label="Import theme JSON file"
-                  tabIndex={-1}
-                  onChange={importFile}
-                />
-                <p className="theme-hint">
-                  Changes preview instantly. Save keeps them in this browser; a
-                  link or JSON file can be shared with anyone.
-                </p>
-                {contrastWarnings.length > 0 && (
-                  <div className="theme-contrast-warning" role="status">
-                    <strong>Low contrast</strong>
-                    <span>
-                      {contrastWarnings
-                        .map(
-                          (warning) =>
-                            `${warning.label}: ${warning.ratio.toFixed(1)}:1`
-                        )
-                        .join("; ")}
-                    </span>
+                        <span>{palette.name}</span>
+                      </button>
+                    ))}
                   </div>
-                )}
-              </>
-            )}
-          </div>
+                </section>
+              )}
+              {studioTab === "LAYOUTS" && (
+                <section className="theme-preset-section">
+                  <h2>App layouts</h2>
+                  <div className="theme-layout-grid">
+                    {Object.entries(LAYOUTS).map(([key, layout]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={
+                          state.layout === key
+                            ? "theme-layout-active"
+                            : undefined
+                        }
+                        onClick={() => actions.setLayout?.(key)}
+                        aria-pressed={state.layout === key}
+                      >
+                        <strong>{layout.name}</strong>
+                        <span>{layout.nav}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {studioTab === "CUSTOMIZE" && (
+                <>
+                  <label className="theme-name">
+                    THEME NAME
+                    <input
+                      value={theme.name}
+                      maxLength={48}
+                      onChange={(e) => actions.renameTheme?.(e.target.value)}
+                    />
+                  </label>
+                  <div className="theme-colors">
+                    {EDITABLE_THEME_TOKENS.map(([key, label]) => {
+                      // D81/D82/D85: an imported/saved theme may predate an optional token
+                      // (onerr, onok, onwarn). The effective value is the base palette's — the
+                      // runtime merge fills a missing key from it — so the editor
+                      // shows that until the user picks a colour, instead of
+                      // crashing on theme.colors[key].toUpperCase().
+                      const value =
+                        theme.colors[key] ??
+                        PALETTES[state.palette]?.c?.[key] ??
+                        theme.colors.ink;
+                      return (
+                        <label className="color-field" key={key}>
+                          <span>{label}</span>
+                          <span className="color-control">
+                            <input
+                              type="color"
+                              value={value}
+                              onChange={(e) =>
+                                actions.setThemeColor?.(key, e.target.value)
+                              }
+                              aria-label={`${label} color`}
+                            />
+                            <code>{value.toUpperCase()}</code>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div className="theme-actions">
+                    <button onClick={actions.saveTheme}>SAVE TO DEVICE</button>
+                    <button onClick={actions.shareTheme}>
+                      COPY SHARE LINK
+                    </button>
+                    <button onClick={actions.downloadTheme}>EXPORT JSON</button>
+                    <button onClick={() => fileRef.current?.click()}>
+                      IMPORT
+                    </button>
+                    <button className="theme-reset" onClick={handleReset}>
+                      RESET
+                    </button>
+                  </div>
+                  <input
+                    ref={fileRef}
+                    className="visually-hidden"
+                    type="file"
+                    accept="application/json,.json"
+                    aria-label="Import theme JSON file"
+                    tabIndex={-1}
+                    onChange={importFile}
+                  />
+                  <p className="theme-hint">
+                    Changes preview instantly. Save keeps them in this browser;
+                    a link or JSON file can be shared with anyone.
+                  </p>
+                  {contrastWarnings.length > 0 && (
+                    <div className="theme-contrast-warning" role="status">
+                      <strong>Low contrast</strong>
+                      <span>
+                        {contrastWarnings
+                          .map(
+                            (warning) =>
+                              `${warning.label}: ${warning.ratio.toFixed(1)}:1`
+                          )
+                          .join("; ")}
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
+            </TabPanel>
+          </TabGroup>
         </div>
       )}
     </div>

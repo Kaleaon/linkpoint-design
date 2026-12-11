@@ -68,4 +68,27 @@ describe("FloatersDesktop Portal Focus Containment", () => {
     expect(startSentinel).not.toBeNull();
     expect(endSentinel).not.toBeNull();
   });
+
+  it("renders portaled desktop floater with role='region', no aria-modal, and interactive #app-root", () => {
+    render(
+      <AppProvider>
+        <FocusStackProvider>
+          <KthemeProvider themeId="navy-gold">
+            <ThemeProvider>
+              <FloatersDesktopHarness />
+            </ThemeProvider>
+          </KthemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    const floaterRegion = screen.getByRole("region", {
+      name: /Chat Floater Overlay/i,
+    });
+    expect(floaterRegion.hasAttribute("aria-modal")).toBe(false);
+
+    const appRoot = document.getElementById("app-root");
+    expect(appRoot.hasAttribute("aria-hidden")).toBe(false);
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+  });
 });

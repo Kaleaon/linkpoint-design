@@ -193,6 +193,9 @@ export default function AccessibleDialogPortal({
     ...style,
   };
 
+  const supportsAriaModal =
+    Boolean(isModal) && (role === "dialog" || role === "alertdialog");
+
   const portalContent = (
     <div
       className={`accessible-dialog-portal ${className || ""}`.trim()}
@@ -211,7 +214,7 @@ export default function AccessibleDialogPortal({
       <div
         ref={contentRef}
         role={role}
-        aria-modal="true"
+        aria-modal={supportsAriaModal ? "true" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         aria-describedby={ariaDescribedby}

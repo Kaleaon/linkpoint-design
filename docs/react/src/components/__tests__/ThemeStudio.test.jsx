@@ -171,4 +171,91 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     expect(fileInput.value).toBe("");
   });
+
+  it("renders WAI-ARIA tablist, tabs, and linked tabpanel with roving tabIndex", () => {
+    renderThemeStudio();
+
+    fireEvent.click(screen.getByRole("button", { name: /THEME STUDIO/i }));
+
+    const tablist = screen.getByRole("tablist", {
+      name: "Theme Studio sections",
+    });
+    expect(tablist).toBeInTheDocument();
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(3);
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "CUSTOMIZE",
+      "PALETTES",
+      "LAYOUTS",
+    ]);
+
+    tabs.forEach((tab) => {
+      expect(tab.tagName).toBe("BUTTON");
+      expect(tab).toHaveAttribute("type", "button");
+      expect(tab).toHaveAttribute("aria-controls");
+    });
+
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).toHaveAttribute("tabindex", "0");
+    expect(tabs[1]).toHaveAttribute("aria-selected", "false");
+    expect(tabs[1]).toHaveAttribute("tabindex", "-1");
+    expect(tabs[2]).toHaveAttribute("aria-selected", "false");
+    expect(tabs[2]).toHaveAttribute("tabindex", "-1");
+
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveAttribute("id", tabs[0].getAttribute("aria-controls"));
+    expect(panel).toHaveAttribute(
+      "aria-labelledby",
+      tabs[0].getAttribute("id")
+    );
+  });
+
+  it("navigates Theme Studio sections with ArrowRight, ArrowLeft, End, and Home keys", () => {
+    renderThemeStudio();
+
+    fireEvent.click(screen.getByRole("button", { name: /THEME STUDIO/i }));
+
+    const customizeTab = screen.getByRole("tab", { name: "CUSTOMIZE" });
+    const palettesTab = screen.getByRole("tab", { name: "PALETTES" });
+    const layoutsTab = screen.getByRole("tab", { name: "LAYOUTS" });
+
+    customizeTab.focus();
+    expect(document.activeElement).toBe(customizeTab);
+
+    fireEvent.keyDown(customizeTab, { key: "ArrowRight" });
+    expect(palettesTab).toHaveAttribute("aria-selected", "true");
+    expect(document.activeElement).toBe(palettesTab);
+    expect(
+      screen.getByRole("heading", { name: "Colour palettes" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tabpanel")).toHaveAttribute(
+      "aria-labelledby",
+      palettesTab.getAttribute("id")
+    );
+
+    fireEvent.keyDown(palettesTab, { key: "ArrowRight" });
+    expect(layoutsTab).toHaveAttribute("aria-selected", "true");
+    expect(document.activeElement).toBe(layoutsTab);
+    expect(
+      screen.getByRole("heading", { name: "App layouts" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tabpanel")).toHaveAttribute(
+      "aria-labelledby",
+      layoutsTab.getAttribute("id")
+    );
+
+    fireEvent.keyDown(layoutsTab, { key: "ArrowLeft" });
+    expect(palettesTab).toHaveAttribute("aria-selected", "true");
+    expect(document.activeElement).toBe(palettesTab);
+
+    fireEvent.keyDown(palettesTab, { key: "End" });
+    expect(layoutsTab).toHaveAttribute("aria-selected", "true");
+    expect(document.activeElement).toBe(layoutsTab);
+
+    fireEvent.keyDown(layoutsTab, { key: "Home" });
+    expect(customizeTab).toHaveAttribute("aria-selected", "true");
+    expect(document.activeElement).toBe(customizeTab);
+    expect(screen.getByDisplayValue("Default Test Theme")).toBeInTheDocument();
+  });
 });
