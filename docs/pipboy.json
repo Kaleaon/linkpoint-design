@@ -39,15 +39,15 @@
     }
   },
   "colorScheme": {
-    "background": "#021207",
     "error": "#FF8577",
+    "onError": "#1F0500",
     "errorContainer": "#7A1E12",
+    "onErrorContainer": "#FFDAD2",
+    "background": "#021207",
     "inverseOnSurface": "#021207",
     "inversePrimary": "#14532D",
     "inverseSurface": "#A8FFBE",
     "onBackground": "#A8FFBE",
-    "onError": "#1F0500",
-    "onErrorContainer": "#FFDAD2",
     "onPrimary": "#02150A",
     "onPrimaryContainer": "#C9FFD6",
     "onSecondary": "#D9FFE2",

@@ -2,11 +2,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL, TABS_NAV_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
-import {
-  navActive,
-  retroBevelRaised,
-  retroBevelInset,
-} from "../theme/look.js";
+import { navActive, retroBevelRaised, retroBevelInset } from "../theme/look.js";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 
 // Ported from the `isTabs` <sc-if> block — bottom tab bar (Terminal,

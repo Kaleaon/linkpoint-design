@@ -104,19 +104,39 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
         }
 
         // Core text pairs >= 4.5:1
-        expect(contrastRatio(cs.onBackground, cs.background)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onSurface, cs.surface)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onSurfaceVariant, cs.surface)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onSurfaceVariant, cs.surfaceVariant)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onSurfaceVariant, cs.background)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onPrimary, cs.primary)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onPrimaryContainer, cs.primaryContainer)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onSecondary, cs.secondary)).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(cs.onBackground, cs.background)
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(cs.onSurface, cs.surface)).toBeGreaterThanOrEqual(
+          4.5
+        );
+        expect(
+          contrastRatio(cs.onSurfaceVariant, cs.surface)
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(cs.onSurfaceVariant, cs.surfaceVariant)
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(cs.onSurfaceVariant, cs.background)
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(cs.onPrimary, cs.primary)).toBeGreaterThanOrEqual(
+          4.5
+        );
+        expect(
+          contrastRatio(cs.onPrimaryContainer, cs.primaryContainer)
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(cs.onSecondary, cs.secondary)
+        ).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(cs.onError, cs.error)).toBeGreaterThanOrEqual(4.5);
 
         // UI chrome borders >= 3.0:1 against surface
-        expect(contrastRatio(cs.outline, cs.surface)).toBeGreaterThanOrEqual(3.0);
-        expect(contrastRatio(cs.outlineVariant, cs.surface)).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(cs.outline, cs.surface)).toBeGreaterThanOrEqual(
+          3.0
+        );
+        expect(
+          contrastRatio(cs.outlineVariant, cs.surface)
+        ).toBeGreaterThanOrEqual(3.0);
       }
     );
 
@@ -191,7 +211,12 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
     it("renders recessed CRT overlay with subtle scanlines and chunky lit active bottom selector keys", () => {
       render(
         <AppProvider>
-          <TestSetup layout="pipboy" palette="pipboy" device="and" screen="Chat">
+          <TestSetup
+            layout="pipboy"
+            palette="pipboy"
+            device="and"
+            screen="Chat"
+          >
             <ThemeProvider>
               <DeviceFrame />
             </ThemeProvider>

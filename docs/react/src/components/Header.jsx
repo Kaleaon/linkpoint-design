@@ -42,8 +42,7 @@ export default function Header() {
       return <SweepHead title={title} subtitle={subtitle} scr={scr} />;
     return null;
   }
-  if (headLook === "pivot")
-    return <PivotHeader subtitle={subtitle} />;
+  if (headLook === "pivot") return <PivotHeader subtitle={subtitle} />;
   if (headLook === "rule")
     return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
   if (headLook === "editorial")

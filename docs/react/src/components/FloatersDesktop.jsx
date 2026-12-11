@@ -33,9 +33,6 @@ export default function FloatersDesktop() {
   const { V, t, ink, isSweepDesk } = useTheme();
   const isRetroOs = state.layout === "retro_os";
   const retroTitleBarH = isRetroOs ? 32 : FBAR;
-  const retroBtnSize = isRetroOs
-    ? "28px"
-    : V.touchTargetMinDesktop || "var(--ktheme-touch-target-min-desktop, 24px)";
   const reducedMotion = usePrefersReducedMotion();
   const [quickMsg, setQuickMsg] = useState("");
   const [showCamHud, setShowCamHud] = useState(true);
@@ -124,11 +121,14 @@ export default function FloatersDesktop() {
   // Bounded parallax (see parShift in ConsoleFrame.jsx): the heading is
   // wrapped and the shift capped, so the layers start near centre and
   // can never slide far enough to expose a flat edge.
-  const par = reducedMotion ? { x: 0, y: 0 } : parShift(state.cHdg, state.cPitch);
+  const par = reducedMotion
+    ? { x: 0, y: 0 }
+    : parShift(state.cHdg, state.cPitch);
   const flHorizon = {
     position: "absolute",
     inset: "-20% -40%",
-    transform: "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
+    transform:
+      "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
     transition:
       reducedMotion || state.cDrag ? "none" : "transform .35s ease-out",
     opacity: 0.45,
@@ -151,7 +151,9 @@ export default function FloatersDesktop() {
       "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
     transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
     transition:
-      reducedMotion || state.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out",
+      reducedMotion || state.cDrag
+        ? "none"
+        : "left .35s ease-out, transform .35s ease-out",
   };
   const flHillNear = {
     position: "absolute",
@@ -161,11 +163,12 @@ export default function FloatersDesktop() {
     height: "80px",
     background: V.gnd2,
     opacity: 0.9,
-    clipPath:
-      "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
     transform: "translateY(" + par.y.toFixed(1) + "px)",
     transition:
-      reducedMotion || state.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out",
+      reducedMotion || state.cDrag
+        ? "none"
+        : "left .35s ease-out, transform .35s ease-out",
   };
   const flAvatar = {
     position: "absolute",
@@ -545,9 +548,7 @@ export default function FloatersDesktop() {
                     height: "100%",
                     padding: "0 8px",
                     background: act ? V.sec : V.sec2,
-                    color: act
-                      ? V.onsec
-                      : ink(V.sec2, [V.bg, V.onsec, V.ink]),
+                    color: act ? V.onsec : ink(V.sec2, [V.bg, V.onsec, V.ink]),
                     borderRadius: "18px 0 10px 0",
                     font: "700 9.5px/1 " + t.dfont,
                     letterSpacing: ".1em",
@@ -582,14 +583,20 @@ export default function FloatersDesktop() {
                 aria-label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
                 className={isRetroOs ? "retro-bevel-btn" : undefined}
                 style={{
-                  width: retroBtnSize,
-                  height: retroBtnSize,
+                  width:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  height:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
                   flex: "none",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   ...(isRetroOs
                     ? {
+                        width: "28px",
+                        height: "28px",
                         background: V.surf,
                         color: V.ink,
                         borderRadius: "0px",
@@ -619,14 +626,20 @@ export default function FloatersDesktop() {
                 aria-label="Minimize"
                 className={isRetroOs ? "retro-bevel-btn" : undefined}
                 style={{
-                  width: retroBtnSize,
-                  height: retroBtnSize,
+                  width:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  height:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
                   flex: "none",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   ...(isRetroOs
                     ? {
+                        width: "28px",
+                        height: "28px",
                         background: V.surf,
                         color: V.ink,
                         borderRadius: "0px",
@@ -653,14 +666,20 @@ export default function FloatersDesktop() {
                 aria-label="Close"
                 className={isRetroOs ? "retro-bevel-btn" : undefined}
                 style={{
-                  width: retroBtnSize,
-                  height: retroBtnSize,
+                  width:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  height:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
                   flex: "none",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   ...(isRetroOs
                     ? {
+                        width: "28px",
+                        height: "28px",
                         background: V.surf,
                         color: V.ink,
                         borderRadius: "0px",
@@ -1034,10 +1053,12 @@ function buildFBody(state, cardsByScreen) {
       a: c.title,
       b: c.right || "",
     })),
-    Cache: (cardsByScreen.Cache || []).filter((c) => !c.sect).map((c) => ({
-      a: c.title,
-      b: c.right || "",
-    })),
+    Cache: (cardsByScreen.Cache || [])
+      .filter((c) => !c.sect)
+      .map((c) => ({
+        a: c.title,
+        b: c.right || "",
+      })),
     Diagnostics: (cardsByScreen.Diagnostics || []).map((c) => ({
       a: c.title,
       b: c.right || "",

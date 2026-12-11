@@ -1,10 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import {
-  segLooks,
-  retroBevelRaised,
-  retroBevelInset,
-} from "../theme/look.js";
+import { segLooks, retroBevelRaised, retroBevelInset } from "../theme/look.js";
 import { CSUB, subView, setSub } from "../theme/constants.js";
 import { TabGroup, TabList, Tab, useTabContext } from "./TabGroup.jsx";
 
