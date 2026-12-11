@@ -100,12 +100,22 @@ export function FocusStackProvider({ children }) {
     [updateBackgroundState, restoreFocus]
   );
 
+  const isTopPortal = useCallback((id) => {
+    if (!id || activePortalsRef.current.size === 0) return true;
+    let lastId = null;
+    for (const key of activePortalsRef.current.keys()) {
+      lastId = key;
+    }
+    return lastId === id;
+  }, []);
+
   const value = {
     pushTrigger,
     popTrigger,
     restoreFocus,
     registerPortal,
     unregisterPortal,
+    isTopPortal,
     activeCount: activePortalsRef.current.size,
   };
 
@@ -126,6 +136,7 @@ export function useFocusStack() {
       restoreFocus: () => false,
       registerPortal: () => {},
       unregisterPortal: () => {},
+      isTopPortal: () => true,
       activeCount: 0,
     };
   }
