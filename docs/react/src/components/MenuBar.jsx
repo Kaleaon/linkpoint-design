@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { FMENU, FLOATERS } from "../theme/constants.js";
 import KInteractive from "./KInteractive.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
@@ -9,6 +10,7 @@ import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
 export default function MenuBar() {
   const { state, actions } = useApp();
   const { V, t, ink, isFloat, isSweepDesk } = useTheme();
+  const { openThemeStudio } = useShell();
   if (!isFloat) return null;
 
   const handleMenuClick = (menuLabel, itemLabel) => {
@@ -205,13 +207,47 @@ export default function MenuBar() {
           marginLeft: "auto",
           display: "flex",
           alignItems: "center",
-          gap: "16px",
+          gap: "12px",
           font: "500 10.5px/1 " + t.font,
           color: V.ink2,
           letterSpacing: ".06em",
         }}
       >
-        {"L$ 2 480   ·   Heliotrope (Adult)   ·   64 FPS   ·   14:32"}
+        <span>
+          {"L$ 2 480   ·   Heliotrope (Adult)   ·   64 FPS   ·   14:32"}
+        </span>
+        <KInteractive
+          as="button"
+          label="Open Theme Studio"
+          title="Theme Studio"
+          onClick={(e) => {
+            e.stopPropagation();
+            openThemeStudio();
+          }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "5px",
+            flex: "none",
+            minWidth: "24px",
+            minHeight: "24px",
+            height: "24px",
+            padding: "0 8px",
+            border: "1px solid " + V.outv,
+            borderRadius: isSweepDesk ? "999px" : V.rs,
+            background: V.pri,
+            color: ink(V.pri, [V.bg, V.onpri, V.ink]),
+            font: isSweepDesk
+              ? "700 10px/1 " + t.dfont
+              : "600 10px/1 " + t.font,
+            letterSpacing: ".08em",
+            cursor: "pointer",
+          }}
+        >
+          <span aria-hidden="true">◈</span>
+          <span>THEME</span>
+        </KInteractive>
       </div>
     </header>
   );

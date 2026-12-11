@@ -206,10 +206,11 @@ export default function Map() {
     background: "var(--ktheme-surf)",
   };
   const mapFootStyle = {
-    flex: "none",
+    flex: "0 0 auto",
+    flexShrink: 0,
     display: "flex",
     gap: "8px",
-    padding: "12px 16px",
+    padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
   };
 
   return (
@@ -627,6 +628,8 @@ export default function Map() {
           label="Teleport to region"
           style={{
             flex: 1,
+            flexShrink: 0,
+            minHeight: "44px",
             height: "46px",
             borderRadius: "var(--ktheme-rs)",
             background: "var(--ktheme-pri)",
@@ -647,6 +650,9 @@ export default function Map() {
           onClick={() => actions.saveLandmark(selectedRegion)}
           label="Bookmark location"
           style={{
+            flexShrink: 0,
+            minWidth: "46px",
+            minHeight: "44px",
             width: "46px",
             height: "46px",
             border: "1px solid var(--ktheme-outv)",

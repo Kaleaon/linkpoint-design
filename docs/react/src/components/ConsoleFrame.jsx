@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { NAV_ALL, HEAD } from "../data/content.js";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
@@ -14,6 +15,7 @@ import {
 } from "../theme/constants.js";
 import Icon from "./Icon.jsx";
 import A11yControl from "./A11yControl.jsx";
+import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -60,7 +62,7 @@ const SIM_COORD = { x: 128, y: 64, z: 42 };
 // the heading wraps to [-180, 180) and scales so the shift can never
 // exceed the layers' overhang, and pitch scales down with it.
 export function parShift(hdg, pitch) {
-  const wh = (((hdg + 180) % 360) + 360) % 360 - 180;
+  const wh = ((((hdg + 180) % 360) + 360) % 360) - 180;
   const p = Math.max(-70, Math.min(70, pitch || 0));
   return { x: -wh * 0.22, y: p * 0.18 };
 }
@@ -112,6 +114,7 @@ export function fitRailHeights(availH, armH, navHs, subH, subCount, gap) {
 export default function ConsoleFrame() {
   const { state, actions } = useApp();
   const { V, t, C, ink, consoleScene } = useTheme();
+  const { openThemeStudio } = useShell();
   const motion = useMotionTokens();
   const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
   const tick = useTelemetryTick();
@@ -393,9 +396,21 @@ export default function ConsoleFrame() {
         ))}
       </div>
       <div style={cfTitle}>{cfTitleText}</div>
-      {/* Fixed frame identifier — it used to be derived from the telemetry
-          tick, so the "plate" renumbered itself every second. */}
-      <div style={cfPlate}>4471-00</div>
+      {/* Fixed frame identifier end-cap also serves as the docked LCARS Theme Studio trigger. */}
+      <KInteractive
+        as="button"
+        onClick={openThemeStudio}
+        label="Open Theme Studio"
+        title="Theme Studio"
+        style={{
+          ...cfPlate,
+          cursor: "pointer",
+          gap: "4px",
+        }}
+      >
+        <span aria-hidden="true">◈</span>
+        <span>4471-00</span>
+      </KInteractive>
       <div style={cfCurveFill} />
       <div style={cfCurveCut} />
 
@@ -852,7 +867,9 @@ function ConsoleScene() {
   // Two hill layers at two rates = real parallax, offsets bounded by
   // parShift to inside each layer's overhang (far 140% wide at -20%,
   // near 120% at -10%), so the scene can never expose a flat edge.
-  const par = reducedMotion ? { x: 0, y: 0 } : parShift(state.cHdg, state.cPitch);
+  const par = reducedMotion
+    ? { x: 0, y: 0 }
+    : parShift(state.cHdg, state.cPitch);
   const cfHillFar = {
     position: "absolute",
     left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
@@ -873,8 +890,7 @@ function ConsoleScene() {
     height: "70px",
     background: V.gnd2,
     opacity: 0.9,
-    clipPath:
-      "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
     transform: "translateY(" + par.y.toFixed(1) + "px)",
     transition: parallaxTransition,
   };

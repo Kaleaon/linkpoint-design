@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import Icon from "../components/Icon.jsx";
+import KInteractive from "../components/KInteractive.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
@@ -9,7 +11,10 @@ import FormInput from "../components/FormInput.jsx";
 // Refined Login / Splash Page component using LinkpointLogo
 export default function Login() {
   const { state, actions } = useApp();
-  const { V, t } = useTheme();
+  const { V, t, headLook, isFloat, isConsole } = useTheme();
+  const { openThemeStudio } = useShell();
+  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
   const [animatedLogo, setAnimatedLogo] = useState(true);
 
   const isGrid = state.loginMode === "grid";
@@ -50,12 +55,47 @@ export default function Login() {
       <div
         style={{
           position: "relative",
-          padding: "20px 16px 12px",
+          padding: "16px 16px 12px",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
         }}
       >
+        {showBareThemeTrigger ? (
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              justifyContent: "flex-end",
+              marginBottom: "8px",
+            }}
+          >
+            <KInteractive
+              as="button"
+              onClick={openThemeStudio}
+              label="Open Theme Studio"
+              title="Theme Studio"
+              style={{
+                flex: "none",
+                minWidth: targetMin,
+                minHeight: targetMin,
+                width: targetMin,
+                height: targetMin,
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.pri,
+                color: V.onpri || V.bg,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "18px",
+                cursor: "pointer",
+              }}
+            >
+              <span aria-hidden="true">◈</span>
+            </KInteractive>
+          </div>
+        ) : null}
         {/* Refined Linkpoint Logo Section with Animated / Static Toggle */}
         <div
           style={{
