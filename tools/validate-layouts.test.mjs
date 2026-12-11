@@ -541,7 +541,8 @@ describe("layout-family structural invariants", () => {
     assert.equal(
       failChecks.find(
         (c) =>
-          c.id === "pipboy.pipboy-amber.scanline-contrast.onBackground-on-background"
+          c.id ===
+          "pipboy.pipboy-amber.scanline-contrast.onBackground-on-background"
       ).status,
       "FAIL"
     );
@@ -627,7 +628,8 @@ describe("layout-family structural invariants", () => {
     );
     assert.equal(
       failChecks.find(
-        (c) => c.id === "retro-os.secondary-contrast.onSurfaceVariant-on-surface"
+        (c) =>
+          c.id === "retro-os.secondary-contrast.onSurfaceVariant-on-surface"
       ).status,
       "FAIL"
     );

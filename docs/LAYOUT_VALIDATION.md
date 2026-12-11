@@ -29,17 +29,17 @@ node tools/ci-runner.mjs --layouts
 
 ### CLI Options
 
-| Flag | Description |
-| --- | --- |
-| `--json` | Print machine-readable JSON report to stdout |
-| `--json-out <path>` | Write machine-readable JSON report to a file |
+| Flag                   | Description                                                           |
+| ---------------------- | --------------------------------------------------------------------- |
+| `--json`               | Print machine-readable JSON report to stdout                          |
+| `--json-out <path>`    | Write machine-readable JSON report to a file                          |
 | `--layout <id[,id..]>` | Filter audit to specific layout ID(s) (repeatable or comma-separated) |
-| `--report-only` | Exit `0` even when violations are found |
-| `--strict` | Treat warnings as failures in addition to errors |
-| `--no-color` | Disable ANSI colors in human-readable output |
-| `--quiet` | Suppress human-readable stdout (useful with `--json-out`) |
-| `--root <dir>` | Override repository root directory |
-| `--help`, `-h` | Display usage help |
+| `--report-only`        | Exit `0` even when violations are found                               |
+| `--strict`             | Treat warnings as failures in addition to errors                      |
+| `--no-color`           | Disable ANSI colors in human-readable output                          |
+| `--quiet`              | Suppress human-readable stdout (useful with `--json-out`)             |
+| `--root <dir>`         | Override repository root directory                                    |
+| `--help`, `-h`         | Display usage help                                                    |
 
 ## Enforced Standards
 
@@ -112,7 +112,12 @@ node tools/ci-runner.mjs --layouts
     "warningCount": 0,
     "pass": false
   },
-  "global": { "status": "PASS|FAIL", "summary": {}, "checks": [], "violations": [] },
+  "global": {
+    "status": "PASS|FAIL",
+    "summary": {},
+    "checks": [],
+    "violations": []
+  },
   "layouts": [
     {
       "id": "metro",

@@ -238,9 +238,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -351,7 +354,6 @@ function comparePNGBuffers(bufA, bufB, colorThreshold = 15) {
     };
   }
 }
-
 
 // Install a directory's npm dependencies once when its node_modules are
 // missing, so a fresh clone can run the suite without a manual install
@@ -1302,9 +1304,7 @@ async function taskDialogTest() {
       const tag = page.locator(".tag", { hasText: "Permissions" });
       const count = await tag.count();
       if (count !== 1)
-        throw new Error(
-          `expected exactly 1 Permissions tag, found ${count}`
-        );
+        throw new Error(`expected exactly 1 Permissions tag, found ${count}`);
       await tag.first().click();
       await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
       await page.waitForTimeout(300);
@@ -1412,8 +1412,7 @@ async function taskDialogTest() {
           'button, [role="button"], a[href], input, select, textarea, [tabindex]'
         )
       ).filter(
-        (el) =>
-          el.offsetParent !== null && el.getAttribute("tabindex") !== "-1"
+        (el) => el.offsetParent !== null && el.getAttribute("tabindex") !== "-1"
       );
       if (focusables.length === 0)
         return { ok: false, detail: "no focusables" };
@@ -1625,18 +1624,28 @@ async function taskLayoutValidation() {
   const scriptPath = path.join(cwd, "tools/validate-layouts.mjs");
   const testPath = path.join(cwd, "tools/validate-layouts.test.mjs");
   if (!fs.existsSync(scriptPath)) {
-    log("No layout validation script found in this repository. Skipped.", "info");
+    log(
+      "No layout validation script found in this repository. Skipped.",
+      "info"
+    );
     return true;
   }
 
-  log("Running Layout Design Invariant & Accessibility Validation...", "header");
+  log(
+    "Running Layout Design Invariant & Accessibility Validation...",
+    "header"
+  );
   let ok = true;
 
   if (fs.existsSync(testPath)) {
-    const testRes = spawnSync(process.execPath || "node", ["--test", testPath], {
-      cwd,
-      stdio: "inherit",
-    });
+    const testRes = spawnSync(
+      process.execPath || "node",
+      ["--test", testPath],
+      {
+        cwd,
+        stdio: "inherit",
+      }
+    );
     if (testRes.status !== 0) ok = false;
   }
 

@@ -256,7 +256,12 @@ export function auditLayoutTarget({
     );
   } else if (family === "pipboy") {
     checks.push(
-      ...validatePipboyInvariants({ layoutDef, reactLayout, pairedThemes, impl })
+      ...validatePipboyInvariants({
+        layoutDef,
+        reactLayout,
+        pairedThemes,
+        impl,
+      })
     );
   } else if (family === "retro-os") {
     checks.push(...validateRetroOsInvariants({ pairedThemes, impl }));

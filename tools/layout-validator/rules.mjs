@@ -51,8 +51,7 @@ export const WCAG_UI_MIN = 3.0;
 export const MIN_TARGET_DESKTOP_PX = 24;
 export const MIN_TARGET_TOUCH_PX = 44;
 
-const HARDCODED_COLOR_RE =
-  /(#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\()/i;
+const HARDCODED_COLOR_RE = /(#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\()/i;
 
 export function makeCheck({
   id,
@@ -201,7 +200,10 @@ export function validateStructurePaletteDecoupling({
   const checks = [];
 
   if (layoutDef) {
-    const colorFindings = hasHardcodedColor(layoutDef, layoutDef.id || "layout");
+    const colorFindings = hasHardcodedColor(
+      layoutDef,
+      layoutDef.id || "layout"
+    );
     checks.push(
       makeCheck({
         id: "decoupling.layout-json-no-colors",
@@ -264,7 +266,8 @@ export function validateStructurePaletteDecoupling({
       );
     }
     if (
-      normalizeFontStack(layoutDef.font) !== normalizeFontStack(reactLayout.font)
+      normalizeFontStack(layoutDef.font) !==
+      normalizeFontStack(reactLayout.font)
     ) {
       mismatches.push(`font(${layoutDef.font} != ${reactLayout.font})`);
     }
@@ -465,8 +468,7 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
       const errHsl = hexToHsl(errHex);
       const priHsl = hexToHsl(priHex);
       const sameHex = errHex === priHex;
-      const dist =
-        errHsl && priHsl ? hueDistance(errHsl.h, priHsl.h) : 0;
+      const dist = errHsl && priHsl ? hueDistance(errHsl.h, priHsl.h) : 0;
       const lumDiff = contrastRatio(errHex, priHex) ?? 1;
       const distinct = !sameHex && (dist >= 15 || lumDiff >= 1.5);
       checks.push(
@@ -498,12 +500,9 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
       const okHsl = hexToHsl(okHex);
       const warnHsl = hexToHsl(warnHex);
       const errHsl = hexToHsl(errHex);
-      const dOkErr =
-        okHsl && errHsl ? hueDistance(okHsl.h, errHsl.h) : 0;
-      const dWarnErr =
-        warnHsl && errHsl ? hueDistance(warnHsl.h, errHsl.h) : 0;
-      const dOkWarn =
-        okHsl && warnHsl ? hueDistance(okHsl.h, warnHsl.h) : 0;
+      const dOkErr = okHsl && errHsl ? hueDistance(okHsl.h, errHsl.h) : 0;
+      const dWarnErr = warnHsl && errHsl ? hueDistance(warnHsl.h, errHsl.h) : 0;
+      const dOkWarn = okHsl && warnHsl ? hueDistance(okHsl.h, warnHsl.h) : 0;
 
       const distinct =
         allUnique &&
@@ -783,8 +782,7 @@ export function validateMetroInvariants({
     const shadowsDisabled = effects.shadows?.enabled === false;
     const noBlur = !effects.blur?.enabled;
     const wcShadow = desktop.windowChrome?.shadow || "";
-    const flatWindowShadow =
-      !wcShadow || wcShadow.toLowerCase() === "none";
+    const flatWindowShadow = !wcShadow || wcShadow.toLowerCase() === "none";
     const flatSurface = shadowsDisabled && noBlur && flatWindowShadow;
     checks.push(
       makeCheck({
@@ -881,7 +879,8 @@ export function validateLcarsInvariants({
         ? "LCARS layout specifies SWEEP nav, PILLED cornerProfile, cap cardLook, and sweep headLook"
         : "LCARS layout must specify navModel=SWEEP, cornerProfile=PILLED, cardLook=cap, headLook=sweep",
       source: layoutSource,
-      expected: "navModel=SWEEP, cornerProfile=PILLED, cardLook=cap, headLook=sweep",
+      expected:
+        "navModel=SWEEP, cornerProfile=PILLED, cardLook=cap, headLook=sweep",
       actual: `navModel=${layoutDef?.navModel}, cornerProfile=${layoutDef?.cornerProfile}, cardLook=${layoutDef?.cardLook}, headLook=${layoutDef?.headLook}`,
     })
   );
@@ -923,7 +922,8 @@ export function validateLcarsInvariants({
           ? "LCARS uses condensed Antonio display font with uppercase console titles"
           : `LCARS requires Antonio displayFont and uppercase console title styling`,
       source: layoutSource,
-      expected: 'displayFont includes "Antonio", cfTitle textTransform="uppercase"',
+      expected:
+        'displayFont includes "Antonio", cfTitle textTransform="uppercase"',
       actual: `displayFont=${layoutDef?.displayFont}, uppercaseTitle=${hasUppercaseTitle}`,
     })
   );
@@ -1003,7 +1003,8 @@ export function validateLcarsInvariants({
           ? `${theme.id} configures lcars-elbow chrome, showElbowBar=true, and 999px end caps`
           : `${theme.id} desktopAdaptation must set headerStyle="lcars-elbow", cornerStyle="pill", controlRadius=999, titleCapRadius="999px"`,
         source: src,
-        expected: 'headerStyle="lcars-elbow", cornerStyle="pill", controlRadius=999, titleCapRadius="999px"',
+        expected:
+          'headerStyle="lcars-elbow", cornerStyle="pill", controlRadius=999, titleCapRadius="999px"',
         actual: `headerStyle=${desktop.windowChrome?.headerStyle}, cornerStyle=${desktop.windowChrome?.cornerStyle}, controlRadius=${desktop.windowChrome?.controlRadius}, titleCapRadius=${desktop.sweep?.titleCapRadius}`,
       })
     );
@@ -1201,7 +1202,8 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
             ? `Retro OS uses classic navy title bar (#000080 / #FFFFFF, headerStyle=${desktop.windowChrome?.headerStyle})`
             : `Retro OS title bar invariant violation (primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle})`,
         source: src,
-        expected: 'primary=#000080, onPrimary=#FFFFFF, classic non-terminal headerStyle',
+        expected:
+          "primary=#000080, onPrimary=#FFFFFF, classic non-terminal headerStyle",
         actual: `primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle}`,
       })
     );
@@ -1233,7 +1235,8 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
             ? "Retro OS defines sharp 0px corners with directional 3D bevel rules"
             : `Retro OS requires 0px sharp corners and directional 3D bevel componentOverrides (panelRadius=${desktop.windowChrome?.panelRadius}, controlRadius=${desktop.windowChrome?.controlRadius}, bevelOverrides=${hasBevelOverrides})`,
         source: src,
-        expected: "panelRadius=0, controlRadius=0, directional 3D bevel overrides",
+        expected:
+          "panelRadius=0, controlRadius=0, directional 3D bevel overrides",
         actual: `panelRadius=${desktop.windowChrome?.panelRadius}, controlRadius=${desktop.windowChrome?.controlRadius}, bevelOverrides=${hasBevelOverrides}`,
       })
     );
@@ -1345,7 +1348,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Frutiger Aero enforces TABS nav, ROUNDED 12-18px corners, COMFORTABLE density, and soft panels"
             : `Frutiger Aero structural invariant failed (nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
-          expected: "TABS, ROUNDED (12-18px), COMFORTABLE, cardLook=soft, segLook=fill",
+          expected:
+            "TABS, ROUNDED (12-18px), COMFORTABLE, cardLook=soft, segLook=fill",
           actual: `nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
@@ -1373,7 +1377,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Art Deco enforces RAIL nav, 0px corners, hairline rule chrome, Jost type, and wide >=0.25em tracking"
             : `Art Deco structural invariant failed (nav=${layoutDef.navModel}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, tls=${s.tls}, font=${layoutDef.font})`,
           source: src,
-          expected: "RAIL, SHARP 0px, cardLook=rule, headLook=rule, segLook=text, tls>=0.25em, Jost",
+          expected:
+            "RAIL, SHARP 0px, cardLook=rule, headLook=rule, segLook=text, tls>=0.25em, Jost",
           actual: `nav=${layoutDef.navModel}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, rs=${s.rs}, tls=${s.tls}`,
         })
       );
@@ -1402,7 +1407,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Terminal enforces TABS nav, SHARP 4px corners, COMPACT density, box cards, and monospaced type"
             : `Terminal structural invariant failed (nav=${layoutDef.navModel}, density=${layoutDef.densityProfile}, rs=${s.rs}, mono=${mono}, tls=${s.tls})`,
           source: src,
-          expected: "TABS, SHARP (rs=4px), COMPACT, cardLook=box, monospace, tls>=0.2em",
+          expected:
+            "TABS, SHARP (rs=4px), COMPACT, cardLook=box, monospace, tls>=0.2em",
           actual: `nav=${layoutDef.navModel}, density=${layoutDef.densityProfile}, rs=${s.rs}, mono=${mono}, tls=${s.tls}`,
         })
       );
@@ -1427,7 +1433,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Modern Glass enforces TABS nav, deep ROUNDED curvature (>=12px/18px), soft panels, and EXPRESSIVE motion"
             : `Modern Glass structural invariant failed (corner=${layoutDef.cornerProfile}, motion=${layoutDef.motionProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
-          expected: "TABS, ROUNDED (rs>=12px, rl>=18px), cardLook=soft, motionProfile=EXPRESSIVE",
+          expected:
+            "TABS, ROUNDED (rs>=12px, rl>=18px), cardLook=soft, motionProfile=EXPRESSIVE",
           actual: `corner=${layoutDef.cornerProfile}, motion=${layoutDef.motionProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
@@ -1482,7 +1489,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Cyberpunk enforces RAIL nav, 0px chamfered geometry, sweep headers, EXPRESSIVE motion, and monospaced type"
             : `Cyberpunk structural invariant failed (nav=${layoutDef.navModel}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, motion=${layoutDef.motionProfile}, zero=${zero}, mono=${mono})`,
           source: src,
-          expected: "RAIL, SHARP 0px, cardLook=chamfer, headLook=sweep, EXPRESSIVE, monospace",
+          expected:
+            "RAIL, SHARP 0px, cardLook=chamfer, headLook=sweep, EXPRESSIVE, monospace",
           actual: `nav=${layoutDef.navModel}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, motion=${layoutDef.motionProfile}`,
         })
       );
@@ -1490,7 +1498,9 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
     }
 
     case "press": {
-      const serifBody = /serif/i.test(layoutDef.font || "") && !/sans-serif/i.test((layoutDef.font || "").split(",").pop() || "");
+      const serifBody =
+        /serif/i.test(layoutDef.font || "") &&
+        !/sans-serif/i.test((layoutDef.font || "").split(",").pop() || "");
       const hasMeasure = Boolean(look.measure);
       const ok =
         layoutDef.navModel === "TABS" &&
@@ -1512,7 +1522,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? `Press enforces editorial serif body, 2px micro-radii, quiet cards, and readable measure (${look.measure})`
             : `Press structural invariant failed (card=${layoutDef.cardLook}, head=${layoutDef.headLook}, rs=${s.rs}, serif=${serifBody}, measure=${look.measure})`,
           source: src,
-          expected: "TABS, SHARP 2px, quiet/editorial/text, serif body, explicit measure",
+          expected:
+            "TABS, SHARP 2px, quiet/editorial/text, serif body, explicit measure",
           actual: `card=${layoutDef.cardLook}, head=${layoutDef.headLook}, rs=${s.rs}, serif=${serifBody}, measure=${look.measure}`,
         })
       );
@@ -1539,7 +1550,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Swiss Grid enforces RAIL nav, 0px corners, hairline rules, grotesque typography, and no decorative chips"
             : `Swiss Grid structural invariant failed (nav=${layoutDef.navModel}, card=${layoutDef.cardLook}, zero=${zero}, grotesque=${grotesque}, chips=${look.chips})`,
           source: src,
-          expected: "RAIL, SHARP 0px, cardLook=rule, segLook=text, Helvetica, chips=false",
+          expected:
+            "RAIL, SHARP 0px, cardLook=rule, segLook=text, Helvetica, chips=false",
           actual: `nav=${layoutDef.navModel}, card=${layoutDef.cardLook}, zero=${zero}, chips=${look.chips}`,
         })
       );
@@ -1567,7 +1579,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Brutalist enforces TABS nav, 0px hard boxes, COMPACT density, mono display font, and no chips"
             : `Brutalist structural invariant failed (density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, zero=${zero}, monoDisplay=${monoDisplay}, chips=${look.chips})`,
           source: src,
-          expected: "TABS, SHARP 0px, COMPACT, cardLook=box, segLook=text, mono display, chips=false",
+          expected:
+            "TABS, SHARP 0px, COMPACT, cardLook=box, segLook=text, mono display, chips=false",
           actual: `density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, zero=${zero}, chips=${look.chips}`,
         })
       );
@@ -1593,7 +1606,8 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, COMFORTABLE density, soft tactile panels, and filled segments"
             : `Skeuomorph structural invariant failed (corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
-          expected: "TABS, ROUNDED (rs>=8px, rl>=14px), COMFORTABLE, cardLook=soft, segLook=fill, chips=true",
+          expected:
+            "TABS, ROUNDED (rs>=8px, rl>=14px), COMFORTABLE, cardLook=soft, segLook=fill, chips=true",
           actual: `corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
