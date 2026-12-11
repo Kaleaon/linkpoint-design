@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { NAV_ALL } from "../data/content.js";
 import {
   HUDS,
@@ -70,7 +71,9 @@ const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {
   const { state, actions } = useApp();
-  const { V, t, ink } = useTheme();
+  const { V, t, ink, headLook, isFloat, isConsole } = useTheme();
+  const { openThemeStudio } = useShell();
+  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const [pieMenu, setPieMenu] = useState(null);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
@@ -336,6 +339,10 @@ export default function World3D() {
           position: "absolute",
           left: "70px",
           top: "12px",
+          maxWidth: showBareThemeTrigger
+            ? "calc(100% - 196px)"
+            : "calc(100% - 140px)",
+          overflow: "hidden",
           padding: "6px 8px",
           background: V.surf,
           border: "1px solid " + V.outv,
@@ -468,27 +475,65 @@ export default function World3D() {
         </>
       ) : null}
 
-      <KInteractive
-        label="Open target picker"
-        onClick={() => actions.setTargetPicker(true)}
+      <div
         style={{
           position: "absolute",
           right: "12px",
           top: "12px",
-          width: "46px",
-          height: "46px",
-          border: "1px solid " + V.outv,
-          background: V.surf,
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
-          color: V.pri,
-          cursor: "pointer",
+          gap: "8px",
           zIndex: 7,
         }}
       >
-        <Icon name="crosshair" size={21} />
-      </KInteractive>
+        <KInteractive
+          label="Open target picker"
+          onClick={() => actions.setTargetPicker(true)}
+          style={{
+            flex: "none",
+            minWidth: "46px",
+            minHeight: "46px",
+            width: "46px",
+            height: "46px",
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            background: V.surf,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: V.pri,
+            cursor: "pointer",
+          }}
+        >
+          <Icon name="crosshair" size={21} />
+        </KInteractive>
+        {showBareThemeTrigger ? (
+          <KInteractive
+            as="button"
+            label="Open Theme Studio"
+            title="Theme Studio"
+            onClick={openThemeStudio}
+            style={{
+              flex: "none",
+              minWidth: "46px",
+              minHeight: "46px",
+              width: "46px",
+              height: "46px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.pri,
+              color: V.onpri || V.bg,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "18px",
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">◈</span>
+          </KInteractive>
+        ) : null}
+      </div>
       {tgt ? (
         <div
           style={{

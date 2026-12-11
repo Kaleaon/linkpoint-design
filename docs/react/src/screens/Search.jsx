@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import {
   FRIEND_ROWS,
   RADAR_AVATARS,
@@ -7,6 +8,7 @@ import {
   IM_CHIPS,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
+import KInteractive from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
 import { SkeletonCardList } from "../components/Skeletons.jsx";
 
@@ -23,7 +25,10 @@ const TABS = [
 // to SEARCH) and Chat's "ALL (n)" chip (opens on FRIENDS, see searchFrom).
 export default function Search() {
   const { state, actions } = useApp();
-  const { V, t } = useTheme();
+  const { V, t, headLook, isFloat, isConsole } = useTheme();
+  const { openThemeStudio } = useShell();
+  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
 
   const tab = TABS.some((x) => x.id === state.searchTab)
     ? state.searchTab
@@ -322,7 +327,7 @@ export default function Search() {
         >
           <Icon name="chevron-left" size={22} />
         </div>
-        <div>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
               font: "700 18px/1 " + t.dfont,
@@ -342,6 +347,32 @@ export default function Search() {
             &gt; friends, who's nearby, or search the grid
           </div>
         </div>
+        {showBareThemeTrigger ? (
+          <KInteractive
+            as="button"
+            onClick={openThemeStudio}
+            label="Open Theme Studio"
+            title="Theme Studio"
+            style={{
+              flex: "none",
+              minWidth: targetMin,
+              minHeight: targetMin,
+              width: targetMin,
+              height: targetMin,
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.pri,
+              color: V.onpri || V.bg,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "18px",
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">◈</span>
+          </KInteractive>
+        ) : null}
       </div>
 
       <div

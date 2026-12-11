@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { NAV_ALL, HEAD } from "../data/content.js";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
@@ -14,6 +15,7 @@ import {
 } from "../theme/constants.js";
 import Icon from "./Icon.jsx";
 import A11yControl from "./A11yControl.jsx";
+import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -112,6 +114,7 @@ export function fitRailHeights(availH, armH, navHs, subH, subCount, gap) {
 export default function ConsoleFrame() {
   const { state, actions } = useApp();
   const { V, t, C, ink, consoleScene } = useTheme();
+  const { openThemeStudio } = useShell();
   const motion = useMotionTokens();
   const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
   const tick = useTelemetryTick();
@@ -393,9 +396,21 @@ export default function ConsoleFrame() {
         ))}
       </div>
       <div style={cfTitle}>{cfTitleText}</div>
-      {/* Fixed frame identifier — it used to be derived from the telemetry
-          tick, so the "plate" renumbered itself every second. */}
-      <div style={cfPlate}>4471-00</div>
+      {/* Fixed frame identifier end-cap also serves as the docked LCARS Theme Studio trigger. */}
+      <KInteractive
+        as="button"
+        onClick={openThemeStudio}
+        label="Open Theme Studio"
+        title="Theme Studio"
+        style={{
+          ...cfPlate,
+          cursor: "pointer",
+          gap: "4px",
+        }}
+      >
+        <span aria-hidden="true">◈</span>
+        <span>4471-00</span>
+      </KInteractive>
       <div style={cfCurveFill} />
       <div style={cfCurveCut} />
 

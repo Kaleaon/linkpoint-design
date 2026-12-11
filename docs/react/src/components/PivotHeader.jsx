@@ -32,7 +32,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import KInteractive from "./KInteractive.jsx";
 
 // The pivot's peer sections, in order. Screens are the mockup's own names;
 // ids are the Ktheme PIVOT_SECTIONS ids (lowercase, one or two words).
@@ -74,7 +76,9 @@ const FONT_STACK = '"Segoe UI", "Segoe WP", "Open Sans", sans-serif';
 export default function PivotHeader({ subtitle = "" }) {
   const { state, actions } = useApp();
   const { V } = useTheme();
+  const { openThemeStudio } = useShell();
   const reducedMotion = usePrefersReducedMotion();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
   const s = PIVOT_GEOMETRY;
 
   const secs = PIVOT_SECTIONS.slice(0, PIVOT_MAX_SECTIONS);
@@ -243,18 +247,53 @@ export default function PivotHeader({ subtitle = "" }) {
       }}
     >
       {/* Static app title: identifies the app, never slides. */}
-      <p
+      <div
         style={{
-          fontSize: s.appTitle,
-          letterSpacing: ".32em",
-          textTransform: "uppercase",
-          color: V.ink,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          paddingRight: "16px",
           margin: `0 0 ${s.appTitleGap}px`,
-          fontWeight: 400,
         }}
       >
-        Linkpoint
-      </p>
+        <p
+          style={{
+            fontSize: s.appTitle,
+            letterSpacing: ".32em",
+            textTransform: "uppercase",
+            color: V.ink,
+            margin: 0,
+            fontWeight: 400,
+          }}
+        >
+          Linkpoint
+        </p>
+        <KInteractive
+          as="button"
+          onClick={openThemeStudio}
+          label="Open Theme Studio"
+          title="Theme Studio"
+          style={{
+            flex: "none",
+            minWidth: targetMin,
+            minHeight: targetMin,
+            width: targetMin,
+            height: targetMin,
+            border: "1px solid " + (V.outv || V.ink),
+            borderRadius: "0px",
+            background: V.pri,
+            color: V.onpri || V.bg,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "18px",
+            cursor: "pointer",
+          }}
+        >
+          <span aria-hidden="true">◈</span>
+        </KInteractive>
+      </div>
       <div
         ref={viewportRef}
         tabIndex={0}
