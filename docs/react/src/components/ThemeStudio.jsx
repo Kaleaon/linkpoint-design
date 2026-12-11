@@ -7,7 +7,10 @@ import { lum, ratio } from "../theme/color.js";
 import { AppContext } from "../context/AppContext.jsx";
 import { EDITABLE_THEME_TOKENS } from "../theme/customTheme.js";
 import { PALETTES } from "../theme/palettes.js";
-import { validateThemeJson } from "../theme/themeValidator.js";
+import {
+  auditThemeContrast,
+  validateThemeJson,
+} from "../theme/themeValidator.js";
 import { LAYOUTS } from "../theme/layouts.js";
 import Icon from "./Icon.jsx";
 
@@ -31,18 +34,14 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
   const [studioTab, setStudioTab] = useState("CUSTOMIZE");
   const fileRef = useRef(null);
   const theme = state?.customTheme;
-  const contrastWarnings = theme?.colors
-    ? [
-        ["Text on background", theme.colors.ink, theme.colors.bg],
-        ["Text on surface", theme.colors.ink, theme.colors.surf],
-        ["Muted text on background", theme.colors.ink2, theme.colors.bg],
-        ["Primary text on background", theme.colors.pri, theme.colors.bg],
-      ]
-        .map(([label, foreground, background]) => ({
-          label,
-          ratio: ratio(foreground, background),
-        }))
-        .filter((warning) => warning.ratio < 4.5)
+  const effectiveColors = theme?.colors
+    ? {
+        ...(PALETTES[state.palette]?.c || {}),
+        ...theme.colors,
+      }
+    : null;
+  const contrastWarnings = effectiveColors
+    ? auditThemeContrast(effectiveColors)
     : [];
 
   const importFile = async (event) => {
@@ -285,7 +284,9 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
                       {contrastWarnings
                         .map(
                           (warning) =>
-                            `${warning.label}: ${warning.ratio.toFixed(1)}:1`
+                            `${warning.label}: ${warning.ratio.toFixed(
+                              1
+                            )}:1 (min ${warning.threshold.toFixed(1)}:1)`
                         )
                         .join("; ")}
                     </span>

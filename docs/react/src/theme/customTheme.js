@@ -35,13 +35,22 @@ export const EDITABLE_THEME_TOKENS = [
   // Console timestamp already renders with it), so every base
   // palette carries it; this only exposes it in the editor.
   ["muted", "Timestamp text"],
+  // "Border outline" (outv) is optional for v1 compatibility — saved v1
+  // themes without outv inherit it from the active base palette at runtime.
+  ["outv", "Border outline"],
 ];
 
 // Tokens added after v1 themes shipped. The validator treats a missing
 // optional token as valid — the base palette supplies it at runtime via
 // the {...base.c, ...custom.colors} merge in computeThemeTokens — while
 // a present-but-malformed one is still rejected.
-export const OPTIONAL_THEME_TOKENS = new Set(["onerr", "onok", "onwarn", "muted"]);
+export const OPTIONAL_THEME_TOKENS = new Set([
+  "onerr",
+  "onok",
+  "onwarn",
+  "muted",
+  "outv",
+]);
 
 export function sanitizeTheme(input) {
   const result = validateThemeJson(input);

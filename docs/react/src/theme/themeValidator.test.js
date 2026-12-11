@@ -256,4 +256,92 @@ describe("validateThemeJson", () => {
     expect(result.valid).toBe(false);
     expect(result.errors[0]).toContain("exceeds the maximum limit");
   });
+
+  it("accepts a v1 theme that omits the optional outv token", () => {
+    const result = validateThemeJson(JSON.stringify(VALID_THEME_OBJ));
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.theme.colors.outv).toBeUndefined();
+  });
+
+  it("normalizes a present optional outv token and rejects malformed outv", () => {
+    const withOutv = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, outv: "#7a8" },
+    };
+    const okResult = validateThemeJson(JSON.stringify(withOutv));
+    expect(okResult.valid).toBe(true);
+    expect(okResult.theme.colors.outv).toBe("#77AA88");
+
+    const badOutv = {
+      ...VALID_THEME_OBJ,
+      colors: { ...VALID_THEME_OBJ.colors, outv: "not-a-color" },
+    };
+    const badResult = validateThemeJson(JSON.stringify(badOutv));
+    expect(badResult.valid).toBe(false);
+    expect(badResult.errors.some((e) => e.includes("outv"))).toBe(true);
+  });
+
+  it("returns non-blocking WCAG 2.2 AA contrast warnings by default and rejects when strictContrast is true", () => {
+    const lowContrastTheme = {
+      ...VALID_THEME_OBJ,
+      colors: {
+        ...VALID_THEME_OBJ.colors,
+        bg: "#101010",
+        surf: "#1A1A1A",
+        surf2: "#242424",
+        ink: "#303030",
+        ink2: "#383838",
+        sec: "#404040",
+        sec2: "#444444",
+        outv: "#2B2B2B",
+      },
+    };
+
+    const defaultResult = validateThemeJson(JSON.stringify(lowContrastTheme));
+    expect(defaultResult.valid).toBe(true);
+    expect(defaultResult.errors).toEqual([]);
+    expect(defaultResult.warnings.length).toBeGreaterThan(0);
+    expect(
+      defaultResult.warnings.some(
+        (w) => w.token === "sec" && w.surface === "surf2" && w.threshold === 4.5
+      )
+    ).toBe(true);
+    expect(
+      defaultResult.warnings.some(
+        (w) => w.token === "outv" && w.surface === "surf" && w.threshold === 3.0
+      )
+    ).toBe(true);
+
+    const strictResult = validateThemeJson(JSON.stringify(lowContrastTheme), {
+      strictContrast: true,
+    });
+    expect(strictResult.valid).toBe(false);
+    expect(strictResult.theme).toBeNull();
+    expect(strictResult.errors.length).toBe(strictResult.warnings.length);
+    expect(strictResult.errors.some((e) => e.includes("outv"))).toBe(true);
+  });
+
+  it("returns zero contrast warnings for a WCAG 2.2 AA compliant theme", () => {
+    const compliantTheme = {
+      ...VALID_THEME_OBJ,
+      colors: {
+        ...VALID_THEME_OBJ.colors,
+        bg: "#0A1112",
+        surf: "#101A1C",
+        surf2: "#1B2A2D",
+        ink: "#D7F5E6",
+        ink2: "#A7C8BC",
+        sec: "#7F91A3",
+        sec2: "#8AD0B0",
+        outv: "#537B6D",
+      },
+    };
+    const result = validateThemeJson(JSON.stringify(compliantTheme), {
+      strictContrast: true,
+    });
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
 });

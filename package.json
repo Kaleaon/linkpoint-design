@@ -10,6 +10,7 @@
     "test:visual": "node tools/ci-runner.mjs --visual",
     "test:unit": "node tools/ci-runner.mjs --unit",
     "test:schema": "node tools/ci-runner.mjs --schema",
+    "test:palette": "node tools/ci-runner.mjs --palette",
     "build": "npm --prefix docs/react run build"
   },
   "devDependencies": {

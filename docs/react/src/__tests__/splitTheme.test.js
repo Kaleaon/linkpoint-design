@@ -23,6 +23,8 @@ import {
   computeThemeRuntime,
   createTypographyStyle,
 } from "../theme/computeTheme.js";
+import { PALETTES } from "../theme/palettes.js";
+import { ratio } from "../theme/color.js";
 import {
   ThemeTokensContext,
   ThemeRuntimeContext,
@@ -403,5 +405,122 @@ describe("Split Theme Context Architecture", () => {
     expect(typeof priBg.pass).toBe("boolean");
     expect(priBg.tokenA).toBe("primary");
     expect(priBg.tokenB).toBe("background");
+
+    // Verify 3.0:1 outline threshold and elevated surface pairs
+    const outlineSurf = tokens.contrastAudit.outlineVsSurface;
+    expect(outlineSurf.threshold).toBe(3.0);
+    expect(outlineSurf.pass).toBe(true);
+    expect(outlineSurf.rawRatio).toBeGreaterThanOrEqual(3.0);
+
+    const pairLabels = tokens.contrastAudit.pairs.map((p) => p.label);
+    expect(pairLabels).toContain("secondary vs surface");
+    expect(pairLabels).toContain("secondary vs raised surface");
+    expect(pairLabels).toContain("accent vs surface");
+    expect(pairLabels).toContain("accent vs raised surface");
+    expect(pairLabels).toContain("outline vs background");
+    expect(pairLabels).toContain("outline vs raised surface");
+  });
+
+  it("enforces WCAG 2.2 AA contrast across bg, surf, and surf2 for all 45 palettes", () => {
+    const paletteKeys = Object.keys(PALETTES);
+    expect(paletteKeys.length).toBe(45);
+    const opaqueHexRegex = /^#[0-9A-F]{6}$/i;
+
+    for (const paletteKey of paletteKeys) {
+      const tokens = computeThemeTokens({
+        layout: "terminal",
+        palette: paletteKey,
+        customTheme: null,
+        dense: false,
+        device: "and",
+        screen: "Chat",
+        cond: "normal",
+      });
+      const { V } = tokens;
+      const surfaces = [V.bg, V.surf, V.surf2];
+
+      for (const textToken of ["ink", "ink2", "sec", "sec2"]) {
+        expect(V[textToken]).toMatch(opaqueHexRegex);
+        for (const surf of surfaces) {
+          expect(ratio(V[textToken], surf)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+
+      expect(V.outv).toMatch(opaqueHexRegex);
+      for (const surf of surfaces) {
+        expect(ratio(V.outv, surf)).toBeGreaterThanOrEqual(3.0);
+      }
+
+      expect(tokens.contrastAudit.outlineVsSurface.threshold).toBe(3.0);
+      expect(tokens.contrastAudit.outlineVsSurface.pass).toBe(true);
+    }
+  });
+
+  it("clamps adversarial low-contrast custom themes across bg, surf, and surf2", () => {
+    const opaqueHexRegex = /^#[0-9A-F]{6}$/i;
+    const adversarialThemes = [
+      {
+        name: "Adversarial Dark",
+        colors: {
+          bg: "#0A0A0A",
+          surf: "#161616",
+          surf2: "#262626",
+          ink: "#1E1E1E",
+          ink2: "#222222",
+          sec: "#2A2A35",
+          sec2: "#302820",
+          outv: "#2B2B2B",
+          pri: "#6CFF9A",
+        },
+      },
+      {
+        name: "Adversarial Light",
+        colors: {
+          bg: "#F5F5F0",
+          surf: "#FFFFFF",
+          surf2: "#E8E8E0",
+          ink: "#DFDFD8",
+          ink2: "#D8D8D0",
+          sec: "#C8D0D8",
+          sec2: "#D4C8B8",
+          outv: "#D0D0C8",
+          pri: "#1D4F9C",
+        },
+      },
+    ];
+
+    for (const custom of adversarialThemes) {
+      const tokens = computeThemeTokens({
+        layout: "terminal",
+        palette: "ink",
+        customTheme: {
+          version: 1,
+          active: true,
+          name: custom.name,
+          colors: custom.colors,
+        },
+        dense: false,
+        device: "and",
+        screen: "Chat",
+        cond: "normal",
+      });
+      const { V, contrastAudit } = tokens;
+      const surfaces = [V.bg, V.surf, V.surf2];
+
+      for (const textToken of ["ink", "ink2", "sec", "sec2"]) {
+        expect(V[textToken]).toMatch(opaqueHexRegex);
+        for (const surf of surfaces) {
+          expect(ratio(V[textToken], surf)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+
+      expect(V.outv).toMatch(opaqueHexRegex);
+      for (const surf of surfaces) {
+        expect(ratio(V.outv, surf)).toBeGreaterThanOrEqual(3.0);
+      }
+
+      expect(contrastAudit.outlineVsSurface.threshold).toBe(3.0);
+      expect(contrastAudit.outlineVsSurface.pass).toBe(true);
+    }
   });
 });

@@ -51,6 +51,9 @@ jobs:
       - name: Run Application Validation Suite
         run: node tools/ci-runner.mjs --app
 
+      - name: Run Static Palette Contrast Audit
+        run: node tools/ci-runner.mjs --palette
+
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
 

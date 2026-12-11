@@ -149,6 +149,55 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
     expect(screen.getByRole("status").textContent).toContain("Low contrast");
   });
 
+  it("renders the Border outline (outv) picker and displays live warnings for text and outline contrast failures", () => {
+    const lowContrastTheme = {
+      ...mockTheme,
+      colors: {
+        ...mockTheme.colors,
+        bg: "#101010",
+        surf: "#1A1A1A",
+        surf2: "#242424",
+        ink: "#D7F5E6",
+        ink2: "#A7C8BC",
+        sec: "#333333",
+        sec2: "#8AD0B0",
+        outv: "#2B2B2B",
+      },
+    };
+    const actions = {
+      resetTheme: vi.fn(),
+      saveTheme: vi.fn(),
+      shareTheme: vi.fn(),
+      downloadTheme: vi.fn(),
+      renameTheme: vi.fn(),
+      setThemeColor: vi.fn(),
+      importTheme: vi.fn().mockResolvedValue(true),
+    };
+    render(
+      <AppContext.Provider
+        value={{
+          state: { palette: "ink", customTheme: lowContrastTheme },
+          actions,
+        }}
+      >
+        <ThemeStudio />
+      </AppContext.Provider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /THEME STUDIO/i }));
+
+    const outlinePicker = screen.getByLabelText("Border outline color");
+    expect(outlinePicker).toBeTruthy();
+    expect(outlinePicker.value.toLowerCase()).toBe("#2b2b2b");
+
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain("Low contrast");
+    expect(status.textContent).toContain("Secondary on raised surface");
+    expect(status.textContent).toContain("min 4.5:1");
+    expect(status.textContent).toContain("Border outline on surface");
+    expect(status.textContent).toContain("min 3.0:1");
+  });
+
   it("successfully imports valid theme file and calls actions.importTheme", async () => {
     const user = userEvent.setup();
     const { actions, container } = renderThemeStudio();

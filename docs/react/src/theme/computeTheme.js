@@ -1,7 +1,13 @@
 import { LAYOUTS, resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { PALETTES } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
-import { pickInk, ratio } from "./color.js";
+import {
+  adjustLightnessForContrast,
+  minContrastRatio,
+  pickBestContrastCandidate,
+  pickInk,
+  ratio,
+} from "./color.js";
 
 function getLuminance(hex) {
   if (!hex || typeof hex !== "string") return 0;
@@ -34,7 +40,7 @@ function getContrastRatio(hex1, hex2) {
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   const rawRatio = ratio(colorA, colorB);
   const roundedRatio = Math.round(rawRatio * 10) / 10;
-  const pass = roundedRatio >= threshold;
+  const pass = rawRatio >= threshold;
   return {
     label,
     tokenA,
@@ -106,17 +112,39 @@ export function computeThemeTokens(state) {
   V.z = z;
   V.elevation = elevation;
 
-  // Runtime contrast fallback: keep authored palette colors for normal
-  // surfaces, but guarantee readable text roles and filled-control text.
+  // Runtime contrast fallback: keep authored palette colors when compliant
+  // across all surfaces, and clamp text (4.5:1) and outlines (3.0:1) across
+  // bg, surf, and surf2 while preserving hue and light/dark polarity.
   const textCandidates = [V.ink, V.ink2, "#FFFFFF", "#000000"].filter(Boolean);
-  const ensureTextContrast = (surface, current, threshold = 4.5) => {
-    if (ratio(current || "", surface) >= threshold) return current;
-    return pickInk(surface, textCandidates);
+  const ensureTextContrast = (surfaceOrList, current, threshold = 4.5) => {
+    const surfaceList = (
+      Array.isArray(surfaceOrList) ? surfaceOrList : [surfaceOrList]
+    ).filter(Boolean);
+    if (minContrastRatio(current || "", surfaceList) >= threshold) {
+      return current;
+    }
+    const adjusted = adjustLightnessForContrast(
+      current,
+      surfaceList,
+      threshold,
+      textCandidates
+    );
+    if (minContrastRatio(adjusted || "", surfaceList) >= threshold) {
+      return adjusted;
+    }
+    return pickBestContrastCandidate(surfaceList, textCandidates);
   };
-  V.ink = ensureTextContrast(V.bg, V.ink);
-  V.ink2 = ensureTextContrast(V.bg, V.ink2);
-  V.sec = ensureTextContrast(V.bg, V.sec);
-  V.sec2 = ensureTextContrast(V.bg, V.sec2);
+  const surfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
+  V.ink = ensureTextContrast(surfaces, V.ink, 4.5);
+  V.ink2 = ensureTextContrast(surfaces, V.ink2, 4.5);
+  V.sec = ensureTextContrast(surfaces, V.sec, 4.5);
+  V.sec2 = ensureTextContrast(surfaces, V.sec2, 4.5);
+  V.outv = adjustLightnessForContrast(
+    V.outv,
+    surfaces,
+    3.0,
+    [V.ink2, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
+  );
   V.onpri = ensureTextContrast(V.pri, V.onpri);
   V.onsec = ensureTextContrast(V.sec, V.onsec);
   V.onpriC = ensureTextContrast(V.priC || V.surf, V.onpriC);
@@ -152,12 +180,14 @@ export function computeThemeTokens(state) {
     easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
   };
 
-  // Requirement 3 & 5: Audit critical theme pairs (primary vs background, surface vs text, outline vs surface)
+  // Requirement 3 & 5: Audit critical theme pairs (primary vs background, surface vs text,
+  // outline vs surface, and elevated surface pairings for sec, sec2, and outv)
   const priColor = V.pri || V.primary || "#D4AF37";
   const bgColor = V.bg || V.background || "#0A1112";
   const surfColor = V.surf || V.surface || "#101A1C";
+  const surf2Color = V.surf2 || surfColor;
   const textColor = V.ink || V.text || V.onSurface || "#D7F5E6";
-  const outlineColor = V.outv || V.outline || "#365047";
+  const outlineColor = V.outv || V.outline || "#537B6D";
 
   const priVsBg = auditPair(
     "primary vs background",
@@ -181,10 +211,68 @@ export function computeThemeTokens(state) {
     "surface",
     outlineColor,
     surfColor,
-    1.0
+    3.0
+  );
+  const secVsSurf = auditPair(
+    "secondary vs surface",
+    "sec",
+    "surf",
+    V.sec,
+    surfColor,
+    4.5
+  );
+  const secVsSurf2 = auditPair(
+    "secondary vs raised surface",
+    "sec",
+    "surf2",
+    V.sec,
+    surf2Color,
+    4.5
+  );
+  const sec2VsSurf = auditPair(
+    "accent vs surface",
+    "sec2",
+    "surf",
+    V.sec2,
+    surfColor,
+    4.5
+  );
+  const sec2VsSurf2 = auditPair(
+    "accent vs raised surface",
+    "sec2",
+    "surf2",
+    V.sec2,
+    surf2Color,
+    4.5
+  );
+  const outlineVsBg = auditPair(
+    "outline vs background",
+    "outline",
+    "background",
+    outlineColor,
+    bgColor,
+    3.0
+  );
+  const outlineVsSurf2 = auditPair(
+    "outline vs raised surface",
+    "outline",
+    "surf2",
+    outlineColor,
+    surf2Color,
+    3.0
   );
 
-  const pairs = [priVsBg, surfVsText, outlineVsSurf];
+  const pairs = [
+    priVsBg,
+    surfVsText,
+    outlineVsSurf,
+    secVsSurf,
+    secVsSurf2,
+    sec2VsSurf,
+    sec2VsSurf2,
+    outlineVsBg,
+    outlineVsSurf2,
+  ];
   const violations = pairs.filter((p) => !p.pass);
   const contrastAudit = {
     pairs,
