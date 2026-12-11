@@ -19,7 +19,7 @@
   "darkMode": true,
   "colorScheme": {
     "error": "#FF4040",
-    "onError": "#1F1F1F",
+    "onError": "#000000",
     "errorContainer": "#93000A",
     "onErrorContainer": "#FFDAD6",
     "primary": "#FF9900",
@@ -30,7 +30,7 @@
     "onSecondary": "#000000",
     "secondaryContainer": "#5F305F",
     "onSecondaryContainer": "#FFFFFF",
-    "tertiary": "#CC6699",
+    "tertiary": "#CF6A9D",
     "onTertiary": "#000000",
     "tertiaryContainer": "#953263",
     "onTertiaryContainer": "#FFFFFF",
@@ -49,10 +49,10 @@
   },
   "effects": {
     "shadows": {
-      "enabled": true,
-      "elevation": 3,
-      "blur": 6,
-      "color": "#00000055"
+      "enabled": false,
+      "elevation": 0,
+      "blur": 0,
+      "color": "#00000000"
     }
   },
   "adaptation": {
@@ -64,15 +64,15 @@
         "panelRadius": 18,
         "controlRadius": 999,
         "borderWidth": 1,
-        "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        "shadow": "none"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.06em",
+        "letterSpacing": "0.12em",
         "textTransform": "uppercase",
         "dropdownRadius": 18,
-        "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        "dropdownShadow": "none"
       },
       "taskbar": {
         "height": 40,
@@ -83,7 +83,7 @@
       "cameraHud": {
         "panelRadius": 18,
         "buttonRadius": 999,
-        "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        "shadow": "none"
       },
       "sweep": {
         "elbowWidth": 30,

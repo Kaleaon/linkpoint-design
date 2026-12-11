@@ -121,7 +121,11 @@ export default function MenuBar() {
                     : "500 11px/1 " + t.font,
                   letterSpacing: isSweepDesk ? ".12em" : ".04em",
                   borderRadius: isSweepDesk ? "999px" : V.rs,
-                  textTransform: isSweepDesk ? "uppercase" : "none",
+                  textTransform: isSweepDesk
+                    ? "uppercase"
+                    : t.nav === "TILES"
+                      ? "lowercase"
+                      : "none",
                   outline:
                     isHeaderFocused && !open ? "1px solid " + V.pri : "none",
                   outlineOffset: "-2px",
@@ -139,7 +143,10 @@ export default function MenuBar() {
                     minWidth: "216px",
                     background: V.surf,
                     border: "1px solid " + V.pri,
-                    boxShadow: "0 14px 34px rgba(0,0,0,.55)",
+                    boxShadow:
+                      isSweepDesk || t.nav === "TILES"
+                        ? "none"
+                        : "0 14px 34px rgba(0,0,0,.55)",
                     padding: "3px 0",
                     zIndex: V.z?.dropdown ?? "var(--ktheme-z-dropdown, 90)",
                     borderRadius: V.rp,

@@ -20,28 +20,28 @@
   "colorScheme": {
     "error": "#FF5F5F",
     "onError": "#000000",
-    "errorContainer": "#000000",
-    "onErrorContainer": "#FF6666",
+    "errorContainer": "#93000A",
+    "onErrorContainer": "#FFDAD6",
     "primary": "#FF9900",
     "onPrimary": "#1B0E24",
     "primaryContainer": "#CC7A2B",
-    "onPrimaryContainer": "#3D1F00",
-    "secondary": "#CC6699",
-    "onSecondary": "#2B1224",
+    "onPrimaryContainer": "#000000",
+    "secondary": "#D874A6",
+    "onSecondary": "#1B0B16",
     "secondaryContainer": "#220D40",
     "onSecondaryContainer": "#F0E6FF",
     "tertiary": "#CC99CC",
     "onTertiary": "#170F2E",
-    "tertiaryContainer": "#775D48",
-    "onTertiaryContainer": "#F0E6D9",
+    "tertiaryContainer": "#5C4332",
+    "onTertiaryContainer": "#F5ECE2",
     "background": "#000000",
     "onBackground": "#F3E9FF",
-    "surface": "#1C132A",
+    "surface": "#120C1C",
     "onSurface": "#F3E9FF",
-    "surfaceVariant": "#3D1F5C",
+    "surfaceVariant": "#26153A",
     "onSurfaceVariant": "#D0B3E6",
-    "outline": "#795A89",
-    "outlineVariant": "#4D2F5C",
+    "outline": "#A382B8",
+    "outlineVariant": "#8C6BA3",
     "scrim": "#000000",
     "inverseSurface": "#F0E6FF",
     "inverseOnSurface": "#1A0A30",
@@ -103,7 +103,7 @@
       "family": "custom",
       "style": "filled",
       "sizeScale": 0.95,
-      "strokeWidth": 2,
+      "strokeWidth": 0,
       "cornerStyle": "rounded"
     },
     "componentOverrides": [
@@ -133,7 +133,7 @@
         "panelRadius": 22,
         "controlRadius": 999,
         "borderWidth": 1,
-        "shadow": "0 16px 44px rgba(0, 0, 0, 0.65)"
+        "shadow": "none"
       },
       "menuBar": {
         "height": 28,
@@ -141,7 +141,7 @@
         "letterSpacing": "0.12em",
         "textTransform": "uppercase",
         "dropdownRadius": 12,
-        "dropdownShadow": "0 14px 34px rgba(0,0,0,.65)"
+        "dropdownShadow": "none"
       },
       "taskbar": {
         "height": 40,
@@ -152,7 +152,7 @@
       "cameraHud": {
         "panelRadius": 16,
         "buttonRadius": 999,
-        "shadow": "0 8px 24px rgba(0,0,0,0.5)"
+        "shadow": "none"
       },
       "sweep": {
         "elbowWidth": 36,

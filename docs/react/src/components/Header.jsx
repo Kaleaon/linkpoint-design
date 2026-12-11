@@ -211,17 +211,18 @@ function SweepHead({ title, subtitle, scr }) {
           style={{
             display: "flex",
             alignItems: "center",
-            height: "16px",
-            padding: "0 8px",
+            height: "18px",
+            padding: "0 10px",
             background: V.sec2,
-            borderRadius: "8px 0 0 8px",
+            borderRadius: "999px 0 0 999px",
             flex: "none",
-            font: "700 8.5px/1 " + t.dfont,
+            font: "700 9px/1 " + t.dfont,
             color: V.bg,
-            letterSpacing: ".1em",
+            letterSpacing: ".12em",
+            textTransform: "uppercase",
           }}
         >
-          01-4471
+          LINKPOINT
         </span>
         <span style={{ flex: 1, height: "6px", background: V.surf2 }} />
         <Heading
@@ -245,9 +246,10 @@ function SweepHead({ title, subtitle, scr }) {
               padding: "0 8px",
               background: V.ok,
               color: V.onok || V.bg,
-              borderRadius: "9px",
+              borderRadius: "999px",
               font: "700 9px/1 " + t.dfont,
               letterSpacing: ".12em",
+              textTransform: "uppercase",
             }}
           >
             LINK
@@ -255,40 +257,34 @@ function SweepHead({ title, subtitle, scr }) {
         ) : null}
         {headerIcons
           ? headerIcons.map((hi) => (
-              <span
+              <KInteractive
+                as="button"
                 key={hi.icon}
                 onClick={hi.pick}
-                role="button"
-                tabIndex={0}
-                aria-label={hi.label}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    hi.pick();
-                  }
-                }}
+                label={hi.label}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: "26px",
-                  height: "18px",
+                  minWidth: "44px",
+                  minHeight: "44px",
+                  padding: "0 10px",
                   background: V.sec,
-                  color: V.bg,
-                  borderRadius: "9px",
+                  color: V.onsec || V.bg,
+                  borderRadius: "999px",
                   cursor: "pointer",
                 }}
               >
-                <Icon name={hi.icon} size={13} />
-              </span>
+                <Icon name={hi.icon} size={15} />
+              </KInteractive>
             ))
           : null}
         <span
           style={{
             width: "36px",
-            height: "16px",
+            height: "18px",
             background: V.pri,
-            borderRadius: "0 8px 8px 0",
+            borderRadius: "0 999px 999px 0",
             flex: "none",
           }}
         />
