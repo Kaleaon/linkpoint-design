@@ -6,12 +6,7 @@
     "description": "Vivid cyan tiles on black",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "metro",
-      "dark",
-      "cyan",
-      "flat"
-    ],
+    "tags": ["metro", "dark", "cyan", "flat"],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
   },

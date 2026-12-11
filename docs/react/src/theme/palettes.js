@@ -2155,7 +2155,19 @@ export const FAMILIES = [
   },
   {
     name: "CONSOLE & AMBER",
-    keys: ["lcars", "lcars_blue", "lcars_tng", "amber", "royalb", "forest", "crimson", "stargate_atlantis", "stargate_sg1", "cassette", "vaulttec"],
+    keys: [
+      "lcars",
+      "lcars_blue",
+      "lcars_tng",
+      "amber",
+      "royalb",
+      "forest",
+      "crimson",
+      "stargate_atlantis",
+      "stargate_sg1",
+      "cassette",
+      "vaulttec",
+    ],
   },
   {
     name: "METAL & JEWEL",
@@ -2173,5 +2185,18 @@ export const FAMILIES = [
       "burgundy",
     ],
   },
-  { name: "DAYLIGHT", keys: ["aero", "paper", "nouveau", "calm", "solarpunk", "material_design", "liquid_glass", "bauhaus", "midcentury"] },
+  {
+    name: "DAYLIGHT",
+    keys: [
+      "aero",
+      "paper",
+      "nouveau",
+      "calm",
+      "solarpunk",
+      "material_design",
+      "liquid_glass",
+      "bauhaus",
+      "midcentury",
+    ],
+  },
 ];

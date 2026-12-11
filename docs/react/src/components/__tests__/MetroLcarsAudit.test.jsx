@@ -302,7 +302,11 @@ describe("LCARS & Metro Component Audit", () => {
         outv: "#8C6BA3",
         tls: "0.08em",
       },
-      t: { font: "Antonio, sans-serif", dfont: "Antonio, sans-serif", cap: "uppercase" },
+      t: {
+        font: "Antonio, sans-serif",
+        dfont: "Antonio, sans-serif",
+        cap: "uppercase",
+      },
       headLook: "sweep",
       condPack: null,
       scr: "Friends",
@@ -310,7 +314,9 @@ describe("LCARS & Metro Component Audit", () => {
     };
 
     const { container } = render(
-      <AppContext.Provider value={{ state: mockState, actions: { setScreen: vi.fn() } }}>
+      <AppContext.Provider
+        value={{ state: mockState, actions: { setScreen: vi.fn() } }}
+      >
         <ThemeContext.Provider value={mockThemeContext}>
           <Header />
         </ThemeContext.Provider>
@@ -329,16 +335,18 @@ describe("LCARS & Metro Component Audit", () => {
   });
 
   it("TileNav renders 0px sharp corners, lowercase tile labels, and respects prefers-reduced-motion", () => {
-    const matchMediaSpy = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
-      matches: query === "(prefers-reduced-motion: reduce)",
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    const matchMediaSpy = vi
+      .spyOn(window, "matchMedia")
+      .mockImplementation((query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
 
     const mockState = {
       screen: "World",
@@ -361,7 +369,9 @@ describe("LCARS & Metro Component Audit", () => {
     };
 
     const { container } = render(
-      <AppContext.Provider value={{ state: mockState, actions: { setScreen: vi.fn() } }}>
+      <AppContext.Provider
+        value={{ state: mockState, actions: { setScreen: vi.fn() } }}
+      >
         <ThemeContext.Provider value={mockThemeContext}>
           <TileNav />
         </ThemeContext.Provider>
