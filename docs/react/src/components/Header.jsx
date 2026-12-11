@@ -251,17 +251,18 @@ function SweepHead({ title, subtitle, scr }) {
           style={{
             display: "flex",
             alignItems: "center",
-            height: "16px",
-            padding: "0 8px",
+            height: "18px",
+            padding: "0 10px",
             background: V.sec2,
-            borderRadius: "8px 0 0 8px",
+            borderRadius: "999px 0 0 999px",
             flex: "none",
-            font: "700 8.5px/1 " + t.dfont,
+            font: "700 9px/1 " + t.dfont,
             color: V.bg,
-            letterSpacing: ".1em",
+            letterSpacing: ".12em",
+            textTransform: "uppercase",
           }}
         >
-          01-4471
+          LINKPOINT
         </span>
         <span
           style={{ flex: 1, minWidth: 0, height: "6px", background: V.surf2 }}
@@ -292,9 +293,10 @@ function SweepHead({ title, subtitle, scr }) {
               padding: "0 8px",
               background: V.ok,
               color: V.onok || V.bg,
-              borderRadius: "9px",
+              borderRadius: "999px",
               font: "700 9px/1 " + t.dfont,
               letterSpacing: ".12em",
+              textTransform: "uppercase",
             }}
           >
             LINK
@@ -325,7 +327,7 @@ function SweepHead({ title, subtitle, scr }) {
                     width: targetMin,
                     height: targetMin,
                     background: V.sec,
-                    color: V.bg,
+                    color: V.onsec || V.bg,
                     borderRadius: "999px",
                     cursor: "pointer",
                   }}
@@ -360,10 +362,10 @@ function SweepHead({ title, subtitle, scr }) {
         </div>
         <span
           style={{
-            width: "24px",
-            height: "16px",
+            width: "36px",
+            height: "18px",
             background: V.pri,
-            borderRadius: "0 8px 8px 0",
+            borderRadius: "0 999px 999px 0",
             flex: "none",
           }}
         />

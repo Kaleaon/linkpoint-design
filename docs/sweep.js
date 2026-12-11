@@ -20,6 +20,6 @@ window.LAYOUTS["sweep"] = {
     gap: "6px",
     measure: null,
   },
-  note: "LCARS-rule console: the swept elbow is the frame, rail segments ARE the buttons, thickness changes at every turn, rounded caps terminate bars, title-bar grammar (cap → bar → title → end cap), one font at three sizes, two text colours, fills only.",
+  note: "LCARS-rule console: pure-black #000000 void, true elliptical outer elbow with concentric quarter-circle inner curve, flat opaque structural bars, 999px pill rounding on outer end caps only, condensed uppercase Antonio typography with real screen labels.",
 };
 window.LAYOUTS["lcars"] = window.LAYOUTS["sweep"];

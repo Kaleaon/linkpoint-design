@@ -144,7 +144,7 @@ export const LAYOUTS = {
       gap: "6px",
       measure: null,
     },
-    note: "Authentic Star Trek LCARS console layout with swept elbow rail frames, flush button segments, and rounded pill caps.",
+    note: "Authentic Star Trek LCARS console layout on pure-black #000000 void with true elliptical elbows, flat opaque structural bars, 999px outer-end-cap-only pill rounding, and condensed uppercase Antonio typography.",
   },
   metro: {
     id: "metro",
@@ -168,7 +168,7 @@ export const LAYOUTS = {
       gap: "2px",
       measure: null,
     },
-    note: "High-contrast Windows Phone Metro layout with flat tiles, zero corner radii, lowercase pivot headers, and live tile badges.",
+    note: "High-contrast Windows Phone Metro layout on pure-black #000000 void with flat zero-shadow surfaces, 0px sharp corners, single-accent discipline, lowercase pivot headers, and live tile badges.",
   },
   frutiger_aero: {
     id: "frutiger_aero",

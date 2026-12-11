@@ -4,11 +4,13 @@ import { NAV_ALL } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 
 // Ported from the `isTiles` <sc-if> block — Metro's bottom tile strip.
 export default function TileNav() {
   const { state, actions } = useApp();
   const { V, t, nav } = useTheme();
+  const reducedMotion = usePrefersReducedMotion();
   if (nav !== "tiles") return null;
 
   return (
@@ -45,7 +47,7 @@ export default function TileNav() {
               color: fg,
               borderRadius: "0px",
               boxShadow: active ? "inset 0 0 0 2px " + V.onpri : "none",
-              transition: "background .15s ease",
+              transition: reducedMotion ? "none" : "background .15s ease",
             }}
           >
             <div
