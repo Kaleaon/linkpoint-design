@@ -1,9 +1,16 @@
-import { describe, it, expect, vi } from "vitest";
-import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import React, { useState } from "react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ThemeStudio from "../ThemeStudio.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
+import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
 import "@testing-library/jest-dom";
 
 const mockTheme = {
@@ -66,13 +73,13 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
 
   it("displays inline diagnostic alert banner on invalid file upload", async () => {
     const user = userEvent.setup();
-    const { container } = renderThemeStudio();
+    renderThemeStudio();
 
     // Expand panel
     const trigger = screen.getByRole("button", { name: /THEME STUDIO/i });
     fireEvent.click(trigger);
 
-    const fileInput = container.querySelector('input[type="file"]');
+    const fileInput = screen.getByLabelText("Import theme JSON file");
     expect(fileInput).toBeTruthy();
 
     const invalidFile = new File(
@@ -95,12 +102,12 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
 
   it("dismisses inline diagnostic alert banner when dismiss button is clicked", async () => {
     const user = userEvent.setup();
-    const { container } = renderThemeStudio();
+    renderThemeStudio();
 
     const trigger = screen.getByRole("button", { name: /THEME STUDIO/i });
     fireEvent.click(trigger);
 
-    const fileInput = container.querySelector('input[type="file"]');
+    const fileInput = screen.getByLabelText("Import theme JSON file");
     const invalidFile = new File(["not valid json"], "bad.json", {
       type: "application/json",
     });
@@ -151,12 +158,12 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
 
   it("successfully imports valid theme file and calls actions.importTheme", async () => {
     const user = userEvent.setup();
-    const { actions, container } = renderThemeStudio();
+    const { actions } = renderThemeStudio();
 
     const trigger = screen.getByRole("button", { name: /THEME STUDIO/i });
     fireEvent.click(trigger);
 
-    const fileInput = container.querySelector('input[type="file"]');
+    const fileInput = screen.getByLabelText("Import theme JSON file");
     const validJsonString = JSON.stringify(mockTheme);
     const validFile = new File([validJsonString], "valid-theme.json", {
       type: "application/json",
@@ -170,5 +177,128 @@ describe("ThemeStudio Component with Schema Validation Alert Banner", () => {
 
     expect(screen.queryByRole("alert")).toBeNull();
     expect(fileInput.value).toBe("");
+  });
+});
+
+describe("ThemeStudio AccessibleDialogPortal integration", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  function renderWithFocusStack(ui) {
+    const contextValue = {
+      state: { customTheme: mockTheme },
+      actions: {
+        importTheme: vi.fn().mockResolvedValue(true),
+        resetTheme: vi.fn(),
+        saveTheme: vi.fn(),
+        shareTheme: vi.fn(),
+        downloadTheme: vi.fn(),
+        renameTheme: vi.fn(),
+        setThemeColor: vi.fn(),
+      },
+    };
+    return render(
+      <AppContext.Provider value={contextValue}>
+        <FocusStackProvider>
+          <div id="app-root">{ui}</div>
+          <div id="modal-root" />
+        </FocusStackProvider>
+      </AppContext.Provider>
+    );
+  }
+
+  it("mounts into #modal-root without duplicate role=dialog, marks #app-root inert, and restores focus on Escape in uncontrolled mode", () => {
+    renderWithFocusStack(<ThemeStudio />);
+
+    const appRoot = document.getElementById("app-root");
+    const trigger = screen.getByRole("button", { name: /THEME STUDIO/i });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialogs = screen.getAllByRole("dialog", { name: "Theme Studio" });
+    expect(dialogs).toHaveLength(1);
+    expect(dialogs[0].getAttribute("aria-modal")).toBe("true");
+
+    const modalRoot = document.getElementById("modal-root");
+    expect(modalRoot.contains(dialogs[0])).toBe(true);
+    expect(
+      modalRoot.querySelector(".theme-studio-dialog")?.getAttribute("role")
+    ).toBeNull();
+    expect(appRoot.getAttribute("aria-hidden")).toBe("true");
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+
+    expect(screen.queryByRole("dialog", { name: "Theme Studio" })).toBeNull();
+    expect(appRoot.hasAttribute("aria-hidden")).toBe(false);
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("dismisses on Escape and restores focus to trigger in controlled mode", () => {
+    function ControlledHost() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open Theme Studio
+          </button>
+          <ThemeStudio open={open} onClose={() => setOpen(false)} />
+        </>
+      );
+    }
+
+    renderWithFocusStack(<ControlledHost />);
+
+    const trigger = screen.getByRole("button", { name: "Open Theme Studio" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    expect(screen.getByRole("dialog", { name: "Theme Studio" })).toBeTruthy();
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+
+    expect(screen.queryByRole("dialog", { name: "Theme Studio" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("wraps focus inside the ThemeStudio dialog via focus sentinels", () => {
+    renderWithFocusStack(<ThemeStudio />);
+
+    const trigger = screen.getByRole("button", { name: /THEME STUDIO/i });
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Theme Studio" });
+    const startSentinel = document.querySelector('[data-sentinel="start"]');
+    const endSentinel = document.querySelector('[data-sentinel="end"]');
+    expect(startSentinel).not.toBeNull();
+    expect(endSentinel).not.toBeNull();
+
+    // End sentinel wraps to first focusable element inside the dialog
+    act(() => {
+      endSentinel.focus();
+      fireEvent.focus(endSentinel);
+    });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement.getAttribute("aria-label")).toBe(
+      "Close Theme Studio"
+    );
+
+    // Start sentinel wraps to last focusable element inside the dialog
+    act(() => {
+      startSentinel.focus();
+      fireEvent.focus(startSentinel);
+    });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement.textContent).toBe("RESET");
   });
 });

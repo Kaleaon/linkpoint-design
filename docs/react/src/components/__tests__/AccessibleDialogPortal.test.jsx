@@ -143,4 +143,64 @@ describe("AccessibleDialogPortal Component", () => {
 
     expect(document.activeElement).toBe(triggerBtn);
   });
+
+  it("dismisses only the topmost portal on Escape when multiple portals are stacked", () => {
+    function StackedPortals() {
+      const [baseOpen, setBaseOpen] = useState(true);
+      const [topOpen, setTopOpen] = useState(true);
+
+      return (
+        <AppProvider>
+          <FocusStackProvider>
+            <KthemeProvider themeId="navy-gold">
+              <ThemeProvider>
+                <div id="app-root">
+                  <button type="button">Background Button</button>
+                </div>
+                <div id="modal-root"></div>
+
+                <AccessibleDialogPortal
+                  isOpen={baseOpen}
+                  isModal={false}
+                  onClose={() => setBaseOpen(false)}
+                  ariaLabel="Base Overlay"
+                  role="region"
+                >
+                  <div>Base Overlay Content</div>
+                </AccessibleDialogPortal>
+
+                <AccessibleDialogPortal
+                  isOpen={topOpen}
+                  isModal={true}
+                  onClose={() => setTopOpen(false)}
+                  ariaLabel="Top Modal"
+                  role="dialog"
+                >
+                  <div>Top Modal Content</div>
+                </AccessibleDialogPortal>
+              </ThemeProvider>
+            </KthemeProvider>
+          </FocusStackProvider>
+        </AppProvider>
+      );
+    }
+
+    render(<StackedPortals />);
+
+    expect(screen.getByRole("region", { name: "Base Overlay" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Top Modal" })).toBeTruthy();
+
+    // First Escape closes only the top modal, keeping the base overlay open
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByRole("dialog", { name: "Top Modal" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Base Overlay" })).toBeTruthy();
+
+    // Second Escape closes the remaining base overlay
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByRole("region", { name: "Base Overlay" })).toBeNull();
+  });
 });

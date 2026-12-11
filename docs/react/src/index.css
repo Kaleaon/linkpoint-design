@@ -7,8 +7,8 @@
 
 html,
 body,
-#root,
-#app-root {
+#app-root,
+#root {
   height: 100%;
 }
 
@@ -103,6 +103,7 @@ button.k-interactive:disabled {
   color: #6cff9a;
 }
 
+a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible,
 [role="switch"]:focus-visible,
@@ -112,7 +113,8 @@ button:focus-visible,
 [role="tab"]:focus-visible,
 [role="tabpanel"]:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--k-focus-ring, currentColor);
   outline-offset: 2px;
   box-shadow: 0 0 0 1px var(--k-focus-ring-shadow, rgba(0, 0, 0, 0.6));
@@ -260,6 +262,49 @@ select:focus-visible {
   min-width: 0;
   min-height: 0;
   position: relative;
+}
+
+/* WCAG 2.2 SC 2.4.11 / Technique C43: keep focused controls clear of
+   fixed/sticky chrome and safe-area insets when scrolled into view. */
+#main-content [role="tabpanel"],
+#main-content [role="tabpanel"] > *,
+#main-content [style*="overflow-y: auto"],
+#main-content [style*="overflowY"] {
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.theme-studio-body {
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+#main-content
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [tabindex],
+    [role="button"],
+    [role="tab"],
+    [role="switch"]
+  ):focus-visible,
+.theme-studio-body
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [tabindex],
+    [role="button"],
+    [role="tab"],
+    [role="switch"]
+  ):focus-visible {
+  scroll-margin-top: 16px;
+  scroll-margin-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (prefers-reduced-motion: reduce) {
