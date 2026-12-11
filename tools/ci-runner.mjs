@@ -47,6 +47,7 @@ let runPalette = args.includes("--palette");
 let runA11y = args.includes("--a11y");
 let runVisual = args.includes("--visual");
 let runDialog = args.includes("--dialog");
+let runLayouts = args.includes("--layouts");
 const updateSnapshots =
   args.includes("--update-snapshots") || args.includes("--update");
 const helpFlag = args.includes("--help") || args.includes("-h");
@@ -75,6 +76,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --dialog            Run dialog keyboard test (Space / Enter / Escape on the
                       Permissions dialog — the node replication of
                       test_page_eval.py, D147)
+  --layouts           Run layout design invariant & accessibility validator suite
   --update-snapshots, --update  Update visual baseline snapshots
   --port <number>     Specify static server port override
   --help, -h          Show this help message
@@ -94,7 +96,8 @@ if (
   !runPalette &&
   !runA11y &&
   !runVisual &&
-  !runDialog
+  !runDialog &&
+  !runLayouts
 ) {
   runApp = true;
   runUnit = true;
@@ -103,6 +106,7 @@ if (
   runPalette = true;
   runA11y = true;
   runVisual = true;
+  runLayouts = true;
 }
 
 // Signal and process cleanup handler
@@ -654,6 +658,20 @@ async function taskUnitTests() {
       "warn"
     );
     return true;
+  }
+
+  const layoutTestPath = path.join(cwd, "tools/validate-layouts.test.mjs");
+  if (fs.existsSync(layoutTestPath)) {
+    log("Executing Layout Validator Unit Tests...", "info");
+    const layoutTestRes = spawnSync(
+      process.execPath || "node",
+      ["--test", layoutTestPath],
+      {
+        cwd,
+        stdio: "inherit",
+      }
+    );
+    if (layoutTestRes.status !== 0) success = false;
   }
 
   if (success) {
@@ -1602,6 +1620,44 @@ async function taskVisualSuite() {
   }
 }
 
+// TASK 8: Layout Design Invariant & Accessibility Validation
+async function taskLayoutValidation() {
+  const scriptPath = path.join(cwd, "tools/validate-layouts.mjs");
+  const testPath = path.join(cwd, "tools/validate-layouts.test.mjs");
+  if (!fs.existsSync(scriptPath)) {
+    log("No layout validation script found in this repository. Skipped.", "info");
+    return true;
+  }
+
+  log("Running Layout Design Invariant & Accessibility Validation...", "header");
+  let ok = true;
+
+  if (fs.existsSync(testPath)) {
+    const testRes = spawnSync(process.execPath || "node", ["--test", testPath], {
+      cwd,
+      stdio: "inherit",
+    });
+    if (testRes.status !== 0) ok = false;
+  }
+
+  const auditRes = spawnSync(
+    process.execPath || "node",
+    [scriptPath, "--report-only"],
+    {
+      cwd,
+      stdio: "inherit",
+    }
+  );
+  if (auditRes.status !== 0) ok = false;
+
+  if (ok) {
+    log("Layout validation suite completed.", "success");
+  } else {
+    log("Layout validation suite failed.", "error");
+  }
+  return ok;
+}
+
 // MAIN RUNNER ORCHESTRATION
 async function main() {
   console.log(`
@@ -1624,6 +1680,7 @@ Active Tasks: ${[
     runA11y && "A11y",
     runVisual && "Visual",
     runDialog && "Dialog",
+    runLayouts && "Layouts",
   ]
     .filter(Boolean)
     .join(", ")}
@@ -1663,6 +1720,10 @@ Active Tasks: ${[
 
   if (runDialog) {
     results.dialog = await taskDialogTest();
+  }
+
+  if (runLayouts) {
+    results.layouts = await taskLayoutValidation();
   }
 
   console.log(`
