@@ -10,6 +10,7 @@ import { PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
 import { LAYOUTS } from "../theme/layouts.js";
 import Icon from "./Icon.jsx";
+import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
 function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
   const app = useContext(AppContext);
@@ -91,13 +92,14 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
           <span aria-hidden="true">{open ? "−" : "+"}</span>
         </button>
       )}
-      {open && theme && (
-        <div
-          className="theme-studio-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Theme Studio"
-        >
+      <AccessibleDialogPortal
+        isOpen={open && Boolean(theme)}
+        isModal={true}
+        onClose={() => setOpen(false)}
+        ariaLabel="Theme Studio"
+      >
+        {theme ? (
+          <div className="theme-studio-dialog">
           <header className="theme-studio-appbar">
             {controlledOpen !== undefined ? (
               <button
@@ -294,8 +296,9 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
               </>
             )}
           </div>
-        </div>
-      )}
+          </div>
+        ) : null}
+      </AccessibleDialogPortal>
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, useId } from "react";
+import { useContext, useEffect, useRef, useState, useId } from "react";
 import { createPortal } from "react-dom";
 import { useFocusStack } from "../context/FocusStackContext.jsx";
-import { useThemeTokens } from "../context/ThemeContext.jsx";
+import { ThemeTokensContext, ThemeContext } from "../context/ThemeContext.jsx";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -19,6 +19,7 @@ function getFocusableElements(container) {
     (el) => {
       if (el.getAttribute("data-sentinel")) return false;
       if (el.getAttribute("aria-hidden") === "true") return false;
+      if (el.getAttribute("tabindex") === "-1") return false;
       const style =
         typeof window !== "undefined" ? window.getComputedStyle(el) : null;
       if (style && (style.display === "none" || style.visibility === "hidden"))
@@ -55,7 +56,8 @@ export default function AccessibleDialogPortal({
   const portalId = useId();
   const contentRef = useRef(null);
   const focusStack = useFocusStack();
-  const themeTokens = useThemeTokens();
+  const themeTokens =
+    useContext(ThemeTokensContext) || useContext(ThemeContext) || {};
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -119,6 +121,7 @@ export default function AccessibleDialogPortal({
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Esc") {
+        if (!focusStack.isTopPortal(portalId)) return;
         e.preventDefault();
         e.stopPropagation();
         if (typeof onClose === "function") {
@@ -131,7 +134,7 @@ export default function AccessibleDialogPortal({
     return () => {
       window.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, focusStack, portalId]);
 
   if (!isOpen || !mounted) return null;
 
