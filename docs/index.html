@@ -495,7 +495,8 @@
             transform-origin: 60px 60px;
             animation: lpldRing 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
           }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.lpld-top,.lpld-bot,.lpld-core,.lpld-ring{animation:none}.lpld-top{transform:translateY(-15px)}.lpld-bot{transform:translateY(15px)}}
+          /* prettier-ignore */
+          @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.lpld-top,.lpld-bot,.lpld-core,.lpld-ring{animation:none}.lpld-top{transform:translateY(-15px)}.lpld-bot{transform:translateY(15px)}}
           /* D69: the radar ping is an inline style, so the media rule needs !important
    to beat it — same surface React gates in Radar.jsx:193. Static frame is the
    solid 10px dot, which already sits beside it as the "you are here" marker. */
