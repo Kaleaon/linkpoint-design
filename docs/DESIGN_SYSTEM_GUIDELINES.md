@@ -14,17 +14,17 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `vaporwave` (Vaporwave): Sunset-grid retro-future: hot pink and cyan over deep purple.
    - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
    - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
-   - `windows-phone-metro` (Windows Phone Metro): Flat cyan on deep blue/black.
+   - `windows-phone-metro` (Windows Phone Metro): Flat single-accent cyan on pure black (`#000000`), 0px sharp corners, zero drop shadows.
    - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
    - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
-   - `metro-cyan` (Metro Cyan): Vivid cyan tiles on black.
-   - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on black with neutral greys.
+   - `metro-cyan` (Metro Cyan): Vivid single-accent cyan tiles on pure black (`#000000`) with neutral greys and zero drop shadows.
+   - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on pure black (`#000000`) with neutral greys and zero drop shadows.
    - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
    - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
 
 2. **CONSOLE & AMBER**
 
-   - `lcars` (LCARS Amber): Amber, violet, and mauve on aubergine.
+   - `lcars` (LCARS Amber): Amber, mauve, and lilac on pure black (`#000000`) void with flat opaque structural bars.
    - `midnight-amber` (Midnight Amber): Golden amber on midnight navy.
    - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
    - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
@@ -72,8 +72,8 @@ Ktheme layout variations control geometry, navigation patterns, card treatments,
 
 | Layout Variation  | Nav Model | Corner Profile      | Density Profile | Card Look | Head Look | Description                                                                                                                                                                                                                                                                           |
 | ----------------- | --------- | ------------------- | --------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Metro**         | TILES     | SHARP (`0px`)       | COMFORTABLE     | Flat      | Pivot     | High-contrast Windows Phone Metro / Zune tile navigation with zero corner radii, live tile notification badges, and lowercase pivot headers.                                                                                                                                          |
-| **LCARS**         | SWEEP     | PILLED (`999px`)    | COMPACT         | Cap       | Sweep     | Authentic Michael Okuda LCARS console layout with upper swoop bar, concentric tangent elbow arc, flush button segments, and rounded pill caps.                                                                                                                                        |
+| **Metro**         | TILES     | SHARP (`0px`)       | COMFORTABLE     | Flat      | Pivot     | High-contrast Windows Phone Metro / Zune tile navigation on pure-black `#000000` void with flat zero-shadow surfaces, strict `0px` sharp corners, single-accent discipline, live tile badges (>= 4.5:1), and lowercase pivot headers.                                                 |
+| **LCARS**         | SWEEP     | PILLED (`999px`)    | COMPACT         | Cap       | Sweep     | Authentic Michael Okuda LCARS console layout on pure-black `#000000` void with true elliptical elbows (quarter-ellipse outer + quarter-circle inner), flat opaque structural bars, `999px` pill rounding on outer end caps only, and condensed uppercase `Antonio` typography.        |
 | **Frutiger Aero** | TABS      | ROUNDED (`12-18px`) | COMFORTABLE     | Soft      | Stack     | Glossy Aero layout with 12-18px curved corners, comfortable padding, soft translucent panels, and sky/grass horizons.                                                                                                                                                                 |
 | **Art Deco**      | RAIL      | SHARP (`0px`)       | COMPACT         | Rule      | Rule      | Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing (`.35em`).                                                                                                                                                                         |
 | **Terminal**      | TABS      | SHARP (`4px`)       | COMPACT         | Box       | Stack     | Dense command terminal grid with monospaced typography, tight line heights, and prompt indicators (`>`).                                                                                                                                                                              |

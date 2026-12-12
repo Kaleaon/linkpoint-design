@@ -13,6 +13,6 @@ window.LAYOUTS["tiles"] = {
     gap: "2px",
     measure: null,
   },
-  note: "Metro: zero radius, light-weight pivot titles, spacious 1.25 scale, lowercase tile nav.",
+  note: "Metro: pure-black #000000 void, flat zero-shadow surfaces, strict 0px sharp corners, single-accent discipline, light-weight lowercase pivot headers and tile nav.",
 };
 window.LAYOUTS["metro"] = window.LAYOUTS["tiles"];

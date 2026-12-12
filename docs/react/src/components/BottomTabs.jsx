@@ -49,7 +49,6 @@ export default function BottomTabs({ children, style }) {
       style={{
         flex: "none",
         display: "flex",
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
         background: isPipboy ? V.surf2 : V.surf,
         ...(isCapsuleTabs
           ? {
@@ -61,7 +60,10 @@ export default function BottomTabs({ children, style }) {
               border: "1px solid " + V.outv,
               borderRadius: "999px",
               margin: "0 12px 12px",
-              padding: "6px 4px 10px",
+              paddingTop: "6px",
+              paddingRight: "4px",
+              paddingLeft: "4px",
+              paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
               backdropFilter: "blur(20px)",
               WebkitBackdropFilter: "blur(20px)",
               boxShadow:
@@ -70,18 +72,28 @@ export default function BottomTabs({ children, style }) {
           : isPipboy
             ? {
                 borderTop: "3px solid " + V.outv,
-                padding: "10px 10px 12px",
+                paddingTop: "10px",
+                paddingRight: "10px",
+                paddingLeft: "10px",
+                paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
                 boxShadow: "inset 0 2px 6px rgba(0,0,0,.45)",
               }
             : isRetroOs
               ? {
                   borderTop: "2px solid rgba(255,255,255,0.88)",
-                  padding: "6px 8px 8px",
+                  paddingTop: "6px",
+                  paddingRight: "8px",
+                  paddingLeft: "8px",
+                  paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
                 }
               : {
                   borderTop: "1px solid " + V.outv,
-                  padding: "6px 0 10px",
+                  paddingTop: "6px",
+                  paddingRight: "0px",
+                  paddingLeft: "0px",
+                  paddingBottom:
+                    "calc(10px + env(safe-area-inset-bottom, 0px))",
                 }),
         ...style,
       }}
@@ -183,6 +195,7 @@ export default function BottomTabs({ children, style }) {
         {children || (
           <TabPanel
             index={activeIndex >= 0 ? activeIndex : 0}
+            tabIndex={-1}
             style={{
               position: "absolute",
               width: "1px",

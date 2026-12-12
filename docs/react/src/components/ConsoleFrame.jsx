@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { NAV_ALL, HEAD } from "../data/content.js";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
@@ -14,6 +15,7 @@ import {
 } from "../theme/constants.js";
 import Icon from "./Icon.jsx";
 import A11yControl from "./A11yControl.jsx";
+import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -60,7 +62,7 @@ const SIM_COORD = { x: 128, y: 64, z: 42 };
 // the heading wraps to [-180, 180) and scales so the shift can never
 // exceed the layers' overhang, and pitch scales down with it.
 export function parShift(hdg, pitch) {
-  const wh = (((hdg + 180) % 360) + 360) % 360 - 180;
+  const wh = ((((hdg + 180) % 360) + 360) % 360) - 180;
   const p = Math.max(-70, Math.min(70, pitch || 0));
   return { x: -wh * 0.22, y: p * 0.18 };
 }
@@ -112,6 +114,7 @@ export function fitRailHeights(availH, armH, navHs, subH, subCount, gap) {
 export default function ConsoleFrame() {
   const { state, actions } = useApp();
   const { V, t, C, ink, consoleScene } = useTheme();
+  const { openThemeStudio } = useShell();
   const motion = useMotionTokens();
   const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
   const tick = useTelemetryTick();
@@ -137,7 +140,11 @@ export default function ConsoleFrame() {
     right: (C.wide ? 108 : 70) + "px",
     height: C.bar + "px",
     background: V.pri,
-    borderRadius: Math.round(C.bar * 0.66) + "px 0 0 0",
+    // True quarter-ellipse outer elbow (rx = C.rail, ry = C.bar)
+    borderRadius: C.rail + "px 0 0 0 / " + C.bar + "px 0 0 0",
+    opacity: 1,
+    boxShadow: "none",
+    zIndex: 2,
   };
   const cfBarEnd = {
     position: "absolute",
@@ -146,12 +153,11 @@ export default function ConsoleFrame() {
     width: (C.wide ? 104 : 66) + "px",
     height: C.bar + "px",
     background: V.sec2,
-    borderRadius:
-      "0 " +
-      Math.round(C.bar * 0.66) +
-      "px " +
-      Math.round(C.bar * 0.66) +
-      "px 0",
+    // 999px pill rounding on outer right end cap only; flush 0px inner seam
+    borderRadius: "0 999px 999px 0",
+    opacity: 1,
+    boxShadow: "none",
+    zIndex: 2,
   };
   const cfBarGap = {
     position: "absolute",
@@ -160,6 +166,8 @@ export default function ConsoleFrame() {
     width: C.gap + "px",
     height: C.bar + "px",
     background: V.bg,
+    opacity: 1,
+    zIndex: 2,
   };
   const L = resolveLayout(state.layout);
   const P = PALETTES[state.palette] || PALETTES.lcars;
@@ -204,7 +212,9 @@ export default function ConsoleFrame() {
     justifyContent: "center",
     zIndex: 3,
     overflow: "hidden",
-    font: "500 " + (C.wide ? 13 : 10) + "px/1 " + t.font,
+    font: "600 " + (C.wide ? 13 : 10) + "px/1 " + t.dfont,
+    letterSpacing: ".08em",
+    textTransform: "uppercase",
     color: ink(V.sec2, [V.bg, V.onsec, V.ink]),
     whiteSpace: "nowrap",
   };
@@ -225,6 +235,7 @@ export default function ConsoleFrame() {
     height: (C.wide ? 22 : 16) + "px",
     display: "flex",
     overflow: "hidden",
+    zIndex: 3,
   };
   const cfNet = (() => {
     // On 3D View the sim name is already the big title above, so this row
@@ -276,11 +287,7 @@ export default function ConsoleFrame() {
           background: bg,
           marginLeft: i === 0 ? 0 : "2px",
           borderRadius:
-            i === 0
-              ? (C.wide ? 11 : 8) + "px 0 0 " + (C.wide ? 11 : 8) + "px"
-              : i === last
-                ? "0 " + (C.wide ? 11 : 8) + "px " + (C.wide ? 11 : 8) + "px 0"
-                : "0",
+            i === 0 ? "999px 0 0 999px" : i === last ? "0 999px 999px 0" : "0",
           color: ink(bg, [V.bg, V.onsec, V.ink]),
         },
         labelStyle: {
@@ -289,8 +296,9 @@ export default function ConsoleFrame() {
           overflow: "hidden",
           textOverflow: "ellipsis",
           whiteSpace: "nowrap",
-          font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.font,
+          font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.dfont,
           letterSpacing: ".14em",
+          textTransform: "uppercase",
         },
         valStyle: {
           minWidth: "0",
@@ -299,6 +307,7 @@ export default function ConsoleFrame() {
           whiteSpace: "nowrap",
           font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont,
           letterSpacing: ".02em",
+          textTransform: "uppercase",
         },
       };
     });
@@ -310,7 +319,10 @@ export default function ConsoleFrame() {
     width: C.cur + "px",
     height: C.cur + "px",
     background: V.pri,
+    opacity: 1,
+    zIndex: 2,
   };
+  // Quarter-circle inner elbow cut (r = C.cur), concentric with content corner (r = C.cur - C.gap)
   const cfCurveCut = {
     position: "absolute",
     left: C.rail + "px",
@@ -319,6 +331,8 @@ export default function ConsoleFrame() {
     height: C.cur + "px",
     background: V.bg,
     borderRadius: C.cur + "px 0 0 0",
+    opacity: 1,
+    zIndex: 2,
   };
   const cfRailCol = {
     position: "absolute",
@@ -329,6 +343,8 @@ export default function ConsoleFrame() {
     display: "flex",
     flexDirection: "column",
     gap: railFit.gapPx + "px",
+    opacity: 1,
+    zIndex: 2,
   };
   const cfArm = {
     flex: "none",
@@ -342,6 +358,8 @@ export default function ConsoleFrame() {
     padding: "0 0 0 10px",
     font: "700 " + (C.wide ? 12 : 10) + "px/1.05 " + t.dfont,
     letterSpacing: ".14em",
+    textTransform: "uppercase",
+    opacity: 1,
   };
 
   const consoleNav = buildConsoleNav({
@@ -375,8 +393,10 @@ export default function ConsoleFrame() {
   return (
     <div
       style={{
-        position: "absolute",
-        inset: 0,
+        position: "relative",
+        flex: 1,
+        width: "100%",
+        height: "100%",
         overflow: "hidden",
         background: V.bg,
       }}
@@ -393,14 +413,26 @@ export default function ConsoleFrame() {
         ))}
       </div>
       <div style={cfTitle}>{cfTitleText}</div>
-      {/* Fixed frame identifier — it used to be derived from the telemetry
-          tick, so the "plate" renumbered itself every second. */}
-      <div style={cfPlate}>4471-00</div>
+      {/* Fixed frame identifier end-cap also serves as the docked LCARS Theme Studio trigger. */}
+      <KInteractive
+        as="button"
+        onClick={openThemeStudio}
+        label="Open Theme Studio"
+        title="Theme Studio"
+        style={{
+          ...cfPlate,
+          cursor: "pointer",
+          gap: "4px",
+        }}
+      >
+        <span aria-hidden="true">◈</span>
+        <span>4471-00</span>
+      </KInteractive>
       <div style={cfCurveFill} />
       <div style={cfCurveCut} />
 
       <nav aria-label="Console Navigation" style={cfRailCol}>
-        <div style={cfArm}>LCARS 4701</div>
+        <div style={cfArm}>LINKPOINT</div>
         {consoleNav.map((n, i) => {
           if (!n.label && !n.code) {
             return <div key={i} aria-hidden="true" style={n.style} />;
@@ -476,9 +508,9 @@ export default function ConsoleFrame() {
                     cursor: dis ? "not-allowed" : "pointer",
                     borderRadius:
                       i === 0
-                        ? C.rad + "px 0 0 " + C.rad + "px"
+                        ? "999px 0 0 999px"
                         : i === state.cDock.length - 1 && !state.cEdit
-                          ? "0 " + C.rad + "px " + C.rad + "px 0"
+                          ? "0 999px 999px 0"
                           : "0",
                     animation: state.cEdit
                       ? reducedMotion
@@ -542,7 +574,7 @@ export default function ConsoleFrame() {
                   border: "2px dashed " + V.outv,
                   color: V.ink2,
                   cursor: "pointer",
-                  borderRadius: "0 " + C.rad + "px " + C.rad + "px 0",
+                  borderRadius: "0 999px 999px 0",
                   font: "400 22px/1 " + t.dfont,
                 }}
               >
@@ -562,6 +594,8 @@ export default function ConsoleFrame() {
           height: C.foot + "px",
           display: "flex",
           gap: C.gap + "px",
+          opacity: 1,
+          zIndex: 2,
         }}
       >
         <span
@@ -582,14 +616,10 @@ export default function ConsoleFrame() {
             padding: "0 12px",
             background: V.surf,
             color: V.ink2,
-            borderRadius:
-              "0 " +
-              Math.round(C.foot / 2) +
-              "px " +
-              Math.round(C.foot / 2) +
-              "px 0",
-            font: "500 " + (C.wide ? 11.5 : 9.5) + "px/1 " + t.font,
-            letterSpacing: ".05em",
+            borderRadius: "0 999px 999px 0",
+            font: "600 " + (C.wide ? 12 : 10) + "px/1 " + t.dfont,
+            letterSpacing: ".08em",
+            textTransform: "uppercase",
             overflow: "hidden",
             whiteSpace: "nowrap",
           }}
@@ -852,7 +882,9 @@ function ConsoleScene() {
   // Two hill layers at two rates = real parallax, offsets bounded by
   // parShift to inside each layer's overhang (far 140% wide at -20%,
   // near 120% at -10%), so the scene can never expose a flat edge.
-  const par = reducedMotion ? { x: 0, y: 0 } : parShift(state.cHdg, state.cPitch);
+  const par = reducedMotion
+    ? { x: 0, y: 0 }
+    : parShift(state.cHdg, state.cPitch);
   const cfHillFar = {
     position: "absolute",
     left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
@@ -873,8 +905,7 @@ function ConsoleScene() {
     height: "70px",
     background: V.gnd2,
     opacity: 0.9,
-    clipPath:
-      "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
     transform: "translateY(" + par.y.toFixed(1) + "px)",
     transition: parallaxTransition,
   };

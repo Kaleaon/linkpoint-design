@@ -273,7 +273,10 @@ export default function FloatersDesktop() {
                 (isSweepDesk ? "2px solid " : "1px solid ") +
                 (isSweepDesk ? V.pri : V.outv),
               borderRadius: isSweepDesk ? "18px" : V.rp,
-              boxShadow: "0 12px 32px rgba(0,0,0,0.5)",
+              boxShadow:
+                isSweepDesk || t.nav === "TILES"
+                  ? "none"
+                  : "0 12px 32px rgba(0,0,0,0.5)",
               display: "flex",
               flexDirection: "column",
               gap: "6px",
@@ -506,9 +509,12 @@ export default function FloatersDesktop() {
                       : isShaded
                         ? V.rs
                         : V.rp,
-                    boxShadow: act
-                      ? "0 18px 48px rgba(0,0,0,.65)"
-                      : "0 6px 18px rgba(0,0,0,.34)",
+                    boxShadow:
+                      isSweepDesk || t.nav === "TILES"
+                        ? "none"
+                        : act
+                          ? "0 18px 48px rgba(0,0,0,.65)"
+                          : "0 6px 18px rgba(0,0,0,.34)",
                   }),
               overflow: "hidden",
             }}
@@ -550,7 +556,7 @@ export default function FloatersDesktop() {
                     padding: "0 8px",
                     background: act ? V.sec : V.sec2,
                     color: act ? V.onsec : ink(V.sec2, [V.bg, V.onsec, V.ink]),
-                    borderRadius: "18px 0 10px 0",
+                    borderRadius: "20px 0 0 0",
                     font: "700 9.5px/1 " + t.dfont,
                     letterSpacing: ".1em",
                     flex: "none",
