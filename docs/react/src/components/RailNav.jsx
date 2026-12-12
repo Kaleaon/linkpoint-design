@@ -45,7 +45,7 @@ export default function RailNav() {
             as="button"
             key={n.id}
             label={n.label}
-            aria-pressed={active}
+            aria-current={active ? "page" : undefined}
             onClick={() => actions.setScreen(n.id)}
             style={{
               display: "flex",
@@ -54,9 +54,11 @@ export default function RailNav() {
               gap: "5px",
               padding: "10px 4px",
               cursor: "pointer",
+              border: "none",
               borderRadius: V.navr,
+              font: "inherit",
               color: active ? V.onpriC : V.ink2,
-              background: active ? V.priC : undefined,
+              background: active ? V.priC : "transparent",
               width: "100%",
             }}
           >
