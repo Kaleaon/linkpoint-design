@@ -217,7 +217,7 @@ export default function Card({ c }) {
               role="button"
               tabIndex={0}
               className={isRetroOs ? "retro-bevel-btn" : undefined}
-              style={actionButtonStyle(V, t.font, a, state.layout)}
+              style={actionButtonStyle(V, t.font, a, LK.card, state.layout)}
             >
               {a.label}
             </div>

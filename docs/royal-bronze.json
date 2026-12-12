@@ -6,11 +6,7 @@
     "description": "Regal deep purple with luxurious bronze metallic accents",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "metallic",
-      "regal",
-      "dark"
-    ],
+    "tags": ["metallic", "regal", "dark"],
     "createdAt": "2026-02-15T20:42:39.611Z",
     "updatedAt": "2026-11-25T00:00:00.000Z"
   },
@@ -38,7 +34,7 @@
     "onSurface": "#F0E6FF",
     "surfaceVariant": "#3D1F5C",
     "onSurfaceVariant": "#D0B3E6",
-    "outline": "#7C5B8B",
+    "outline": "#8C6F99",
     "outlineVariant": "#4D2F5C",
     "scrim": "#000000",
     "inverseSurface": "#F0E6FF",

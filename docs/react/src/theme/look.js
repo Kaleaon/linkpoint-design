@@ -159,10 +159,11 @@ export function panelLook(V, LK, pad, accent) {
   return { ...base, ...acc };
 }
 
-export function actionButtonStyle(V, font, a, layoutId) {
-  const isRetroOs = layoutId === "retro_os";
+export function actionButtonStyle(V, font, a, cardKind, layoutId) {
+  const isRetroOs = layoutId === "retro_os" || cardKind === "retro_os";
   const isPill = V.rs === "999px";
-  const isFlat = V.rs === "0px" && !isRetroOs;
+  const isFlat = cardKind === "flat" && !isRetroOs;
+  const isSharp = V.rs === "0px";
   const base = {
     flex: 1,
     height: "44px",
@@ -175,8 +176,8 @@ export function actionButtonStyle(V, font, a, layoutId) {
     alignItems: "center",
     justifyContent: "center",
     font: "700 11px/1 " + font,
-    letterSpacing: isPill ? ".18em" : isFlat ? ".08em" : ".14em",
-    textTransform: isPill || isFlat ? "uppercase" : "none",
+    letterSpacing: isPill ? ".18em" : isSharp ? ".08em" : ".14em",
+    textTransform: isPill || isSharp ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
     ...(isRetroOs ? retroBevelRaised() : null),
@@ -204,6 +205,7 @@ export function segLooks(V, font) {
   return {
     fill: {
       flex: 1,
+      minHeight: "44px",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -232,6 +234,7 @@ export function segLooks(V, font) {
     },
     text: {
       flex: "none",
+      minHeight: "44px",
       display: "flex",
       alignItems: "center",
       justifyContent: "flex-start",

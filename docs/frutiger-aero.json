@@ -32,7 +32,7 @@
     "secondaryContainer": "#C6F4CC",
     "onSecondaryContainer": "#113D17",
     "tertiary": "#006CDF",
-    "onTertiary": "#0B2543",
+    "onTertiary": "#FFFFFF",
     "tertiaryContainer": "#DAEEFF",
     "onTertiaryContainer": "#123659",
     "background": "#EAF7FF",
@@ -46,7 +46,7 @@
     "scrim": "#000000",
     "inverseSurface": "#173A52",
     "inverseOnSurface": "#EAF7FF",
-    "inversePrimary": "#0A6FA0"
+    "inversePrimary": "#7CCBFF"
   },
   "effects": {
     "shadows": {

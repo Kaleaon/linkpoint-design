@@ -6,11 +6,7 @@
     "description": "Deep purple background with luxurious platinum metallic accents",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "metallic",
-      "luxurious",
-      "dark"
-    ],
+    "tags": ["metallic", "luxurious", "dark"],
     "createdAt": "2026-02-15T20:42:39.611Z",
     "updatedAt": "2026-11-25T00:00:00.000Z"
   },
@@ -43,7 +39,7 @@
     "scrim": "#000000",
     "inverseSurface": "#F0EBFF",
     "inverseOnSurface": "#1A0F2E",
-    "inversePrimary": "#9A9998"
+    "inversePrimary": "#6C6B6A"
   },
   "effects": {
     "metallic": {
