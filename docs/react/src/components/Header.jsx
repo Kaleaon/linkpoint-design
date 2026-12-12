@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useShell } from "../context/ShellContext.jsx";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { HEAD } from "../data/content.js";
@@ -51,7 +52,9 @@ export default function Header() {
 
 function StackHead({ title, subtitle, scr }) {
   const { V, t } = useTheme();
-  const { actions } = useApp();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
   const showLink = scr === "Chat";
   const headerIcons =
     scr === "Friends"
@@ -82,7 +85,7 @@ function StackHead({ title, subtitle, scr }) {
         flex: "none",
         display: "flex",
         alignItems: "center",
-        gap: "12px",
+        gap: "8px",
         padding: "12px 16px 8px",
       }}
     >
@@ -107,69 +110,107 @@ function StackHead({ title, subtitle, scr }) {
           {subtitle}
         </div>
       </div>
-      {showLink ? (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            height: "32px",
-            padding: "0 12px",
-            border: "1px solid " + V.ok,
-            borderRadius: V.rs,
-            background: V.surf,
-          }}
-        >
-          <span
+      <div
+        style={{
+          flex: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+        }}
+      >
+        {showLink ? (
+          <div
             style={{
-              width: "6px",
-              height: "6px",
-              borderRadius: "3px",
-              background: V.ok,
-            }}
-          />
-          <span
-            style={{
-              font: "600 10px/1 " + t.font,
-              letterSpacing: ".2em",
-              color: V.ok,
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              height: "32px",
+              padding: "0 12px",
+              border: "1px solid " + V.ok,
+              borderRadius: V.rs,
+              background: V.surf,
             }}
           >
-            LINK
-          </span>
-        </div>
-      ) : null}
-      {headerIcons
-        ? headerIcons.map((hi) => (
-            <KInteractive
-              as="button"
-              key={hi.icon}
-              onClick={hi.pick}
-              label={hi.label}
+            <span
               style={{
-                width: "44px",
-                height: "44px",
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                background: V.surf,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: V.pri,
-                cursor: "pointer",
+                width: "6px",
+                height: "6px",
+                borderRadius: "3px",
+                background: V.ok,
+              }}
+            />
+            <span
+              style={{
+                font: "600 10px/1 " + t.font,
+                letterSpacing: ".2em",
+                color: V.ok,
               }}
             >
-              <Icon name={hi.icon} size={18} />
-            </KInteractive>
-          ))
-        : null}
+              LINK
+            </span>
+          </div>
+        ) : null}
+        {headerIcons
+          ? headerIcons.map((hi) => (
+              <KInteractive
+                as="button"
+                key={hi.icon}
+                onClick={hi.pick}
+                label={hi.label}
+                style={{
+                  flex: "none",
+                  minWidth: targetMin,
+                  minHeight: targetMin,
+                  width: targetMin,
+                  height: targetMin,
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.surf,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: V.pri,
+                  cursor: "pointer",
+                }}
+              >
+                <Icon name={hi.icon} size={18} />
+              </KInteractive>
+            ))
+          : null}
+        <KInteractive
+          as="button"
+          onClick={openThemeStudio}
+          label="Open Theme Studio"
+          title="Theme Studio"
+          style={{
+            flex: "none",
+            minWidth: targetMin,
+            minHeight: targetMin,
+            width: targetMin,
+            height: targetMin,
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            background: V.pri,
+            color: V.onpri || V.bg,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "18px",
+            cursor: "pointer",
+          }}
+        >
+          <span aria-hidden="true">◈</span>
+        </KInteractive>
+      </div>
     </div>
   );
 }
 
 function SweepHead({ title, subtitle, scr }) {
   const { V, t } = useTheme();
-  const { actions } = useApp();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
   const showLink = scr === "Chat";
   const headerIcons =
     scr === "Friends"
@@ -210,26 +251,33 @@ function SweepHead({ title, subtitle, scr }) {
           style={{
             display: "flex",
             alignItems: "center",
-            height: "16px",
-            padding: "0 8px",
+            height: "18px",
+            padding: "0 10px",
             background: V.sec2,
-            borderRadius: "8px 0 0 8px",
+            borderRadius: "999px 0 0 999px",
             flex: "none",
-            font: "700 8.5px/1 " + t.dfont,
+            font: "700 9px/1 " + t.dfont,
             color: V.bg,
-            letterSpacing: ".1em",
+            letterSpacing: ".12em",
+            textTransform: "uppercase",
           }}
         >
-          01-4471
+          LINKPOINT
         </span>
-        <span style={{ flex: 1, height: "6px", background: V.surf2 }} />
+        <span
+          style={{ flex: 1, minWidth: 0, height: "6px", background: V.surf2 }}
+        />
         <Heading
           level={1}
           style={{
-            font: "700 22px/1 " + t.dfont,
-            letterSpacing: ".14em",
+            font: "700 20px/1 " + t.dfont,
+            letterSpacing: ".12em",
             color: V.pri,
-            flex: "none",
+            flex: "0 1 auto",
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
             textTransform: "uppercase",
           }}
         >
@@ -240,49 +288,84 @@ function SweepHead({ title, subtitle, scr }) {
             style={{
               display: "flex",
               alignItems: "center",
+              flex: "none",
               height: "18px",
               padding: "0 8px",
               background: V.ok,
               color: V.onok || V.bg,
-              borderRadius: "9px",
+              borderRadius: "999px",
               font: "700 9px/1 " + t.dfont,
               letterSpacing: ".12em",
+              textTransform: "uppercase",
             }}
           >
             LINK
           </span>
         ) : null}
-        {headerIcons
-          ? headerIcons.map((hi) => (
-              <KInteractive
-                as="button"
-                key={hi.icon}
-                onClick={hi.pick}
-                label={hi.label}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "44px",
-                  height: "44px",
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
-                  background: V.surf,
-                  color: V.pri,
-                  cursor: "pointer",
-                  flex: "none",
-                }}
-              >
-                <Icon name={hi.icon} size={18} />
-              </KInteractive>
-            ))
-          : null}
+        <div
+          style={{
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+          }}
+        >
+          {headerIcons
+            ? headerIcons.map((hi) => (
+                <KInteractive
+                  as="button"
+                  key={hi.icon}
+                  onClick={hi.pick}
+                  label={hi.label}
+                  style={{
+                    flex: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minWidth: targetMin,
+                    minHeight: targetMin,
+                    width: targetMin,
+                    height: targetMin,
+                    background: V.sec,
+                    color: V.onsec || V.bg,
+                    borderRadius: "999px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <Icon name={hi.icon} size={16} />
+                </KInteractive>
+              ))
+            : null}
+          <KInteractive
+            as="button"
+            onClick={openThemeStudio}
+            label="Open Theme Studio"
+            title="Theme Studio"
+            style={{
+              flex: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minWidth: targetMin,
+              minHeight: targetMin,
+              width: targetMin,
+              height: targetMin,
+              background: V.pri,
+              color: V.onpri || V.bg,
+              borderRadius: "999px",
+              fontSize: "18px",
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">◈</span>
+          </KInteractive>
+        </div>
         <span
           style={{
             width: "36px",
-            height: "16px",
+            height: "18px",
             background: V.pri,
-            borderRadius: "0 8px 8px 0",
+            borderRadius: "0 999px 999px 0",
             flex: "none",
           }}
         />
@@ -304,7 +387,9 @@ function SweepHead({ title, subtitle, scr }) {
 
 function RuleHead({ title, subtitle, scr }) {
   const { V, t } = useTheme();
-  const { actions } = useApp();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
   const showLink = scr === "Chat";
   const headerIcons =
     scr === "Friends"
@@ -338,87 +423,108 @@ function RuleHead({ title, subtitle, scr }) {
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-          padding: "12px 0 10px",
+          justifyContent: "space-between",
+          gap: "8px",
+          padding: "8px 0 8px",
         }}
       >
         <Heading
           level={1}
           style={{
-            textAlign: "center",
+            flex: 1,
+            minWidth: 0,
+            textAlign: "left",
             font: "600 15px/1.1 " + t.dfont,
             letterSpacing: V.tls,
             color: V.pri,
-            textIndent: V.tls,
           }}
         >
           {title}
         </Heading>
-        {(showLink || (headerIcons && headerIcons.length)) && (
-          <div
-            style={{
-              position: "absolute",
-              right: 0,
-              top: "50%",
-              transform: "translateY(-50%)",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
-          >
-            {showLink && (
-              <div
+        <div
+          style={{
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+          }}
+        >
+          {showLink && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                height: "26px",
+                padding: "0 8px",
+                border: "1px solid " + V.ok,
+                borderRadius: "0px",
+                background: V.surf,
+              }}
+            >
+              <span style={{ width: "5px", height: "5px", background: V.ok }} />
+              <span
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  height: "26px",
-                  padding: "0 8px",
-                  border: "1px solid " + V.ok,
-                  borderRadius: "0px",
-                  background: V.surf,
+                  font: "600 9px/1 " + t.font,
+                  letterSpacing: ".15em",
+                  color: V.ok,
                 }}
               >
-                <span
-                  style={{ width: "5px", height: "5px", background: V.ok }}
-                />
-                <span
-                  style={{
-                    font: "600 9px/1 " + t.font,
-                    letterSpacing: ".15em",
-                    color: V.ok,
-                  }}
-                >
-                  LINK
-                </span>
-              </div>
-            )}
-            {headerIcons &&
-              headerIcons.map((hi) => (
-                <KInteractive
-                  as="button"
-                  key={hi.icon}
-                  onClick={hi.pick}
-                  label={hi.label}
-                  style={{
-                    width: "44px",
-                    height: "44px",
-                    border: "1px solid " + V.outv,
-                    borderRadius: "0px",
-                    background: V.surf,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: V.pri,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Icon name={hi.icon} size={18} />
-                </KInteractive>
-              ))}
-          </div>
-        )}
+                LINK
+              </span>
+            </div>
+          )}
+          {headerIcons &&
+            headerIcons.map((hi) => (
+              <KInteractive
+                as="button"
+                key={hi.icon}
+                onClick={hi.pick}
+                label={hi.label}
+                style={{
+                  flex: "none",
+                  minWidth: targetMin,
+                  minHeight: targetMin,
+                  width: targetMin,
+                  height: targetMin,
+                  border: "1px solid " + V.outv,
+                  borderRadius: "0px",
+                  background: V.surf,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: V.pri,
+                  cursor: "pointer",
+                }}
+              >
+                <Icon name={hi.icon} size={16} />
+              </KInteractive>
+            ))}
+          <KInteractive
+            as="button"
+            onClick={openThemeStudio}
+            label="Open Theme Studio"
+            title="Theme Studio"
+            style={{
+              flex: "none",
+              minWidth: targetMin,
+              minHeight: targetMin,
+              width: targetMin,
+              height: targetMin,
+              border: "1px solid " + V.outv,
+              borderRadius: "0px",
+              background: V.pri,
+              color: V.onpri || V.bg,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "18px",
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">◈</span>
+          </KInteractive>
+        </div>
       </div>
       <div
         style={{
@@ -437,7 +543,9 @@ function RuleHead({ title, subtitle, scr }) {
 
 function EditorialHead({ title, subtitle, scr }) {
   const { V, t } = useTheme();
-  const { actions } = useApp();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
   const showLink = scr === "Chat";
   const headerIcons =
     scr === "Friends"
@@ -474,7 +582,7 @@ function EditorialHead({ title, subtitle, scr }) {
       <div
         style={{
           display: "flex",
-          alignItems: "baseline",
+          alignItems: "center",
           justifyContent: "space-between",
           gap: "12px",
         }}
@@ -482,6 +590,8 @@ function EditorialHead({ title, subtitle, scr }) {
         <Heading
           level={1}
           style={{
+            flex: 1,
+            minWidth: 0,
             font: "600 27px/1.12 " + t.font,
             letterSpacing: "-.01em",
             color: V.ink,
@@ -490,64 +600,96 @@ function EditorialHead({ title, subtitle, scr }) {
         >
           {title}
         </Heading>
-        {(showLink || (headerIcons && headerIcons.length)) && (
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            {showLink && (
-              <div
+        <div
+          style={{
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+          }}
+        >
+          {showLink && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                height: "24px",
+                padding: "0 8px",
+                border: "1px solid " + V.ok,
+                borderRadius: "2px",
+              }}
+            >
+              <span
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  height: "24px",
-                  padding: "0 8px",
-                  border: "1px solid " + V.ok,
+                  width: "5px",
+                  height: "5px",
                   borderRadius: "2px",
+                  background: V.ok,
+                }}
+              />
+              <span
+                style={{
+                  font: "600 9px/1 " + t.font,
+                  letterSpacing: ".1em",
+                  color: V.ok,
                 }}
               >
-                <span
-                  style={{
-                    width: "5px",
-                    height: "5px",
-                    borderRadius: "2px",
-                    background: V.ok,
-                  }}
-                />
-                <span
-                  style={{
-                    font: "600 9px/1 " + t.font,
-                    letterSpacing: ".1em",
-                    color: V.ok,
-                  }}
-                >
-                  LINK
-                </span>
-              </div>
-            )}
-            {headerIcons &&
-              headerIcons.map((hi) => (
-                <KInteractive
-                  as="button"
-                  key={hi.icon}
-                  onClick={hi.pick}
-                  label={hi.label}
-                  style={{
-                    width: "44px",
-                    height: "44px",
-                    border: "1px solid " + V.outv,
-                    borderRadius: "2px",
-                    background: V.surf,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: V.pri,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Icon name={hi.icon} size={18} />
-                </KInteractive>
-              ))}
-          </div>
-        )}
+                LINK
+              </span>
+            </div>
+          )}
+          {headerIcons &&
+            headerIcons.map((hi) => (
+              <KInteractive
+                as="button"
+                key={hi.icon}
+                onClick={hi.pick}
+                label={hi.label}
+                style={{
+                  flex: "none",
+                  minWidth: targetMin,
+                  minHeight: targetMin,
+                  width: targetMin,
+                  height: targetMin,
+                  border: "1px solid " + V.outv,
+                  borderRadius: "2px",
+                  background: V.surf,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: V.pri,
+                  cursor: "pointer",
+                }}
+              >
+                <Icon name={hi.icon} size={16} />
+              </KInteractive>
+            ))}
+          <KInteractive
+            as="button"
+            onClick={openThemeStudio}
+            label="Open Theme Studio"
+            title="Theme Studio"
+            style={{
+              flex: "none",
+              minWidth: targetMin,
+              minHeight: targetMin,
+              width: targetMin,
+              height: targetMin,
+              border: "1px solid " + V.outv,
+              borderRadius: "2px",
+              background: V.pri,
+              color: V.onpri || V.bg,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "18px",
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">◈</span>
+          </KInteractive>
+        </div>
       </div>
       <div
         style={{

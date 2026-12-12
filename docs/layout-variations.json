@@ -13,7 +13,7 @@
       "cardLook": "flat",
       "headLook": "pivot",
       "segLook": "pivot",
-      "description": "High-contrast Windows Phone Metro layout with flat tiles, zero corner radii, and lowercase pivot headers."
+      "description": "High-contrast Windows Phone Metro layout on pure-black #000000 void with flat zero-shadow surfaces, strict 0px sharp corners, single-accent discipline, and lowercase pivot headers."
     },
     {
       "id": "lcars",
@@ -27,7 +27,7 @@
       "cardLook": "cap",
       "headLook": "sweep",
       "segLook": "fill",
-      "description": "Authentic Star Trek LCARS console layout with swept elbow rail frames and rounded pill caps."
+      "description": "Authentic Star Trek LCARS console layout on pure-black #000000 void with true elliptical elbows, flat opaque structural bars, 999px pill rounding on outer end caps only, and condensed uppercase Antonio typography."
     },
     {
       "id": "frutiger_aero",

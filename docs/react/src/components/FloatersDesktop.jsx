@@ -119,11 +119,14 @@ export default function FloatersDesktop() {
   // Bounded parallax (see parShift in ConsoleFrame.jsx): the heading is
   // wrapped and the shift capped, so the layers start near centre and
   // can never slide far enough to expose a flat edge.
-  const par = reducedMotion ? { x: 0, y: 0 } : parShift(state.cHdg, state.cPitch);
+  const par = reducedMotion
+    ? { x: 0, y: 0 }
+    : parShift(state.cHdg, state.cPitch);
   const flHorizon = {
     position: "absolute",
     inset: "-20% -40%",
-    transform: "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
+    transform:
+      "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
     transition:
       reducedMotion || state.cDrag ? "none" : "transform .35s ease-out",
     opacity: 0.45,
@@ -146,7 +149,9 @@ export default function FloatersDesktop() {
       "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
     transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
     transition:
-      reducedMotion || state.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out",
+      reducedMotion || state.cDrag
+        ? "none"
+        : "left .35s ease-out, transform .35s ease-out",
   };
   const flHillNear = {
     position: "absolute",
@@ -156,11 +161,12 @@ export default function FloatersDesktop() {
     height: "80px",
     background: V.gnd2,
     opacity: 0.9,
-    clipPath:
-      "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
     transform: "translateY(" + par.y.toFixed(1) + "px)",
     transition:
-      reducedMotion || state.cDrag ? "none" : "left .35s ease-out, transform .35s ease-out",
+      reducedMotion || state.cDrag
+        ? "none"
+        : "left .35s ease-out, transform .35s ease-out",
   };
   const flAvatar = {
     position: "absolute",
@@ -264,7 +270,10 @@ export default function FloatersDesktop() {
                 (isSweepDesk ? "2px solid " : "1px solid ") +
                 (isSweepDesk ? V.pri : V.outv),
               borderRadius: isSweepDesk ? "18px" : V.rp,
-              boxShadow: "0 12px 32px rgba(0,0,0,0.5)",
+              boxShadow:
+                isSweepDesk || t.nav === "TILES"
+                  ? "none"
+                  : "0 12px 32px rgba(0,0,0,0.5)",
               display: "flex",
               flexDirection: "column",
               gap: "6px",
@@ -489,9 +498,12 @@ export default function FloatersDesktop() {
                   ? V.rs
                   : V.rp,
               overflow: "hidden",
-              boxShadow: act
-                ? "0 18px 48px rgba(0,0,0,.65)"
-                : "0 6px 18px rgba(0,0,0,.34)",
+              boxShadow:
+                isSweepDesk || t.nav === "TILES"
+                  ? "none"
+                  : act
+                    ? "0 18px 48px rgba(0,0,0,.65)"
+                    : "0 6px 18px rgba(0,0,0,.34)",
             }}
           >
             <div
@@ -522,10 +534,8 @@ export default function FloatersDesktop() {
                     height: "100%",
                     padding: "0 8px",
                     background: act ? V.sec : V.sec2,
-                    color: act
-                      ? V.onsec
-                      : ink(V.sec2, [V.bg, V.onsec, V.ink]),
-                    borderRadius: "18px 0 10px 0",
+                    color: act ? V.onsec : ink(V.sec2, [V.bg, V.onsec, V.ink]),
+                    borderRadius: "20px 0 0 0",
                     font: "700 9.5px/1 " + t.dfont,
                     letterSpacing: ".1em",
                     flex: "none",
@@ -993,10 +1003,12 @@ function buildFBody(state, cardsByScreen) {
       a: c.title,
       b: c.right || "",
     })),
-    Cache: (cardsByScreen.Cache || []).filter((c) => !c.sect).map((c) => ({
-      a: c.title,
-      b: c.right || "",
-    })),
+    Cache: (cardsByScreen.Cache || [])
+      .filter((c) => !c.sect)
+      .map((c) => ({
+        a: c.title,
+        b: c.right || "",
+      })),
     Diagnostics: (cardsByScreen.Diagnostics || []).map((c) => ({
       a: c.title,
       b: c.right || "",
