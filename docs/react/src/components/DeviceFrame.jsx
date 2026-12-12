@@ -23,6 +23,7 @@ export default function DeviceFrame() {
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
   const shellValue = useMemo(() => ({ openThemeStudio }), [openThemeStudio]);
 
+  const isPipboy = state.layout === "pipboy";
   const frameStyle = {
     position: "relative",
     overflow: "hidden",
@@ -33,6 +34,14 @@ export default function DeviceFrame() {
     flexDirection: "column",
     width: "100%",
     height: "100%",
+    ...(isPipboy
+      ? {
+          border: "2px solid " + V.outv,
+          borderRadius: V.rp || "2px",
+          boxShadow:
+            "inset 0 0 0 3px rgba(0,0,0,.62), inset 0 4px 14px rgba(0,0,0,.45)",
+        }
+      : null),
   };
   const cfWrap = {
     flex: 1,
@@ -46,7 +55,7 @@ export default function DeviceFrame() {
 
   return (
     <ShellContext.Provider value={shellValue}>
-      <div className="device-frame" id="app-root">
+      <div className="device-frame" id="app-root" data-layout={state.layout}>
         <SkipLink />
         <div style={frameStyle}>
           <MenuBar />
@@ -67,21 +76,22 @@ export default function DeviceFrame() {
             open={themeStudioOpen}
             onClose={() => setThemeStudioOpen(false)}
           />
-          {state.layout === "pipboy" ? (
-            // CRT screen treatment for the Pip-Boy skin: scanlines + vignette
-            // over the whole screen. The casing hardware (bezel, screws, knob)
-            // stays in the vanilla stage per this file's header note.
+          {isPipboy ? (
+            // Subtle CRT screen treatment for the Pip-Boy layout: tuned 8%
+            // scanlines and soft edge vignette preserve >=4.5:1 text contrast
+            // across the viewport while maintaining recessed CRT depth.
             <div
               aria-hidden="true"
+              data-testid="pipboy-crt-overlay"
               style={{
                 position: "absolute",
                 inset: 0,
                 pointerEvents: "none",
                 zIndex: 300,
                 backgroundImage:
-                  "repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)",
+                  "repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 4px)",
                 boxShadow:
-                  "inset 0 0 90px rgba(0,0,0,.40), inset 0 0 14px rgba(0,0,0,.35)",
+                  "inset 0 0 48px rgba(0,0,0,.22), inset 0 0 8px rgba(0,0,0,.20)",
               }}
             />
           ) : null}

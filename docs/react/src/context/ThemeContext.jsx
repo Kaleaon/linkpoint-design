@@ -52,8 +52,11 @@ export function ThemeProvider({ children }) {
           tokens.V.focusRingShadow
         );
       }
+      if (state.layout) {
+        document.documentElement.setAttribute("data-layout", state.layout);
+      }
     }
-  }, [tokens]);
+  }, [tokens, state.layout]);
 
   return (
     <ThemeTokensContext.Provider value={tokens}>

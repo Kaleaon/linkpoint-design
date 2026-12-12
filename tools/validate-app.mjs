@@ -57,14 +57,19 @@ async function runTestSuite() {
       assert(LAYOUTS[lId].s, `Layout "${lId}" must specify sizing/spacings`);
       assert(LAYOUTS[lId].look, `Layout "${lId}" must specify a look profile`);
     }
-    assert.strictEqual(
-      PRIMARY_LAYOUT_KEYS.length,
-      9,
-      "PRIMARY_LAYOUT_KEYS must contain exactly 9 layouts"
+    for (const lId of requiredLayouts) {
+      assert(
+        PRIMARY_LAYOUT_KEYS.includes(lId),
+        `PRIMARY_LAYOUT_KEYS must include required layout "${lId}"`
+      );
+    }
+    assert(
+      PRIMARY_LAYOUT_KEYS.length >= requiredLayouts.length,
+      `PRIMARY_LAYOUT_KEYS must contain at least ${requiredLayouts.length} layouts`
     );
     pass(
       "Layouts Definition",
-      `All 9 canonical layouts verified in LAYOUTS registry`
+      `All ${PRIMARY_LAYOUT_KEYS.length} primary layouts (including all ${requiredLayouts.length} canonical layouts) verified in LAYOUTS registry`
     );
 
     // Verify LCARS Concentric Tangent Math Rules

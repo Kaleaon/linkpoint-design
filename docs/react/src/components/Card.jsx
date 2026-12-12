@@ -1,8 +1,10 @@
+import { useApp } from "../context/AppContext.jsx";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import {
   cardLooks,
   cardAccentStyle,
   actionButtonStyle,
+  retroBevelRaised,
 } from "../theme/look.js";
 import Icon from "./Icon.jsx";
 import Toggle from "./Toggle.jsx";
@@ -13,7 +15,9 @@ import SegmentedMeter from "./SegmentedMeter.jsx";
 // toggle header row, optional body text, optional big stat, optional action
 // row.
 export default function Card({ c }) {
+  const { state } = useApp();
   const { V, t, LK, pad } = useThemeTokens();
+  const isRetroOs = state.layout === "retro_os";
   const looks = cardLooks(V, pad);
 
   // A `sect` entry is a group heading inside the list, not a card: it drops the
@@ -46,6 +50,7 @@ export default function Card({ c }) {
   const style = {
     ...(looks[LK.card] || looks.box),
     ...cardAccentStyle(LK.card, V, c.accent ? V[c.accent] : null),
+    ...(isRetroOs ? { ...retroBevelRaised(), borderRadius: "0px" } : null),
   };
   const meterPct =
     c.meter == null
@@ -211,7 +216,8 @@ export default function Card({ c }) {
               }}
               role="button"
               tabIndex={0}
-              style={actionButtonStyle(V, t.font, a, LK.card)}
+              className={isRetroOs ? "retro-bevel-btn" : undefined}
+              style={actionButtonStyle(V, t.font, a, LK.card, state.layout)}
             >
               {a.label}
             </div>

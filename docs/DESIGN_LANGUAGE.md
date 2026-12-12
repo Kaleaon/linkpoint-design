@@ -387,32 +387,50 @@ axes, lumped Frutiger Aero and Modern Glass into one "Aero Glass"
 item, and counted Floaters Desktop as a variation — it is not one
 (see §4.5).
 
-| Variation                           | Nav model | Corner              | Density     | Motion     | Font / display font                       | Card / head / segment    |
-| ----------------------------------- | --------- | ------------------- | ----------- | ---------- | ----------------------------------------- | ------------------------ |
-| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | COMPACT     | STANDARD   | JetBrains Mono / JetBrains Mono           | box / stack / fill       |
-| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Share Tech Mono / Share Tech Mono         | box / stack / fill       |
-| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Source Serif 4 / Jost                     | quiet / editorial / text |
-| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | STANDARD    | STANDARD   | Roboto / Roboto                           | tonal / stack / fill     |
-| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                 | soft / stack / fill      |
-| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                           | soft / stack / fill      |
-| **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                       | box / stack / text       |
-| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue           | soft / stack / fill      |
-| **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                               | rule / rule / text       |
-| **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono           | chamfer / sweep / fill   |
-| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue           | rule / stack / text      |
-| **LCARS** (`lcars`)                 | SWEEP     | PILLED (`999px`)    | COMPACT     | STANDARD   | Nunito Sans / Antonio                     | cap / sweep / fill       |
-| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans | flat / pivot / pivot     |
+| Variation                           | Nav model | Corner              | Density     | Motion     | Font / display font                                               | Card / head / segment    |
+| ----------------------------------- | --------- | ------------------- | ----------- | ---------- | ----------------------------------------------------------------- | ------------------------ |
+| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | COMPACT     | STANDARD   | JetBrains Mono / JetBrains Mono                                   | box / stack / fill       |
+| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Share Tech Mono, JetBrains Mono / Share Tech Mono, JetBrains Mono | box / stack / fill       |
+| **Retro OS** (`retro_os`)           | TABS      | SHARP (`0px`)       | STANDARD    | STANDARD   | Tahoma, Segoe UI / Tahoma, Segoe UI                               | box / stack / fill       |
+| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
+| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | STANDARD    | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
+| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | soft / stack / fill      |
+| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
+| **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                                               | box / stack / text       |
+| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
+| **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                                                       | rule / rule / text       |
+| **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono                                   | chamfer / sweep / fill   |
+| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |
+| **LCARS** (`lcars`)                 | SWEEP     | PILLED (`999px`)    | COMPACT     | STANDARD   | Nunito Sans / Antonio                                             | cap / sweep / fill       |
+| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans                         | flat / pivot / pivot     |
 
-### 4.1 TABS variations — Terminal, Pip-Boy, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
+### 4.1 TABS variations — Terminal, Pip-Boy, Retro OS, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
 
 Bottom navigation bar with top app header. High versatility across
 compact handheld viewports. Terminal uses monospaced telemetry
-(JetBrains Mono, dense, prompt indicators); Pip-Boy is the
-wrist-terminal sibling — the same mono/box grammar loosened for a
-small worn screen: chunky segmented bottom tabs in the
-STAT / INV / DATA / MAP / RADIO manner, 2px corners, deep 14px
-bezel padding, .18em tracking, built for one-thumb use and paired
-with the Pip-Boy Phosphor colour pack (§3); Press uses editorial
+(JetBrains Mono, dense, prompt indicators); **Pip-Boy** (`pipboy`, paired
+with `pipboy` or `pipboy-amber` palettes, or decoupled with any palette) is
+the wrist-terminal sibling — establishing clear visual separation between
+the outer olive metal hardware bezel/casing (corner screws, side tuning knob)
+and the recessed CRT viewport, a tuned subtle scanline/vignette overlay
+(`rgba(0,0,0,0.08)` 1px/4px scanlines, soft edge vignette) and subtle heading
+phosphor glow that never degrade text readability below ≥ 4.5:1 WCAG contrast
+(disabled under `prefers-reduced-motion: reduce`), chunky raised bottom
+selector keys with a top bevel highlight, 3px drop ledge, and unmistakable
+lit active lamp strip, consistent `2px` corner radii (`rs`/`rl`/`rp`/`navr`
+and desktop chrome), and monospaced typography (`Share Tech Mono`,
+`JetBrains Mono`, `IBM Plex Mono`) throughout; **Retro OS** (`retro_os`,
+paired with `retro-os` palette or decoupled with any palette) is the Windows
+98 / 1995 desktop layout — enforcing authentic directional 3D bevels (light
+top/left, dark bottom/right when raised; inverted inset when active/pressed),
+classic navy title bars (`#000080` / `V.pri` with `#FFFFFF` / `V.onpri` at
+16.01:1 contrast), sharp `0px` corners, modernized interactive hit targets
+(≥ 44px mobile controls, 28px bevelled window controls in a 32px desktop
+title bar) without breaking the Win98 aesthetic, crisp high-contrast `2px`
+dotted keyboard focus rings (`[data-layout="retro_os"] :focus-visible`),
+≥ 4.5:1 WCAG contrast on secondary (`onSurfaceVariant: #2B2B2B`) and
+disabled-adjacent (`muted: #2E2E2E`) labels, and ≥ 3.0:1 UI chrome contrast
+(`outline: #4A4A4A`, `outlineVariant: #606060`); Press uses editorial
 serif body typography (`Source Serif 4`), 2px micro-radii, 1px column
 and headline rules, and generous leading for bright daylight;
 Material3 uses rounded pill containers (`12–24px`), tonal surface

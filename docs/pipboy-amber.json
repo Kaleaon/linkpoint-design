@@ -3,19 +3,12 @@
   "metadata": {
     "id": "pipboy-amber",
     "name": "Pip-Boy Amber",
-    "description": "The amber phosphor variant of the wrist terminal",
+    "description": "The amber phosphor variant of the wrist terminal with subtle CRT glow and 2px sharp radii",
     "author": "Ktheme",
-    "version": "1.0.0",
-    "tags": [
-      "terminal",
-      "retro",
-      "dark",
-      "mono",
-      "phosphor",
-      "amber"
-    ],
+    "version": "1.1.0",
+    "tags": ["terminal", "retro", "dark", "mono", "phosphor", "amber"],
     "createdAt": "2026-12-03T21:00:00.000Z",
-    "updatedAt": "2026-12-03T21:00:00.000Z"
+    "updatedAt": "2026-12-11T00:00:00.000Z"
   },
   "darkMode": true,
   "colorScheme": {
@@ -41,8 +34,8 @@
     "onSurface": "#FFD9A0",
     "surfaceVariant": "#3A2208",
     "onSurfaceVariant": "#E8B96A",
-    "outline": "#8A6A2A",
-    "outlineVariant": "#6B4A14",
+    "outline": "#A88235",
+    "outlineVariant": "#96742E",
     "scrim": "#000000",
     "inverseSurface": "#FFD9A0",
     "inverseOnSurface": "#140B02",
@@ -90,9 +83,9 @@
         "titleBarHeight": 26,
         "headerStyle": "terminal-bar",
         "cornerStyle": "sharp",
-        "panelRadius": 4,
-        "controlRadius": 4,
-        "borderWidth": 1,
+        "panelRadius": 2,
+        "controlRadius": 2,
+        "borderWidth": 2,
         "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
       },
       "menuBar": {
@@ -100,23 +93,23 @@
         "fontSize": 11,
         "letterSpacing": "0.1em",
         "textTransform": "uppercase",
-        "dropdownRadius": 4,
+        "dropdownRadius": 2,
         "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
       },
       "taskbar": {
         "height": 40,
-        "buttonRadius": 4,
+        "buttonRadius": 2,
         "dockAlignment": "left",
-        "quickChatBorderRadius": 4
+        "quickChatBorderRadius": 2
       },
       "cameraHud": {
-        "panelRadius": 4,
-        "buttonRadius": 4,
+        "panelRadius": 2,
+        "buttonRadius": 2,
         "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
       },
       "sweep": {
         "elbowWidth": 28,
-        "titleCapRadius": "4px",
+        "titleCapRadius": "2px",
         "accentBand": "primary",
         "showElbowBar": true
       }

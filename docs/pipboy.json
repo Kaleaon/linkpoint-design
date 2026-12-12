@@ -1,1 +1,119 @@
-{"$schema":"https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json","adaptation":{"desktopAdaptation":{"cameraHud":{"buttonRadius":4,"panelRadius":4,"shadow":"0 8px 20px rgba(0, 0, 0, 0.5)"},"menuBar":{"dropdownRadius":4,"dropdownShadow":"0 12px 30px rgba(0, 0, 0, 0.6)","fontSize":11,"height":28,"letterSpacing":"0.1em","textTransform":"uppercase"},"sweep":{"accentBand":"primary","elbowWidth":28,"showElbowBar":true,"titleCapRadius":"4px"},"taskbar":{"buttonRadius":4,"dockAlignment":"left","height":40,"quickChatBorderRadius":4},"windowChrome":{"borderWidth":1,"controlRadius":4,"cornerStyle":"sharp","headerStyle":"terminal-bar","panelRadius":4,"shadow":"0 12px 32px rgba(0, 0, 0, 0.6)","titleBarHeight":26}}},"colorScheme":{"background":"#021207","error":"#FF8577","errorContainer":"#7A1E12","inverseOnSurface":"#021207","inversePrimary":"#14532D","inverseSurface":"#A8FFBE","onBackground":"#A8FFBE","onError":"#1F0500","onErrorContainer":"#FFDAD2","onPrimary":"#02150A","onPrimaryContainer":"#C9FFD6","onSecondary":"#D9FFE2","onSecondaryContainer":"#A8FFBE","onSurface":"#A8FFBE","onSurfaceVariant":"#6FE38C","onTertiary":"#04240F","onTertiaryContainer":"#D9FFE2","outline":"#2F7D4F","outlineVariant":"#1E5C36","primary":"#2BFF6A","primaryContainer":"#14532D","scrim":"#000000","secondary":"#256B41","secondaryContainer":"#0E4524","surface":"#062613","surfaceVariant":"#0A381C","tertiary":"#6FE38C","tertiaryContainer":"#1E5C36"},"darkMode":true,"effects":{"metallic":{"enabled":false,"gradient":{"base":"#878681","highlight":"#BDBBB8","shadow":"#4A4A48","shimmer":"#D0CFCC"},"intensity":0,"variant":"TITANIUM"},"shadows":{"blur":6,"color":"#00000055","elevation":3,"enabled":true}},"metadata":{"author":"Ktheme","createdAt":"2026-12-03T20:45:00.000Z","description":"Wrist-terminal monochrome green phosphor interface, Fallout-style CRT glow on black-green","id":"pipboy","name":"Pip-Boy Phosphor","tags":["terminal","retro","dark","mono","phosphor","crt"],"updatedAt":"2026-12-03T20:45:00.000Z","version":"1.0.0"},"schemaVersion":2,"typography":{"fontFamily":"\"Share Tech Mono\", \"JetBrains Mono\", \"IBM Plex Mono\", monospace","fontSize":{"large":20,"medium":16,"small":12,"xlarge":28},"fontWeight":{"bold":700,"light":300,"medium":500,"regular":400},"letterSpacing":0,"lineHeight":1.55}}
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "adaptation": {
+    "desktopAdaptation": {
+      "cameraHud": {
+        "buttonRadius": 2,
+        "panelRadius": 2,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+      },
+      "menuBar": {
+        "dropdownRadius": 2,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)",
+        "fontSize": 11,
+        "height": 28,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase"
+      },
+      "sweep": {
+        "accentBand": "primary",
+        "elbowWidth": 28,
+        "showElbowBar": true,
+        "titleCapRadius": "2px"
+      },
+      "taskbar": {
+        "buttonRadius": 2,
+        "dockAlignment": "left",
+        "height": 40,
+        "quickChatBorderRadius": 2
+      },
+      "windowChrome": {
+        "borderWidth": 2,
+        "controlRadius": 2,
+        "cornerStyle": "sharp",
+        "headerStyle": "terminal-bar",
+        "panelRadius": 2,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)",
+        "titleBarHeight": 26
+      }
+    }
+  },
+  "colorScheme": {
+    "error": "#FF8577",
+    "onError": "#1F0500",
+    "errorContainer": "#7A1E12",
+    "onErrorContainer": "#FFDAD2",
+    "background": "#021207",
+    "inverseOnSurface": "#021207",
+    "inversePrimary": "#14532D",
+    "inverseSurface": "#A8FFBE",
+    "onBackground": "#A8FFBE",
+    "onPrimary": "#02150A",
+    "onPrimaryContainer": "#C9FFD6",
+    "onSecondary": "#D9FFE2",
+    "onSecondaryContainer": "#A8FFBE",
+    "onSurface": "#A8FFBE",
+    "onSurfaceVariant": "#6FE38C",
+    "onTertiary": "#04240F",
+    "onTertiaryContainer": "#D9FFE2",
+    "outline": "#368F5A",
+    "outlineVariant": "#348A56",
+    "primary": "#2BFF6A",
+    "primaryContainer": "#14532D",
+    "scrim": "#000000",
+    "secondary": "#256B41",
+    "secondaryContainer": "#0E4524",
+    "surface": "#062613",
+    "surfaceVariant": "#0A381C",
+    "tertiary": "#6FE38C",
+    "tertiaryContainer": "#1E5C36"
+  },
+  "darkMode": true,
+  "effects": {
+    "metallic": {
+      "enabled": false,
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0,
+      "variant": "TITANIUM"
+    },
+    "shadows": {
+      "blur": 6,
+      "color": "#00000055",
+      "elevation": 3,
+      "enabled": true
+    }
+  },
+  "metadata": {
+    "author": "Ktheme",
+    "createdAt": "2026-12-03T20:45:00.000Z",
+    "description": "Wrist-terminal monochrome green phosphor interface, Fallout-style subtle CRT glow on black-green with 2px sharp radii",
+    "id": "pipboy",
+    "name": "Pip-Boy Phosphor",
+    "tags": ["terminal", "retro", "dark", "mono", "phosphor", "crt"],
+    "updatedAt": "2026-12-11T00:00:00.000Z",
+    "version": "1.1.0"
+  },
+  "schemaVersion": 2,
+  "typography": {
+    "fontFamily": "\"Share Tech Mono\", \"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+    "fontSize": {
+      "large": 20,
+      "medium": 16,
+      "small": 12,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "bold": 700,
+      "light": 300,
+      "medium": 500,
+      "regular": 400
+    },
+    "letterSpacing": 0,
+    "lineHeight": 1.55
+  }
+}

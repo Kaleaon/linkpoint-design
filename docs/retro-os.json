@@ -3,18 +3,12 @@
   "metadata": {
     "id": "retro-os",
     "name": "Retro OS",
-    "description": "1995 desktop: bevelled silver panels and title-bar navy on muted teal",
+    "description": "Windows 98 / 1995 desktop: directional 3D bevelled silver panels and classic navy title bars on muted teal",
     "author": "Ktheme",
-    "version": "1.0.0",
-    "tags": [
-      "retro",
-      "light",
-      "desktop",
-      "90s",
-      "silver"
-    ],
+    "version": "1.1.0",
+    "tags": ["retro", "light", "desktop", "90s", "silver", "win98"],
     "createdAt": "2026-12-03T21:00:00.000Z",
-    "updatedAt": "2026-12-03T21:00:00.000Z"
+    "updatedAt": "2026-12-11T00:00:00.000Z"
   },
   "darkMode": false,
   "colorScheme": {
@@ -26,10 +20,10 @@
     "onPrimary": "#FFFFFF",
     "primaryContainer": "#000080",
     "onPrimaryContainer": "#FFFFFF",
-    "secondary": "#3A6EA5",
+    "secondary": "#2B5785",
     "onSecondary": "#FFFFFF",
-    "secondaryContainer": "#2B4A6B",
-    "onSecondaryContainer": "#D8E6F4",
+    "secondaryContainer": "#234466",
+    "onSecondaryContainer": "#E6F0FA",
     "tertiary": "#333333",
     "onTertiary": "#FFFFFF",
     "tertiaryContainer": "#5A5A5A",
@@ -39,9 +33,9 @@
     "surface": "#C3C7CB",
     "onSurface": "#101010",
     "surfaceVariant": "#D6D3CE",
-    "onSurfaceVariant": "#3D3D3D",
-    "outline": "#7B7B7B",
-    "outlineVariant": "#9A9A9A",
+    "onSurfaceVariant": "#2B2B2B",
+    "outline": "#4A4A4A",
+    "outlineVariant": "#606060",
     "scrim": "#000000",
     "inverseSurface": "#101010",
     "inverseOnSurface": "#C3C7CB",
@@ -86,38 +80,38 @@
   "adaptation": {
     "desktopAdaptation": {
       "windowChrome": {
-        "titleBarHeight": 26,
-        "headerStyle": "terminal-bar",
+        "titleBarHeight": 32,
+        "headerStyle": "standard",
         "cornerStyle": "sharp",
-        "panelRadius": 4,
-        "controlRadius": 4,
-        "borderWidth": 1,
-        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+        "panelRadius": 0,
+        "controlRadius": 0,
+        "borderWidth": 2,
+        "shadow": "2px 2px 0 rgba(0, 0, 0, 0.45)"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.1em",
-        "textTransform": "uppercase",
-        "dropdownRadius": 4,
-        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+        "letterSpacing": "0.02em",
+        "textTransform": "none",
+        "dropdownRadius": 0,
+        "dropdownShadow": "2px 2px 0 rgba(0, 0, 0, 0.45)"
       },
       "taskbar": {
         "height": 40,
-        "buttonRadius": 4,
+        "buttonRadius": 0,
         "dockAlignment": "left",
-        "quickChatBorderRadius": 4
+        "quickChatBorderRadius": 0
       },
       "cameraHud": {
-        "panelRadius": 4,
-        "buttonRadius": 4,
-        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+        "panelRadius": 0,
+        "buttonRadius": 0,
+        "shadow": "2px 2px 0 rgba(0, 0, 0, 0.45)"
       },
       "sweep": {
         "elbowWidth": 28,
-        "titleCapRadius": "4px",
+        "titleCapRadius": "0px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },

@@ -20,6 +20,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu from "./RadialPieMenu.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import KInteractive from "./KInteractive.jsx";
+import { retroBevelRaised } from "../theme/look.js";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
 
 // Ported from the `isFloat` block: desktop SL isn't a screen stack, it's N
@@ -31,6 +32,8 @@ import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
 export default function FloatersDesktop() {
   const { state, actions } = useApp();
   const { V, t, ink, isSweepDesk } = useTheme();
+  const isRetroOs = state.layout === "retro_os";
+  const retroTitleBarH = isRetroOs ? 32 : FBAR;
   const reducedMotion = usePrefersReducedMotion();
   const [quickMsg, setQuickMsg] = useState("");
   const [showCamHud, setShowCamHud] = useState(true);
@@ -480,30 +483,40 @@ export default function FloatersDesktop() {
               left: r.x + "px",
               top: r.y + "px",
               width: r.w + "px",
-              height: (isShaded ? FBAR : r.h) + "px",
+              height: (isShaded ? retroTitleBarH : r.h) + "px",
               zIndex: `calc(var(--ktheme-z-window, ${
                 V.z?.window ?? 10
               }) + ${Math.max(0, state.flZ.indexOf(f.id))})`,
               display: "flex",
               flexDirection: "column",
               background: V.surf,
-              border:
-                (isSweepDesk ? "2px solid " : "1px solid ") +
-                (act ? V.pri : V.outv),
-              borderRadius: isSweepDesk
-                ? isShaded
-                  ? "22px"
-                  : "22px 22px 14px 14px"
-                : isShaded
-                  ? V.rs
-                  : V.rp,
+              ...(isRetroOs
+                ? {
+                    ...retroBevelRaised(),
+                    borderRadius: "0px",
+                    boxShadow: act
+                      ? "3px 3px 0 rgba(0,0,0,.45), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)"
+                      : "2px 2px 0 rgba(0,0,0,.32), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)",
+                  }
+                : {
+                    border:
+                      (isSweepDesk ? "2px solid " : "1px solid ") +
+                      (act ? V.pri : V.outv),
+                    borderRadius: isSweepDesk
+                      ? isShaded
+                        ? "22px"
+                        : "22px 22px 14px 14px"
+                      : isShaded
+                        ? V.rs
+                        : V.rp,
+                    boxShadow:
+                      isSweepDesk || t.nav === "TILES"
+                        ? "none"
+                        : act
+                          ? "0 18px 48px rgba(0,0,0,.65)"
+                          : "0 6px 18px rgba(0,0,0,.34)",
+                  }),
               overflow: "hidden",
-              boxShadow:
-                isSweepDesk || t.nav === "TILES"
-                  ? "none"
-                  : act
-                    ? "0 18px 48px rgba(0,0,0,.65)"
-                    : "0 6px 18px rgba(0,0,0,.34)",
             }}
           >
             <div
@@ -513,15 +526,23 @@ export default function FloatersDesktop() {
               }
               style={{
                 flex: "none",
-                height: FBAR + "px",
+                height: retroTitleBarH + "px",
                 display: "flex",
                 alignItems: "center",
-                gap: "7px",
-                padding: isSweepDesk ? "0 5px 0 0" : "0 5px 0 9px",
-                background: act ? V.pri : V.surf2,
-                color: act ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+                gap: isRetroOs ? "4px" : "7px",
+                padding: isSweepDesk
+                  ? "0 5px 0 0"
+                  : isRetroOs
+                    ? "0 3px 0 8px"
+                    : "0 5px 0 9px",
+                background: act ? V.pri : isRetroOs ? V.sec : V.surf2,
+                color: act
+                  ? ink(V.pri, [V.onpri, V.bg, V.ink])
+                  : isRetroOs
+                    ? ink(V.sec, [V.onsec, V.ink, V.bg])
+                    : V.ink2,
                 font: "700 10.5px/1 " + t.dfont,
-                letterSpacing: ".14em",
+                letterSpacing: isRetroOs ? ".04em" : ".14em",
                 cursor: "move",
                 userSelect: "none",
               }}
@@ -567,6 +588,7 @@ export default function FloatersDesktop() {
                 }}
                 label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
                 aria-label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
+                className={isRetroOs ? "retro-bevel-btn" : undefined}
                 style={{
                   width:
                     V.touchTargetMinDesktop ||
@@ -578,11 +600,22 @@ export default function FloatersDesktop() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  ...(isRetroOs
+                    ? {
+                        width: "28px",
+                        height: "28px",
+                        background: V.surf,
+                        color: V.ink,
+                        borderRadius: "0px",
+                        ...retroBevelRaised(),
+                      }
+                    : {
+                        border: "1px solid currentColor",
+                        borderRadius: isSweepDesk ? "999px" : V.rs,
+                        opacity: 0.85,
+                      }),
                   font: "700 11px/1 " + t.dfont,
                   cursor: "pointer",
-                  opacity: 0.85,
                 }}
               >
                 <Icon
@@ -598,6 +631,7 @@ export default function FloatersDesktop() {
                 }}
                 label="Minimize"
                 aria-label="Minimize"
+                className={isRetroOs ? "retro-bevel-btn" : undefined}
                 style={{
                   width:
                     V.touchTargetMinDesktop ||
@@ -609,11 +643,22 @@ export default function FloatersDesktop() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  ...(isRetroOs
+                    ? {
+                        width: "28px",
+                        height: "28px",
+                        background: V.surf,
+                        color: V.ink,
+                        borderRadius: "0px",
+                        ...retroBevelRaised(),
+                      }
+                    : {
+                        border: "1px solid currentColor",
+                        borderRadius: isSweepDesk ? "999px" : V.rs,
+                        opacity: 0.85,
+                      }),
                   font: "700 11px/1 " + t.dfont,
                   cursor: "pointer",
-                  opacity: 0.85,
                 }}
               >
                 &minus;
@@ -626,6 +671,7 @@ export default function FloatersDesktop() {
                 }}
                 label="Close"
                 aria-label="Close"
+                className={isRetroOs ? "retro-bevel-btn" : undefined}
                 style={{
                   width:
                     V.touchTargetMinDesktop ||
@@ -637,11 +683,22 @@ export default function FloatersDesktop() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  ...(isRetroOs
+                    ? {
+                        width: "28px",
+                        height: "28px",
+                        background: V.surf,
+                        color: V.ink,
+                        borderRadius: "0px",
+                        ...retroBevelRaised(),
+                      }
+                    : {
+                        border: "1px solid currentColor",
+                        borderRadius: isSweepDesk ? "999px" : V.rs,
+                        opacity: 0.85,
+                      }),
                   font: "700 11px/1 " + t.dfont,
                   cursor: "pointer",
-                  opacity: 0.85,
                 }}
               >
                 &times;
