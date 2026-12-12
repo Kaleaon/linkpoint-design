@@ -6,13 +6,7 @@
     "description": "Industrial sci-fi warmth: cream panels, burnt orange and olive drab",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "retro",
-      "industrial",
-      "light",
-      "70s",
-      "sci-fi"
-    ],
+    "tags": ["retro", "industrial", "light", "70s", "sci-fi"],
     "createdAt": "2026-12-03T21:00:00.000Z",
     "updatedAt": "2026-12-03T21:00:00.000Z"
   },
@@ -45,7 +39,7 @@
     "scrim": "#000000",
     "inverseSurface": "#2B2118",
     "inverseOnSurface": "#EDE6D6",
-    "inversePrimary": "#7A4A21"
+    "inversePrimary": "#A48367"
   },
   "effects": {
     "metallic": {

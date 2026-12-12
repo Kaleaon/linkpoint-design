@@ -115,9 +115,10 @@ export function panelLook(V, LK, pad, accent) {
   return { ...base, ...acc };
 }
 
-export function actionButtonStyle(V, font, a) {
+export function actionButtonStyle(V, font, a, cardKind) {
   const isPill = V.rs === "999px";
-  const isFlat = V.rs === "0px";
+  const isFlat = cardKind === "flat";
+  const isSharp = V.rs === "0px";
   const base = {
     flex: 1,
     height: "44px",
@@ -129,8 +130,8 @@ export function actionButtonStyle(V, font, a) {
     alignItems: "center",
     justifyContent: "center",
     font: "700 11px/1 " + font,
-    letterSpacing: isPill ? ".18em" : isFlat ? ".08em" : ".14em",
-    textTransform: isPill || isFlat ? "uppercase" : "none",
+    letterSpacing: isPill ? ".18em" : isSharp ? ".08em" : ".14em",
+    textTransform: isPill || isSharp ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
   };
@@ -144,6 +145,7 @@ export function segLooks(V, font) {
   return {
     fill: {
       flex: 1,
+      minHeight: "44px",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -172,6 +174,7 @@ export function segLooks(V, font) {
     },
     text: {
       flex: "none",
+      minHeight: "44px",
       display: "flex",
       alignItems: "center",
       justifyContent: "flex-start",

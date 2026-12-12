@@ -6,12 +6,7 @@
     "description": "M3 baseline dark scheme, seed #6750A4",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "material",
-      "dark",
-      "baseline",
-      "m3"
-    ],
+    "tags": ["material", "dark", "baseline", "m3"],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
   },
@@ -31,7 +26,7 @@
     "onSecondaryContainer": "#FFFFFF",
     "tertiary": "#EFB8C8",
     "onTertiary": "#1F1F1F",
-    "tertiaryContainer": "#D4406B",
+    "tertiaryContainer": "#B8305B",
     "onTertiaryContainer": "#FFFFFF",
     "background": "#141218",
     "onBackground": "#E6E0E9",

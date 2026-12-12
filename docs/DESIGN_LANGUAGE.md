@@ -557,6 +557,28 @@ pane does not steal the Radar screen's list — `rOpen`/`rMenu` state is
 shared, so opening a blip in the pane opens its row when you return to
 Radar.
 
+### 4.8 Per-Layout Structural Invariants & Cross-Cutting Compliance
+
+Every layout variation in `layout-variations.json` (`docs/react/src/theme/layouts.js`, vanilla `docs/*.js`) is governed by a testable structural contract and a cross-cutting accessibility/token baseline (detailed in `DESIGN_SYSTEM_GUIDELINES.md` §2.1 & §3):
+
+- **Palette Decoupling**: Layout packs declare only structural tokens (`nav`, `font`, `dfont`, `s.{rs,rl,rp,navr,pad,tls}`, `look.{card,head,seg,chips,gap,measure}`, `motionProfile`) and zero hardcoded color literals. Card borders, action-button borders, header rules, and focus rings read exclusively from semantic `V.*` tokens. In `look.js`, borderless flat buttons are gated on `cardKind === "flat"` (Metro) rather than `rs === "0px"`, so sharp-cornered structural layouts (`art_deco`, `cyberpunk`, `swiss`, `brutalist`) retain crisp `1px` token-driven borders.
+- **Per-Layout Invariants (Non-Metro/LCARS/Pip-Boy/Retro-OS)**:
+  - `frutiger_aero`: `TABS`, `12/16/18/12px` radii, `14px` pad / `11px` gap, `soft` blurred glass cards (`backdropFilter: blur(12px)` + inset specular highlight), `stack` head, `fill` seg, `Nunito Sans`.
+  - `art_deco`: `RAIL`, `0px` radii, `11px` pad / `0px` gap, top-hairline `rule` cards, double-ruled centered `rule` head (`44×44px` sharp icon buttons), `text` seg, `Jost` at `.35em` title tracking.
+  - `terminal`: `TABS`, `4/4/8/4px` radii, `12px` pad / `9px` gap, `1px` `box` cards, `stack` head, `fill` seg, `JetBrains Mono` at `.26em` tracking.
+  - `modern_glass`: `TABS`, `14/18/22/14px` radii, `14px` pad / `12px` gap, `soft` cards, `stack` head, `fill` seg, `EXPRESSIVE` motion, `SF Pro` at `.04em` tracking.
+  - `material3`: `TABS`, `12/16/24/999px` radii (`navr: 999px`), `14px` pad / `10px` gap, borderless `tonal` cards (`surf2` elevation), `stack` head, `fill` seg, `Roboto` at `0em` tracking.
+  - `cyberpunk`: `RAIL`, `0px` radii, `10px` pad / `4px` gap, `45°` 8px `chamfer` cards with `1px` primary wireframe borders, `sweep` telemetry head (`44×44px` icon buttons), `fill` seg, segmented meters, `EXPRESSIVE` motion, `JetBrains Mono` at `.2em` tracking.
+  - `press`: `TABS`, `2/3/6/2px` radii, `14px` pad / `0px` gap, bottom-ruled `quiet` cards, `2px` ink-ruled `editorial` head (`44×44px` icon buttons), `text` seg, `Source Serif 4` / `Jost`, `58ch` measure.
+  - `swiss`: `RAIL`, `0px` radii, `16px` pad / `16px` gap, hairline `rule` cards, `stack` head, `text` seg, `chips: false`, `Helvetica Neue` at `.02em` tracking.
+  - `brutalist`: `TABS`, `0px` radii, `8px` pad / `4px` gap, hard `1px` `box` cards and bordered action buttons with zero shadows, `stack` head, `text` seg, `chips: false`, `Arial` / `Courier New`.
+  - `skeuomorph`: `TABS`, `10/12/18/8px` radii, `12px` pad / `8px` gap, elevated `soft` physical cards with specular top highlight, `stack` head, `fill` seg, `Helvetica Neue` at `.01em` tracking.
+- **Cross-Cutting Standards**:
+  - **28-Role `colorScheme`**: Complete 28-role coverage in `layout-variations.json` and every preset JSON.
+  - **WCAG 2.2 AA Contrast**: `>= 4.5:1` for all text/container foreground pairs and semantic status tokens (`ok`, `err`, `warn`, `info`) against `bg`/`surf`; `>= 3.0:1` for non-text UI chrome (`primary`, `error`, `outline`, `inversePrimary`, focus rings).
+  - **Reduced Motion**: Global `@media (prefers-reduced-motion: reduce)` disables all animations, transitions, and ambient effects in both React (`docs/react/src/index.css`) and vanilla (`docs/index.html`).
+  - **Keyboard Focus & Target Size**: Global `:focus-visible` ring covers all interactive roles (`button`, `switch`, `group`, `region`, `tab`, `tabpanel`, `input`, `select`, `a`) in both renderers; mobile/touch interactive targets (`Header` icons across all head looks, `SegmentedTabs` `fill`/`text` tabs, `Card` actions, `BottomTabs`) enforce the `44×44px` floor (`>= 24×24px` in compact desktop floaters).
+
 ---
 
 ## 5. Desktop Window Chrome Adaptation

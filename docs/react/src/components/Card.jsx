@@ -211,7 +211,7 @@ export default function Card({ c }) {
               }}
               role="button"
               tabIndex={0}
-              style={actionButtonStyle(V, t.font, a)}
+              style={actionButtonStyle(V, t.font, a, LK.card)}
             >
               {a.label}
             </div>

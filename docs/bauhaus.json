@@ -6,13 +6,7 @@
     "description": "Primary geometry: red, blue and yellow on cream, black rules",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "classic",
-      "light",
-      "primary",
-      "geometric",
-      "modernist"
-    ],
+    "tags": ["classic", "light", "primary", "geometric", "modernist"],
     "createdAt": "2026-12-03T21:00:00.000Z",
     "updatedAt": "2026-12-03T21:00:00.000Z"
   },
@@ -45,7 +39,7 @@
     "scrim": "#000000",
     "inverseSurface": "#141414",
     "inverseOnSurface": "#FAF6EC",
-    "inversePrimary": "#9E1B25"
+    "inversePrimary": "#BD636A"
   },
   "effects": {
     "metallic": {

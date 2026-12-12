@@ -237,21 +237,21 @@
     "minimumMetadata": 20
   },
   "colorScheme": {
-    "error": "#B91C1C",
-    "onError": "#FFFFFF",
-    "errorContainer": "#EF4444",
+    "error": "#F87171",
+    "onError": "#2B0606",
+    "errorContainer": "#991B1B",
     "onErrorContainer": "#FEF2F2",
-    "primary": "#1E3A8A",
-    "onPrimary": "#FFFFFF",
+    "primary": "#60A5FA",
+    "onPrimary": "#0B1220",
     "primaryContainer": "#1E40AF",
     "onPrimaryContainer": "#F8FAFC",
     "secondary": "#B45309",
     "onSecondary": "#FFFFFF",
-    "secondaryContainer": "#D97706",
+    "secondaryContainer": "#92400E",
     "onSecondaryContainer": "#FFFBEB",
     "tertiary": "#0F766E",
     "onTertiary": "#FFFFFF",
-    "tertiaryContainer": "#0D9488",
+    "tertiaryContainer": "#115E59",
     "onTertiaryContainer": "#F0FDFA",
     "background": "#0B1220",
     "onBackground": "#E2E8F0",
@@ -264,7 +264,7 @@
     "scrim": "#000000",
     "inverseSurface": "#E5E7EB",
     "inverseOnSurface": "#111827",
-    "inversePrimary": "#93C5FD"
+    "inversePrimary": "#1D4ED8"
   },
   "darkMode": true
 }
