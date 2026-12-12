@@ -1,12 +1,133 @@
 /**
  * Shared Event Bus and Intent Reducer for Linkpoint
- * Centralized dispatch pipeline for user interaction events.
+ * Centralized dispatch pipeline for user interaction events with
+ * BroadcastChannel cross-frame synchronization.
  */
 
+export const EVENT_BUS_CHANNEL_NAME = "linkpoint_event_bus";
+
+export const THEME_INTENT_TYPES = new Set([
+  "SET_PALETTE",
+  "SET_THEME_COLOR",
+  "RESET_THEME",
+  "IMPORT_THEME",
+  "CYCLE_PALETTE",
+  "CYCLE_LAYOUT",
+  "SET_LAYOUT",
+  "RENAME_THEME",
+]);
+
+function generateInstanceId() {
+  if (
+    typeof globalThis !== "undefined" &&
+    globalThis.crypto &&
+    typeof globalThis.crypto.randomUUID === "function"
+  ) {
+    return globalThis.crypto.randomUUID();
+  }
+  return `lp_${Date.now().toString(36)}_${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+}
+
+function serializePayload(payload) {
+  if (payload === undefined) return {};
+  try {
+    const serialized = JSON.stringify(payload);
+    if (serialized === undefined) return {};
+    return JSON.parse(serialized);
+  } catch (err) {
+    console.warn("EventBus: payload contains non-serializable data", err);
+    return {};
+  }
+}
+
 export class EventBus {
-  constructor() {
+  constructor(options = {}) {
     this.listeners = new Set();
     this.logs = [];
+    this.channelName = options.channelName || EVENT_BUS_CHANNEL_NAME;
+    this.instanceId = options.instanceId || generateInstanceId();
+    this.channel = null;
+    this._enableBroadcast = options.enableBroadcast !== false;
+
+    if (this._enableBroadcast) {
+      this.connect();
+    }
+  }
+
+  connect() {
+    if (this.channel || !this._enableBroadcast) {
+      return this.channel;
+    }
+    const BroadcastChannelCtor =
+      typeof globalThis !== "undefined" ? globalThis.BroadcastChannel : null;
+    if (typeof BroadcastChannelCtor !== "function") {
+      return null;
+    }
+    try {
+      this.channel = new BroadcastChannelCtor(this.channelName);
+      this.channel.onmessage = (event) => this._handleBroadcastMessage(event);
+    } catch (err) {
+      console.warn(
+        "EventBus: BroadcastChannel unavailable, degrading to local dispatch",
+        err
+      );
+      this.channel = null;
+    }
+    return this.channel;
+  }
+
+  close() {
+    if (!this.channel) return;
+    try {
+      this.channel.onmessage = null;
+      if (typeof this.channel.close === "function") {
+        this.channel.close();
+      }
+    } catch {
+      // ignore close errors
+    }
+    this.channel = null;
+  }
+
+  _handleBroadcastMessage(event) {
+    const data = event && event.data;
+    if (!data || typeof data !== "object" || typeof data.type !== "string") {
+      return;
+    }
+    // Guard against recursive message loops by checking origin and sourceId
+    if (data.sourceId && data.sourceId === this.instanceId) {
+      return;
+    }
+    if (data.origin === "remote") {
+      return;
+    }
+
+    const serializablePayload = serializePayload(data.payload);
+    const remoteEvent = {
+      type: data.type,
+      payload: serializablePayload,
+      timestamp:
+        typeof data.timestamp === "string"
+          ? data.timestamp
+          : new Date().toISOString(),
+      origin: "remote",
+      sourceId: typeof data.sourceId === "string" ? data.sourceId : "external",
+    };
+
+    this.logs.push(remoteEvent);
+    this._notifyListeners(remoteEvent);
+  }
+
+  _notifyListeners(intentEvent) {
+    this.listeners.forEach((listener) => {
+      try {
+        listener(intentEvent);
+      } catch (err) {
+        console.error("EventBus: error in listener handler", err);
+      }
+    });
   }
 
   subscribe(listener) {
@@ -21,43 +142,42 @@ export class EventBus {
     this.listeners.delete(listener);
   }
 
-  dispatch(intent) {
+  dispatch(intent, options = {}) {
     if (!intent || typeof intent !== "object" || !intent.type) {
       throw new Error("Intent event must be an object with a 'type' property");
     }
 
     // Ensure payload is JSON serializable (strips non-serializable data)
-    let serializablePayload = {};
-    if (intent.payload !== undefined) {
-      try {
-        serializablePayload = JSON.parse(JSON.stringify(intent.payload));
-      } catch (err) {
-        console.warn("EventBus: payload contains non-serializable data", err);
-        serializablePayload = {};
-      }
-    }
+    const serializablePayload = serializePayload(intent.payload);
+    const origin = intent.origin === "remote" ? "remote" : "local";
+    const sourceId =
+      typeof intent.sourceId === "string" ? intent.sourceId : this.instanceId;
 
     const intentEvent = {
       type: intent.type,
       payload: serializablePayload,
       timestamp: new Date().toISOString(),
+      origin,
+      sourceId,
     };
 
     this.logs.push(intentEvent);
+    this._notifyListeners(intentEvent);
 
-    this.listeners.forEach((listener) => {
+    if (this.channel && origin === "local" && options.broadcast !== false) {
       try {
-        listener(intentEvent);
+        const wireEvent = JSON.parse(JSON.stringify(intentEvent));
+        this.channel.postMessage(wireEvent);
       } catch (err) {
-        console.error("EventBus: error in listener handler", err);
+        console.warn("EventBus: failed to broadcast intent", err);
       }
-    });
+    }
 
     return intentEvent;
   }
 
-  dispatchIntent(type, payload = {}) {
-    return this.dispatch({ type, payload });
+  dispatchIntent(type, payload = {}, options = {}) {
+    return this.dispatch({ type, payload }, options);
   }
 
   getLogs() {
@@ -190,6 +310,180 @@ export function intentReducer(state, intent) {
       };
     }
 
+    case "SET_PALETTE": {
+      const nextPalette = payload.palette || payload.key;
+      if (!nextPalette || typeof nextPalette !== "string") return state;
+      const nextCustomTheme =
+        payload.customTheme &&
+        typeof payload.customTheme === "object" &&
+        !Array.isArray(payload.customTheme)
+          ? payload.customTheme
+          : state.customTheme && typeof state.customTheme === "object"
+            ? { ...state.customTheme, active: false }
+            : state.customTheme;
+      return {
+        ...state,
+        palette: nextPalette,
+        ...(nextCustomTheme !== undefined
+          ? { customTheme: nextCustomTheme }
+          : {}),
+      };
+    }
+
+    case "SET_THEME_COLOR": {
+      const key = payload.key || payload.token;
+      const value = payload.value !== undefined ? payload.value : payload.color;
+      if (!key || typeof key !== "string" || typeof value !== "string") {
+        return state;
+      }
+      const baseTheme =
+        state.customTheme && typeof state.customTheme === "object"
+          ? state.customTheme
+          : {
+              version: 1,
+              active: true,
+              name: "My Linkpoint theme",
+              colors: {},
+            };
+      return {
+        ...state,
+        customTheme: {
+          ...baseTheme,
+          active: true,
+          colors: {
+            ...(baseTheme.colors || {}),
+            [key]: value,
+          },
+        },
+      };
+    }
+
+    case "RENAME_THEME": {
+      const { name } = payload;
+      if (typeof name !== "string") return state;
+      const baseTheme =
+        state.customTheme && typeof state.customTheme === "object"
+          ? state.customTheme
+          : {
+              version: 1,
+              active: true,
+              name,
+              colors: {},
+            };
+      return {
+        ...state,
+        customTheme: {
+          ...baseTheme,
+          active: true,
+          name,
+        },
+      };
+    }
+
+    case "RESET_THEME": {
+      const nextPalette =
+        typeof payload.palette === "string" && payload.palette
+          ? payload.palette
+          : state.palette;
+      const nextCustomTheme =
+        payload.customTheme &&
+        typeof payload.customTheme === "object" &&
+        !Array.isArray(payload.customTheme)
+          ? payload.customTheme
+          : state.customTheme && typeof state.customTheme === "object"
+            ? { ...state.customTheme, active: false }
+            : null;
+      return {
+        ...state,
+        ...(nextPalette !== undefined ? { palette: nextPalette } : {}),
+        customTheme: nextCustomTheme,
+      };
+    }
+
+    case "IMPORT_THEME": {
+      const incoming = payload.theme || payload.customTheme;
+      if (
+        !incoming ||
+        typeof incoming !== "object" ||
+        Array.isArray(incoming) ||
+        !incoming.colors ||
+        typeof incoming.colors !== "object" ||
+        Array.isArray(incoming.colors) ||
+        (incoming.version !== undefined && incoming.version !== 1)
+      ) {
+        return state;
+      }
+      return {
+        ...state,
+        customTheme: {
+          ...incoming,
+          version: 1,
+          active: true,
+          colors: { ...incoming.colors },
+        },
+      };
+    }
+
+    case "CYCLE_PALETTE": {
+      let nextPalette =
+        typeof payload.palette === "string" && payload.palette
+          ? payload.palette
+          : null;
+      if (
+        !nextPalette &&
+        Array.isArray(payload.palettes) &&
+        payload.palettes.length > 0
+      ) {
+        const idx = payload.palettes.indexOf(state.palette);
+        nextPalette = payload.palettes[(idx + 1) % payload.palettes.length];
+      }
+      if (!nextPalette) return state;
+      const nextCustomTheme =
+        payload.customTheme &&
+        typeof payload.customTheme === "object" &&
+        !Array.isArray(payload.customTheme)
+          ? payload.customTheme
+          : state.customTheme && typeof state.customTheme === "object"
+            ? { ...state.customTheme, active: false }
+            : state.customTheme;
+      return {
+        ...state,
+        palette: nextPalette,
+        ...(nextCustomTheme !== undefined
+          ? { customTheme: nextCustomTheme }
+          : {}),
+      };
+    }
+
+    case "CYCLE_LAYOUT": {
+      let nextLayout =
+        typeof payload.layout === "string" && payload.layout
+          ? payload.layout
+          : null;
+      if (
+        !nextLayout &&
+        Array.isArray(payload.layouts) &&
+        payload.layouts.length > 0
+      ) {
+        const idx = payload.layouts.indexOf(state.layout);
+        nextLayout = payload.layouts[(idx + 1) % payload.layouts.length];
+      }
+      if (!nextLayout) return state;
+      return {
+        ...state,
+        layout: nextLayout,
+      };
+    }
+
+    case "SET_LAYOUT": {
+      const nextLayout = payload.layout || payload.key;
+      if (!nextLayout || typeof nextLayout !== "string") return state;
+      return {
+        ...state,
+        layout: nextLayout,
+      };
+    }
+
     default:
       return state;
   }
@@ -197,7 +491,12 @@ export function intentReducer(state, intent) {
 
 // Attach to globalThis for traditional browser script tag inclusion
 if (typeof globalThis !== "undefined") {
-  globalThis.LinkpointEventBus = { EventBus, intentReducer };
+  globalThis.LinkpointEventBus = {
+    EventBus,
+    intentReducer,
+    EVENT_BUS_CHANNEL_NAME,
+    THEME_INTENT_TYPES,
+  };
   if (typeof window !== "undefined") {
     window.EventBus = EventBus;
     window.intentReducer = intentReducer;

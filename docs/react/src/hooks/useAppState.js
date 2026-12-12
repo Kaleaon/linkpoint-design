@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EventBus, intentReducer } from "../../../shared/eventBus.js";
+import {
+  EventBus,
+  intentReducer,
+  THEME_INTENT_TYPES,
+} from "../../../shared/eventBus.js";
 import { LAYOUTS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import {
@@ -397,7 +401,13 @@ export function useAppState() {
   }, [deviceForViewport]);
 
   // ---- timers / drag refs (were plain `this.x` fields on the class) -----
-  const eventBusRef = useRef(new EventBus());
+  const eventBusRef = useRef(null);
+  if (!eventBusRef.current) {
+    eventBusRef.current = new EventBus();
+  }
+  const isDispatchingLocalRef = useRef(false);
+  const themeStateRef = useRef({ layout, palette, customTheme });
+  themeStateRef.current = { layout, palette, customTheme };
   const cflRef = useRef(null); // console-nav tap flash timeout
   const clpRef = useRef(null); // console dock long-press-to-edit timeout
   const rlpRef = useRef(null); // radar row long-press timeout
@@ -698,47 +708,10 @@ export function useAppState() {
     [runAsyncQuery]
   );
 
-  const setThemeColor = useCallback(
-    (key, value) =>
-      setCustomTheme((theme) => ({
-        ...theme,
-        active: true,
-        colors: { ...theme.colors, [key]: value },
-      })),
-    []
-  );
-  const renameTheme = useCallback(
-    (name) => setCustomTheme((theme) => ({ ...theme, active: true, name })),
-    []
-  );
-  const selectPalette = useCallback((key) => {
-    setPalette(key);
-    setCustomTheme(themeFromPalette(PALETTES[key]));
-  }, []);
   const saveTheme = useCallback(() => {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(customTheme));
     notify("Theme saved to this device.");
   }, [customTheme, notify]);
-  const resetTheme = useCallback(() => {
-    setCustomTheme(themeFromPalette(PALETTES[palette]));
-    localStorage.removeItem(THEME_STORAGE_KEY);
-    notify("Theme reset to the selected colour pack.");
-  }, [palette, notify]);
-  const importTheme = useCallback(
-    async (json) => {
-      try {
-        const imported = sanitizeTheme(JSON.parse(json));
-        if (!imported) throw new Error();
-        setCustomTheme(imported);
-        notify(`Imported “${imported.name}”.`);
-        return true;
-      } catch {
-        notify("That file is not a valid Linkpoint theme.");
-        return false;
-      }
-    },
-    [notify]
-  );
   const downloadTheme = useCallback(() => {
     const blob = new Blob([JSON.stringify(customTheme, null, 2)], {
       type: "application/json",
@@ -922,16 +895,6 @@ export function useAppState() {
     },
     [notify]
   );
-  const cycleLayout = useCallback(() => {
-    const ks = Object.keys(LAYOUTS);
-    setLayout((cur) => ks[(ks.indexOf(cur) + 1) % ks.length]);
-  }, []);
-  const cyclePalette = useCallback(() => {
-    const ks = Object.keys(PALETTES);
-    const next = ks[(ks.indexOf(palette) + 1) % ks.length];
-    setPalette(next);
-    setCustomTheme(themeFromPalette(PALETTES[next]));
-  }, [palette]);
 
   // ---- login (setLoginMode/setLoginGrid/connectLogin) --------------------
   const setLoginAvatarName = useCallback(
@@ -1782,12 +1745,127 @@ export function useAppState() {
 
   const getEventBus = useCallback(() => eventBusRef.current, []);
 
+  const applyThemeIntent = useCallback((intentEvent) => {
+    if (!intentEvent || !THEME_INTENT_TYPES.has(intentEvent.type)) {
+      return;
+    }
+
+    const current = themeStateRef.current;
+    const rawPayload = intentEvent.payload || {};
+    let normalizedPayload = rawPayload;
+
+    if (intentEvent.type === "IMPORT_THEME") {
+      const sanitized = sanitizeTheme(
+        rawPayload.theme || rawPayload.customTheme
+      );
+      if (!sanitized) return;
+      normalizedPayload = { ...rawPayload, theme: sanitized };
+    } else if (
+      intentEvent.type === "SET_PALETTE" ||
+      intentEvent.type === "CYCLE_PALETTE"
+    ) {
+      let targetPalette = rawPayload.palette || rawPayload.key;
+      if (
+        !targetPalette &&
+        intentEvent.type === "CYCLE_PALETTE" &&
+        Array.isArray(rawPayload.palettes) &&
+        rawPayload.palettes.length > 0
+      ) {
+        const idx = rawPayload.palettes.indexOf(current.palette);
+        targetPalette =
+          rawPayload.palettes[(idx + 1) % rawPayload.palettes.length];
+      } else if (!targetPalette && intentEvent.type === "CYCLE_PALETTE") {
+        const ks = Object.keys(PALETTES);
+        targetPalette = ks[(ks.indexOf(current.palette) + 1) % ks.length];
+      }
+      if (targetPalette && PALETTES[targetPalette] && !rawPayload.customTheme) {
+        normalizedPayload = {
+          ...rawPayload,
+          palette: targetPalette,
+          customTheme: themeFromPalette(PALETTES[targetPalette]),
+        };
+      }
+    } else if (intentEvent.type === "RESET_THEME") {
+      const targetPalette =
+        typeof rawPayload.palette === "string" && PALETTES[rawPayload.palette]
+          ? rawPayload.palette
+          : current.palette;
+      if (!rawPayload.customTheme) {
+        normalizedPayload = {
+          ...rawPayload,
+          palette: targetPalette,
+          customTheme: themeFromPalette(
+            PALETTES[targetPalette] || PALETTES.ink
+          ),
+        };
+      }
+    } else if (
+      intentEvent.type === "CYCLE_LAYOUT" &&
+      !rawPayload.layout &&
+      !Array.isArray(rawPayload.layouts)
+    ) {
+      const ks = Object.keys(LAYOUTS);
+      normalizedPayload = {
+        ...rawPayload,
+        layout: ks[(ks.indexOf(current.layout) + 1) % ks.length],
+        layouts: ks,
+      };
+    }
+
+    const next = intentReducer(current, {
+      type: intentEvent.type,
+      payload: normalizedPayload,
+    });
+
+    themeStateRef.current = {
+      layout: next.layout,
+      palette: next.palette,
+      customTheme: next.customTheme,
+    };
+
+    if (next.layout !== current.layout) {
+      setLayout(next.layout);
+    }
+    if (next.palette !== current.palette) {
+      setPalette(next.palette);
+    }
+    if (next.customTheme !== current.customTheme) {
+      setCustomTheme(next.customTheme);
+    }
+  }, []);
+
+  useEffect(() => {
+    const bus = eventBusRef.current;
+    if (!bus) return undefined;
+    bus.connect();
+    const unsubscribe = bus.subscribe((intentEvent) => {
+      if (
+        !isDispatchingLocalRef.current &&
+        THEME_INTENT_TYPES.has(intentEvent.type)
+      ) {
+        applyThemeIntent(intentEvent);
+      }
+    });
+    return () => {
+      unsubscribe();
+      bus.close();
+    };
+  }, [applyThemeIntent]);
+
   const dispatchIntent = useCallback(
     (type, payload = {}) => {
       const bus = eventBusRef.current;
-      const intentEvent = bus.dispatch({ type, payload });
+      isDispatchingLocalRef.current = true;
+      let intentEvent;
+      try {
+        intentEvent = bus.dispatch({ type, payload });
+      } finally {
+        isDispatchingLocalRef.current = false;
+      }
 
-      if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
+      if (THEME_INTENT_TYPES.has(type)) {
+        applyThemeIntent(intentEvent);
+      } else if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
         setDialog(null);
         const buttonLabel = payload.label || payload.actionId || "";
         const dlgTitle = payload.title || "";
@@ -1837,8 +1915,85 @@ export function useAppState() {
 
       return intentEvent;
     },
-    [flToggle, flToggleShade, flClose, notify, screenPick]
+    [applyThemeIntent, flToggle, flToggleShade, flClose, notify, screenPick]
   );
+
+  const selectLayout = useCallback(
+    (key) => {
+      dispatchIntent("SET_LAYOUT", { layout: key });
+    },
+    [dispatchIntent]
+  );
+
+  const selectPalette = useCallback(
+    (key) => {
+      dispatchIntent("SET_PALETTE", {
+        palette: key,
+        ...(PALETTES[key]
+          ? { customTheme: themeFromPalette(PALETTES[key]) }
+          : {}),
+      });
+    },
+    [dispatchIntent]
+  );
+
+  const setThemeColor = useCallback(
+    (key, value) => {
+      dispatchIntent("SET_THEME_COLOR", { key, value });
+    },
+    [dispatchIntent]
+  );
+
+  const renameTheme = useCallback(
+    (name) => {
+      dispatchIntent("RENAME_THEME", { name });
+    },
+    [dispatchIntent]
+  );
+
+  const resetTheme = useCallback(() => {
+    const activePalette = themeStateRef.current.palette;
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    dispatchIntent("RESET_THEME", {
+      palette: activePalette,
+      customTheme: themeFromPalette(PALETTES[activePalette] || PALETTES.ink),
+    });
+    notify("Theme reset to the selected colour pack.");
+  }, [dispatchIntent, notify]);
+
+  const importTheme = useCallback(
+    async (json) => {
+      try {
+        const imported = sanitizeTheme(JSON.parse(json));
+        if (!imported) throw new Error();
+        dispatchIntent("IMPORT_THEME", { theme: imported });
+        notify(`Imported “${imported.name}”.`);
+        return true;
+      } catch {
+        notify("That file is not a valid Linkpoint theme.");
+        return false;
+      }
+    },
+    [dispatchIntent, notify]
+  );
+
+  const cycleLayout = useCallback(() => {
+    const ks = Object.keys(LAYOUTS);
+    const cur = themeStateRef.current.layout;
+    const next = ks[(ks.indexOf(cur) + 1) % ks.length];
+    dispatchIntent("CYCLE_LAYOUT", { layout: next, layouts: ks });
+  }, [dispatchIntent]);
+
+  const cyclePalette = useCallback(() => {
+    const ks = Object.keys(PALETTES);
+    const cur = themeStateRef.current.palette;
+    const next = ks[(ks.indexOf(cur) + 1) % ks.length];
+    dispatchIntent("CYCLE_PALETTE", {
+      palette: next,
+      palettes: ks,
+      customTheme: themeFromPalette(PALETTES[next]),
+    });
+  }, [dispatchIntent]);
 
   const screenTitle = useMemo(
     () => computeScreenTitle(screen, tabs, chip),
@@ -1959,7 +2114,7 @@ export function useAppState() {
       screenTitle,
     },
     actions: {
-      setLayout,
+      setLayout: selectLayout,
       setPalette: selectPalette,
       setThemeColor,
       renameTheme,

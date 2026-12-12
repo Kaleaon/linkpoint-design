@@ -1,10 +1,19 @@
-import { createContext, useContext, useMemo, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useApp } from "./AppContext.jsx";
 import {
   computeThemeTokens,
   computeThemeRuntime,
   createTypographyStyle,
 } from "../theme/computeTheme.js";
+import { intentReducer, THEME_INTENT_TYPES } from "../../../shared/eventBus.js";
+import { sanitizeTheme } from "../theme/customTheme.js";
 
 export { createTypographyStyle };
 
@@ -14,21 +23,128 @@ export const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
   const { state, actions } = useApp();
+  const [syncedTheme, setSyncedTheme] = useState(null);
+
+  const hasSyncedOverride =
+    syncedTheme !== null &&
+    syncedTheme.baseLayout === state.layout &&
+    syncedTheme.basePalette === state.palette &&
+    syncedTheme.baseCustomTheme === state.customTheme;
+
+  const effectiveLayout = hasSyncedOverride ? syncedTheme.layout : state.layout;
+  const effectivePalette = hasSyncedOverride
+    ? syncedTheme.palette
+    : state.palette;
+  const effectiveCustomTheme = hasSyncedOverride
+    ? syncedTheme.customTheme
+    : state.customTheme;
+
+  const effectiveThemeRef = useRef({
+    layout: effectiveLayout,
+    palette: effectivePalette,
+    customTheme: effectiveCustomTheme,
+    baseLayout: state.layout,
+    basePalette: state.palette,
+    baseCustomTheme: state.customTheme,
+  });
+  effectiveThemeRef.current = {
+    layout: effectiveLayout,
+    palette: effectivePalette,
+    customTheme: effectiveCustomTheme,
+    baseLayout: state.layout,
+    basePalette: state.palette,
+    baseCustomTheme: state.customTheme,
+  };
+
+  useEffect(() => {
+    const bus = actions?.getEventBus?.();
+    if (!bus || typeof bus.subscribe !== "function") {
+      return undefined;
+    }
+
+    return bus.subscribe((intentEvent) => {
+      if (!intentEvent || !THEME_INTENT_TYPES.has(intentEvent.type)) {
+        return;
+      }
+
+      let normalizedEvent = intentEvent;
+      if (intentEvent.type === "IMPORT_THEME") {
+        const sanitized = sanitizeTheme(
+          intentEvent.payload?.theme || intentEvent.payload?.customTheme
+        );
+        if (!sanitized) return;
+        normalizedEvent = {
+          ...intentEvent,
+          payload: { ...(intentEvent.payload || {}), theme: sanitized },
+        };
+      }
+
+      const current = effectiveThemeRef.current;
+      const next = intentReducer(
+        {
+          layout: current.layout,
+          palette: current.palette,
+          customTheme: current.customTheme,
+        },
+        normalizedEvent
+      );
+
+      effectiveThemeRef.current = {
+        ...current,
+        layout: next.layout,
+        palette: next.palette,
+        customTheme: next.customTheme,
+      };
+
+      setSyncedTheme({
+        baseLayout: current.baseLayout,
+        basePalette: current.basePalette,
+        baseCustomTheme: current.baseCustomTheme,
+        layout: next.layout,
+        palette: next.palette,
+        customTheme: next.customTheme,
+      });
+    });
+  }, [actions]);
+
+  const effectiveState = useMemo(
+    () =>
+      hasSyncedOverride
+        ? {
+            ...state,
+            layout: effectiveLayout,
+            palette: effectivePalette,
+            customTheme: effectiveCustomTheme,
+          }
+        : state,
+    [
+      hasSyncedOverride,
+      state,
+      effectiveLayout,
+      effectivePalette,
+      effectiveCustomTheme,
+    ]
+  );
 
   const tokens = useMemo(
-    () => computeThemeTokens(state),
-    [state.layout, state.palette, state.customTheme, state.dense]
+    () => computeThemeTokens(effectiveState),
+    [
+      effectiveState.layout,
+      effectiveState.palette,
+      effectiveState.customTheme,
+      effectiveState.dense,
+    ]
   );
 
   const runtime = useMemo(
-    () => computeThemeRuntime(state, actions.cf, tokens),
+    () => computeThemeRuntime(effectiveState, actions.cf, tokens),
     [
-      state.device,
-      state.screen,
-      state.cond,
-      state.layout,
-      state.palette,
-      state.customTheme,
+      effectiveState.device,
+      effectiveState.screen,
+      effectiveState.cond,
+      effectiveState.layout,
+      effectiveState.palette,
+      effectiveState.customTheme,
       actions.cf,
       tokens,
     ]
@@ -52,11 +168,14 @@ export function ThemeProvider({ children }) {
           tokens.V.focusRingShadow
         );
       }
-      if (state.layout) {
-        document.documentElement.setAttribute("data-layout", state.layout);
+      if (effectiveState.layout) {
+        document.documentElement.setAttribute(
+          "data-layout",
+          effectiveState.layout
+        );
       }
     }
-  }, [tokens, state.layout]);
+  }, [tokens, effectiveState.layout]);
 
   return (
     <ThemeTokensContext.Provider value={tokens}>
