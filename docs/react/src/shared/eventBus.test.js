@@ -1,9 +1,61 @@
-import { describe, it, expect, vi } from "vitest";
-import { EventBus, intentReducer } from "../../../shared/eventBus.js";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import {
+  EventBus,
+  intentReducer,
+  EVENT_BUS_CHANNEL_NAME,
+} from "../../../shared/eventBus.js";
+
+function createMockBroadcastChannelRegistry() {
+  const channelsByName = new Map();
+
+  class MockBroadcastChannel {
+    constructor(name) {
+      this.name = name;
+      this.onmessage = null;
+      this.closed = false;
+      this.postedMessages = [];
+      if (!channelsByName.has(name)) {
+        channelsByName.set(name, new Set());
+      }
+      channelsByName.get(name).add(this);
+    }
+
+    postMessage(message) {
+      if (this.closed) {
+        throw new Error("Channel is closed");
+      }
+      this.postedMessages.push(message);
+      const peers = channelsByName.get(this.name) || new Set();
+      peers.forEach((peer) => {
+        if (
+          peer !== this &&
+          !peer.closed &&
+          typeof peer.onmessage === "function"
+        ) {
+          peer.onmessage({ data: JSON.parse(JSON.stringify(message)) });
+        }
+      });
+    }
+
+    close() {
+      this.closed = true;
+      const peers = channelsByName.get(this.name);
+      if (peers) peers.delete(this);
+    }
+  }
+
+  return { MockBroadcastChannel, channelsByName };
+}
+
+const originalBroadcastChannel = globalThis.BroadcastChannel;
+
+afterEach(() => {
+  globalThis.BroadcastChannel = originalBroadcastChannel;
+});
 
 describe("EventBus Unit Tests", () => {
   it("subscribes and receives dispatched intent events", () => {
-    const bus = new EventBus();
+    const bus = new EventBus({ enableBroadcast: false });
     const listener = vi.fn();
     const unsubscribe = bus.subscribe(listener);
 
@@ -19,6 +71,7 @@ describe("EventBus Unit Tests", () => {
         type: "DIALOG_ACTION",
         payload: { actionId: "confirm", label: "ALLOW" },
         timestamp: expect.any(String),
+        origin: "local",
       })
     );
 
@@ -28,7 +81,7 @@ describe("EventBus Unit Tests", () => {
   });
 
   it("serializes payloads and logs history", () => {
-    const bus = new EventBus();
+    const bus = new EventBus({ enableBroadcast: false });
     bus.dispatchIntent("FLOATER_TOGGLE", {
       id: "Chat",
       domNode: { fake: true },
@@ -44,7 +97,7 @@ describe("EventBus Unit Tests", () => {
   });
 
   it("handles non-serializable payload safely without throwing", () => {
-    const bus = new EventBus();
+    const bus = new EventBus({ enableBroadcast: false });
     const circularObj = {};
     circularObj.self = circularObj;
 
@@ -54,6 +107,103 @@ describe("EventBus Unit Tests", () => {
 
     const logs = bus.getLogs();
     expect(logs[0].payload).toEqual({});
+  });
+
+  it("initializes BroadcastChannel('linkpoint_event_bus') and propagates intents across frames", () => {
+    const { MockBroadcastChannel } = createMockBroadcastChannelRegistry();
+    globalThis.BroadcastChannel = MockBroadcastChannel;
+
+    const busA = new EventBus();
+    const busB = new EventBus();
+    const listenerB = vi.fn();
+    busB.subscribe(listenerB);
+
+    expect(busA.channel).toBeInstanceOf(MockBroadcastChannel);
+    expect(busA.channel.name).toBe(EVENT_BUS_CHANNEL_NAME);
+    expect(busA.channel.name).toBe("linkpoint_event_bus");
+
+    const start = performance.now();
+    busA.dispatchIntent("SET_PALETTE", { palette: "amber" });
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(50);
+    expect(listenerB).toHaveBeenCalledTimes(1);
+    expect(listenerB).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "SET_PALETTE",
+        payload: { palette: "amber" },
+        origin: "remote",
+        sourceId: busA.instanceId,
+      })
+    );
+
+    busA.close();
+    busB.close();
+  });
+
+  it("prevents recursive message loops via origin and sourceId guards", () => {
+    const { MockBroadcastChannel } = createMockBroadcastChannelRegistry();
+    globalThis.BroadcastChannel = MockBroadcastChannel;
+
+    const busA = new EventBus();
+    const busB = new EventBus();
+    const listenerA = vi.fn();
+    const listenerB = vi.fn();
+    busA.subscribe(listenerA);
+    busB.subscribe(listenerB);
+
+    busA.dispatchIntent("SET_THEME_COLOR", { key: "pri", value: "#ff0000" });
+
+    // busA receives only its local dispatch; busB receives once and does NOT re-broadcast
+    expect(listenerA).toHaveBeenCalledTimes(1);
+    expect(listenerB).toHaveBeenCalledTimes(1);
+    expect(busA.channel.postedMessages).toHaveLength(1);
+    expect(busB.channel.postedMessages).toHaveLength(0);
+
+    // Manually feeding a message with matching sourceId or remote origin is ignored
+    busA._handleBroadcastMessage({
+      data: {
+        type: "SET_PALETTE",
+        payload: { palette: "amber" },
+        origin: "local",
+        sourceId: busA.instanceId,
+      },
+    });
+    busB._handleBroadcastMessage({
+      data: {
+        type: "SET_PALETTE",
+        payload: { palette: "amber" },
+        origin: "remote",
+        sourceId: "other-instance",
+      },
+    });
+    expect(listenerA).toHaveBeenCalledTimes(1);
+    expect(listenerB).toHaveBeenCalledTimes(1);
+
+    busA.close();
+    busB.close();
+  });
+
+  it("degrades gracefully to local dispatch when BroadcastChannel is unavailable", () => {
+    globalThis.BroadcastChannel = undefined;
+
+    const bus = new EventBus();
+    const listener = vi.fn();
+    bus.subscribe(listener);
+
+    expect(bus.channel).toBeNull();
+    expect(() => {
+      bus.dispatchIntent("SET_PALETTE", { palette: "amber" });
+    }).not.toThrow();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "SET_PALETTE",
+        payload: { palette: "amber" },
+        origin: "local",
+      })
+    );
   });
 });
 
@@ -65,6 +215,14 @@ describe("intentReducer Unit Tests", () => {
     flMin: { Chat: false, Radar: false },
     flZ: ["Radar", "Chat"],
     screen: "Chat",
+    layout: "terminal",
+    palette: "ink",
+    customTheme: {
+      version: 1,
+      active: false,
+      name: "My Linkpoint theme",
+      colors: { pri: "#6CFF9A", bg: "#0A1112" },
+    },
   };
 
   it("handles DIALOG_ACTION and DIALOG_BUTTON_CLICK", () => {
@@ -116,5 +274,86 @@ describe("intentReducer Unit Tests", () => {
     };
     const nextState = intentReducer(initialState, intent);
     expect(nextState.toast).toBe("Local Chat (Hello Grid!)");
+  });
+
+  it("handles SET_PALETTE intent", () => {
+    const nextState = intentReducer(initialState, {
+      type: "SET_PALETTE",
+      payload: { palette: "amber" },
+    });
+    expect(nextState.palette).toBe("amber");
+    expect(nextState.customTheme.active).toBe(false);
+  });
+
+  it("handles SET_THEME_COLOR intent", () => {
+    const nextState = intentReducer(initialState, {
+      type: "SET_THEME_COLOR",
+      payload: { key: "pri", value: "#ff0000" },
+    });
+    expect(nextState.customTheme.active).toBe(true);
+    expect(nextState.customTheme.colors.pri).toBe("#ff0000");
+    expect(nextState.customTheme.colors.bg).toBe("#0A1112");
+  });
+
+  it("handles RESET_THEME intent", () => {
+    const modifiedState = intentReducer(initialState, {
+      type: "SET_THEME_COLOR",
+      payload: { key: "pri", value: "#ff0000" },
+    });
+    expect(modifiedState.customTheme.active).toBe(true);
+
+    const resetState = intentReducer(modifiedState, {
+      type: "RESET_THEME",
+      payload: {
+        palette: "ink",
+        customTheme: {
+          version: 1,
+          active: false,
+          name: "My Linkpoint theme",
+          colors: { pri: "#6CFF9A", bg: "#0A1112" },
+        },
+      },
+    });
+    expect(resetState.customTheme.active).toBe(false);
+    expect(resetState.customTheme.colors.pri).toBe("#6CFF9A");
+  });
+
+  it("handles IMPORT_THEME intent and rejects malformed payloads", () => {
+    const importedTheme = {
+      version: 1,
+      active: true,
+      name: "Imported Neon",
+      colors: { pri: "#00FFAA", bg: "#050505" },
+    };
+    const nextState = intentReducer(initialState, {
+      type: "IMPORT_THEME",
+      payload: { theme: importedTheme },
+    });
+    expect(nextState.customTheme.name).toBe("Imported Neon");
+    expect(nextState.customTheme.active).toBe(true);
+    expect(nextState.customTheme.colors.pri).toBe("#00FFAA");
+
+    // Rejects invalid version or missing colors
+    const badState = intentReducer(initialState, {
+      type: "IMPORT_THEME",
+      payload: { theme: { version: 2, colors: {} } },
+    });
+    expect(badState).toBe(initialState);
+  });
+
+  it("handles CYCLE_PALETTE intent", () => {
+    const nextState = intentReducer(initialState, {
+      type: "CYCLE_PALETTE",
+      payload: { palettes: ["ink", "amber", "slate"] },
+    });
+    expect(nextState.palette).toBe("amber");
+  });
+
+  it("handles CYCLE_LAYOUT intent", () => {
+    const nextState = intentReducer(initialState, {
+      type: "CYCLE_LAYOUT",
+      payload: { layouts: ["terminal", "pipboy", "retro_os"] },
+    });
+    expect(nextState.layout).toBe("pipboy");
   });
 });
