@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import { NAV_ALL } from "../../data/content.js";
 import MenuBar from "../MenuBar.jsx";
 import ScreenBody from "../ScreenBody.jsx";
 import RailNav from "../RailNav.jsx";
@@ -135,6 +136,54 @@ describe("Semantic HTML5 Landmark Region Wrappers", () => {
     const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
     expect(nav).toBeTruthy();
     expect(nav.tagName).toBe("NAV");
+  });
+
+  it("RailNav renders native button items with aria-current='page', style resets, and keyboard focus", () => {
+    const railTokens = { ...mockTokens, nav: "rail", immersive: false };
+    const setScreen = vi.fn();
+    render(
+      <AppContext.Provider
+        value={{
+          state: { ...mockAppState, screen: "Chat" },
+          actions: { ...mockAppActions, setScreen },
+        }}
+      >
+        <ThemeTokensContext.Provider value={railTokens}>
+          <RailNav />
+        </ThemeTokensContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
+    const buttons = within(nav).getAllByRole("button");
+    expect(buttons).toHaveLength(NAV_ALL.length);
+
+    buttons.forEach((btn) => {
+      expect(btn.tagName).toBe("BUTTON");
+      expect(btn.getAttribute("type")).toBe("button");
+      expect(btn.getAttribute("aria-pressed")).toBeNull();
+      expect(btn.style.width).toBe("100%");
+      expect(btn.style.font).toBe("inherit");
+      expect(
+        btn.style.borderStyle === "none" || btn.style.border === "none"
+      ).toBe(true);
+    });
+
+    const chatBtn = within(nav).getByRole("button", { name: "CHAT" });
+    const radarBtn = within(nav).getByRole("button", { name: "RADAR" });
+
+    expect(chatBtn.getAttribute("aria-current")).toBe("page");
+    expect(chatBtn.style.background).toBe(railTokens.V.priC);
+    expect(radarBtn.getAttribute("aria-current")).toBeNull();
+    expect(radarBtn.style.background).toBe("transparent");
+
+    radarBtn.focus();
+    expect(document.activeElement).toBe(radarBtn);
+    fireEvent.keyDown(radarBtn, { key: "Enter" });
+    expect(setScreen).toHaveBeenCalledWith("Radar");
+
+    fireEvent.keyDown(chatBtn, { key: " " });
+    expect(setScreen).toHaveBeenCalledWith("Chat");
   });
 
   it("BottomTabs renders <nav aria-label='Bottom Tabs Navigation'> landmark region", () => {
