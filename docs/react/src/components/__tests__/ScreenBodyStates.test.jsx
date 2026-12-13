@@ -86,7 +86,9 @@ describe("ScreenBody shell skeleton fallbacks & Search error gating", () => {
 
     const stateBlock = screen.getByTestId("state-block");
     expect(stateBlock).toBeInTheDocument();
-    expect(container.querySelector("#search-results-list")).not.toBeInTheDocument();
+    expect(
+      container.querySelector("#search-results-list")
+    ).not.toBeInTheDocument();
 
     const reconnectBtn = screen.getByRole("button", { name: "RECONNECT" });
     expect(reconnectBtn).toBeInTheDocument();

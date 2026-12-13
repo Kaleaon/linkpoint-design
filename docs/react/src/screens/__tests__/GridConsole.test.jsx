@@ -52,7 +52,9 @@ describe("GridConsole empty states and recovery actions", () => {
     renderGridConsole();
 
     const filterInput = screen.getByLabelText("Filter console logs");
-    fireEvent.change(filterInput, { target: { value: "nonexistent-token-xyz" } });
+    fireEvent.change(filterInput, {
+      target: { value: "nonexistent-token-xyz" },
+    });
 
     const emptyState = screen.getByTestId("console-empty-state");
     expect(emptyState).toBeInTheDocument();
