@@ -5,7 +5,11 @@ import TileNav from "../TileNav.jsx";
 import RailNav from "../RailNav.jsx";
 import BottomTabs from "../BottomTabs.jsx";
 import { AppContext, AppProvider, useApp } from "../../context/AppContext.jsx";
-import { ThemeContext, ThemeProvider, useTheme } from "../../context/ThemeContext.jsx";
+import {
+  ThemeContext,
+  ThemeProvider,
+  useTheme,
+} from "../../context/ThemeContext.jsx";
 import { deviceForViewport } from "../../hooks/useAppState.js";
 import { computeThemeRuntime } from "../../theme/computeTheme.js";
 import { DEVICES } from "../../theme/constants.js";
@@ -73,7 +77,16 @@ describe("deviceForViewport breakpoints", () => {
 });
 
 describe("computeThemeRuntime and navMode on keypad flip devices", () => {
-  const cf = () => ({ bar: 32, wide: false, gap: 4, rail: 104, cur: 16, foot: 24, dock: 40, rad: 8 });
+  const cf = () => ({
+    bar: 32,
+    wide: false,
+    gap: 4,
+    rail: 104,
+    cur: 16,
+    foot: 24,
+    dock: 40,
+    rad: 8,
+  });
 
   it("exposes isKeypad=true, d===DEVICES.flip, and forces nav='tabs' across layouts", () => {
     for (const layout of ["metro", "lcars", "swiss_grid", "terminal"]) {
@@ -136,7 +149,9 @@ describe("computeThemeRuntime and navMode on keypad flip devices", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Switch Metro" }));
 
-    expect(screen.getByTestId("device-name").textContent).toBe(DEVICES.flip.name);
+    expect(screen.getByTestId("device-name").textContent).toBe(
+      DEVICES.flip.name
+    );
     expect(screen.getByTestId("is-keypad").textContent).toBe("true");
     expect(screen.getByTestId("nav-mode").textContent).toBe("tabs");
     expect(screen.getByTestId("hook-nav-mode").textContent).toBe("tabs");
@@ -157,7 +172,10 @@ describe("TileNav scrollable container, scrollIntoView, and roving focus", () =>
   it("enables horizontal scroll snap and 68px minimum width on all 12 tiles with aria-current", () => {
     render(
       <AppContext.Provider
-        value={{ state: { screen: "Inventory" }, actions: { setScreen: vi.fn() } }}
+        value={{
+          state: { screen: "Inventory" },
+          actions: { setScreen: vi.fn() },
+        }}
       >
         <ThemeContext.Provider value={{ ...mockTheme, nav: "tiles" }}>
           <TileNav />
@@ -191,16 +209,18 @@ describe("TileNav scrollable container, scrollIntoView, and roving focus", () =>
     const scrollSpy = vi.fn();
     Element.prototype.scrollIntoView = scrollSpy;
 
-    const matchMediaSpy = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    const matchMediaSpy = vi
+      .spyOn(window, "matchMedia")
+      .mockImplementation((query) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
 
     const { rerender } = render(
       <AppContext.Provider
@@ -216,7 +236,10 @@ describe("TileNav scrollable container, scrollIntoView, and roving focus", () =>
 
     rerender(
       <AppContext.Provider
-        value={{ state: { screen: "Settings" }, actions: { setScreen: vi.fn() } }}
+        value={{
+          state: { screen: "Settings" },
+          actions: { setScreen: vi.fn() },
+        }}
       >
         <ThemeContext.Provider value={{ ...mockTheme, nav: "tiles" }}>
           <TileNav />
