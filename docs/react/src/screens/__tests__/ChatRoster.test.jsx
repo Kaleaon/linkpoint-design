@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
 import Chat from "../Chat.jsx";
@@ -11,7 +11,7 @@ function ChatTestWrapper({
   chip = "Bay City Builders",
   device = "desk",
 }) {
-  const { state, actions } = useApp();
+  const { actions } = useApp();
 
   useEffect(() => {
     actions.setTab("Chat", tab);

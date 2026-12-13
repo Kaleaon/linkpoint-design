@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
-import React, { useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import {
   KthemeProvider,
   batchSetCssVariables,
@@ -33,7 +33,7 @@ describe("Theme Token Update Re-render Optimization", () => {
       );
     }
 
-    const { getByTestId } = render(
+    render(
       <KthemeProvider themeId="navy-gold">
         <TrackedComponent />
       </KthemeProvider>

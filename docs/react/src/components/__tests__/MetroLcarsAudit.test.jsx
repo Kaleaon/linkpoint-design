@@ -3,7 +3,6 @@ import { render } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import React from "react";
 import ConsoleFrame from "../ConsoleFrame.jsx";
 import Header from "../Header.jsx";
 import TileNav from "../TileNav.jsx";

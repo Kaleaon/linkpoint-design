@@ -1021,7 +1021,7 @@ export default function FloatersDesktop() {
 // Ported from `FBODY` — unfocused floaters keep ticking with real data, not
 // placeholders.
 function buildFBody(state, cardsByScreen) {
-  const invNodes = INVENTORY_SOURCE.map(([name, icon, depth, parent, ver]) => ({
+  const invNodes = INVENTORY_SOURCE.map(([name, , depth, parent, ver]) => ({
     name,
     ver,
     parent,

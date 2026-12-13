@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import {
   ThemeStudio as UnifiedThemeStudio,
   KthemeContext,
@@ -14,23 +14,24 @@ import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
 function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
   const app = useContext(AppContext);
+  const kthemeCtx = useContext(KthemeContext);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [importError, setImportError] = useState(null);
+  const [studioTab, setStudioTab] = useState("CUSTOMIZE");
+  const fileRef = useRef(null);
+
   if (!app) {
-    const kthemeCtx = useContext(KthemeContext);
     if (!kthemeCtx) return null;
     return <UnifiedThemeStudio embedded={false} />;
   }
 
   const state = app?.state || { customTheme: null };
   const actions = app?.actions || {};
-  const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
   const setOpen = (value) => {
     if (controlledOpen === undefined) setInternalOpen(value);
     if (!value) onClose?.();
   };
-  const [importError, setImportError] = useState(null);
-  const [studioTab, setStudioTab] = useState("CUSTOMIZE");
-  const fileRef = useRef(null);
   const theme = state?.customTheme;
   const contrastWarnings = theme?.colors
     ? [

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import FloatersDesktop from "../FloatersDesktop.jsx";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";

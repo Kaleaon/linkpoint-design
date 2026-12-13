@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { subView } from "../theme/constants.js";
 import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
@@ -21,7 +20,6 @@ export default function Cache() {
 
   const totalUsed = Object.values(cacheUsage).reduce((a, b) => a + b, 0);
   const cacheLimit = state.prefs?.cacheLimit || 512;
-  const ratio = Math.min(1, totalUsed / cacheLimit);
 
   const clearSection = (sec, name) => {
     setCacheUsage((prev) => ({ ...prev, [sec]: 0 }));

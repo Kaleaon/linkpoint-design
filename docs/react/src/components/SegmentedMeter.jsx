@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 
 /**
@@ -32,16 +31,7 @@ export default function SegmentedMeter({
   // Discrete active block count
   const activeCount = Math.round(ratio * segments);
 
-  // Dynamic threshold color
-  const computedActiveColor = useMemo(() => {
-    if (activeColor) return activeColor;
-    if (ratio >= dangerThreshold) return V.err || "#ef4444";
-    if (ratio >= warnThreshold) return V.sec2 || V.warn || "#f59e0b";
-    return V.pri || "#3b82f6";
-  }, [activeColor, ratio, dangerThreshold, warnThreshold, V]);
-
   const blockBg = inactiveColor || V.surf2 || "rgba(255,255,255,0.08)";
-  const isPill = LK?.card === "soft" || V.rs === "999px";
   const blockRadius =
     LK?.card === "cap" || LK?.card === "flat" || LK?.card === "chamfer"
       ? "0px"

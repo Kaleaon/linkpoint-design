@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
-import React from "react";
-import { AppProvider, useApp } from "../../context/AppContext.jsx";
+import { AppProvider } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
 import Login from "../Login.jsx";
 import {

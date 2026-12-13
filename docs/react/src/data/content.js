@@ -77,7 +77,7 @@ export function parseSlurl(text, explicitUrl, explicitTitle) {
 
   if (!url && text) {
     const slurlRegex =
-      /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^\/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
+      /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
     const match = text.match(slurlRegex);
     if (match) {
       extractedUrl = match[0];
@@ -94,7 +94,7 @@ export function parseSlurl(text, explicitUrl, explicitTitle) {
   if (!url) return null;
 
   const slurlRegex =
-    /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^\/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
+    /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
   const match = url.match(slurlRegex);
   let regKey =
     title ||

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import React from "react";
 import Header from "../Header.jsx";
 import SplitDetail from "../SplitDetail.jsx";
 import Profile from "../../screens/Profile.jsx";

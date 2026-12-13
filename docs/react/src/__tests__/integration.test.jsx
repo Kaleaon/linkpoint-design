@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
-import React from "react";
 import { AppContext, AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider, useThemeTokens } from "../context/ThemeContext.jsx";
 import SystemDialog from "../components/SystemDialog.jsx";

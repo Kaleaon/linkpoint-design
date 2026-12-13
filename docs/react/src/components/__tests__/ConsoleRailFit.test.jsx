@@ -9,10 +9,10 @@ const NARROW_HS = [58, 46, 52, 46, 48, 46, 50, 46];
 // Sum the fitted heights the way the column lays them out: the pattern
 // cycles over all 12 nav items.
 function columnTotal(fit, subCount) {
-  const navSum = Array.from({ length: 12 }, (_, i) => fit.navHs[i % fit.navHs.length]).reduce(
-    (a, b) => a + b,
-    0
-  );
+  const navSum = Array.from(
+    { length: 12 },
+    (_, i) => fit.navHs[i % fit.navHs.length]
+  ).reduce((a, b) => a + b, 0);
   const count = 1 + 12 + subCount + 1;
   return fit.armH + navSum + fit.subH * subCount + fit.gapPx * (count - 1);
 }

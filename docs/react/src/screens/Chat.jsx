@@ -331,8 +331,7 @@ export default function Chat() {
     curTab === "IM"
       ? activeChip
       : curTab === "GROUP"
-        ? (source.find((m) => !m.me && !m.sys) || {}).sender ||
-          "Marlowe Quill"
+        ? (source.find((m) => !m.me && !m.sys) || {}).sender || "Marlowe Quill"
         : "Nyx Vaher";
   const messages = source.concat(state.chatSent?.[channelKey] || []);
 
@@ -628,9 +627,7 @@ export default function Chat() {
               }}
             >
               &gt; {state.chatTypingWho} is typing
-              <span style={{ animation: "blink 1s steps(1) infinite" }}>
-                _
-              </span>
+              <span style={{ animation: "blink 1s steps(1) infinite" }}>_</span>
             </div>
           ) : null}
         </TabPanel>

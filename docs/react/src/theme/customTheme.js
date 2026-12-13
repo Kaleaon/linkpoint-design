@@ -41,7 +41,12 @@ export const EDITABLE_THEME_TOKENS = [
 // optional token as valid — the base palette supplies it at runtime via
 // the {...base.c, ...custom.colors} merge in computeThemeTokens — while
 // a present-but-malformed one is still rejected.
-export const OPTIONAL_THEME_TOKENS = new Set(["onerr", "onok", "onwarn", "muted"]);
+export const OPTIONAL_THEME_TOKENS = new Set([
+  "onerr",
+  "onok",
+  "onwarn",
+  "muted",
+]);
 
 export function sanitizeTheme(input) {
   const result = validateThemeJson(input);

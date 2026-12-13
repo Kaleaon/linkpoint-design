@@ -288,7 +288,7 @@ export default function Parcel() {
                   alignItems: "center",
                 }}
               >
-                RETURN OTHERS' PRIMS
+                RETURN OTHERS&apos; PRIMS
               </KInteractive>
             </div>
           </div>

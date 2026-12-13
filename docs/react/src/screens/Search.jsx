@@ -344,7 +344,7 @@ export default function Search() {
               marginTop: "2px",
             }}
           >
-            &gt; friends, who's nearby, or search the grid
+            &gt; friends, who&apos;s nearby, or search the grid
           </div>
         </div>
         {showBareThemeTrigger ? (

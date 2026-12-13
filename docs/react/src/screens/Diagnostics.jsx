@@ -21,10 +21,10 @@ export default function Diagnostics() {
   // Slight live telemetry drift for authentic feel
   useEffect(() => {
     const timer = setInterval(() => {
-      setSimFps((prev) => +(44.4 + Math.random() * 0.6).toFixed(1));
-      setTimeDilation((prev) => +(0.994 + Math.random() * 0.006).toFixed(3));
-      setPacketLoss((prev) => +(Math.random() * 0.05).toFixed(2));
-      setPing((prev) => Math.floor(45 + Math.random() * 8));
+      setSimFps(() => +(44.4 + Math.random() * 0.6).toFixed(1));
+      setTimeDilation(() => +(0.994 + Math.random() * 0.006).toFixed(3));
+      setPacketLoss(() => +(Math.random() * 0.05).toFixed(2));
+      setPing(() => Math.floor(45 + Math.random() * 8));
     }, 2500);
     return () => clearInterval(timer);
   }, []);

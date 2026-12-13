@@ -33,7 +33,7 @@ const mockThemeContext = {
     font: "system-ui, sans-serif",
     dfont: "monospace",
   },
-  ink: (bg) => "#ffffff",
+  ink: () => "#ffffff",
   isSweepDesk: false,
 };
 
@@ -77,8 +77,8 @@ function TestWrapper({ children, onStateController }) {
 
   const actions = React.useMemo(
     () => ({
-      sceneDown: vi.fn((e) => setState((s) => ({ ...s, cDrag: true }))),
-      sceneMove: vi.fn((e) =>
+      sceneDown: vi.fn(() => setState((s) => ({ ...s, cDrag: true }))),
+      sceneMove: vi.fn(() =>
         setState((s) => ({ ...s, cHdg: s.cHdg + 10, cPitch: s.cPitch + 5 }))
       ),
       sceneUp: vi.fn(() => setState((s) => ({ ...s, cDrag: false }))),

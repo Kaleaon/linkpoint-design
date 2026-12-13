@@ -5,7 +5,7 @@ import { useFocusTrap } from "./useFocusTrap.js";
 function createMockDOM() {
   const listeners = {};
   const windowMock = {
-    addEventListener: (event, handler, useCapture) => {
+    addEventListener: (event, handler) => {
       listeners[event] = listeners[event] || [];
       listeners[event].push(handler);
     },
@@ -58,7 +58,6 @@ test("useFocusTrap attach and cleanup event listener", () => {
   // We simulate effect execution
   const effect = () => {
     if (!ref.current) return;
-    const previousActiveElement = global.document.activeElement;
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Esc") {

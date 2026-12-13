@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "./Icon.jsx";
@@ -50,7 +50,8 @@ export class GlobalErrorBoundary extends Component {
               flex: "none",
               borderRadius: "12px",
               border: "1px solid var(--err, #FF6C6C)",
-              background: "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
+              background:
+                "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -76,7 +77,7 @@ export class GlobalErrorBoundary extends Component {
               // bgs (7/37 below 4.5). V.ink2 arrives as a prop from
               // ScreenBody (the boundary is a class, no hooks); fallback
               // is the default palette's ink2.
-              color: this.props.ink2 || "#A7C8BC",
+              color: this.props.ink2 || "var(--ink2, #A7C8BC)",
             }}
           >
             {this.state.error?.message ||

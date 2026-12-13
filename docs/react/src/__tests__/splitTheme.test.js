@@ -157,7 +157,7 @@ describe("Split Theme Context Architecture", () => {
     let compositeComponentRenders = 0;
 
     function TokenComponent() {
-      const { V, t } = useThemeTokens();
+      const { t } = useThemeTokens();
       tokenComponentRenders++;
       return React.createElement("div", null, `Token: ${t.font}`);
     }
@@ -169,7 +169,7 @@ describe("Split Theme Context Architecture", () => {
     }
 
     function CompositeComponent() {
-      const { V, scr } = useTheme();
+      const { scr } = useTheme();
       compositeComponentRenders++;
       return React.createElement("div", null, `Composite: ${scr}`);
     }
@@ -347,9 +347,7 @@ describe("Split Theme Context Architecture", () => {
       "--ktheme-font-size-small"
     );
     // D63: base/h1 are downstream-minted rungs (BlockKeypad live fallbacks).
-    expect(tokens.typography.fontSizeBase).toContain(
-      "--ktheme-font-size-base"
-    );
+    expect(tokens.typography.fontSizeBase).toContain("--ktheme-font-size-base");
     expect(tokens.typography.fontSizeH1).toContain("--ktheme-font-size-h1");
     expect(tokens.typography.fontWeightBold).toContain(
       "--ktheme-font-weight-bold"

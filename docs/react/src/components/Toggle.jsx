@@ -1,4 +1,3 @@
-import React from "react";
 import FormSwitch from "./FormSwitch.jsx";
 
 // Refactored Toggle component using standard FormSwitch control.

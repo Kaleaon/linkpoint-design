@@ -22,7 +22,7 @@ export function useTabNavigation({
   ariaLabel,
   baseId: explicitBaseId,
 }) {
-  const reactId = typeof useId === "function" ? useId() : null;
+  const reactId = useId();
   const [fallbackId] = useState(() => {
     navIdCounter += 1;
     return `tabnav-${navIdCounter}`;

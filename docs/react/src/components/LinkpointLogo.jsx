@@ -1,4 +1,3 @@
-import React from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { CRYSTAL } from "./linkpointCrystal.js";
 

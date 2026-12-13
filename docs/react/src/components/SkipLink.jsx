@@ -3,7 +3,7 @@ export default function SkipLink({
   label = "Skip to main content",
   className = "skip-link",
 }) {
-  const handleClick = (e) => {
+  const handleClick = () => {
     const target = document.getElementById(targetId);
     if (target) {
       target.focus();

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
@@ -354,7 +354,8 @@ export default function Inventory() {
               color: V.ink2,
             }}
           >
-            No inventory items match '{(state.invFilterQuery || "").trim()}'
+            No inventory items match &apos;{(state.invFilterQuery || "").trim()}
+            &apos;
           </div>
         ) : (
           nodes.map((n) => {
@@ -410,18 +411,27 @@ export default function Inventory() {
                   <Icon
                     name={n.isSelected ? "check-square" : "square"}
                     size={16}
-                    style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
+                    style={{
+                      color: n.isSelected ? V.onpriC : V.pri,
+                      flexShrink: 0,
+                    }}
                   />
                 )}
                 <Icon
                   name={n.chev}
                   size={16}
-                  style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
+                  style={{
+                    color: n.isSelected ? V.onpriC : V.pri,
+                    flexShrink: 0,
+                  }}
                 />
                 <Icon
                   name={n.icon}
                   size={16}
-                  style={{ color: n.isSelected ? V.onpriC : V.sec2, flexShrink: 0 }}
+                  style={{
+                    color: n.isSelected ? V.onpriC : V.sec2,
+                    flexShrink: 0,
+                  }}
                 />
                 <span
                   style={{

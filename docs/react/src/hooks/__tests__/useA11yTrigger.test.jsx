@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import React from "react";
 import useA11yTrigger from "../useA11yTrigger.js";
 
 function TestComponent({ onClick, onKeyDown, options = {} }) {
@@ -36,10 +35,10 @@ describe("useA11yTrigger hook", () => {
     const { getByTestId } = render(<TestComponent onClick={handleClick} />);
     const el = getByTestId("trigger-el");
 
-    const enterEvent = fireEvent.keyDown(el, { key: "Enter" });
+    fireEvent.keyDown(el, { key: "Enter" });
     expect(handleClick).toHaveBeenCalledTimes(1);
 
-    const spaceEvent = fireEvent.keyDown(el, { key: " " });
+    fireEvent.keyDown(el, { key: " " });
     expect(handleClick).toHaveBeenCalledTimes(2);
   });
 

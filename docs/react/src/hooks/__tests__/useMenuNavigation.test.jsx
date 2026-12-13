@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom";
-import { render, screen, fireEvent, act } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { useMenuNavigation } from "../useMenuNavigation.js";
 
 const sampleMenus = [
@@ -42,7 +41,6 @@ function TestMenubar({
     getHeaderProps,
     getDropdownProps,
     getItemProps,
-    focusedMenuIndex,
     openMenu,
   } = useMenuNavigation({
     menus,
