@@ -186,8 +186,9 @@ describe("Metro & LCARS Theme JSON Audit", () => {
   it("metro-cyan.json enforces single-accent cyan discipline without competing hues", () => {
     const theme = loadThemeJson("metro-cyan.json");
     const cs = theme.colorScheme;
-    expect(cs.primary.toUpperCase()).toBe("#00AEEF");
-    // Secondary and tertiary should be cool neutrals, not competing green/blue
+    expect(cs.primary.toUpperCase()).toBe("#00E5CC");
+    expect(cs.primary.toUpperCase()).not.toBe("#00AEEF");
+    // Secondary and tertiary should stay within the cyan-teal accent family, not competing green/blue
     expect(cs.secondary.toUpperCase()).not.toBe("#00CC6A");
     expect(cs.tertiary.toUpperCase()).not.toBe("#2D89EF");
   });
