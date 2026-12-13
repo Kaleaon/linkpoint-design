@@ -340,12 +340,22 @@ describe("Split Theme Context Architecture", () => {
     );
 
     // Action button styles include tactile bevel and glossy sheen treatments
-    const bevelBtn = actionButtonStyle(V, "Helvetica", { primary: true }, "bevel");
+    const bevelBtn = actionButtonStyle(
+      V,
+      "Helvetica",
+      { primary: true },
+      "bevel"
+    );
     expect(bevelBtn.backgroundColor).toBe(V.pri);
     expect(bevelBtn.backgroundImage).toContain("linear-gradient");
     expect(bevelBtn.backdropFilter).toBeUndefined();
 
-    const glossBtn = actionButtonStyle(V, "Nunito Sans", { primary: true }, "gloss");
+    const glossBtn = actionButtonStyle(
+      V,
+      "Nunito Sans",
+      { primary: true },
+      "gloss"
+    );
     expect(glossBtn.backgroundColor).toBe(V.pri);
     expect(glossBtn.backgroundImage).toContain("linear-gradient");
   });
@@ -411,9 +421,7 @@ describe("Split Theme Context Architecture", () => {
       "--ktheme-font-size-small"
     );
     // D63: base/h1 are downstream-minted rungs (BlockKeypad live fallbacks).
-    expect(tokens.typography.fontSizeBase).toContain(
-      "--ktheme-font-size-base"
-    );
+    expect(tokens.typography.fontSizeBase).toContain("--ktheme-font-size-base");
     expect(tokens.typography.fontSizeH1).toContain("--ktheme-font-size-h1");
     expect(tokens.typography.fontWeightBold).toContain(
       "--ktheme-font-weight-bold"
