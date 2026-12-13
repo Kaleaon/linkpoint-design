@@ -34,3 +34,12 @@ The repository utilizes automated sync workflows (`.github/workflows/sync-react-
    ```bash
    python3 tools/sync_todos.py
    ```
+
+### Local Build & Validation Commands
+
+Run the React production bundle build and dialog keyboard accessibility checks locally:
+
+```bash
+npm run build
+npm run test:dialog
+```
