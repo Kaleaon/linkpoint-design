@@ -22,10 +22,7 @@ const ROOT = path.resolve(__dirname, "..");
 
 const DOCS_DIR = path.join(ROOT, "docs");
 const OVERLAY_PATH = path.join(ROOT, "scripts/theme-catalog-overlay.json");
-const REACT_PALETTES_PATH = path.join(
-  ROOT,
-  "docs/react/src/theme/palettes.js"
-);
+const REACT_PALETTES_PATH = path.join(ROOT, "docs/react/src/theme/palettes.js");
 const VANILLA_HTML_PATH = path.join(ROOT, "docs/index.html");
 
 const NON_PALETTE_JSONS = new Set([
@@ -242,14 +239,20 @@ function formatReactPalettes(existingSource, entries, families) {
       .map(([k, v]) => `      ${k}: ${JSON.stringify(v)},`)
       .join("\n");
     const lightArg = entry.light ? ",\n    true" : "";
-    return `  ${entry.key}: mkPal(\n    ${JSON.stringify(entry.name)},\n    {\n${colorLines}\n    },\n    ${JSON.stringify(entry.note)}${lightArg}\n  ),`;
+    return `  ${entry.key}: mkPal(\n    ${JSON.stringify(
+      entry.name
+    )},\n    {\n${colorLines}\n    },\n    ${JSON.stringify(
+      entry.note
+    )}${lightArg}\n  ),`;
   });
 
   const famBlocks = families.map((fam) => {
     const keysLines = fam.keys
       .map((k) => `      ${JSON.stringify(k)},`)
       .join("\n");
-    return `  {\n    name: ${JSON.stringify(fam.name)},\n    keys: [\n${keysLines}\n    ],\n  },`;
+    return `  {\n    name: ${JSON.stringify(
+      fam.name
+    )},\n    keys: [\n${keysLines}\n    ],\n  },`;
   });
 
   return (
@@ -275,7 +278,9 @@ function formatVanillaHtml(existingHtml, entries, families) {
       .map(([k, v]) => `${k}:${JSON.stringify(v)}`)
       .join(", ");
     const lightSuffix = entry.light ? ", true" : "";
-    return `        ${entry.key}: mkPal(${JSON.stringify(entry.name)}, { ${pairs} }, ${JSON.stringify(entry.note)}${lightSuffix}),`;
+    return `        ${entry.key}: mkPal(${JSON.stringify(
+      entry.name
+    )}, { ${pairs} }, ${JSON.stringify(entry.note)}${lightSuffix}),`;
   });
 
   const maxNameLen = Math.max(
