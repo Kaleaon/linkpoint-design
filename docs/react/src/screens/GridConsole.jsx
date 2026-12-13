@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import FormInput from "../components/FormInput.jsx";
+import Icon from "../components/Icon.jsx";
 
 export default function GridConsole() {
   const { state, actions } = useApp();
@@ -184,36 +185,139 @@ export default function GridConsole() {
           fontFamily: "var(--ktheme-font, 'JetBrains Mono', monospace)",
         }}
       >
-        {logs.map((cl, i) => {
-          let col = "var(--ktheme-ink2)";
-          if (cl.level === "INFO") col = "var(--ktheme-pri)";
-          if (cl.level === "WARN") col = "var(--ktheme-warn)";
-          if (cl.level === "ERROR" || cl.level === "FATAL")
-            col = "var(--ktheme-err)";
-          return (
+        {logs.length === 0 ? (
+          <div
+            data-testid="console-empty-state"
+            role="status"
+            aria-live="polite"
+            style={{
+              minHeight: "320px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "12px",
+              padding: "24px 16px",
+              textAlign: "center",
+              boxSizing: "border-box",
+            }}
+          >
             <div
-              key={i}
               style={{
-                font: "400 11px/1.5 var(--ktheme-font, system-ui, sans-serif)",
-                color: col,
+                width: "48px",
+                height: "48px",
+                borderRadius: "var(--ktheme-rp)",
+                border: "1px solid var(--ktheme-outv)",
+                background: "var(--ktheme-surf2)",
                 display: "flex",
-                flexWrap: "wrap",
-                gap: "8px",
-                padding: "2px 0",
-                borderBottom: "1px solid var(--ktheme-surf2)",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "var(--ktheme-pri)",
               }}
             >
-              <span style={{ flex: "none", color: V.muted || V.ink2 }}>[{cl.ts}]</span>
-              <span style={{ fontWeight: 700, flex: "none", width: "52px" }}>
-                {cl.level}
-              </span>
-              <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
-                {cl.tag}
-              </span>
-              <span style={{ flex: "1 1 100px", minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
+              <Icon
+                name={totalCount > 0 ? "search-x" : "terminal"}
+                size={22}
+              />
             </div>
-          );
-        })}
+            <div
+              style={{
+                font: "700 13px/1.3 var(--ktheme-font, system-ui, sans-serif)",
+                letterSpacing: "0.08em",
+                color: "var(--ktheme-ink)",
+              }}
+            >
+              {totalCount > 0 ? "NO MATCHING LOGS" : "CONSOLE BUFFER EMPTY"}
+            </div>
+            <div
+              style={{
+                maxWidth: "320px",
+                font: "400 12px/1.6 var(--ktheme-font, system-ui, sans-serif)",
+                color: "var(--ktheme-ink2)",
+              }}
+            >
+              {totalCount > 0
+                ? `No log entries match "${state.consoleQuery}". Clear the active filter to inspect all ${totalCount} buffered entries.`
+                : "No grid console logs are currently buffered. Restore the initial session logs to inspect simulator activity."}
+            </div>
+            {totalCount > 0 ? (
+              <KInteractive
+                onClick={() => actions.setConsoleQuery?.("")}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 18px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  border: "1px solid var(--ktheme-outv)",
+                  borderRadius: "var(--ktheme-rs)",
+                  background: "var(--ktheme-surf2)",
+                  font: "700 11px/1 var(--ktheme-font, system-ui, sans-serif)",
+                  letterSpacing: "0.12em",
+                  color: "var(--ktheme-pri)",
+                  cursor: "pointer",
+                }}
+                label="Clear filter"
+              >
+                CLEAR FILTER
+              </KInteractive>
+            ) : (
+              <KInteractive
+                onClick={() => actions.restoreConsoleLogs?.()}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 18px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  border: "1px solid var(--ktheme-outv)",
+                  borderRadius: "var(--ktheme-rs)",
+                  background: "var(--ktheme-surf2)",
+                  font: "700 11px/1 var(--ktheme-font, system-ui, sans-serif)",
+                  letterSpacing: "0.12em",
+                  color: "var(--ktheme-pri)",
+                  cursor: "pointer",
+                }}
+                label="Restore console logs"
+              >
+                RESTORE LOGS
+              </KInteractive>
+            )}
+          </div>
+        ) : (
+          logs.map((cl, i) => {
+            let col = "var(--ktheme-ink2)";
+            if (cl.level === "INFO") col = "var(--ktheme-pri)";
+            if (cl.level === "WARN") col = "var(--ktheme-warn)";
+            if (cl.level === "ERROR" || cl.level === "FATAL")
+              col = "var(--ktheme-err)";
+            return (
+              <div
+                key={i}
+                style={{
+                  font: "400 11px/1.5 var(--ktheme-font, system-ui, sans-serif)",
+                  color: col,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                  padding: "2px 0",
+                  borderBottom: "1px solid var(--ktheme-surf2)",
+                }}
+              >
+                <span style={{ flex: "none", color: V.muted || V.ink2 }}>[{cl.ts}]</span>
+                <span style={{ fontWeight: 700, flex: "none", width: "52px" }}>
+                  {cl.level}
+                </span>
+                <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
+                  {cl.tag}
+                </span>
+                <span style={{ flex: "1 1 100px", minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );
