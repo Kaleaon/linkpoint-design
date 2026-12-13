@@ -43,6 +43,52 @@ export function formatDocumentTitle(screenName) {
 }
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
+export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
+
+const DEFAULT_TOGGLES = {
+  largeType: false,
+  push: true,
+  voice: true,
+  chatCmds: true,
+  autoresponse: true,
+  rlv: false,
+  shadows: false,
+  battery: true,
+  timestamps: true,
+  imLogs: true,
+  mediaAuto: false,
+  showOnline: true,
+  typingSent: true,
+  cacheOnExit: false,
+};
+
+const DEFAULT_PREFS = {
+  draw: "96 m",
+  quality: "Balanced",
+  fps: "60 fps",
+  complexity: "80 000",
+  volume: "70%",
+  translate: "Off",
+  maturity: "Moderate",
+  bandwidth: "1 500 kbps",
+  cacheLimit: 512,
+  cacheLoc: "Internal storage",
+  telemetryVerbosity: "simple",
+};
+
+function readSavedPreferences() {
+  try {
+    const raw = localStorage.getItem(LINKPOINT_PREFS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+    /* ignore storage or parse error */
+  }
+  return null;
+}
 
 export const obscureToken = (plainText) => {
   if (!plainText) return "";
@@ -106,7 +152,10 @@ export function useAppState() {
   const [device, setDevice] = useState(deviceForViewport);
   const [screen, setScreen] = useState("Chat");
   const [dialog, setDialog] = useState(null);
-  const [dense, setDense] = useState(false);
+  const [dense, setDense] = useState(() => {
+    const saved = readSavedPreferences();
+    return typeof saved?.dense === "boolean" ? saved.dense : false;
+  });
   const [tabs, setTabs] = useState({
     Chat: "LOCAL",
     Friends: "ALL",
@@ -136,45 +185,46 @@ export function useAppState() {
   const [chatSent, setChatSent] = useState({});
   const [chatTyping, setChatTyping] = useState(false);
   const [chatTypingWho, setChatTypingWho] = useState("");
-  const [toggles, setToggles] = useState({
-    largeType: false,
-    push: true,
-    voice: true,
-    chatCmds: true,
-    autoresponse: true,
-    rlv: false,
-    shadows: false,
-    battery: true,
-    timestamps: true,
-    imLogs: true,
-    mediaAuto: false,
-    showOnline: true,
-    typingSent: true,
-    cacheOnExit: false,
+  const [toggles, setToggles] = useState(() => {
+    const saved = readSavedPreferences();
+    const savedToggles =
+      saved?.toggles &&
+      typeof saved.toggles === "object" &&
+      !Array.isArray(saved.toggles)
+        ? saved.toggles
+        : null;
+    return savedToggles
+      ? { ...DEFAULT_TOGGLES, ...savedToggles }
+      : { ...DEFAULT_TOGGLES };
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
   const [prefs, setPrefs] = useState(() => {
-    let savedVerbosity = "simple";
-    try {
-      const val = localStorage.getItem("telemetryVerbosity");
-      if (val === "simple" || val === "advanced") {
-        savedVerbosity = val;
+    const saved = readSavedPreferences();
+    const savedPrefs =
+      saved?.prefs &&
+      typeof saved.prefs === "object" &&
+      !Array.isArray(saved.prefs)
+        ? saved.prefs
+        : null;
+    let savedVerbosity =
+      savedPrefs?.telemetryVerbosity === "simple" ||
+      savedPrefs?.telemetryVerbosity === "advanced"
+        ? savedPrefs.telemetryVerbosity
+        : "simple";
+    if (!savedPrefs?.telemetryVerbosity) {
+      try {
+        const val = localStorage.getItem("telemetryVerbosity");
+        if (val === "simple" || val === "advanced") {
+          savedVerbosity = val;
+        }
+      } catch {
+        /* ignore storage error */
       }
-    } catch {
-      /* ignore storage error */
     }
     return {
-      draw: "96 m",
-      quality: "Balanced",
-      fps: "60 fps",
-      complexity: "80 000",
-      volume: "70%",
-      translate: "Off",
-      maturity: "Moderate",
-      bandwidth: "1 500 kbps",
-      cacheLimit: 512,
-      cacheLoc: "Internal storage",
+      ...DEFAULT_PREFS,
+      ...(savedPrefs || {}),
       telemetryVerbosity: savedVerbosity,
     };
   });
@@ -841,6 +891,32 @@ export function useAppState() {
     },
     [loginMode, notify]
   );
+  const teleportToAvatar = useCallback(
+    (avatarName) => {
+      if (loginMode === "offline") {
+        notify("Cannot teleport to avatar while offline");
+        return;
+      }
+      notify(`Teleporting to avatar ${avatarName || "resident"}…`);
+    },
+    [loginMode, notify]
+  );
+  const savePreferences = useCallback(() => {
+    try {
+      localStorage.setItem(
+        LINKPOINT_PREFS_KEY,
+        JSON.stringify({ prefs, toggles, dense })
+      );
+      if (prefs.telemetryVerbosity) {
+        localStorage.setItem("telemetryVerbosity", prefs.telemetryVerbosity);
+      }
+      notify("Preferences saved to local storage");
+      return true;
+    } catch {
+      notify("Unable to save preferences: browser storage unavailable");
+      return false;
+    }
+  }, [prefs, toggles, dense, notify]);
   const sendChat = useCallback((channelKey, replier, text) => {
     // Ported from the mockup's sendChat(channelKey, replier) (index.html:2320):
     // plain Enter sends (composeKeyDown, index.html:3583). The "⌘↩ sends"
@@ -2151,6 +2227,8 @@ export function useAppState() {
       respondLure,
       sendChat,
       teleportToRegion,
+      teleportToAvatar,
+      savePreferences,
       saveLandmark,
       cycleLayout,
       cyclePalette,

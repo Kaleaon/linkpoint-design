@@ -14,6 +14,12 @@ export default function Settings() {
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("GRAPHICS");
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+
+  const handleSavePreferences = () => {
+    const ok = actions.savePreferences();
+    setSaveError(ok === false);
+  };
 
   const actBtn = (primary = false) => ({
     minHeight: "44px",
@@ -115,7 +121,7 @@ export default function Settings() {
 
         <KInteractive
           as="button"
-          onClick={() => actions.notify("Preferences saved to local storage")}
+          onClick={handleSavePreferences}
           style={actBtn(true)}
           aria-label="Save preferences"
         >
@@ -123,6 +129,29 @@ export default function Settings() {
           <span>SAVE CHANGES</span>
         </KInteractive>
       </div>
+
+      {saveError && (
+        <div
+          role="alert"
+          style={{
+            padding: "10px 12px",
+            borderRadius: bleed ? 0 : V.rs,
+            background: V.surf2,
+            border: "1px solid " + (V.err || "var(--err)"),
+            color: V.err || "var(--err)",
+            font: "600 11.5px/1.3 " + t.font,
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          }}
+        >
+          <Icon name="alert-triangle" size={15} />
+          <span>
+            Unable to save preferences to browser storage. Changes remain active
+            for this session only.
+          </span>
+        </div>
+      )}
 
       {/* Category Pills */}
       <div
