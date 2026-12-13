@@ -36,7 +36,10 @@ import World3D from "../screens/World3D.jsx";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCREENS_DIR = path.resolve(__dirname, "../screens");
-const SCREEN_BODY_PATH = path.resolve(__dirname, "../components/ScreenBody.jsx");
+const SCREEN_BODY_PATH = path.resolve(
+  __dirname,
+  "../components/ScreenBody.jsx"
+);
 
 function LayoutSetter({ layoutId, children }) {
   const { actions } = useApp();
@@ -75,7 +78,13 @@ describe("Shared layout surface primitives contract", () => {
       const tokens = getTokens("retro_os");
       expect(tokens.layoutId).toBe("retro_os");
       expect(tokens.V.layoutId).toBe("retro_os");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.borderRadius).toBe("0px");
       expect(s.borderTopWidth).toBe("2px");
       expect(s.borderLeftWidth).toBe("2px");
@@ -86,14 +95,26 @@ describe("Shared layout surface primitives contract", () => {
 
     it("applies chamfered clip-path on cyberpunk", () => {
       const tokens = getTokens("cyberpunk");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.clipPath).toContain("polygon(");
       expect(s.borderRadius).toBe("0px");
     });
 
     it("applies flat left-accent tiles on metro", () => {
       const tokens = getTokens("metro");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.borderLeftWidth).toBe("4px");
       expect(s.borderTopStyle).toBe("none");
       expect(s.borderRadius).toBe("0px");
@@ -101,14 +122,26 @@ describe("Shared layout surface primitives contract", () => {
 
     it("applies left accent cap on lcars", () => {
       const tokens = getTokens("lcars");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.borderLeftWidth).toBe("10px");
       expect(s.borderLeftStyle).toBe("solid");
     });
 
     it("applies hairline top rule on swiss", () => {
       const tokens = getTokens("swiss");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.borderTopWidth).toBe("1px");
       expect(s.borderTopStyle).toBe("solid");
       expect(s.borderBottomStyle).toBe("none");
@@ -117,13 +150,25 @@ describe("Shared layout surface primitives contract", () => {
 
     it("applies tonal borderless surface on material3", () => {
       const tokens = getTokens("material3");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.border).toBe("none");
     });
 
     it("applies quiet editorial bottom rule on press", () => {
       const tokens = getTokens("press");
-      const s = panelLook(tokens.V, tokens.LK, tokens.pad, undefined, tokens.layoutId);
+      const s = panelLook(
+        tokens.V,
+        tokens.LK,
+        tokens.pad,
+        undefined,
+        tokens.layoutId
+      );
       expect(s.borderBottomWidth).toBe("1px");
       expect(s.borderBottomStyle).toBe("solid");
       expect(s.borderTopStyle).toBe("none");
@@ -148,14 +193,18 @@ describe("Shared layout surface primitives contract", () => {
       "%s renders raised 2px bevel SurfacePanels and retro-bevel-btn ActionButtons",
       (_name, element) => {
         const { container } = renderWithLayout("retro_os", element);
-        const panels = container.querySelectorAll('[data-surface-panel="true"]');
+        const panels = container.querySelectorAll(
+          '[data-surface-panel="true"]'
+        );
         expect(panels.length).toBeGreaterThan(0);
         const firstPanel = panels[0];
         expect(firstPanel.style.borderRadius).toBe("0px");
         expect(firstPanel.style.borderTopWidth).toBe("2px");
         expect(firstPanel.style.borderBottomWidth).toBe("2px");
 
-        const buttons = container.querySelectorAll('[data-action-button="true"]');
+        const buttons = container.querySelectorAll(
+          '[data-action-button="true"]'
+        );
         expect(buttons.length).toBeGreaterThan(0);
         buttons.forEach((btn) => {
           expect(btn.classList.contains("retro-bevel-btn")).toBe(true);

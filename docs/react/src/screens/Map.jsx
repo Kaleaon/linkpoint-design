@@ -214,7 +214,12 @@ export default function Map() {
   };
 
   return (
-    <ScreenContainer fullBleed padding={0} gap={0} style={{ overflow: "hidden" }}>
+    <ScreenContainer
+      fullBleed
+      padding={0}
+      gap={0}
+      style={{ overflow: "hidden" }}
+    >
       <SurfacePanel
         pad="0"
         style={mapBoxStyle}

@@ -1891,9 +1891,7 @@ export function World3DActionBar() {
             flexDirection: "column",
             gap: "3px",
             padding: "4px 6px",
-            ...(a.active
-              ? { background: V.priC, color: V.onpriC }
-              : null),
+            ...(a.active ? { background: V.priC, color: V.onpriC } : null),
           }}
         >
           <Icon

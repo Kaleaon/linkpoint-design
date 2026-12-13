@@ -148,9 +148,7 @@ export default function OfflineGrid() {
 
       {(state.recoveryState !== "idle" || !isRunning) && (
         <SurfacePanel
-          accent={
-            state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri
-          }
+          accent={state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri}
           pad="14px"
           style={{
             background: V.surf2,
@@ -272,11 +270,7 @@ export default function OfflineGrid() {
       )}
 
       {state.offlineAccountModal && (
-        <SurfacePanel
-          accent={V.pri}
-          pad="14px"
-          style={{ background: V.surf2 }}
-        >
+        <SurfacePanel accent={V.pri} pad="14px" style={{ background: V.surf2 }}>
           <Heading
             level={3}
             style={{

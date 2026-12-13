@@ -32,7 +32,7 @@ export const ScreenContainer = React.forwardRef(function ScreenContainer(
         ? "0 12px 18px 0"
         : "2px 16px 18px";
 
-  const resolvedGap = gap !== undefined ? gap : LK.gap ?? "8px";
+  const resolvedGap = gap !== undefined ? gap : (LK.gap ?? "8px");
   const resolvedMaxWidth = fullBleed ? "none" : LK.measure || "none";
 
   const containerStyle = {

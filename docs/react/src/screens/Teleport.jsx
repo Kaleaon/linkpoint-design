@@ -317,11 +317,7 @@ export default function Teleport() {
             <span>KEYPAD COORDS</span>
           </ActionButton>
 
-          <ActionButton
-            primary
-            type="submit"
-            aria-label="Teleport to SLURL"
-          >
+          <ActionButton primary type="submit" aria-label="Teleport to SLURL">
             <Icon name="send" size={13} />
             <span>RESOLVE &amp; TELEPORT</span>
           </ActionButton>

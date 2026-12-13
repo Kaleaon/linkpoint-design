@@ -68,10 +68,11 @@ export default function GridConsole() {
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
               font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              background:
-                errorCount > 0 ? V.err : "var(--ktheme-surf2)",
+              background: errorCount > 0 ? V.err : "var(--ktheme-surf2)",
               color:
-                errorCount > 0 ? V.onerr || "var(--onerr, #fff)" : "var(--ktheme-ink2)",
+                errorCount > 0
+                  ? V.onerr || "var(--onerr, #fff)"
+                  : "var(--ktheme-ink2)",
             }}
           >
             ERRORS: {errorCount}
@@ -102,10 +103,7 @@ export default function GridConsole() {
               font: "400 11px/1 var(--ktheme-font, system-ui, sans-serif)",
             }}
           />
-          <ActionButton
-            onClick={actions.copyConsoleLogs}
-            label="Copy logs"
-          >
+          <ActionButton onClick={actions.copyConsoleLogs} label="Copy logs">
             COPY
           </ActionButton>
           <ActionButton
@@ -153,14 +151,24 @@ export default function GridConsole() {
                 borderBottom: "1px solid var(--ktheme-surf2)",
               }}
             >
-              <span style={{ flex: "none", color: V.muted || V.ink2 }}>[{cl.ts}]</span>
+              <span style={{ flex: "none", color: V.muted || V.ink2 }}>
+                [{cl.ts}]
+              </span>
               <span style={{ fontWeight: 700, flex: "none", width: "52px" }}>
                 {cl.level}
               </span>
               <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
                 {cl.tag}
               </span>
-              <span style={{ flex: "1 1 100px", minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
+              <span
+                style={{
+                  flex: "1 1 100px",
+                  minWidth: "0",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {cl.msg}
+              </span>
             </div>
           );
         })}

@@ -526,9 +526,7 @@ export default function Settings() {
                 paddingTop: "10px",
               }}
             >
-              <ActionButton
-                onClick={() => actions.setScreen("Cache")}
-              >
+              <ActionButton onClick={() => actions.setScreen("Cache")}>
                 <Icon name="hard-drive" size={13} />
                 <span>OPEN ADVANCED CACHE MANAGER...</span>
               </ActionButton>

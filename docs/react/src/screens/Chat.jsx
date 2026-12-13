@@ -168,7 +168,11 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             as="button"
             compact
             variant={isSaved ? "primary" : "default"}
-            label={isSaved ? "Landmark saved" : `Save landmark ${slurlData.regionName}`}
+            label={
+              isSaved
+                ? "Landmark saved"
+                : `Save landmark ${slurlData.regionName}`
+            }
             onClick={() => actions.saveLandmark(slurlData.regionName)}
             style={{
               flex: "none",
@@ -321,8 +325,7 @@ export default function Chat() {
     curTab === "IM"
       ? activeChip
       : curTab === "GROUP"
-        ? (source.find((m) => !m.me && !m.sys) || {}).sender ||
-          "Marlowe Quill"
+        ? (source.find((m) => !m.me && !m.sys) || {}).sender || "Marlowe Quill"
         : "Nyx Vaher";
   const messages = source.concat(state.chatSent?.[channelKey] || []);
 
@@ -504,109 +507,111 @@ export default function Chat() {
         >
           <ScreenContainer
             padding={bleed ? 0 : "8px 12px"}
-            gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
+            gap={bleed ? C.gap + "px" : (LK?.gap ?? "6px")}
             style={{ background: bleed ? V.bg : undefined }}
           >
-          {messages.map((m, i) => {
-            const acc = m.sys ? V.info : m.me ? V.pri : V.sec2;
-            const align = bleed
-              ? { display: "flex", width: "100%" }
-              : {
-                  ...wrapBase,
-                  ...(m.me ? { justifyContent: "flex-end" } : null),
-                };
-            const bubbleStyle = bleed
-              ? {
-                  flex: 1,
-                  minWidth: 0,
-                  overflow: "hidden",
-                }
-              : {
-                  maxWidth: "88%",
-                  ...(m.me
-                    ? { background: V.priC }
-                    : m.sys
-                      ? {
-                          background: "transparent",
-                          borderStyle: "dashed",
-                        }
-                      : null),
-                };
-            const headStyle = bleed
-              ? {
-                  font: "400 10px/1.3 " + t.font,
-                  color: acc,
-                  letterSpacing: ".06em",
-                  marginBottom: "3px",
-                }
-              : {
-                  ...headBase,
-                  ...(m.sys
-                    ? { color: V.info }
-                    : m.me
-                      ? { color: V.onpriC }
-                      : null),
-                };
-            const textStyle = bleed
-              ? { ...textBase, ...(m.sys ? { color: V.info } : null) }
-              : {
-                  ...textBase,
-                  ...(m.sys
-                    ? { color: V.info }
-                    : m.me
-                      ? { color: V.onpriC }
-                      : null),
-                };
+            {messages.map((m, i) => {
+              const acc = m.sys ? V.info : m.me ? V.pri : V.sec2;
+              const align = bleed
+                ? { display: "flex", width: "100%" }
+                : {
+                    ...wrapBase,
+                    ...(m.me ? { justifyContent: "flex-end" } : null),
+                  };
+              const bubbleStyle = bleed
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: "hidden",
+                  }
+                : {
+                    maxWidth: "88%",
+                    ...(m.me
+                      ? { background: V.priC }
+                      : m.sys
+                        ? {
+                            background: "transparent",
+                            borderStyle: "dashed",
+                          }
+                        : null),
+                  };
+              const headStyle = bleed
+                ? {
+                    font: "400 10px/1.3 " + t.font,
+                    color: acc,
+                    letterSpacing: ".06em",
+                    marginBottom: "3px",
+                  }
+                : {
+                    ...headBase,
+                    ...(m.sys
+                      ? { color: V.info }
+                      : m.me
+                        ? { color: V.onpriC }
+                        : null),
+                  };
+              const textStyle = bleed
+                ? { ...textBase, ...(m.sys ? { color: V.info } : null) }
+                : {
+                    ...textBase,
+                    ...(m.sys
+                      ? { color: V.info }
+                      : m.me
+                        ? { color: V.onpriC }
+                        : null),
+                  };
 
-            const slurlData = parseSlurl(m.text, m.linkUrl, m.linkTitle);
+              const slurlData = parseSlurl(m.text, m.linkUrl, m.linkTitle);
 
-            return (
-              <div key={i} style={align}>
-                <SurfacePanel
-                  accent={bleed ? acc : m.me ? V.pri : m.sys ? V.info : undefined}
-                  pad={bleed ? pad + " 12px " + pad + " 10px" : "8px 10px"}
-                  style={bubbleStyle}
-                >
-                  <div style={headStyle}>
-                    [{m.ts}] {m.sender}
-                  </div>
-                  <div style={textStyle}>{m.text}</div>
+              return (
+                <div key={i} style={align}>
+                  <SurfacePanel
+                    accent={
+                      bleed ? acc : m.me ? V.pri : m.sys ? V.info : undefined
+                    }
+                    pad={bleed ? pad + " 12px " + pad + " 10px" : "8px 10px"}
+                    style={bubbleStyle}
+                  >
+                    <div style={headStyle}>
+                      [{m.ts}] {m.sender}
+                    </div>
+                    <div style={textStyle}>{m.text}</div>
 
-                  {m.isLure ? (
-                    <LureCard
-                      msg={m}
-                      state={state}
-                      actions={actions}
-                      V={V}
-                      t={t}
-                    />
-                  ) : slurlData ? (
-                    <LandmarkCard
-                      slurlData={slurlData}
-                      state={state}
-                      actions={actions}
-                      V={V}
-                      t={t}
-                    />
-                  ) : null}
-                </SurfacePanel>
+                    {m.isLure ? (
+                      <LureCard
+                        msg={m}
+                        state={state}
+                        actions={actions}
+                        V={V}
+                        t={t}
+                      />
+                    ) : slurlData ? (
+                      <LandmarkCard
+                        slurlData={slurlData}
+                        state={state}
+                        actions={actions}
+                        V={V}
+                        t={t}
+                      />
+                    ) : null}
+                  </SurfacePanel>
+                </div>
+              );
+            })}
+            {state.chatTyping ? (
+              <div
+                style={{
+                  font: "400 12px/1.4 " + t.font,
+                  color: V.ink2,
+                  padding: bleed ? "6px 10px" : "4px 2px",
+                }}
+              >
+                &gt; {state.chatTypingWho} is typing
+                <span style={{ animation: "blink 1s steps(1) infinite" }}>
+                  _
+                </span>
               </div>
-            );
-          })}
-          {state.chatTyping ? (
-            <div
-              style={{
-                font: "400 12px/1.4 " + t.font,
-                color: V.ink2,
-                padding: bleed ? "6px 10px" : "4px 2px",
-              }}
-            >
-              &gt; {state.chatTypingWho} is typing
-              <span style={{ animation: "blink 1s steps(1) infinite" }}>
-                _
-              </span>
-            </div>
-          ) : null}
+            ) : null}
           </ScreenContainer>
         </TabPanel>
 

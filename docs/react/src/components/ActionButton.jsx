@@ -37,11 +37,7 @@ export const ActionButton = React.forwardRef(function ActionButton(
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
   const LK = ctx?.LK || { card: "box" };
   const layoutId = ctx?.layoutId || V?.layoutId;
-  const resolvedVariant = primary
-    ? "primary"
-    : danger
-      ? "danger"
-      : variant;
+  const resolvedVariant = primary ? "primary" : danger ? "danger" : variant;
   const isRetroOs = (layoutId || V?.layoutId) === "retro_os";
 
   const baseStyle = actionButtonStyle(
