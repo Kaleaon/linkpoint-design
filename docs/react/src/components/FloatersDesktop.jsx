@@ -2,8 +2,8 @@ import { useState, useMemo } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "./FormInput.jsx";
-import { LAYOUTS } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { resolveLayout } from "../theme/layouts.js";
+import { resolvePalette } from "../theme/palettes.js";
 import { FLOATERS, FBAR, CBTN } from "../theme/constants.js";
 import {
   LOCAL_MSGS,
@@ -83,8 +83,8 @@ export default function FloatersDesktop() {
       buildCards({
         state,
         actions,
-        layoutName: LAYOUTS[state.layout].name,
-        paletteName: PALETTES[state.palette].name,
+        layoutName: resolveLayout(state.layout).name,
+        paletteName: resolvePalette(state.palette).name,
       }),
     [
       state.layout,

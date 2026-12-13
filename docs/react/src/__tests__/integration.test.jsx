@@ -1,11 +1,14 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
 import React from "react";
-import { AppContext, AppProvider, useApp } from "../context/AppContext.jsx";
+import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider, useThemeTokens } from "../context/ThemeContext.jsx";
+import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import SystemDialog from "../components/SystemDialog.jsx";
 import FloatersDesktop from "../components/FloatersDesktop.jsx";
-import { EventBus } from "../../../shared/eventBus.js";
+import ScreenBody from "../components/ScreenBody.jsx";
+import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
+import { EventBus, EVENT_BUS_CHANNEL_NAME } from "../../../shared/eventBus.js";
 import { PALETTES } from "../theme/palettes.js";
 import { themeFromPalette } from "../theme/customTheme.js";
 
@@ -273,36 +276,14 @@ describe("Event Bus Integration Tests across React Runtime", () => {
     expect(windowB.actions.getEventBus().getLogs()[0].origin).toBe("remote");
   });
 
-  it("recomputes ThemeProvider tokens when receiving direct EventBus theme intents in an isolated frame", () => {
-    const isolatedBus = new EventBus({ enableBroadcast: false });
-    const staticAppValue = {
-      state: {
-        layout: "terminal",
-        palette: "ink",
-        customTheme: themeFromPalette(PALETTES.ink),
-        dense: false,
-        device: "and",
-        screen: "Chat",
-        cond: "normal",
-      },
-      actions: {
-        getEventBus: () => isolatedBus,
-        cf: () => ({
-          gap: 4,
-          cur: 40,
-          rad: 36,
-          rail: 84,
-          bar: 70,
-          dock: 52,
-          foot: 30,
-          wide: false,
-          availH: 600,
-        }),
-      },
-    };
+  it("recomputes ThemeProvider tokens via single-owner AppProvider when receiving direct EventBus theme intents", () => {
+    globalThis.BroadcastChannel = createMockBroadcastChannel();
+    let exposed = null;
 
-    function IsolatedTokenViewer() {
+    function DirectTokenViewer() {
+      const { actions } = useApp();
       const tokens = useThemeTokens();
+      exposed = { actions, tokens };
       return (
         <div>
           <div data-testid="isolated-pri">{tokens.V.pri}</div>
@@ -312,27 +293,194 @@ describe("Event Bus Integration Tests across React Runtime", () => {
     }
 
     const { getByTestId } = render(
-      <AppContext.Provider value={staticAppValue}>
+      <AppProvider>
         <ThemeProvider>
-          <IsolatedTokenViewer />
+          <DirectTokenViewer />
         </ThemeProvider>
-      </AppContext.Provider>
+      </AppProvider>
     );
 
+    const bus = exposed.actions.getEventBus();
     const initialName = getByTestId("isolated-name").textContent;
     act(() => {
-      isolatedBus.dispatchIntent("SET_PALETTE", { palette: "amber" });
+      bus.dispatchIntent("SET_PALETTE", { palette: "amber" });
     });
     expect(getByTestId("isolated-name").textContent).not.toBe(initialName);
 
     act(() => {
-      isolatedBus.dispatchIntent("SET_THEME_COLOR", {
+      bus.dispatchIntent("SET_THEME_COLOR", {
         key: "pri",
         value: "#00ff88",
       });
     });
     expect(getByTestId("isolated-pri").textContent).toBe("#00ff88");
+  });
 
-    isolatedBus.close();
+  it("normalizes hyphenated Ktheme IDs and rejects unknown remote theme intents over BroadcastChannel in mobile and desktop views", () => {
+    const MockChannel = createMockBroadcastChannel();
+    globalThis.BroadcastChannel = MockChannel;
+    let mobileTab = null;
+    let desktopTab = null;
+
+    function MobileAndDesktopView({ prefix, isDesktop, onExpose }) {
+      const { state, actions } = useApp();
+      const tokens = useThemeTokens();
+      if (onExpose) onExpose({ state, actions, tokens });
+      return (
+        <div>
+          <div data-testid={`${prefix}-layout`}>{state.layout}</div>
+          <div data-testid={`${prefix}-palette`}>{state.palette}</div>
+          {isDesktop ? <FloatersDesktop /> : <ScreenBody />}
+        </div>
+      );
+    }
+
+    const { getByTestId } = render(
+      <div>
+        <AppProvider>
+          <FocusStackProvider>
+            <ThemeProvider>
+              <MobileAndDesktopView
+                prefix="mobile"
+                isDesktop={false}
+                onExpose={(v) => {
+                  mobileTab = v;
+                }}
+              />
+            </ThemeProvider>
+          </FocusStackProvider>
+        </AppProvider>
+        <AppProvider>
+          <FocusStackProvider>
+            <ThemeProvider>
+              <MobileAndDesktopView
+                prefix="desktop"
+                isDesktop={true}
+                onExpose={(v) => {
+                  desktopTab = v;
+                }}
+              />
+            </ThemeProvider>
+          </FocusStackProvider>
+        </AppProvider>
+      </div>
+    );
+
+    const externalChannel = new MockChannel(EVENT_BUS_CHANNEL_NAME);
+
+    // Hyphenated Ktheme IDs normalize to canonical snake_case in both mobile & desktop
+    act(() => {
+      externalChannel.postMessage({
+        type: "SET_LAYOUT",
+        payload: { layout: "retro-os" },
+        origin: "local",
+        sourceId: "external-frame",
+      });
+      externalChannel.postMessage({
+        type: "SET_PALETTE",
+        payload: { palette: "pipboy-amber" },
+        origin: "local",
+        sourceId: "external-frame",
+      });
+    });
+
+    expect(getByTestId("mobile-layout").textContent).toBe("retro_os");
+    expect(getByTestId("mobile-palette").textContent).toBe("pipboy_amber");
+    expect(getByTestId("desktop-layout").textContent).toBe("retro_os");
+    expect(getByTestId("desktop-palette").textContent).toBe("pipboy_amber");
+
+    // Unknown remote theme keys leave state unchanged with zero uncaught errors
+    act(() => {
+      externalChannel.postMessage({
+        type: "SET_LAYOUT",
+        payload: { layout: "nonexistent_theme" },
+        origin: "local",
+        sourceId: "external-frame",
+      });
+      externalChannel.postMessage({
+        type: "SET_PALETTE",
+        payload: { palette: "nonexistent_theme" },
+        origin: "local",
+        sourceId: "external-frame",
+      });
+    });
+
+    expect(getByTestId("mobile-layout").textContent).toBe("retro_os");
+    expect(getByTestId("mobile-palette").textContent).toBe("pipboy_amber");
+    expect(getByTestId("desktop-layout").textContent).toBe("retro_os");
+    expect(getByTestId("desktop-palette").textContent).toBe("pipboy_amber");
+    expect(mobileTab.state.layout).toBe("retro_os");
+    expect(desktopTab.state.palette).toBe("pipboy_amber");
+
+    externalChannel.close();
+  });
+
+  it("does not re-subscribe or unsubscribe EventBus listeners during React state re-renders", () => {
+    globalThis.BroadcastChannel = createMockBroadcastChannel();
+    const subscribeSpy = vi.spyOn(EventBus.prototype, "subscribe");
+    const unsubscribeSpy = vi.spyOn(EventBus.prototype, "unsubscribe");
+    let exposed = null;
+
+    const { unmount } = render(
+      <AppProvider>
+        <ThemeProvider>
+          <ThemeSyncHarness
+            prefix="stable"
+            onExpose={(val) => {
+              exposed = val;
+            }}
+          />
+        </ThemeProvider>
+      </AppProvider>
+    );
+
+    expect(subscribeSpy).toHaveBeenCalledTimes(1);
+    expect(unsubscribeSpy).toHaveBeenCalledTimes(0);
+
+    // Trigger multiple state updates and re-renders
+    act(() => {
+      exposed.actions.setScreen("Radar");
+      exposed.actions.setDense(true);
+      exposed.actions.setPalette("amber");
+      exposed.actions.setLayout("retro-os");
+      exposed.actions.notify("State updated");
+    });
+
+    expect(subscribeSpy).toHaveBeenCalledTimes(1);
+    expect(unsubscribeSpy).toHaveBeenCalledTimes(0);
+
+    unmount();
+    expect(unsubscribeSpy).toHaveBeenCalledTimes(1);
+
+    subscribeSpy.mockRestore();
+    unsubscribeSpy.mockRestore();
+  });
+
+  it("renders GlobalErrorBoundary recovery UI instead of a blank screen on unexpected render errors", () => {
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    function CrashingView() {
+      throw new Error("Simulated DeviceFrame crash");
+    }
+
+    const { getByText } = render(
+      <AppProvider>
+        <FocusStackProvider>
+          <ThemeProvider>
+            <GlobalErrorBoundary>
+              <CrashingView />
+            </GlobalErrorBoundary>
+          </ThemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    expect(getByText("SCREEN EXECUTION EXCEPTION")).toBeTruthy();
+    expect(getByText("Simulated DeviceFrame crash")).toBeTruthy();
+    expect(getByText("RETRY SCREEN EXECUTION")).toBeTruthy();
+
+    consoleErrorSpy.mockRestore();
   });
 });

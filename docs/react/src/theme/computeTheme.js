@@ -1,5 +1,5 @@
 import { LAYOUTS, resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
-import { PALETTES } from "./palettes.js";
+import { PALETTES, resolvePalette } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
 import { pickInk, ratio } from "./color.js";
 
@@ -52,7 +52,7 @@ function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
 // Resolves static visual design tokens (V, t, pad, LK, ink, typography, contrastAudit)
 export function computeThemeTokens(state) {
   const L = resolveLayout(state.layout);
-  const base = PALETTES[state.palette] || PALETTES.ink;
+  const base = resolvePalette(state.palette);
   const P = state.customTheme?.active
     ? {
         ...base,

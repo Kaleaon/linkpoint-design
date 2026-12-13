@@ -1,6 +1,8 @@
 // Ported and expanded from index.html + layout-variations.json.
 // Layout packs: geometry, nav model, type, density. No colour.
 
+import { normalizeLayoutKey } from "../../../shared/themeRegistry.js";
+
 export const LAYOUTS = {
   terminal: {
     id: "terminal",
@@ -420,9 +422,14 @@ export const PRIMARY_LAYOUT_KEYS = [
 ];
 
 export function resolveLayout(key) {
-  if (!key) return LAYOUTS.terminal;
-  if (LAYOUTS[key]) return LAYOUTS[key];
-  const alias = LAYOUT_ALIASES[key];
-  if (alias && LAYOUTS[alias]) return LAYOUTS[alias];
+  const canonical = normalizeLayoutKey(key);
+  if (canonical && LAYOUTS[canonical]) return LAYOUTS[canonical];
+  if (key && Object.prototype.hasOwnProperty.call(LAYOUTS, key)) {
+    return LAYOUTS[key];
+  }
+  if (key && Object.prototype.hasOwnProperty.call(LAYOUT_ALIASES, key)) {
+    const alias = LAYOUT_ALIASES[key];
+    if (alias && LAYOUTS[alias]) return LAYOUTS[alias];
+  }
   return LAYOUTS.terminal;
 }

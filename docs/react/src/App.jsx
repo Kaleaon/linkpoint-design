@@ -3,6 +3,7 @@ import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { FocusStackProvider } from "./context/FocusStackContext.jsx";
 import DeviceFrame from "./components/DeviceFrame.jsx";
 import LiveRegionAnnouncer from "./components/LiveRegionAnnouncer.jsx";
+import { GlobalErrorBoundary } from "./components/StateBlock.jsx";
 
 export default function App() {
   return (
@@ -10,7 +11,9 @@ export default function App() {
       <FocusStackProvider>
         <ThemeProvider>
           <LiveRegionAnnouncer />
-          <DeviceFrame />
+          <GlobalErrorBoundary>
+            <DeviceFrame />
+          </GlobalErrorBoundary>
         </ThemeProvider>
       </FocusStackProvider>
     </AppProvider>

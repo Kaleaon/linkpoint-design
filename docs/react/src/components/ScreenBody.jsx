@@ -1,7 +1,7 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
-import { LAYOUTS } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { resolveLayout } from "../theme/layouts.js";
+import { resolvePalette } from "../theme/palettes.js";
 import { buildCards } from "../data/content.js";
 import { CSUB, subView, setSub, inSub } from "../theme/constants.js";
 import Header from "./Header.jsx";
@@ -49,8 +49,8 @@ export default function ScreenBody() {
   const cardsByScreen = buildCards({
     state,
     actions,
-    layoutName: LAYOUTS[state.layout].name,
-    paletteName: PALETTES[state.palette].name,
+    layoutName: resolveLayout(state.layout).name,
+    paletteName: resolvePalette(state.palette).name,
   });
   const isCardScreen = CARD_SCREENS.includes(scr);
   const curSub = subView(state, scr);

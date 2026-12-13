@@ -6,6 +6,8 @@
 // reference only and is not wired into the running app. See README.md ->
 // "Known deviations from the mockup".
 
+import { normalizePaletteKey } from "../../../shared/themeRegistry.js";
+
 /**
  * @deprecated Local JS palette definitions are deprecated in favor of `@ktheme/react` <KthemeProvider> central token registry.
  */
@@ -2200,3 +2202,12 @@ export const FAMILIES = [
     ],
   },
 ];
+
+export function resolvePalette(key) {
+  const canonical = normalizePaletteKey(key);
+  if (canonical && PALETTES[canonical]) return PALETTES[canonical];
+  if (key && Object.prototype.hasOwnProperty.call(PALETTES, key)) {
+    return PALETTES[key];
+  }
+  return PALETTES.ink;
+}

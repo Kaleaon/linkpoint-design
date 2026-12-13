@@ -8834,18 +8834,171 @@
             { ts: "16:33:01,500", level: "INFO", tag: "[LOCAL GRID]", msg: "Grid listener active on 127.0.0.1:9000." }
           ] };
 
-        dispatchIntent(type, payload = {}) {
-          if (!this.eventBus) {
-            const BusClass = (typeof window !== "undefined" && window.EventBus) || (typeof EventBus !== "undefined" && EventBus);
-            if (BusClass) {
-              this.eventBus = new BusClass();
-            }
+        getEventBusApi() {
+          return (typeof window !== "undefined" && window.LinkpointEventBus) || {};
+        }
+
+        isThemeIntent(type) {
+          const api = this.getEventBusApi();
+          if (api.THEME_INTENT_TYPES && typeof api.THEME_INTENT_TYPES.has === "function") {
+            return api.THEME_INTENT_TYPES.has(type);
           }
-          if (this.eventBus) {
-            this.eventBus.dispatch({ type, payload });
+          return (
+            type === "SET_PALETTE" ||
+            type === "SET_LAYOUT" ||
+            type === "CYCLE_PALETTE" ||
+            type === "CYCLE_LAYOUT" ||
+            type === "RESET_THEME" ||
+            type === "SET_THEME_COLOR" ||
+            type === "IMPORT_THEME" ||
+            type === "RENAME_THEME"
+          );
+        }
+
+        normalizeLayoutKey(rawKey) {
+          const api = this.getEventBusApi();
+          if (typeof api.normalizeLayoutKey === "function") {
+            return api.normalizeLayoutKey(rawKey);
+          }
+          if (typeof rawKey !== "string") return null;
+          const cleaned = rawKey.trim().toLowerCase();
+          if (LAYOUTS[cleaned]) return cleaned;
+          if (LAYOUT_ALIASES[cleaned] && LAYOUTS[LAYOUT_ALIASES[cleaned]]) {
+            return LAYOUT_ALIASES[cleaned];
+          }
+          const snake = cleaned.replace(/[-\s]+/g, "_");
+          return LAYOUTS[snake] ? snake : null;
+        }
+
+        normalizePaletteKey(rawKey) {
+          const api = this.getEventBusApi();
+          if (typeof api.normalizePaletteKey === "function") {
+            return api.normalizePaletteKey(rawKey);
+          }
+          if (typeof rawKey !== "string") return null;
+          const cleaned = rawKey.trim().toLowerCase();
+          if (PALETTES[cleaned]) return cleaned;
+          const snake = cleaned.replace(/[-\s]+/g, "_");
+          return PALETTES[snake] ? snake : null;
+        }
+
+        initEventBus() {
+          if (this.eventBus) return this.eventBus;
+          const api = this.getEventBusApi();
+          const BusClass = api.EventBus || (typeof window !== "undefined" && window.EventBus) || (typeof EventBus !== "undefined" && EventBus);
+          if (!BusClass) {
+            if (typeof window !== "undefined" && !this._onEventBusReady) {
+              this._onEventBusReady = () => {
+                this.initEventBus();
+              };
+              window.addEventListener("linkpoint-eventbus-ready", this._onEventBusReady, { once: true });
+            }
+            return null;
+          }
+          this.eventBus = new BusClass();
+          if (typeof this.eventBus.subscribe === "function") {
+            this._unsubscribeEventBus = this.eventBus.subscribe((intentEvent) => {
+              if (!this._isDispatchingLocal && intentEvent && this.isThemeIntent(intentEvent.type)) {
+                this.applyThemeIntent(intentEvent);
+              }
+            });
+          }
+          return this.eventBus;
+        }
+
+        teardownEventBus() {
+          if (typeof window !== "undefined" && this._onEventBusReady) {
+            window.removeEventListener("linkpoint-eventbus-ready", this._onEventBusReady);
+            this._onEventBusReady = null;
+          }
+          if (typeof this._unsubscribeEventBus === "function") {
+            this._unsubscribeEventBus();
+            this._unsubscribeEventBus = null;
+          }
+          if (this.eventBus && typeof this.eventBus.close === "function") {
+            this.eventBus.close();
+          }
+          this.eventBus = null;
+        }
+
+        applyThemeIntent(intentEvent) {
+          if (!intentEvent || !this.isThemeIntent(intentEvent.type)) return;
+          const api = this.getEventBusApi();
+          const reducer = api.intentReducer || (typeof window !== "undefined" && window.intentReducer);
+          const rawPayload = intentEvent.payload || {};
+          let normalizedPayload = rawPayload;
+
+          if (intentEvent.type === "CYCLE_PALETTE" && !rawPayload.palette && !Array.isArray(rawPayload.palettes)) {
+            normalizedPayload = { ...rawPayload, palettes: Object.keys(PALETTES) };
+          } else if (intentEvent.type === "CYCLE_LAYOUT" && !rawPayload.layout && !Array.isArray(rawPayload.layouts)) {
+            normalizedPayload = { ...rawPayload, layouts: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]) };
           }
 
-          if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
+          this.setState((st) => {
+            const current = { layout: st.layout, palette: st.palette };
+            let next = current;
+            if (typeof reducer === "function") {
+              next = reducer(current, { type: intentEvent.type, payload: normalizedPayload });
+            } else if (intentEvent.type === "SET_LAYOUT" || intentEvent.type === "CYCLE_LAYOUT") {
+              const target = this.normalizeLayoutKey(normalizedPayload.layout || normalizedPayload.key);
+              if (target) next = { ...current, layout: target };
+            } else if (intentEvent.type === "SET_PALETTE" || intentEvent.type === "CYCLE_PALETTE") {
+              const target = this.normalizePaletteKey(normalizedPayload.palette || normalizedPayload.key);
+              if (target) next = { ...current, palette: target };
+            }
+
+            const updates = {};
+            if (next.layout && next.layout !== st.layout && LAYOUTS[next.layout]) {
+              updates.layout = next.layout;
+            }
+            if (next.palette && next.palette !== st.palette && PALETTES[next.palette]) {
+              updates.palette = next.palette;
+            }
+            return Object.keys(updates).length > 0 ? updates : null;
+          });
+        }
+
+        selectLayout(key) {
+          const canonical = this.normalizeLayoutKey(key);
+          if (!canonical) return;
+          this.dispatchIntent("SET_LAYOUT", { layout: canonical });
+        }
+
+        selectPalette(key) {
+          const canonical = this.normalizePaletteKey(key);
+          if (!canonical) return;
+          this.dispatchIntent("SET_PALETTE", { palette: canonical });
+        }
+
+        cycleLayout() {
+          const ks = PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]);
+          const cur = this.normalizeLayoutKey(this.state.layout);
+          const next = ks[(ks.indexOf(cur) + 1) % ks.length];
+          this.dispatchIntent("CYCLE_LAYOUT", { layout: next, layouts: ks });
+        }
+
+        cyclePalette() {
+          const ks = Object.keys(PALETTES);
+          const cur = this.normalizePaletteKey(this.state.palette);
+          const next = ks[(ks.indexOf(cur) + 1) % ks.length];
+          this.dispatchIntent("CYCLE_PALETTE", { palette: next, palettes: ks });
+        }
+
+        dispatchIntent(type, payload = {}) {
+          const bus = this.initEventBus();
+          let intentEvent = { type, payload };
+          if (bus) {
+            this._isDispatchingLocal = true;
+            try {
+              intentEvent = bus.dispatch({ type, payload });
+            } finally {
+              this._isDispatchingLocal = false;
+            }
+          }
+
+          if (this.isThemeIntent(type)) {
+            this.applyThemeIntent(intentEvent);
+          } else if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
             const buttonLabel = payload.label || payload.actionId || "";
             const dlgTitle = payload.title || "";
             if (dlgTitle && buttonLabel) {
@@ -9346,8 +9499,8 @@
           this.__dialogWasOpen = dialogOpen;
           this.__modalWasOpen = modalOpen;
         }
-        componentDidMount() { this.icons(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); }
-        componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); }
+        componentDidMount() { this.icons(); this.initEventBus(); this.iv = setInterval(() => this.setState(st => ({ tick: (st.tick || 0) + 1 })), 1000); document.addEventListener("keydown", this.dialogKeyDown, true); }
+        componentWillUnmount() { this.teardownEventBus(); clearInterval(this.iv); clearTimeout(this.clp); clearTimeout(this.cfl); clearTimeout(this.replyT1); clearTimeout(this.replyT2); clearTimeout(this.toastTimer); clearTimeout(this.sat); clearTimeout(this.lgt); clearTimeout(this.rct); document.removeEventListener("keydown", this.dialogKeyDown, true); }
         // Card screens share ONE scroll container (the isCards block) — React
         // keeps the same DOM node across card->card switches, so its scrollTop
         // is inherited (clamped to the new list's max) and a new screen opens
@@ -9558,7 +9711,7 @@
             Inventory: ["INVENTORY", "> 1 284 items · 42 folders · Ruth Resident"], Profile: ["PROFILE", "> resident record · nyx.vaher"],
             Groups: ["GROUPS", "> 12 of 42 slots · 3 unread notices"], Notices: ["NOTIFICATIONS", "> 4 offline IMs queued · autoresponse ON"],
             Teleport: ["TELEPORT", "> 9 landmarks · 5 recent destinations"],
-            Settings: ["SETTINGS", "> " + lObj.name + " layout / " + PALETTES[s.palette].name + " colour"],
+            Settings: ["SETTINGS", "> " + lObj.name + " layout / " + (PALETTES[s.palette] || PALETTES.ink).name + " colour"],
             Cache: ["CACHE", "> " + cacheUsed + " MB of " + s.prefs.cacheLimit + " MB · " + s.prefs.cacheLoc],
             Diagnostics: ["DIAGNOSTICS", "> grid connectivity probe · agni"],
             // These five screens existed but had no HEAD entry, so they fell through to
@@ -10082,10 +10235,10 @@
                 actions: [{ label: "DISCONNECT", dim: true, pick: () => this.goScreen("Login") }] },
 
               { sect: true, title: "APPEARANCE" },
-              { icon: "palette", title: "Layout pack", right: lObj.name, body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(LAYOUTS, "layout") }] },
-              { icon: "layout", title: "Nav layout", body: "Tabs, rail, tiles, sweep console or desktop floaters — set by the pack.", select: true, options: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => ({ label: LAYOUTS[k].name, value: k })), value: s.layout, onChange: (v) => this.set("layout", v) },
-              { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "45 Ktheme palettes grouped by family; any pack drops into any layout (585 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
-              { icon: "droplet", title: "Colour palette", body: "Pick a palette directly instead of cycling through them.", select: true, options: Object.keys(PALETTES).map(k => ({ label: PALETTES[k].name, value: k })), value: s.palette, onChange: (v) => this.set("palette", v) },
+              { icon: "palette", title: "Layout pack", right: lObj.name, body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycleLayout() }] },
+              { icon: "layout", title: "Nav layout", body: "Tabs, rail, tiles, sweep console or desktop floaters — set by the pack.", select: true, options: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => ({ label: LAYOUTS[k].name, value: k })), value: s.layout, onChange: (v) => this.selectLayout(v) },
+              { icon: "droplets", title: "Colour pack", right: (PALETTES[s.palette] || PALETTES.ink).name, body: "45 Ktheme palettes grouped by family; any pack drops into any layout (585 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cyclePalette() }, { label: "SYSTEM MATCH", pick: () => this.selectPalette("ink") }] },
+              { icon: "droplet", title: "Colour palette", body: "Pick a palette directly instead of cycling through them.", select: true, options: Object.keys(PALETTES).map(k => ({ label: PALETTES[k].name, value: k })), value: s.palette, onChange: (v) => this.selectPalette(v) },
               { icon: "type", title: "Large type & high contrast", body: "Scales body to 18px, forces AA contrast, disables shimmer", toggle: true, on: s.toggles.largeType, togglePick: () => this.toggleSetting("largeType") },
               { icon: "rows-3", title: "Compact density", body: s.dense ? "ON \u00b7 Lumiya-style dense rows" : "OFF \u00b7 comfortable rows", toggle: true, on: s.dense, togglePick: () => this.set("dense", !s.dense),
                 actions: [{ label: s.dense ? "SWITCH TO COMFORTABLE" : "SWITCH TO COMPACT", primary: true, pick: () => this.set("dense", !s.dense) }] },
@@ -10959,13 +11112,13 @@
               const x = LAYOUTS[k];
               const active = s.layout === k || (LAYOUT_ALIASES[s.layout] === k);
               return {
-                name: x.name, nav: x.nav, pick: () => this.set("layout", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("layout", k); } },
+                name: x.name, nav: x.nav, pick: () => this.selectLayout(k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.selectLayout(k); } },
                 swatch: { width: "22px", height: "22px", flex: "none", borderRadius: x.s.rs === "999px" ? "11px 2px 11px 2px" : x.s.rs, border: "1px solid " + (active ? V.pri : "rgba(255,255,255,.3)"), background: active ? V.pri : "rgba(255,255,255,.08)" }
               };
             }),
             paletteFams: FAMILIES.map(fm => ({ name: fm.name, items: fm.keys.filter(k => PALETTES[k]).map(k => {
               const x = PALETTES[k];
-              return { name: x.name, pick: () => this.set("palette", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("palette", k); } },
+              return { name: x.name, pick: () => this.selectPalette(k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.selectPalette(k); } },
                 swatch: { width: "34px", height: "18px", flex: "none", display: "flex", overflow: "hidden", borderRadius: "3px", outline: s.palette === k ? "2px solid " + x.c.pri : "1px solid rgba(255,255,255,.2)", outlineOffset: "1px" },
                 a: { flex: 1, background: x.c.bg }, b: { flex: 1, background: x.c.pri }, c: { flex: 1, background: x.c.sec2 } };
             }) })),

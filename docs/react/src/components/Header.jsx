@@ -2,7 +2,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { resolvePalette } from "../theme/palettes.js";
 import { HEAD } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
@@ -17,7 +17,7 @@ export default function Header() {
   const { V, t, headLook, condPack, scr, isConsole } = useTheme();
 
   const L = resolveLayout(state.layout);
-  const P = PALETTES[state.palette] || PALETTES.ink;
+  const P = resolvePalette(state.palette);
   const headMap = HEAD(
     L.name,
     P.name,

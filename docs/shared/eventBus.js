@@ -4,6 +4,32 @@
  * BroadcastChannel cross-frame synchronization.
  */
 
+import {
+  DEFAULT_LAYOUT_KEY,
+  DEFAULT_PALETTE_KEY,
+  CANONICAL_LAYOUT_KEYS,
+  CANONICAL_PALETTE_KEYS,
+  LAYOUT_ALIASES,
+  PALETTE_ALIASES,
+  normalizeLayoutKey,
+  normalizePaletteKey,
+  isValidLayoutKey,
+  isValidPaletteKey,
+} from "./themeRegistry.js";
+
+export {
+  DEFAULT_LAYOUT_KEY,
+  DEFAULT_PALETTE_KEY,
+  CANONICAL_LAYOUT_KEYS,
+  CANONICAL_PALETTE_KEYS,
+  LAYOUT_ALIASES,
+  PALETTE_ALIASES,
+  normalizeLayoutKey,
+  normalizePaletteKey,
+  isValidLayoutKey,
+  isValidPaletteKey,
+};
+
 export const EVENT_BUS_CHANNEL_NAME = "linkpoint_event_bus";
 
 export const THEME_INTENT_TYPES = new Set([
@@ -311,8 +337,8 @@ export function intentReducer(state, intent) {
     }
 
     case "SET_PALETTE": {
-      const nextPalette = payload.palette || payload.key;
-      if (!nextPalette || typeof nextPalette !== "string") return state;
+      const nextPalette = normalizePaletteKey(payload.palette || payload.key);
+      if (!nextPalette) return state;
       const nextCustomTheme =
         payload.customTheme &&
         typeof payload.customTheme === "object" &&
@@ -381,10 +407,16 @@ export function intentReducer(state, intent) {
     }
 
     case "RESET_THEME": {
-      const nextPalette =
-        typeof payload.palette === "string" && payload.palette
-          ? payload.palette
-          : state.palette;
+      let nextPalette = state.palette;
+      if (
+        payload.palette !== undefined &&
+        payload.palette !== null &&
+        payload.palette !== ""
+      ) {
+        const normalized = normalizePaletteKey(payload.palette);
+        if (!normalized) return state;
+        nextPalette = normalized;
+      }
       const nextCustomTheme =
         payload.customTheme &&
         typeof payload.customTheme === "object" &&
@@ -425,17 +457,25 @@ export function intentReducer(state, intent) {
     }
 
     case "CYCLE_PALETTE": {
-      let nextPalette =
-        typeof payload.palette === "string" && payload.palette
-          ? payload.palette
-          : null;
+      let nextPalette = null;
       if (
-        !nextPalette &&
+        payload.palette !== undefined &&
+        payload.palette !== null &&
+        payload.palette !== ""
+      ) {
+        nextPalette = normalizePaletteKey(payload.palette);
+        if (!nextPalette) return state;
+      } else if (
         Array.isArray(payload.palettes) &&
         payload.palettes.length > 0
       ) {
-        const idx = payload.palettes.indexOf(state.palette);
-        nextPalette = payload.palettes[(idx + 1) % payload.palettes.length];
+        const validPalettes = payload.palettes
+          .map(normalizePaletteKey)
+          .filter(Boolean);
+        if (validPalettes.length === 0) return state;
+        const currentPalette = normalizePaletteKey(state.palette);
+        const idx = validPalettes.indexOf(currentPalette);
+        nextPalette = validPalettes[(idx + 1) % validPalettes.length];
       }
       if (!nextPalette) return state;
       const nextCustomTheme =
@@ -456,17 +496,22 @@ export function intentReducer(state, intent) {
     }
 
     case "CYCLE_LAYOUT": {
-      let nextLayout =
-        typeof payload.layout === "string" && payload.layout
-          ? payload.layout
-          : null;
+      let nextLayout = null;
       if (
-        !nextLayout &&
-        Array.isArray(payload.layouts) &&
-        payload.layouts.length > 0
+        payload.layout !== undefined &&
+        payload.layout !== null &&
+        payload.layout !== ""
       ) {
-        const idx = payload.layouts.indexOf(state.layout);
-        nextLayout = payload.layouts[(idx + 1) % payload.layouts.length];
+        nextLayout = normalizeLayoutKey(payload.layout);
+        if (!nextLayout) return state;
+      } else if (Array.isArray(payload.layouts) && payload.layouts.length > 0) {
+        const validLayouts = payload.layouts
+          .map(normalizeLayoutKey)
+          .filter(Boolean);
+        if (validLayouts.length === 0) return state;
+        const currentLayout = normalizeLayoutKey(state.layout);
+        const idx = validLayouts.indexOf(currentLayout);
+        nextLayout = validLayouts[(idx + 1) % validLayouts.length];
       }
       if (!nextLayout) return state;
       return {
@@ -476,8 +521,8 @@ export function intentReducer(state, intent) {
     }
 
     case "SET_LAYOUT": {
-      const nextLayout = payload.layout || payload.key;
-      if (!nextLayout || typeof nextLayout !== "string") return state;
+      const nextLayout = normalizeLayoutKey(payload.layout || payload.key);
+      if (!nextLayout) return state;
       return {
         ...state,
         layout: nextLayout,
@@ -496,9 +541,23 @@ if (typeof globalThis !== "undefined") {
     intentReducer,
     EVENT_BUS_CHANNEL_NAME,
     THEME_INTENT_TYPES,
+    DEFAULT_LAYOUT_KEY,
+    DEFAULT_PALETTE_KEY,
+    CANONICAL_LAYOUT_KEYS,
+    CANONICAL_PALETTE_KEYS,
+    LAYOUT_ALIASES,
+    PALETTE_ALIASES,
+    normalizeLayoutKey,
+    normalizePaletteKey,
+    isValidLayoutKey,
+    isValidPaletteKey,
   };
   if (typeof window !== "undefined") {
     window.EventBus = EventBus;
     window.intentReducer = intentReducer;
+    window.LinkpointEventBus = globalThis.LinkpointEventBus;
+    if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("linkpoint-eventbus-ready"));
+    }
   }
 }
