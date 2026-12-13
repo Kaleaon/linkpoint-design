@@ -1302,12 +1302,13 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div style="margin:8px 12px 12px;padding:10px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);box-shadow:0 6px 20px rgba(0,0,0,0.4);display:flex;flex-direction:column;gap:8px">
                 <div style="display:flex;align-items:center;justify-content:space-between">
                   <span style="font:700 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);letter-spacing:.12em">{{ invSelectedCount }} SELECTED</span>
-                  <span onClick="{{ invSelectToggle }}" onKeyDown="{{ invSelectToggleKeyDown }}" style="font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer" role="button" tabindex="0">CANCEL</span>
+                  <span onClick="{{ invSelectToggle }}" onKeyDown="{{ invSelectToggleKeyDown }}" style="font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 8px" role="button" tabindex="0">CANCEL</span>
                 </div>
                 <div style="display:flex;gap:8px">
-                  <div onClick="{{ invWearBtn }}" onKeyDown="{{ invWearBtnKeyDown }}" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--pri,#6CFF9A);color:var(--onpri,#03240F);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="shirt" style="width:16px;height:16px"></i>WEAR</div>
+                  <div onClick="{{ invWearBtn }}" onKeyDown="{{ invWearBtnKeyDown }}" style="{{ invWearStyle }}" role="button" tabindex="0" aria-disabled="{{ invWearDisabled }}"><i data-lucide="shirt" style="width:16px;height:16px"></i>WEAR</div>
+                  <div onClick="{{ invShareBtn }}" onKeyDown="{{ invShareBtnKeyDown }}" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink,#D7F5E6);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="share-2" style="width:16px;height:16px"></i>SHARE</div>
                   <div onClick="{{ invMoveBtn }}" onKeyDown="{{ invMoveBtnKeyDown }}" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink,#D7F5E6);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="folder-input" style="width:16px;height:16px"></i>MOVE TO…</div>
-                  <div onClick="{{ invDeleteBtn }}" onKeyDown="{{ invDeleteBtnKeyDown }}" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--err,#FF6C6C);color:var(--onerr,#FFFFFF);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="trash-2" style="width:16px;height:16px"></i>DELETE</div>
+                  <div onClick="{{ invDeleteBtn }}" onKeyDown="{{ invDeleteBtnKeyDown }}" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--err,#FF6C6C);color:var(--onerr,#FFFFFF);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="trash-2" style="width:16px;height:16px"></i>TRASH</div>
                 </div>
               </div>
             </sc-if>
@@ -1316,7 +1317,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <div style="margin:8px 12px 12px;padding:12px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);display:flex;flex-direction:column;gap:10px">
                 <div style="display:flex;align-items:center;justify-content:space-between">
                   <span style="font:700 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);letter-spacing:.12em">MOVE TO FOLDER</span>
-                  <span onClick="{{ invCloseMoveModalBtn }}" onKeyDown="{{ invCloseMoveModalBtnKeyDown }}" style="font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer" role="button" tabindex="0">CANCEL</span>
+                  <span onClick="{{ invCloseMoveModalBtn }}" onKeyDown="{{ invCloseMoveModalBtnKeyDown }}" style="font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 8px" role="button" tabindex="0">CANCEL</span>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px">
                   <sc-for list="{{ invFolderOptions }}" as="fo" hint-placeholder-count="7">
@@ -6625,12 +6626,32 @@ class Component extends DCLogic {
       invSelected: (st.invSelected || []).includes(name) ? st.invSelected : [...(st.invSelected || []), name]
     }));
   }
+  invWearableSelected() {
+    // D616 capability intersection (Android PR #356): WEAR applies only
+    // when every selected item is wearable (Clothing / Body Parts).
+    const sel = this.state.invSelected || [];
+    const items = this.getInvItems();
+    return sel.length > 0 && sel.every(name => {
+      const it = items.find(x => x.name === name);
+      return it && (it.parent === "Clothing" || it.parent === "Body Parts");
+    });
+  }
   invWearSelected() {
     const count = (this.state.invSelected || []).length;
+    if (count > 0 && !this.invWearableSelected()) {
+      this.notify("WEAR needs clothing / body parts only — deselect the rest");
+      return;
+    }
     if (count > 0) {
       this.notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
     }
     this.setState({ invSelected: [], invSelectMode: false });
+  }
+  invShareSelected() {
+    const count = (this.state.invSelected || []).length;
+    if (count > 0) {
+      this.notify("Share " + count + " item" + (count > 1 ? "s" : "") + " — choose a recipient");
+    }
   }
   invOpenMoveModal() {
     this.setState({ invMoveModal: true });
@@ -11032,7 +11053,17 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
       invSelectToggleStyle: { width: "44px", height: "44px", border: "1px solid " + (s.invSelectMode ? V.pri : V.outv),
         borderRadius: V.rs, display: "flex", alignItems: "center", justifyContent: "center",
         color: s.invSelectMode ? V.onpri : V.pri, background: s.invSelectMode ? V.pri : "transparent", cursor: "pointer" },
+      invWearDisabled: !this.invWearableSelected(),
+      invWearStyle: { flex: 1, height: "44px", borderRadius: V.rs,
+        background: this.invWearableSelected() ? V.pri : V.surf2,
+        color: this.invWearableSelected() ? V.onpri : V.ink2,
+        display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+        font: "700 11px/1 " + t.font, letterSpacing: ".1em",
+        cursor: this.invWearableSelected() ? "pointer" : "not-allowed",
+        opacity: this.invWearableSelected() ? 1 : 0.72 },
       invWearBtn: () => this.invWearSelected(),
+      invShareBtn: () => this.invShareSelected(),
+      invShareBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invShareSelected(); } },
       invWearBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invWearSelected(); } },
       invMoveBtn: () => this.invOpenMoveModal(),
       invMoveBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invOpenMoveModal(); } },
@@ -11040,7 +11071,7 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
       invDeleteBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invDeleteSelected(); } },
       invCloseMoveModalBtn: () => this.invCloseMoveModal(),
       invCloseMoveModalBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invCloseMoveModal(); } },
-      invFolderOptions: ["Objects", "Clothing", "Body Parts", "Landmarks", "Textures", "Scripts", "Trash"].map(folder => ({
+      invFolderOptions: ["Objects", "Clothing", "Body Parts", "Landmarks", "Textures", "Scripts"].map(folder => ({
         name: folder,
         pick: () => this.invMoveSelected(folder),
         pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invMoveSelected(folder); } }

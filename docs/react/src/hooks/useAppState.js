@@ -2534,15 +2534,29 @@ export function useAppState() {
   }, []);
 
   const invWearSelected = useCallback(() => {
-    setInvSelected((sel) => {
-      const count = sel.length;
-      if (count > 0) {
-        notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
-      }
-      return [];
+    // D616 capability intersection (Android PR #356): refuse, keep the
+    // selection, and say why when a non-wearable item is included.
+    const items = invItems || INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({ name, parent }));
+    const wearable = invSelected.length > 0 && invSelected.every((name) => {
+      const it = items.find((x) => x.name === name);
+      return it && (it.parent === "Clothing" || it.parent === "Body Parts");
     });
+    if (invSelected.length > 0 && !wearable) {
+      notify("WEAR needs clothing / body parts only — deselect the rest");
+      return;
+    }
+    if (invSelected.length > 0) {
+      notify("Equipped " + invSelected.length + " selected item" + (invSelected.length > 1 ? "s" : ""));
+    }
+    setInvSelected([]);
     setInvSelectMode(false);
-  }, [notify]);
+  }, [notify, invSelected, invItems]);
+
+  const invShareSelected = useCallback(() => {
+    if (invSelected.length > 0) {
+      notify("Share " + invSelected.length + " item" + (invSelected.length > 1 ? "s" : "") + " — choose a recipient");
+    }
+  }, [notify, invSelected]);
 
   const invOpenMoveModal = useCallback(() => {
     setInvMoveModal(true);
@@ -4242,6 +4256,7 @@ export function useAppState() {
       toggleInvSelectedItem,
       invLongPressItem,
       invWearSelected,
+      invShareSelected,
       invOpenMoveModal,
       invCloseMoveModal,
       invMoveSelected,

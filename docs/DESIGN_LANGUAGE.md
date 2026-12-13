@@ -5018,3 +5018,57 @@ identity cannot wipe state; re-queue any drift. Status at D615:
 Android shipped, other shells mirrored at policy level (Windows local,
 iOS/macOS/Linux remote), live wiring still owed — adoption is
 **unverified in-app**.
+
+### C.3 Inventory multi-select + bulk actions (D616)
+
+Source: Linkpoint-Android PR #356 ("inventory multi-select + bulk
+actions", merge `b281bbdf`, shipped v2.0.0.414, current v2.0.0.433),
+mirrored at contract level to the other shells in mirror cycle 547.
+The design already carried a select mode and a WEAR / MOVE TO… /
+DELETE bulk bar, but it disagreed with the shipped surface in four
+places, all fixed in D616 in both renderers:
+
+- **Capability intersection, not a fixed bar:** a bulk action is
+  offered only when it applies to *every* selected item. WEAR is
+  enabled only when the whole selection is wearable (Clothing /
+  Body Parts); with a landmark or texture mixed in it renders
+  disabled (surf2, 0.72 dock-dim token, `aria-disabled`) and tapping
+  it explains — "WEAR needs clothing / body parts only" — keeping
+  the selection intact. The full app set is Move / Trash /
+  Wear-Add / Detach / Share; the design bar now carries WEAR,
+  SHARE, MOVE TO… and TRASH.
+- **TRASH, not DELETE:** the action moves items to Trash and is
+  recoverable, so the label says TRASH. A destructive-sounding
+  label on a reversible move trains people to fear the wrong thing.
+- **Protected folders are never destinations:** the move picker no
+  longer offers Trash (it did, in both renderers); root, system
+  folders, Trash and Lost & Found are protected from bulk move,
+  and eligible destinations exclude the selected items' own
+  subtrees. Trashing stays its own explicit action.
+- **CANCEL clears the touch floor:** the bulk-bar and move-picker
+  CANCEL labels were ~10px text with no hit area; both are now
+  44px-min-height targets in both renderers.
+
+Rules recorded from the app contract, improved not copied:
+selection is immutable state (toggling never mutates the previous
+set); select-all means *visible* items only, never an off-screen
+union; bulk operations run sequentially, folders before items,
+throttled, and on partial failure the failed ids stay selected so
+the person sees exactly what did not move — success is never
+reported for the whole batch when part of it failed. Entry to
+select mode is the explicit check-square toggle (long-press may
+also enter it, but must not repurpose an existing gesture);
+ancestor + descendant double-selection collapses to the ancestor.
+Form factors: the bar is the standard 44px action grammar, so
+packs, densities and the flip keypad focus walk inherit it; on the
+flip device the bar's actions are reached by D-pad in bar order,
+CANCEL last.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show the capability-intersected bar (WEAR disabled with reason on
+mixed selections), TRASH labelling, Trash/Lost & Found absent from
+move destinations, select-all-visible only, and partial-failure
+selection retention; re-queue any drift. Status at D616: Android
+shipped, other shells mirrored at contract level (Windows local,
+iOS/macOS/Linux remote), live wiring still owed — adoption is
+**unverified in-app**.

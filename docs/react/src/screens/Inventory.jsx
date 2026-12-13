@@ -123,7 +123,18 @@ export default function Inventory() {
   };
 
   const hasSelected = (state.invSelected || []).length > 0;
-  const targetFolders = INVENTORY_FOLDERS.filter((f) => f !== "Inventory");
+  // D616 (Android PR #356): Trash is a protected destination — bulk move
+  // never offers it; TRASH is its own action. Lost & Found likewise.
+  const targetFolders = INVENTORY_FOLDERS.filter(
+    (f) => f !== "Inventory" && f !== "Trash"
+  );
+  // Capability intersection: WEAR only when every selected item is wearable.
+  const selectedItems = all.filter((n) => n.isSelected);
+  const wearable =
+    selectedItems.length > 0 &&
+    selectedItems.every(
+      (n) => n.parent === "Clothing" || n.parent === "Body Parts"
+    );
 
   return (
     <>
@@ -491,6 +502,10 @@ export default function Inventory() {
                 font: "600 10px/1 " + t.font,
                 color: V.ink2,
                 cursor: "pointer",
+                minHeight: "44px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 8px",
               }}
               role="button"
               tabIndex={0}
@@ -507,12 +522,42 @@ export default function Inventory() {
                   actions.invWearSelected();
                 }
               }}
+              aria-disabled={!wearable}
               style={{
                 flex: 1,
                 height: "44px",
                 borderRadius: V.rs,
-                background: V.pri,
-                color: V.onpri,
+                background: wearable ? V.pri : V.surf2,
+                color: wearable ? V.onpri : V.ink2,
+                opacity: wearable ? 1 : 0.72,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px",
+                font: "700 11px/1 " + t.font,
+                letterSpacing: ".1em",
+                cursor: wearable ? "pointer" : "not-allowed",
+              }}
+              role="button"
+              tabIndex={0}
+            >
+              <Icon name="shirt" size={16} /> WEAR
+            </div>
+            <div
+              onClick={actions.invShareSelected}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  actions.invShareSelected();
+                }
+              }}
+              style={{
+                flex: 1,
+                height: "44px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.surf,
+                color: V.ink,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -524,7 +569,7 @@ export default function Inventory() {
               role="button"
               tabIndex={0}
             >
-              <Icon name="shirt" size={16} /> WEAR
+              <Icon name="share-2" size={16} /> SHARE
             </div>
             <div
               onClick={actions.invOpenMoveModal}
@@ -579,7 +624,7 @@ export default function Inventory() {
               role="button"
               tabIndex={0}
             >
-              <Icon name="trash-2" size={16} /> DELETE
+              <Icon name="trash-2" size={16} /> TRASH
             </div>
           </div>
         </div>
@@ -626,6 +671,10 @@ export default function Inventory() {
                 font: "600 10px/1 " + t.font,
                 color: V.ink2,
                 cursor: "pointer",
+                minHeight: "44px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 8px",
               }}
               role="button"
               tabIndex={0}
