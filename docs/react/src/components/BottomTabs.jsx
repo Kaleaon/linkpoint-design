@@ -1,6 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { NAV_ALL, TABS_NAV_IDS } from "../data/content.js";
+import { NAV_ALL, TABS_NAV_IDS, formatBadge } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
@@ -139,7 +139,7 @@ export default function BottomTabs({ children, style }) {
                       textAlign: "center",
                     }}
                   >
-                    {n.badge}
+                    {formatBadge(n.badge)}
                   </span>
                 ) : null}
               </Tab>

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, formatBadge, badgeAria } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
@@ -54,7 +54,7 @@ export default function TileNav() {
             as="button"
             key={n.id}
             onClick={() => actions.setScreen(n.id)}
-            label={"Go to " + n.id}
+            label={badgeAria("Go to " + n.id, n.badge)}
             aria-pressed={active}
             style={{
               flex: 1,
@@ -92,7 +92,7 @@ export default function TileNav() {
                     borderRadius: "0px",
                   }}
                 >
-                  {n.badge}
+                  {formatBadge(n.badge)}
                 </span>
               ) : active ? (
                 <span

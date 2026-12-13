@@ -432,9 +432,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
       <div style="flex:none;width:104px;background:var(--surf,#101A1C);border-right:1px solid var(--outv,#365047);display:flex;flex-direction:column;gap:5px;padding:12px 8px">
         <div style="font:700 13px/1.15 var(--dfont,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A);padding:2px 6px 14px">LINK<br>POINT</div>
         <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="6">
-          <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.label }}" style="{{ n.railStyle }}">
+          <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.ariaLabel }}" style="{{ n.railStyle }}">
             <i data-lucide="{{ n.icon }}" style="width:20px;height:20px"></i>
             <span style="font:600 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.1em">{{ n.label }}</span>
+            <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:18%;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ n.badge }}</span></sc-if>
           </div>
         </sc-for>
       </div>
@@ -3229,7 +3230,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     <sc-if value="{{ isTabs }}" hint-placeholder-val="{{ true }}">
     <div style="{{ tabBarStyle }}">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
-        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.label }}" style="{{ n.tabStyle }}">
+        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.ariaLabel }}" style="{{ n.tabStyle }}">
           <i data-lucide="{{ n.icon }}" style="width:22px;height:22px"></i>
           <span style="font:600 9px/1 var(--font,'JetBrains Mono');letter-spacing:.14em">{{ n.label }}</span>
           <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:24%;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ n.badge }}</span></sc-if>
@@ -3241,8 +3242,9 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
     <sc-if value="{{ isTiles }}" hint-placeholder-val="{{ false }}">
     <div id="tile-strip" style="flex:none;display:flex;gap:2px;background:var(--bg,#001A33);padding:2px;overflow-x:auto;overflow-y:hidden">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
-        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.tileLabel }}" data-active="{{ n.tileActive }}" style="{{ n.tileStyle }}">
+        <div onClick="{{ n.pick }}" onKeyDown="{{ n.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ n.tileAriaLabel }}" data-active="{{ n.tileActive }}" style="{{ n.tileStyle }}">
           <i data-lucide="{{ n.icon }}" style="width:18px;height:18px"></i>
+          <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ n.badge }}</span></sc-if>
           <span style="font:300 10px/1.2 var(--dfont,'Open Sans');letter-spacing:.04em;margin-top:5px">{{ n.tileLabel }}</span>
         </div>
       </sc-for>
@@ -7379,7 +7381,7 @@ class Component extends DCLogic {
 
     const nvAll = [
       { id: "Chat", label: "CHAT", tile: "chat", icon: "message-square", badge: 3 },
-      { id: "Friends", label: "FRIENDS", tile: "people", icon: "users" },
+      { id: "Friends", label: "FRIENDS", tile: "people", icon: "users", badge: 2 },
       { id: "Radar", label: "RADAR", tile: "radar", icon: "radar" },
       { id: "Map", label: "MAP", tile: "world", icon: "map" },
       { id: "3D View", label: "3D WORLD", tile: "in-world", icon: "box" },
@@ -7394,7 +7396,7 @@ class Component extends DCLogic {
     // TABS nav (Ink Terminal, Aero Glass, Press) was missing the WORLD (3D View) key —
     // rail/tiles nav already carried it, so tab-bar layouts were the only way to lose access to it.
     const nvList = nav === "tabs" ? nvAll.filter(n => ["Chat","Friends","Radar","Map","3D View","Settings"].includes(n.id)) : nvAll;
-    const railBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", padding: "10px 4px", cursor: "pointer", borderRadius: V.navr, color: V.ink2 };
+    const railBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", padding: "10px 4px", cursor: "pointer", borderRadius: V.navr, color: V.ink2, position: "relative" };
     const tabBase = { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", padding: "6px 0", cursor: "pointer", color: V.ink2, position: "relative" };
     // D14: Modern Glass + a Liquid Glass colour pack renders the tab bar as an
     // inset floating capsule (HIG; Ktheme docs/liquid-glass.md), not the flat
@@ -7409,9 +7411,17 @@ class Component extends DCLogic {
       : isCapsuleTabs
       ? { flex: "none", display: "flex", background: V.surf, border: "1px solid " + V.outv, borderRadius: "999px", margin: "0 12px 12px", padding: "6px 4px 10px", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", boxShadow: "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)" }
       : { flex: "none", display: "flex", background: V.surf, borderTop: "1px solid " + V.outv, padding: "6px 0 10px" };
-    const tileBase = { flex: 1, height: "62px", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "7px", cursor: "pointer", background: V.surf, color: V.ink };
+    const tileBase = { flex: 1, height: "62px", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "7px", cursor: "pointer", background: V.surf, color: V.ink, position: "relative" };
+    // D618 (Android PR #353 intake): CHAT and PEOPLE (Friends) both carry
+    // unread badges, on every nav form (tabs/tiles/rail), clamped at 99+
+    // so a three-digit count cannot widen the pill into its neighbour;
+    // the exact count stays in the aria-label.
     const navItems = nvList.map(n => ({
-      label: n.label, tileLabel: n.tile, icon: n.icon, badge: n.badge, tileActive: sel(n.id), pick: () => this.set("screen", n.id),
+      label: n.label, tileLabel: n.tile, icon: n.icon,
+      badge: n.badge > 99 ? "99+" : n.badge,
+      ariaLabel: n.badge ? n.label + ", " + n.badge + " unread" : n.label,
+      tileAriaLabel: n.badge ? n.tile + ", " + n.badge + " unread" : n.tile,
+      tileActive: sel(n.id), pick: () => this.set("screen", n.id),
       railStyle: M(railBase, sel(n.id) ? { background: V.priC, color: V.onpriC } : null),
       tabStyle: M(M(tabBase, pipTabKey), sel(n.id) ? (isPipboy ? pipTabOn : { color: V.pri }) : null),
       tileStyle: M(tileBase, sel(n.id) ? { background: V.pri, color: V.onpri } : null),

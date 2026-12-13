@@ -1,6 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, formatBadge, badgeAria } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
@@ -44,7 +44,7 @@ export default function RailNav() {
           <KInteractive
             as="button"
             key={n.id}
-            label={n.label}
+            label={badgeAria(n.label, n.badge)}
             aria-pressed={active}
             onClick={() => actions.setScreen(n.id)}
             style={{
@@ -58,6 +58,7 @@ export default function RailNav() {
               color: active ? V.onpriC : V.ink2,
               background: active ? V.priC : undefined,
               width: "100%",
+              position: "relative",
             }}
           >
             <Icon name={n.icon} size={20} />
@@ -66,6 +67,25 @@ export default function RailNav() {
             >
               {n.label}
             </span>
+            {n.badge ? (
+              <span
+                style={{
+                  position: "absolute",
+                  top: "2px",
+                  right: "18%",
+                  minWidth: "16px",
+                  height: "16px",
+                  padding: "0 4px",
+                  borderRadius: "8px",
+                  background: V.bdg,
+                  color: V.onbdg,
+                  font: "700 9px/16px " + t.font,
+                  textAlign: "center",
+                }}
+              >
+                {formatBadge(n.badge)}
+              </span>
+            ) : null}
           </KInteractive>
         );
       })}

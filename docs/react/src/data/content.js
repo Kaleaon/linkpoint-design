@@ -12,7 +12,7 @@ import { updateStatusText } from "./update.js";
 // nav rendering (tabs/rail/tiles/sweep rail/console rail/desktop peek menu).
 export const NAV_ALL = [
   { id: "Chat", label: "CHAT", tile: "chat", icon: "message-square", badge: 3 },
-  { id: "Friends", label: "FRIENDS", tile: "people", icon: "users" },
+  { id: "Friends", label: "FRIENDS", tile: "people", icon: "users", badge: 2 },
   { id: "Radar", label: "RADAR", tile: "radar", icon: "radar" },
   { id: "Map", label: "MAP", tile: "map", icon: "map" },
   { id: "3D View", label: "3D WORLD", tile: "3d", icon: "box" },
@@ -24,6 +24,13 @@ export const NAV_ALL = [
   { id: "Mute List", label: "MUTED", tile: "muted", icon: "volume-x" },
   { id: "Settings", label: "MORE", tile: "settings", icon: "settings" },
 ];
+// D618 (Android PR #353 intake): CHAT and PEOPLE (Friends) both carry
+// unread badges, on every nav form (tabs/tiles/rail), clamped at 99+
+// so a three-digit count cannot widen the pill into its neighbour; the
+// exact count stays in the aria-label.
+export const formatBadge = (n) => (n > 99 ? "99+" : n);
+export const badgeAria = (label, n) =>
+  n ? label + ", " + n + " unread" : label;
 // TABS nav keeps 6 of 12 (Chat, Friends, Radar, Map, 3D View, Settings/MORE);
 // rail/tiles/sweep keep all 12.
 export const TABS_NAV_IDS = [

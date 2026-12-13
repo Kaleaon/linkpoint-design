@@ -5072,3 +5072,44 @@ selection retention; re-queue any drift. Status at D616: Android
 shipped, other shells mirrored at contract level (Windows local,
 iOS/macOS/Linux remote), live wiring still owed — adoption is
 **unverified in-app**.
+
+### C.4 Split-cockpit routing, badges, reopen chip, voice header (D618)
+
+Source: Linkpoint-Android PR #353 ("split cockpit routing/badges/
+header voice status/shell chrome", merge `685a4ab4`, shipped
+v2.0.0.414/.433), mirrored at contract level to the other shells in
+mirror cycle 548. Before D618 the design carried an unread badge on
+CHAT only, and only on the tab bar (React also on tiles); the rail
+showed no badge at all, and no count was clamped.
+
+What the design now specifies, in both renderers:
+
+- **CHAT and PEOPLE badges, every nav form:** both destinations carry
+  unread badges on tabs, tiles and rail alike — a badge that exists
+  on one form factor and vanishes on another reads as "nothing
+  unread" on the second. Counts clamp at **99+** so a three-digit
+  count cannot widen the pill into its neighbour; the exact count
+  stays in the aria-label ("CHAT, 3 unread"). Zero renders no pill.
+- **Docked-pane routing is named, not inferred:** in the split
+  cockpit, SEARCH routes to grid search and OBJECTS to area search;
+  the docked chip returns to OBJECTS. A destination label must land
+  on the surface its name promises, on every shell.
+- **Cockpit reopen chip:** at ≥840dp, when the cockpit pane is
+  closed, a themed reopen chip (44px floor, palette tokens, never a
+  hardcoded colour) is the way back; below 840dp there is no docked
+  pane to reopen and no chip. The chip's presence is keyed to the
+  same width rule that docks the pane — the mirror legs found a
+  docked-flag/width mismatch in app code; it is not copied.
+- **Header voice status precedence:** mute outranks call state. The
+  header reads "in call · muted" when both hold — a call label must
+  never mask mute (the mirror-found defect). Order: muted > in call
+  > speaking > idle, and status is text, never colour alone.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show CHAT/PEOPLE badges clamped at 99+ on every nav form with exact
+counts in accessibility labels, SEARCH/OBJECTS routing as named, the
+≥840dp themed reopen chip keyed to the docking width, and header
+voice status where mute is never masked by the call label; re-queue
+any drift. Status at D618: Android shipped, other shells mirrored at
+contract level (Windows local, iOS/macOS/Linux remote), live wiring
+still owed — adoption is **unverified in-app**.
