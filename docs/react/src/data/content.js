@@ -2052,6 +2052,12 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         togglePick: () => actions.toggleSetting("autoresponse"),
       },
 
+      // D614 (app→design sync intake, Android PR #383): Notifications is
+      // its own top-level panel in the app, split out of Graphics. The
+      // design keeps the master push switch, adds the four per-channel
+      // switches the app ships, and makes the active-channel count a
+      // live row (the app carries it as the panel subtitle) so the
+      // count is readable without opening anything.
       { sect: true, title: "NOTIFICATIONS" },
       {
         icon: "bell",
@@ -2062,9 +2068,87 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
         togglePick: () => actions.toggleSetting("push"),
       },
       {
+        icon: "bell-ring",
+        title: "Channels active",
+        right:
+          [
+            toggles.notifPrivateIM,
+            toggles.notifGroupChat,
+            toggles.notifLocalChat,
+            toggles.notifWorldAlerts,
+          ].filter(Boolean).length + " of 4",
+        body: "Per-channel switches below; each channel also has its own Android system settings shortcut in the app.",
+      },
+      {
+        icon: "message-circle",
+        title: "Private IM",
+        body: "Direct messages from residents.",
+        toggle: true,
+        on: toggles.notifPrivateIM,
+        togglePick: () => actions.toggleSetting("notifPrivateIM"),
+      },
+      {
+        icon: "users",
+        title: "Group Chat",
+        body: "Group notices and group IMs.",
+        toggle: true,
+        on: toggles.notifGroupChat,
+        togglePick: () => actions.toggleSetting("notifGroupChat"),
+      },
+      {
+        icon: "messages-square",
+        title: "Local Chat",
+        body: "Nearby chat mentions while you are away from the viewer.",
+        toggle: true,
+        on: toggles.notifLocalChat,
+        togglePick: () => actions.toggleSetting("notifLocalChat"),
+      },
+      {
+        icon: "globe",
+        title: "World Alerts",
+        body: "Teleport offers, region restarts and grid status.",
+        toggle: true,
+        on: toggles.notifWorldAlerts,
+        togglePick: () => actions.toggleSetting("notifWorldAlerts"),
+      },
+      {
         icon: "layout-dashboard",
         title: "Widgets",
         body: "Unread IMs, nearby count, L$ balance — lock-screen glance",
+      },
+
+      // D614: Connection & Background is the app's second split-out
+      // panel. "Keep 3D world ready in background" stays with Graphics
+      // in the app and is not duplicated here.
+      { sect: true, title: "CONNECTION & BACKGROUND" },
+      {
+        icon: "refresh-ccw",
+        title: "Auto-reconnect after network change",
+        body: "Rejoin the grid when Wi-Fi drops or the network switches.",
+        toggle: true,
+        on: toggles.autoReconnect,
+        togglePick: () => actions.toggleSetting("autoReconnect"),
+      },
+      {
+        icon: "wifi",
+        title: "Keep Wi-Fi awake while connected",
+        body: "Holds the radio up during a session; costs battery.",
+        toggle: true,
+        on: toggles.keepWifiAwake,
+        togglePick: () => actions.toggleSetting("keepWifiAwake"),
+      },
+      {
+        icon: "battery-medium",
+        title: "Battery optimization",
+        right: "Optimized",
+        body: "Android may stop background reconnects while Linkpoint is optimized.",
+        actions: [
+          {
+            label: "OPEN ANDROID SETTINGS",
+            pick: () =>
+              actions.notify("Android battery settings — Linkpoint"),
+          },
+        ],
       },
 
       { sect: true, title: "PRIVACY & SAFETY" },

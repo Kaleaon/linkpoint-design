@@ -238,6 +238,15 @@ export function useAppState() {
     gpuSkinning: true,
     skyIbl: true,
     glow: true,
+    // D614 (app→design sync intake, Android PR #383): per-channel
+    // notification switches + connection/background switches. Sample
+    // state only — the app owns the real defaults.
+    notifPrivateIM: true,
+    notifGroupChat: true,
+    notifLocalChat: false,
+    notifWorldAlerts: true,
+    autoReconnect: true,
+    keepWifiAwake: false,
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.

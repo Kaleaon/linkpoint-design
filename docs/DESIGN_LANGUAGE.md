@@ -4919,3 +4919,59 @@ of this section as future-surface rules, marked as such.*
   are in the window's toolbar, the results list below — v1 keeps the
   port's order inside the window, with Profile opening as a second
   window beside it.
+
+## Appendix C — App→design sync intake
+
+Joe's two-way sync order (Dec 13, 2026): app surfaces the design does
+not yet represent are brought in here as concept/layout material and
+improved, not copied flat; every landed design change records a named
+app follow-up for the mirror loop to pick up and later verify.
+
+### C.1 Notifications + Connection & Background panels (D614)
+
+Source: Linkpoint-Android PR #383 ("Split Notifications and Connection
+panels with drawer shortcut", ancestor `e6185205` of Android head
+`aaf71c41`, shipped in v2.0.0.433), mirrored to the other shells in
+mirror cycles 545–546. Before D614 the design carried one master
+"Push notifications" switch and no connection panel at all, so the
+split-out panels were unrepresented.
+
+What the design now specifies, in both renderers' Settings:
+
+- **NOTIFICATIONS** is a top-level section, not a Graphics row. Master
+  push switch first, then a live **Channels active** count row
+  ("N of 4" — the app carries this as the panel subtitle; the design
+  promotes it to a row so the count reads at rest and updates as the
+  switches move), then the four per-channel switches the app ships:
+  Private IM, Group Chat, Local Chat, World Alerts. Each channel row
+  notes the app's per-channel Android system-settings shortcut rather
+  than pretending the in-app switch is the only control.
+- **CONNECTION & BACKGROUND** is its own section: Auto-reconnect after
+  network change, Keep Wi-Fi awake while connected, and a Battery
+  optimization row whose status ("Optimized") and action (open Android
+  settings) are separate — status is text, never colour alone.
+  "Keep 3D world ready in background" stays with Graphics in the app
+  and is deliberately not duplicated here.
+- **Drawer gear deep link:** the app's Notification Center drawer
+  carries a 48dp gear that closes the drawer, opens Settings, and
+  scrolls to the Notifications panel. Design rule: scroll by panel
+  key, never by hardcoded list index (the mirror legs found hardcoded
+  scroll indices and a plural bug in the app code; neither is copied),
+  and the active-channel count is pluralized ("1 of 4 channels
+  active", never "1 channels").
+- **Section accents:** the app gives Notifications and Connectivity
+  distinct semantic section roles with WCAG-AA accents per palette
+  family. Design rule: the accent may tint the section header, but
+  section identity must survive with colour stripped — the header
+  text carries it, per the glow/accent rule.
+- **Form factors:** rows are the standard Settings row grammar, so
+  they inherit every pack, density, and the flip keypad focus walk
+  unchanged; switch hit areas stay at the house 44px floor (the app's
+  drawer gear is 48dp, above the floor).
+
+App follow-up recorded for the mirror loop: verify the shipped panels
+match this record — live count row vs subtitle, scroll-by-key deep
+link, pluralized count, battery status as text — and re-queue any
+drift. Status at D614: app panels shipped (Android) and mirrored at
+policy level (Windows local, iOS/macOS/Linux remote); live wiring
+still owed on the shells, so adoption is **unverified in-app**.

@@ -4850,7 +4850,12 @@ class Component extends DCLogic {
       // D251 (A6): graphics — Android GraphicsSettingsSection (6bb511b5):
       // dynamicResolutionEnabled / predictiveTexturePreloading /
       // gpuSkinningEnabled / dynamicSkyIbl / glowOn, all on by default.
-      dynamicResolution: true, predictivePreload: true, gpuSkinning: true, skyIbl: true, glow: true },
+      dynamicResolution: true, predictivePreload: true, gpuSkinning: true, skyIbl: true, glow: true,
+      // D614 (app→design sync intake, Android PR #383): per-channel
+      // notification switches + connection/background switches. Sample
+      // state only — the app owns the real defaults.
+      notifPrivateIM: true, notifGroupChat: true, notifLocalChat: false, notifWorldAlerts: true,
+      autoReconnect: true, keepWifiAwake: false },
     // Everything the preferences screens expose as a <select>: one flat bag so a
     // new preference is one entry here plus one card, not a new state key each time.
     prefs: { draw: "96 m", quality: "Mid", fps: "60 fps", complexity: "80 000",
@@ -8052,9 +8057,28 @@ class Component extends DCLogic {
         { icon: "pencil-line", title: "Send typing indicator", body: "Let the other side see that you are composing a reply.", toggle: true, on: s.toggles.typingSent, togglePick: () => this.toggleSetting("typingSent") },
         { icon: "bell-off", title: "Autoresponse while away", body: "\u201cOn mobile \u2014 replies may be slow.\u201d Sent 4 times today.", toggle: true, on: s.toggles.autoresponse, togglePick: () => this.toggleSetting("autoresponse") },
 
+        // D614 (app→design sync intake, Android PR #383): Notifications is
+        // its own top-level panel in the app, split out of Graphics. The
+        // design keeps the master push switch, adds the four per-channel
+        // switches the app ships, and makes the active-channel count a
+        // live row (the app carries it as the panel subtitle) so the
+        // count is readable without opening anything.
         { sect: true, title: "NOTIFICATIONS" },
         { icon: "bell", title: "Push notifications", body: "IMs, group notices, teleport offers \u00b7 quick reply from the shade", toggle: true, on: s.toggles.push, togglePick: () => this.toggleSetting("push") },
+        { icon: "bell-ring", title: "Channels active", right: [s.toggles.notifPrivateIM, s.toggles.notifGroupChat, s.toggles.notifLocalChat, s.toggles.notifWorldAlerts].filter(Boolean).length + " of 4", body: "Per-channel switches below; each channel also has its own Android system settings shortcut in the app." },
+        { icon: "message-circle", title: "Private IM", body: "Direct messages from residents.", toggle: true, on: s.toggles.notifPrivateIM, togglePick: () => this.toggleSetting("notifPrivateIM") },
+        { icon: "users", title: "Group Chat", body: "Group notices and group IMs.", toggle: true, on: s.toggles.notifGroupChat, togglePick: () => this.toggleSetting("notifGroupChat") },
+        { icon: "messages-square", title: "Local Chat", body: "Nearby chat mentions while you are away from the viewer.", toggle: true, on: s.toggles.notifLocalChat, togglePick: () => this.toggleSetting("notifLocalChat") },
+        { icon: "globe", title: "World Alerts", body: "Teleport offers, region restarts and grid status.", toggle: true, on: s.toggles.notifWorldAlerts, togglePick: () => this.toggleSetting("notifWorldAlerts") },
         { icon: "layout-dashboard", title: "Widgets", body: "Unread IMs, nearby count, L$ balance \u2014 lock-screen glance" },
+
+        // D614: Connection & Background is the app's second split-out
+        // panel. "Keep 3D world ready in background" stays with Graphics
+        // in the app and is not duplicated here.
+        { sect: true, title: "CONNECTION & BACKGROUND" },
+        { icon: "refresh-ccw", title: "Auto-reconnect after network change", body: "Rejoin the grid when Wi-Fi drops or the network switches.", toggle: true, on: s.toggles.autoReconnect, togglePick: () => this.toggleSetting("autoReconnect") },
+        { icon: "wifi", title: "Keep Wi-Fi awake while connected", body: "Holds the radio up during a session; costs battery.", toggle: true, on: s.toggles.keepWifiAwake, togglePick: () => this.toggleSetting("keepWifiAwake") },
+        { icon: "battery-medium", title: "Battery optimization", right: "Optimized", body: "Android may stop background reconnects while Linkpoint is optimized.", actions: [{ label: "OPEN ANDROID SETTINGS", pick: () => this.notify("Android battery settings \u2014 Linkpoint") }] },
 
         { sect: true, title: "PRIVACY & SAFETY" },
         { icon: "shield", title: "Mute & block list", right: "6", body: "3 residents \u00b7 3 objects", actions: [{ label: "OPEN MUTE LIST", primary: true, pick: () => this.goScreen("Mute List") }] },
