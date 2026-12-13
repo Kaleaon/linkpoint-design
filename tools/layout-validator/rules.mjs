@@ -621,7 +621,7 @@ export function validateAccessibilityInvariants(impl) {
 
   const hasFocusRingContrastGuard =
     /focusRing/.test(computeTheme) &&
-    /getContrastRatio\(\s*focusRing\s*,\s*V\.bg\s*\)\s*<\s*3\.0/.test(
+    /(?:getContrastRatio|ratio)\(\s*focusRing\s*,\s*V\.bg\s*\)\s*<\s*3\.0/.test(
       computeTheme
     );
   checks.push(

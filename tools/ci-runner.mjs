@@ -7,6 +7,7 @@ import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -756,38 +757,8 @@ async function taskSchemaValidation() {
 async function taskPaletteCheck() {
   log("Running WCAG 2.2 AA Static Color Palette Audit...", "header");
 
-  function hexToRgb(hex) {
-    hex = hex.replace(/^#/, "");
-    if (hex.length === 3)
-      hex = hex
-        .split("")
-        .map((c) => c + c)
-        .join("");
-    if (hex.length === 8) hex = hex.slice(0, 6);
-    const num = parseInt(hex, 16);
-    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-  }
-
-  function getLuminance(r, g, b) {
-    const [rs, gs, bs] = [r, g, b].map((c) => {
-      c = c / 255;
-      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
-  }
-
-  function getContrastRatio(hex1, hex2) {
-    if (!hex1 || !hex2) return null;
-    try {
-      const rgb1 = hexToRgb(hex1);
-      const rgb2 = hexToRgb(hex2);
-      const l1 = getLuminance(rgb1.r, rgb1.g, rgb1.b);
-      const l2 = getLuminance(rgb2.r, rgb2.g, rgb2.b);
-      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    } catch {
-      return null;
-    }
-  }
+  const getContrastRatio = (hex1, hex2) =>
+    !hex1 || !hex2 ? null : ratio(hex1, hex2);
 
   let totalAudited = 0;
   let totalErrors = 0;
@@ -813,13 +784,13 @@ async function taskPaletteCheck() {
           if (!tVal) continue;
           for (const bgVal of bgSurfaces) {
             totalAudited++;
-            const ratio = getContrastRatio(tVal, bgVal);
-            if (ratio !== null && ratio < 4.5) {
+            const r = getContrastRatio(tVal, bgVal);
+            if (r !== null && r < 4.5) {
               totalErrors++;
               log(
                 `Palette "${key}" (${
                   p.name
-                }): secondary text token "${tName}" (${tVal}) vs surface (${bgVal}) contrast is ${ratio.toFixed(
+                }): secondary text token "${tName}" (${tVal}) vs surface (${bgVal}) contrast is ${r.toFixed(
                   2
                 )}:1 (required >= 4.5:1)`,
                 "error"
@@ -831,13 +802,13 @@ async function taskPaletteCheck() {
         if (c.outv) {
           for (const bgVal of bgSurfaces) {
             totalAudited++;
-            const ratio = getContrastRatio(c.outv, bgVal);
-            if (ratio !== null && ratio < 3.0) {
+            const r = getContrastRatio(c.outv, bgVal);
+            if (r !== null && r < 3.0) {
               totalErrors++;
               log(
                 `Palette "${key}" (${p.name}): outline token "outv" (${
                   c.outv
-                }) vs surface (${bgVal}) contrast is ${ratio.toFixed(
+                }) vs surface (${bgVal}) contrast is ${r.toFixed(
                   2
                 )}:1 (required >= 3.0:1)`,
                 "error"
@@ -991,17 +962,6 @@ async function taskA11yAudit() {
         await page.waitForTimeout(1000);
 
         auditResults = await page.evaluate(() => {
-          // Helper function for relative luminance
-          function getLuminance(r, g, b) {
-            const [rs, gs, bs] = [r, g, b].map((c) => {
-              c = c / 255;
-              return c <= 0.03928
-                ? c / 12.92
-                : Math.pow((c + 0.055) / 1.055, 2.4);
-            });
-            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
-          }
-
           function parseRgb(colorStr) {
             const match = colorStr.match(
               /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
@@ -1065,7 +1025,7 @@ async function taskA11yAudit() {
           // no such case exists in the live page today (the probe's only
           // sub-1.0 chains are the two status-bar spans at 0.9 on the
           // element itself, both passing at 13.34).
-          function getContrastRatio(fgStr, el) {
+          function getEffectiveColors(fgStr, el) {
             const fg = parseRgb(fgStr);
             if (!fg) return null;
             const bg = getEffectiveBackground(el);
@@ -1084,11 +1044,7 @@ async function taskA11yAudit() {
               b: fg.b * a + bg.b * (1 - a),
             };
 
-            const l1 = getLuminance(effFg.r, effFg.g, effFg.b);
-            const l2 = getLuminance(bg.r, bg.g, bg.b);
-            const lighter = Math.max(l1, l2);
-            const darker = Math.min(l1, l2);
-            return (lighter + 0.05) / (darker + 0.05);
+            return { effFg, bg };
           }
 
           const issues = [];
@@ -1141,7 +1097,8 @@ async function taskA11yAudit() {
             }
           }
 
-          // 2. WCAG Contrast Audit
+          // 2. WCAG Contrast Audit (collect DOM-composited channels; compute contrast in Node)
+          const contrastCandidates = [];
           const textNodesSelector =
             "p, span, h1, h2, h3, h4, h5, h6, button, a, label, div";
           const textElements = Array.from(
@@ -1159,45 +1116,31 @@ async function taskA11yAudit() {
             const style = window.getComputedStyle(el);
             const fgColor = style.color;
 
-            const ratio = getContrastRatio(fgColor, el);
-            // D151 — bgColor was referenced by the issue object below but
-            // never defined (the D143 fix deleted the old `style
-            // .backgroundColor` read when the call moved to (fgColor, el),
-            // and no pair failed afterwards, so the push never executed
-            // and the latent ReferenceError never fired). Report the
-            // effective background the ratio was actually measured against.
-            const bgEff = getEffectiveBackground(el);
-            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(bgEff.g)}, ${Math.round(bgEff.b)})`;
-            if (ratio !== null) {
+            const effective = getEffectiveColors(fgColor, el);
+            if (effective !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =
                 style.fontWeight === "bold" ||
                 parseInt(style.fontWeight, 10) >= 700;
               const requiredRatio =
                 fontSize >= 18 || (fontSize >= 14 && isBold) ? 3.0 : 4.5;
-
-              if (ratio < requiredRatio && ratio > 1.05) {
-                // Exclude identical transparent / overlapping layers
-                issues.push({
-                  type: "wcag-contrast",
-                  element: el.tagName.toLowerCase(),
-                  snippet: el.innerText.slice(0, 30),
-                  ratio: parseFloat(ratio.toFixed(2)),
-                  requiredRatio,
-                  fgColor,
-                  bgColor,
-                  message: `Insufficient text contrast ratio (${ratio.toFixed(
-                    2
-                  )}:1 < required ${requiredRatio}:1) for "${el.innerText.slice(
-                    0,
-                    20
-                  )}..."`,
-                });
-              }
+              const bgColor = `rgb(${Math.round(effective.bg.r)}, ${Math.round(
+                effective.bg.g
+              )}, ${Math.round(effective.bg.b)})`;
+              contrastCandidates.push({
+                effFg: effective.effFg,
+                bg: effective.bg,
+                element: el.tagName.toLowerCase(),
+                snippet: el.innerText.slice(0, 30),
+                messageSnippet: el.innerText.slice(0, 20),
+                requiredRatio,
+                fgColor,
+                bgColor,
+              });
             }
           }
 
-          return { auditedNodes, issues };
+          return { auditedNodes, issues, contrastCandidates };
         });
 
         await browser.close();
@@ -1210,6 +1153,33 @@ async function taskA11yAudit() {
           "warn"
         );
         await new Promise((r) => setTimeout(r, 500));
+      }
+    }
+
+    for (const candidate of auditResults.contrastCandidates) {
+      const l1 = lumFromRgb(
+        candidate.effFg.r,
+        candidate.effFg.g,
+        candidate.effFg.b
+      );
+      const l2 = lumFromRgb(candidate.bg.r, candidate.bg.g, candidate.bg.b);
+      const contrast = ratio(l1, l2);
+      if (contrast < candidate.requiredRatio && contrast > 1.05) {
+        // Exclude identical transparent / overlapping layers
+        auditResults.issues.push({
+          type: "wcag-contrast",
+          element: candidate.element,
+          snippet: candidate.snippet,
+          ratio: parseFloat(contrast.toFixed(2)),
+          requiredRatio: candidate.requiredRatio,
+          fgColor: candidate.fgColor,
+          bgColor: candidate.bgColor,
+          message: `Insufficient text contrast ratio (${contrast.toFixed(
+            2
+          )}:1 < required ${candidate.requiredRatio}:1) for "${
+            candidate.messageSnippet
+          }..."`,
+        });
       }
     }
 
