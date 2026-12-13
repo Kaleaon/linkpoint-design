@@ -7,6 +7,9 @@ import KInteractive from "../components/KInteractive.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 // Refined Login / Splash Page component using LinkpointLogo
 export default function Login() {
@@ -23,9 +26,7 @@ export default function Login() {
   );
 
   return (
-    <div
-      style={{ flex: 1, minHeight: 0, position: "relative", overflowY: "auto" }}
-    >
+    <ScreenContainer padding={0} gap={0} style={{ position: "relative" }}>
       <div
         style={{
           position: "absolute",
@@ -147,14 +148,11 @@ export default function Login() {
           />
         </div>
 
-        <div
+        <SurfacePanel
+          pad="12px"
           style={{
             width: "100%",
             marginTop: "8px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rp,
-            background: V.surf,
-            padding: "12px",
             display: "flex",
             flexDirection: "column",
             gap: "6px",
@@ -360,64 +358,23 @@ export default function Login() {
                   <div
                     style={{ display: "flex", gap: "6px", marginTop: "8px" }}
                   >
-                    <div
+                    <ActionButton
+                      flex={1}
+                      label="Cancel adding grid"
                       onClick={actions.cancelAddGrid}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          actions.cancelAddGrid();
-                        }
-                      }}
-                      aria-label="Cancel adding grid"
-                      style={{
-                        flex: 1,
-                        minHeight: "44px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        textAlign: "center",
-                        padding: "7px 0",
-                        border: "1px solid " + V.outv,
-                        borderRadius: V.rs,
-                        font: "600 10px/1 " + t.font,
-                        letterSpacing: ".14em",
-                        color: V.ink2,
-                        cursor: "pointer",
-                      }}
+                      style={{ letterSpacing: ".14em" }}
                     >
                       CANCEL
-                    </div>
-                    <div
+                    </ActionButton>
+                    <ActionButton
+                      variant="primary"
+                      flex={1}
+                      label="Save custom grid"
                       onClick={actions.saveCustomGrid}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          actions.saveCustomGrid();
-                        }
-                      }}
-                      aria-label="Save custom grid"
-                      style={{
-                        flex: 1,
-                        minHeight: "44px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        textAlign: "center",
-                        padding: "7px 0",
-                        borderRadius: V.rs,
-                        background: V.pri,
-                        color: V.onpri,
-                        font: "600 10px/1 " + t.font,
-                        letterSpacing: ".14em",
-                        cursor: "pointer",
-                      }}
+                      style={{ letterSpacing: ".14em" }}
                     >
                       ADD GRID
-                    </div>
+                    </ActionButton>
                   </div>
                 </div>
               ) : null}
@@ -460,40 +417,23 @@ export default function Login() {
                   ))}
                 </select>
                 {state.selectedAccountId ? (
-                  <div
+                  <ActionButton
+                    variant="danger"
+                    label="Remove Profile"
+                    title="Remove Profile"
                     onClick={() =>
                       actions.removeAccountProfile(state.selectedAccountId)
                     }
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        actions.removeAccountProfile(state.selectedAccountId);
-                      }
-                    }}
-                    aria-label="Remove Profile"
-                    title="Remove Profile"
                     style={{
-                      height: "44px",
                       padding: "0 10px",
-                      border: "1px solid " + V.err,
-                      borderRadius: V.rs,
-                      background: V.surf,
-                      color: V.err,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
                       gap: "4px",
-                      font: "600 10px/1 " + t.font,
                       letterSpacing: ".1em",
-                      cursor: "pointer",
                       whiteSpace: "nowrap",
                     }}
                   >
                     <Icon name="trash" size={13} />
                     REMOVE
-                  </div>
+                  </ActionButton>
                 ) : null}
               </div>
             </FormField>
@@ -549,36 +489,15 @@ export default function Login() {
           ) : null}
 
           <div style={{ display: "flex", gap: "6px", marginTop: "2px" }}>
-            <div
+            <ActionButton
+              flex={1}
+              label="Save Profile"
               onClick={() => actions.saveAccountProfile()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.saveAccountProfile();
-                }
-              }}
-              aria-label="Save Profile"
-              style={{
-                flex: 1,
-                height: "44px",
-                borderRadius: V.rs,
-                background: V.surf2,
-                color: V.pri,
-                border: "1px solid " + V.outv,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                font: "600 10.5px/1 " + t.font,
-                letterSpacing: ".14em",
-                cursor: "pointer",
-              }}
+              style={{ gap: "6px", letterSpacing: ".14em" }}
             >
               <Icon name="bookmark" size={13} />
               SAVE PROFILE
-            </div>
+            </ActionButton>
           </div>
 
           {!isGrid ? (
@@ -587,36 +506,22 @@ export default function Login() {
             </div>
           ) : null}
 
-          <div
-            onClick={actions.connectLogin}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                actions.connectLogin();
-              }
-            }}
-            aria-label={
+          <ActionButton
+            variant="primary"
+            fullWidth
+            label={
               state.loginBusy
                 ? "Connecting"
                 : isGrid
                   ? "Connect to Grid"
                   : "Enter Offline"
             }
+            onClick={actions.connectLogin}
             style={{
               marginTop: "10px",
-              height: "44px",
-              borderRadius: V.rs,
-              background: V.pri,
-              color: V.onpri,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               gap: "8px",
               font: "700 12px/1 " + t.font,
               letterSpacing: ".22em",
-              cursor: "pointer",
             }}
           >
             <Icon name="power" size={16} />
@@ -625,38 +530,22 @@ export default function Login() {
               : isGrid
                 ? "CONNECT TO GRID"
                 : "ENTER OFFLINE"}
-          </div>
+          </ActionButton>
 
-          <div
+          <ActionButton
+            fullWidth
+            label="Open Settings"
             onClick={() => actions.setScreen("Settings")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                actions.setScreen("Settings");
-              }
-            }}
-            aria-label="Open Settings"
             style={{
               marginTop: "6px",
-              height: "44px",
-              borderRadius: V.rs,
-              background: V.surf2,
-              color: V.pri,
-              border: "1px solid " + V.outv,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               gap: "6px",
               font: "700 12px/1 " + t.font,
               letterSpacing: ".22em",
-              cursor: "pointer",
             }}
           >
             <Icon name="settings" size={16} />
             SETTINGS
-          </div>
+          </ActionButton>
 
           {state.loginError ? (
             <div
@@ -682,8 +571,8 @@ export default function Login() {
               &gt; last: Agni · Da Boom · 14:02 · biometric unlock available
             </div>
           )}
-        </div>
+        </SurfacePanel>
       </div>
-    </div>
+    </ScreenContainer>
   );
 }

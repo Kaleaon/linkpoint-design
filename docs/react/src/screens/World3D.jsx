@@ -15,6 +15,9 @@ import {
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadialPieMenu from "../components/RadialPieMenu.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -95,10 +98,7 @@ export default function World3D() {
     left: 0,
     right: 0,
     bottom: 0,
-    background: V.surf,
-    borderTop: "1px solid " + V.pri,
     borderRadius: V.rl + " " + V.rl + " 0 0",
-    padding: "16px 16px 20px",
     maxHeight: "62%",
     overflowY: "auto",
   };
@@ -156,10 +156,11 @@ export default function World3D() {
   };
 
   return (
-    <div
+    <ScreenContainer
+      fullBleed
+      padding={0}
+      gap={0}
       style={{
-        flex: 1,
-        minHeight: 0,
         position: "relative",
         overflow: "hidden",
       }}
@@ -334,7 +335,8 @@ export default function World3D() {
           cursor: "pointer",
         }}
       />
-      <div
+      <SurfacePanel
+        pad="6px 8px"
         style={{
           position: "absolute",
           left: "70px",
@@ -343,9 +345,6 @@ export default function World3D() {
             ? "calc(100% - 196px)"
             : "calc(100% - 140px)",
           overflow: "hidden",
-          padding: "6px 8px",
-          background: V.surf,
-          border: "1px solid " + V.outv,
           font: "400 10px/1.45 " + t.font,
           color: V.ink2,
         }}
@@ -363,7 +362,7 @@ export default function World3D() {
             View distance 96m · Smooth (34 fps)
           </>
         )}
-      </div>
+      </SurfacePanel>
 
       <KInteractive
         label="Open navigation menu"
@@ -596,15 +595,14 @@ export default function World3D() {
         </div>
       ) : null}
 
-      <div
+      <SurfacePanel
+        pad="0"
         style={{
           position: "absolute",
           right: "12px",
           top: "66px",
           width: "88px",
           height: "88px",
-          border: "1px solid " + V.outv,
-          background: V.surf,
           overflow: "hidden",
         }}
       >
@@ -634,7 +632,7 @@ export default function World3D() {
             background: V.pri,
           }}
         />
-      </div>
+      </SurfacePanel>
       {/* 3D View is immersive: there is no header to hang a tab strip under, so
           its CAM/GFX sub-views switch from a pill inside the scene, right above
           the strip they control. The LCARS rail drives the same state. */}
@@ -1042,7 +1040,12 @@ export default function World3D() {
             zIndex: 9,
           }}
         >
-          <div style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+          <SurfacePanel
+            pad="16px 16px 20px"
+            accent={V.pri}
+            style={sheetStyle}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
               style={{
                 display: "flex",
@@ -1129,7 +1132,7 @@ export default function World3D() {
                 </KInteractive>
               );
             })}
-          </div>
+          </SurfacePanel>
         </div>
       ) : null}
 
@@ -1143,7 +1146,12 @@ export default function World3D() {
             zIndex: 9,
           }}
         >
-          <div style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+          <SurfacePanel
+            pad="16px 16px 20px"
+            accent={V.pri}
+            style={sheetStyle}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
               style={{
                 display: "flex",
@@ -1215,7 +1223,7 @@ export default function World3D() {
                 </span>
               </KInteractive>
             ))}
-          </div>
+          </SurfacePanel>
         </div>
       ) : null}
 
@@ -1445,7 +1453,7 @@ export default function World3D() {
           onClose={() => setPieMenu(null)}
         />
       )}
-    </div>
+    </ScreenContainer>
   );
 }
 
@@ -1872,31 +1880,20 @@ export function World3DActionBar() {
       }}
     >
       {actionBar.map((a) => (
-        <div
+        <ActionButton
           key={a.label}
+          flex={1}
+          variant={a.active ? "primary" : "default"}
+          label={a.label}
           onClick={() => handleAction(a.label)}
-          role="button"
-          tabIndex={0}
-          aria-label={a.label}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleAction(a.label);
-            }
-          }}
           style={{
-            flex: 1,
             height: "46px",
-            border: "1px solid " + (a.active ? V.pri : V.outv),
-            borderRadius: V.rs,
-            display: "flex",
             flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
             gap: "3px",
-            color: a.active ? V.onpriC : V.ink,
-            background: a.active ? V.priC : "transparent",
-            cursor: "pointer",
+            padding: "4px 6px",
+            ...(a.active
+              ? { background: V.priC, color: V.onpriC }
+              : null),
           }}
         >
           <Icon
@@ -1907,7 +1904,7 @@ export function World3DActionBar() {
           <span style={{ font: "600 9px/1 " + t.font, letterSpacing: ".12em" }}>
             {a.label}
           </span>
-        </div>
+        </ActionButton>
       ))}
     </div>
   );

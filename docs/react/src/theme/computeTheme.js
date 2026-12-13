@@ -105,6 +105,7 @@ export function computeThemeTokens(state) {
   const V = t.v;
   V.z = z;
   V.elevation = elevation;
+  V.layoutId = L.id;
 
   // Runtime contrast fallback: keep authored palette colors for normal
   // surfaces, but guarantee readable text roles and filled-control text.
@@ -205,7 +206,17 @@ export function computeThemeTokens(state) {
     outlineVsSurface: outlineVsSurf,
   };
 
-  return { V, t, pad, LK, ink, motion, typography, contrastAudit };
+  return {
+    V,
+    t,
+    pad,
+    LK,
+    layoutId: L.id,
+    ink,
+    motion,
+    typography,
+    contrastAudit,
+  };
 }
 
 /**

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
-import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const TRANSACTIONS_DATA = [
   {
@@ -90,9 +91,8 @@ const TRANSACTIONS_DATA = [
 
 export default function Transactions() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
+  const { V, t, LK } = useTheme();
   const curSub = subView(state, "Transactions") || "ALL";
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [query, setQuery] = useState("");
   const [balance, setBalance] = useState(4250);
@@ -111,23 +111,6 @@ export default function Transactions() {
       );
     }
     return true;
-  });
-
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 14px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
   });
 
   const openReceipt = (tx) => {
@@ -272,21 +255,11 @@ export default function Transactions() {
   ).reduce((a, b) => a + b.amount, 0);
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Balance Summary Hero Banner */}
-      <div
+      <SurfacePanel
+        accent={V.ok}
         style={{
-          ...cardStyle(V.ok || "#22c55e"),
           display: "flex",
           flexDirection: "column",
           gap: "12px",
@@ -352,37 +325,32 @@ export default function Transactions() {
 
           {/* Quick Action Buttons */}
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <KInteractive
-              as="button"
+            <ActionButton
+              primary
               onClick={buyLindenDollars}
-              style={actBtn(true)}
               aria-label="Buy Linden Dollars"
             >
               <Icon name="plus" size={14} />
               <span>BUY L$...</span>
-            </KInteractive>
+            </ActionButton>
 
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={sendLindenDollars}
-              style={actBtn(false)}
               aria-label="Send Linden Dollars"
             >
               <Icon name="send" size={14} />
               <span>SEND L$...</span>
-            </KInteractive>
+            </ActionButton>
 
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={() =>
                 actions.notify("Transaction history exported to CSV")
               }
-              style={actBtn(false)}
               aria-label="Export transaction ledger"
             >
               <Icon name="download" size={14} />
               <span>EXPORT CSV</span>
-            </KInteractive>
+            </ActionButton>
           </div>
         </div>
 
@@ -516,17 +484,16 @@ export default function Transactions() {
             </span>
           </div>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Filter & Search Bar */}
-      <div
+      <SurfacePanel
+        pad="6px 12px"
         style={{
-          ...cardStyle(),
           display: "flex",
           alignItems: "center",
           gap: "8px",
           minHeight: "44px",
-          padding: "6px 12px",
         }}
       >
         <Icon name="search" size={16} style={{ color: V.ink2 }} />
@@ -559,14 +526,14 @@ export default function Transactions() {
             <Icon name="x" size={14} />
           </button>
         )}
-      </div>
+      </SurfacePanel>
 
       {/* Itemized Transactions List */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: bleed ? "4px" : "8px",
+          gap: LK.gap ?? "8px",
         }}
       >
         {filteredTx.length === 0 ? (
@@ -584,12 +551,10 @@ export default function Transactions() {
           filteredTx.map((tx) => {
             const isCredit = tx.type === "credit";
             return (
-              <div
+              <SurfacePanel
                 key={tx.id}
+                accent={isCredit ? V.ok : V.sec}
                 style={{
-                  ...cardStyle(
-                    isCredit ? V.ok || "#22c55e" : V.sec || "#f59e0b"
-                  ),
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
@@ -734,30 +699,27 @@ export default function Transactions() {
                     justifyContent: "flex-end",
                   }}
                 >
-                  <KInteractive
-                    as="button"
+                  <ActionButton
+                    primary
                     onClick={() => openReceipt(tx)}
-                    style={actBtn(true)}
                     aria-label={`View receipt for ${tx.id}`}
                   >
                     <Icon name="receipt" size={13} />
                     <span>VIEW RECEIPT</span>
-                  </KInteractive>
+                  </ActionButton>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => {
                       actions.setChip(tx.counterpart);
                       actions.setScreen("Profile");
                     }}
-                    style={actBtn(false)}
                     aria-label={`View profile of ${tx.counterpart}`}
                   >
                     <Icon name="user" size={13} />
                     <span>PROFILE</span>
-                  </KInteractive>
+                  </ActionButton>
                 </div>
-              </div>
+              </SurfacePanel>
             );
           })
         )}
@@ -765,6 +727,6 @@ export default function Transactions() {
 
       {/* Block-Matrix Numeric Keypad Modal */}
       {keypadConfig && <BlockKeypad {...keypadConfig} />}
-    </div>
+    </ScreenContainer>
   );
 }

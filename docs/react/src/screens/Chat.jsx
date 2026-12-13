@@ -14,6 +14,9 @@ import {
 import Icon from "../components/Icon.jsx";
 import VoiceChatBar from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 function LandmarkCard({ slurlData, state, actions, V, t }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -24,13 +27,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
   const isOffline = state.loginMode === "offline";
 
   return (
-    <div
+    <SurfacePanel
+      pad="0"
       style={{
         marginTop: "8px",
         maxHeight: "140px",
         height: "128px",
-        border: "1px solid " + V.outv,
-        borderRadius: V.rs,
         overflow: "hidden",
         background: V.bg,
         display: "flex",
@@ -121,31 +123,32 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
         </div>
 
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <button
+          <ActionButton
+            as="button"
+            compact
+            variant={isOffline ? "default" : "primary"}
+            label={`Teleport to ${slurlData.regionName}`}
             onClick={() =>
               actions.teleportToRegion(slurlData.regionName, slurlData.coords)
             }
             style={{
               flex: "none",
               padding: "4px 8px",
-              borderRadius: V.rs,
-              border: "none",
-              background: isOffline ? V.surf2 : V.pri,
-              color: isOffline ? V.ink2 : V.onpri,
               font: "600 10px/1 " + t.dfont,
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
               opacity: isOffline ? 0.7 : 1,
-              display: "flex",
-              alignItems: "center",
               gap: "4px",
             }}
           >
             <Icon name="zap" size={11} />
             TELEPORT
-          </button>
+          </ActionButton>
 
-          <button
+          <ActionButton
+            as="button"
+            compact
+            label={`View ${slurlData.regionName} on Map`}
             onClick={() => {
               actions.notify("Viewing " + slurlData.regionName + " on Map");
               actions.setScreen("Map");
@@ -153,43 +156,33 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             style={{
               flex: "none",
               padding: "4px 8px",
-              borderRadius: V.rs,
-              border: "1px solid " + V.outv,
-              background: "transparent",
-              color: V.ink,
               font: "500 10px/1 " + t.font,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
               gap: "4px",
             }}
           >
             <Icon name="map" size={11} />
             VIEW ON MAP
-          </button>
+          </ActionButton>
 
-          <button
+          <ActionButton
+            as="button"
+            compact
+            variant={isSaved ? "primary" : "default"}
+            label={isSaved ? "Landmark saved" : `Save landmark ${slurlData.regionName}`}
             onClick={() => actions.saveLandmark(slurlData.regionName)}
             style={{
               flex: "none",
               padding: "4px 8px",
-              borderRadius: V.rs,
-              border: "1px solid " + (isSaved ? V.pri : V.outv),
-              background: isSaved ? V.priC : "transparent",
-              color: isSaved ? V.pri : V.ink,
               font: "500 10px/1 " + t.font,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
               gap: "4px",
             }}
           >
             <Icon name={isSaved ? "check" : "bookmark"} size={11} />
             {isSaved ? "SAVED" : "SAVE LANDMARK"}
-          </button>
+          </ActionButton>
         </div>
       </div>
-    </div>
+    </SurfacePanel>
   );
 }
 
@@ -198,19 +191,18 @@ function LureCard({ msg, state, actions, V, t }) {
   const isOffline = state.loginMode === "offline";
 
   return (
-    <div
+    <SurfacePanel
+      pad="8px 10px"
+      accent={
+        response === "accepted"
+          ? V.pri
+          : response === "declined"
+            ? undefined
+            : V.sec2
+      }
       style={{
         marginTop: "8px",
         maxHeight: "140px",
-        padding: "8px 10px",
-        border:
-          "1px solid " +
-          (response === "accepted"
-            ? V.pri
-            : response === "declined"
-              ? V.outv
-              : V.sec2),
-        borderRadius: V.rs,
         background: V.bg,
         display: "flex",
         flexDirection: "column",
@@ -255,7 +247,11 @@ function LureCard({ msg, state, actions, V, t }) {
 
       {!response ? (
         <div style={{ display: "flex", gap: "8px", marginTop: "2px" }}>
-          <button
+          <ActionButton
+            as="button"
+            compact
+            variant={isOffline ? "default" : "primary"}
+            label="Accept teleport lure"
             onClick={() =>
               actions.respondLure(
                 msg.id || msg.ts,
@@ -266,10 +262,6 @@ function LureCard({ msg, state, actions, V, t }) {
             }
             style={{
               padding: "5px 10px",
-              borderRadius: V.rs,
-              border: "none",
-              background: isOffline ? V.surf2 : V.pri,
-              color: isOffline ? V.ink2 : V.onpri,
               font: "600 10px/1 " + t.dfont,
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
@@ -277,8 +269,11 @@ function LureCard({ msg, state, actions, V, t }) {
             }}
           >
             ACCEPT LURE
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
+            as="button"
+            compact
+            label="Decline teleport lure"
             onClick={() =>
               actions.respondLure(
                 msg.id || msg.ts,
@@ -289,25 +284,20 @@ function LureCard({ msg, state, actions, V, t }) {
             }
             style={{
               padding: "5px 10px",
-              borderRadius: V.rs,
-              border: "1px solid " + V.outv,
-              background: "transparent",
-              color: V.ink2,
               font: "500 10px/1 " + t.font,
-              cursor: "pointer",
             }}
           >
             DECLINE
-          </button>
+          </ActionButton>
         </div>
       ) : null}
-    </div>
+    </SurfacePanel>
   );
 }
 
 export default function Chat() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, C, nav, d } = useTheme();
+  const { V, t, bleed, pad, C, nav, d, LK } = useTheme();
 
   const [rosterOpen, setRosterOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
@@ -387,13 +377,6 @@ export default function Chat() {
     display: "flex",
     justifyContent: "flex-start",
   };
-  const bubBase = {
-    maxWidth: "88%",
-    padding: "8px 10px",
-    border: "1px solid " + V.outv,
-    borderRadius: V.rp,
-    background: V.surf,
-  };
   const headBase = {
     font: "400 10px/1.3 " + t.font,
     color: V.pri,
@@ -401,28 +384,14 @@ export default function Chat() {
   };
   const textBase = { font: "400 13px/1.45 " + t.font, color: V.ink };
 
-  const chatBodyStyle = bleed
-    ? {
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        overflowX: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        gap: C.gap + "px",
-        padding: 0,
-        background: V.bg,
-      }
-    : {
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        overflowX: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        gap: "6px",
-        padding: "8px 12px",
-      };
+  const chatBodyStyle = {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
+    background: bleed ? V.bg : undefined,
+  };
 
   const composerStyle = {
     flex: "none",
@@ -533,6 +502,11 @@ export default function Chat() {
           }
           style={chatBodyStyle}
         >
+          <ScreenContainer
+            padding={bleed ? 0 : "8px 12px"}
+            gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
+            style={{ background: bleed ? V.bg : undefined }}
+          >
           {messages.map((m, i) => {
             const acc = m.sys ? V.info : m.me ? V.pri : V.sec2;
             const align = bleed
@@ -541,24 +515,20 @@ export default function Chat() {
                   ...wrapBase,
                   ...(m.me ? { justifyContent: "flex-end" } : null),
                 };
-            const bubble = bleed
+            const bubbleStyle = bleed
               ? {
                   flex: 1,
                   minWidth: 0,
-                  background: V.surf,
-                  borderLeft: "4px solid " + acc,
                   overflow: "hidden",
-                  padding: pad + " 12px " + pad + " 10px",
                 }
               : {
-                  ...bubBase,
+                  maxWidth: "88%",
                   ...(m.me
-                    ? { background: V.priC, borderColor: V.pri }
+                    ? { background: V.priC }
                     : m.sys
                       ? {
                           background: "transparent",
                           borderStyle: "dashed",
-                          borderColor: V.info,
                         }
                       : null),
                 };
@@ -592,7 +562,11 @@ export default function Chat() {
 
             return (
               <div key={i} style={align}>
-                <div style={bubble}>
+                <SurfacePanel
+                  accent={bleed ? acc : m.me ? V.pri : m.sys ? V.info : undefined}
+                  pad={bleed ? pad + " 12px " + pad + " 10px" : "8px 10px"}
+                  style={bubbleStyle}
+                >
                   <div style={headStyle}>
                     [{m.ts}] {m.sender}
                   </div>
@@ -615,7 +589,7 @@ export default function Chat() {
                       t={t}
                     />
                   ) : null}
-                </div>
+                </SurfacePanel>
               </div>
             );
           })}
@@ -633,6 +607,7 @@ export default function Chat() {
               </span>
             </div>
           ) : null}
+          </ScreenContainer>
         </TabPanel>
 
         {curTab === "GROUP" && rosterOpen && (
@@ -1136,32 +1111,19 @@ export default function Chat() {
             /1
           </span>
         </div>
-        <div
+        <ActionButton
+          variant="primary"
+          label="Send message"
           onClick={sendCompose}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              sendCompose();
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label="Send message"
           style={{
             width: "48px",
             height: "44px",
             flex: "none",
-            borderRadius: V.rs,
-            background: V.pri,
-            color: V.onpri,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
+            padding: 0,
           }}
         >
           <Icon name="send" size={19} />
-        </div>
+        </ActionButton>
       </div>
     </>
   );
