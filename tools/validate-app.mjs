@@ -161,14 +161,19 @@ async function runTestSuite() {
       `All 22 screens exist as dedicated JSX components with valid default exports`
     );
 
-    // Verify ScreenBody routes every screen and CARD_SCREENS is empty
+    // Verify ScreenBody routes every screen without legacy CARD_SCREENS fallback
     const screenBody = fs.readFileSync(
       path.join(cwd, "docs/react/src/components/ScreenBody.jsx"),
       "utf8"
     );
     assert(
-      screenBody.includes("const CARD_SCREENS = [];"),
-      "CARD_SCREENS must be empty (all screens dedicated)"
+      !screenBody.includes("CARD_SCREENS") ||
+        screenBody.includes("const CARD_SCREENS = [];"),
+      "CARD_SCREENS must be removed or empty (all screens dedicated)"
+    );
+    assert(
+      !screenBody.includes("<CardList"),
+      "ScreenBody must not route screens through legacy <CardList /> fallback"
     );
     for (const scr of [
       "Objects",
