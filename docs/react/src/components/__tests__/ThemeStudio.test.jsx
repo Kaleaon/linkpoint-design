@@ -11,6 +11,12 @@ import userEvent from "@testing-library/user-event";
 import ThemeStudio from "../ThemeStudio.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
 import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
+import {
+  EDITABLE_THEME_TOKENS,
+  auditCustomThemeContrast,
+} from "../../theme/customTheme.js";
+import { PRIMARY_LAYOUT_KEYS } from "../../theme/layouts.js";
+import { PALETTES } from "../../theme/palettes.js";
 import "@testing-library/jest-dom";
 
 const mockTheme = {
@@ -300,5 +306,249 @@ describe("ThemeStudio AccessibleDialogPortal integration", () => {
     });
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect(document.activeElement.textContent).toBe("RESET");
+  });
+});
+
+describe("ThemeStudio refactored shell, tablist, contrast audit, layouts, and hooks", () => {
+  const firstPaletteKey = Object.keys(PALETTES)[0];
+
+  function renderStudioWithState(stateOverrides = {}, actionOverrides = {}) {
+    const actions = {
+      importTheme: vi.fn().mockResolvedValue(true),
+      resetTheme: vi.fn(),
+      saveTheme: vi.fn(),
+      shareTheme: vi.fn(),
+      downloadTheme: vi.fn(),
+      renameTheme: vi.fn(),
+      setThemeColor: vi.fn(),
+      setPalette: vi.fn(),
+      setLayout: vi.fn(),
+      ...actionOverrides,
+    };
+    const state = {
+      customTheme: mockTheme,
+      palette: firstPaletteKey,
+      layout: "terminal",
+      ...stateOverrides,
+    };
+    const result = render(
+      <AppContext.Provider value={{ state, actions }}>
+        <ThemeStudio open={true} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+    return { ...result, actions };
+  }
+
+  it("renders valid WAI-ARIA tablist, tabs, roving tabIndex, and linked tabpanel", () => {
+    renderStudioWithState();
+
+    const tablist = screen.getByRole("tablist", {
+      name: "Theme Studio sections",
+    });
+    expect(tablist).toBeInTheDocument();
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(3);
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "CUSTOMIZE",
+      "PALETTES",
+      "LAYOUTS",
+    ]);
+
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).toHaveAttribute("tabindex", "0");
+    expect(tabs[1]).toHaveAttribute("aria-selected", "false");
+    expect(tabs[1]).toHaveAttribute("tabindex", "-1");
+    expect(tabs[2]).toHaveAttribute("aria-selected", "false");
+    expect(tabs[2]).toHaveAttribute("tabindex", "-1");
+
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveAttribute("id", tabs[0].getAttribute("aria-controls"));
+    expect(panel).toHaveAttribute("aria-labelledby", tabs[0].getAttribute("id"));
+  });
+
+  it("navigates tabs with ArrowRight, ArrowLeft, Home, and End keys", () => {
+    renderStudioWithState();
+
+    const [customizeTab, palettesTab, layoutsTab] = screen.getAllByRole("tab");
+    customizeTab.focus();
+
+    fireEvent.keyDown(customizeTab, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(palettesTab);
+    expect(palettesTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute(
+      "aria-labelledby",
+      palettesTab.getAttribute("id")
+    );
+    expect(screen.getByText("Colour palettes")).toBeInTheDocument();
+
+    fireEvent.keyDown(palettesTab, { key: "End" });
+    expect(document.activeElement).toBe(layoutsTab);
+    expect(layoutsTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("App layouts")).toBeInTheDocument();
+
+    // Wrap around with ArrowRight from last tab to first tab
+    fireEvent.keyDown(layoutsTab, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(customizeTab);
+    expect(customizeTab).toHaveAttribute("aria-selected", "true");
+
+    // Wrap around with ArrowLeft from first tab to last tab
+    fireEvent.keyDown(customizeTab, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(layoutsTab);
+    expect(layoutsTab).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(layoutsTab, { key: "Home" });
+    expect(document.activeElement).toBe(customizeTab);
+    expect(customizeTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("renders exactly 14 canonical layout cards and highlights canonical card for legacy aliases", () => {
+    renderStudioWithState({ layout: "sweep" });
+
+    fireEvent.click(screen.getByRole("tab", { name: "LAYOUTS" }));
+
+    const layoutGrid = document.querySelector(".theme-layout-grid");
+    const layoutButtons = layoutGrid.querySelectorAll("button");
+    expect(layoutButtons).toHaveLength(14);
+    expect(PRIMARY_LAYOUT_KEYS).toHaveLength(14);
+
+    const activeButtons = layoutGrid.querySelectorAll(
+      "button.theme-layout-active"
+    );
+    expect(activeButtons).toHaveLength(1);
+    expect(activeButtons[0]).toHaveAttribute("aria-pressed", "true");
+    expect(activeButtons[0].textContent).toContain("LCARS");
+  });
+
+  it("audits all 15 editable tokens including optional tokens resolved from fallback palette", () => {
+    const highContrast = {
+      pri: "#6CFF9A",
+      sec: "#80D8FF",
+      sec2: "#FFD180",
+      bg: "#0A1112",
+      surf: "#101A1C",
+      surf2: "#162426",
+      ink: "#E8FFF3",
+      ink2: "#B8DCD0",
+      muted: "#9AC2B5",
+      ok: "#1B5E20",
+      onok: "#FFFFFF",
+      warn: "#7C4D00",
+      onwarn: "#FFFFFF",
+      err: "#8E0000",
+      onerr: "#FFFFFF",
+    };
+
+    expect(EDITABLE_THEME_TOKENS).toHaveLength(15);
+    expect(auditCustomThemeContrast(highContrast)).toEqual([]);
+
+    // Breaking each of the 15 tokens produces a contrast warning
+    const allWhite = Object.fromEntries(
+      EDITABLE_THEME_TOKENS.map(([key]) => [key, "#FFFFFF"])
+    );
+    const warnings = auditCustomThemeContrast(allWhite);
+    const auditedTokens = new Set(
+      warnings.flatMap((w) => [w.foregroundKey, w.backgroundKey])
+    );
+    for (const [tokenKey] of EDITABLE_THEME_TOKENS) {
+      expect(auditedTokens.has(tokenKey)).toBe(true);
+    }
+
+    // Optional tokens missing from colors resolve via fallbackColors
+    const baseColors = {
+      ...highContrast,
+      onerr: "#8E0000", // same as err -> fails contrast when resolved from fallback
+      onok: "#1B5E20",
+      onwarn: "#7C4D00",
+      muted: "#0A1112",
+    };
+    const legacyColors = { ...highContrast };
+    delete legacyColors.onerr;
+    delete legacyColors.onok;
+    delete legacyColors.onwarn;
+    delete legacyColors.muted;
+
+    const fallbackWarnings = auditCustomThemeContrast(legacyColors, baseColors);
+    const fallbackLabels = fallbackWarnings.map((w) => w.label);
+    expect(fallbackLabels).toContain("Danger text on danger");
+    expect(fallbackLabels).toContain("Success text on success");
+    expect(fallbackLabels).toContain("Warning text on warning");
+    expect(fallbackLabels).toContain("Timestamp text on background");
+  });
+
+  it("renders contrast warning above .theme-name and .theme-colors and places .theme-actions in a dialog footer outside .theme-studio-body", () => {
+    const lowContrastTheme = {
+      ...mockTheme,
+      colors: {
+        ...PALETTES[firstPaletteKey].c,
+        bg: "#FFFFFF",
+        surf: "#FFFFFF",
+        surf2: "#FFFFFF",
+        ink: "#FFFFFF",
+      },
+    };
+    renderStudioWithState({ customTheme: lowContrastTheme });
+
+    const body = document.querySelector(".theme-studio-body");
+    const footer = document.querySelector("footer.theme-studio-footer");
+    const actionsEl = document.querySelector(".theme-actions");
+    const warning = screen.getByRole("status");
+    const themeName = document.querySelector(".theme-name");
+    const themeColors = document.querySelector(".theme-colors");
+
+    expect(footer).not.toBeNull();
+    expect(footer.contains(actionsEl)).toBe(true);
+    expect(body.contains(actionsEl)).toBe(false);
+
+    // Warning banner appears before .theme-name and .theme-colors in DOM order
+    expect(
+      warning.compareDocumentPosition(themeName) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      warning.compareDocumentPosition(themeColors) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it("executes hooks unconditionally when AppContext transitions between absent and present", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const actions = {
+      importTheme: vi.fn().mockResolvedValue(true),
+      resetTheme: vi.fn(),
+      saveTheme: vi.fn(),
+      shareTheme: vi.fn(),
+      downloadTheme: vi.fn(),
+      renameTheme: vi.fn(),
+      setThemeColor: vi.fn(),
+    };
+    const appValue = {
+      state: { customTheme: mockTheme, palette: "terminal", layout: "terminal" },
+      actions,
+    };
+
+    const { rerender } = render(
+      <AppContext.Provider value={null}>
+        <ThemeStudio open={true} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    rerender(
+      <AppContext.Provider value={appValue}>
+        <ThemeStudio open={true} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+    expect(screen.getByRole("dialog", { name: "Theme Studio" })).toBeInTheDocument();
+
+    rerender(
+      <AppContext.Provider value={null}>
+        <ThemeStudio open={true} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });
