@@ -116,7 +116,9 @@ function cleanup() {
   for (const s of activeServers) {
     try {
       s.close();
-    } catch (_) {}
+    } catch (_) {
+      // Ignore errors when closing servers during process exit
+    }
   }
   activeServers.clear();
 }
@@ -239,12 +241,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -1206,7 +1205,9 @@ async function taskA11yAudit() {
             // and the latent ReferenceError never fired). Report the
             // effective background the ratio was actually measured against.
             const bgEff = getEffectiveBackground(el);
-            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(bgEff.g)}, ${Math.round(bgEff.b)})`;
+            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(
+              bgEff.g
+            )}, ${Math.round(bgEff.b)})`;
             if (ratio !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =

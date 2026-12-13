@@ -125,7 +125,9 @@ function stableStringify(val) {
   if (val === null || typeof val !== "object") return JSON.stringify(val);
   if (Array.isArray(val)) return `[${val.map(stableStringify).join(",")}]`;
   const keys = Object.keys(val).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(val[k])}`).join(",")}}`;
+  return `{${keys
+    .map((k) => `${JSON.stringify(k)}:${stableStringify(val[k])}`)
+    .join(",")}}`;
 }
 
 /**
@@ -150,20 +152,28 @@ export function validateJsonAgainstSchema(
     !matchesType(data, activeSchema.type)
   ) {
     errors.push(
-      `${instancePath}: expected type ${JSON.stringify(activeSchema.type)}, got ${data === null ? "null" : Array.isArray(data) ? "array" : typeof data}`
+      `${instancePath}: expected type ${JSON.stringify(
+        activeSchema.type
+      )}, got ${
+        data === null ? "null" : Array.isArray(data) ? "array" : typeof data
+      }`
     );
     return errors;
   }
 
   if ("const" in activeSchema && data !== activeSchema.const) {
     errors.push(
-      `${instancePath}: expected const ${JSON.stringify(activeSchema.const)}, got ${JSON.stringify(data)}`
+      `${instancePath}: expected const ${JSON.stringify(
+        activeSchema.const
+      )}, got ${JSON.stringify(data)}`
     );
   }
 
   if (Array.isArray(activeSchema.enum) && !activeSchema.enum.includes(data)) {
     errors.push(
-      `${instancePath}: value ${JSON.stringify(data)} not in enum ${JSON.stringify(activeSchema.enum)}`
+      `${instancePath}: value ${JSON.stringify(
+        data
+      )} not in enum ${JSON.stringify(activeSchema.enum)}`
     );
   }
 
@@ -437,14 +447,20 @@ export async function validateV2Contracts(repoRoot) {
     const expectedDensity = classifyDensityProfile(rPad, rGap);
     if (!expectedDensity) {
       errors.push(
-        `densityParity[${id}]: spacing tokens pad=${rPad}px, gap=${rGap}px (sum=${rPad + rGap}px) fall outside defined density thresholds`
+        `densityParity[${id}]: spacing tokens pad=${rPad}px, gap=${rGap}px (sum=${
+          rPad + rGap
+        }px) fall outside defined density thresholds`
       );
       continue;
     }
 
     if (layout.densityProfile !== expectedDensity) {
       errors.push(
-        `densityParity[${id}]: densityProfile is "${layout.densityProfile}" in docs/layout-variations.json, expected "${expectedDensity}" for pad=${rPad}px, gap=${rGap}px (sum=${rPad + rGap}px)`
+        `densityParity[${id}]: densityProfile is "${
+          layout.densityProfile
+        }" in docs/layout-variations.json, expected "${expectedDensity}" for pad=${rPad}px, gap=${rGap}px (sum=${
+          rPad + rGap
+        }px)`
       );
     }
 
