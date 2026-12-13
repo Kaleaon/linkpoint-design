@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import FormInput from "../components/FormInput.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export default function GridConsole() {
   const { state, actions } = useApp();
@@ -56,7 +57,12 @@ export default function GridConsole() {
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: "var(--ktheme-ink)",
             }}
           >
@@ -67,7 +73,12 @@ export default function GridConsole() {
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
               background: V.warn,
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: V.onwarn || "var(--onwarn, #1F1F1F)",
             }}
           >
@@ -77,11 +88,17 @@ export default function GridConsole() {
             style={{
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              background:
-                errorCount > 0 ? V.err : "var(--ktheme-surf2)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
+              background: errorCount > 0 ? V.err : "var(--ktheme-surf2)",
               color:
-                errorCount > 0 ? V.onerr || "var(--onerr, #fff)" : "var(--ktheme-ink2)",
+                errorCount > 0
+                  ? V.onerr || "var(--onerr, #fff)"
+                  : "var(--ktheme-ink2)",
             }}
           >
             ERRORS: {errorCount}
@@ -109,7 +126,12 @@ export default function GridConsole() {
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-bg)",
               color: "var(--ktheme-ink)",
-              font: "400 11px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
             }}
           />
           <KInteractive
@@ -123,7 +145,12 @@ export default function GridConsole() {
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: "var(--ktheme-pri)",
               cursor: "pointer",
             }}
@@ -142,7 +169,12 @@ export default function GridConsole() {
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: "var(--ktheme-pri)",
               cursor: "pointer",
             }}
@@ -161,7 +193,12 @@ export default function GridConsole() {
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: "var(--ktheme-err)",
               cursor: "pointer",
             }}
@@ -194,7 +231,12 @@ export default function GridConsole() {
             <div
               key={i}
               style={{
-                font: "400 11px/1.5 var(--ktheme-font, system-ui, sans-serif)",
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.5",
+                  family: "var(--ktheme-font, system-ui, sans-serif)",
+                }),
                 color: col,
                 display: "flex",
                 flexWrap: "wrap",
@@ -203,14 +245,24 @@ export default function GridConsole() {
                 borderBottom: "1px solid var(--ktheme-surf2)",
               }}
             >
-              <span style={{ flex: "none", color: V.muted || V.ink2 }}>[{cl.ts}]</span>
+              <span style={{ flex: "none", color: V.muted || V.ink2 }}>
+                [{cl.ts}]
+              </span>
               <span style={{ fontWeight: 700, flex: "none", width: "52px" }}>
                 {cl.level}
               </span>
               <span style={{ color: "var(--ktheme-pri)", flex: "none" }}>
                 {cl.tag}
               </span>
-              <span style={{ flex: "1 1 100px", minWidth: "0", overflowWrap: "anywhere" }}>{cl.msg}</span>
+              <span
+                style={{
+                  flex: "1 1 100px",
+                  minWidth: "0",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {cl.msg}
+              </span>
             </div>
           );
         })}

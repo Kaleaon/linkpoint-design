@@ -1,5 +1,8 @@
 import { useApp } from "../context/AppContext.jsx";
-import { useThemeTokens } from "../context/ThemeContext.jsx";
+import {
+  useThemeTokens,
+  createTypographyStyle,
+} from "../context/ThemeContext.jsx";
 import { hexToRgba } from "../theme/color.js";
 import {
   LAYOUTS,
@@ -65,7 +68,12 @@ export default function ControlPanels() {
                 />
                 <span
                   style={{
-                    font: "500 11.5px/1.3 'JetBrains Mono',monospace",
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.3",
+                      family: "'JetBrains Mono',monospace",
+                    }),
                     color: "rgba(255,255,255,.85)",
                     flex: 1,
                   }}
@@ -74,7 +82,12 @@ export default function ControlPanels() {
                 </span>
                 <span
                   style={{
-                    font: "600 9px/1 'JetBrains Mono',monospace",
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: "'JetBrains Mono',monospace",
+                    }),
                     letterSpacing: ".14em",
                     color: "rgba(255,255,255,.5)",
                   }}
@@ -94,7 +107,12 @@ export default function ControlPanels() {
             <div key={fm.name}>
               <div
                 style={{
-                  font: "600 9px/1 'JetBrains Mono',monospace",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: "'JetBrains Mono',monospace",
+                  }),
                   letterSpacing: ".18em",
                   color: "rgba(255,255,255,.5)",
                   margin: "9px 0 3px",
@@ -134,7 +152,12 @@ export default function ControlPanels() {
                       </span>
                       <span
                         style={{
-                          font: "500 11.5px/1.3 'JetBrains Mono',monospace",
+                          ...createTypographyStyle({
+                            weight: "500",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.3",
+                            family: "'JetBrains Mono',monospace",
+                          }),
                           color: "rgba(255,255,255,.85)",
                           flex: 1,
                         }}
@@ -162,7 +185,12 @@ export default function ControlPanels() {
             >
               <span
                 style={{
-                  font: "500 11.5px/1.3 'JetBrains Mono',monospace",
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: "'JetBrains Mono',monospace",
+                  }),
                   color: "rgba(255,255,255,.85)",
                   flex: 1,
                 }}
@@ -171,7 +199,12 @@ export default function ControlPanels() {
               </span>
               <span
                 style={{
-                  font: "400 9.5px/1 'JetBrains Mono',monospace",
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: "'JetBrains Mono',monospace",
+                  }),
                   color: "rgba(255,255,255,.5)",
                 }}
               >
@@ -247,7 +280,12 @@ export default function ControlPanels() {
                 color: state.cond === k ? priColor : "rgba(255,255,255,.6)",
                 borderRadius: "4px",
                 padding: "6px 9px",
-                font: "600 9.5px/1 'JetBrains Mono',monospace",
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: "'JetBrains Mono',monospace",
+                }),
                 letterSpacing: ".12em",
                 cursor: "pointer",
               }}

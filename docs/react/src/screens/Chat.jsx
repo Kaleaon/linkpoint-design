@@ -14,6 +14,7 @@ import {
 import Icon from "../components/Icon.jsx";
 import VoiceChatBar from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 function LandmarkCard({ slurlData, state, actions, V, t }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -75,7 +76,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             <Icon name="map-pin" size={22} />
             <span
               style={{
-                font: "700 9px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".08em",
                 textTransform: "uppercase",
               }}
@@ -99,7 +105,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
         <div>
           <div
             style={{
-              font: "600 12px/1.2 " + t.font,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.2",
+                family: t.font,
+              }),
               color: V.ink,
               whiteSpace: "nowrap",
               overflow: "hidden",
@@ -110,7 +121,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
           </div>
           <div
             style={{
-              font: "400 10px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "2px",
             }}
@@ -132,7 +148,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               border: "none",
               background: isOffline ? V.surf2 : V.pri,
               color: isOffline ? V.ink2 : V.onpri,
-              font: "600 10px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
               opacity: isOffline ? 0.7 : 1,
@@ -157,7 +178,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               border: "1px solid " + V.outv,
               background: "transparent",
               color: V.ink,
-              font: "500 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -177,7 +203,12 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               border: "1px solid " + (isSaved ? V.pri : V.outv),
               background: isSaved ? V.priC : "transparent",
               color: isSaved ? V.pri : V.ink,
-              font: "500 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -222,7 +253,12 @@ function LureCard({ msg, state, actions, V, t }) {
         <Icon name="zap" size={14} style={{ color: V.sec2 }} />
         <span
           style={{
-            font: "600 11px/1.2 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.2",
+              family: t.dfont,
+            }),
             color: V.sec2,
             letterSpacing: ".06em",
           }}
@@ -233,7 +269,12 @@ function LureCard({ msg, state, actions, V, t }) {
           <span
             style={{
               marginLeft: "auto",
-              font: "700 9px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               padding: "2px 6px",
               borderRadius: V.rs,
               background: response === "accepted" ? V.pri : V.surf2,
@@ -245,11 +286,31 @@ function LureCard({ msg, state, actions, V, t }) {
         )}
       </div>
 
-      <div style={{ font: "400 11px/1.3 " + t.font, color: V.ink }}>
+      <div
+        style={{
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1.3",
+            family: t.font,
+          }),
+          color: V.ink,
+        }}
+      >
         “{msg.lureMsg || "Come teleport to my location"}”
       </div>
 
-      <div style={{ font: "400 10px/1.2 " + t.font, color: V.ink2 }}>
+      <div
+        style={{
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1.2",
+            family: t.font,
+          }),
+          color: V.ink2,
+        }}
+      >
         Destination: {msg.lureRegion} {msg.lureCoords}
       </div>
 
@@ -270,7 +331,12 @@ function LureCard({ msg, state, actions, V, t }) {
               border: "none",
               background: isOffline ? V.surf2 : V.pri,
               color: isOffline ? V.ink2 : V.onpri,
-              font: "600 10px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
               opacity: isOffline ? 0.7 : 1,
@@ -293,7 +359,12 @@ function LureCard({ msg, state, actions, V, t }) {
               border: "1px solid " + V.outv,
               background: "transparent",
               color: V.ink2,
-              font: "500 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               cursor: "pointer",
             }}
           >
@@ -331,8 +402,7 @@ export default function Chat() {
     curTab === "IM"
       ? activeChip
       : curTab === "GROUP"
-        ? (source.find((m) => !m.me && !m.sys) || {}).sender ||
-          "Marlowe Quill"
+        ? (source.find((m) => !m.me && !m.sys) || {}).sender || "Marlowe Quill"
         : "Nyx Vaher";
   const messages = source.concat(state.chatSent?.[channelKey] || []);
 
@@ -395,11 +465,24 @@ export default function Chat() {
     background: V.surf,
   };
   const headBase = {
-    font: "400 10px/1.3 " + t.font,
+    ...createTypographyStyle({
+      weight: "400",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1.3",
+      family: t.font,
+    }),
     color: V.pri,
     marginBottom: "3px",
   };
-  const textBase = { font: "400 13px/1.45 " + t.font, color: V.ink };
+  const textBase = {
+    ...createTypographyStyle({
+      weight: "400",
+      size: "var(--ktheme-font-size-body, 13px)",
+      lineHeight: "1.45",
+      family: t.font,
+    }),
+    color: V.ink,
+  };
 
   const chatBodyStyle = bleed
     ? {
@@ -491,7 +574,12 @@ export default function Chat() {
               background: rosterOpen ? V.priC : V.surf,
               color: rosterOpen ? V.pri : V.ink,
               cursor: "pointer",
-              font: "700 10.5px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".06em",
             }}
           >
@@ -499,7 +587,12 @@ export default function Chat() {
             <span>ROSTER</span>
             <span
               style={{
-                font: "600 9px/1 " + t.mfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.mfont,
+                }),
                 padding: "2px 5px",
                 borderRadius: "999px",
                 background: rosterOpen ? V.pri : V.surf2,
@@ -564,7 +657,12 @@ export default function Chat() {
                 };
             const headStyle = bleed
               ? {
-                  font: "400 10px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: acc,
                   letterSpacing: ".06em",
                   marginBottom: "3px",
@@ -622,15 +720,18 @@ export default function Chat() {
           {state.chatTyping ? (
             <div
               style={{
-                font: "400 12px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 padding: bleed ? "6px 10px" : "4px 2px",
               }}
             >
               &gt; {state.chatTypingWho} is typing
-              <span style={{ animation: "blink 1s steps(1) infinite" }}>
-                _
-              </span>
+              <span style={{ animation: "blink 1s steps(1) infinite" }}>_</span>
             </div>
           ) : null}
         </TabPanel>
@@ -699,7 +800,12 @@ export default function Chat() {
                 <div>
                   <div
                     style={{
-                      font: "700 11px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       color: V.ink,
                       letterSpacing: ".08em",
                     }}
@@ -708,7 +814,12 @@ export default function Chat() {
                   </div>
                   <div
                     style={{
-                      font: "500 9.5px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink2,
                       marginTop: "2px",
                     }}
@@ -810,7 +921,12 @@ export default function Chat() {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div
                             style={{
-                              font: "600 11.5px/1.2 " + t.font,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-small, 12px)",
+                                lineHeight: "1.2",
+                                family: t.font,
+                              }),
                               color: V.ink,
                               whiteSpace: "nowrap",
                               overflow: "hidden",
@@ -824,7 +940,12 @@ export default function Chat() {
                             {member.isSelf && (
                               <span
                                 style={{
-                                  font: "400 9px/1 " + t.font,
+                                  ...createTypographyStyle({
+                                    weight: "400",
+                                    size: "var(--ktheme-font-size-micro, 10px)",
+                                    lineHeight: "1",
+                                    family: t.font,
+                                  }),
                                   color: V.ink2,
                                 }}
                               >
@@ -842,7 +963,12 @@ export default function Chat() {
                           >
                             <span
                               style={{
-                                font: "700 8.5px/1 " + t.dfont,
+                                ...createTypographyStyle({
+                                  weight: "700",
+                                  size: "var(--ktheme-font-size-micro, 10px)",
+                                  lineHeight: "1",
+                                  family: t.dfont,
+                                }),
                                 letterSpacing: ".06em",
                                 padding: "2px 5px",
                                 borderRadius: V.rs,
@@ -910,7 +1036,12 @@ export default function Chat() {
                         >
                           <div
                             style={{
-                              font: "700 9px/1 " + t.dfont,
+                              ...createTypographyStyle({
+                                weight: "700",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.dfont,
+                              }),
                               color: V.ink2,
                               letterSpacing: ".08em",
                               padding: "4px 6px",
@@ -961,7 +1092,12 @@ export default function Chat() {
                                   ? "pointer"
                                   : "not-allowed",
                               opacity: isOfficer && !member.isSelf ? 1 : 0.5,
-                              font: "600 10.5px/1 " + t.font,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.font,
+                              }),
                               textAlign: "left",
                             }}
                           >
@@ -978,7 +1114,12 @@ export default function Chat() {
                             {!isOfficer && (
                               <span
                                 style={{
-                                  font: "400 8.5px/1 " + t.dfont,
+                                  ...createTypographyStyle({
+                                    weight: "400",
+                                    size: "var(--ktheme-font-size-micro, 10px)",
+                                    lineHeight: "1",
+                                    family: t.dfont,
+                                  }),
                                   color: V.err || "#ef4444",
                                 }}
                               >
@@ -1029,7 +1170,12 @@ export default function Chat() {
                                   ? "pointer"
                                   : "not-allowed",
                               opacity: isOfficer && !member.isSelf ? 1 : 0.5,
-                              font: "600 10.5px/1 " + t.font,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.font,
+                              }),
                               textAlign: "left",
                             }}
                           >
@@ -1046,7 +1192,12 @@ export default function Chat() {
                             {!isOfficer && (
                               <span
                                 style={{
-                                  font: "400 8.5px/1 " + t.dfont,
+                                  ...createTypographyStyle({
+                                    weight: "400",
+                                    size: "var(--ktheme-font-size-micro, 10px)",
+                                    lineHeight: "1",
+                                    family: t.dfont,
+                                  }),
                                   color: V.err || "#ef4444",
                                 }}
                               >
@@ -1080,7 +1231,12 @@ export default function Chat() {
                               background: V.surf2,
                               color: V.ink,
                               cursor: "pointer",
-                              font: "600 10.5px/1 " + t.font,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.font,
+                              }),
                               textAlign: "left",
                             }}
                           >
@@ -1121,14 +1277,24 @@ export default function Chat() {
               minWidth: 0,
               border: "none",
               background: "transparent",
-              font: "400 13px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               color: V.ink,
             }}
           />
           <span
             style={{
               marginLeft: "auto",
-              font: "600 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               color: V.ink2,
               letterSpacing: ".1em",
             }}

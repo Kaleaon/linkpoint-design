@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const INITIAL_MUTED_AVATARS = [
   {
@@ -149,7 +150,12 @@ export default function MuteList() {
     border:
       "1px solid " + (primary ? V.pri : danger ? V.err || "#dc2626" : V.outv),
     borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
     letterSpacing: ".1em",
     whiteSpace: "nowrap",
   });
@@ -208,12 +214,27 @@ export default function MuteList() {
               <Icon name="volume-x" size={22} />
             </div>
             <div>
-              <div style={{ font: "700 15px/1.2 " + t.dfont, color: V.ink }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 Block & Mute Manager
               </div>
               <div
                 style={{
-                  font: "400 11px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -267,7 +288,12 @@ export default function MuteList() {
             background: "transparent",
             border: "none",
             color: V.ink,
-            font: "400 12.5px/1.4 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1.4",
+              family: t.font,
+            }),
           }}
           aria-label="Search blocked entities"
         />
@@ -303,7 +329,12 @@ export default function MuteList() {
                 padding: "32px",
                 textAlign: "center",
                 color: V.ink2,
-                font: "400 13px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
               }}
             >
               No residents are currently blocked.
@@ -363,7 +394,12 @@ export default function MuteList() {
                       <div>
                         <div
                           style={{
-                            font: "700 13.5px/1.2 " + t.dfont,
+                            ...createTypographyStyle({
+                              weight: "700",
+                              size: "var(--ktheme-font-size-body, 13px)",
+                              lineHeight: "1.2",
+                              family: t.dfont,
+                            }),
                             color: V.ink,
                           }}
                         >
@@ -371,7 +407,12 @@ export default function MuteList() {
                         </div>
                         <div
                           style={{
-                            font: "400 10.5px/1.3 " + t.mfont,
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1.3",
+                              family: t.mfont,
+                            }),
                             color: V.ink2,
                             marginTop: "2px",
                           }}
@@ -380,7 +421,12 @@ export default function MuteList() {
                         </div>
                         <div
                           style={{
-                            font: "400 11px/1.3 " + t.font,
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1.3",
+                              family: t.font,
+                            }),
                             color: V.ink2,
                             marginTop: "2px",
                           }}
@@ -409,7 +455,12 @@ export default function MuteList() {
                       flexWrap: "wrap",
                       borderTop: "1px solid " + V.outv,
                       paddingTop: "8px",
-                      font: "500 11px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink,
                     }}
                   >
@@ -461,7 +512,12 @@ export default function MuteList() {
                 padding: "32px",
                 textAlign: "center",
                 color: V.ink2,
-                font: "400 13px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
               }}
             >
               No objects are currently blocked.
@@ -521,7 +577,12 @@ export default function MuteList() {
                       <div>
                         <div
                           style={{
-                            font: "700 13.5px/1.2 " + t.dfont,
+                            ...createTypographyStyle({
+                              weight: "700",
+                              size: "var(--ktheme-font-size-body, 13px)",
+                              lineHeight: "1.2",
+                              family: t.dfont,
+                            }),
                             color: V.ink,
                           }}
                         >
@@ -529,7 +590,12 @@ export default function MuteList() {
                         </div>
                         <div
                           style={{
-                            font: "400 10.5px/1.3 " + t.mfont,
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1.3",
+                              family: t.mfont,
+                            }),
                             color: V.ink2,
                             marginTop: "2px",
                           }}
@@ -538,7 +604,12 @@ export default function MuteList() {
                         </div>
                         <div
                           style={{
-                            font: "400 11px/1.3 " + t.font,
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1.3",
+                              family: t.font,
+                            }),
                             color: V.ink2,
                             marginTop: "2px",
                           }}
@@ -579,7 +650,12 @@ export default function MuteList() {
                 padding: "32px",
                 textAlign: "center",
                 color: V.ink2,
-                font: "400 13px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
               }}
             >
               No audio sounds are currently muted.
@@ -632,7 +708,12 @@ export default function MuteList() {
                     <div>
                       <div
                         style={{
-                          font: "700 13.5px/1.2 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-body, 13px)",
+                            lineHeight: "1.2",
+                            family: t.dfont,
+                          }),
                           color: V.ink,
                         }}
                       >
@@ -640,7 +721,12 @@ export default function MuteList() {
                       </div>
                       <div
                         style={{
-                          font: "400 10.5px/1.3 " + t.mfont,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.3",
+                            family: t.mfont,
+                          }),
                           color: V.ink2,
                           marginTop: "2px",
                         }}

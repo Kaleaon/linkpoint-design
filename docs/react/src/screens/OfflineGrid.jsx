@@ -5,6 +5,7 @@ import Icon from "../components/Icon.jsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Heading from "../components/Heading.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export default function OfflineGrid() {
   const { state, actions } = useApp();
@@ -86,7 +87,12 @@ export default function OfflineGrid() {
             <Heading
               level={2}
               style={{
-                font: "600 10px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".22em",
                 color: V.pri,
               }}
@@ -96,7 +102,12 @@ export default function OfflineGrid() {
             <Heading
               level={3}
               style={{
-                font: "700 15px/1.3 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-base, 15px)",
+                  lineHeight: "1.3",
+                  family: t.dfont,
+                }),
                 marginTop: "4px",
                 color: V.ink,
               }}
@@ -115,7 +126,12 @@ export default function OfflineGrid() {
             style={{
               padding: "8px 14px",
               borderRadius: V.rs,
-              font: "700 11px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".14em",
               cursor: "pointer",
               background: V.pri,
@@ -140,14 +156,29 @@ export default function OfflineGrid() {
             style={{
               padding: "4px 8px",
               borderRadius: V.rs,
-              font: "700 10.5px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               background: isRunning ? V.priC : V.surf2,
               color: isRunning ? V.onpriC : V.err,
             }}
           >
             {isRunning ? "ONLINE · 127.0.0.1:9000" : "OFFLINE · Server stopped"}
           </div>
-          <div style={{ font: "400 11px/1 " + t.font, color: V.ink2 }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             User: {userFullName}
           </div>
           <div
@@ -160,7 +191,12 @@ export default function OfflineGrid() {
             }}
             style={{
               marginLeft: "auto",
-              font: "600 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".12em",
               color: V.pri,
               cursor: "pointer",
@@ -198,7 +234,12 @@ export default function OfflineGrid() {
           >
             <div
               style={{
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".18em",
                 color: V.pri,
               }}
@@ -209,7 +250,12 @@ export default function OfflineGrid() {
               style={{
                 padding: "4px 8px",
                 borderRadius: V.rs,
-                font: "700 10px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 background:
                   state.recoveryState === "recovered"
                     ? V.priC
@@ -236,7 +282,17 @@ export default function OfflineGrid() {
             </div>
           </div>
 
-          <div style={{ font: "400 11px/1.4 " + t.font, color: V.ink2 }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             {state.recoveryState === "reconnecting"
               ? `Background backoff retry active. Pinging 127.0.0.1:9000 (Next retry in ${Math.round(
                   (state.nextRetryDelay || 1000) / 1000
@@ -297,7 +353,12 @@ export default function OfflineGrid() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                font: "700 10.5px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".12em",
                 cursor: "pointer",
               }}
@@ -325,7 +386,12 @@ export default function OfflineGrid() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  font: "600 10.5px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   cursor: "pointer",
                 }}
@@ -352,7 +418,12 @@ export default function OfflineGrid() {
           <Heading
             level={3}
             style={{
-              font: "700 12px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".18em",
               color: V.pri,
               marginBottom: "10px",
@@ -376,7 +447,12 @@ export default function OfflineGrid() {
                   borderRadius: V.rs,
                   background: V.bg,
                   color: V.ink,
-                  font: "400 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                 }}
               />
             </FormField>
@@ -395,7 +471,12 @@ export default function OfflineGrid() {
                   borderRadius: V.rs,
                   background: V.bg,
                   color: V.ink,
-                  font: "400 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                 }}
               />
             </FormField>
@@ -415,7 +496,12 @@ export default function OfflineGrid() {
                   borderRadius: V.rs,
                   background: V.bg,
                   color: V.ink,
-                  font: "400 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                 }}
               />
             </FormField>
@@ -437,7 +523,12 @@ export default function OfflineGrid() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  font: "700 11px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".16em",
                   cursor: "pointer",
                 }}
@@ -463,7 +554,12 @@ export default function OfflineGrid() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  font: "600 11px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   cursor: "pointer",
                 }}
@@ -489,7 +585,12 @@ export default function OfflineGrid() {
         <Heading
           level={2}
           style={{
-            font: "600 10px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".22em",
             color: V.pri,
             marginBottom: "8px",
@@ -508,12 +609,27 @@ export default function OfflineGrid() {
           }}
         >
           <Icon name="file-up" size={20} />
-          <div style={{ font: "600 11px/1.3 " + t.font, marginTop: "4px" }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
+              marginTop: "4px",
+            }}
+          >
             {state.oarFile || "A1_Grid_Region_v2.oar"}
           </div>
           <div
             style={{
-              font: "400 10px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "2px",
             }}
@@ -541,7 +657,12 @@ export default function OfflineGrid() {
             alignItems: "center",
             justifyContent: "center",
             gap: "6px",
-            font: "700 11px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".16em",
             cursor: "pointer",
           }}
@@ -565,7 +686,12 @@ export default function OfflineGrid() {
         <Heading
           level={2}
           style={{
-            font: "600 10px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".22em",
             color: V.pri,
             marginBottom: "8px",
@@ -589,7 +715,12 @@ export default function OfflineGrid() {
               borderRadius: V.rs,
               background: V.bg,
               color: V.ink,
-              font: "400 12px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
             }}
           />
           <FormInput
@@ -607,7 +738,12 @@ export default function OfflineGrid() {
               borderRadius: V.rs,
               background: V.bg,
               color: V.ink,
-              font: "400 11px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
             }}
           />
           <div
@@ -627,7 +763,12 @@ export default function OfflineGrid() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              font: "700 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".12em",
               cursor: "pointer",
             }}
@@ -653,7 +794,16 @@ export default function OfflineGrid() {
               }}
             >
               <div>
-                <div style={{ font: "600 11px/1.2 " + t.font }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                  }}
+                >
                   {ast.name}{" "}
                   <span style={{ fontWeight: 400, color: V.ink2 }}>
                     ({ast.type})
@@ -661,7 +811,12 @@ export default function OfflineGrid() {
                 </div>
                 <div
                   style={{
-                    font: "400 9.5px/1.2 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
                     color: V.ink2,
                     marginTop: "2px",
                   }}
@@ -697,7 +852,12 @@ export default function OfflineGrid() {
                   border: "1px solid " + V.outv,
                   background: V.surf2,
                   color: V.pri,
-                  font: "700 9.5px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".12em",
                   cursor: "pointer",
                 }}
@@ -723,7 +883,12 @@ export default function OfflineGrid() {
         <Heading
           level={2}
           style={{
-            font: "600 10px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".22em",
             color: V.pri,
             marginBottom: "8px",
@@ -739,10 +904,30 @@ export default function OfflineGrid() {
             marginBottom: "6px",
           }}
         >
-          <span style={{ font: "400 11px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             Cache Allocation:
           </span>
-          <span style={{ font: "700 12px/1 " + t.font, color: V.pri }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.pri,
+            }}
+          >
             {cacheSize} MB
           </span>
         </div>
@@ -793,7 +978,12 @@ export default function OfflineGrid() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            font: "700 10.5px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".14em",
             cursor: "pointer",
           }}

@@ -291,7 +291,7 @@ export default function PivotHeader({ subtitle = "" }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "18px",
+            fontSize: "var(--ktheme-font-size-large, 18px)",
             cursor: "pointer",
           }}
         >

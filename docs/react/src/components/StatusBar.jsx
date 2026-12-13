@@ -1,4 +1,5 @@
 import { useTheme } from "../context/ThemeContext.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from `statusStyle`/`islandStyle`/`clock` — the phone status bar
 // (clock, notch/island, 5G + signal + battery glyphs). Hidden entirely in
@@ -23,7 +24,12 @@ export default function StatusBar() {
         alignItems: "center",
         justifyContent: "space-between",
         padding,
-        font: "600 11px/1 " + t.font,
+        ...createTypographyStyle({
+          weight: "600",
+          size: "var(--ktheme-font-size-micro, 10px)",
+          lineHeight: "1",
+          family: t.font,
+        }),
         color: V.ink,
         opacity: 0.9,
       }}
@@ -57,7 +63,17 @@ export default function StatusBar() {
         />
       ) : null}
       <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-        <span style={{ font: "600 9.5px/1 " + t.font, letterSpacing: ".1em" }}>
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".1em",
+          }}
+        >
           5G
         </span>
         <span

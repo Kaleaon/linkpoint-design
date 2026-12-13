@@ -11,6 +11,7 @@ import KInteractive from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
 import { subView } from "../theme/constants.js";
 import { SkeletonTree } from "../components/Skeletons.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `isTree` <sc-if> block: search/grid toolbar, recent-items
 // strip, and the folder tree with multi-selection batch action bar support.
@@ -159,7 +160,12 @@ export default function Inventory() {
               minWidth: 0,
               border: "none",
               background: "transparent",
-              font: "400 12px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               color: V.ink,
             }}
           />
@@ -244,7 +250,12 @@ export default function Inventory() {
             />
             <div
               style={{
-                font: "400 9px/1.3 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 marginTop: "4px",
                 overflow: "hidden",
@@ -292,12 +303,27 @@ export default function Inventory() {
               <Icon name="package-x" size={22} />
             </div>
             <div>
-              <div style={{ font: "700 14px/1.3 " + t.dfont, color: V.ink }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-medium, 14px)",
+                    lineHeight: "1.3",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 INVENTORY FETCH TIMEOUT
               </div>
               <div
                 style={{
-                  font: "400 11.5px/1.5 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.5",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "4px",
                   maxWidth: "280px",
@@ -333,7 +359,12 @@ export default function Inventory() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".14em",
                 cursor: "pointer",
               }}
@@ -350,7 +381,12 @@ export default function Inventory() {
             style={{
               padding: "40px 16px",
               textAlign: "center",
-              font: "400 12px/1.5 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.5",
+                family: t.font,
+              }),
               color: V.ink2,
             }}
           >
@@ -410,23 +446,37 @@ export default function Inventory() {
                   <Icon
                     name={n.isSelected ? "check-square" : "square"}
                     size={16}
-                    style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
+                    style={{
+                      color: n.isSelected ? V.onpriC : V.pri,
+                      flexShrink: 0,
+                    }}
                   />
                 )}
                 <Icon
                   name={n.chev}
                   size={16}
-                  style={{ color: n.isSelected ? V.onpriC : V.pri, flexShrink: 0 }}
+                  style={{
+                    color: n.isSelected ? V.onpriC : V.pri,
+                    flexShrink: 0,
+                  }}
                 />
                 <Icon
                   name={n.icon}
                   size={16}
-                  style={{ color: n.isSelected ? V.onpriC : V.sec2, flexShrink: 0 }}
+                  style={{
+                    color: n.isSelected ? V.onpriC : V.sec2,
+                    flexShrink: 0,
+                  }}
                 />
                 <span
                   style={{
                     flex: 1,
-                    font: "400 13px/1.2 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-body, 13px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
                     color: n.isSelected ? V.onpriC : V.ink,
                     overflow: "hidden",
                     whiteSpace: "nowrap",
@@ -437,7 +487,12 @@ export default function Inventory() {
                 </span>
                 <span
                   style={{
-                    font: "400 10px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     color: n.isSelected ? V.onpriC : V.ink2,
                   }}
                 >
@@ -472,7 +527,12 @@ export default function Inventory() {
           >
             <span
               style={{
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.pri,
                 letterSpacing: ".12em",
               }}
@@ -488,7 +548,12 @@ export default function Inventory() {
                 }
               }}
               style={{
-                font: "600 10px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 cursor: "pointer",
               }}
@@ -517,7 +582,12 @@ export default function Inventory() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".1em",
                 cursor: "pointer",
               }}
@@ -545,7 +615,12 @@ export default function Inventory() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".1em",
                 cursor: "pointer",
               }}
@@ -572,7 +647,12 @@ export default function Inventory() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".1em",
                 cursor: "pointer",
               }}
@@ -607,7 +687,12 @@ export default function Inventory() {
           >
             <span
               style={{
-                font: "700 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.pri,
                 letterSpacing: ".12em",
               }}
@@ -623,7 +708,12 @@ export default function Inventory() {
                 }
               }}
               style={{
-                font: "600 10px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 cursor: "pointer",
               }}
@@ -659,7 +749,17 @@ export default function Inventory() {
                 tabIndex={0}
               >
                 <Icon name="folder" size={16} style={{ color: V.sec2 }} />
-                <span style={{ font: "600 12px/1 " + t.font, color: V.ink }}>
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                >
                   {folder}
                 </span>
               </div>

@@ -1,5 +1,6 @@
 import React, { createContext, useId, useState } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const FormFieldContext = createContext(null);
 
@@ -72,7 +73,7 @@ export function FormField({
     const isLabellable =
       typeof child.type !== "string" || LABELLABLE_TAGS.includes(child.type);
     return React.cloneElement(child, {
-      id: isLabellable ? (child.props.id || inputId) : child.props.id,
+      id: isLabellable ? child.props.id || inputId : child.props.id,
       "aria-describedby": child.props["aria-describedby"] || ariaDescribedBy,
       "aria-invalid":
         child.props["aria-invalid"] !== undefined
@@ -102,7 +103,12 @@ export function FormField({
             id={labelId}
             htmlFor={inputId}
             style={{
-              font: "400 10px/1 " + (t.font || "sans-serif"),
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font || "sans-serif",
+              }),
               letterSpacing: ".2em",
               color: V.pri || "#6CFF9A",
               margin: "4px 0 2px",
@@ -129,7 +135,12 @@ export function FormField({
           <div
             id={descId}
             style={{
-              font: "400 10px/1.3 " + (t.font || "sans-serif"),
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font || "sans-serif",
+              }),
               color: V.ink2 || "#A7C8BC",
               marginTop: "2px",
             }}
@@ -142,7 +153,12 @@ export function FormField({
           <div
             id={errorId}
             style={{
-              font: "400 10px/1.3 " + (t.font || "sans-serif"),
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font || "sans-serif",
+              }),
               color: V.err || "#CF6679",
               marginTop: "2px",
             }}

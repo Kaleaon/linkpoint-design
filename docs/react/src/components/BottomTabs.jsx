@@ -4,6 +4,7 @@ import { NAV_ALL, TABS_NAV_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive, retroBevelRaised, retroBevelInset } from "../theme/look.js";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `isTabs` <sc-if> block — bottom tab bar (Terminal,
 // Frutiger Aero, Press packs).
@@ -161,9 +162,12 @@ export default function BottomTabs({ children, style }) {
                 <Icon name={n.icon} size={22} />
                 <span
                   style={{
-                    font:
-                      (isPipboy || isRetroOs ? "700 10px/1 " : "600 9px/1 ") +
-                      t.font,
+                    ...createTypographyStyle({
+                      weight: isPipboy || isRetroOs ? "700" : "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     letterSpacing: isRetroOs ? ".06em" : ".14em",
                   }}
                 >
@@ -181,7 +185,12 @@ export default function BottomTabs({ children, style }) {
                       borderRadius: "8px",
                       background: V.bdg,
                       color: V.onbdg,
-                      font: "700 9px/16px " + t.font,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
                       textAlign: "center",
                     }}
                   >

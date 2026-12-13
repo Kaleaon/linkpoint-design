@@ -6,6 +6,7 @@ import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TRANSACTIONS_DATA = [
   {
@@ -125,7 +126,12 @@ export default function Transactions() {
     color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
     border: "1px solid " + (primary ? V.pri : V.outv),
     borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
     letterSpacing: ".1em",
     whiteSpace: "nowrap",
   });
@@ -321,7 +327,12 @@ export default function Transactions() {
             <div>
               <div
                 style={{
-                  font: "700 9px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".18em",
                   color: V.sec2 || V.pri,
                 }}
@@ -330,7 +341,12 @@ export default function Transactions() {
               </div>
               <div
                 style={{
-                  font: "700 24px/1.1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-xlarge, 24px)",
+                    lineHeight: "1.1",
+                    family: t.dfont,
+                  }),
                   color: V.ink,
                   marginTop: "2px",
                 }}
@@ -339,7 +355,12 @@ export default function Transactions() {
               </div>
               <div
                 style={{
-                  font: "400 11.5px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -399,7 +420,12 @@ export default function Transactions() {
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -408,7 +434,12 @@ export default function Transactions() {
             </div>
             <span
               style={{
-                font: "600 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -417,7 +448,12 @@ export default function Transactions() {
             </span>
             <span
               style={{
-                font: "700 13px/1.2 " + (t.mfont || t.font),
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.2",
+                  family: t.mfont || t.font,
+                }),
                 color: V.ok || "#22c55e",
               }}
             >
@@ -428,7 +464,12 @@ export default function Transactions() {
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -437,7 +478,12 @@ export default function Transactions() {
             </div>
             <span
               style={{
-                font: "600 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -446,7 +492,12 @@ export default function Transactions() {
             </span>
             <span
               style={{
-                font: "700 13px/1.2 " + (t.mfont || t.font),
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.2",
+                  family: t.mfont || t.font,
+                }),
                 color: V.warn || "#f59e0b",
               }}
             >
@@ -457,7 +508,12 @@ export default function Transactions() {
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -466,7 +522,12 @@ export default function Transactions() {
             </div>
             <span
               style={{
-                font: "600 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -475,7 +536,12 @@ export default function Transactions() {
             </span>
             <span
               style={{
-                font: "700 13px/1.2 " + (t.mfont || t.font),
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.2",
+                  family: t.mfont || t.font,
+                }),
                 color:
                   totalCredit >= totalDebit
                     ? V.ok || "#22c55e"
@@ -490,7 +556,12 @@ export default function Transactions() {
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -499,7 +570,12 @@ export default function Transactions() {
             </div>
             <span
               style={{
-                font: "600 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -508,7 +584,12 @@ export default function Transactions() {
             </span>
             <span
               style={{
-                font: "700 13px/1.2 " + (t.mfont || t.font),
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.2",
+                  family: t.mfont || t.font,
+                }),
                 color: V.ink,
               }}
             >
@@ -540,7 +621,12 @@ export default function Transactions() {
             background: "transparent",
             border: "none",
             color: V.ink,
-            font: "400 12.5px/1.4 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1.4",
+              family: t.font,
+            }),
           }}
           aria-label="Search transactions"
         />
@@ -575,7 +661,12 @@ export default function Transactions() {
               padding: "32px",
               textAlign: "center",
               color: V.ink2,
-              font: "400 13px/1.4 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
             }}
           >
             No transaction records match your criteria.
@@ -634,7 +725,12 @@ export default function Transactions() {
                     <div>
                       <div
                         style={{
-                          font: "700 8.5px/1 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1",
+                            family: t.dfont,
+                          }),
                           letterSpacing: ".14em",
                           color: V.sec2 || V.pri,
                         }}
@@ -643,7 +739,12 @@ export default function Transactions() {
                       </div>
                       <div
                         style={{
-                          font: "700 13.5px/1.2 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-body, 13px)",
+                            lineHeight: "1.2",
+                            family: t.dfont,
+                          }),
                           color: V.ink,
                           marginTop: "1px",
                         }}
@@ -653,7 +754,12 @@ export default function Transactions() {
                       </div>
                       <div
                         style={{
-                          font: "400 11.5px/1.3 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
                           color: V.ink2,
                           marginTop: "2px",
                         }}
@@ -674,7 +780,12 @@ export default function Transactions() {
                       >
                         <span
                           style={{
-                            font: "600 10px/1 " + (t.mfont || t.font),
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont || t.font,
+                            }),
                             padding: "2px 6px",
                             borderRadius: V.rs,
                             background: V.surf2,
@@ -686,7 +797,12 @@ export default function Transactions() {
                         </span>
                         <span
                           style={{
-                            font: "600 10px/1 " + (t.mfont || t.font),
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont || t.font,
+                            }),
                             padding: "2px 6px",
                             borderRadius: V.rs,
                             background: V.surf2,
@@ -704,7 +820,12 @@ export default function Transactions() {
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <div
                       style={{
-                        font: "700 14px/1.2 " + (t.mfont || t.font),
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-medium, 14px)",
+                          lineHeight: "1.2",
+                          family: t.mfont || t.font,
+                        }),
                         color: isCredit
                           ? V.ok || "#22c55e"
                           : V.sec || "#f59e0b",
@@ -714,7 +835,12 @@ export default function Transactions() {
                     </div>
                     <div
                       style={{
-                        font: "400 10.5px/1.2 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
                         color: V.ink2,
                         marginTop: "2px",
                       }}

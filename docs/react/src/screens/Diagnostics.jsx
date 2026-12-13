@@ -6,6 +6,7 @@ import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export default function Diagnostics() {
   const { state, actions } = useApp();
@@ -41,7 +42,12 @@ export default function Diagnostics() {
     color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
     border: "1px solid " + (primary ? V.pri : V.outv),
     borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
     letterSpacing: ".1em",
     whiteSpace: "nowrap",
   });
@@ -96,7 +102,12 @@ export default function Diagnostics() {
             <div>
               <div
                 style={{
-                  font: "700 9px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".18em",
                   color: V.sec2 || V.pri,
                 }}
@@ -105,7 +116,12 @@ export default function Diagnostics() {
               </div>
               <div
                 style={{
-                  font: "700 15px/1.2 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
                   color: V.ink,
                   marginTop: "2px",
                 }}
@@ -114,7 +130,12 @@ export default function Diagnostics() {
               </div>
               <div
                 style={{
-                  font: "400 11px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -172,7 +193,12 @@ export default function Diagnostics() {
           >
             <span
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -181,7 +207,12 @@ export default function Diagnostics() {
             </span>
             <span
               style={{
-                font: "700 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".1em",
               }}
@@ -191,12 +222,24 @@ export default function Diagnostics() {
           </div>
           <div
             style={{
-              font: "700 22px/1.1 " + (t.mfont || t.font),
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-xlarge, 24px)",
+                lineHeight: "1.1",
+                family: t.mfont || t.font,
+              }),
               color: simFps >= 40 ? V.ok || "#22c55e" : V.warn || "#f59e0b",
             }}
           >
             {simFps}{" "}
-            <span style={{ fontSize: "12px", color: V.ink2 }}>/ 45.0</span>
+            <span
+              style={{
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+                color: V.ink2,
+              }}
+            >
+              / 45.0
+            </span>
           </div>
           <SegmentedMeter
             value={simFps}
@@ -206,7 +249,17 @@ export default function Diagnostics() {
             gap={2}
             label="Simulator FPS"
           />
-          <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             Target 45 Hz physics loop
           </span>
         </div>
@@ -229,7 +282,12 @@ export default function Diagnostics() {
           >
             <span
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -238,7 +296,12 @@ export default function Diagnostics() {
             </span>
             <span
               style={{
-                font: "700 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".1em",
               }}
@@ -248,7 +311,12 @@ export default function Diagnostics() {
           </div>
           <div
             style={{
-              font: "700 22px/1.1 " + (t.mfont || t.font),
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-xlarge, 24px)",
+                lineHeight: "1.1",
+                family: t.mfont || t.font,
+              }),
               color:
                 timeDilation >= 0.95 ? V.ok || "#22c55e" : V.err || "#dc2626",
             }}
@@ -263,7 +331,17 @@ export default function Diagnostics() {
             gap={2}
             label="Time Dilation"
           />
-          <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             1.000 = Real-time sync
           </span>
         </div>
@@ -286,7 +364,12 @@ export default function Diagnostics() {
           >
             <span
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -295,7 +378,12 @@ export default function Diagnostics() {
             </span>
             <span
               style={{
-                font: "700 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".1em",
               }}
@@ -305,7 +393,12 @@ export default function Diagnostics() {
           </div>
           <div
             style={{
-              font: "700 22px/1.1 " + (t.mfont || t.font),
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-xlarge, 24px)",
+                lineHeight: "1.1",
+                family: t.mfont || t.font,
+              }),
               color: ping < 80 ? V.ok || "#22c55e" : V.warn || "#f59e0b",
             }}
           >
@@ -319,7 +412,17 @@ export default function Diagnostics() {
             gap={2}
             label="Ping RTT"
           />
-          <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             Linden Lab Dallas Host
           </span>
         </div>
@@ -342,7 +445,12 @@ export default function Diagnostics() {
           >
             <span
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
                 color: V.sec2 || V.pri,
               }}
@@ -351,7 +459,12 @@ export default function Diagnostics() {
             </span>
             <span
               style={{
-                font: "700 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".1em",
               }}
@@ -361,7 +474,12 @@ export default function Diagnostics() {
           </div>
           <div
             style={{
-              font: "700 22px/1.1 " + (t.mfont || t.font),
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-xlarge, 24px)",
+                lineHeight: "1.1",
+                family: t.mfont || t.font,
+              }),
               color: packetLoss < 0.1 ? V.ok || "#22c55e" : V.err || "#dc2626",
             }}
           >
@@ -375,7 +493,17 @@ export default function Diagnostics() {
             gap={2}
             label="Packet Loss"
           />
-          <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             UDP reliability channel
           </span>
         </div>
@@ -401,7 +529,12 @@ export default function Diagnostics() {
           <div>
             <div
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".16em",
                 color: V.sec2 || V.pri,
               }}
@@ -410,7 +543,12 @@ export default function Diagnostics() {
             </div>
             <div
               style={{
-                font: "700 11px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".1em",
                 marginTop: "2px",
@@ -424,7 +562,12 @@ export default function Diagnostics() {
               display: "flex",
               flexDirection: "column",
               gap: "6px",
-              font: "400 12px/1.4 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -478,7 +621,12 @@ export default function Diagnostics() {
           <div>
             <div
               style={{
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".16em",
                 color: V.sec2 || V.pri,
               }}
@@ -487,7 +635,12 @@ export default function Diagnostics() {
             </div>
             <div
               style={{
-                font: "700 11px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".1em",
                 marginTop: "2px",
@@ -501,7 +654,12 @@ export default function Diagnostics() {
               display: "flex",
               flexDirection: "column",
               gap: "6px",
-              font: "400 12px/1.4 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between" }}>

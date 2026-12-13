@@ -9,6 +9,7 @@ import {
 import Icon from "./Icon.jsx";
 import Toggle from "./Toggle.jsx";
 import SegmentedMeter from "./SegmentedMeter.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the CARDS.map(...) block + the `isCards` template section
 // (sc-if value="{{ isCards }}"). One card renders: icon+title+right/badge/
@@ -35,7 +36,12 @@ export default function Card({ c }) {
       >
         <span
           style={{
-            font: "700 10px/1.4 " + t.font,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.4",
+              family: t.font,
+            }),
             letterSpacing: ".26em",
             color: V.ink2,
             textTransform: "uppercase",
@@ -62,7 +68,16 @@ export default function Card({ c }) {
       <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
         {c.icon && <Icon name={c.icon} size={16} style={{ color: V.pri }} />}
         <span
-          style={{ flex: 1, font: "600 13px/1.25 " + t.font, color: V.ink }}
+          style={{
+            flex: 1,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-body, 13px)",
+              lineHeight: "1.25",
+              family: t.font,
+            }),
+            color: V.ink,
+          }}
         >
           {c.title}
         </span>
@@ -71,7 +86,17 @@ export default function Card({ c }) {
             data keeps `right` — the floater path reads it straight from
             buildCards — only this card renderer suppresses it. */}
         {c.right != null && c.right !== "" && !c.select && (
-          <span style={{ font: "400 10.5px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             {c.right}
           </span>
         )}
@@ -95,9 +120,13 @@ export default function Card({ c }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              font:
-                "700 10px/1 " +
-                (LK.card === "cap" || LK.card === "flat" ? t.dfont : t.font),
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family:
+                  LK.card === "cap" || LK.card === "flat" ? t.dfont : t.font,
+              }),
               letterSpacing: LK.card === "cap" ? ".08em" : "0em",
               textTransform:
                 LK.card === "cap" || LK.card === "flat" ? "uppercase" : "none",
@@ -133,7 +162,12 @@ export default function Card({ c }) {
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
               padding: "4px 8px",
-              font: "400 12px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               maxWidth: "150px",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
@@ -151,7 +185,12 @@ export default function Card({ c }) {
       {c.body ? (
         <div
           style={{
-            font: "400 12px/1.6 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1.6",
+              family: t.font,
+            }),
             color: V.ink2,
             marginTop: "8px",
           }}
@@ -162,7 +201,12 @@ export default function Card({ c }) {
       {c.big ? (
         <div
           style={{
-            font: "700 46px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-display, 32px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             color: c.tone ? V[c.tone] : V.ok,
             marginTop: "6px",
           }}

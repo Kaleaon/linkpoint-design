@@ -15,6 +15,7 @@ import {
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadialPieMenu from "../components/RadialPieMenu.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -44,7 +45,12 @@ function Readout({ V, t, label, value, onClick }) {
     >
       <span
         style={{
-          font: "600 8px/1 " + t.font,
+          ...createTypographyStyle({
+            weight: "600",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
           letterSpacing: ".18em",
           color: V.ink2,
         }}
@@ -53,7 +59,12 @@ function Readout({ V, t, label, value, onClick }) {
       </span>
       <span
         style={{
-          font: "700 10px/1 " + t.font,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
           letterSpacing: ".08em",
           color: V.pri,
         }}
@@ -346,7 +357,12 @@ export default function World3D() {
           padding: "6px 8px",
           background: V.surf,
           border: "1px solid " + V.outv,
-          font: "400 10px/1.45 " + t.font,
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1.45",
+            family: t.font,
+          }),
           color: V.ink2,
         }}
       >
@@ -426,7 +442,12 @@ export default function World3D() {
               <span
                 style={{
                   flex: 1,
-                  font: "700 12px/1.1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".2em",
                   color: V.pri,
                 }}
@@ -462,7 +483,12 @@ export default function World3D() {
                     borderRadius: V.rs,
                     background: active ? V.pri : "transparent",
                     color: active ? V.onpri : V.ink,
-                    font: "600 11px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     letterSpacing: ".12em",
                   }}
                 >
@@ -526,7 +552,7 @@ export default function World3D() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "18px",
+              fontSize: "var(--ktheme-font-size-large, 18px)",
               cursor: "pointer",
             }}
           >
@@ -562,7 +588,12 @@ export default function World3D() {
               padding: "3px 8px",
               background: V.pri,
               color: V.onpri,
-              font: "700 10px/1.4 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
               letterSpacing: ".1em",
               whiteSpace: "nowrap",
             }}
@@ -584,7 +615,12 @@ export default function World3D() {
               padding: "3px 7px",
               background: V.bg,
               border: "1px solid " + V.outv,
-              font: "400 9.5px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               letterSpacing: ".08em",
               cursor: "pointer",
@@ -660,7 +696,12 @@ export default function World3D() {
                 padding: "6px 12px",
                 borderRadius: V.rs,
                 cursor: "pointer",
-                font: "700 9.5px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".18em",
                 background: curSub === label ? V.pri : "rgba(0,0,0,.42)",
                 color: curSub === label ? V.onpri : V.ink,
@@ -757,7 +798,12 @@ export default function World3D() {
                     background: on ? V.priC : V.surf,
                     border: "1px solid " + (on ? V.pri : V.outv),
                     borderRadius: V.rs,
-                    font: "600 10px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".14em",
                     color: on ? V.onpriC : V.ink2,
                     cursor: "pointer",
@@ -811,7 +857,12 @@ export default function World3D() {
               <span
                 style={{
                   flex: 1,
-                  font: "700 8.5px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".08em",
                   overflow: "hidden",
                   whiteSpace: "nowrap",
@@ -900,7 +951,12 @@ export default function World3D() {
               borderRadius: "9px",
               background: V.bdg,
               color: V.onbdg,
-              font: "700 9.5px/18px " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.2",
+                family: t.font,
+              }),
               textAlign: "center",
             }}
           >
@@ -1055,7 +1111,12 @@ export default function World3D() {
               <span
                 style={{
                   flex: 1,
-                  font: "600 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".2em",
                   color: V.pri,
                 }}
@@ -1068,7 +1129,12 @@ export default function World3D() {
                 label="Done picking HUDs"
                 style={{
                   position: "relative",
-                  font: "400 11px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   cursor: "pointer",
                 }}
@@ -1078,7 +1144,12 @@ export default function World3D() {
             </div>
             <div
               style={{
-                font: "400 11px/1.6 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.6",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 marginBottom: "6px",
               }}
@@ -1120,10 +1191,30 @@ export default function World3D() {
                   >
                     {on ? <Icon name="check" size={14} /> : null}
                   </span>
-                  <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                  <span
+                    style={{
+                      flex: 1,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-body, 13px)",
+                        lineHeight: "1.25",
+                        family: t.font,
+                      }),
+                    }}
+                  >
                     {h.name}
                   </span>
-                  <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
                     {h.attach + " · " + h.w + "×" + h.h + "px"}
                   </span>
                 </KInteractive>
@@ -1156,7 +1247,12 @@ export default function World3D() {
               <span
                 style={{
                   flex: 1,
-                  font: "600 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".2em",
                   color: V.pri,
                 }}
@@ -1169,7 +1265,12 @@ export default function World3D() {
                 label="Close target picker"
                 style={{
                   position: "relative",
-                  font: "400 11px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   cursor: "pointer",
                 }}
@@ -1179,7 +1280,12 @@ export default function World3D() {
             </div>
             <div
               style={{
-                font: "400 11px/1.6 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.6",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 marginBottom: "6px",
               }}
@@ -1207,10 +1313,30 @@ export default function World3D() {
                 }}
               >
                 <Icon name={x.icon} size={17} style={{ color: V.pri }} />
-                <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                <span
+                  style={{
+                    flex: 1,
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-body, 13px)",
+                      lineHeight: "1.25",
+                      family: t.font,
+                    }),
+                  }}
+                >
                   {x.name}
                 </span>
-                <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   {x.meta}
                 </span>
               </KInteractive>
@@ -1289,7 +1415,12 @@ export default function World3D() {
                       : V.ink,
                     borderRadius: CPADR[i] || V.rs,
                     border: "1px solid " + V.outv,
-                    font: "700 8px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".08em",
                     width: "44px",
                     height: "44px",
@@ -1379,7 +1510,12 @@ export default function World3D() {
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                font: "700 8.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
               }}
             >
               RUN
@@ -1425,7 +1561,12 @@ export default function World3D() {
             alignItems: "center",
             gap: "6px",
             color: V.ink,
-            font: "700 10px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".1em",
             cursor: "pointer",
             zIndex: 6,
@@ -1904,7 +2045,17 @@ export function World3DActionBar() {
             size={17}
             style={{ color: a.active ? V.pri : "currentColor" }}
           />
-          <span style={{ font: "600 9px/1 " + t.font, letterSpacing: ".12em" }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".12em",
+            }}
+          >
             {a.label}
           </span>
         </div>

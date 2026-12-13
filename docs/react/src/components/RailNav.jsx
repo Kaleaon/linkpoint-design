@@ -4,6 +4,7 @@ import { NAV_ALL } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `isRail` <sc-if> block — the left rail (Navy Gold, Rule &
 // Rail packs, or any pack on a split/tablet-width device).
@@ -28,7 +29,12 @@ export default function RailNav() {
     >
       <div
         style={{
-          font: "700 13px/1.15 " + t.dfont,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-body, 13px)",
+            lineHeight: "1.15",
+            family: t.dfont,
+          }),
           letterSpacing: ".2em",
           color: V.pri,
           padding: "2px 6px 14px",
@@ -64,7 +70,15 @@ export default function RailNav() {
           >
             <Icon name={n.icon} size={20} />
             <span
-              style={{ font: "600 8.5px/1 " + t.font, letterSpacing: ".1em" }}
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                letterSpacing: ".1em",
+              }}
             >
               {n.label}
             </span>

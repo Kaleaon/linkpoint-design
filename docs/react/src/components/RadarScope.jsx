@@ -5,6 +5,7 @@ import ElevationBadge from "./ElevationBadge.jsx";
 import KInteractive from "./KInteractive.jsx";
 import { panelLook } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const RINGS = [
   [10, "WHISPER 10m"],
@@ -99,7 +100,12 @@ export default function RadarScope() {
               display: "flex",
               alignItems: "center",
               gap: "5px",
-              font: "500 8px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".1em",
               color: V.ink2,
               whiteSpace: "nowrap",
@@ -203,7 +209,12 @@ export default function RadarScope() {
           position: "absolute",
           left: "10px",
           bottom: "8px",
-          font: "400 9px/1 " + t.font,
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
           letterSpacing: ".06em",
           color: V.ink2,
         }}

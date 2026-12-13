@@ -11,6 +11,7 @@ import {
   computeThemeTokens,
   computeThemeRuntime,
   createTypographyStyle,
+  DEFAULT_TYPOGRAPHY,
 } from "../theme/computeTheme.js";
 import { intentReducer, THEME_INTENT_TYPES } from "../../../shared/eventBus.js";
 import { sanitizeTheme } from "../theme/customTheme.js";
@@ -133,6 +134,7 @@ export function ThemeProvider({ children }) {
       effectiveState.palette,
       effectiveState.customTheme,
       effectiveState.dense,
+      effectiveState.toggles?.largeType,
     ]
   );
 
@@ -156,26 +158,33 @@ export function ThemeProvider({ children }) {
       document.documentElement &&
       tokens?.V
     ) {
+      const rootEl = document.documentElement;
       if (tokens.V.focusRing) {
-        document.documentElement.style.setProperty(
-          "--k-focus-ring",
-          tokens.V.focusRing
-        );
+        rootEl.style.setProperty("--k-focus-ring", tokens.V.focusRing);
       }
       if (tokens.V.focusRingShadow) {
-        document.documentElement.style.setProperty(
+        rootEl.style.setProperty(
           "--k-focus-ring-shadow",
           tokens.V.focusRingShadow
         );
       }
+      if (tokens.typography?.cssVars) {
+        Object.entries(tokens.typography.cssVars).forEach(([prop, val]) => {
+          if (val !== undefined && val !== null) {
+            rootEl.style.setProperty(prop, String(val));
+          }
+        });
+      }
       if (effectiveState.layout) {
-        document.documentElement.setAttribute(
-          "data-layout",
-          effectiveState.layout
-        );
+        rootEl.setAttribute("data-layout", effectiveState.layout);
+      }
+      if (effectiveState.toggles?.largeType) {
+        rootEl.setAttribute("data-large-type", "true");
+      } else {
+        rootEl.removeAttribute("data-large-type");
       }
     }
-  }, [tokens, effectiveState.layout]);
+  }, [tokens, effectiveState.layout, effectiveState.toggles?.largeType]);
 
   return (
     <ThemeTokensContext.Provider value={tokens}>
@@ -190,7 +199,8 @@ export function useThemeTokens() {
   const ctx = useContext(ThemeTokensContext) || useContext(ThemeContext);
   if (!ctx)
     throw new Error("useThemeTokens must be used inside <ThemeProvider>");
-  return ctx;
+  if (ctx.typography) return ctx;
+  return { ...ctx, typography: DEFAULT_TYPOGRAPHY };
 }
 
 export function useThemeRuntime() {
@@ -207,8 +217,11 @@ export function useTheme() {
   if (!tokens && !runtime && !legacy) {
     throw new Error("useTheme must be used inside <ThemeProvider>");
   }
-  return useMemo(
-    () => ({ ...(legacy || {}), ...(tokens || {}), ...(runtime || {}) }),
-    [legacy, tokens, runtime]
-  );
+  return useMemo(() => {
+    const merged = { ...(legacy || {}), ...(tokens || {}), ...(runtime || {}) };
+    if (!merged.typography) {
+      merged.typography = DEFAULT_TYPOGRAPHY;
+    }
+    return merged;
+  }, [legacy, tokens, runtime]);
 }

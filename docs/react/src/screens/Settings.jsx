@@ -5,6 +5,7 @@ import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import ThemeStudio from "../components/ThemeStudio.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export default function Settings() {
   const { state, actions } = useApp();
@@ -27,7 +28,12 @@ export default function Settings() {
     color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
     border: "1px solid " + (primary ? V.pri : V.outv),
     borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
     letterSpacing: ".1em",
     whiteSpace: "nowrap",
   });
@@ -39,7 +45,12 @@ export default function Settings() {
     background: V.surf2,
     color: V.ink,
     border: "1px solid " + V.outv,
-    font: "600 12px/1 " + t.font,
+    ...createTypographyStyle({
+      weight: "600",
+      size: "var(--ktheme-font-size-small, 12px)",
+      lineHeight: "1",
+      family: t.font,
+    }),
     cursor: "pointer",
   };
 
@@ -97,12 +108,27 @@ export default function Settings() {
             <Icon name="settings" size={22} />
           </div>
           <div>
-            <div style={{ font: "700 15px/1.2 " + t.dfont, color: V.ink }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-base, 15px)",
+                  lineHeight: "1.2",
+                  family: t.dfont,
+                }),
+                color: V.ink,
+              }}
+            >
               Viewer Preferences
             </div>
             <div
               style={{
-                font: "400 11px/1.3 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 marginTop: "2px",
               }}
@@ -146,7 +172,12 @@ export default function Settings() {
                 background: active ? V.pri : V.surf2,
                 color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                 border: "1px solid " + (active ? V.pri : V.outv),
-                font: "700 10.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".08em",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
@@ -180,7 +211,12 @@ export default function Settings() {
           >
             <div
               style={{
-                font: "700 12px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -200,7 +236,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-draw"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Draw Distance
                 </label>
@@ -223,7 +267,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-quality"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Quality Preset
                 </label>
@@ -245,7 +297,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-fps"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Target Framerate
                 </label>
@@ -267,7 +327,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-complexity"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Max Avatar Complexity (ARC)
                 </label>
@@ -303,7 +371,12 @@ export default function Settings() {
                   minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
-                  font: "500 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink,
                 }}
               >
@@ -323,7 +396,12 @@ export default function Settings() {
                   minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
-                  font: "500 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink,
                 }}
               >
@@ -362,7 +440,12 @@ export default function Settings() {
           >
             <div
               style={{
-                font: "700 12px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -382,7 +465,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-volume"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Master Volume
                 </label>
@@ -403,7 +494,17 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                >
                   Voice Chat System
                 </div>
                 <div
@@ -427,7 +528,12 @@ export default function Settings() {
                       display: "flex",
                       alignItems: "center",
                       minHeight: "44px",
-                      font: "500 12px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink,
                       cursor: "pointer",
                     }}
@@ -453,7 +559,12 @@ export default function Settings() {
                   minHeight: "44px",
                   gap: "8px",
                   cursor: "pointer",
-                  font: "500 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink,
                 }}
               >
@@ -492,7 +603,12 @@ export default function Settings() {
           >
             <div
               style={{
-                font: "700 12px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -512,7 +628,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-bandwidth"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Maximum Bandwidth
                 </label>
@@ -540,7 +664,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-cacheLimit"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Disk Cache Capacity
                 </label>
@@ -603,7 +735,12 @@ export default function Settings() {
           >
             <div
               style={{
-                font: "700 12px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -623,7 +760,15 @@ export default function Settings() {
               >
                 <label
                   htmlFor="pref-maturity"
-                  style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
                 >
                   Maturity Rating Access
                 </label>
@@ -644,7 +789,17 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                >
                   RestrainedLove (RLV) Protocol
                 </div>
                 <div
@@ -668,7 +823,12 @@ export default function Settings() {
                       display: "flex",
                       alignItems: "center",
                       minHeight: "44px",
-                      font: "500 12px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink,
                       cursor: "pointer",
                     }}
@@ -704,7 +864,12 @@ export default function Settings() {
           >
             <div
               style={{
-                font: "700 12px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -722,7 +887,17 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                >
                   Interface Density
                 </div>
                 <div
@@ -746,7 +921,12 @@ export default function Settings() {
                       display: "flex",
                       alignItems: "center",
                       minHeight: "44px",
-                      font: "500 12px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink,
                       cursor: "pointer",
                     }}
@@ -759,8 +939,18 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
-                <div style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
-                  Large Type Display
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                >
+                  Large type &amp; high contrast
                 </div>
                 <div
                   style={{
@@ -783,12 +973,17 @@ export default function Settings() {
                       display: "flex",
                       alignItems: "center",
                       minHeight: "44px",
-                      font: "500 12px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink,
                       cursor: "pointer",
                     }}
                   >
-                    High-Legibility Enlarged Typography
+                    Scales body to 18px, forces AA contrast, disables shimmer
                   </label>
                 </div>
               </div>
@@ -817,13 +1012,28 @@ export default function Settings() {
             }}
           >
             <div>
-              <div style={{ font: "700 14px/1.2 " + t.dfont, color: V.ink }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-medium, 14px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 Appearance
               </div>
               <div
                 style={{
                   marginTop: "4px",
-                  font: "500 11px/1.4 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.4",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                 }}
               >

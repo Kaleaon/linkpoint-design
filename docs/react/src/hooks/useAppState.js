@@ -43,6 +43,7 @@ export function formatDocumentTitle(screenName) {
 }
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
+export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
 
 export const obscureToken = (plainText) => {
   if (!plainText) return "";
@@ -136,21 +137,29 @@ export function useAppState() {
   const [chatSent, setChatSent] = useState({});
   const [chatTyping, setChatTyping] = useState(false);
   const [chatTypingWho, setChatTypingWho] = useState("");
-  const [toggles, setToggles] = useState({
-    largeType: false,
-    push: true,
-    voice: true,
-    chatCmds: true,
-    autoresponse: true,
-    rlv: false,
-    shadows: false,
-    battery: true,
-    timestamps: true,
-    imLogs: true,
-    mediaAuto: false,
-    showOnline: true,
-    typingSent: true,
-    cacheOnExit: false,
+  const [toggles, setToggles] = useState(() => {
+    let savedLargeType = false;
+    try {
+      savedLargeType = localStorage.getItem(LARGE_TYPE_STORAGE_KEY) === "true";
+    } catch {
+      /* ignore storage error */
+    }
+    return {
+      largeType: savedLargeType,
+      push: true,
+      voice: true,
+      chatCmds: true,
+      autoresponse: true,
+      rlv: false,
+      shadows: false,
+      battery: true,
+      timestamps: true,
+      imLogs: true,
+      mediaAuto: false,
+      showOnline: true,
+      typingSent: true,
+      cacheOnExit: false,
+    };
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
@@ -778,7 +787,18 @@ export function useAppState() {
     []
   );
   const toggleSetting = useCallback(
-    (key) => setToggles((s) => ({ ...s, [key]: !s[key] })),
+    (key) =>
+      setToggles((s) => {
+        const nextVal = !s[key];
+        if (key === "largeType") {
+          try {
+            localStorage.setItem(LARGE_TYPE_STORAGE_KEY, String(nextVal));
+          } catch {
+            /* ignore storage error */
+          }
+        }
+        return { ...s, [key]: nextVal };
+      }),
     []
   );
   const setTelemetryVerbosity = useCallback((mode) => {

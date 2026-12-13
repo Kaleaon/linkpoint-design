@@ -5,6 +5,7 @@ import { subView } from "../theme/constants.js";
 import { GROUPS_DATA } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export default function Groups() {
   const { state, actions } = useApp();
@@ -54,7 +55,12 @@ export default function Groups() {
     color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
     border: "1px solid " + (primary ? V.pri : V.outv),
     borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
     letterSpacing: ".1em",
     whiteSpace: "nowrap",
   });
@@ -115,7 +121,12 @@ export default function Groups() {
             <div>
               <div
                 style={{
-                  font: "700 11px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   color: V.ink2,
                   letterSpacing: ".1em",
                 }}
@@ -124,7 +135,12 @@ export default function Groups() {
               </div>
               <div
                 style={{
-                  font: "700 15px/1.2 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
                   color: V.ink,
                   marginTop: "2px",
                 }}
@@ -209,7 +225,12 @@ export default function Groups() {
                     <div>
                       <div
                         style={{
-                          font: "700 14px/1.2 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-medium, 14px)",
+                            lineHeight: "1.2",
+                            family: t.dfont,
+                          }),
                           color: V.ink,
                         }}
                       >
@@ -217,7 +238,12 @@ export default function Groups() {
                       </div>
                       <div
                         style={{
-                          font: "400 11.5px/1.3 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
                           color: V.ink2,
                           marginTop: "2px",
                         }}
@@ -234,7 +260,12 @@ export default function Groups() {
                       >
                         <span
                           style={{
-                            font: "600 10px/1 " + t.mfont,
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont,
+                            }),
                             padding: "2px 6px",
                             borderRadius: V.rs,
                             background: V.surf2,
@@ -246,7 +277,12 @@ export default function Groups() {
                         </span>
                         <span
                           style={{
-                            font: "600 10px/1 " + t.mfont,
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont,
+                            }),
                             padding: "2px 6px",
                             borderRadius: V.rs,
                             background: V.surf2,
@@ -259,7 +295,12 @@ export default function Groups() {
                         {group.unreadNotices > 0 && (
                           <span
                             style={{
-                              font: "700 10px/1 " + t.mfont,
+                              ...createTypographyStyle({
+                                weight: "700",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont,
+                              }),
                               padding: "2px 6px",
                               borderRadius: V.rs,
                               background: V.pri,
@@ -367,7 +408,17 @@ export default function Groups() {
               <span>BACK TO GROUPS</span>
             </KInteractive>
 
-            <span style={{ font: "700 13px/1 " + t.dfont, color: V.ink }}>
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                color: V.ink,
+              }}
+            >
               {selectedGroup.name} — Roles & Powers
             </span>
           </div>
@@ -400,11 +451,29 @@ export default function Groups() {
                   }}
                 >
                   <div
-                    style={{ font: "700 14px/1.2 " + t.dfont, color: V.ink }}
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.2",
+                        family: t.dfont,
+                      }),
+                      color: V.ink,
+                    }}
                   >
                     {r.name}
                   </div>
-                  <span style={{ font: "600 11px/1 " + t.mfont, color: V.pri }}>
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.mfont,
+                      }),
+                      color: V.pri,
+                    }}
+                  >
                     {r.count} assigned
                   </span>
                 </div>
@@ -414,7 +483,12 @@ export default function Groups() {
                     <span
                       key={pi}
                       style={{
-                        font: "500 11px/1.2 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "500",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
                         padding: "4px 8px",
                         borderRadius: V.rs,
                         background: V.surf2,

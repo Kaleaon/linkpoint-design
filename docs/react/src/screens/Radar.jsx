@@ -6,6 +6,7 @@ import ElevationBadge from "../components/ElevationBadge.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import { panelLook } from "../theme/look.js";
 import RadarScope from "../components/RadarScope.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const bandTone = (V, dm) =>
   dm <= 10 ? V.pri : dm <= 20 ? V.ok : dm <= 100 ? V.info : V.ink2;
@@ -27,7 +28,12 @@ export default function Radar() {
     minHeight: "44px",
     padding: "0 13px",
     cursor: "pointer",
-    font: "600 10px/1 " + t.dfont,
+    ...createTypographyStyle({
+      weight: "600",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
     letterSpacing: ".12em",
     borderRadius: V.rs,
     background: tone ? "transparent" : V.surf2,
@@ -60,7 +66,12 @@ export default function Radar() {
       >
         <span
           style={{
-            font: "700 10px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".14em",
             color: V.pri,
           }}
@@ -71,7 +82,12 @@ export default function Radar() {
         </span>
         <span
           style={{
-            font: "400 10px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             color: V.ink2,
             letterSpacing: ".06em",
           }}
@@ -218,12 +234,27 @@ export default function Radar() {
               >
                 <Icon name={icon} size={22} style={{ color: V.pri }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ font: "400 14px/1.2 " + t.font, color: V.ink }}>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                    }}
+                  >
                     {name}
                   </div>
                   <div
                     style={{
-                      font: "400 11px/1.3 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.3",
+                        family: t.font,
+                      }),
                       color: V.ink2,
                       marginTop: "3px",
                       overflow: "hidden",
@@ -248,7 +279,12 @@ export default function Radar() {
                       padding: "4px 8px",
                       border: "1px solid " + tone,
                       borderRadius: V.rs,
-                      font: "400 11px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: tone,
                     }}
                   >
@@ -288,7 +324,12 @@ export default function Radar() {
                   <div
                     style={{
                       padding: "0 " + pad,
-                      font: "600 9px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".18em",
                       color: V.err,
                     }}

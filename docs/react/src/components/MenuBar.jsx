@@ -4,6 +4,7 @@ import { useShell } from "../context/ShellContext.jsx";
 import { FMENU, FLOATERS } from "../theme/constants.js";
 import KInteractive from "./KInteractive.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from `fmBar`/`fmMenus` — the desktop-only File/Edit/View/World/
 // Build/Help bar with Firestorm-style interactive menu commands.
@@ -118,9 +119,12 @@ export default function MenuBar() {
                   cursor: "pointer",
                   background: open ? V.pri : "transparent",
                   color: open ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-                  font: isSweepDesk
-                    ? "700 11px/1 " + t.dfont
-                    : "500 11px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: isSweepDesk ? "700" : "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: isSweepDesk ? t.dfont : t.font,
+                  }),
                   letterSpacing: isSweepDesk ? ".12em" : ".04em",
                   borderRadius: isSweepDesk ? "999px" : V.rs,
                   textTransform: isSweepDesk
@@ -173,7 +177,12 @@ export default function MenuBar() {
                           minHeight: "32px",
                           padding: "0 12px",
                           cursor: "pointer",
-                          font: "400 11.5px/1 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1",
+                            family: t.font,
+                          }),
                           color: isItemFocused
                             ? ink(V.pri, [V.bg, V.onpri, V.ink])
                             : V.ink,
@@ -193,7 +202,12 @@ export default function MenuBar() {
                         <span
                           style={{
                             flex: "none",
-                            font: "400 10px/1 " + t.font,
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.font,
+                            }),
                             color: V.ink2,
                             letterSpacing: ".06em",
                           }}
@@ -215,7 +229,12 @@ export default function MenuBar() {
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          font: "500 10.5px/1 " + t.font,
+          ...createTypographyStyle({
+            weight: "500",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
           color: V.ink2,
           letterSpacing: ".06em",
         }}
@@ -245,9 +264,12 @@ export default function MenuBar() {
             borderRadius: isSweepDesk ? "999px" : V.rs,
             background: V.pri,
             color: ink(V.pri, [V.bg, V.onpri, V.ink]),
-            font: isSweepDesk
-              ? "700 10px/1 " + t.dfont
-              : "600 10px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: isSweepDesk ? "700" : "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: isSweepDesk ? t.dfont : t.font,
+            }),
             letterSpacing: ".08em",
             cursor: "pointer",
           }}
