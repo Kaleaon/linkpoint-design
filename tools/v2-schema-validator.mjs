@@ -101,7 +101,9 @@ function matchesType(value, expectedType) {
   }
   switch (expectedType) {
     case "object":
-      return value !== null && typeof value === "object" && !Array.isArray(value);
+      return (
+        value !== null && typeof value === "object" && !Array.isArray(value)
+      );
     case "array":
       return Array.isArray(value);
     case "string":
@@ -130,13 +132,23 @@ function stableStringify(val) {
  * Pure Node.js JSON Schema Draft 2020-12 validator covering all keywords used
  * by docs/layout-schema.v2.json and docs/palette-schema.v2.json.
  */
-export function validateJsonAgainstSchema(data, schema, rootSchema = schema, instancePath = "$") {
+export function validateJsonAgainstSchema(
+  data,
+  schema,
+  rootSchema = schema,
+  instancePath = "$"
+) {
   const errors = [];
   if (!schema || typeof schema !== "object") return errors;
 
-  const activeSchema = schema.$ref ? resolveRef(rootSchema, schema.$ref) : schema;
+  const activeSchema = schema.$ref
+    ? resolveRef(rootSchema, schema.$ref)
+    : schema;
 
-  if (activeSchema.type !== undefined && !matchesType(data, activeSchema.type)) {
+  if (
+    activeSchema.type !== undefined &&
+    !matchesType(data, activeSchema.type)
+  ) {
     errors.push(
       `${instancePath}: expected type ${JSON.stringify(activeSchema.type)}, got ${data === null ? "null" : Array.isArray(data) ? "array" : typeof data}`
     );
@@ -156,7 +168,10 @@ export function validateJsonAgainstSchema(data, schema, rootSchema = schema, ins
   }
 
   if (typeof data === "string") {
-    if (typeof activeSchema.minLength === "number" && data.length < activeSchema.minLength) {
+    if (
+      typeof activeSchema.minLength === "number" &&
+      data.length < activeSchema.minLength
+    ) {
       errors.push(
         `${instancePath}: string length ${data.length} < minLength ${activeSchema.minLength}`
       );
@@ -164,7 +179,9 @@ export function validateJsonAgainstSchema(data, schema, rootSchema = schema, ins
     if (typeof activeSchema.pattern === "string") {
       const re = new RegExp(activeSchema.pattern);
       if (!re.test(data)) {
-        errors.push(`${instancePath}: "${data}" does not match pattern ${activeSchema.pattern}`);
+        errors.push(
+          `${instancePath}: "${data}" does not match pattern ${activeSchema.pattern}`
+        );
       }
     }
     if (activeSchema.format === "uri") {
@@ -177,24 +194,37 @@ export function validateJsonAgainstSchema(data, schema, rootSchema = schema, ins
   }
 
   if (typeof data === "number") {
-    if (typeof activeSchema.minimum === "number" && data < activeSchema.minimum) {
+    if (
+      typeof activeSchema.minimum === "number" &&
+      data < activeSchema.minimum
+    ) {
       errors.push(`${instancePath}: ${data} < minimum ${activeSchema.minimum}`);
     }
-    if (typeof activeSchema.maximum === "number" && data > activeSchema.maximum) {
+    if (
+      typeof activeSchema.maximum === "number" &&
+      data > activeSchema.maximum
+    ) {
       errors.push(`${instancePath}: ${data} > maximum ${activeSchema.maximum}`);
     }
   }
 
   if (Array.isArray(data)) {
-    if (typeof activeSchema.minItems === "number" && data.length < activeSchema.minItems) {
-      errors.push(`${instancePath}: array length ${data.length} < minItems ${activeSchema.minItems}`);
+    if (
+      typeof activeSchema.minItems === "number" &&
+      data.length < activeSchema.minItems
+    ) {
+      errors.push(
+        `${instancePath}: array length ${data.length} < minItems ${activeSchema.minItems}`
+      );
     }
     if (activeSchema.uniqueItems === true) {
       const seen = new Set();
       for (let i = 0; i < data.length; i++) {
         const key = stableStringify(data[i]);
         if (seen.has(key)) {
-          errors.push(`${instancePath}[${i}]: duplicate item violates uniqueItems`);
+          errors.push(
+            `${instancePath}[${i}]: duplicate item violates uniqueItems`
+          );
         }
         seen.add(key);
       }
@@ -202,7 +232,12 @@ export function validateJsonAgainstSchema(data, schema, rootSchema = schema, ins
     if (activeSchema.items) {
       for (let i = 0; i < data.length; i++) {
         errors.push(
-          ...validateJsonAgainstSchema(data[i], activeSchema.items, rootSchema, `${instancePath}[${i}]`)
+          ...validateJsonAgainstSchema(
+            data[i],
+            activeSchema.items,
+            rootSchema,
+            `${instancePath}[${i}]`
+          )
         );
       }
     }
@@ -221,15 +256,24 @@ export function validateJsonAgainstSchema(data, schema, rootSchema = schema, ins
     for (const [key, val] of Object.entries(data)) {
       const childPath = `${instancePath}.${key}`;
       if (Object.prototype.hasOwnProperty.call(props, key)) {
-        errors.push(...validateJsonAgainstSchema(val, props[key], rootSchema, childPath));
+        errors.push(
+          ...validateJsonAgainstSchema(val, props[key], rootSchema, childPath)
+        );
       } else if (activeSchema.additionalProperties === false) {
-        errors.push(`${childPath}: additional property "${key}" is not allowed`);
+        errors.push(
+          `${childPath}: additional property "${key}" is not allowed`
+        );
       } else if (
         activeSchema.additionalProperties &&
         typeof activeSchema.additionalProperties === "object"
       ) {
         errors.push(
-          ...validateJsonAgainstSchema(val, activeSchema.additionalProperties, rootSchema, childPath)
+          ...validateJsonAgainstSchema(
+            val,
+            activeSchema.additionalProperties,
+            rootSchema,
+            childPath
+          )
         );
       }
     }
@@ -270,14 +314,19 @@ export async function validateV2Contracts(repoRoot) {
   const layoutSchemaPath = path.join(docsDir, "layout-schema.v2.json");
   const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
   const layoutSchema = JSON.parse(fs.readFileSync(layoutSchemaPath, "utf8"));
-  const layoutVariations = JSON.parse(fs.readFileSync(layoutVariationsPath, "utf8"));
+  const layoutVariations = JSON.parse(
+    fs.readFileSync(layoutVariationsPath, "utf8")
+  );
 
   if (layoutVariations.$schema !== layoutSchema.$id) {
     errors.push(
       `docs/layout-variations.json: $schema (${layoutVariations.$schema}) does not match layout-schema.v2.json $id (${layoutSchema.$id})`
     );
   }
-  const layoutSchemaErrors = validateJsonAgainstSchema(layoutVariations, layoutSchema);
+  const layoutSchemaErrors = validateJsonAgainstSchema(
+    layoutVariations,
+    layoutSchema
+  );
   for (const err of layoutSchemaErrors) {
     errors.push(`docs/layout-variations.json: ${err}`);
   }
@@ -323,12 +372,21 @@ export async function validateV2Contracts(repoRoot) {
   }
 
   // 3. Assert densityProfile parity & strict monotonicity against React & vanilla docs/*.js
-  const reactLayoutsPath = path.join(docsDir, "react", "src", "theme", "layouts.js");
+  const reactLayoutsPath = path.join(
+    docsDir,
+    "react",
+    "src",
+    "theme",
+    "layouts.js"
+  );
   // Cache-bust dynamic import with mtime so tests mutating temp dirs always read fresh files
   const stat = fs.statSync(reactLayoutsPath);
-  const reactMod = await import(`${pathToFileURL(reactLayoutsPath).href}?t=${stat.mtimeMs}`);
+  const reactMod = await import(
+    `${pathToFileURL(reactLayoutsPath).href}?t=${stat.mtimeMs}`
+  );
   const reactLayouts = reactMod.LAYOUTS || {};
-  const { layouts: vanillaLayouts, files: vanillaFiles } = loadVanillaLayouts(docsDir);
+  const { layouts: vanillaLayouts, files: vanillaFiles } =
+    loadVanillaLayouts(docsDir);
 
   if (vanillaFiles.length !== 14) {
     errors.push(
@@ -348,7 +406,9 @@ export async function validateV2Contracts(repoRoot) {
     const vanillaEntry = vanillaLayouts[id];
 
     if (!reactEntry) {
-      errors.push(`densityParity[${id}]: missing layout in docs/react/src/theme/layouts.js`);
+      errors.push(
+        `densityParity[${id}]: missing layout in docs/react/src/theme/layouts.js`
+      );
       continue;
     }
     if (!vanillaEntry) {
@@ -389,7 +449,12 @@ export async function validateV2Contracts(repoRoot) {
     }
 
     if (tierTotals[layout.densityProfile]) {
-      tierTotals[layout.densityProfile].push({ id, pad: rPad, gap: rGap, total: rPad + rGap });
+      tierTotals[layout.densityProfile].push({
+        id,
+        pad: rPad,
+        gap: rGap,
+        total: rPad + rGap,
+      });
     }
   }
 

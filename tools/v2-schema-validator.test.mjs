@@ -30,8 +30,13 @@ function makeTempDocsRepo() {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "linkpoint-v2-test-"));
   const docsDest = path.join(tmpRoot, "docs");
   fs.mkdirSync(docsDest, { recursive: true });
-  for (const entry of fs.readdirSync(path.join(REPO_ROOT, "docs"), { withFileTypes: true })) {
-    if (entry.isFile() && (entry.name.endsWith(".json") || entry.name.endsWith(".js"))) {
+  for (const entry of fs.readdirSync(path.join(REPO_ROOT, "docs"), {
+    withFileTypes: true,
+  })) {
+    if (
+      entry.isFile() &&
+      (entry.name.endsWith(".json") || entry.name.endsWith(".js"))
+    ) {
       fs.copyFileSync(
         path.join(REPO_ROOT, "docs", entry.name),
         path.join(docsDest, entry.name)
@@ -58,7 +63,11 @@ describe("v2 schema and density parity validator", () => {
 
   it("validates the live repository with zero errors across 14 layouts and 43 palettes", async () => {
     const result = await validateV2Contracts(REPO_ROOT);
-    assert.equal(result.valid, true, `Unexpected errors:\n${result.errors.join("\n")}`);
+    assert.equal(
+      result.valid,
+      true,
+      `Unexpected errors:\n${result.errors.join("\n")}`
+    );
     assert.equal(result.counts.layouts, 14);
     assert.equal(result.counts.palettes, 43);
     assert.equal(result.counts.vanillaFiles, 14);
@@ -95,7 +104,9 @@ describe("v2 schema and density parity validator", () => {
       const result = await validateV2Contracts(tmpRoot);
       assert.equal(result.valid, false);
       assert.ok(
-        result.errors.some((e) => e.includes('missing required property "navModel"')),
+        result.errors.some((e) =>
+          e.includes('missing required property "navModel"')
+        ),
         `Expected missing navModel error, got: ${result.errors.join("; ")}`
       );
     } finally {
@@ -115,7 +126,9 @@ describe("v2 schema and density parity validator", () => {
       assert.equal(result.valid, false);
       assert.ok(
         result.errors.some(
-          (e) => e.includes("docs/lcars.json") && e.includes('missing required property "primary"')
+          (e) =>
+            e.includes("docs/lcars.json") &&
+            e.includes('missing required property "primary"')
         ),
         `Expected missing primary error, got: ${result.errors.join("; ")}`
       );
@@ -135,6 +148,8 @@ describe("v2 schema and density parity validator", () => {
     };
     assert.equal(validateJsonAgainstSchema({ id: "abc" }, schema).length, 0);
     assert.ok(validateJsonAgainstSchema({ id: "ABC" }, schema).length > 0);
-    assert.ok(validateJsonAgainstSchema({ id: "abc", extra: 1 }, schema).length > 0);
+    assert.ok(
+      validateJsonAgainstSchema({ id: "abc", extra: 1 }, schema).length > 0
+    );
   });
 });

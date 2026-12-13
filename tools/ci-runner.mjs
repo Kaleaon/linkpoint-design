@@ -680,10 +680,14 @@ async function taskUnitTests() {
   const v2SchemaTestPath = path.join(cwd, "tools/v2-schema-validator.test.mjs");
   if (fs.existsSync(v2SchemaTestPath)) {
     log("Running V2 Schema & Density Parity Unit Tests...", "info");
-    const v2TestRes = spawnSync(process.execPath, ["--test", v2SchemaTestPath], {
-      cwd,
-      stdio: "inherit",
-    });
+    const v2TestRes = spawnSync(
+      process.execPath,
+      ["--test", v2SchemaTestPath],
+      {
+        cwd,
+        stdio: "inherit",
+      }
+    );
     if (v2TestRes.status !== 0) success = false;
   }
 
