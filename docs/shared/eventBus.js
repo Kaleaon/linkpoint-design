@@ -556,7 +556,10 @@ if (typeof globalThis !== "undefined") {
     window.EventBus = EventBus;
     window.intentReducer = intentReducer;
     window.LinkpointEventBus = globalThis.LinkpointEventBus;
-    if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    if (
+      typeof window.dispatchEvent === "function" &&
+      typeof CustomEvent === "function"
+    ) {
       window.dispatchEvent(new CustomEvent("linkpoint-eventbus-ready"));
     }
   }
