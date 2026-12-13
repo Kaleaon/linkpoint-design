@@ -925,28 +925,8 @@ export default function World3D() {
           aria-label="Fly up"
           role="button"
           tabIndex={0}
-          onMouseDown={actions.flyUpDown}
-          onMouseUp={actions.flyRelease}
-          onMouseLeave={actions.flyRelease}
-          onTouchStart={actions.flyUpDown}
-          onTouchEnd={actions.flyRelease}
-          onTouchCancel={actions.flyRelease}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyUpDown();
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyRelease();
-            }
-          }}
-          onClick={() => {
-            actions.flyUpDown();
-            actions.flyRelease();
-          }}
+          onPressStart={actions.flyUpDown}
+          onPressEnd={actions.flyRelease}
           style={{
             width: "46px",
             height: "46px",
@@ -967,28 +947,8 @@ export default function World3D() {
           aria-label="Fly down"
           role="button"
           tabIndex={0}
-          onMouseDown={actions.flyDnDown}
-          onMouseUp={actions.flyRelease}
-          onMouseLeave={actions.flyRelease}
-          onTouchStart={actions.flyDnDown}
-          onTouchEnd={actions.flyRelease}
-          onTouchCancel={actions.flyRelease}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyDnDown();
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyRelease();
-            }
-          }}
-          onClick={() => {
-            actions.flyDnDown();
-            actions.flyRelease();
-          }}
+          onPressStart={actions.flyDnDown}
+          onPressEnd={actions.flyRelease}
           style={{
             width: "46px",
             height: "46px",
@@ -1249,31 +1209,29 @@ export default function World3D() {
             {CPAD.map((p, i) => {
               if (!p.k)
                 return <div key={i} style={{ background: "transparent" }} />;
-              const active = p.k === "cam" ? false : state.cHeld === p.k;
-              const bg = active ? V.pri : p.k === "cam" ? V.surf : V.surf2;
+              const isCam = p.k === "cam";
+              const active = isCam ? false : state.cHeld === p.k;
+              const bg = active ? V.pri : isCam ? V.surf : V.surf2;
+              const interactionProps = isCam
+                ? {
+                    onClick: () =>
+                      actions.setCamPreset(
+                        state.cCam === "ORBIT" ? "MOUSE" : "ORBIT"
+                      ),
+                  }
+                : {
+                    onPressStart: () => actions.cHold(p.k),
+                    onPressEnd: () => {
+                      if (actions.holdEnd) actions.holdEnd();
+                      actions.cHold("");
+                    },
+                  };
               return (
                 <KInteractive
                   key={i}
                   as="button"
-                  onMouseDown={() =>
-                    p.k === "cam"
-                      ? actions.setCamPreset(
-                          state.cCam === "ORBIT" ? "MOUSE" : "ORBIT"
-                        )
-                      : actions.cHold(p.k)
-                  }
-                  onMouseUp={() => p.k !== "cam" && actions.holdEnd()}
-                  onTouchStart={() =>
-                    p.k === "cam"
-                      ? actions.setCamPreset(
-                          state.cCam === "ORBIT" ? "MOUSE" : "ORBIT"
-                        )
-                      : actions.cHold(p.k)
-                  }
-                  onTouchEnd={() => p.k !== "cam" && actions.holdEnd()}
-                  aria-label={
-                    p.k === "cam" ? "Toggle camera mode" : `Move ${p.k}`
-                  }
+                  {...interactionProps}
+                  aria-label={isCam ? "Toggle camera mode" : `Move ${p.k}`}
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -1296,7 +1254,7 @@ export default function World3D() {
                   }}
                 >
                   <Icon name={p.icon} size={16} />
-                  {p.k === "cam" && (
+                  {isCam && (
                     <span>{state.cCam === "ORBIT" ? "ORBIT" : "FREE"}</span>
                   )}
                 </KInteractive>
@@ -1308,10 +1266,8 @@ export default function World3D() {
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <KInteractive
               as="button"
-              onMouseDown={actions.flyUpDown}
-              onMouseUp={actions.flyRelease}
-              onTouchStart={actions.flyUpDown}
-              onTouchEnd={actions.flyRelease}
+              onPressStart={actions.flyUpDown}
+              onPressEnd={actions.flyRelease}
               aria-label="Fly up"
               style={{
                 width: "44px",
@@ -1336,10 +1292,8 @@ export default function World3D() {
 
             <KInteractive
               as="button"
-              onMouseDown={actions.flyDnDown}
-              onMouseUp={actions.flyRelease}
-              onTouchStart={actions.flyDnDown}
-              onTouchEnd={actions.flyRelease}
+              onPressStart={actions.flyDnDown}
+              onPressEnd={actions.flyRelease}
               aria-label="Fly down"
               style={{
                 width: "44px",
