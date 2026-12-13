@@ -19,12 +19,43 @@ function fail(name, error) {
 }
 
 async function runTestSuite() {
+  const layoutVariationsPath = path.join(cwd, "docs/layout-variations.json");
+  let bannerLayoutCount = "?";
+  let bannerPaletteCount = "?";
+  let bannerScreenCount = "?";
+  try {
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(layoutVariationsPath, "utf8")
+    );
+    if (Array.isArray(layoutVariations.layouts)) {
+      bannerLayoutCount = layoutVariations.layouts.length;
+    }
+  } catch {
+    // Handled explicitly in TEST 1
+  }
+  try {
+    const { PALETTES } = await import(
+      toFileUrl("docs/react/src/theme/palettes.js")
+    );
+    bannerPaletteCount = Object.keys(PALETTES).length;
+  } catch {
+    // Handled explicitly in TEST 7
+  }
+  try {
+    const { SCREENS } = await import(
+      toFileUrl("docs/react/src/theme/constants.js")
+    );
+    bannerScreenCount = SCREENS.length;
+  } catch {
+    // Handled explicitly in TEST 3
+  }
+
   console.log(
     "================================================================="
   );
   console.log("LINKPOINT DESIGN SYSTEM: AUTOMATED VALIDATION SUITE");
   console.log(
-    "Testing All 9 Layouts, 37 Palettes, 22 Screens, Floaters & Parity"
+    `Testing All ${bannerLayoutCount} Layouts, ${bannerPaletteCount} Palettes, ${bannerScreenCount} Screens, Floaters & Parity`
   );
   console.log(
     "=================================================================\n"
@@ -34,42 +65,89 @@ async function runTestSuite() {
   // TEST 1: LAYOUT TOKEN SPECIFICATIONS & GEOMETRY
   // -------------------------------------------------------------
   try {
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(layoutVariationsPath, "utf8")
+    );
+    assert(
+      Array.isArray(layoutVariations.layouts) &&
+        layoutVariations.layouts.length > 0,
+      "docs/layout-variations.json must define a non-empty layouts array"
+    );
+
+    const canonicalLayouts = layoutVariations.layouts;
+    const requiredLayouts = canonicalLayouts.map((l) => l.id);
+    assert.strictEqual(
+      new Set(requiredLayouts).size,
+      requiredLayouts.length,
+      "docs/layout-variations.json must not contain duplicate layout IDs"
+    );
+
     const layoutsModule = await import(
       toFileUrl("docs/react/src/theme/layouts.js")
     );
-    const { LAYOUTS, PRIMARY_LAYOUT_KEYS } = layoutsModule;
-    const requiredLayouts = [
-      "lcars",
-      "metro",
-      "terminal",
-      "frutiger_aero",
-      "art_deco",
-      "press",
-      "modern_glass",
-      "material3",
-      "cyberpunk",
-    ];
+    const { LAYOUTS, PRIMARY_LAYOUT_KEYS, LAYOUT_ALIASES } = layoutsModule;
+    const aliasKeys = new Set(Object.keys(LAYOUT_ALIASES || {}));
+    const nonAliasLayoutKeys = Object.keys(LAYOUTS).filter(
+      (key) => !aliasKeys.has(key)
+    );
 
-    for (const lId of requiredLayouts) {
+    // Bidirectional parity: docs/layout-variations.json <-> LAYOUTS & PRIMARY_LAYOUT_KEYS
+    for (const spec of canonicalLayouts) {
+      const lId = spec.id;
       assert(LAYOUTS[lId], `Layout "${lId}" must be declared in LAYOUTS`);
       assert(LAYOUTS[lId].name, `Layout "${lId}" must have a name`);
       assert(LAYOUTS[lId].nav, `Layout "${lId}" must specify a nav model`);
+      assert.strictEqual(
+        LAYOUTS[lId].nav,
+        spec.navModel,
+        `Layout "${lId}" nav model "${LAYOUTS[lId].nav}" must match docs/layout-variations.json navModel "${spec.navModel}"`
+      );
       assert(LAYOUTS[lId].s, `Layout "${lId}" must specify sizing/spacings`);
       assert(LAYOUTS[lId].look, `Layout "${lId}" must specify a look profile`);
-    }
-    for (const lId of requiredLayouts) {
       assert(
         PRIMARY_LAYOUT_KEYS.includes(lId),
-        `PRIMARY_LAYOUT_KEYS must include required layout "${lId}"`
+        `PRIMARY_LAYOUT_KEYS must include canonical layout "${lId}"`
       );
     }
-    assert(
-      PRIMARY_LAYOUT_KEYS.length >= requiredLayouts.length,
-      `PRIMARY_LAYOUT_KEYS must contain at least ${requiredLayouts.length} layouts`
+
+    assert.strictEqual(
+      new Set(PRIMARY_LAYOUT_KEYS).size,
+      PRIMARY_LAYOUT_KEYS.length,
+      "PRIMARY_LAYOUT_KEYS must not contain duplicate layout IDs"
+    );
+    for (const lId of PRIMARY_LAYOUT_KEYS) {
+      assert(
+        requiredLayouts.includes(lId),
+        `PRIMARY_LAYOUT_KEYS contains layout "${lId}" not declared in docs/layout-variations.json`
+      );
+      assert(
+        !aliasKeys.has(lId),
+        `PRIMARY_LAYOUT_KEYS must not include legacy alias "${lId}"`
+      );
+    }
+    for (const lId of nonAliasLayoutKeys) {
+      assert(
+        requiredLayouts.includes(lId),
+        `LAYOUTS contains non-alias layout "${lId}" not declared in docs/layout-variations.json`
+      );
+      assert(
+        PRIMARY_LAYOUT_KEYS.includes(lId),
+        `LAYOUTS contains non-alias layout "${lId}" missing from PRIMARY_LAYOUT_KEYS`
+      );
+    }
+    assert.strictEqual(
+      PRIMARY_LAYOUT_KEYS.length,
+      requiredLayouts.length,
+      `PRIMARY_LAYOUT_KEYS length (${PRIMARY_LAYOUT_KEYS.length}) must match docs/layout-variations.json (${requiredLayouts.length})`
+    );
+    assert.strictEqual(
+      nonAliasLayoutKeys.length,
+      requiredLayouts.length,
+      `Non-alias LAYOUTS count (${nonAliasLayoutKeys.length}) must match docs/layout-variations.json (${requiredLayouts.length})`
     );
     pass(
       "Layouts Definition",
-      `All ${PRIMARY_LAYOUT_KEYS.length} primary layouts (including all ${requiredLayouts.length} canonical layouts) verified in LAYOUTS registry`
+      `All ${PRIMARY_LAYOUT_KEYS.length} primary layouts (matching all ${requiredLayouts.length} canonical layouts in docs/layout-variations.json) verified in LAYOUTS registry`
     );
 
     // Verify LCARS Concentric Tangent Math Rules
@@ -437,9 +515,56 @@ async function runTestSuite() {
     );
     const { PALETTES } = palettesModule;
     const paletteKeys = Object.keys(PALETTES);
-    assert(
-      paletteKeys.length >= 24,
-      `PALETTES must contain at least 24 palettes (found ${paletteKeys.length})`
+
+    const docsDir = path.join(cwd, "docs");
+    const nonPaletteJsonFiles = new Set([
+      "layout-variations.json",
+      "layout-schema.v2.json",
+      "palette-schema.v2.json",
+    ]);
+    const paletteJsonFiles = fs
+      .readdirSync(docsDir)
+      .filter(
+        (file) =>
+          file.endsWith(".json") &&
+          !nonPaletteJsonFiles.has(file) &&
+          !file.includes("-schema.")
+      )
+      .sort();
+
+    // Documented mockup-only variants without standalone docs/*.json files
+    // (see docs/DESIGN_SYSTEM_GUIDELINES.md §1 and docs/DESIGN_LANGUAGE.md §3.1)
+    const mockupOnlyPalettes = ["lcars_blue", "metro_magenta"];
+    const expectedPaletteCount =
+      paletteJsonFiles.length + mockupOnlyPalettes.length;
+
+    for (const variantKey of mockupOnlyPalettes) {
+      assert(
+        PALETTES[variantKey],
+        `Documented mockup-only palette "${variantKey}" must be declared in PALETTES`
+      );
+    }
+
+    const paletteSlugsInRegistry = new Set(
+      Object.values(PALETTES)
+        .map((p) => (p.note ? p.note.split(",")[0].trim() : ""))
+        .filter(Boolean)
+    );
+    for (const file of paletteJsonFiles) {
+      const json = JSON.parse(
+        fs.readFileSync(path.join(docsDir, file), "utf8")
+      );
+      const slug = json.metadata?.id || file.replace(/\.json$/, "");
+      assert(
+        paletteSlugsInRegistry.has(slug),
+        `Palette JSON "${file}" (id "${slug}") must have a matching entry in PALETTES`
+      );
+    }
+
+    assert.strictEqual(
+      paletteKeys.length,
+      expectedPaletteCount,
+      `PALETTES must contain ${expectedPaletteCount} palettes (${paletteJsonFiles.length} docs/*.json files + ${mockupOnlyPalettes.length} mockup-only variants), found ${paletteKeys.length}`
     );
 
     const colorModule = await import(
@@ -464,7 +589,7 @@ async function runTestSuite() {
 
     pass(
       "Color Engine & Contrast Math",
-      `Verified luminance, WCAG 2.1 contrast math across ${paletteKeys.length} palettes`
+      `Verified luminance, WCAG 2.1 contrast math across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} JSON presets + ${mockupOnlyPalettes.length} mockup-only variants)`
     );
   } catch (err) {
     fail("Color Engine Verification", err);
