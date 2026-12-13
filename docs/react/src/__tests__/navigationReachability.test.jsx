@@ -45,7 +45,6 @@ function AppConfigurator({ device, layout, initialScreen }) {
     if (initialScreen) {
       actions.setScreen(initialScreen);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return null;
 }
@@ -221,7 +220,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const tileNav = screen.getByRole("navigation", {
       name: "Tile Navigation",
     });
-    const moreTile = within(tileNav).getByRole("button", { name: "Go to More" });
+    const moreTile = within(tileNav).getByRole("button", {
+      name: "Go to More",
+    });
     fireEvent.click(moreTile);
     expect(
       screen.getByRole("heading", { name: "System and Account" })

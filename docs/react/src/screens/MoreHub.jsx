@@ -1,9 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import {
-  MORE_CATEGORIES,
-  SCREEN_REGISTRY,
-} from "../theme/constants.js";
+import { MORE_CATEGORIES, SCREEN_REGISTRY } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
 import KInteractive from "../components/KInteractive.jsx";
