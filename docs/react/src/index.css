@@ -21,10 +21,10 @@ body {
 }
 
 a {
-  color: #6cff9a;
+  color: var(--ktheme-pri, #6cff9a);
 }
 a:hover {
-  color: #a9ffc7;
+  color: var(--ktheme-ink, #a9ffc7);
 }
 
 button {
@@ -49,15 +49,15 @@ button.k-interactive:disabled {
 
 /* D153: the picker column's panel/row/tag rules were never ported from the
    mockup (docs/index.html:70-75) — the panels had no background and the
-   <button> rows rendered with the UA buttonface, so the hardcoded white
-   labels sat on light grey instead of the designed #171614 panel. Ported
-   verbatim from the mockup, scoped to .sidepanels; the <button> rows also
+   <button> rows rendered with the UA buttonface, so the labels sat on light
+   grey instead of the themed surface panel. Ported from the mockup, scoped
+   to .sidepanels and bound to --ktheme-* tokens; the <button> rows also
    need the UA chrome removed because the mockup uses <div>s. */
 .sidepanels .pnl {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
   padding: 14px;
-  background: #171614;
+  background: var(--ktheme-surf, #171614);
 }
 .sidepanels .pnlh {
   font:
@@ -99,8 +99,8 @@ button.k-interactive:disabled {
   -webkit-appearance: none;
 }
 .sidepanels .tag:hover {
-  border-color: #6cff9a;
-  color: #6cff9a;
+  border-color: var(--ktheme-pri, #6cff9a);
+  color: var(--ktheme-pri, #6cff9a);
 }
 
 a:focus-visible,
@@ -226,13 +226,13 @@ textarea:focus-visible {
   left: -9999px;
   z-index: 10000;
   padding: 8px 16px;
-  background: #0f0f17;
-  color: #6cff9a;
+  background: var(--ktheme-surf, #0f0f17);
+  color: var(--ktheme-pri, #6cff9a);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  border: 2px solid #6cff9a;
+  border: 2px solid var(--ktheme-pri, #6cff9a);
   border-radius: 4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
 }

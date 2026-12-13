@@ -761,7 +761,7 @@ export const PALETTES = {
       gnd: "#181228",
       gnd2: "#000000",
     },
-    "lcars, Okuda ice blue + pale purple + gold on pure black"
+    "lcars-blue, Okuda ice blue + pale purple + gold on pure black"
   ),
   metro: mkPal(
     "Windows Phone Metro",
@@ -881,7 +881,7 @@ export const PALETTES = {
       gnd: "#1a050d",
       gnd2: "#000000",
     },
-    "windows-phone-metro, Windows Phone magenta on pitch black"
+    "metro-magenta, Windows Phone magenta on pitch black"
   ),
   aero: mkPal(
     "Frutiger Aero",

@@ -156,23 +156,38 @@ export function ThemeProvider({ children }) {
       document.documentElement &&
       tokens?.V
     ) {
+      const root = document.documentElement;
+      const kthemeTokenVars = [
+        ["--ktheme-bg", tokens.V.bg],
+        ["--ktheme-surf", tokens.V.surf],
+        ["--ktheme-surf2", tokens.V.surf2],
+        ["--ktheme-ink", tokens.V.ink],
+        ["--ktheme-ink2", tokens.V.ink2],
+        ["--ktheme-pri", tokens.V.pri],
+        ["--ktheme-onpri", tokens.V.onpri],
+        ["--ktheme-priC", tokens.V.priC],
+        ["--ktheme-onpriC", tokens.V.onpriC],
+        ["--ktheme-outv", tokens.V.outv],
+        ["--ktheme-err", tokens.V.err],
+        ["--ktheme-onerr", tokens.V.onerr],
+        ["--ktheme-warn", tokens.V.warn],
+      ];
+      for (const [cssVar, value] of kthemeTokenVars) {
+        if (value) {
+          root.style.setProperty(cssVar, value);
+        }
+      }
       if (tokens.V.focusRing) {
-        document.documentElement.style.setProperty(
-          "--k-focus-ring",
-          tokens.V.focusRing
-        );
+        root.style.setProperty("--k-focus-ring", tokens.V.focusRing);
       }
       if (tokens.V.focusRingShadow) {
-        document.documentElement.style.setProperty(
+        root.style.setProperty(
           "--k-focus-ring-shadow",
           tokens.V.focusRingShadow
         );
       }
       if (effectiveState.layout) {
-        document.documentElement.setAttribute(
-          "data-layout",
-          effectiveState.layout
-        );
+        root.setAttribute("data-layout", effectiveState.layout);
       }
     }
   }, [tokens, effectiveState.layout]);

@@ -250,38 +250,42 @@ the drafted type/motion tables here.
 
 ---
 
-## 3. Palette Families (43 Ktheme Presets)
+## 3. Palette Families (45 Ktheme Presets)
 
-The 43 colour packs are the Ktheme JSON files in `docs/*.json` — one
-file per preset (`layout-variations.json` in the same directory is a
-layout file, not a palette). They are organised into four aesthetic
-families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
-that file is the file-grounded authority and this section mirrors it.
-Any colour pack can be applied over any layout variation
-(13 × 45 = 585 combinations across the live palette set, §3.1).
+The 45 colour packs are the Ktheme JSON files in `docs/*.json` — one
+file per preset (`layout-variations.json`, `layout-schema.v2.json`, and
+`palette-schema.v2.json` in the same directory are layout/schema files, not
+palettes). They are organised into four aesthetic families, listed
+identically in `DESIGN_SYSTEM_GUIDELINES.md` §1; that file is the
+file-grounded authority and this section mirrors it. Any colour pack can be
+applied over any layout variation (13 × 45 = 585 combinations across the
+live palette set, §3.1).
 
-Each file maps to one mockup palette key (`PALETTES` in
+Each file maps 1-to-1 to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
 its `metadata.id`, which equals the file slug and the first comma-part
 of the palette's `mkPal` note; the key follows the file id in each
-entry below. Two slugs are shared by a sibling variant with no JSON of
-its own — `lcars` (`lcars` + `lcars_blue`) and `windows-phone-metro`
-(`metro` + `metro_magenta`) — and resolve to the canonical key; the
-two mockup-only variants with no JSON are listed in §3.1.
+entry below. Both `docs/react/src/theme/palettes.js` and the `PALETTES`
+block in `docs/index.html` are generated from these 45 canonical
+`docs/*.json` files via `scripts/generate-theme-catalog.mjs`.
 
-1. **TERMINAL & NEON** (13): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark).
-2. **CONSOLE & AMBER** (10): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1).
+1. **TERMINAL & NEON** (14): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark).
+2. **CONSOLE & AMBER** (11): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1).
 3. **METAL & JEWEL** (11): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold).
 4. **DAYLIGHT** (9): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass).
 
 ### 3.1 The React mockup's live palette set (45 entries)
 
 The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
-`PALETTES`) has 45 entries — the 43 above, plus two mockup-only variants
-that share a Ktheme file id and have no standalone Ktheme JSON:
+`PALETTES`) has 45 entries, each backed by a standalone canonical Ktheme
+JSON file in `docs/*.json`:
 
-- `lcars_blue` — "LCARS Okuda Blue" (shares id `lcars`).
-- `metro_magenta` — "Metro Magenta" (shares id `windows-phone-metro`).
+- `lcars_blue` — "LCARS Okuda Blue" (`lcars-blue.json`), minted following
+  the D220 rules below so Okuda ice blue, pale purple, and gold export as
+  a first-class Ktheme preset.
+- `metro_magenta` — "Metro Magenta" (`metro-magenta.json`), minted
+  following the D220 rules below so Windows Phone magenta on pitch black
+  exports as a first-class Ktheme preset.
 - `metro_zune` — "Metro Zune Orange", minted as its own Ktheme file,
   `metro-zune.json` ("Metro Zune") — a full-Zune refinement (black field,
   Segoe light lowercase pivot headers, single orange accent), specified in
@@ -322,9 +326,10 @@ that share a Ktheme file id and have no standalone Ktheme JSON:
   Ktheme preset in `docs/` plus a mockup entry in both renderers, all
   text pairs pre-verified at 4.5:1 or better before landing.
 
-`lcars_blue` and `metro_magenta` remain mockup-only and open; do not
-count them as Ktheme presets. In the mockup tables' FAMILIES they sit in
-CONSOLE & AMBER (`lcars_blue`) and TERMINAL & NEON (`metro_magenta`).
+`lcars_blue` (`lcars-blue.json`) and `metro_magenta` (`metro-magenta.json`)
+are now first-class Ktheme presets in `docs/`. In the mockup tables'
+FAMILIES they sit in CONSOLE & AMBER (`lcars_blue`) and TERMINAL & NEON
+(`metro_magenta`).
 
 Family placements for the eleven packs above follow the mockup tables'
 FAMILIES (React `palettes.js` and vanilla `index.html`, identical):
