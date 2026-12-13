@@ -62,8 +62,6 @@ src/
                                 buildCards() (Friends/Groups/Notices/Teleport/
                                 Settings/Diagnostics card lists + their callbacks)
   components/
-    ControlPanels.jsx          source reference for the GitHub Pages-only
-                                design controls (not imported by the app)
     DeviceFrame.jsx            responsive, borderless application viewport
     MenuBar.jsx, BottomTabs.jsx, TileNav.jsx, RailNav.jsx
     Shell.jsx                  plain (non-console, non-desktop) content shell

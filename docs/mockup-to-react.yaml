@@ -156,7 +156,7 @@ file_map:
     system_dialogs: docs/react/src/components/SystemDialog.jsx
     toast: docs/react/src/components/Toast.jsx
     application_viewport: "docs/react/src/components/DeviceFrame.jsx — port frame contents only; omit the mock device bezel"
-    preview_only_status_bar: "docs/index.html only — do not import docs/react/src/components/StatusBar.jsx from the React app"
+    preview_only_status_bar: "docs/index.html only — intentionally omitted from the React app"
     loading_crystal: "docs/react/src/components/CrystalLoader.jsx (dc: the inline <svg> under stateBlock.pyramid in index.html; keyframes in src/index.css / the <style> block mirror each other)"
     desktop_menu_bar: docs/react/src/components/MenuBar.jsx
 
