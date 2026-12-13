@@ -706,7 +706,9 @@ function parseIndexHtmlFamilies(htmlContent) {
     /const\s+FAMILIES\s*=\s*(\[[\s\S]*?\n\s*\]);/
   );
   if (!match) {
-    return { error: "Could not locate `const FAMILIES = [...]` in docs/index.html." };
+    return {
+      error: "Could not locate `const FAMILIES = [...]` in docs/index.html.",
+    };
   }
   try {
     const families = new Function(`return (${match[1]});`)();
@@ -715,7 +717,9 @@ function parseIndexHtmlFamilies(htmlContent) {
     }
     return { families };
   } catch (err) {
-    return { error: `Failed to parse FAMILIES in docs/index.html: ${err.message}` };
+    return {
+      error: `Failed to parse FAMILIES in docs/index.html: ${err.message}`,
+    };
   }
 }
 
@@ -723,10 +727,15 @@ function parseGuidelinesFamilies(mdContent) {
   const startIdx = mdContent.indexOf("## 1. Unified Color Palettes");
   const endIdx = mdContent.indexOf("## 2.", startIdx === -1 ? 0 : startIdx);
   if (startIdx === -1) {
-    return { error: "Could not locate `## 1. Unified Color Palettes` in docs/DESIGN_SYSTEM_GUIDELINES.md." };
+    return {
+      error:
+        "Could not locate `## 1. Unified Color Palettes` in docs/DESIGN_SYSTEM_GUIDELINES.md.",
+    };
   }
   const section =
-    endIdx === -1 ? mdContent.slice(startIdx) : mdContent.slice(startIdx, endIdx);
+    endIdx === -1
+      ? mdContent.slice(startIdx)
+      : mdContent.slice(startIdx, endIdx);
   const families = new Map();
   let currentFamily = null;
   for (const line of section.split(/\r?\n/)) {
@@ -750,10 +759,15 @@ function parseDesignLanguageFamilies(mdContent) {
   const startIdx = mdContent.indexOf("## 3. Palette Families");
   const endIdx = mdContent.indexOf("### 3.1", startIdx === -1 ? 0 : startIdx);
   if (startIdx === -1) {
-    return { error: "Could not locate `## 3. Palette Families` in docs/DESIGN_LANGUAGE.md." };
+    return {
+      error:
+        "Could not locate `## 3. Palette Families` in docs/DESIGN_LANGUAGE.md.",
+    };
   }
   const section =
-    endIdx === -1 ? mdContent.slice(startIdx) : mdContent.slice(startIdx, endIdx);
+    endIdx === -1
+      ? mdContent.slice(startIdx)
+      : mdContent.slice(startIdx, endIdx);
   const families = new Map();
   const declaredCounts = new Map();
   for (const line of section.split(/\r?\n/)) {
@@ -765,7 +779,9 @@ function parseDesignLanguageFamilies(mdContent) {
     const declaredCount = parseInt(familyMatch[2], 10);
     const body = familyMatch[3];
     const ids = [];
-    for (const entryMatch of body.matchAll(/`([a-z0-9-]+)`\s*→\s*`([a-z0-9_]+)`/g)) {
+    for (const entryMatch of body.matchAll(
+      /`([a-z0-9-]+)`\s*→\s*`([a-z0-9_]+)`/g
+    )) {
       ids.push(entryMatch[1]);
     }
     families.set(familyName, ids);
@@ -820,7 +836,9 @@ async function verifyDesignPaletteCatalogParity() {
       continue;
     }
     const metallicEnabled = data.effects?.metallic?.enabled === true;
-    const tags = (data.metadata?.tags || []).map((t) => String(t).toLowerCase());
+    const tags = (data.metadata?.tags || []).map((t) =>
+      String(t).toLowerCase()
+    );
     if (tags.includes("metallic") && !metallicEnabled) {
       errors.push(
         `docs/${file}: Carries "metallic" tag in metadata.tags while effects.metallic.enabled is not true`
@@ -1008,9 +1026,7 @@ async function verifyDesignPaletteCatalogParity() {
         }
         for (const id of ids) {
           if (seenLangIds.has(id)) {
-            errors.push(
-              `docs/DESIGN_LANGUAGE.md: Duplicate palette "${id}"`
-            );
+            errors.push(`docs/DESIGN_LANGUAGE.md: Duplicate palette "${id}"`);
             continue;
           }
           seenLangIds.add(id);
