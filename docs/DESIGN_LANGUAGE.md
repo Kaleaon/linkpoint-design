@@ -394,10 +394,10 @@ item, and counted Floaters Desktop as a variation — it is not one
 | **Retro OS** (`retro_os`)           | TABS      | SHARP (`0px`)       | STANDARD    | STANDARD   | Tahoma, Segoe UI / Tahoma, Segoe UI                               | box / stack / fill       |
 | **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
 | **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | STANDARD    | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
-| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | soft / stack / fill      |
-| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
+| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | gloss / stack / fill     |
+| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                                                   | frosted / stack / fill   |
 | **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                                               | box / stack / text       |
-| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
+| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | bevel / stack / fill     |
 | **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                                                       | rule / rule / text       |
 | **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono                                   | chamfer / sweep / fill   |
 | **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |

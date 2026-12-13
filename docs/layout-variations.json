@@ -1,5 +1,5 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/layout-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/layout-schema.v3.json",
   "layouts": [
     {
       "id": "metro",
@@ -38,7 +38,7 @@
       "motionProfile": "STANDARD",
       "font": "\"Nunito Sans\", sans-serif",
       "displayFont": "\"Nunito Sans\", sans-serif",
-      "cardLook": "soft",
+      "cardLook": "gloss",
       "headLook": "stack",
       "segLook": "fill",
       "description": "Glossy Frutiger Aero layout with 12-18px curved corners, comfortable padding, and soft translucent panels."
@@ -80,7 +80,7 @@
       "motionProfile": "EXPRESSIVE",
       "font": "\"SF Pro\", -apple-system, system-ui, sans-serif",
       "displayFont": "\"SF Pro\", -apple-system, system-ui, sans-serif",
-      "cardLook": "soft",
+      "cardLook": "frosted",
       "headLook": "stack",
       "segLook": "fill",
       "description": "Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations."
@@ -178,7 +178,7 @@
       "motionProfile": "STANDARD",
       "font": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
       "displayFont": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
-      "cardLook": "soft",
+      "cardLook": "bevel",
       "headLook": "stack",
       "segLook": "fill",
       "description": "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press."
@@ -198,7 +198,7 @@
       "description": "Windows 98 / Retro OS desktop layout: authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars, sharp 0px corners, modernized ergonomic hit targets, and crisp high-contrast dotted keyboard focus rings."
     }
   ],
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "adaptation": {
     "desktopAdaptation": {
       "windowChrome": {

@@ -1333,7 +1333,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "ROUNDED" &&
         layoutDef.densityProfile === "COMFORTABLE" &&
-        layoutDef.cardLook === "soft" &&
+        layoutDef.cardLook === "gloss" &&
         layoutDef.segLook === "fill" &&
         rsPx >= 12 &&
         rsPx <= 18 &&
@@ -1345,11 +1345,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Frutiger Aero enforces TABS nav, ROUNDED 12-18px corners, COMFORTABLE density, and soft panels"
+            ? "Frutiger Aero enforces TABS nav, ROUNDED 12-18px corners, COMFORTABLE density, and gloss panels"
             : `Frutiger Aero structural invariant failed (nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
           expected:
-            "TABS, ROUNDED (12-18px), COMFORTABLE, cardLook=soft, segLook=fill",
+            "TABS, ROUNDED (12-18px), COMFORTABLE, cardLook=gloss, segLook=fill",
           actual: `nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
@@ -1420,7 +1420,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "ROUNDED" &&
         layoutDef.motionProfile === "EXPRESSIVE" &&
-        layoutDef.cardLook === "soft" &&
+        layoutDef.cardLook === "frosted" &&
         layoutDef.segLook === "fill" &&
         rsPx >= 12 &&
         rlPx >= 18;
@@ -1430,11 +1430,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Modern Glass enforces TABS nav, deep ROUNDED curvature (>=12px/18px), soft panels, and EXPRESSIVE motion"
+            ? "Modern Glass enforces TABS nav, deep ROUNDED curvature (>=12px/18px), frosted panels, and EXPRESSIVE motion"
             : `Modern Glass structural invariant failed (corner=${layoutDef.cornerProfile}, motion=${layoutDef.motionProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
           expected:
-            "TABS, ROUNDED (rs>=12px, rl>=18px), cardLook=soft, motionProfile=EXPRESSIVE",
+            "TABS, ROUNDED (rs>=12px, rl>=18px), cardLook=frosted, motionProfile=EXPRESSIVE",
           actual: `corner=${layoutDef.cornerProfile}, motion=${layoutDef.motionProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
@@ -1592,7 +1592,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "ROUNDED" &&
         layoutDef.densityProfile === "COMFORTABLE" &&
-        layoutDef.cardLook === "soft" &&
+        layoutDef.cardLook === "bevel" &&
         layoutDef.segLook === "fill" &&
         rsPx >= 8 &&
         rlPx >= 14 &&
@@ -1603,11 +1603,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, COMFORTABLE density, soft tactile panels, and filled segments"
+            ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, COMFORTABLE density, beveled tactile panels, and filled segments"
             : `Skeuomorph structural invariant failed (corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
           expected:
-            "TABS, ROUNDED (rs>=8px, rl>=14px), COMFORTABLE, cardLook=soft, segLook=fill, chips=true",
+            "TABS, ROUNDED (rs>=8px, rl>=14px), COMFORTABLE, cardLook=bevel, segLook=fill, chips=true",
           actual: `corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
