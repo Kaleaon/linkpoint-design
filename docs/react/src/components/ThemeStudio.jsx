@@ -1,9 +1,5 @@
 import React, { useContext, useRef, useState } from "react";
-import {
-  ThemeStudio as UnifiedThemeStudio,
-  KthemeContext,
-} from "@ktheme/react";
-import { lum, ratio } from "../theme/color.js";
+import { ratio } from "../theme/color.js";
 import { AppContext } from "../context/AppContext.jsx";
 import { EDITABLE_THEME_TOKENS } from "../theme/customTheme.js";
 import { PALETTES } from "../theme/palettes.js";
@@ -12,14 +8,7 @@ import { LAYOUTS } from "../theme/layouts.js";
 import Icon from "./Icon.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
-function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
-  const app = useContext(AppContext);
-  if (!app) {
-    const kthemeCtx = useContext(KthemeContext);
-    if (!kthemeCtx) return null;
-    return <UnifiedThemeStudio embedded={false} />;
-  }
-
+function AppThemeStudio({ app, open: controlledOpen, onClose }) {
   const state = app?.state || { customTheme: null };
   const actions = app?.actions || {};
   const [internalOpen, setInternalOpen] = useState(false);
@@ -314,16 +303,7 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
 }
 
 export default function ThemeStudio(props) {
-  const kctx = useContext(KthemeContext);
-  if (kctx && props.open === undefined) {
-    return (
-      <UnifiedThemeStudio
-        embedded={false}
-        contrastAuditFn={ratio}
-        luminanceFn={lum}
-        {...props}
-      />
-    );
-  }
-  return <StandaloneThemeStudio {...props} />;
+  const app = useContext(AppContext);
+  if (!app) return null;
+  return <AppThemeStudio app={app} {...props} />;
 }
