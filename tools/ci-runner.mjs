@@ -796,13 +796,8 @@ async function taskPaletteCheck() {
   const palettesPath = path.join(cwd, "docs/react/src/theme/palettes.js");
   if (fs.existsSync(palettesPath)) {
     try {
-      let fileContent = fs
-        .readFileSync(palettesPath, "utf8")
-        .replace(/export const /g, "const ");
-      const { Script, createContext } = await import("node:vm");
-      const script = new Script(fileContent + "; PALETTES;");
-      const ctx = createContext({});
-      const PALETTES = script.runInContext(ctx);
+      const { pathToFileURL } = await import("node:url");
+      const { PALETTES } = await import(pathToFileURL(palettesPath).href);
 
       for (const [key, p] of Object.entries(PALETTES)) {
         const c = p.c;
