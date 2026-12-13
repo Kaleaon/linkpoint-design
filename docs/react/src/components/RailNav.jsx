@@ -1,6 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
@@ -39,7 +39,7 @@ export default function RailNav() {
         POINT
       </div>
       {NAV_ALL.map((n) => {
-        const active = navActive(state.screen, n.id);
+        const active = navActive(state.screen, n.id, NAV_ALL_IDS);
         return (
           <KInteractive
             as="button"

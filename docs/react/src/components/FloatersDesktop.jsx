@@ -4,7 +4,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "./FormInput.jsx";
 import { LAYOUTS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
-import { FLOATERS, FBAR, CBTN } from "../theme/constants.js";
+import { FLOATERS, FBAR, CBTN, getScreenMeta } from "../theme/constants.js";
 import {
   LOCAL_MSGS,
   RADAR_AVATARS,
@@ -200,12 +200,23 @@ export default function FloatersDesktop() {
   const openFloaters = FLOATERS.filter(
     (f) => state.flOpen[f.id] && !state.flMin[f.id]
   );
+  const screenMeta = getScreenMeta(state.screen);
+  const isOverlayScreen = screenMeta?.desktopMode === "overlay";
   const flFocused =
+    !isOverlayScreen &&
     state.flOpen[state.screen] &&
     !state.flMin[state.screen] &&
     !state.flShade?.[state.screen]
       ? actions.flR(state.screen)
       : null;
+
+  const handleReturnFromOverlay = () => {
+    if (typeof actions.returnFromOverlay === "function") {
+      actions.returnFromOverlay();
+    } else {
+      actions.setScreen("Chat");
+    }
+  };
 
   const sendQuickChat = (e) => {
     e?.preventDefault();
@@ -783,6 +794,104 @@ export default function FloatersDesktop() {
         );
       })}
 
+      {isOverlayScreen ? (
+        <AccessibleDialogPortal
+          isOpen={true}
+          isModal={true}
+          onClose={handleReturnFromOverlay}
+          ariaLabel={`${screenMeta?.label || state.screen} Overlay`}
+          role="dialog"
+        >
+          <div
+            data-testid="desktop-screen-overlay"
+            style={{
+              position: "fixed",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "24px 16px",
+              background: "rgba(0, 0, 0, 0.58)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              zIndex: V.z?.modal ?? "var(--ktheme-z-modal, 120)",
+            }}
+          >
+            <div
+              style={{
+                width: "min(460px, calc(100vw - 32px))",
+                maxHeight: "calc(100vh - 64px)",
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+                background: V.bg,
+                color: V.ink,
+                border: "1px solid " + V.pri,
+                borderRadius: isSweepDesk ? "16px" : V.rp,
+                boxShadow: "0 18px 48px rgba(0, 0, 0, 0.55)",
+              }}
+            >
+              <div
+                style={{
+                  flex: "none",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  minHeight: "40px",
+                  padding: "6px 12px",
+                  background: V.surf,
+                  borderBottom: "1px solid " + V.outv,
+                }}
+              >
+                <span
+                  style={{
+                    font: "700 11px/1 " + t.dfont,
+                    letterSpacing: ".14em",
+                    textTransform: "uppercase",
+                    color: V.pri,
+                  }}
+                >
+                  {screenMeta?.label || state.screen}
+                </span>
+                <KInteractive
+                  as="button"
+                  label="Return to Workspace"
+                  onClick={handleReturnFromOverlay}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    minHeight: "28px",
+                    padding: "0 10px",
+                    background: V.surf2 || V.bg,
+                    color: V.ink,
+                    border: "1px solid " + V.outv,
+                    borderRadius: isSweepDesk ? "999px" : V.rs,
+                    font: "600 10px/1 " + t.dfont,
+                    letterSpacing: ".1em",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>RETURN TO WORKSPACE</span>
+                  <span aria-hidden="true">&times;</span>
+                </KInteractive>
+              </div>
+              <div
+                style={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: "flex",
+                  overflow: "hidden",
+                }}
+              >
+                <ScreenBody />
+              </div>
+            </div>
+          </div>
+        </AccessibleDialogPortal>
+      ) : null}
+
       {flFocused ? (
         <AccessibleDialogPortal
           isOpen={true}
@@ -1101,6 +1210,11 @@ function buildFBody(state, cardsByScreen) {
           ).length
         ),
       },
+    ],
+    Search: [
+      { a: "Friends", b: String(FRIEND_ROWS.length) + " contacts" },
+      { a: "Nearby", b: String(RADAR_AVATARS.length) + " in region" },
+      { a: "Grid Directory", b: "Search residents" },
     ],
   };
 }

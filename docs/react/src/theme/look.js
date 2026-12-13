@@ -1,3 +1,5 @@
+import { MORE_HUB_ID, MORE_HUB_SCREEN_IDS } from "./constants.js";
+
 // Ported style-builder helpers from renderVals() — the per-layout-pack "look"
 // treatments (card chrome, segmented-tab chrome, action buttons) shared by
 // several screens/components.
@@ -257,7 +259,15 @@ export function segOnLooks(V) {
   };
 }
 
-// Cache is reached from Settings and has no nav entry of its own, so it keeps the
-// Settings/MORE item lit rather than leaving the whole nav unhighlighted.
-export const navActive = (screen, id) =>
-  screen === id || (id === "Settings" && screen === "Cache");
+// Keep MORE highlighted whenever the active screen is reached via the More hub
+// (i.e. not directly represented in the current shell's primary nav items).
+export const navActive = (screen, id, visibleIds) => {
+  if (screen === id) return true;
+  if (id === MORE_HUB_ID) {
+    if (Array.isArray(visibleIds)) {
+      return !visibleIds.includes(screen);
+    }
+    return MORE_HUB_SCREEN_IDS.includes(screen);
+  }
+  return id === "Settings" && screen === "Cache";
+};

@@ -6,32 +6,32 @@
 
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
+import {
+  SCREEN_REGISTRY,
+  MORE_HUB_ID,
+  MORE_HUB_ENTRY,
+} from "../theme/constants.js";
 
-// Ported from `nvAll`/`nvList` — the 7-item navigation model shared by every
-// nav rendering (tabs/rail/tiles/sweep rail/console rail/desktop peek menu).
+// Primary 12-item navigation model derived from the canonical SCREEN_REGISTRY
+// (11 direct rail/tile/console screens + the categorized More hub).
 export const NAV_ALL = [
-  { id: "Chat", label: "CHAT", tile: "chat", icon: "message-square", badge: 3 },
-  { id: "Friends", label: "FRIENDS", tile: "people", icon: "users" },
-  { id: "Radar", label: "RADAR", tile: "radar", icon: "radar" },
-  { id: "Map", label: "MAP", tile: "map", icon: "map" },
-  { id: "3D View", label: "3D WORLD", tile: "3d", icon: "box" },
-  { id: "Inventory", label: "INV", tile: "inventory", icon: "folder" },
-  { id: "Outfits", label: "OUTFITS", tile: "outfits", icon: "shirt" },
-  { id: "Objects", label: "OBJECTS", tile: "objects", icon: "box" },
-  { id: "Parcel", label: "PARCEL", tile: "parcel", icon: "map-pin" },
-  { id: "Transactions", label: "L$", tile: "money", icon: "banknote" },
-  { id: "Mute List", label: "MUTED", tile: "muted", icon: "volume-x" },
-  { id: "Settings", label: "MORE", tile: "settings", icon: "settings" },
+  ...SCREEN_REGISTRY.filter((s) => s.inRail).map((s) => ({
+    id: s.id,
+    label: s.navLabel,
+    tile: s.tile,
+    icon: s.icon,
+    ...(s.badge ? { badge: s.badge } : null),
+  })),
+  MORE_HUB_ENTRY,
 ];
-// TABS nav keeps 6 of 12 (Chat, Friends, Radar, Map, 3D View, Settings/MORE);
-// rail/tiles/sweep keep all 12.
+
+export const NAV_ALL_IDS = NAV_ALL.map((n) => n.id);
+
+// Mobile bottom tabs keep 6 items (5 core screens + MORE hub) to preserve
+// >=44px touch targets without label clipping.
 export const TABS_NAV_IDS = [
-  "Chat",
-  "Friends",
-  "Radar",
-  "Map",
-  "3D View",
-  "Settings",
+  ...SCREEN_REGISTRY.filter((s) => s.inTabs).map((s) => s.id),
+  MORE_HUB_ID,
 ];
 
 export const IM_CHIPS = ["Nyx Vaher", "Kit Sandalwood", "Sable Ashgrove"];
@@ -780,6 +780,10 @@ export const HEAD = (
       `> balance L$ ${formattedLinden} (~$${usd} USD) · 14 in the last 30 days`,
     ],
     "Mute List": ["MUTE LIST", "> 6 blocked · 3 residents / 3 objects"],
+    "Offline Grid": ["OFFLINE GRID", "> local simulator · 127.0.0.1:9000"],
+    "Grid Console": ["GRID CONSOLE", "> simulator telemetry & command log"],
+    Search: ["SEARCH", "> friends, nearby & grid directory"],
+    More: ["MORE", "> all screens · world, social & system"],
     "3D View": ["", ""],
     Login: ["", ""],
   };

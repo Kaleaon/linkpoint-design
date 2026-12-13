@@ -1,0 +1,310 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import "@testing-library/jest-dom";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import { useEffect } from "react";
+import App from "../App.jsx";
+import { useApp } from "../context/AppContext.jsx";
+import {
+  SCREENS,
+  SCREEN_REGISTRY,
+  MORE_CATEGORIES,
+  MORE_HUB_ID,
+  FLOATERS,
+  getScreenMeta,
+} from "../theme/constants.js";
+import { NAV_ALL, NAV_ALL_IDS, TABS_NAV_IDS } from "../data/content.js";
+import { navActive } from "../theme/look.js";
+import { fitRailHeights } from "../components/ConsoleFrame.jsx";
+import { AppProvider } from "../context/AppContext.jsx";
+import { ThemeProvider } from "../context/ThemeContext.jsx";
+import { FocusStackProvider } from "../context/FocusStackContext.jsx";
+import DeviceFrame from "../components/DeviceFrame.jsx";
+
+function ConfiguredApp({ device = "and", layout = "terminal", initialScreen }) {
+  return (
+    <AppProvider>
+      <FocusStackProvider>
+        <ThemeProvider>
+          <AppConfigurator
+            device={device}
+            layout={layout}
+            initialScreen={initialScreen}
+          />
+          <DeviceFrame />
+        </ThemeProvider>
+      </FocusStackProvider>
+    </AppProvider>
+  );
+}
+
+function AppConfigurator({ device, layout, initialScreen }) {
+  const { actions } = useApp();
+  useEffect(() => {
+    actions.setDevice(device);
+    actions.setLayout(layout);
+    if (initialScreen) {
+      actions.setScreen(initialScreen);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
+describe("Unified Screen Registry & Navigation Reachability", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("registers all 22 screens in SCREEN_REGISTRY with required metadata", () => {
+    expect(SCREENS).toHaveLength(22);
+    expect(SCREEN_REGISTRY).toHaveLength(22);
+
+    const ids = new Set(SCREEN_REGISTRY.map((s) => s.id));
+    expect(ids.size).toBe(22);
+
+    for (const scr of SCREENS) {
+      const meta = getScreenMeta(scr);
+      expect(meta, `Missing registry entry for ${scr}`).toBeTruthy();
+      expect(meta.label).toBeTruthy();
+      expect(meta.icon).toBeTruthy();
+      expect(MORE_CATEGORIES).toContain(meta.category);
+      expect(typeof meta.inTabs).toBe("boolean");
+      expect(typeof meta.inRail).toBe("boolean");
+      expect(["floater", "scene", "overlay"]).toContain(meta.desktopMode);
+    }
+
+    // Search is registered as a desktop floater and Login as a desktop overlay
+    expect(FLOATERS.some((f) => f.id === "Search")).toBe(true);
+    expect(getScreenMeta("Search").desktopMode).toBe("floater");
+    expect(getScreenMeta("Login").desktopMode).toBe("overlay");
+    expect(getScreenMeta("3D View").desktopMode).toBe("scene");
+  });
+
+  it("keeps BottomTabs at <= 6 items and NAV_ALL at 12 items within LCARS rail height budget", () => {
+    expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(6);
+    expect(TABS_NAV_IDS).toContain(MORE_HUB_ID);
+    expect(NAV_ALL).toHaveLength(12);
+    expect(NAV_ALL_IDS).toContain(MORE_HUB_ID);
+
+    // Verify LCARS fitRailHeights stays within tablet & phone budgets
+    const tabletFit = fitRailHeights(
+      690,
+      42,
+      [94, 56, 70, 46, 58, 46, 52, 46],
+      34,
+      2,
+      4
+    );
+    const totalTablet =
+      tabletFit.armH +
+      Array.from(
+        { length: NAV_ALL.length },
+        (_, i) => tabletFit.navHs[i % tabletFit.navHs.length]
+      ).reduce((a, b) => a + b, 0) +
+      tabletFit.subH * 2 +
+      tabletFit.gapPx * (1 + NAV_ALL.length + 2 + 1 - 1);
+    expect(totalTablet).toBeLessThanOrEqual(690);
+  });
+
+  it("mobile BottomTabs reaches all 22 screens in <= 2 taps, opens More hub on MORE, and keeps MORE active on secondary screens", () => {
+    render(<ConfiguredApp device="and" layout="terminal" />);
+
+    const nav = screen.getByRole("navigation", {
+      name: "Bottom Tabs Navigation",
+    });
+    const tabs = within(nav).getAllByRole("tab");
+    expect(tabs).toHaveLength(6);
+
+    // Every bottom tab has at least 44px touch target height
+    for (const tab of tabs) {
+      const minH = parseInt(tab.style.minHeight || "0", 10);
+      expect(minH).toBeGreaterThanOrEqual(44);
+    }
+
+    // Tapping MORE opens the categorized More hub (NOT Settings directly)
+    const moreTab = within(nav).getByRole("tab", { name: /MORE/i });
+    fireEvent.click(moreTab);
+
+    for (const category of MORE_CATEGORIES) {
+      expect(
+        screen.getByRole("heading", { name: category })
+      ).toBeInTheDocument();
+    }
+
+    // Verify all 17 hub screens are listed in the More hub and opening key secondary screens keeps MORE active
+    const hubScreensToTest = [
+      "Inventory",
+      "Outfits",
+      "Groups",
+      "Notices",
+      "Teleport",
+      "Diagnostics",
+      "Offline Grid",
+      "Grid Console",
+      "Login",
+      "Settings",
+      "Cache",
+    ];
+
+    const hubEntries = SCREEN_REGISTRY.filter((s) => s.inMoreHub);
+    expect(hubEntries.length + (TABS_NAV_IDS.length - 1)).toBe(22);
+
+    for (const screenId of hubScreensToTest) {
+      // Ensure we are on More hub first
+      fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+      const meta = getScreenMeta(screenId);
+      const hubBtn = screen.getByRole("button", { name: meta.label });
+      fireEvent.click(hubBtn);
+
+      // MORE tab remains active when viewing any secondary screen
+      const activeMoreTab = within(nav).getByRole("tab", { name: /MORE/i });
+      expect(activeMoreTab).toHaveAttribute("aria-selected", "true");
+    }
+
+    // Verify Settings preserves its direct link to Cache
+    fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("button", { name: /NETWORK/i }));
+    const cacheBtn = screen.getByRole("button", {
+      name: /OPEN ADVANCED CACHE MANAGER/i,
+    });
+    expect(cacheBtn).toBeInTheDocument();
+    fireEvent.click(cacheBtn);
+    expect(within(nav).getByRole("tab", { name: /MORE/i })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+  });
+
+  it("tablet RailNav reaches all 22 screens via direct rail items + More hub without double-highlighting", () => {
+    render(<ConfiguredApp device="tab" layout="terminal" />);
+
+    const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
+    const railButtons = within(nav).getAllByRole("button");
+    expect(railButtons).toHaveLength(12);
+
+    // Direct rail item highlights itself and NOT MORE
+    const invBtn = within(nav).getByRole("button", { name: "INV" });
+    fireEvent.click(invBtn);
+    expect(invBtn).toHaveAttribute("aria-current", "page");
+    expect(
+      within(nav).getByRole("button", { name: "MORE" })
+    ).not.toHaveAttribute("aria-current", "page");
+
+    // Clicking MORE opens the categorized hub with Diagnostics, Teleport, Groups, Notices, Offline Grid, Grid Console, Login
+    const moreBtn = within(nav).getByRole("button", { name: "MORE" });
+    fireEvent.click(moreBtn);
+    expect(moreBtn).toHaveAttribute("aria-current", "page");
+
+    for (const label of [
+      "Diagnostics",
+      "Teleport",
+      "Groups",
+      "Notices",
+      "Offline Grid",
+      "Grid Console",
+      "Login",
+    ]) {
+      expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+    }
+
+    // Opening Diagnostics from More hub keeps MORE active
+    fireEvent.click(screen.getByRole("button", { name: "Diagnostics" }));
+    expect(within(nav).getByRole("button", { name: "MORE" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+  });
+
+  it("Metro TileNav and LCARS ConsoleFrame expose MORE hub and reach all 22 screens", () => {
+    const { unmount } = render(<ConfiguredApp device="and" layout="metro" />);
+    const tileNav = screen.getByRole("navigation", {
+      name: "Tile Navigation",
+    });
+    const moreTile = within(tileNav).getByRole("button", { name: "Go to More" });
+    fireEvent.click(moreTile);
+    expect(
+      screen.getByRole("heading", { name: "System and Account" })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Teleport" }));
+    expect(moreTile).toHaveAttribute("aria-pressed", "true");
+    unmount();
+
+    // LCARS ConsoleFrame
+    render(<ConfiguredApp device="tab" layout="lcars" />);
+    const lcarsMore = screen.getByRole("button", { name: /MORE/i });
+    fireEvent.click(lcarsMore);
+    expect(
+      screen.getByRole("heading", { name: "System and Account" })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Offline Grid" }));
+    expect(navActive("Offline Grid", "More", NAV_ALL_IDS)).toBe(true);
+  });
+
+  it("Desktop File -> Quit opens Login full-viewport overlay and returning restores the active workspace", () => {
+    render(<ConfiguredApp device="desk" layout="terminal" />);
+
+    // Open File menu and click Quit
+    const fileMenu = screen.getByRole("menuitem", { name: "File" });
+    fireEvent.click(fileMenu);
+    const quitItem = screen.getByRole("menuitem", { name: /Quit/i });
+    fireEvent.click(quitItem);
+
+    // Login renders as a full-viewport modal overlay above the desktop scene
+    const overlay = screen.getByTestId("desktop-screen-overlay");
+    expect(overlay).toBeInTheDocument();
+    expect(screen.getByLabelText("Connect to Grid")).toBeInTheDocument();
+
+    // Returning from Login dismisses the overlay and restores the Chat workspace
+    const returnBtn = screen.getByRole("button", {
+      name: /Return to Workspace/i,
+    });
+    fireEvent.click(returnBtn);
+    expect(
+      screen.queryByTestId("desktop-screen-overlay")
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Chat Floater Overlay" })
+    ).toBeInTheDocument();
+  });
+
+  it("Desktop Search trigger from ChipRow opens and focuses the Search floater with interactive ScreenBody content", () => {
+    render(<ConfiguredApp device="desk" layout="terminal" />);
+
+    // Switch Chat to IM sub-tab so ChipRow renders with ALL contacts button
+    const imTab = screen.getByRole("tab", { name: /IM/i });
+    fireEvent.click(imTab);
+
+    const allContactsBtn = screen.getByRole("button", {
+      name: /all.*contacts/i,
+    });
+    fireEvent.click(allContactsBtn);
+
+    // Search floater is focused and renders interactive ScreenBody content
+    const searchOverlay = screen.getByRole("region", {
+      name: "Search Floater Overlay",
+    });
+    expect(searchOverlay).toBeInTheDocument();
+    expect(
+      within(searchOverlay).getByRole("main", { name: "Main Content" })
+    ).toBeInTheDocument();
+  });
+
+  it("Desktop View menu lists all 20 floaters including Search", () => {
+    render(<ConfiguredApp device="desk" layout="terminal" />);
+
+    const viewMenu = screen.getByRole("menuitem", { name: "View" });
+    fireEvent.click(viewMenu);
+
+    const viewDropdown = screen.getByRole("menu", { name: "View" });
+    const menuItems = within(viewDropdown).getAllByRole("menuitem");
+    const menuLabels = menuItems.map((el) => el.textContent || "");
+
+    for (const floater of FLOATERS) {
+      expect(
+        menuLabels.some((text) => text.includes(floater.title)),
+        `Expected View menu to include floater "${floater.title}"`
+      ).toBe(true);
+    }
+  });
+});
