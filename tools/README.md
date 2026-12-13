@@ -90,3 +90,14 @@ The script writes `new_items`, `open_items` and `changed` to `$GITHUB_OUTPUT`.
 To review the list in a PR rather than committing to the default branch, swap
 the commit step for `peter-evans/create-pull-request` gated on the same
 `steps.sync.outputs.changed`.
+
+## Layout Design Invariant & Accessibility Validator
+
+`tools/validate-layouts.mjs` (backed by `tools/layout-validator/`) audits all
+registered layout variations (`docs/layout-variations.json`), React/legacy
+layout definitions, and paired Ktheme palette JSONs for 28-role `colorScheme`
+coverage, structure-vs-palette decoupling, WCAG 2.2 contrast ratios, status hue
+hygiene, accessibility invariants, and layout-family structural invariants.
+
+See [`docs/LAYOUT_VALIDATION.md`](../docs/LAYOUT_VALIDATION.md) for full CLI
+flags, invariant rules, and JSON report schema.

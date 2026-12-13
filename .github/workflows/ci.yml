@@ -46,3 +46,16 @@ jobs:
 
       - name: Run React Unit Tests
         run: cd docs/react && npm test
+
+      - name: Run Layout Validator Unit Tests
+        run: npm run test:layouts
+
+      - name: Run Layout Design & Accessibility Audit
+        run: node tools/validate-layouts.mjs --report-only --no-color --json-out layout-audit-report.json
+
+      - name: Upload Layout Audit Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-audit-report
+          path: layout-audit-report.json
+          if-no-files-found: ignore

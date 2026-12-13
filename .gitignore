@@ -2,5 +2,6 @@ node_modules/
 .cache/
 __pycache__/
 test-results.json
+layout-audit-report.json
 docs/screenshots/diffs/
 Ktheme/
