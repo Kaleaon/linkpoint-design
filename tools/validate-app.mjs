@@ -428,10 +428,7 @@ async function runTestSuite() {
       palettesScriptIdx !== -1,
       "docs/index.html must load ./shared/palettes.js"
     );
-    assert(
-      lookScriptIdx !== -1,
-      "docs/index.html must load ./shared/look.js"
-    );
+    assert(lookScriptIdx !== -1, "docs/index.html must load ./shared/look.js");
     assert(
       supportScriptIdx !== -1 &&
         palettesScriptIdx < supportScriptIdx &&
@@ -453,12 +450,38 @@ async function runTestSuite() {
 
     // Verify all 6 Retro OS in-app surfaces are wired in docs/index.html
     const retroSurfaceChecks = [
-      ["BottomTabs", indexHtml.includes("const retroTabKey = isRetroOs") && indexHtml.includes("const retroTabOn =")],
-      ["Header", indexHtml.includes("hasRetroHeader") && indexHtml.includes('data-testid="retro-os-titlebar"')],
-      ["Card", indexHtml.includes('isRetroOs ? M(retroRaised, { borderRadius: "0px" })')],
-      ["ActionButtons", indexHtml.includes("actionButtonStyle(V, t.font, a, LK.card, s.layout)")],
-      ["SegmentedTabs", indexHtml.includes("segLooks(V, t.font)") && indexHtml.includes("...retroInset")],
-      ["FloatersDesktop", indexHtml.includes("const retroTitleBarH = isRetroOs ? 32 : FBAR;") && indexHtml.includes("height: retroTitleBarH +")],
+      [
+        "BottomTabs",
+        indexHtml.includes("const retroTabKey = isRetroOs") &&
+          indexHtml.includes("const retroTabOn ="),
+      ],
+      [
+        "Header",
+        indexHtml.includes("hasRetroHeader") &&
+          indexHtml.includes('data-testid="retro-os-titlebar"'),
+      ],
+      [
+        "Card",
+        indexHtml.includes(
+          'isRetroOs ? M(retroRaised, { borderRadius: "0px" })'
+        ),
+      ],
+      [
+        "ActionButtons",
+        indexHtml.includes(
+          "actionButtonStyle(V, t.font, a, LK.card, s.layout)"
+        ),
+      ],
+      [
+        "SegmentedTabs",
+        indexHtml.includes("segLooks(V, t.font)") &&
+          indexHtml.includes("...retroInset"),
+      ],
+      [
+        "FloatersDesktop",
+        indexHtml.includes("const retroTitleBarH = isRetroOs ? 32 : FBAR;") &&
+          indexHtml.includes("height: retroTitleBarH +"),
+      ],
     ];
     for (const [surfaceName, wired] of retroSurfaceChecks) {
       assert(
@@ -562,7 +585,13 @@ async function runTestSuite() {
       m3V.surfaceContainer,
       "Material 3 box card must use surfaceContainer"
     );
-    const m3SecBtn = sharedLook.actionButtonStyle(m3V, "sans-serif", {}, "box", "material3");
+    const m3SecBtn = sharedLook.actionButtonStyle(
+      m3V,
+      "sans-serif",
+      {},
+      "box",
+      "material3"
+    );
     assert.strictEqual(
       m3SecBtn.background,
       m3V.surfaceContainerHigh,
@@ -571,24 +600,75 @@ async function runTestSuite() {
 
     const metroV = { ...PALETTES.metro.c, rs: "0px", rp: "0px" };
     const metroCard = sharedLook.cardLooks(metroV, "14px").flat;
-    assert.strictEqual(metroCard.borderLeftWidth, "4px", "Metro flat card must have 4px left border");
-    assert.strictEqual(metroCard.borderLeftColor, metroV.pri, "Metro flat card must accent with V.pri");
-    assert.strictEqual(metroCard.background, metroV.surfaceContainerLow, "Metro flat card must use surfaceContainerLow");
+    assert.strictEqual(
+      metroCard.borderLeftWidth,
+      "4px",
+      "Metro flat card must have 4px left border"
+    );
+    assert.strictEqual(
+      metroCard.borderLeftColor,
+      metroV.pri,
+      "Metro flat card must accent with V.pri"
+    );
+    assert.strictEqual(
+      metroCard.background,
+      metroV.surfaceContainerLow,
+      "Metro flat card must use surfaceContainerLow"
+    );
     const metroPivot = sharedLook.segLooks(metroV, "sans-serif").pivot;
-    assert(metroPivot.font.includes("28px"), "Metro pivot tab must use 28px font");
-    assert.strictEqual(metroPivot.letterSpacing, "-.02em", "Metro pivot tab must use -.02em tracking");
-    const metroBtn = sharedLook.actionButtonStyle(metroV, "sans-serif", {}, "flat", "metro");
-    assert.strictEqual(metroBtn.borderWidth, 0, "Metro action button must be borderless");
-    assert.strictEqual(metroBtn.textTransform, "uppercase", "Metro action button must be uppercase");
+    assert(
+      metroPivot.font.includes("28px"),
+      "Metro pivot tab must use 28px font"
+    );
+    assert.strictEqual(
+      metroPivot.letterSpacing,
+      "-.02em",
+      "Metro pivot tab must use -.02em tracking"
+    );
+    const metroBtn = sharedLook.actionButtonStyle(
+      metroV,
+      "sans-serif",
+      {},
+      "flat",
+      "metro"
+    );
+    assert.strictEqual(
+      metroBtn.borderWidth,
+      0,
+      "Metro action button must be borderless"
+    );
+    assert.strictEqual(
+      metroBtn.textTransform,
+      "uppercase",
+      "Metro action button must be uppercase"
+    );
 
     const lcarsV = { ...PALETTES.lcars.c, rs: "999px", rp: "22px" };
     const lcarsFill = sharedLook.segLooks(lcarsV, "sans-serif").fill;
-    assert.strictEqual(lcarsFill.borderRadius, "999px", "LCARS fill tab must have 999px pill radius");
+    assert.strictEqual(
+      lcarsFill.borderRadius,
+      "999px",
+      "LCARS fill tab must have 999px pill radius"
+    );
 
     const retroV = { ...PALETTES.retro_os.c, rs: "0px", rp: "0px" };
-    const retroBtn = sharedLook.actionButtonStyle(retroV, "sans-serif", {}, "box", "retro_os");
-    assert.strictEqual(retroBtn.borderTopColor, sharedLook.RETRO_BEVEL_LIGHT, "Retro OS button must have raised top bevel");
-    assert.strictEqual(retroBtn.borderBottomColor, sharedLook.RETRO_BEVEL_DARK, "Retro OS button must have raised bottom bevel");
+    const retroBtn = sharedLook.actionButtonStyle(
+      retroV,
+      "sans-serif",
+      {},
+      "box",
+      "retro_os"
+    );
+    assert.strictEqual(
+      retroBtn.borderTopColor,
+      sharedLook.RETRO_BEVEL_LIGHT,
+      "Retro OS button must have raised top bevel"
+    );
+    assert.strictEqual(
+      retroBtn.borderBottomColor,
+      sharedLook.RETRO_BEVEL_DARK,
+      "Retro OS button must have raised bottom bevel"
+    );
 
     pass(
       "Color Engine & Shared Theme Parity",
