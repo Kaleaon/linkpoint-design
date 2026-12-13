@@ -1392,7 +1392,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       const ok =
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "SHARP" &&
-        layoutDef.densityProfile === "COMPACT" &&
+        layoutDef.densityProfile === "STANDARD" &&
         layoutDef.cardLook === "box" &&
         rsPx === 4 &&
         mono &&
@@ -1404,11 +1404,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Terminal enforces TABS nav, SHARP 4px corners, COMPACT density, box cards, and monospaced type"
+            ? "Terminal enforces TABS nav, SHARP 4px corners, STANDARD density, box cards, and monospaced type"
             : `Terminal structural invariant failed (nav=${layoutDef.navModel}, density=${layoutDef.densityProfile}, rs=${s.rs}, mono=${mono}, tls=${s.tls})`,
           source: src,
           expected:
-            "TABS, SHARP (rs=4px), COMPACT, cardLook=box, monospace, tls>=0.2em",
+            "TABS, SHARP (rs=4px), STANDARD, cardLook=box, monospace, tls>=0.2em",
           actual: `nav=${layoutDef.navModel}, density=${layoutDef.densityProfile}, rs=${s.rs}, mono=${mono}, tls=${s.tls}`,
         })
       );
@@ -1505,7 +1505,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       const ok =
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "SHARP" &&
-        layoutDef.densityProfile === "COMFORTABLE" &&
+        layoutDef.densityProfile === "COMPACT" &&
         layoutDef.cardLook === "quiet" &&
         layoutDef.headLook === "editorial" &&
         layoutDef.segLook === "text" &&
@@ -1591,7 +1591,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       const ok =
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "ROUNDED" &&
-        layoutDef.densityProfile === "COMFORTABLE" &&
+        layoutDef.densityProfile === "STANDARD" &&
         layoutDef.cardLook === "soft" &&
         layoutDef.segLook === "fill" &&
         rsPx >= 8 &&
@@ -1603,11 +1603,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, COMFORTABLE density, soft tactile panels, and filled segments"
+            ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, STANDARD density, soft tactile panels, and filled segments"
             : `Skeuomorph structural invariant failed (corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
           expected:
-            "TABS, ROUNDED (rs>=8px, rl>=14px), COMFORTABLE, cardLook=soft, segLook=fill, chips=true",
+            "TABS, ROUNDED (rs>=8px, rl>=14px), STANDARD, cardLook=soft, segLook=fill, chips=true",
           actual: `corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );
