@@ -4975,3 +4975,46 @@ link, pluralized count, battery status as text — and re-queue any
 drift. Status at D614: app panels shipped (Android) and mirrored at
 policy level (Windows local, iOS/macOS/Linux remote); live wiring
 still owed on the shells, so adoption is **unverified in-app**.
+
+### C.2 Reconnecting state — ICE-restart ladder, grid-aware (D615)
+
+Source: Linkpoint-Android PR #371 ("WebRTC ICE-restart renegotiation +
+grid-aware reconnect", merge `28352ca3`, shipped v2.0.0.414), crossed to
+the other shells at policy level in mirror cycles 545–546. Before D615
+the design showed a generic "session held 60s / retry 1 of 3 in 8s"
+error card (vanilla) and an exponential-backoff recovery card (React) —
+neither matched the shipped ladder, and neither said what survives.
+
+What the design now specifies:
+
+- **One ladder, named in the copy:** voice ICE restart at **150ms**,
+  then grid-circuit retries at **5s** and **15s**. The reconnecting
+  surface states the ladder and the next retry; it never promises a
+  session-hold duration the app does not guarantee. Manual
+  RECONNECT NOW stays available throughout; cancelling stops the
+  ladder, it does not log out.
+- **Grid-aware preserve/clear, said before it happens:** reconnecting
+  to the **same grid** preserves the session, drafts and queued
+  messages (queued chat delivers on reconnect). Switching to a
+  **different grid** clears stale region and voice state — and the
+  queued-message queue — rather than delivering anything to the wrong
+  place. A blank/unknown grid identity never wipes state (the mirror
+  legs found a blank-grid wipe in app code; it is not copied).
+- **Cache-first surface (offline-first skill):** while reconnecting,
+  the last known screen stays visible behind the reconnecting card —
+  cached content first, live state replaces it on success; the card
+  is a status layer, not a blank takeover. Failure copy names the
+  exhausted ladder and the manual next step, and reassures that
+  nothing was sent elsewhere.
+- **Form factors:** the card is the standard state-block / recovery
+  card grammar, so every pack, density and the flip keypad focus walk
+  inherit it; RECONNECT NOW keeps the 44px floor and is the first
+  focusable action on keypad devices.
+
+App follow-up recorded for the mirror loop: verify shipped shells show
+the 150ms/5s/15s ladder and same-grid preserve vs different-grid clear
+copy (not a generic backoff/hold promise), and that a blank grid
+identity cannot wipe state; re-queue any drift. Status at D615:
+Android shipped, other shells mirrored at policy level (Windows local,
+iOS/macOS/Linux remote), live wiring still owed — adoption is
+**unverified in-app**.

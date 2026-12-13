@@ -242,14 +242,14 @@ export default function OfflineGrid() {
 
           <div style={{ font: "400 11px/1.4 " + t.font, color: V.ink2 }}>
             {state.recoveryState === "reconnecting"
-              ? `Background backoff retry active. Pinging 127.0.0.1:9000 (Next retry in ${Math.round(
+              ? `Voice ICE restart first (150ms), then grid retries at 5s and 15s. Same grid keeps your session, drafts and queued messages; a different grid clears stale region and voice state first. (Next retry in ${Math.round(
                   (state.nextRetryDelay || 1000) / 1000
-                )}s)...`
+                )}s)`
               : state.recoveryState === "detecting"
-                ? "Local server dropped. Initiating background exponential backoff recovery pipeline..."
+                ? "Connection dropped. Starting the 150ms / 5s / 15s reconnect ladder — no action needed yet."
                 : state.recoveryState === "failed"
-                  ? "Exponential backoff limit reached. Server unreachable. Manual reconnection required."
-                  : "Grid listener active. Auto-recovery system standing by."}
+                  ? "Reconnect ladder exhausted (150ms / 5s / 15s). Check the grid, then reconnect manually — nothing was sent to a different grid."
+                  : "Grid listener active. Auto-recovery standing by (150ms / 5s / 15s ladder)."}
           </div>
 
           <div
