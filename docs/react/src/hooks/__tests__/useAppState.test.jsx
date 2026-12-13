@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useAppState } from "../useAppState.js";
+import { PRIMARY_LAYOUT_KEYS } from "../../theme/layouts.js";
 
 describe("useAppState hook - Balance Polling & Sync", () => {
   beforeEach(() => {
@@ -191,5 +192,54 @@ describe("useAppState hook - Centralized Recovery State Machine & Auto-Reconnect
     await expect(queryPromise).rejects.toThrow("Query timed out");
     expect(result.current.state.asyncQueryState.search.status).toBe("timeout");
     expect(result.current.state.toast).toContain("query timed out");
+  });
+});
+
+describe("useAppState hook - cycleLayout canonical keys", () => {
+  it("cycles through PRIMARY_LAYOUT_KEYS in order and wraps without legacy aliases", () => {
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[0]);
+
+    const visited = [result.current.state.layout];
+    for (let i = 1; i < PRIMARY_LAYOUT_KEYS.length; i++) {
+      act(() => {
+        result.current.actions.cycleLayout();
+      });
+      visited.push(result.current.state.layout);
+    }
+
+    expect(visited).toEqual(PRIMARY_LAYOUT_KEYS);
+
+    // Next cycle wraps back to the first canonical layout
+    act(() => {
+      result.current.actions.cycleLayout();
+    });
+    expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[0]);
+  });
+
+  it("normalizes legacy aliases before advancing to the next canonical layout", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.setLayout("sweep");
+    });
+    expect(result.current.state.layout).toBe("sweep");
+
+    act(() => {
+      result.current.actions.cycleLayout();
+    });
+    expect(result.current.state.layout).toBe("metro");
+  });
+
+  it("safely selects the first canonical layout when current layout is unknown", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.setLayout("unknown_layout_key");
+    });
+    act(() => {
+      result.current.actions.cycleLayout();
+    });
+    expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[0]);
   });
 });

@@ -4,7 +4,11 @@ import {
   intentReducer,
   THEME_INTENT_TYPES,
 } from "../../../shared/eventBus.js";
-import { LAYOUTS } from "../theme/layouts.js";
+import {
+  LAYOUTS,
+  PRIMARY_LAYOUT_KEYS,
+  LAYOUT_ALIASES,
+} from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import {
   DEVICES,
@@ -1804,10 +1808,11 @@ export function useAppState() {
       !rawPayload.layout &&
       !Array.isArray(rawPayload.layouts)
     ) {
-      const ks = Object.keys(LAYOUTS);
+      const ks = PRIMARY_LAYOUT_KEYS;
+      const cur = LAYOUT_ALIASES[current.layout] || current.layout;
       normalizedPayload = {
         ...rawPayload,
-        layout: ks[(ks.indexOf(current.layout) + 1) % ks.length],
+        layout: ks[(ks.indexOf(cur) + 1) % ks.length],
         layouts: ks,
       };
     }
@@ -1978,8 +1983,10 @@ export function useAppState() {
   );
 
   const cycleLayout = useCallback(() => {
-    const ks = Object.keys(LAYOUTS);
-    const cur = themeStateRef.current.layout;
+    const ks = PRIMARY_LAYOUT_KEYS;
+    const cur =
+      LAYOUT_ALIASES[themeStateRef.current.layout] ||
+      themeStateRef.current.layout;
     const next = ks[(ks.indexOf(cur) + 1) % ks.length];
     dispatchIntent("CYCLE_LAYOUT", { layout: next, layouts: ks });
   }, [dispatchIntent]);
