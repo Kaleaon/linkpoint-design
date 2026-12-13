@@ -626,6 +626,21 @@ textarea:focus-visible {
   font-size: 15px;
 }
 
+.theme-palette-families {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.theme-palette-family-heading {
+  margin: 0 0 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ktheme-ink2, #a7c8bc);
+}
+
 .theme-palette-grid,
 .theme-layout-grid {
   display: grid;
