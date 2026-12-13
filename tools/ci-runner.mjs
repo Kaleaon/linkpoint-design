@@ -42,6 +42,7 @@ const args = process.argv.slice(2);
 let runApp = args.includes("--app");
 let runUnit = args.includes("--unit");
 let runCatalog = args.includes("--catalog");
+let runParity = args.includes("--parity");
 let runSchema = args.includes("--schema");
 let runPalette = args.includes("--palette");
 let runA11y = args.includes("--a11y");
@@ -69,6 +70,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --app               Run application validation suite (tokens, screens, floaters, contrast)
   --unit              Run unit test suites
   --catalog           Run theme catalog parity checks
+  --parity            Run canonical theme & layout parity checks
   --schema            Run Ktheme theme schema validation
   --palette           Run static WCAG 2.2 AA color palette contrast audit
   --a11y              Run automated WCAG 2.1 AA accessibility auditing
@@ -92,6 +94,7 @@ if (
   !runApp &&
   !runUnit &&
   !runCatalog &&
+  !runParity &&
   !runSchema &&
   !runPalette &&
   !runA11y &&
@@ -102,6 +105,7 @@ if (
   runApp = true;
   runUnit = true;
   runCatalog = true;
+  runParity = true;
   runSchema = true;
   runPalette = true;
   runA11y = true;
@@ -238,12 +242,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -709,6 +710,34 @@ async function taskCatalogCheck() {
   }
 }
 
+// TASK 2B: Canonical Theme & Layout Parity Check
+async function taskParityCheck() {
+  const scriptPath = path.join(cwd, "scripts/sync-community-themes.mjs");
+  if (!fs.existsSync(scriptPath)) {
+    log(
+      "No theme parity sync script found in this repository. Skipped.",
+      "info"
+    );
+    return true;
+  }
+
+  log("Checking Canonical Theme & Layout Parity...", "header");
+  const res = spawnSync(process.execPath || "node", [scriptPath, "--check"], {
+    cwd,
+    stdio: "inherit",
+  });
+  if (res.status === 0) {
+    log("Canonical theme & layout parity verified.", "success");
+    return true;
+  } else {
+    log(
+      "Theme exports or embedded layout blocks are out of sync. Run `node scripts/sync-community-themes.mjs`.",
+      "error"
+    );
+    return false;
+  }
+}
+
 // TASK 3: Theme Schema Validation
 async function taskSchemaValidation() {
   log("Running Theme Schema Validation...", "header");
@@ -1167,7 +1196,9 @@ async function taskA11yAudit() {
             // and the latent ReferenceError never fired). Report the
             // effective background the ratio was actually measured against.
             const bgEff = getEffectiveBackground(el);
-            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(bgEff.g)}, ${Math.round(bgEff.b)})`;
+            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(
+              bgEff.g
+            )}, ${Math.round(bgEff.b)})`;
             if (ratio !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =
@@ -1684,6 +1715,7 @@ Active Tasks: ${[
     runApp && "App",
     runUnit && "Unit",
     runCatalog && "Catalog",
+    runParity && "Parity",
     runSchema && "Schema",
     runPalette && "Palette",
     runA11y && "A11y",
@@ -1708,6 +1740,10 @@ Active Tasks: ${[
 
   if (runCatalog) {
     results.catalog = await taskCatalogCheck();
+  }
+
+  if (runParity) {
+    results.parity = await taskParityCheck();
   }
 
   if (runSchema) {

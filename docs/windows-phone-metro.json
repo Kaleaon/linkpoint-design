@@ -62,11 +62,11 @@
   },
   "adaptation": {
     "layout": {
-      "density": "spacious",
+      "density": "comfortable",
       "cornerStyle": "sharp",
       "spacingScale": 1.25,
       "panelStyle": "flat",
-      "navigationStyle": "pivot",
+      "navigationStyle": "tiles",
       "accessibility": {
         "landmarks": {
           "main": "main",
