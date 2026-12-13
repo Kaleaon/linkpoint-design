@@ -59,7 +59,7 @@ export default function DeviceFrame() {
         <SkipLink />
         <div style={frameStyle}>
           <MenuBar />
-          <div style={cfWrap}>
+          <div style={cfWrap} data-cf-wrap="true">
             {isConsole ? (
               <ConsoleFrame />
             ) : isFloat ? (
