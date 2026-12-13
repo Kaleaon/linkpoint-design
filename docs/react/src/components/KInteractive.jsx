@@ -13,6 +13,7 @@ export const KInteractive = React.forwardRef(function KInteractive(
     className = "",
     style,
     type,
+    targetSize,
     ...props
   },
   ref
@@ -52,6 +53,7 @@ export const KInteractive = React.forwardRef(function KInteractive(
       disabled={isButton ? disabled : undefined}
       aria-label={ariaLabel}
       aria-disabled={disabled ? true : undefined}
+      data-target-size={targetSize === "inline" ? "inline" : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={combinedClassName}

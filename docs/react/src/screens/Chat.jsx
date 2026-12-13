@@ -12,6 +12,7 @@ import {
   parseSlurl,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
+import { KButton } from "../components/KInteractive.jsx";
 import VoiceChatBar from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
 
@@ -27,8 +28,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
     <div
       style={{
         marginTop: "8px",
-        maxHeight: "140px",
-        height: "128px",
+        minHeight: "128px",
         border: "1px solid " + V.outv,
         borderRadius: V.rs,
         overflow: "hidden",
@@ -40,7 +40,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
       <div
         style={{
           width: "96px",
-          height: "100%",
+          alignSelf: "stretch",
           flex: "none",
           position: "relative",
           background:
@@ -120,14 +120,22 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <button
+        <div
+          style={{
+            display: "flex",
+            gap: "6px",
+            flexWrap: "wrap",
+            marginTop: "8px",
+          }}
+        >
+          <KButton
             onClick={() =>
               actions.teleportToRegion(slurlData.regionName, slurlData.coords)
             }
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               borderRadius: V.rs,
               border: "none",
               background: isOffline ? V.surf2 : V.pri,
@@ -136,57 +144,62 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
               opacity: isOffline ? 0.7 : 1,
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: "4px",
             }}
           >
             <Icon name="zap" size={11} />
             TELEPORT
-          </button>
+          </KButton>
 
-          <button
+          <KButton
             onClick={() => {
               actions.notify("Viewing " + slurlData.regionName + " on Map");
               actions.setScreen("Map");
             }}
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               borderRadius: V.rs,
               border: "1px solid " + V.outv,
               background: "transparent",
               color: V.ink,
               font: "500 10px/1 " + t.font,
               cursor: "pointer",
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: "4px",
             }}
           >
             <Icon name="map" size={11} />
             VIEW ON MAP
-          </button>
+          </KButton>
 
-          <button
+          <KButton
             onClick={() => actions.saveLandmark(slurlData.regionName)}
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               borderRadius: V.rs,
               border: "1px solid " + (isSaved ? V.pri : V.outv),
               background: isSaved ? V.priC : "transparent",
               color: isSaved ? V.pri : V.ink,
               font: "500 10px/1 " + t.font,
               cursor: "pointer",
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: "4px",
             }}
           >
             <Icon name={isSaved ? "check" : "bookmark"} size={11} />
             {isSaved ? "SAVED" : "SAVE LANDMARK"}
-          </button>
+          </KButton>
         </div>
       </div>
     </div>
@@ -201,7 +214,6 @@ function LureCard({ msg, state, actions, V, t }) {
     <div
       style={{
         marginTop: "8px",
-        maxHeight: "140px",
         padding: "8px 10px",
         border:
           "1px solid " +
@@ -255,7 +267,7 @@ function LureCard({ msg, state, actions, V, t }) {
 
       {!response ? (
         <div style={{ display: "flex", gap: "8px", marginTop: "2px" }}>
-          <button
+          <KButton
             onClick={() =>
               actions.respondLure(
                 msg.id || msg.ts,
@@ -265,7 +277,11 @@ function LureCard({ msg, state, actions, V, t }) {
               )
             }
             style={{
-              padding: "5px 10px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 10px",
               borderRadius: V.rs,
               border: "none",
               background: isOffline ? V.surf2 : V.pri,
@@ -277,8 +293,8 @@ function LureCard({ msg, state, actions, V, t }) {
             }}
           >
             ACCEPT LURE
-          </button>
-          <button
+          </KButton>
+          <KButton
             onClick={() =>
               actions.respondLure(
                 msg.id || msg.ts,
@@ -288,7 +304,11 @@ function LureCard({ msg, state, actions, V, t }) {
               )
             }
             style={{
-              padding: "5px 10px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 10px",
               borderRadius: V.rs,
               border: "1px solid " + V.outv,
               background: "transparent",
@@ -298,7 +318,7 @@ function LureCard({ msg, state, actions, V, t }) {
             }}
           >
             DECLINE
-          </button>
+          </KButton>
         </div>
       ) : null}
     </div>
@@ -331,8 +351,7 @@ export default function Chat() {
     curTab === "IM"
       ? activeChip
       : curTab === "GROUP"
-        ? (source.find((m) => !m.me && !m.sys) || {}).sender ||
-          "Marlowe Quill"
+        ? (source.find((m) => !m.me && !m.sys) || {}).sender || "Marlowe Quill"
         : "Nyx Vaher";
   const messages = source.concat(state.chatSent?.[channelKey] || []);
 
@@ -628,9 +647,7 @@ export default function Chat() {
               }}
             >
               &gt; {state.chatTypingWho} is typing
-              <span style={{ animation: "blink 1s steps(1) infinite" }}>
-                _
-              </span>
+              <span style={{ animation: "blink 1s steps(1) infinite" }}>_</span>
             </div>
           ) : null}
         </TabPanel>

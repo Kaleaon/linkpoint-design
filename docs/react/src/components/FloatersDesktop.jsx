@@ -758,23 +758,30 @@ export default function FloatersDesktop() {
                 ) : (
                   <div style={{ flex: 1, minHeight: 0, background: V.bg }} />
                 )}
-                <div
+                <KInteractive
+                  as="button"
                   onMouseDown={(e) => actions.flDrag(f.id, e, "size")}
                   onKeyDown={(e) => actions.flResize(f.id, e)}
-                  role="button"
-                  tabIndex={0}
+                  label={`Resize ${f.title} window — arrow keys resize it`}
                   aria-label={`Resize ${f.title} window — arrow keys resize it`}
                   style={{
                     position: "absolute",
                     right: 0,
                     bottom: 0,
-                    width: "15px",
-                    height: "15px",
+                    width:
+                      V.touchTargetMinDesktop ||
+                      "var(--ktheme-touch-target-min-desktop, 24px)",
+                    height:
+                      V.touchTargetMinDesktop ||
+                      "var(--ktheme-touch-target-min-desktop, 24px)",
                     cursor: "nwse-resize",
-                    background:
+                    backgroundImage:
                       "linear-gradient(135deg,transparent 0 52%," +
                       (act ? V.pri : V.outv) +
                       " 52% 100%)",
+                    backgroundSize: "15px 15px",
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "right bottom",
                   }}
                 />
               </>
