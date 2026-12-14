@@ -228,7 +228,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       screen.getByRole("heading", { name: "System and Account" })
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Teleport" }));
-    expect(moreTile).toHaveAttribute("aria-pressed", "true");
+    expect(moreTile).toHaveAttribute("aria-current", "page");
     unmount();
 
     // LCARS ConsoleFrame
@@ -265,7 +265,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       screen.queryByTestId("desktop-screen-overlay")
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Chat Floater Overlay" })
+      screen.getByRole("region", { name: "Local Chat Floater" })
     ).toBeInTheDocument();
   });
 
@@ -282,12 +282,12 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     fireEvent.click(allContactsBtn);
 
     // Search floater is focused and renders interactive ScreenBody content
-    const searchOverlay = screen.getByRole("region", {
-      name: "Search Floater Overlay",
+    const searchRegion = screen.getByRole("region", {
+      name: "Search Floater",
     });
-    expect(searchOverlay).toBeInTheDocument();
+    expect(searchRegion).toBeInTheDocument();
     expect(
-      within(searchOverlay).getByRole("main", { name: "Main Content" })
+      within(searchRegion).getByRole("main", { name: "Main Content" })
     ).toBeInTheDocument();
   });
 
