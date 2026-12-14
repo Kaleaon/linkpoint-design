@@ -940,9 +940,20 @@ async function verifyDesignPaletteCatalogParity() {
   // 2. Validate docs/index.html FAMILIES parity with palettes.js
   const indexHtmlPath = path.join(cwd, "docs/index.html");
   if (fs.existsSync(indexHtmlPath)) {
-    const parsed = parseIndexHtmlFamilies(
-      fs.readFileSync(indexHtmlPath, "utf8")
-    );
+    const htmlContent = fs.readFileSync(indexHtmlPath, "utf8");
+    const sharedPalettesPath = path.join(cwd, "docs/shared/palettes.js");
+    const loadsSharedPalettes =
+      /<script[^>]+src=["']\.\/shared\/palettes\.js["']/.test(htmlContent) &&
+      fs.existsSync(sharedPalettesPath);
+    let parsed;
+    if (loadsSharedPalettes) {
+      const sharedMod = await import(pathToFileURL(sharedPalettesPath).href);
+      parsed = Array.isArray(sharedMod.FAMILIES)
+        ? { families: sharedMod.FAMILIES }
+        : { error: "`FAMILIES` in docs/shared/palettes.js is not an array." };
+    } else {
+      parsed = parseIndexHtmlFamilies(htmlContent);
+    }
     if (parsed.error) {
       errors.push(parsed.error);
     } else {
