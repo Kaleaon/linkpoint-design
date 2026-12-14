@@ -503,24 +503,102 @@ async function runTestSuite() {
       )}`
     );
 
+    // Verify docs/index.html loads shared theme modules before support.js and removes inline duplicates
+    const palettesScriptIdx = indexHtml.indexOf('src="./shared/palettes.js"');
+    const lookScriptIdx = indexHtml.indexOf('src="./shared/look.js"');
+    const supportScriptIdx = indexHtml.indexOf('src="./support.js"');
+    assert(
+      palettesScriptIdx !== -1,
+      "docs/index.html must load ./shared/palettes.js"
+    );
+    assert(lookScriptIdx !== -1, "docs/index.html must load ./shared/look.js");
+    assert(
+      supportScriptIdx !== -1 &&
+        palettesScriptIdx < supportScriptIdx &&
+        lookScriptIdx < supportScriptIdx,
+      "docs/index.html must load shared theme modules before ./support.js"
+    );
+    assert(
+      !indexHtml.includes("const PALETTES = {"),
+      "docs/index.html must not define inline PALETTES (use docs/shared/palettes.js)"
+    );
+    assert(
+      !indexHtml.includes("const CARD_LOOKS = {"),
+      "docs/index.html must not define inline CARD_LOOKS (use docs/shared/look.js)"
+    );
+    assert(
+      !indexHtml.includes("const SEG_LOOKS = {"),
+      "docs/index.html must not define inline SEG_LOOKS (use docs/shared/look.js)"
+    );
+
+    // Verify all 6 Retro OS in-app surfaces are wired in docs/index.html
+    const retroSurfaceChecks = [
+      [
+        "BottomTabs",
+        indexHtml.includes("const retroTabKey = isRetroOs") &&
+          indexHtml.includes("const retroTabOn ="),
+      ],
+      [
+        "Header",
+        indexHtml.includes("hasRetroHeader") &&
+          indexHtml.includes('data-testid="retro-os-titlebar"'),
+      ],
+      [
+        "Card",
+        indexHtml.includes(
+          'isRetroOs ? M(retroRaised, { borderRadius: "0px" })'
+        ),
+      ],
+      [
+        "ActionButtons",
+        indexHtml.includes(
+          "actionButtonStyle(V, t.font, a, LK.card, s.layout)"
+        ),
+      ],
+      [
+        "SegmentedTabs",
+        indexHtml.includes("segLooks(V, t.font)") &&
+          indexHtml.includes("...retroInset"),
+      ],
+      [
+        "FloatersDesktop",
+        indexHtml.includes("const retroTitleBarH = isRetroOs ? 32 : FBAR;") &&
+          indexHtml.includes("height: retroTitleBarH +"),
+      ],
+    ];
+    for (const [surfaceName, wired] of retroSurfaceChecks) {
+      assert(
+        wired,
+        `docs/index.html must wire Retro OS chrome for ${surfaceName}`
+      );
+    }
+
     pass(
       "Static Canvas Parity",
-      "docs/index.html 1:1 synchronized with React constants, HEAD and FLOATERS without duplicates"
+      "docs/index.html loads shared theme modules, removes inline duplicates, and wires all 6 Retro OS surfaces"
     );
   } catch (err) {
     fail("Static Canvas Parity", err);
   }
 
   // -------------------------------------------------------------
-  // TEST 7: PALETTES & CONTRAST COLOR ENGINE
+  // TEST 7: PALETTES, SHARED LOOK HELPERS & CONTRAST COLOR ENGINE
   // -------------------------------------------------------------
   try {
+    const sharedPalettesModule = await import(
+      toFileUrl("docs/shared/palettes.js")
+    );
     const palettesModule = await import(
       toFileUrl("docs/react/src/theme/palettes.js")
     );
+    assert.strictEqual(
+      sharedPalettesModule.PALETTES,
+      palettesModule.PALETTES,
+      "React palettes.js must re-export canonical PALETTES from docs/shared/palettes.js"
+    );
+
     const { PALETTES } = palettesModule;
     const paletteKeys = Object.keys(PALETTES);
-
     const docsDir = path.join(cwd, "docs");
     const nonPaletteJsonFiles = new Set([
       "layout-variations.json",
@@ -563,10 +641,20 @@ async function runTestSuite() {
       `PALETTES must contain ${expectedPaletteCount} palettes (1:1 with docs/*.json files), found ${paletteKeys.length}`
     );
 
+    const m3SurfaceTokens = [
+      "surfaceDim",
+      "surfaceContainerLowest",
+      "surfaceContainerLow",
+      "surfaceContainer",
+      "surfaceContainerHigh",
+      "surfaceContainerHighest",
+      "surfaceBright",
+    ];
+
     const colorModule = await import(
       toFileUrl("docs/react/src/theme/color.js")
     );
-    const { lum, ratio, pickInk } = colorModule;
+    const { lum, ratio } = colorModule;
 
     // Verify white and black luminance
     assert.strictEqual(lum("#ffffff"), 1, "White luminance should be 1.0");
@@ -574,18 +662,136 @@ async function runTestSuite() {
     const contrastBW = ratio("#ffffff", "#000000");
     assert(contrastBW >= 20.0, "Black on white contrast must be 21:1");
 
-    // Test contrast compliance for all palettes: pri on surf or bg
+    // Test required tokens and all 7 Material 3 surface tokens across all 45 palettes
     for (const [pKey, p] of Object.entries(PALETTES)) {
       const c = p.c || p.v || p;
       assert(c.pri, `Palette ${pKey} missing pri`);
       assert(c.surf, `Palette ${pKey} missing surf`);
       assert(c.bg, `Palette ${pKey} missing bg`);
       assert(c.ink, `Palette ${pKey} missing ink`);
+      for (const tok of m3SurfaceTokens) {
+        assert(
+          typeof c[tok] === "string" && c[tok].length > 0,
+          `Palette ${pKey} missing Material 3 surface token "${tok}"`
+        );
+      }
     }
 
+    // Verify shared look helpers and React re-exports
+    const sharedLook = await import(toFileUrl("docs/shared/look.js"));
+    const reactLook = await import(toFileUrl("docs/react/src/theme/look.js"));
+    for (const fnName of [
+      "retroBevelRaised",
+      "retroBevelInset",
+      "cardLooks",
+      "cardAccentStyle",
+      "actionButtonStyle",
+      "segLooks",
+      "segOnLooks",
+    ]) {
+      assert.strictEqual(
+        sharedLook[fnName],
+        reactLook[fnName],
+        `React look.js must re-export canonical ${fnName} from docs/shared/look.js`
+      );
+    }
+
+    // Verify key cross-renderer look-table treatments
+    const m3V = { ...PALETTES.material_design.c, rs: "12px", rp: "16px" };
+    const m3Card = sharedLook.cardLooks(m3V, "14px").box;
+    assert.strictEqual(
+      m3Card.background,
+      m3V.surfaceContainer,
+      "Material 3 box card must use surfaceContainer"
+    );
+    const m3SecBtn = sharedLook.actionButtonStyle(
+      m3V,
+      "sans-serif",
+      {},
+      "box",
+      "material3"
+    );
+    assert.strictEqual(
+      m3SecBtn.backgroundColor || m3SecBtn.background,
+      m3V.surfaceContainerHigh,
+      "Material 3 secondary action button must use surfaceContainerHigh"
+    );
+
+    const metroV = { ...PALETTES.metro.c, rs: "0px", rp: "0px" };
+    const metroCard = sharedLook.cardLooks(metroV, "14px").flat;
+    assert.strictEqual(
+      metroCard.borderLeftWidth,
+      "4px",
+      "Metro flat card must have 4px left border"
+    );
+    assert.strictEqual(
+      metroCard.borderLeftColor,
+      metroV.pri,
+      "Metro flat card must accent with V.pri"
+    );
+    assert.strictEqual(
+      metroCard.background,
+      metroV.surfaceContainerLow,
+      "Metro flat card must use surfaceContainerLow"
+    );
+    const metroPivot = sharedLook.segLooks(metroV, "sans-serif").pivot;
+    assert(
+      metroPivot.font.includes("28px"),
+      "Metro pivot tab must use 28px font"
+    );
+    assert.strictEqual(
+      metroPivot.letterSpacing,
+      "-.02em",
+      "Metro pivot tab must use -.02em tracking"
+    );
+    const metroBtn = sharedLook.actionButtonStyle(
+      metroV,
+      "sans-serif",
+      {},
+      "flat",
+      "metro"
+    );
+    assert.strictEqual(
+      metroBtn.borderWidth,
+      0,
+      "Metro action button must be borderless"
+    );
+    assert.strictEqual(
+      metroBtn.textTransform,
+      "uppercase",
+      "Metro action button must be uppercase"
+    );
+
+    const lcarsV = { ...PALETTES.lcars.c, rs: "999px", rp: "22px" };
+    const lcarsFill = sharedLook.segLooks(lcarsV, "sans-serif").fill;
+    assert.strictEqual(
+      lcarsFill.borderRadius,
+      "999px",
+      "LCARS fill tab must have 999px pill radius"
+    );
+
+    const retroV = { ...PALETTES.retro_os.c, rs: "0px", rp: "0px" };
+    const retroBtn = sharedLook.actionButtonStyle(
+      retroV,
+      "sans-serif",
+      {},
+      "box",
+      "retro_os"
+    );
+    assert.strictEqual(
+      retroBtn.borderTopColor,
+      sharedLook.RETRO_BEVEL_LIGHT,
+      "Retro OS button must have raised top bevel"
+    );
+    assert.strictEqual(
+      retroBtn.borderBottomColor,
+      sharedLook.RETRO_BEVEL_DARK,
+      "Retro OS button must have raised bottom bevel"
+    );
+
     pass(
-      "Color Engine & Contrast Math",
-      `Verified luminance, WCAG 2.1 contrast math across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} canonical JSON presets)`
+      "Color Engine & Shared Theme Parity",
+      `Verified luminance, WCAG 2.1 contrast math, 7 M3 surface tokens across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} canonical JSON presets), and shared look helpers`
     );
   } catch (err) {
     fail("Color Engine Verification", err);

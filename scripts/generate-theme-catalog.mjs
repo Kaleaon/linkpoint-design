@@ -2,13 +2,13 @@
 /**
  * Theme Catalog Generator & Parity Checker (scripts/generate-theme-catalog.mjs)
  *
- * Generates `docs/react/src/theme/palettes.js` (PALETTES + FAMILIES) and
- * updates the inline `PALETTES` + `FAMILIES` blocks in `docs/index.html`
- * directly from the 45 canonical Ktheme JSON files in `docs/*.json` plus
- * renderer-only metadata in `scripts/theme-catalog-overlay.json`.
+ * Generates `docs/shared/palettes.js` (PALETTES + FAMILIES, shared by both
+ * `docs/react/src/theme/palettes.js` and `docs/index.html`) directly from the
+ * 45 canonical Ktheme JSON files in `docs/*.json` plus renderer-only metadata
+ * in `scripts/theme-catalog-overlay.json`.
  *
  * Usage:
- *   node scripts/generate-theme-catalog.mjs          # Regenerate both files
+ *   node scripts/generate-theme-catalog.mjs          # Regenerate docs/shared/palettes.js
  *   node scripts/generate-theme-catalog.mjs --check  # Verify parity (exit 1 on drift)
  */
 
@@ -22,8 +22,7 @@ const ROOT = path.resolve(__dirname, "..");
 
 const DOCS_DIR = path.join(ROOT, "docs");
 const OVERLAY_PATH = path.join(ROOT, "scripts/theme-catalog-overlay.json");
-const REACT_PALETTES_PATH = path.join(ROOT, "docs/react/src/theme/palettes.js");
-const VANILLA_HTML_PATH = path.join(ROOT, "docs/index.html");
+const SHARED_PALETTES_PATH = path.join(ROOT, "docs/shared/palettes.js");
 
 const NON_PALETTE_JSONS = new Set([
   "layout-variations.json",
@@ -230,15 +229,24 @@ function buildPaletteEntries(themesById, overlay) {
   return { entries, errors };
 }
 
-function formatReactPalettes(existingSource, entries, families) {
-  const marker = "export const PALETTES = {";
-  const idx = existingSource.indexOf(marker);
-  if (idx === -1) {
+function formatSharedPalettes(existingSource, entries, families) {
+  const startMarker = "export const PALETTES = {";
+  const startIdx = existingSource.indexOf(startMarker);
+  if (startIdx === -1) {
     throw new Error(
-      `Could not find "${marker}" in docs/react/src/theme/palettes.js`
+      `Could not find "${startMarker}" in docs/shared/palettes.js`
     );
   }
-  const header = existingSource.slice(0, idx);
+  const footerMarker = "\n// Attach to globalThis";
+  const footerIdx = existingSource.indexOf(footerMarker, startIdx);
+  if (footerIdx === -1) {
+    throw new Error(
+      `Could not find "${footerMarker.trim()}" in docs/shared/palettes.js`
+    );
+  }
+
+  const header = existingSource.slice(0, startIdx);
+  const footer = existingSource.slice(footerIdx);
 
   const palBlocks = entries.map((entry) => {
     const colorLines = Object.entries(entry.reactColors)
@@ -267,44 +275,8 @@ function formatReactPalettes(existingSource, entries, families) {
     `// Colour packs grouped by family — ${entries.length} packs derived from docs/*.json metadata:\n` +
     `// DAYLIGHT (darkMode: false), METAL & JEWEL (dark + effects.metallic.enabled),\n` +
     `// CONSOLE & AMBER (dark non-metallic console/sci-fi), TERMINAL & NEON (remaining dark non-metallic).\n` +
-    `export const FAMILIES = [\n${famBlocks.join("\n")}\n];\n`
-  );
-}
-
-function formatVanillaHtml(existingHtml, entries, families) {
-  const blockRe =
-    /(      const PALETTES = \{\n)([\s\S]*?)(\n      \};\n\n      \/\/ Colour packs grouped by family[^\n]*\n      const FAMILIES = \[\n)([\s\S]*?)(\n      \];)/;
-  const match = existingHtml.match(blockRe);
-  if (!match) {
-    throw new Error(
-      "Could not locate PALETTES and FAMILIES blocks in docs/index.html"
-    );
-  }
-
-  const palLines = entries.map((entry) => {
-    const pairs = Object.entries(entry.htmlColors)
-      .map(([k, v]) => `${k}:${JSON.stringify(v)}`)
-      .join(", ");
-    const lightSuffix = entry.light ? ", true" : "";
-    return `        ${entry.key}: mkPal(${JSON.stringify(
-      entry.name
-    )}, { ${pairs} }, ${JSON.stringify(entry.note)}${lightSuffix}),`;
-  });
-
-  const maxNameLen = Math.max(
-    ...families.map((f) => JSON.stringify(f.name).length)
-  );
-  const famLines = families.map((fam) => {
-    const nameJson = JSON.stringify(fam.name);
-    const pad = " ".repeat(maxNameLen - nameJson.length + 1);
-    const keysStr = fam.keys.map((k) => JSON.stringify(k)).join(", ");
-    return `        { name: ${nameJson},${pad}keys: [${keysStr}] },`;
-  });
-
-  return existingHtml.replace(
-    blockRe,
-    (_, p1, _oldPal, p3, _oldFam, p5) =>
-      `${p1}${palLines.join("\n")}${p3}${famLines.join("\n")}${p5}`
+    `export const FAMILIES = [\n${famBlocks.join("\n")}\n];\n` +
+    footer
   );
 }
 
@@ -327,27 +299,17 @@ function main() {
     process.exit(1);
   }
 
-  const existingReact = fs.readFileSync(REACT_PALETTES_PATH, "utf8");
-  const existingHtml = fs.readFileSync(VANILLA_HTML_PATH, "utf8");
-
-  const nextReact = formatReactPalettes(
-    existingReact,
+  const existingShared = fs.readFileSync(SHARED_PALETTES_PATH, "utf8");
+  const nextShared = formatSharedPalettes(
+    existingShared,
     entries,
     overlay.families
   );
-  const nextHtml = formatVanillaHtml(existingHtml, entries, overlay.families);
 
   if (checkOnly) {
-    const drifted = [];
-    if (existingReact !== nextReact) {
-      drifted.push("docs/react/src/theme/palettes.js");
-    }
-    if (existingHtml !== nextHtml) {
-      drifted.push("docs/index.html");
-    }
-    if (drifted.length > 0) {
+    if (existingShared !== nextShared) {
       console.error(
-        `[generate-theme-catalog] Drift detected in: ${drifted.join(", ")}`
+        "[generate-theme-catalog] Drift detected in: docs/shared/palettes.js"
       );
       console.error(
         "  Run `node scripts/generate-theme-catalog.mjs` to synchronize web registries with docs/*.json."
@@ -355,15 +317,14 @@ function main() {
       process.exit(1);
     }
     console.log(
-      `[generate-theme-catalog] OK: All ${entries.length} canonical docs/*.json themes match docs/react/src/theme/palettes.js and docs/index.html.`
+      `[generate-theme-catalog] OK: All ${entries.length} canonical docs/*.json themes match docs/shared/palettes.js.`
     );
     process.exit(0);
   }
 
-  fs.writeFileSync(REACT_PALETTES_PATH, nextReact, "utf8");
-  fs.writeFileSync(VANILLA_HTML_PATH, nextHtml, "utf8");
+  fs.writeFileSync(SHARED_PALETTES_PATH, nextShared, "utf8");
   console.log(
-    `[generate-theme-catalog] Generated docs/react/src/theme/palettes.js and updated docs/index.html (${entries.length} palettes).`
+    `[generate-theme-catalog] Generated docs/shared/palettes.js (${entries.length} palettes).`
   );
 }
 
