@@ -9,7 +9,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/layout-schema.v2.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Schema for docs/layout-variations.json: the 9 named layout variations, the migrated-theme metadata, the M3-style colorScheme, the desktop-adaptation chrome, and the downstream-minted typography floor (minimumMetadata 20, DESIGN_LANGUAGE.md §2.3). Declared by layout-variations.json via its $schema key; this file is what that URL resolves to once merged to main (GitHub Pages serves docs/). Adding a key or a new enum value is a format change: update this schema and bump schemaVersion with it, do not silently widen the file.",
+  "description": "Schema for docs/layout-variations.json: the 14 named layout variations, the migrated-theme metadata (recording the 20-unit metadata floor as the minimum-metadata:20 tag, DESIGN_LANGUAGE.md §2.3), the M3-style colorScheme, and the desktop-adaptation chrome. Declared by layout-variations.json via its $schema key; this file is what that URL resolves to once merged to main (GitHub Pages serves docs/). Adding a key or a new enum value is a format change: update this schema and bump schemaVersion with it, do not silently widen the file.",
   "properties": {
     "$schema": {
       "description": "Must be this schema's own $id, so the file self-describes.",
@@ -207,7 +207,7 @@
     },
     "darkMode": { "type": "boolean" },
     "layouts": {
-      "description": "The 9 named layout variations (DESIGN_LANGUAGE.md §4). minItems 9 catches an accidental loss; a 10th variation is a schema-bump-sized change, not a silent add.",
+      "description": "The 14 named layout variations (DESIGN_LANGUAGE.md §4). minItems 14 catches an accidental loss; a 15th variation is a schema-bump-sized change, not a silent add.",
       "items": {
         "additionalProperties": false,
         "properties": {
@@ -229,6 +229,7 @@
             "type": "string"
           },
           "densityProfile": {
+            "description": "Monotonic spacing tier derived from pad and gap tokens (DESIGN_LANGUAGE.md §4): COMPACT (pad + gap <= 18px; pad <= 11px or gap <= 6px), STANDARD (19px <= pad + gap <= 23px; 12px <= pad <= 13px and 7px <= gap <= 10px), COMFORTABLE (pad + gap >= 24px; pad >= 14px and gap >= 10px).",
             "enum": ["COMFORTABLE", "COMPACT", "STANDARD"],
             "type": "string"
           },
@@ -253,13 +254,13 @@
             "type": "string"
           },
           "motionProfile": {
-            "description": "Draft profiles (DESIGN_LANGUAGE.md §2.3): STANDARD 7, EXPRESSIVE 2 (Modern Glass, Cyberpunk).",
+            "description": "Draft profiles (DESIGN_LANGUAGE.md §2.3): STANDARD 12, EXPRESSIVE 2 (Modern Glass, Cyberpunk).",
             "enum": ["STANDARD", "EXPRESSIVE"],
             "type": "string"
           },
           "name": { "minLength": 1, "type": "string" },
           "navModel": {
-            "description": "One of the 4 navigation models (DESIGN_LANGUAGE.md §4: TABS 5, RAIL 2, SWEEP 1, TILES 1).",
+            "description": "One of the 4 navigation models (DESIGN_LANGUAGE.md §4: TABS 9, RAIL 3, SWEEP 1, TILES 1).",
             "enum": ["TABS", "RAIL", "SWEEP", "TILES"],
             "type": "string"
           },
@@ -281,7 +282,7 @@
         ],
         "type": "object"
       },
-      "minItems": 9,
+      "minItems": 14,
       "type": "array",
       "uniqueItems": true
     },
@@ -330,6 +331,7 @@
     },
     "typography": {
       "additionalProperties": false,
+      "description": "Optional legacy block; the 20-unit metadata floor (DESIGN_LANGUAGE.md §2.3) is recorded via metadata.tags (minimum-metadata:20) for ktheme-schema v2 compatibility.",
       "properties": {
         "minimumMetadata": {
           "description": "The 20-unit metadata floor (DESIGN_LANGUAGE.md §2.3), minted D64 as a downstream record, not a contract rung.",
@@ -347,7 +349,6 @@
     "layouts",
     "adaptation",
     "metadata",
-    "typography",
     "colorScheme",
     "darkMode"
   ],

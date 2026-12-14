@@ -20,7 +20,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Schema for the 43 palette JSONs in docs/ (the Ktheme palette format, D19): metadata, darkMode, the 28-key M3-style colorScheme, effects, adaptation and schemaVersion, with an optional typography block on 4 files. All 43 palette files declare $schema pointing at this file's $id (D111); GitHub Pages serves docs/, so the URL resolves live. Adding a key, a new enum value or a new effect is a format change: update this schema and bump schemaVersion with it, do not silently widen the files.",
+  "description": "Schema for the 43 palette JSONs in docs/ (the Ktheme palette format, D19): metadata, darkMode, the 28-key M3-style colorScheme, effects, adaptation and schemaVersion, with an optional typography block on 12 files. All 43 palette files declare $schema pointing at this file's $id (D111); GitHub Pages serves docs/, so the URL resolves live. Adding a key, a new enum value or a new effect is a format change: update this schema and bump schemaVersion with it, do not silently widen the files.",
   "properties": {
     "$schema": {
       "description": "Declared on all 43 palette files (D111); it must be this schema's own $id (checked by the audit script, not by a const, so a wrong-but-valid URI still fails loudly).",
@@ -330,7 +330,7 @@
     "darkMode": { "type": "boolean" },
     "effects": {
       "additionalProperties": false,
-      "description": "Effect blocks. Only shadows is universal (43/43); metallic 21, shimmer 8, blur 3, overlays 3, gradients 2. A new effect key is a format change, not a silent add.",
+      "description": "Effect blocks. Only shadows is universal (43/43); metallic 29, shimmer 8, blur 3, overlays 3, gradients 2. A new effect key is a format change, not a silent add.",
       "properties": {
         "blur": {
           "additionalProperties": false,
@@ -380,7 +380,7 @@
             },
             "intensity": { "maximum": 1, "minimum": 0, "type": "number" },
             "variant": {
-              "description": "The 8 variants in use across the 21 metallic palettes; a 9th is a schema-bump-sized change.",
+              "description": "The 8 variants in use across the 29 metallic palettes; a 9th is a schema-bump-sized change.",
               "enum": [
                 "BRONZE",
                 "COPPER",
@@ -473,7 +473,7 @@
     },
     "typography": {
       "additionalProperties": false,
-      "description": "Optional block, present on 4 files (art-deco, art-nouveau, ink-terminal-modern, navy-gold).",
+      "description": "Optional block, present on 12 files (art-deco, art-nouveau, bauhaus, cassette-futurism, ink-terminal-modern, mid-century, navy-gold, pipboy, pipboy-amber, retro-os, vaporwave, vault-tec).",
       "properties": {
         "fontFamily": {
           "description": "CSS font stack.",
