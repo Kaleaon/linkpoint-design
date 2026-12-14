@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { subView } from "../theme/constants.js";
-import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Cache() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
+  const { V, t, LK } = useTheme();
 
   const [cacheUsage, setCacheUsage] = useState({
     textures: 112,
@@ -34,44 +33,12 @@ export default function Cache() {
     actions.notify("Entire disk cache purged. Will rebuild on relog.");
   };
 
-  const actBtn = (primary = false, danger = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : danger ? V.err || "#dc2626" : V.surf2,
-    color: primary
-      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-      : danger
-        ? V.onerr || "var(--onerr, #fff)"
-        : V.ink,
-    border:
-      "1px solid " + (primary ? V.pri : danger ? V.err || "#dc2626" : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Cache Usage Hero Card */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          ...cardStyle(V.pri),
           display: "flex",
           flexDirection: "column",
           gap: "12px",
@@ -135,15 +102,14 @@ export default function Cache() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
+            danger
             onClick={purgeAll}
-            style={actBtn(false, true)}
             aria-label="Purge entire disk cache"
           >
             <Icon name="trash-2" size={13} />
             <span>PURGE ENTIRE CACHE</span>
-          </KInteractive>
+          </ActionButton>
         </div>
 
         {/* Capacity Meter Bar — Discrete Segmented Chunky Ticks */}
@@ -170,14 +136,14 @@ export default function Cache() {
             showReadout={false}
           />
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Itemized Cache Sections */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: bleed ? "4px" : "8px",
+          gap: LK.gap ?? "8px",
         }}
       >
         {[
@@ -210,10 +176,9 @@ export default function Cache() {
             icon: "layers",
           },
         ].map(({ key, code, name, desc, icon }) => (
-          <div
+          <SurfacePanel
             key={key}
             style={{
-              ...cardStyle(),
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -304,18 +269,16 @@ export default function Cache() {
               </div>
             </div>
 
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={() => clearSection(key, name)}
-              style={actBtn(false)}
               aria-label={`Clear ${name}`}
             >
               <Icon name="refresh-cw" size={13} />
               <span>CLEAR</span>
-            </KInteractive>
-          </div>
+            </ActionButton>
+          </SurfacePanel>
         ))}
       </div>
-    </div>
+    </ScreenContainer>
   );
 }

@@ -1,9 +1,11 @@
 import React from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Icon from "../components/Icon.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function GridConsole() {
   const { state, actions } = useApp();
@@ -29,26 +31,14 @@ export default function GridConsole() {
   ).length;
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        display: "flex",
-        flexDirection: "column",
-        padding: "12px",
-        gap: "10px",
-      }}
-    >
-      <div
+    <ScreenContainer style={{ overflowY: "hidden" }}>
+      <SurfacePanel
+        pad="10px"
         style={{
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
           gap: "8px",
-          padding: "10px",
-          border: "1px solid var(--ktheme-outv)",
-          borderRadius: "var(--ktheme-rp)",
-          background: "var(--ktheme-surf)",
         }}
       >
         <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
@@ -114,74 +104,31 @@ export default function GridConsole() {
               font: "400 11px/1 var(--ktheme-font, system-ui, sans-serif)",
             }}
           />
-          <KInteractive
-            onClick={actions.copyConsoleLogs}
-            style={{
-              height: "44px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "6px 10px",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              color: "var(--ktheme-pri)",
-              cursor: "pointer",
-            }}
-            label="Copy logs"
-          >
+          <ActionButton onClick={actions.copyConsoleLogs} label="Copy logs">
             COPY
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             onClick={actions.downloadConsoleLogs}
-            style={{
-              height: "44px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "6px 10px",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              color: "var(--ktheme-pri)",
-              cursor: "pointer",
-            }}
             label="Download logs"
           >
             DOWNLOAD
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
+            danger
             onClick={actions.clearConsoleLogs}
-            style={{
-              height: "44px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "6px 10px",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
-              color: "var(--ktheme-err)",
-              cursor: "pointer",
-            }}
             label="Clear logs"
           >
             CLEAR
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
-      <div
+      <SurfacePanel
+        pad="10px"
         style={{
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
-          padding: "10px",
-          border: "1px solid var(--ktheme-outv)",
-          borderRadius: "var(--ktheme-rp)",
           background: "var(--ktheme-bg)",
           fontFamily: "var(--ktheme-font, 'JetBrains Mono', monospace)",
         }}
@@ -239,49 +186,21 @@ export default function GridConsole() {
                 : "No grid console logs are currently buffered. Restore the initial session logs to inspect simulator activity."}
             </div>
             {totalCount > 0 ? (
-              <KInteractive
+              <ActionButton
                 onClick={() => actions.setConsoleQuery?.("")}
-                style={{
-                  minHeight: "44px",
-                  padding: "0 18px",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "6px",
-                  border: "1px solid var(--ktheme-outv)",
-                  borderRadius: "var(--ktheme-rs)",
-                  background: "var(--ktheme-surf2)",
-                  font: "700 11px/1 var(--ktheme-font, system-ui, sans-serif)",
-                  letterSpacing: "0.12em",
-                  color: "var(--ktheme-pri)",
-                  cursor: "pointer",
-                }}
+                style={{ padding: "0 18px" }}
                 label="Clear filter"
               >
                 CLEAR FILTER
-              </KInteractive>
+              </ActionButton>
             ) : (
-              <KInteractive
+              <ActionButton
                 onClick={() => actions.restoreConsoleLogs?.()}
-                style={{
-                  minHeight: "44px",
-                  padding: "0 18px",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "6px",
-                  border: "1px solid var(--ktheme-outv)",
-                  borderRadius: "var(--ktheme-rs)",
-                  background: "var(--ktheme-surf2)",
-                  font: "700 11px/1 var(--ktheme-font, system-ui, sans-serif)",
-                  letterSpacing: "0.12em",
-                  color: "var(--ktheme-pri)",
-                  cursor: "pointer",
-                }}
+                style={{ padding: "0 18px" }}
                 label="Restore console logs"
               >
                 RESTORE LOGS
-              </KInteractive>
+              </ActionButton>
             )}
           </div>
         ) : (
@@ -326,7 +245,7 @@ export default function GridConsole() {
             );
           })
         )}
-      </div>
-    </div>
+      </SurfacePanel>
+    </ScreenContainer>
   );
 }

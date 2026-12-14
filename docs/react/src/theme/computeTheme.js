@@ -105,6 +105,7 @@ export function computeThemeTokens(state) {
   const V = t.v;
   V.z = z;
   V.elevation = elevation;
+  V.layoutId = L.id;
 
   // Runtime contrast fallback: keep authored palette colors for normal
   // surfaces, but guarantee readable text roles and filled-control text.
@@ -205,7 +206,17 @@ export function computeThemeTokens(state) {
     outlineVsSurface: outlineVsSurf,
   };
 
-  return { V, t, pad, LK, ink, motion, typography, contrastAudit };
+  return {
+    V,
+    t,
+    pad,
+    LK,
+    layoutId: L.id,
+    ink,
+    motion,
+    typography,
+    contrastAudit,
+  };
 }
 
 /**
@@ -239,9 +250,11 @@ export function computeThemeRuntime(state, cf, tokens) {
   const d = DEVICES[state.device] || DEVICES.and;
   const L = resolveLayout(state.layout);
   const tNav = tokens ? tokens.t.nav : L.nav;
+  const isKeypad = Boolean(d.keypad);
 
   let nav;
   if (d.desk) nav = "floaters";
+  else if (isKeypad) nav = "tabs";
   else if (tNav === "SWEEP") nav = "sweep";
   else if (d.split) nav = "rail";
   else
@@ -291,6 +304,7 @@ export function computeThemeRuntime(state, cf, tokens) {
   return {
     d,
     nav,
+    isKeypad,
     scr,
     sel,
     condPack,

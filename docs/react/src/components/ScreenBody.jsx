@@ -1,14 +1,10 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
-import { LAYOUTS } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
-import { buildCards } from "../data/content.js";
-import { CSUB, subView, setSub, inSub } from "../theme/constants.js";
+import { CSUB, subView, setSub } from "../theme/constants.js";
 import Header from "./Header.jsx";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChipRow from "./ChipRow.jsx";
 import StateBlock, { GlobalErrorBoundary } from "./StateBlock.jsx";
-import CardList from "./CardList.jsx";
 import SplitDetail from "./SplitDetail.jsx";
 import { SkeletonCardList } from "./Skeletons.jsx";
 import { TabGroup, TabPanel } from "./TabGroup.jsx";
@@ -35,8 +31,6 @@ import Settings from "../screens/Settings.jsx";
 import Cache from "../screens/Cache.jsx";
 import Diagnostics from "../screens/Diagnostics.jsx";
 
-const CARD_SCREENS = [];
-
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies), plus the split-view detail pane that
 // sits beside it on tablet/foldable devices.
@@ -46,13 +40,6 @@ export default function ScreenBody() {
   const { norm, scr } = useThemeRuntime();
 
   const isLoading = state?.cond === "loading";
-  const cardsByScreen = buildCards({
-    state,
-    actions,
-    layoutName: LAYOUTS[state.layout].name,
-    paletteName: PALETTES[state.palette].name,
-  });
-  const isCardScreen = CARD_SCREENS.includes(scr);
   const curSub = subView(state, scr);
 
   const customLoadingScreen = ["Inventory", "Search"].includes(scr);
@@ -144,13 +131,6 @@ export default function ScreenBody() {
               {!isLoading && norm && scr === "Diagnostics" && <Diagnostics />}
               {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
               {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
-              {norm && isCardScreen && (
-                <CardList
-                  cards={(cardsByScreen[scr] || []).filter((c) =>
-                    inSub(c, curSub)
-                  )}
-                />
-              )}
               {scr === "Login" && <Login />}
               {norm && scr === "Search" && <Search />}
               {!norm && <StateBlock />}
