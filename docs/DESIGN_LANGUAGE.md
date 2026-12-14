@@ -5837,3 +5837,48 @@ re-queue any drift. Status at D647: Android PR #537 mirrored at
 contract level (Windows local-only), live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.19 Login language pill + picker — autonyms, declared coverage (D649)
+
+Source: Linkpoint-Android PR #569 (login language pill / searchable
+picker), mirrored at contract level in mirror cycle 568 (Windows
+local-only, iOS/macOS/Linux pushed, live wiring owed; the legs'
+unknown-locale and zh-Hant defects recorded as not copied). The
+localization-design lens: a reader finds their language in its own
+script, layouts survive text expansion, and RTL mirrors flow —
+not numerals, logos, or clocks. Before D649 neither renderer had
+any interface-language surface on Login; the only language control
+was chat translation in Settings.
+
+What the design now specifies, identical in both renderers:
+
+- **Pill on Login, picker behind it.** A 44px LANGUAGE pill under
+  SETTINGS names the current choice by autonym (System default,
+  Deutsch, 日本語, 繁體中文, العربية…); it opens a searchable
+  listbox (search by autonym, English name, or code), rows are
+  44px radio-style options with a visible selected mark, Escape
+  closes, and selection updates the pill immediately.
+- **System default is honest about unknowns.** The system row
+  follows the device, and an unknown/unsupported system locale
+  falls back to English — stated on the row, never a blank or
+  raw locale tag. zh-Hant is its own row (繁體中文), never
+  silently mapped to a different script.
+- **Coverage is declared, not implied.** Each row carries its
+  interface coverage; untranslated strings fall back to English.
+  A partial language is labelled partial before it is chosen,
+  not discovered string by string after.
+- **RTL is a layout rule, not a row decoration.** The Arabic row
+  renders RTL; choosing an RTL language mirrors content flow,
+  navigation, and directional icons, while numerals, the logo,
+  and clocks stay as they are. Containers stay flexible for
+  expansion (German/Finnish-length labels wrap, never clip).
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show the login pill + searchable picker with autonyms, system-
+default unknown-locale fallback to English, zh-Hant distinct,
+declared per-language coverage with English fallback, and RTL
+mirroring that leaves numerals unmirrored; re-queue any drift.
+Status at D649: Android PR #569 mirrored at contract level
+(Windows local-only), live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

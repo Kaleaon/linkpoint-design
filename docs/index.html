@@ -2439,6 +2439,16 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   </sc-if>
                   <div onClick="{{ loginBtnPick }}" onKeyDown="{{ loginBtnKeyDown }}" role="button" tabindex="0" aria-label="{{ loginBtnLabel }}" aria-disabled="{{ loginBtnAriaDisabled }}" data-login-connect="true" style="{{ loginBtnStyle }}"><i data-lucide="power" style="width:16px;height:16px"></i>{{ loginBtnLabel }}</div>
                   <div onClick="{{ loginSettingsPick }}" onKeyDown="{{ loginSettingsKeyDown }}" role="button" tabindex="0" aria-label="Open Settings" style="margin-top:6px;height:44px;border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1 var(--font,'JetBrains Mono');letter-spacing:.22em;cursor:pointer"><i data-lucide="settings" style="width:16px;height:16px"></i>SETTINGS</div>
+                  <div onClick="{{ loginLangPick }}" onKeyDown="{{ loginLangKeyDown }}" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="{{ loginLangOpen }}" aria-label="{{ loginLangAria }}" data-login-language="true" style="margin-top:6px;min-height:44px;border-radius:999px;background:var(--surf2,#1B2A2D);color:var(--pri,#6CFF9A);border:1px solid var(--outv,#365047);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:700 11px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;cursor:pointer;text-align:center"><i data-lucide="languages" style="width:16px;height:16px;flex:none"></i>{{ loginLangLabel }}</div>
+                  <sc-if value="{{ loginLangOpen }}" hint-placeholder-val="{{ false }}">
+                    <div role="listbox" aria-label="Interface language" style="margin-top:6px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);padding:8px;display:flex;flex-direction:column;gap:4px">
+                      <input value="{{ loginLangQuery }}" onChange="{{ loginLangQueryPick }}" placeholder="Search languages by name" aria-label="Search languages by name" style="{{ loginLangSearchStyle }}" />
+                      <sc-for list="{{ loginLangRows }}" as="lr" hint-placeholder-count="3">
+                        <div onClick="{{ lr.pick }}" onKeyDown="{{ lr.pickKeyDown }}" role="option" aria-selected="{{ lr.selected }}" tabindex="0" aria-label="{{ lr.aria }}" style="{{ lr.style }}"><span>{{ lr.label }}</span><span style="color:var(--ink2,#A7C8BC)">{{ lr.meta }}</span></div>
+                      </sc-for>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Coverage is declared, not implied: untranslated strings fall back to English — never blank. Right-to-left languages mirror the layout; numerals stay left-to-right.</div>
+                    </div>
+                  </sc-if>
                   <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
                     <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--err,#CF6679);margin-top:6px;border:1px solid var(--err,#CF6679);border-radius:var(--rs,4px);padding:6px">&gt; {{ loginError }}</div>
                   </sc-if>
@@ -5312,7 +5322,7 @@ class Component extends DCLogic {
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
     toast: "", composeText: "", chatSent: {}, chatTyping: false, invFilter: "", invSelectMode: false, invSelected: [], invMoveModal: false, invGiveModal: false, invGiveQuery: "", invGiveUuid: "", invItems: null,
     loginMode: "grid", loginGrid: "agni", loginBusy: false, loginError: null, logoAnim: true,
-    loginTos: {},
+    loginTos: {}, loginLanguage: "system", loginLangOpen: false, loginLangQuery: "",
     customGrids: [], addGrid: false, addGridName: "", addGridHost: "",
     searchFrom: "Friends", searchQuery: "", searchState: {}, reconnecting: false, cacheCleared: {},
     offlineRunning: true, offlinePort: 9000, offlineUser: { firstName: "Jane", lastName: "Doe" },
@@ -11793,6 +11803,54 @@ profileMoreKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prevent
       loginError: s.loginError, loginShowHint: !s.loginError,
       loginSettingsPick: () => this.set("screen", "Settings"),
       loginSettingsKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("screen", "Settings"); } },
+      // D649 (mirror 568 / Android PR #569): login language pill + searchable
+      // picker. Autonyms first (a reader finds their language in its own
+      // script), coverage declared per row, unknown system locale falls
+      // back to English — the legs' unknown/zh-Hant defects not copied:
+      // zh-Hant is its own row, never silently mapped to another script.
+      loginLangLabel: "LANGUAGE · " + (([
+        ["system", "System default"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"],
+        ["es", "Español"], ["pt", "Português"], ["ja", "日本語"], ["zh-Hant", "繁體中文"], ["ar", "العربية"],
+      ].find(r => r[0] === s.loginLanguage) || ["en", "English"])[1]),
+      loginLangAria: "Interface language: " + (([
+        ["system", "System default"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"],
+        ["es", "Español"], ["pt", "Português"], ["ja", "日本語"], ["zh-Hant", "繁體中文"], ["ar", "العربية"],
+      ].find(r => r[0] === s.loginLanguage) || ["en", "English"])[1]) + ". Change language",
+      loginLangOpen: !!s.loginLangOpen,
+      loginLangPick: () => this.setState(st => ({ loginLangOpen: !st.loginLangOpen })),
+      loginLangKeyDown: (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setState(st => ({ loginLangOpen: !st.loginLangOpen })); }
+        if (e.key === 'Escape') this.setState({ loginLangOpen: false });
+      },
+      loginLangQuery: s.loginLangQuery || "",
+      loginLangQueryPick: (e) => this.set("loginLangQuery", e.target.value),
+      loginLangSearchStyle: { minHeight: "44px", height: "44px", width: "100%", boxSizing: "border-box", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.bg, font: "400 12px/1 " + t.font, color: V.ink },
+      loginLangRows: ([
+        ["system", "System default", "follows device · unknown locale → English", "system default device"],
+        ["en", "English", "100% interface", "english en"],
+        ["de", "Deutsch", "82% · rest English", "deutsch german de"],
+        ["fr", "Français", "76% · rest English", "francais french fr"],
+        ["es", "Español", "71% · rest English", "espanol spanish es"],
+        ["pt", "Português", "68% · rest English", "portugues portuguese pt"],
+        ["ja", "日本語", "64% · rest English", "japanese ja"],
+        ["zh-Hant", "繁體中文", "58% · rest English", "traditional chinese zh-hant"],
+        ["ar", "العربية", "52% · RTL · rest English", "arabic ar rtl"],
+      ].filter(r => {
+        const q = (s.loginLangQuery || "").trim().toLowerCase();
+        return !q || (r[1] + " " + r[3]).toLowerCase().includes(q);
+      }).map(r => {
+        const sel = s.loginLanguage === r[0];
+        const pick = () => { this.setState({ loginLanguage: r[0], loginLangOpen: false }); this.notify("Interface language: " + r[1]); };
+        return {
+          label: (sel ? "✓ " : "") + r[1], meta: r[2], selected: sel ? "true" : "false",
+          aria: r[1] + ", " + r[2], pick,
+          pickKeyDown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+            if (e.key === 'Escape') this.setState({ loginLangOpen: false });
+          },
+          style: { minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", padding: "6px 10px", border: "1px solid " + (sel ? V.pri : V.outv), borderRadius: V.rs, background: sel ? V.surf2 : "transparent", color: V.ink, font: "600 12px/1.4 " + t.font, cursor: "pointer", direction: r[0] === "ar" ? "rtl" : "ltr", textAlign: "start" },
+        };
+      })),
       isOfflineGrid: scr === "Offline Grid" && norm,
       isGridConsole: scr === "Grid Console" && norm,
       offlineSub: curSub,

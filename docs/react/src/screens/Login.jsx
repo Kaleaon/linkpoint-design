@@ -16,6 +16,31 @@ export default function Login() {
   const { state, actions } = useApp();
   const { V, t } = useTheme();
   const [animatedLogo, setAnimatedLogo] = useState(true);
+  // D649 (mirror 568 / Android PR #569): login language pill + searchable
+  // picker, same contract as vanilla — autonyms, declared coverage,
+  // English fallback, zh-Hant its own row, Arabic row RTL.
+  const [loginLanguage, setLoginLanguage] = useState("system");
+  const [loginLangOpen, setLoginLangOpen] = useState(false);
+  const [loginLangQuery, setLoginLangQuery] = useState("");
+  const LOGIN_LANGUAGES = [
+    ["system", "System default", "follows device · unknown locale → English", "system default device"],
+    ["en", "English", "100% interface", "english en"],
+    ["de", "Deutsch", "82% · rest English", "deutsch german de"],
+    ["fr", "Français", "76% · rest English", "francais french fr"],
+    ["es", "Español", "71% · rest English", "espanol spanish es"],
+    ["pt", "Português", "68% · rest English", "portugues portuguese pt"],
+    ["ja", "日本語", "64% · rest English", "japanese ja"],
+    ["zh-Hant", "繁體中文", "58% · rest English", "traditional chinese zh-hant"],
+    ["ar", "العربية", "52% · RTL · rest English", "arabic ar rtl"],
+  ];
+  const loginLangName = (
+    LOGIN_LANGUAGES.find((r) => r[0] === loginLanguage) ||
+    LOGIN_LANGUAGES[1]
+  )[1];
+  const loginLangRows = LOGIN_LANGUAGES.filter((r) => {
+    const q = loginLangQuery.trim().toLowerCase();
+    return !q || (r[1] + " " + r[3]).toLowerCase().includes(q);
+  });
 
   const isGrid = state.loginMode === "grid";
   const hasSavedAccounts = Boolean(
@@ -921,6 +946,134 @@ export default function Login() {
             <Icon name="settings" size={16} />
             SETTINGS
           </div>
+
+          <div
+            onClick={() => setLoginLangOpen(!loginLangOpen)}
+            role="button"
+            tabIndex={0}
+            aria-haspopup="listbox"
+            aria-expanded={loginLangOpen}
+            aria-label={
+              "Interface language: " + loginLangName + ". Change language"
+            }
+            data-login-language="true"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setLoginLangOpen(!loginLangOpen);
+              }
+              if (e.key === "Escape") setLoginLangOpen(false);
+            }}
+            style={{
+              marginTop: "6px",
+              minHeight: "44px",
+              borderRadius: "999px",
+              background: V.surf2,
+              color: V.pri,
+              border: "1px solid " + V.outv,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+              padding: "0 14px",
+              font: "700 11px/1.3 " + t.font,
+              letterSpacing: ".08em",
+              cursor: "pointer",
+              textAlign: "center",
+            }}
+          >
+            <Icon name="languages" size={16} />
+            LANGUAGE · {loginLangName}
+          </div>
+          {loginLangOpen ? (
+            <div
+              role="listbox"
+              aria-label="Interface language"
+              style={{
+                marginTop: "6px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                padding: "8px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+              }}
+            >
+              <input
+                value={loginLangQuery}
+                onChange={(e) => setLoginLangQuery(e.target.value)}
+                placeholder="Search languages by name"
+                aria-label="Search languages by name"
+                style={{
+                  minHeight: "44px",
+                  height: "44px",
+                  width: "100%",
+                  boxSizing: "border-box",
+                  padding: "0 10px",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.bg,
+                  font: "400 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              />
+              {loginLangRows.map((r) => {
+                const sel = loginLanguage === r[0];
+                const pick = () => {
+                  setLoginLanguage(r[0]);
+                  setLoginLangOpen(false);
+                };
+                return (
+                  <div
+                    key={r[0]}
+                    onClick={pick}
+                    role="option"
+                    aria-selected={sel}
+                    tabIndex={0}
+                    aria-label={r[1] + ", " + r[2]}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        pick();
+                      }
+                      if (e.key === "Escape") setLoginLangOpen(false);
+                    }}
+                    style={{
+                      minHeight: "44px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                      padding: "6px 10px",
+                      border:
+                        "1px solid " + (sel ? V.pri : V.outv),
+                      borderRadius: V.rs,
+                      background: sel ? V.surf2 : "transparent",
+                      color: V.ink,
+                      font: "600 12px/1.4 " + t.font,
+                      cursor: "pointer",
+                      direction: r[0] === "ar" ? "rtl" : "ltr",
+                      textAlign: "start",
+                    }}
+                  >
+                    <span>{(sel ? "✓ " : "") + r[1]}</span>
+                    <span style={{ color: V.ink2 }}>{r[2]}</span>
+                  </div>
+                );
+              })}
+              <div
+                style={{
+                  font: "400 10px/1.5 " + t.font,
+                  color: V.ink2,
+                }}
+              >
+                Coverage is declared, not implied: untranslated strings
+                fall back to English — never blank. Right-to-left
+                languages mirror the layout; numerals stay
+                left-to-right.
+              </div>
+            </div>
+          ) : null}
 
           {state.loginError ? (
             <div
