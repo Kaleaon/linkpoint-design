@@ -827,8 +827,37 @@ async function taskPaletteCheck() {
     }
   }
 
+  function rgbToLab(r, g, b) {
+    const [R, G, B] = [r, g, b].map((v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    const X = (R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047;
+    const Y = (R * 0.2126729 + G * 0.7151522 + B * 0.072175) / 1.0;
+    const Z = (R * 0.0193339 + G * 0.119192 + B * 0.9503041) / 1.08883;
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const fx = f(X);
+    const fy = f(Y);
+    const fz = f(Z);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+
+  function getDeltaE(hex1, hex2) {
+    if (!hex1 || !hex2) return null;
+    try {
+      const rgb1 = hexToRgb(hex1);
+      const rgb2 = hexToRgb(hex2);
+      const [L1, a1, b1] = rgbToLab(rgb1.r, rgb1.g, rgb1.b);
+      const [L2, a2, b2] = rgbToLab(rgb2.r, rgb2.g, rgb2.b);
+      return Math.hypot(L1 - L2, a1 - a2, b1 - b2);
+    } catch {
+      return null;
+    }
+  }
+
   let totalAudited = 0;
   let totalErrors = 0;
+  let loadedRuntimePalettes = null;
 
   // 1. Check linkpoint-design palettes.js if present
   const palettesPath = path.join(cwd, "docs/react/src/theme/palettes.js");
@@ -841,6 +870,7 @@ async function taskPaletteCheck() {
       const script = new Script(fileContent + "; PALETTES;");
       const ctx = createContext({});
       const PALETTES = script.runInContext(ctx);
+      loadedRuntimePalettes = PALETTES;
 
       for (const [key, p] of Object.entries(PALETTES)) {
         const c = p.c;
@@ -971,14 +1001,175 @@ async function taskPaletteCheck() {
     }
   }
 
-  log(`Audited ${totalAudited} static palette color pairings`, "info");
+  // 3. CIELAB Delta-E Uniqueness Gate (Canonical docs/*.json & Runtime palettes.js)
+  const DELTA_E_MEAN_MIN = 15.0;
+  const DELTA_E_PRIMARY_MIN = 5.0;
+  let deltaEErrors = 0;
+  let jsonPaletteCount = 0;
+  let jsonSamePolPairs = 0;
+  let runtimePaletteCount = 0;
+  let runtimeSamePolPairs = 0;
+
+  // 3a. Audit canonical docs/*.json palettes across the 7 core colorScheme roles
+  const docsDir = path.join(cwd, "docs");
+  if (fs.existsSync(docsDir)) {
+    try {
+      const coreJsonRoles = [
+        "background",
+        "surface",
+        "surfaceVariant",
+        "primary",
+        "secondary",
+        "tertiary",
+        "onBackground",
+      ];
+      const jsonFiles = fs
+        .readdirSync(docsDir)
+        .filter(
+          (f) =>
+            f.endsWith(".json") &&
+            !f.includes("schema") &&
+            f !== "layout-variations.json"
+        )
+        .sort();
+
+      const canonicalPalettes = [];
+      for (const file of jsonFiles) {
+        const json = JSON.parse(
+          fs.readFileSync(path.join(docsDir, file), "utf8")
+        );
+        if (!json.colorScheme || !json.metadata?.id) continue;
+        canonicalPalettes.push({
+          id: json.metadata.id,
+          file,
+          dark: Boolean(json.darkMode),
+          c: json.colorScheme,
+        });
+      }
+      jsonPaletteCount = canonicalPalettes.length;
+
+      for (let i = 0; i < canonicalPalettes.length; i++) {
+        for (let j = i + 1; j < canonicalPalettes.length; j++) {
+          const a = canonicalPalettes[i];
+          const b = canonicalPalettes[j];
+
+          const priDE = getDeltaE(a.c.primary, b.c.primary);
+          if (priDE !== null && priDE < DELTA_E_PRIMARY_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Canonical JSON primary collision: "${a.id}" (${a.c.primary}) vs "${b.id}" (${b.c.primary}) primary Delta-E = ${priDE.toFixed(2)} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+
+          if (a.dark !== b.dark) continue;
+          jsonSamePolPairs++;
+          const deltas = coreJsonRoles.map((role) =>
+            getDeltaE(a.c[role], b.c[role])
+          );
+          if (deltas.some((d) => d === null)) continue;
+          const meanDE = deltas.reduce((s, d) => s + d, 0) / deltas.length;
+          if (meanDE < DELTA_E_MEAN_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Canonical JSON same-polarity collision: "${a.id}" vs "${b.id}" mean Delta-E = ${meanDE.toFixed(2)} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+        }
+      }
+    } catch (err) {
+      log(
+        `Error running canonical JSON Delta-E audit: ${err.message}`,
+        "error"
+      );
+      deltaEErrors++;
+      totalErrors++;
+    }
+  }
+
+  // 3b. Audit runtime palettes.js entries across the 7 core roles
+  if (loadedRuntimePalettes) {
+    try {
+      const coreRtRoles = ["bg", "surf", "surf2", "pri", "sec", "sec2", "ink"];
+      const runtimeEntries = Object.entries(loadedRuntimePalettes).map(
+        ([key, p]) => {
+          const rgb = hexToRgb(p.c.bg);
+          const perceived = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+          return {
+            id: key,
+            name: p.name,
+            dark: perceived < 0.5,
+            c: p.c,
+          };
+        }
+      );
+      runtimePaletteCount = runtimeEntries.length;
+
+      for (let i = 0; i < runtimeEntries.length; i++) {
+        for (let j = i + 1; j < runtimeEntries.length; j++) {
+          const a = runtimeEntries[i];
+          const b = runtimeEntries[j];
+
+          const priDE = getDeltaE(a.c.pri, b.c.pri);
+          if (priDE !== null && priDE < DELTA_E_PRIMARY_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Runtime palette primary collision: "${a.id}" (${a.c.pri}) vs "${b.id}" (${b.c.pri}) primary Delta-E = ${priDE.toFixed(2)} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+
+          if (a.dark !== b.dark) continue;
+          runtimeSamePolPairs++;
+          const deltas = coreRtRoles.map((role) =>
+            getDeltaE(a.c[role], b.c[role])
+          );
+          if (deltas.some((d) => d === null)) continue;
+          const meanDE = deltas.reduce((s, d) => s + d, 0) / deltas.length;
+          if (meanDE < DELTA_E_MEAN_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Runtime palette same-polarity collision: "${a.id}" vs "${b.id}" mean Delta-E = ${meanDE.toFixed(2)} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+        }
+      }
+    } catch (err) {
+      log(`Error running runtime palette Delta-E audit: ${err.message}`, "error");
+      deltaEErrors++;
+      totalErrors++;
+    }
+  }
+
+  log(
+    `Audited ${totalAudited} static palette color pairings and CIELAB Delta-E uniqueness across ${jsonPaletteCount} canonical JSON (${jsonSamePolPairs} same-polarity pairs) and ${runtimePaletteCount} runtime palettes (${runtimeSamePolPairs} same-polarity pairs)`,
+    "info"
+  );
+
+  if (deltaEErrors === 0) {
+    log(
+      "CIELAB Delta-E uniqueness check passed (0 same-polarity or primary collisions)!",
+      "success"
+    );
+  } else {
+    log(
+      `CIELAB Delta-E uniqueness check failed with ${deltaEErrors} collision(s).`,
+      "error"
+    );
+  }
 
   if (totalErrors === 0) {
-    log("WCAG 2.2 AA static palette contrast verification passed!", "success");
+    log("WCAG 2.2 AA static palette contrast & Delta-E verification passed!", "success");
     return true;
   } else {
     log(
-      `Static palette verification failed with ${totalErrors} contrast violation(s).`,
+      `Static palette verification failed with ${totalErrors} violation(s).`,
       "error"
     );
     return false;
