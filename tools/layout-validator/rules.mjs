@@ -163,7 +163,9 @@ export function validateColorSchemeCoverage(colorScheme, source) {
       message:
         missing.length === 0
           ? `All ${REQUIRED_COLOR_SCHEME_ROLES.length} required colorScheme roles are present`
-          : `Missing ${missing.length} required colorScheme role(s): ${missing.join(", ")}`,
+          : `Missing ${
+              missing.length
+            } required colorScheme role(s): ${missing.join(", ")}`,
       source,
       expected: `${REQUIRED_COLOR_SCHEME_ROLES.length} roles`,
       actual: `${REQUIRED_COLOR_SCHEME_ROLES.length - missing.length} roles`,
@@ -212,7 +214,9 @@ export function validateStructurePaletteDecoupling({
         message:
           colorFindings.length === 0
             ? `Layout definition "${layoutDef.id}" is free of hardcoded palette colors`
-            : `Layout definition "${layoutDef.id}" contains hardcoded color(s): ${colorFindings
+            : `Layout definition "${
+                layoutDef.id
+              }" contains hardcoded color(s): ${colorFindings
                 .map((f) => `${f.path}=${f.value}`)
                 .join(", ")}`,
         source,
@@ -234,8 +238,12 @@ export function validateStructurePaletteDecoupling({
         pass: reactColorFindings.length === 0,
         message:
           reactColorFindings.length === 0
-            ? `React LAYOUTS.${reactLayout.id || layoutDef?.id} contains no hardcoded palette colors`
-            : `React LAYOUTS.${reactLayout.id || layoutDef?.id} embeds color literal(s): ${reactColorFindings
+            ? `React LAYOUTS.${
+                reactLayout.id || layoutDef?.id
+              } contains no hardcoded palette colors`
+            : `React LAYOUTS.${
+                reactLayout.id || layoutDef?.id
+              } embeds color literal(s): ${reactColorFindings
                 .map((f) => `${f.path}=${f.value}`)
                 .join(", ")}`,
         source: "docs/react/src/theme/layouts.js",
@@ -288,7 +296,9 @@ export function validateStructurePaletteDecoupling({
         message:
           mismatches.length === 0
             ? `docs/layout-variations.json and React layouts.js are in structural parity for "${layoutDef.id}"`
-            : `Structural parity mismatch between layout-variations.json and React layouts.js: ${mismatches.join("; ")}`,
+            : `Structural parity mismatch between layout-variations.json and React layouts.js: ${mismatches.join(
+                "; "
+              )}`,
         source: "docs/react/src/theme/layouts.js",
         expected: "exact structural parity",
         actual: mismatches.length === 0 ? "parity" : mismatches.join("; "),
@@ -338,7 +348,9 @@ export function validateStructurePaletteDecoupling({
         message:
           legacyMismatches.length === 0
             ? `Legacy docs/${layoutDef.id}.js layout matches docs/layout-variations.json`
-            : `Legacy layout JS drift for "${layoutDef.id}": ${legacyMismatches.join("; ")}`,
+            : `Legacy layout JS drift for "${
+                layoutDef.id
+              }": ${legacyMismatches.join("; ")}`,
         source: `docs/${layoutDef.id}.js`,
         expected: "structural parity with layout-variations.json",
         actual:
@@ -391,8 +403,12 @@ export function validateWcagContrast(colorScheme, source) {
         pass: ratio >= WCAG_TEXT_MIN,
         message:
           ratio >= WCAG_TEXT_MIN
-            ? `${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(2)}:1 (>= ${WCAG_TEXT_MIN}:1)`
-            : `${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(2)}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
+            ? `${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(
+                2
+              )}:1 (>= ${WCAG_TEXT_MIN}:1)`
+            : `${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(
+                2
+              )}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
         source,
         expected: `>= ${WCAG_TEXT_MIN}:1`,
         actual: `${rounded.toFixed(2)}:1`,
@@ -420,8 +436,12 @@ export function validateWcagContrast(colorScheme, source) {
         pass: ratio >= WCAG_UI_MIN,
         message:
           ratio >= WCAG_UI_MIN
-            ? `UI chrome ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(2)}:1 (>= ${WCAG_UI_MIN}:1)`
-            : `UI chrome ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(2)}:1 (requires >= ${WCAG_UI_MIN}:1)`,
+            ? `UI chrome ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(
+                2
+              )}:1 (>= ${WCAG_UI_MIN}:1)`
+            : `UI chrome ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${rounded.toFixed(
+                2
+              )}:1 (requires >= ${WCAG_UI_MIN}:1)`,
         source,
         expected: `>= ${WCAG_UI_MIN}:1`,
         actual: `${rounded.toFixed(2)}:1`,
@@ -455,8 +475,12 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
           pass: minRatio >= WCAG_UI_MIN,
           message:
             minRatio >= WCAG_UI_MIN
-              ? `Semantic error token (${errHex}) meets >= ${WCAG_UI_MIN}:1 visibility on background and surface (${minRatio.toFixed(2)}:1)`
-              : `Semantic error token (${errHex}) has insufficient visibility (${minRatio.toFixed(2)}:1 < ${WCAG_UI_MIN}:1)`,
+              ? `Semantic error token (${errHex}) meets >= ${WCAG_UI_MIN}:1 visibility on background and surface (${minRatio.toFixed(
+                  2
+                )}:1)`
+              : `Semantic error token (${errHex}) has insufficient visibility (${minRatio.toFixed(
+                  2
+                )}:1 < ${WCAG_UI_MIN}:1)`,
           source,
           expected: `>= ${WCAG_UI_MIN}:1`,
           actual: `${minRatio.toFixed(2)}:1`,
@@ -478,7 +502,9 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
           pass: distinct,
           message: distinct
             ? `Semantic error (${errHex}) is distinguishable from primary (${priHex}) (hue delta ${dist}deg)`
-            : `Semantic error (${errHex}) collides with primary (${priHex}) (hue delta ${dist}deg, contrast ${lumDiff.toFixed(2)}:1)`,
+            : `Semantic error (${errHex}) collides with primary (${priHex}) (hue delta ${dist}deg, contrast ${lumDiff.toFixed(
+                2
+              )}:1)`,
           source,
           expected: "distinct hue (>= 15deg) or luminance separation",
           actual: `${errHex} vs ${priHex} (${dist}deg)`,
@@ -541,8 +567,12 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
             pass: r >= WCAG_UI_MIN,
             message:
               r >= WCAG_UI_MIN
-                ? `Status "${role}" (${val}) on surface (${surfHex}) contrast is ${r.toFixed(2)}:1 (>= ${WCAG_UI_MIN}:1)`
-                : `Status "${role}" (${val}) on surface (${surfHex}) contrast is ${r.toFixed(2)}:1 (requires >= ${WCAG_UI_MIN}:1)`,
+                ? `Status "${role}" (${val}) on surface (${surfHex}) contrast is ${r.toFixed(
+                    2
+                  )}:1 (>= ${WCAG_UI_MIN}:1)`
+                : `Status "${role}" (${val}) on surface (${surfHex}) contrast is ${r.toFixed(
+                    2
+                  )}:1 (requires >= ${WCAG_UI_MIN}:1)`,
             source: "docs/react/src/theme/palettes.js",
             expected: `>= ${WCAG_UI_MIN}:1`,
             actual: `${r.toFixed(2)}:1`,
@@ -715,7 +745,9 @@ export function validateMetroInvariants({
           : "Metro layout must enforce SHARP cornerProfile and 0px radii across rs/rl/rp/navr",
       source: layoutSource,
       expected: "SHARP, rs=rl=rp=navr=0px",
-      actual: `${layoutDef?.cornerProfile}, s=${JSON.stringify(reactLayout?.s)}`,
+      actual: `${layoutDef?.cornerProfile}, s=${JSON.stringify(
+        reactLayout?.s
+      )}`,
     })
   );
 
@@ -820,7 +852,9 @@ export function validateMetroInvariants({
             : `${theme.id} has non-zero corner radii or non-sharp cornerStyle`,
         source: src,
         expected: "cornerStyle=sharp, all radii=0",
-        actual: `cornerStyle=${desktop.windowChrome?.cornerStyle}, radii=${JSON.stringify(radii)}`,
+        actual: `cornerStyle=${
+          desktop.windowChrome?.cornerStyle
+        }, radii=${JSON.stringify(radii)}`,
       })
     );
 
@@ -981,10 +1015,16 @@ export function validateLcarsInvariants({
         pass: flatOpaqueBars,
         message: flatOpaqueBars
           ? `${theme.id} enforces flat opaque bars (shadows and blur disabled)`
-          : `${theme.id} must disable shadows and blur for flat opaque LCARS bars (shadows.enabled=${effects.shadows?.enabled}, blur.enabled=${Boolean(effects.blur?.enabled)})`,
+          : `${
+              theme.id
+            } must disable shadows and blur for flat opaque LCARS bars (shadows.enabled=${
+              effects.shadows?.enabled
+            }, blur.enabled=${Boolean(effects.blur?.enabled)})`,
         source: src,
         expected: "effects.shadows.enabled=false, blur disabled",
-        actual: `shadows.enabled=${effects.shadows?.enabled}, blur=${Boolean(effects.blur?.enabled)}`,
+        actual: `shadows.enabled=${effects.shadows?.enabled}, blur=${Boolean(
+          effects.blur?.enabled
+        )}`,
       })
     );
 
@@ -1162,8 +1202,16 @@ export function validatePipboyInvariants({
           pass: r >= WCAG_TEXT_MIN,
           message:
             r >= WCAG_TEXT_MIN
-              ? `${theme.id} preserves >= ${WCAG_TEXT_MIN}:1 contrast under 16% CRT scanlines for ${fgKey} on ${bgKey} (${r.toFixed(2)}:1)`
-              : `${theme.id} drops below ${WCAG_TEXT_MIN}:1 under CRT scanlines for ${fgKey} on ${bgKey} (${r.toFixed(2)}:1)`,
+              ? `${
+                  theme.id
+                } preserves >= ${WCAG_TEXT_MIN}:1 contrast under 16% CRT scanlines for ${fgKey} on ${bgKey} (${r.toFixed(
+                  2
+                )}:1)`
+              : `${
+                  theme.id
+                } drops below ${WCAG_TEXT_MIN}:1 under CRT scanlines for ${fgKey} on ${bgKey} (${r.toFixed(
+                  2
+                )}:1)`,
           source: src,
           expected: `>= ${WCAG_TEXT_MIN}:1 under scanlines`,
           actual: `${r.toFixed(2)}:1`,
@@ -1260,8 +1308,12 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
           pass: r >= WCAG_TEXT_MIN,
           message:
             r >= WCAG_TEXT_MIN
-              ? `Retro OS ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${r.toFixed(2)}:1 (>= ${WCAG_TEXT_MIN}:1)`
-              : `Retro OS ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${r.toFixed(2)}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
+              ? `Retro OS ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${r.toFixed(
+                  2
+                )}:1 (>= ${WCAG_TEXT_MIN}:1)`
+              : `Retro OS ${fgKey} (${fg}) on ${bgKey} (${bg}) contrast is ${r.toFixed(
+                  2
+                )}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
           source: src,
           expected: `>= ${WCAG_TEXT_MIN}:1`,
           actual: `${r.toFixed(2)}:1`,
@@ -1296,7 +1348,9 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
         category: "layout-invariant",
         pass: hasFocusRing,
         message: hasFocusRing
-          ? `Retro OS has visible :focus-visible outline with accessible focus color contrast (${(contrastRatio(cs.primary, cs.surface) ?? 0).toFixed(2)}:1)`
+          ? `Retro OS has visible :focus-visible outline with accessible focus color contrast (${(
+              contrastRatio(cs.primary, cs.surface) ?? 0
+            ).toFixed(2)}:1)`
           : "Retro OS focus ring missing or below 3.0:1 contrast against silver surface",
         source: src,
         expected: ":focus-visible outline + >= 3.0:1 focus contrast",
@@ -1392,7 +1446,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       const ok =
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "SHARP" &&
-        layoutDef.densityProfile === "COMPACT" &&
+        layoutDef.densityProfile === "STANDARD" &&
         layoutDef.cardLook === "box" &&
         rsPx === 4 &&
         mono &&
@@ -1404,11 +1458,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Terminal enforces TABS nav, SHARP 4px corners, COMPACT density, box cards, and monospaced type"
+            ? "Terminal enforces TABS nav, SHARP 4px corners, STANDARD density, box cards, and monospaced type"
             : `Terminal structural invariant failed (nav=${layoutDef.navModel}, density=${layoutDef.densityProfile}, rs=${s.rs}, mono=${mono}, tls=${s.tls})`,
           source: src,
           expected:
-            "TABS, SHARP (rs=4px), COMPACT, cardLook=box, monospace, tls>=0.2em",
+            "TABS, SHARP (rs=4px), STANDARD, cardLook=box, monospace, tls>=0.2em",
           actual: `nav=${layoutDef.navModel}, density=${layoutDef.densityProfile}, rs=${s.rs}, mono=${mono}, tls=${s.tls}`,
         })
       );
@@ -1505,7 +1559,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       const ok =
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "SHARP" &&
-        layoutDef.densityProfile === "COMFORTABLE" &&
+        layoutDef.densityProfile === "COMPACT" &&
         layoutDef.cardLook === "quiet" &&
         layoutDef.headLook === "editorial" &&
         layoutDef.segLook === "text" &&
@@ -1591,7 +1645,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       const ok =
         layoutDef.navModel === "TABS" &&
         layoutDef.cornerProfile === "ROUNDED" &&
-        layoutDef.densityProfile === "COMFORTABLE" &&
+        layoutDef.densityProfile === "STANDARD" &&
         layoutDef.cardLook === "soft" &&
         layoutDef.segLook === "fill" &&
         rsPx >= 8 &&
@@ -1603,11 +1657,11 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
           category: "layout-invariant",
           pass: ok,
           message: ok
-            ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, COMFORTABLE density, soft tactile panels, and filled segments"
+            ? "Skeuomorph enforces TABS nav, ROUNDED >=8px/14px corners, STANDARD density, soft tactile panels, and filled segments"
             : `Skeuomorph structural invariant failed (corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl})`,
           source: src,
           expected:
-            "TABS, ROUNDED (rs>=8px, rl>=14px), COMFORTABLE, cardLook=soft, segLook=fill, chips=true",
+            "TABS, ROUNDED (rs>=8px, rl>=14px), STANDARD, cardLook=soft, segLook=fill, chips=true",
           actual: `corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, rs=${s.rs}, rl=${s.rl}`,
         })
       );

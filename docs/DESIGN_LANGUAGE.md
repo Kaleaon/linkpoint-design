@@ -221,8 +221,9 @@ the Liquid Glass body precedent — and `h1` 28 — the Apple title precedent;
 both were already live as BlockKeypad fallbacks, so the minting registers
 the names and changes no size. They are not in the contract's four-rung
 `typeScale`, and whether the contract adopts them is open. The floor itself
-is now minted downstream in `layout-variations.json` as top-level
-`typography.minimumMetadata: 20` (D64) — a downstream record of the §2.3
+is recorded downstream in `layout-variations.json` via `metadata.tags`
+(`"minimum-metadata:20"`, D64, moved out of top-level `typography.minimumMetadata`
+for `ktheme-schema` v2 compatibility) — a downstream record of the §2.3
 value, not a contract rung; no layout carries a per-layout typography block,
 and no renderer reads the key yet. The D17 menuBar item closes with it: the
 floor does not govern desktop chrome — the 28px menu bar cannot hold
@@ -387,22 +388,32 @@ axes, lumped Frutiger Aero and Modern Glass into one "Aero Glass"
 item, and counted Floaters Desktop as a variation — it is not one
 (see §4.5).
 
+**Density profile thresholds (enforced in CI via `tools/ci-runner.mjs --schema`).**
+Each variation's `densityProfile` in `layout-variations.json` is derived
+deterministically from its rendered `pad` and `gap` pixel tokens in
+`docs/react/src/theme/layouts.js` and the 14 vanilla `docs/*.js` files so
+spacing scales monotonically (`COMPACT` < `STANDARD` < `COMFORTABLE`):
+
+- **`COMPACT`**: `pad + gap <= 18px` (`pad <= 11px` or `gap <= 6px`) — Art Deco (`11px`/`0px`), Brutalist (`8px`/`4px`), Cyberpunk (`10px`/`4px`), Press (`14px`/`0px`), LCARS (`10px`/`6px`), Metro (`14px`/`2px`).
+- **`STANDARD`**: `19px <= pad + gap <= 23px` (`12px <= pad <= 13px` and `7px <= gap <= 10px`) — Retro OS (`12px`/`8px`), Skeuomorph (`12px`/`8px`), Terminal (`12px`/`9px`), Pip-Boy (`12px`/`10px`).
+- **`COMFORTABLE`**: `pad + gap >= 24px` (`pad >= 14px` and `gap >= 10px`) — Material3 (`14px`/`10px`), Frutiger Aero (`14px`/`11px`), Modern Glass (`14px`/`12px`), Swiss Grid (`16px`/`16px`).
+
 | Variation                           | Nav model | Corner              | Density     | Motion     | Font / display font                                               | Card / head / segment    |
 | ----------------------------------- | --------- | ------------------- | ----------- | ---------- | ----------------------------------------------------------------- | ------------------------ |
-| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | COMPACT     | STANDARD   | JetBrains Mono / JetBrains Mono                                   | box / stack / fill       |
-| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Share Tech Mono, JetBrains Mono / Share Tech Mono, JetBrains Mono | box / stack / fill       |
+| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | STANDARD    | STANDARD   | JetBrains Mono / JetBrains Mono                                   | box / stack / fill       |
+| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | STANDARD    | STANDARD   | Share Tech Mono, JetBrains Mono / Share Tech Mono, JetBrains Mono | box / stack / fill       |
 | **Retro OS** (`retro_os`)           | TABS      | SHARP (`0px`)       | STANDARD    | STANDARD   | Tahoma, Segoe UI / Tahoma, Segoe UI                               | box / stack / fill       |
-| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
-| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | STANDARD    | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
+| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMPACT     | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
+| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | COMFORTABLE | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
 | **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | soft / stack / fill      |
-| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
+| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | COMFORTABLE | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
 | **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                                               | box / stack / text       |
-| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
+| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
 | **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                                                       | rule / rule / text       |
 | **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono                                   | chamfer / sweep / fill   |
-| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |
+| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |
 | **LCARS** (`lcars`)                 | SWEEP     | PILLED (`999px`)    | COMPACT     | STANDARD   | Nunito Sans / Antonio                                             | cap / sweep / fill       |
-| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans                         | flat / pivot / pivot     |
+| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMPACT     | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans                         | flat / pivot / pivot     |
 
 ### 4.1 TABS variations — Terminal, Pip-Boy, Retro OS, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
 
