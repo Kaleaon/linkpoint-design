@@ -23,7 +23,9 @@ export default function BottomTabs({ children, style }) {
   if (nav !== "tabs" || immersive) return null;
   const items = NAV_ALL.filter((n) => TABS_NAV_IDS.includes(n.id));
 
-  const activeIndex = items.findIndex((n) => navActive(state.screen, n.id));
+  const activeIndex = items.findIndex((n) =>
+    navActive(state.screen, n.id, TABS_NAV_IDS)
+  );
 
   const handleSelect = (index) => {
     if (items[index]) {
@@ -114,7 +116,7 @@ export default function BottomTabs({ children, style }) {
           }}
         >
           {items.map((n, index) => {
-            const active = navActive(state.screen, n.id);
+            const active = navActive(state.screen, n.id, TABS_NAV_IDS);
             return (
               <Tab
                 key={n.id}

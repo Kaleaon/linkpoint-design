@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
@@ -12,7 +12,9 @@ export default function RailNav() {
   const { state, actions } = useApp();
   const { V, t, nav, immersive } = useTheme();
   const buttonRefs = useRef([]);
-  const activeIndex = NAV_ALL.findIndex((n) => navActive(state.screen, n.id));
+  const activeIndex = NAV_ALL.findIndex((n) =>
+    navActive(state.screen, n.id, NAV_ALL_IDS)
+  );
   const [focusedIndex, setFocusedIndex] = useState(
     activeIndex >= 0 ? activeIndex : 0
   );
@@ -75,7 +77,7 @@ export default function RailNav() {
         POINT
       </div>
       {NAV_ALL.map((n, index) => {
-        const active = navActive(state.screen, n.id);
+        const active = navActive(state.screen, n.id, NAV_ALL_IDS);
         return (
           <KInteractive
             as="button"

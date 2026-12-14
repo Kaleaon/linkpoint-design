@@ -2,7 +2,8 @@ import { useState, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
+import { navActive } from "../theme/look.js";
 import { HUDS, TARGETS, CSUB, subView, setSub } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
@@ -434,7 +435,7 @@ export default function World3D() {
               </KInteractive>
             </div>
             {NAV_ALL.map((n) => {
-              const active = state.screen === n.id;
+              const active = navActive(state.screen, n.id, NAV_ALL_IDS);
               return (
                 <KInteractive
                   key={n.id}
