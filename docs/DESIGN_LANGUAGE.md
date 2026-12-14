@@ -270,10 +270,10 @@ entry below. Both `docs/react/src/theme/palettes.js` and the `PALETTES`
 block in `docs/index.html` are generated from these 45 canonical
 `docs/*.json` files via `scripts/generate-theme-catalog.mjs`.
 
-1. **TERMINAL & NEON** (14): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `retro-os` → `retro_os` (Retro OS), `neo-noir-neon` → `noir` (Neo-Noir Neon), `windows-phone-metro` → `metro` (Windows Phone Metro), `aurora-glass-night` → `aurora` (Aurora Glass Night), `slate-cyan` → `slatec` (Slate Cyan), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark).
-2. **CONSOLE & AMBER** (11): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `cassette-futurism` → `cassette` (Cassette Futurism), `vault-tec` → `vaulttec` (Vault-Tec), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1).
-3. **METAL & JEWEL** (11): `navy-gold` → `navy` (Navy Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold).
-4. **DAYLIGHT** (9): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass).
+1. **TERMINAL & NEON** (11): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `windows-phone-metro` → `metro` (Windows Phone Metro), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark), `aurora-glass-night` → `aurora` (Aurora Glass Night).
+2. **CONSOLE & AMBER** (6): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1), `vault-tec` → `vaulttec` (Vault-Tec).
+3. **METAL & JEWEL** (17): `navy-gold` → `navy` (Navy Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `neo-noir-neon` → `noir` (Neo-Noir Neon), `slate-cyan` → `slatec` (Slate Cyan).
+4. **DAYLIGHT** (11): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `retro-os` → `retro_os` (Retro OS), `cassette-futurism` → `cassette` (Cassette Futurism).
 
 ### 3.1 The React mockup's live palette set (45 entries)
 
@@ -281,10 +281,10 @@ The React mockup's live palette set (`docs/react/src/theme/palettes.js`,
 `PALETTES`) has 45 entries, each backed by a standalone canonical Ktheme
 JSON file in `docs/*.json`:
 
-- `lcars_blue` — "LCARS Okuda Blue" (`lcars-blue.json`), minted following
+- `lcars_blue` — "LCARS Okuda Blue" (`lcars-blue.json`; placed in **CONSOLE & AMBER** alongside `lcars`), minted following
   the D220 rules below so Okuda ice blue, pale purple, and gold export as
   a first-class Ktheme preset.
-- `metro_magenta` — "Metro Magenta" (`metro-magenta.json`), minted
+- `metro_magenta` — "Metro Magenta" (`metro-magenta.json`; placed in **TERMINAL & NEON** alongside `metro`), minted
   following the D220 rules below so Windows Phone magenta on pitch black
   exports as a first-class Ktheme preset.
 - `metro_zune` — "Metro Zune Orange", minted as its own Ktheme file,
@@ -410,10 +410,10 @@ spacing scales monotonically (`COMPACT` < `STANDARD` < `COMFORTABLE`):
 | **Retro OS** (`retro_os`)           | TABS      | SHARP (`0px`)       | STANDARD    | STANDARD   | Tahoma, Segoe UI / Tahoma, Segoe UI                               | box / stack / fill       |
 | **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMPACT     | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
 | **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | COMFORTABLE | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
-| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | soft / stack / fill      |
-| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | COMFORTABLE | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
+| **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | gloss / stack / fill     |
+| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | COMFORTABLE | EXPRESSIVE | SF Pro / SF Pro                                                   | frosted / stack / fill   |
 | **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                                               | box / stack / text       |
-| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
+| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | bevel / stack / fill     |
 | **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                                                       | rule / rule / text       |
 | **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono                                   | chamfer / sweep / fill   |
 | **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |

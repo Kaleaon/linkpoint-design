@@ -46,6 +46,13 @@ button.k-interactive {
 button.k-interactive:disabled {
   cursor: not-allowed;
 }
+/* WCAG 2.2 SC 2.5.8 (Technique C42): enforce 24x24px minimum target size on
+   interactive controls unless explicitly opted into targetSize="inline". */
+button.k-interactive:not([data-target-size="inline"]),
+[role="button"].k-interactive:not([data-target-size="inline"]) {
+  min-width: var(--ktheme-touch-target-min-desktop, 24px);
+  min-height: var(--ktheme-touch-target-min-desktop, 24px);
+}
 
 /* D153: the picker column's panel/row/tag rules were never ported from the
    mockup (docs/index.html:70-75) — the panels had no background and the
@@ -209,20 +216,13 @@ textarea:focus-visible {
   inset: -17px -10px;
 }
 
-/* D76: the worn-HUD panel close × keeps its 12px icon in the ~20px title bar,
-   but the hit area is expanded to 44x44 via an ASYMMETRIC ::after (house 44px
-   floor) — the D72-queued item. A symmetric halo would spill 16px over the
-   interactive 3D scene above and beside the floating panel, so inset is
-   -4px 0 -28px -32px: up stops exactly at the bar's top edge, right stops 5px
-   inside the panel (bar padding), down stops exactly at the smallest panel's
-   bottom edge (Combat Meter h=40 -> panel h.h+4=44), left covers only the
-   non-interactive title text. The KInteractive span is position:relative, so
-   the ::after has its containing block; the body cells under the downward
-   spill are display-only spans. */
+/* D76: the worn-HUD panel close × exposes a real 24x24px DOM button in the
+   title bar and expands its touch halo to 44x44 via an asymmetric ::after
+   without spilling above or past the smallest panel's bottom edge. */
 [aria-label="Close panel"]::after {
   content: "";
   position: absolute;
-  inset: -4px 0 -28px -32px;
+  inset: -2px 0 -18px -20px;
 }
 
 /* Accessible skip navigation link */
@@ -630,6 +630,21 @@ textarea:focus-visible {
 .theme-preset-section h2 {
   margin: 0 0 12px;
   font-size: 15px;
+}
+
+.theme-palette-families {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.theme-palette-family-heading {
+  margin: 0 0 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ktheme-ink2, #a7c8bc);
 }
 
 .theme-palette-grid,

@@ -28,6 +28,7 @@ const VANILLA_HTML_PATH = path.join(ROOT, "docs/index.html");
 const NON_PALETTE_JSONS = new Set([
   "layout-variations.json",
   "layout-schema.v2.json",
+  "layout-schema.v3.json",
   "palette-schema.v2.json",
 ]);
 
@@ -67,7 +68,12 @@ const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
 function loadCanonicalThemes() {
   const files = fs
     .readdirSync(DOCS_DIR)
-    .filter((f) => f.endsWith(".json") && !NON_PALETTE_JSONS.has(f))
+    .filter(
+      (f) =>
+        f.endsWith(".json") &&
+        !NON_PALETTE_JSONS.has(f) &&
+        !f.includes("-schema.")
+    )
     .sort();
 
   const themesById = new Map();
@@ -258,7 +264,9 @@ function formatReactPalettes(existingSource, entries, families) {
   return (
     header +
     `export const PALETTES = {\n${palBlocks.join("\n")}\n};\n\n` +
-    `// Colour packs grouped by family — ${entries.length} packs grouped by aesthetic family.\n` +
+    `// Colour packs grouped by family — ${entries.length} packs derived from docs/*.json metadata:\n` +
+    `// DAYLIGHT (darkMode: false), METAL & JEWEL (dark + effects.metallic.enabled),\n` +
+    `// CONSOLE & AMBER (dark non-metallic console/sci-fi), TERMINAL & NEON (remaining dark non-metallic).\n` +
     `export const FAMILIES = [\n${famBlocks.join("\n")}\n];\n`
   );
 }

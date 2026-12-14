@@ -239,7 +239,7 @@ async function runTestSuite() {
       `All 22 screens exist as dedicated JSX components with valid default exports`
     );
 
-    // Verify ScreenBody routes every screen with no CARD_SCREENS fallback
+    // Verify ScreenBody routes every screen without legacy CARD_SCREENS fallback
     const screenBody = fs.readFileSync(
       path.join(cwd, "docs/react/src/components/ScreenBody.jsx"),
       "utf8"
@@ -248,6 +248,10 @@ async function runTestSuite() {
       !screenBody.includes("CARD_SCREENS") ||
         screenBody.includes("const CARD_SCREENS = [];"),
       "ScreenBody must not route screens via CARD_SCREENS fallback (all screens dedicated)"
+    );
+    assert(
+      !screenBody.includes("<CardList"),
+      "ScreenBody must not route screens through legacy <CardList /> fallback"
     );
     for (const scr of [
       "Objects",
@@ -426,8 +430,8 @@ async function runTestSuite() {
       "utf8"
     );
     assert(
-      world3d.includes("CPAD.map"),
-      "World3D must render CPAD touch movement D-pad"
+      world3d.includes("CPAD.map") || world3d.includes("<VirtualJoystick"),
+      "World3D must render touch movement controls"
     );
     assert(
       world3d.includes('width: "44px"'),
@@ -533,18 +537,9 @@ async function runTestSuite() {
       )
       .sort();
 
-    // Documented mockup-only variants without standalone docs/*.json files
-    // (see docs/DESIGN_SYSTEM_GUIDELINES.md §1 and docs/DESIGN_LANGUAGE.md §3.1)
-    const mockupOnlyPalettes = ["lcars_blue", "metro_magenta"];
-    const expectedPaletteCount =
-      paletteJsonFiles.length + mockupOnlyPalettes.length;
-
-    for (const variantKey of mockupOnlyPalettes) {
-      assert(
-        PALETTES[variantKey],
-        `Documented mockup-only palette "${variantKey}" must be declared in PALETTES`
-      );
-    }
+    // All 45 palettes (including lcars-blue and metro-magenta) are canonical
+    // standalone docs/*.json files (see docs/DESIGN_SYSTEM_GUIDELINES.md §1).
+    const expectedPaletteCount = paletteJsonFiles.length;
 
     const paletteSlugsInRegistry = new Set(
       Object.values(PALETTES)
@@ -565,7 +560,7 @@ async function runTestSuite() {
     assert.strictEqual(
       paletteKeys.length,
       expectedPaletteCount,
-      `PALETTES must contain ${expectedPaletteCount} palettes (${paletteJsonFiles.length} docs/*.json files + ${mockupOnlyPalettes.length} mockup-only variants), found ${paletteKeys.length}`
+      `PALETTES must contain ${expectedPaletteCount} palettes (1:1 with docs/*.json files), found ${paletteKeys.length}`
     );
 
     const colorModule = await import(
@@ -590,7 +585,7 @@ async function runTestSuite() {
 
     pass(
       "Color Engine & Contrast Math",
-      `Verified luminance, WCAG 2.1 contrast math across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} JSON presets + ${mockupOnlyPalettes.length} mockup-only variants)`
+      `Verified luminance, WCAG 2.1 contrast math across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} canonical JSON presets)`
     );
   } catch (err) {
     fail("Color Engine Verification", err);

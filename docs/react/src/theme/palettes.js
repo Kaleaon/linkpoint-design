@@ -2132,7 +2132,9 @@ export const PALETTES = {
   ),
 };
 
-// Colour packs grouped by family — 45 packs grouped by aesthetic family.
+// Colour packs grouped by family — 45 packs derived from docs/*.json metadata:
+// DAYLIGHT (darkMode: false), METAL & JEWEL (dark + effects.metallic.enabled),
+// CONSOLE & AMBER (dark non-metallic console/sci-fi), TERMINAL & NEON (remaining dark non-metallic).
 export const FAMILIES = [
   {
     name: "TERMINAL & NEON",
@@ -2141,8 +2143,6 @@ export const FAMILIES = [
       "pipboy",
       "pipboy_amber",
       "vaporwave",
-      "retro_os",
-      "noir",
       "metro",
       "metro_cyan",
       "metro_zune",
@@ -2150,7 +2150,6 @@ export const FAMILIES = [
       "material_design_dark",
       "liquid_glass_dark",
       "aurora",
-      "slatec",
     ],
   },
   {
@@ -2159,13 +2158,8 @@ export const FAMILIES = [
       "lcars",
       "lcars_blue",
       "lcars_tng",
-      "amber",
-      "royalb",
-      "forest",
-      "crimson",
       "stargate_atlantis",
       "stargate_sg1",
-      "cassette",
       "vaulttec",
     ],
   },
@@ -2183,6 +2177,12 @@ export const FAMILIES = [
       "slateg",
       "rose",
       "burgundy",
+      "amber",
+      "royalb",
+      "forest",
+      "crimson",
+      "noir",
+      "slatec",
     ],
   },
   {
@@ -2197,6 +2197,8 @@ export const FAMILIES = [
       "liquid_glass",
       "bauhaus",
       "midcentury",
+      "retro_os",
+      "cassette",
     ],
   },
 ];

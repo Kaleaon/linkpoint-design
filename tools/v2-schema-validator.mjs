@@ -320,17 +320,21 @@ export async function validateV2Contracts(repoRoot) {
   const docsDir = path.join(repoRoot, "docs");
   const errors = [];
 
-  // 1. Validate docs/layout-variations.json against docs/layout-schema.v2.json
-  const layoutSchemaPath = path.join(docsDir, "layout-schema.v2.json");
+  // 1. Validate docs/layout-variations.json against its declared layout schema (v3 or v2)
   const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
-  const layoutSchema = JSON.parse(fs.readFileSync(layoutSchemaPath, "utf8"));
   const layoutVariations = JSON.parse(
     fs.readFileSync(layoutVariationsPath, "utf8")
   );
+  const layoutSchemaFilename =
+    layoutVariations.schemaVersion === 3
+      ? "layout-schema.v3.json"
+      : "layout-schema.v2.json";
+  const layoutSchemaPath = path.join(docsDir, layoutSchemaFilename);
+  const layoutSchema = JSON.parse(fs.readFileSync(layoutSchemaPath, "utf8"));
 
   if (layoutVariations.$schema !== layoutSchema.$id) {
     errors.push(
-      `docs/layout-variations.json: $schema (${layoutVariations.$schema}) does not match layout-schema.v2.json $id (${layoutSchema.$id})`
+      `docs/layout-variations.json: $schema (${layoutVariations.$schema}) does not match ${layoutSchemaFilename} $id (${layoutSchema.$id})`
     );
   }
   const layoutSchemaErrors = validateJsonAgainstSchema(
@@ -347,11 +351,17 @@ export async function validateV2Contracts(repoRoot) {
   const nonPaletteFiles = new Set([
     "layout-variations.json",
     "layout-schema.v2.json",
+    "layout-schema.v3.json",
     "palette-schema.v2.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)
-    .filter((f) => f.endsWith(".json") && !nonPaletteFiles.has(f))
+    .filter(
+      (f) =>
+        f.endsWith(".json") &&
+        !nonPaletteFiles.has(f) &&
+        !f.includes("-schema.")
+    )
     .sort();
 
   if (paletteFiles.length !== 45) {

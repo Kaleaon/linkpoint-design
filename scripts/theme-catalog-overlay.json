@@ -1314,16 +1314,13 @@
         "pipboy",
         "pipboy_amber",
         "vaporwave",
-        "retro_os",
-        "noir",
         "metro",
         "metro_cyan",
         "metro_zune",
         "metro_magenta",
         "material_design_dark",
         "liquid_glass_dark",
-        "aurora",
-        "slatec"
+        "aurora"
       ]
     },
     {
@@ -1332,13 +1329,8 @@
         "lcars",
         "lcars_blue",
         "lcars_tng",
-        "amber",
-        "royalb",
-        "forest",
-        "crimson",
         "stargate_atlantis",
         "stargate_sg1",
-        "cassette",
         "vaulttec"
       ]
     },
@@ -1355,7 +1347,13 @@
         "charcoal",
         "slateg",
         "rose",
-        "burgundy"
+        "burgundy",
+        "amber",
+        "royalb",
+        "forest",
+        "crimson",
+        "noir",
+        "slatec"
       ]
     },
     {
@@ -1369,7 +1367,9 @@
         "material_design",
         "liquid_glass",
         "bauhaus",
-        "midcentury"
+        "midcentury",
+        "retro_os",
+        "cassette"
       ]
     }
   ]

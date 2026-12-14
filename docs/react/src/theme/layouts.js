@@ -137,7 +137,7 @@ export const LAYOUTS = {
       tls: ".01em",
     },
     look: {
-      card: "soft",
+      card: "bevel",
       head: "stack",
       seg: "fill",
       chips: true,
@@ -209,7 +209,7 @@ export const LAYOUTS = {
       tls: ".06em",
     },
     look: {
-      card: "soft",
+      card: "gloss",
       head: "stack",
       seg: "fill",
       chips: true,
@@ -281,7 +281,7 @@ export const LAYOUTS = {
       tls: ".04em",
     },
     look: {
-      card: "soft",
+      card: "frosted",
       head: "stack",
       seg: "fill",
       chips: true,

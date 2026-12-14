@@ -38,6 +38,7 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
+        exclude: ^docs/.*-schema\.v\d+\.json$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
 

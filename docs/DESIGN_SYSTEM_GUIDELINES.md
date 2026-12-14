@@ -4,7 +4,7 @@ This document establishes **Ktheme / linkpoint-design** as the primary source of
 
 ## 1. Unified Color Palettes (45 Presets)
 
-The Ktheme design system defines 45 standardized color palette presets grouped into four families:
+The Ktheme design system defines 45 standardized color palette presets grouped into four families derived deterministically from `docs/*.json` metadata (`darkMode: false` → **DAYLIGHT**; `darkMode: true` with `effects.metallic.enabled: true` → **METAL & JEWEL**; dark non-metallic palettes with canonical console/sci-fi tags → **CONSOLE & AMBER**; remaining dark non-metallic palettes → **TERMINAL & NEON**):
 
 1. **TERMINAL & NEON**
 
@@ -12,34 +12,28 @@ The Ktheme design system defines 45 standardized color palette presets grouped i
    - `pipboy` (Pip-Boy Phosphor): Wrist-terminal monochrome green phosphor on black-green.
    - `pipboy-amber` (Pip-Boy Amber): The amber phosphor variant of the wrist terminal.
    - `vaporwave` (Vaporwave): Sunset-grid retro-future: hot pink and cyan over deep purple.
-   - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
-   - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
    - `windows-phone-metro` (Windows Phone Metro): Flat single-accent cyan on pure black (`#000000`), 0px sharp corners, zero drop shadows.
-   - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
-   - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
    - `metro-cyan` (Metro Cyan): Vivid single-accent cyan tiles on pure black (`#000000`) with neutral greys and zero drop shadows.
    - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on pure black (`#000000`) with neutral greys and zero drop shadows.
    - `metro-magenta` (Metro Magenta): Windows Phone magenta on pitch black (`#000000`) with sharp corners and zero drop shadows.
    - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
    - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
+   - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
 
 2. **CONSOLE & AMBER**
 
    - `lcars` (LCARS Amber): Amber, mauve, and lilac on pure black (`#000000`) void with flat opaque structural bars.
    - `lcars-blue` (LCARS Okuda Blue): Okuda ice blue, pale purple, and gold on pure black (`#000000`) void with flat opaque structural bars.
-   - `midnight-amber` (Midnight Amber): Golden amber on midnight navy.
-   - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
-   - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
-   - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
-   - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
-   - `vault-tec` (Vault-Tec): Vault blue and safety yellow: corporate post-apocalypse.
    - `lcars-tng` (LCARS — TNG): Canonical TNG Okuda palette on pure black.
    - `stargate-atlantis` (Stargate Atlantis): Atlantean blue glass and bronze.
    - `stargate-sg1` (Stargate SG-1): Iris-bronze and event-horizon teal.
+   - `vault-tec` (Vault-Tec): Vault blue and safety yellow: corporate post-apocalypse.
 
 3. **METAL & JEWEL**
 
    - `navy-gold` (Navy Gold): Metallic gold on deep navy blue.
+   - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
+   - `linkpoint-gold` (Linkpoint Gold): Metallic gold on deep navy obsidian.
    - `art-deco` (Art Deco): Gold hairlines on ivory black.
    - `emerald-silver` (Emerald Silver): Silver on deep emerald green.
    - `royal-silver` (Royal Silver): Royal purple with silver metallic accents.
@@ -48,8 +42,12 @@ The Ktheme design system defines 45 standardized color palette presets grouped i
    - `slate-gunmetal` (Slate Gunmetal): Industrial slate gray with gunmetal accents.
    - `rose-gold` (Rose Gold): Warm rose gold with burgundy undertones.
    - `burgundy-rose-gold` (Burgundy Rose Gold): Rich burgundy with rose gold accents.
-   - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
-   - `linkpoint-gold` (Linkpoint Gold): Metallic gold on deep navy obsidian.
+   - `midnight-amber` (Midnight Amber): Golden amber on midnight navy.
+   - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
+   - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
+   - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
+   - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
+   - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
 
 4. **DAYLIGHT**
    - `frutiger-aero` (Frutiger Aero): Sky blue and nature green (light-first).
@@ -57,12 +55,14 @@ The Ktheme design system defines 45 standardized color palette presets grouped i
    - `art-nouveau` (Art Nouveau): Organic curves and botanical tones (light-first).
    - `calm-clinical` (Calm Clinical): Low-stress healthcare cyan/green (light-first).
    - `solarpunk-civic` (Solarpunk Civic): Daylight green and civic clarity (light-first).
-   - `bauhaus` (Bauhaus): Primary geometry: red, blue and yellow on cream, black rules (light-first).
-   - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
    - `material-design` (Material Design 3): M3 baseline light scheme, seed #6750A4.
    - `liquid-glass` (Liquid Glass): Apple Liquid Glass light, HIG system colours.
+   - `bauhaus` (Bauhaus): Primary geometry: red, blue and yellow on cream, black rules (light-first).
+   - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
+   - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
+   - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
 
-All 45 live palettes in the React and vanilla web clients are registered above as first-class canonical `docs/*.json` presets (including `lcars-blue` and `metro-magenta`), generated into `docs/react/src/theme/palettes.js` and `docs/index.html` by `scripts/generate-theme-catalog.mjs`.
+All 45 live palettes in the React and vanilla web clients are registered above as first-class canonical `docs/*.json` presets (including `lcars-blue` in **CONSOLE & AMBER** and `metro-magenta` in **TERMINAL & NEON**), generated into `docs/react/src/theme/palettes.js` and `docs/index.html` by `scripts/generate-theme-catalog.mjs`.
 
 ---
 
@@ -74,17 +74,17 @@ Ktheme layout variations control geometry, navigation patterns, card treatments,
 | ----------------- | --------- | ------------------- | --------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Metro**         | TILES     | SHARP (`0px`)       | COMPACT         | Flat      | Pivot     | High-contrast Windows Phone Metro / Zune tile navigation on pure-black `#000000` void with flat zero-shadow surfaces, strict `0px` sharp corners, single-accent discipline, live tile badges (>= 4.5:1), and lowercase pivot headers.                                                 |
 | **LCARS**         | SWEEP     | PILLED (`999px`)    | COMPACT         | Cap       | Sweep     | Authentic Michael Okuda LCARS console layout on pure-black `#000000` void with true elliptical elbows (quarter-ellipse outer + quarter-circle inner), flat opaque structural bars, `999px` pill rounding on outer end caps only, and condensed uppercase `Antonio` typography.        |
-| **Frutiger Aero** | TABS      | ROUNDED (`12-18px`) | COMFORTABLE     | Soft      | Stack     | Glossy Aero layout with 12-18px curved corners, comfortable padding, soft translucent panels, and sky/grass horizons.                                                                                                                                                                 |
+| **Frutiger Aero** | TABS      | ROUNDED (`12-18px`) | COMFORTABLE     | Gloss     | Stack     | Glossy Aero layout with 12-18px curved corners, comfortable padding, glossy translucent panels, and sky/grass horizons.                                                                                                                                                               |
 | **Art Deco**      | RAIL      | SHARP (`0px`)       | COMPACT         | Rule      | Rule      | Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing (`.35em`).                                                                                                                                                                         |
 | **Terminal**      | TABS      | SHARP (`4px`)       | STANDARD        | Box       | Stack     | Dense command terminal grid with monospaced typography, tight line heights, and prompt indicators (`>`).                                                                                                                                                                              |
 | **Pip-Boy**       | TABS      | SHARP (`2px`)       | STANDARD        | Box       | Stack     | Wrist-mounted terminal layout with olive hardware bezel separated from a recessed CRT viewport, subtle scanline/phosphor treatment (>=4.5:1 readability), chunky raised bottom selector keys with an unmistakable lit active lamp, monospaced typography, and consistent 2px corners. |
 | **Press**         | TABS      | SHARP (`2px`)       | COMPACT         | Quiet     | Editorial | High-legibility editorial layout with serif body typography, 2px micro-radii, and generous leading for bright sunlight.                                                                                                                                                               |
-| **Modern Glass**  | TABS      | ROUNDED (`14-22px`) | COMFORTABLE     | Soft      | Stack     | Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations.                                                                                                                                                                                        |
+| **Modern Glass**  | TABS      | ROUNDED (`14-22px`) | COMFORTABLE     | Frosted   | Stack     | Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations.                                                                                                                                                                                        |
 | **Material3**     | TABS      | ROUNDED (`12-24px`) | COMFORTABLE     | Tonal     | Stack     | Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic surface tinting.                                                                                                                                                                       |
 | **Cyberpunk**     | RAIL      | SHARP (`0px`)       | COMPACT         | Chamfer   | Sweep     | High-tech dystopian cyberpunk layout with 45° chamfered cuts, wireframe borders, neon accents, and HUD telemetry rails.                                                                                                                                                               |
 | **Swiss Grid**    | RAIL      | SHARP (`0px`)       | COMFORTABLE     | Rule      | Stack     | International Typographic Style: strict column grid, grotesque type, hairline rules, one accent colour, zero rounding.                                                                                                                                                                |
 | **Brutalist**     | TABS      | SHARP (`0px`)       | COMPACT         | Box       | Stack     | Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type with mono display — the structure is the decoration.                                                                                                                                                          |
-| **Skeuomorph**    | TABS      | ROUNDED (`10-18px`) | STANDARD        | Soft      | Stack     | Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press.                                                                                                                                                  |
+| **Skeuomorph**    | TABS      | ROUNDED (`10-18px`) | STANDARD        | Bevel     | Stack     | Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and opaque beveled physical surfaces that look like things you press.                                                                                                                                        |
 | **Retro OS**      | TABS      | SHARP (`0px`)       | STANDARD        | Box       | Stack     | Windows 98 / Retro OS desktop layout with authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars, modernized ergonomic hit targets, and crisp dotted keyboard focus rings.                                  |
 
 ### 2.1 Canonical Per-Layout Structural Invariants (Palette-Decoupled)
@@ -95,17 +95,17 @@ Each layout variation defines a structural contract — geometry (`rs`, `rp`, `r
 | --------------- | --------- | --------------------------------------- | --------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `metro`         | `TILES`   | `0px / 0px / 0px / 0px`                 | `14px / 2px`          | `flat / pivot / pivot / false`       | High-contrast Windows Phone Metro / Zune layout on pure-black `#000000` void: strict `0px` sharp corners, flat zero-shadow surfaces, single-accent discipline, lowercase `pivot` headers and segmented tabs, live tile badges, `Segoe UI` / `Open Sans`, `0em` tracking.                              |
 | `lcars`         | `SWEEP`   | `999px / 22px / 28px / 0 999px 999px 0` | `10px / 6px`          | `cap / sweep / fill / true`          | Authentic Star Trek LCARS console frame on pure-black `#000000` void: true elliptical elbows with concentric inner curves, flat opaque structural bars, `999px` outer-end-cap-only pill rounding, `cap` cards, `sweep` header, `Nunito Sans` + `Antonio` (`.16em` tracking).                          |
-| `frutiger_aero` | `TABS`    | `12px / 16px / 18px / 12px`             | `14px / 11px`         | `soft / stack / fill / true`         | Translucent frosted `soft` panels (`1px` token border, `12px` backdrop blur, specular top highlight), comfortable padding, Nunito Sans, `.06em` title tracking.                                                                                                                                       |
+| `frutiger_aero` | `TABS`    | `12px / 16px / 18px / 12px`             | `14px / 11px`         | `gloss / stack / fill / true`        | Glossy translucent `gloss` panels (`1px` token border, `6px` light blur, upper-half glossy reflection sheen), comfortable padding, Nunito Sans, `.06em` title tracking.                                                                                                                               |
 | `art_deco`      | `RAIL`    | `0px / 0px / 0px / 0px`                 | `11px / 0px`          | `rule / rule / text / false`         | Zero corner radii, double-ruled centered `rule` header, top-hairline `rule` cards with transparent ground, `1px` bordered sharp action buttons, Jost with `.35em` title tracking.                                                                                                                     |
 | `terminal`      | `TABS`    | `4px / 4px / 8px / 4px`                 | `12px / 9px`          | `box / stack / fill / true`          | Dense monospaced grid (`JetBrains Mono`), `1px` boxed cards with `4px` corners, filled segmented strip, `.26em` title tracking, `>` prompt subtitles.                                                                                                                                                 |
 | `pipboy`        | `TABS`    | `2px / 2px / 2px / 2px`                 | `12px / 10px`         | `box / stack / fill / true`          | Wrist-mounted terminal casing with olive metal bezel, corner screws, side tuning knob, and recessed CRT viewport; subtle scanline/vignette overlay (`>= 4.5:1` readability), chunky raised selector keys with lit active lamp, `2px` corners, `Share Tech Mono` / `JetBrains Mono` (`.1em` tracking). |
-| `modern_glass`  | `TABS`    | `14px / 18px / 22px / 14px`             | `14px / 12px`         | `soft / stack / fill / true`         | Deeper curvature than Frutiger Aero (`14–22px`), `EXPRESSIVE` motion profile, `SF Pro` system stack, `.04em` tracking, translucent `soft` panels (and floating capsule tab bar when paired with Liquid Glass packs).                                                                                  |
+| `modern_glass`  | `TABS`    | `14px / 18px / 22px / 14px`             | `14px / 12px`         | `frosted / stack / fill / true`      | Deeper curvature than Frutiger Aero (`14–22px`), `EXPRESSIVE` motion profile, `SF Pro` system stack, `.04em` tracking, deep `frosted` glass panels (and floating capsule tab bar when paired with Liquid Glass packs).                                                                                |
 | `material3`     | `TABS`    | `12px / 16px / 24px / 999px`            | `14px / 10px`         | `tonal / stack / fill / true`        | Borderless `tonal` surface-container elevation cards (`surf2`), pill navigation indicator radius (`navr: 999px`), `Roboto`, `0em` tracking, `2px` inset accent outline.                                                                                                                               |
 | `cyberpunk`     | `RAIL`    | `0px / 0px / 0px / 0px`                 | `10px / 4px`          | `chamfer / sweep / fill / true`      | `45°` 8px diagonal `chamfer` clip-path cards with `1px` primary wireframe borders, `sweep` telemetry header with `44×44px` action buttons, `EXPRESSIVE` motion, segmented meters, `JetBrains Mono` with `.2em` tracking.                                                                              |
 | `press`         | `TABS`    | `2px / 3px / 6px / 2px`                 | `14px / 0px`          | `quiet / editorial / text / false`   | Editorial `Source Serif 4` body + `Jost` display, `58ch` reading measure, bottom-ruled `quiet` cards on transparent ground, `2px` ink-ruled `editorial` header, micro `2–6px` radii.                                                                                                                  |
 | `swiss`         | `RAIL`    | `0px / 0px / 0px / 0px`                 | `16px / 16px`         | `rule / stack / text / false`        | International Typographic Style: `0px` radii, strict `16px` pad/gap module, left rail, grotesque `Helvetica Neue`, hairline `rule` cards, underlined `text` tabs, no decorative chips.                                                                                                                |
 | `brutalist`     | `TABS`    | `0px / 0px / 0px / 0px`                 | `8px / 4px`           | `box / stack / text / false`         | Raw web brutalism: `0px` radii, compact `8px/4px` grid, hard `1px` boxed cards and `1px` bordered action buttons, zero shadows, `Arial` body + `Courier New` display.                                                                                                                                 |
-| `skeuomorph`    | `TABS`    | `10px / 12px / 18px / 8px`              | `12px / 8px`          | `soft / stack / fill / true`         | Pre-flat tactile mobile chrome: `10–18px` rounded corners, elevated `soft` physical cards with specular top edge, filled segmented controls, `Helvetica Neue`, `.01em` tracking.                                                                                                                      |
+| `skeuomorph`    | `TABS`    | `10px / 12px / 18px / 8px`              | `12px / 8px`          | `bevel / stack / fill / true`        | Pre-flat tactile mobile chrome: `10–18px` rounded corners, opaque `bevel` physical cards with directional bevel shadow and zero backdrop blur, filled segmented controls, `Helvetica Neue`, `.01em` tracking.                                                                                         |
 | `retro_os`      | `TABS`    | `0px / 0px / 0px / 0px`                 | `12px / 8px`          | `box / stack / fill / true`          | Windows 98 / Retro OS desktop chrome: directional 3D bevels (light top/left, dark bottom/right; inverted inset when active/pressed), classic navy title bars, `0px` sharp corners, modernized ergonomic hit targets, crisp dotted focus rings, `Tahoma` / `Segoe UI` (`.04em` tracking).              |
 
 ---

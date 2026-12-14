@@ -2,7 +2,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
-import { NAV_ALL, HEAD } from "../data/content.js";
+import { NAV_ALL, NAV_ALL_IDS, HEAD } from "../data/content.js";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import {
@@ -119,7 +119,9 @@ export default function ConsoleFrame() {
   const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
   const tick = useTelemetryTick();
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
-  const railSubCount = NAV_ALL.some((n) => navActive(state.screen, n.id))
+  const railSubCount = NAV_ALL.some((n) =>
+    navActive(state.screen, n.id, NAV_ALL_IDS)
+  )
     ? (CSUB[state.screen] || []).length
     : 0;
   const railFit = fitRailHeights(
@@ -746,7 +748,7 @@ function buildConsoleNav({
         )
       : "background var(--ktheme-motion-duration-fast, 150ms) var(--ktheme-motion-easing, cubic-bezier(0.25, 0.1, 0.25, 1.0))";
   const items = NAV_ALL.map((n, i) => {
-    const on = navActive(state.screen, n.id);
+    const on = navActive(state.screen, n.id, NAV_ALL_IDS);
     const bg =
       state.cFlash === n.id ? V.priC : on ? V.pri : tint[i % tint.length];
     return {
