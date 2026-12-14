@@ -320,6 +320,45 @@ export default function Outfits() {
             RESET SKELETON
           </KInteractive>
         </div>
+        {/* D647 (C.18): wearable save is an acknowledged pipeline —
+            partial failure names the orphan risk and retry reuses the
+            same save instead of blindly re-creating a duplicate. */}
+        <div
+          role="status"
+          style={{
+            padding: "10px 12px",
+            background: V.surf2,
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            font: "400 12px/1.45 " + t.font,
+            color: V.ink2,
+          }}
+        >
+          <strong style={{ color: V.ink }}>Wearable save · Jacket — PARTIAL.</strong>{" "}
+          Created ✓ · Uploaded ✓ · Inventory update unconfirmed — the new
+          wearable may exist without being worn. Retry reuses this save; it
+          will not create a duplicate.
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
+            <KInteractive
+              label="Retry same wearable save"
+              onClick={() =>
+                actions.notify("Retrying the same wearable save — no duplicate created")
+              }
+              style={chipBtn(true)}
+            >
+              RETRY SAME SAVE
+            </KInteractive>
+            <KInteractive
+              label="Keep wearable draft"
+              onClick={() =>
+                actions.notify("Wearable draft kept; nothing worn yet")
+              }
+              style={chipBtn(false)}
+            >
+              KEEP DRAFT
+            </KInteractive>
+          </div>
+        </div>
       </div>
 
       {/* Sub-view: WORN items */}

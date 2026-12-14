@@ -8199,6 +8199,11 @@ class Component extends DCLogic {
       Outfits: [
         { sub: "WORN", icon: "shirt", title: "Urban Casual v2 (Active)", right: "WORN", body: "12 items · Mesh body, jacket, jeans, boots", actions: [{ label: "EDIT OUTFIT", primary: true, pick: () => this.notify("Editing Urban Casual v2") }] },
         { sub: "WORN", icon: "layers", title: "Worn attachments", right: "8", body: "Jacket, jeans, boots, hair, glasses · 4 HUDs on screen", actions: [{ label: "TAKE OFF ALL", dim: true, pick: () => this.notify("Detached 8 attachments") }] },
+        // D647 (C.18): wearable save is an acknowledged pipeline, not a
+        // toast — each step waits for the grid, a partial failure names
+        // the orphan risk, and retry reuses the same save (never a blind
+        // re-create that would mint a second asset).
+        { sub: "WORN", icon: "save", title: "Wearable save · Jacket", right: "PARTIAL", body: "Created ✓ · Uploaded ✓ · Inventory update unconfirmed — the new wearable may exist without being worn. Retry reuses this save; it will not create a duplicate.", actions: [{ label: "RETRY SAME SAVE", primary: true, pick: () => this.notify("Retrying the same wearable save — no duplicate created") }, { label: "KEEP DRAFT", dim: true, pick: () => this.notify("Wearable draft kept; nothing worn yet") }] },
         { sub: "SAVED", icon: "user-check", title: "Cyberpunk Tactical", right: "SAVED", body: "15 items · Exo-suit, visor, combat boots", actions: [{ label: "WEAR OUTFIT", primary: true, pick: () => this.notify("Wearing Cyberpunk Tactical") }] },
         { sub: "SAVED", icon: "user-check", title: "Formal Eveningwear", right: "SAVED", body: "8 items · Tuxedo, dress shoes, watch", actions: [{ label: "WEAR OUTFIT", pick: () => this.notify("Wearing Formal Eveningwear") }] },
         { sub: "SAVED", icon: "folder-archive", title: "Beach & Swimwear", right: "SAVED", body: "5 items · Boardshorts, sunglasses, sandals", actions: [{ label: "WEAR OUTFIT", pick: () => this.notify("Wearing Beach & Swimwear") }] },

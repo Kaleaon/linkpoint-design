@@ -5799,3 +5799,41 @@ Status at D645: Android PR #540 mirrored at contract level
 (Windows local-only), live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+### C.18 Wearable save — acknowledged pipeline, no blind retry (D647)
+
+Source: Linkpoint-Android PR #537 (wearable UDP persistence; six
+save flows unified into one acknowledged pipeline — create →
+upload → inventory update → confirmation, checked current-outfit
+before wear/bake), mirrored at contract level in mirror cycle 566
+(Windows local-only, iOS/macOS/Linux pushed, live wiring owed).
+The retries-idempotency lens: a mutating operation may only be
+retried under a stable operation reference — retrying a create
+blind mints a second asset. Before D647 the design's outfit save
+was a one-tap toast in React and absent in vanilla: no progress,
+no partial state, no orphan warning.
+
+What the design now specifies:
+
+- **Save is a pipeline with named steps.** Both renderers carry a
+  wearable-save card on Outfits showing each acknowledged step
+  (Created ✓ · Uploaded ✓ · Inventory update unconfirmed), so
+  progress is the grid's confirmation, not a spinner's promise.
+- **Partial failure says what may exist.** An unconfirmed update
+  reads PARTIAL and warns the new wearable may exist without
+  being worn — an orphan is named, never silently evicted or
+  presented as saved. Confirmation timeout is its own state,
+  distinct from failure (C.17's state distinction).
+- **Retry reuses the same save.** RETRY SAME SAVE resumes the
+  existing operation reference; it never re-creates. KEEP DRAFT
+  parks the work without wearing anything. Both actions meet
+  the 44px floor in React; vanilla carries the same card/actions.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show per-step acknowledgement, PARTIAL/orphan copy on unconfirmed
+updates, retry bound to the original save (no duplicate asset),
+and no synthetic ids or unknown-type defaults reaching the UI;
+re-queue any drift. Status at D647: Android PR #537 mirrored at
+contract level (Windows local-only), live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.
