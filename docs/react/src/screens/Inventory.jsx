@@ -23,6 +23,8 @@ export default function Inventory() {
 
   const timerRef = useRef(null);
   const isLongPressRef = useRef(false);
+  const [viewMode, setViewMode] = useState("list");
+  const isGrid = viewMode === "grid";
 
   const isLoading = state?.cond === "loading";
 
@@ -114,6 +116,28 @@ export default function Inventory() {
     } else {
       actions.notify(n.name + " — OPEN");
     }
+  };
+
+  const toggleViewMode = () => {
+    setViewMode((m) => (m === "grid" ? "list" : "grid"));
+  };
+
+  const handleRecentClick = (recentLabel) => {
+    const normalized = recentLabel.toLowerCase();
+    const match = rawItems.find(
+      (item) =>
+        !INVENTORY_FOLDERS.includes(item.name) &&
+        (item.name.toLowerCase().includes(normalized) ||
+          normalized
+            .split(/\s+/)
+            .some(
+              (word) =>
+                word.length > 3 && item.name.toLowerCase().includes(word)
+            ))
+    );
+    const targetName = match ? match.name : recentLabel;
+    actions.setInvFilterQuery(targetName);
+    actions.notify(targetName + " — OPEN");
   };
 
   const hasSelected = (state.invSelected || []).length > 0;
@@ -210,16 +234,29 @@ export default function Inventory() {
           <Icon name="check-square" size={17} />
         </div>
         <div
+          onClick={toggleViewMode}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleViewMode();
+            }
+          }}
           style={{
             width: "44px",
             height: "44px",
-            border: "1px solid " + V.outv,
+            border: "1px solid " + (isGrid ? V.pri : V.outv),
             borderRadius: V.rs,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: V.pri,
+            color: isGrid ? V.onpri : V.pri,
+            background: isGrid ? V.pri : "transparent",
+            cursor: "pointer",
           }}
+          role="button"
+          aria-label={isGrid ? "Switch to list view" : "Switch to grid view"}
+          aria-pressed={isGrid}
+          tabIndex={0}
         >
           <Icon name="layout-grid" size={17} />
         </div>
@@ -227,11 +264,30 @@ export default function Inventory() {
 
       <div style={invRecentStyle}>
         {INVENTORY_RECENTS.map((ir) => (
-          <div key={ir} style={{ flex: "none", width: "62px" }}>
+          <KInteractive
+            key={ir}
+            as="button"
+            onClick={() => handleRecentClick(ir)}
+            label={`Open recent item ${ir}`}
+            style={{
+              flex: "none",
+              width: "62px",
+              minHeight: "62px",
+              padding: 0,
+              border: "none",
+              background: "transparent",
+              textAlign: "left",
+              cursor: "pointer",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
             <div
               style={{
+                width: "62px",
                 height: "62px",
                 border: "1px solid " + V.outv,
+                borderRadius: V.rs,
                 background:
                   "repeating-linear-gradient(135deg, var(--md-sys-color-surface-variant, var(--ktheme-surf2)) 0 6px, var(--md-sys-color-surface, var(--ktheme-surf)) 6px 12px)",
               }}
@@ -244,16 +300,18 @@ export default function Inventory() {
                 overflow: "hidden",
                 whiteSpace: "nowrap",
                 textOverflow: "ellipsis",
+                width: "100%",
               }}
             >
               {ir}
             </div>
-          </div>
+          </KInteractive>
         ))}
       </div>
 
       <ScreenContainer
         id="inventory-results-tree"
+        data-view-mode={viewMode}
         padding={0}
         gap={bleed ? C.gap + "px" : 0}
         style={{
@@ -337,6 +395,118 @@ export default function Inventory() {
             }}
           >
             No inventory items match '{(state.invFilterQuery || "").trim()}'
+          </div>
+        ) : isGrid ? (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
+              gap: "8px",
+              padding: bleed ? "8px 10px" : "8px 16px",
+              alignContent: "start",
+            }}
+          >
+            {nodes.map((n) => (
+              <KInteractive
+                key={n.name}
+                onClick={() => handleRowClick(n)}
+                onPointerDown={() => handlePointerDown(n)}
+                onPointerUp={handlePointerUpOrLeave}
+                onPointerLeave={handlePointerUpOrLeave}
+                label={n.name}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  minHeight: "88px",
+                  padding: "10px",
+                  border: "1px solid " + (n.isSelected ? V.pri : V.outv),
+                  borderRadius: V.rs,
+                  background: n.isSelected ? V.priC : V.surf,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleRowClick(n);
+                  }
+                }}
+                role="button"
+                aria-label={n.name}
+                tabIndex={0}
+              >
+                <div
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "6px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    {state.invSelectMode && !n.isFolder && (
+                      <Icon
+                        name={n.isSelected ? "check-square" : "square"}
+                        size={15}
+                        style={{
+                          color: n.isSelected ? V.onpriC : V.pri,
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                    <Icon
+                      name={n.icon}
+                      size={18}
+                      style={{
+                        color: n.isSelected ? V.onpriC : V.sec2,
+                        flexShrink: 0,
+                      }}
+                    />
+                  </div>
+                  {n.isFolder ? (
+                    <Icon
+                      name={n.chev}
+                      size={14}
+                      style={{
+                        color: n.isSelected ? V.onpriC : V.pri,
+                        flexShrink: 0,
+                      }}
+                    />
+                  ) : n.ver ? (
+                    <span
+                      style={{
+                        font: "400 10px/1 " + t.font,
+                        color: n.isSelected ? V.onpriC : V.ink2,
+                      }}
+                    >
+                      {n.ver}
+                    </span>
+                  ) : null}
+                </div>
+                <span
+                  style={{
+                    width: "100%",
+                    font: "500 12px/1.25 " + t.font,
+                    color: n.isSelected ? V.onpriC : V.ink,
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {n.name}
+                </span>
+              </KInteractive>
+            ))}
           </div>
         ) : (
           nodes.map((n) => {

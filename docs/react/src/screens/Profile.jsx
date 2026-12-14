@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { PROFILE_BLOCKS } from "../data/content.js";
@@ -15,6 +16,113 @@ export default function Profile() {
     actions: { startIm, notify },
   } = useApp();
   const { LK } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const menuContainerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const itemRefs = useRef([]);
+
+  const residentName = state.chip || "Nyx Vaher";
+  const residentHandle = residentName.toLowerCase().replace(/\s+/g, ".");
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (menuOpen) {
+      itemRefs.current[0]?.focus();
+    }
+  }, [menuOpen]);
+
+  const handleMute = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    setMenuOpen(false);
+    notify(
+      nextMuted
+        ? `Muted resident: ${residentName}`
+        : `Unmuted resident: ${residentName}`
+    );
+  };
+
+  const handleCopyName = () => {
+    setMenuOpen(false);
+    if (navigator?.clipboard?.writeText) {
+      Promise.resolve(navigator.clipboard.writeText(residentName)).catch(
+        () => {}
+      );
+    }
+    notify(`Copied name: ${residentName}`);
+  };
+
+  const handleReport = () => {
+    setMenuOpen(false);
+    notify(`Reported resident: ${residentName}`);
+  };
+
+  const menuItems = [
+    {
+      id: "mute",
+      label: isMuted ? "Unmute Resident" : "Mute Resident",
+      icon: isMuted ? "volume-2" : "volume-x",
+      onSelect: handleMute,
+      danger: false,
+    },
+    {
+      id: "copy",
+      label: "Copy Name",
+      icon: "copy",
+      onSelect: handleCopyName,
+      danger: false,
+    },
+    {
+      id: "report",
+      label: "Report Resident",
+      icon: "flag",
+      onSelect: handleReport,
+      danger: true,
+    },
+  ];
+
+  const handleMenuKeyDown = (e, idx) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      itemRefs.current[(idx + 1) % menuItems.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      itemRefs.current[
+        (idx - 1 + menuItems.length) % menuItems.length
+      ]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      itemRefs.current[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      itemRefs.current[menuItems.length - 1]?.focus();
+    }
+  };
+
   return (
     <ScreenContainer padding={0}>
       <div
@@ -62,7 +170,7 @@ export default function Profile() {
               font: "600 17px/1.2 var(--ktheme-font, system-ui, sans-serif)",
             }}
           >
-            Nyx Vaher
+            {residentName}
           </Heading>
           <div
             style={{
@@ -71,7 +179,7 @@ export default function Profile() {
               marginTop: "4px",
             }}
           >
-            nyx.vaher · online · Da Boom
+            {residentHandle} · online · Da Boom
           </div>
         </div>
       </div>
@@ -80,7 +188,7 @@ export default function Profile() {
           primary
           flex={1}
           aria-label="Send IM"
-          onClick={() => startIm("Nyx Vaher")}
+          onClick={() => startIm(residentName)}
         >
           <Icon name="message-square" size={16} />
           IM
@@ -88,18 +196,94 @@ export default function Profile() {
         <ActionButton
           flex={1}
           aria-label="Offer Teleport"
-          onClick={() => notify("Nyx Vaher — TELEPORT OFFER SENT")}
+          onClick={() => notify(`${residentName} — TELEPORT OFFER SENT`)}
         >
           <Icon name="zap" size={16} />
           OFFER TP
         </ActionButton>
-        <ActionButton
-          aria-label="More options"
-          onClick={() => notify("Nyx Vaher — MORE OPTIONS")}
-          style={{ width: "44px", padding: 0 }}
-        >
-          <Icon name="more-horizontal" size={18} />
-        </ActionButton>
+        <div ref={menuContainerRef} style={{ position: "relative" }}>
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label="More options"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            style={{
+              width: "44px",
+              height: "44px",
+              border:
+                "1px solid " +
+                (menuOpen ? "var(--ktheme-pri)" : "var(--ktheme-outv)"),
+              borderRadius: "var(--ktheme-rs)",
+              background: menuOpen ? "var(--ktheme-surf2)" : "transparent",
+              color: "var(--ktheme-ink)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              padding: 0,
+            }}
+          >
+            <Icon name="more-horizontal" size={18} />
+          </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              aria-label={`More options for ${residentName}`}
+              style={{
+                position: "absolute",
+                top: "calc(100% + 6px)",
+                right: 0,
+                minWidth: "184px",
+                background: "var(--ktheme-surf)",
+                border: "1px solid var(--ktheme-outv)",
+                borderRadius: "var(--ktheme-rs)",
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.35)",
+                zIndex: 20,
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+              }}
+            >
+              {menuItems.map((item, idx) => (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="menuitem"
+                  onClick={item.onSelect}
+                  onKeyDown={(e) => handleMenuKeyDown(e, idx)}
+                  style={{
+                    minHeight: "44px",
+                    padding: "0 12px",
+                    border: "none",
+                    borderBottom:
+                      idx < menuItems.length - 1
+                        ? "1px solid var(--ktheme-outv)"
+                        : "none",
+                    background: "transparent",
+                    color: item.danger
+                      ? "var(--ktheme-err, var(--err))"
+                      : "var(--ktheme-ink)",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    font: "500 12px/1 var(--ktheme-font, system-ui, sans-serif)",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    width: "100%",
+                  }}
+                >
+                  <Icon name={item.icon} size={15} />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <div
         style={{

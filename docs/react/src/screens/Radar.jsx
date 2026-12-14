@@ -106,7 +106,8 @@ export default function Radar() {
             } else {
               switch (label) {
                 case "PROFILE":
-                  actions.openSearch("Radar", "SEARCH");
+                  actions.setChip(name);
+                  actions.setScreen("Profile");
                   break;
                 case "IM":
                   actions.startIm(name);
@@ -115,7 +116,7 @@ export default function Radar() {
                   actions.notify("Tracking avatar: " + name);
                   break;
                 case "TELEPORT TO":
-                  actions.teleportToRegion(name);
+                  actions.teleportToAvatar(name);
                   break;
                 default:
                   actions.notify(label + " — " + name);
