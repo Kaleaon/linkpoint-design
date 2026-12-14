@@ -1322,7 +1322,6 @@ async function taskPaletteCheck() {
   const palettesPath = path.join(cwd, "docs/react/src/theme/palettes.js");
   if (fs.existsSync(palettesPath)) {
     try {
-      const { pathToFileURL } = await import("node:url");
       const { PALETTES } = await import(pathToFileURL(palettesPath).href);
       loadedRuntimePalettes = PALETTES;
 

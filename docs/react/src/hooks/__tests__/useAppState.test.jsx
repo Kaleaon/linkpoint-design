@@ -217,13 +217,13 @@ describe("useAppState hook - cycleLayout canonical keys", () => {
     expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[0]);
   });
 
-  it("normalizes legacy aliases before advancing to the next canonical layout", () => {
+  it("normalizes legacy aliases on setLayout and advances to the next canonical layout", () => {
     const { result } = renderHook(() => useAppState());
 
     act(() => {
       result.current.actions.setLayout("sweep");
     });
-    expect(result.current.state.layout).toBe("sweep");
+    expect(result.current.state.layout).toBe("lcars");
 
     act(() => {
       result.current.actions.cycleLayout();
@@ -231,15 +231,17 @@ describe("useAppState hook - cycleLayout canonical keys", () => {
     expect(result.current.state.layout).toBe("metro");
   });
 
-  it("safely selects the first canonical layout when current layout is unknown", () => {
+  it("rejects unknown layout keys on setLayout and continues cycling canonical layouts", () => {
     const { result } = renderHook(() => useAppState());
 
     act(() => {
       result.current.actions.setLayout("unknown_layout_key");
     });
+    expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[0]);
+
     act(() => {
       result.current.actions.cycleLayout();
     });
-    expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[0]);
+    expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[1]);
   });
 });

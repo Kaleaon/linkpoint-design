@@ -3,6 +3,8 @@ import {
   EventBus,
   intentReducer,
   EVENT_BUS_CHANNEL_NAME,
+  normalizeLayoutKey,
+  normalizePaletteKey,
 } from "../../../shared/eventBus.js";
 
 function createMockBroadcastChannelRegistry() {
@@ -355,5 +357,80 @@ describe("intentReducer Unit Tests", () => {
       payload: { layouts: ["terminal", "pipboy", "retro_os"] },
     });
     expect(nextState.layout).toBe("pipboy");
+  });
+
+  it("normalizes hyphenated Ktheme IDs and legacy aliases in themeRegistry helpers", () => {
+    expect(normalizeLayoutKey("retro-os")).toBe("retro_os");
+    expect(normalizeLayoutKey("frutiger-aero")).toBe("frutiger_aero");
+    expect(normalizeLayoutKey("art-deco")).toBe("art_deco");
+    expect(normalizeLayoutKey("modern-glass")).toBe("modern_glass");
+    expect(normalizeLayoutKey("sweep")).toBe("lcars");
+    expect(normalizeLayoutKey("tiles")).toBe("metro");
+    expect(normalizeLayoutKey("nonexistent_theme")).toBeNull();
+    expect(normalizeLayoutKey("toString")).toBeNull();
+    expect(normalizeLayoutKey("__proto__")).toBeNull();
+    expect(normalizeLayoutKey(null)).toBeNull();
+
+    expect(normalizePaletteKey("pipboy-amber")).toBe("pipboy_amber");
+    expect(normalizePaletteKey("retro-os")).toBe("retro_os");
+    expect(normalizePaletteKey("ink-terminal-modern")).toBe("ink");
+    expect(normalizePaletteKey("midnight-amber")).toBe("amber");
+    expect(normalizePaletteKey("liquid-glass-dark")).toBe("liquid_glass_dark");
+    expect(normalizePaletteKey("nonexistent_theme")).toBeNull();
+    expect(normalizePaletteKey("constructor")).toBeNull();
+    expect(normalizePaletteKey("")).toBeNull();
+  });
+
+  it("normalizes hyphenated Ktheme IDs in intentReducer for SET_LAYOUT and SET_PALETTE", () => {
+    const layoutState = intentReducer(initialState, {
+      type: "SET_LAYOUT",
+      payload: { layout: "retro-os" },
+    });
+    expect(layoutState.layout).toBe("retro_os");
+
+    const paletteState = intentReducer(layoutState, {
+      type: "SET_PALETTE",
+      payload: { palette: "pipboy-amber" },
+    });
+    expect(paletteState.palette).toBe("pipboy_amber");
+    expect(paletteState.customTheme.active).toBe(false);
+  });
+
+  it("rejects unknown or malformed layout and palette keys and returns unchanged state", () => {
+    const badLayout = intentReducer(initialState, {
+      type: "SET_LAYOUT",
+      payload: { layout: "nonexistent_theme" },
+    });
+    expect(badLayout).toBe(initialState);
+
+    const badPalette = intentReducer(initialState, {
+      type: "SET_PALETTE",
+      payload: { palette: "nonexistent_theme" },
+    });
+    expect(badPalette).toBe(initialState);
+
+    const badCycleLayout = intentReducer(initialState, {
+      type: "CYCLE_LAYOUT",
+      payload: { layout: "nonexistent_theme" },
+    });
+    expect(badCycleLayout).toBe(initialState);
+
+    const badCyclePalette = intentReducer(initialState, {
+      type: "CYCLE_PALETTE",
+      payload: { palette: "nonexistent_theme" },
+    });
+    expect(badCyclePalette).toBe(initialState);
+
+    const badCycleList = intentReducer(initialState, {
+      type: "CYCLE_PALETTE",
+      payload: { palettes: ["bad_one", "bad_two"] },
+    });
+    expect(badCycleList).toBe(initialState);
+
+    const badReset = intentReducer(initialState, {
+      type: "RESET_THEME",
+      payload: { palette: "nonexistent_theme" },
+    });
+    expect(badReset).toBe(initialState);
   });
 });

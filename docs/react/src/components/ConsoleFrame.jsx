@@ -4,7 +4,7 @@ import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { NAV_ALL, NAV_ALL_IDS, HEAD } from "../data/content.js";
 import { resolveLayout } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { resolvePalette } from "../theme/palettes.js";
 import {
   CBTN,
   CSUB,
@@ -174,7 +174,7 @@ export default function ConsoleFrame() {
     zIndex: 2,
   };
   const L = resolveLayout(state.layout);
-  const P = PALETTES[state.palette] || PALETTES.lcars;
+  const P = resolvePalette(state.palette);
   const headMap = HEAD(L.name, P.name, {
     cleared: state.cacheCleared,
     limit: state.prefs.cacheLimit,
@@ -954,7 +954,7 @@ function ConsoleScene() {
     transform: "translateY(" + par.y.toFixed(1) + "px)",
     transition: parallaxTransition,
   };
-  const palLight = !!(PALETTES[state.palette] || {}).light;
+  const palLight = !!resolvePalette(state.palette).light;
   // The console scene has one readout strip, so 3D View's CAM/GFX sub-views swap
   // what it reports rather than adding a second strip to the LCARS frame.
   const regionRead =

@@ -1,5 +1,5 @@
 import { resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
-import { PALETTES } from "./palettes.js";
+import { resolvePalette } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
 import { lum, pickInk, ratio } from "./color.js";
 
@@ -95,7 +95,7 @@ export const DEFAULT_TYPOGRAPHY = buildTypographyTokens(
 // Resolves static visual design tokens (V, t, pad, LK, ink, typography, contrastAudit)
 export function computeThemeTokens(state) {
   const L = resolveLayout(state.layout);
-  const base = PALETTES[state.palette] || PALETTES.ink;
+  const base = resolvePalette(state.palette);
   const isLargeType = Boolean(state?.toggles?.largeType);
   const P = state.customTheme?.active
     ? {

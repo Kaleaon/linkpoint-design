@@ -3,13 +3,15 @@ import {
   EventBus,
   intentReducer,
   THEME_INTENT_TYPES,
+  normalizeLayoutKey,
+  normalizePaletteKey,
 } from "../../../shared/eventBus.js";
 import {
   LAYOUTS,
   PRIMARY_LAYOUT_KEYS,
-  LAYOUT_ALIASES,
+  resolveLayout,
 } from "../theme/layouts.js";
-import { PALETTES } from "../theme/palettes.js";
+import { PALETTES, resolvePalette } from "../theme/palettes.js";
 import {
   DEVICES,
   FLOATERS,
@@ -815,8 +817,8 @@ export function useAppState() {
 
   // ---- derived lookups (T()/D()/navMode()) -------------------------------
   const T = useCallback(() => {
-    const L = LAYOUTS[layout],
-      P = PALETTES[palette];
+    const L = resolveLayout(layout),
+      P = resolvePalette(palette);
     return {
       name: L.name + " / " + P.name,
       nav: L.nav,
@@ -1939,39 +1941,66 @@ export function useAppState() {
       intentEvent.type === "SET_PALETTE" ||
       intentEvent.type === "CYCLE_PALETTE"
     ) {
-      let targetPalette = rawPayload.palette || rawPayload.key;
+      const rawPalette = rawPayload.palette || rawPayload.key;
+      let targetPalette =
+        rawPalette !== undefined && rawPalette !== null && rawPalette !== ""
+          ? normalizePaletteKey(rawPalette)
+          : null;
+      if (
+        rawPalette !== undefined &&
+        rawPalette !== null &&
+        rawPalette !== "" &&
+        !targetPalette
+      ) {
+        return;
+      }
       if (
         !targetPalette &&
         intentEvent.type === "CYCLE_PALETTE" &&
         Array.isArray(rawPayload.palettes) &&
         rawPayload.palettes.length > 0
       ) {
-        const idx = rawPayload.palettes.indexOf(current.palette);
-        targetPalette =
-          rawPayload.palettes[(idx + 1) % rawPayload.palettes.length];
+        const validPalettes = rawPayload.palettes
+          .map(normalizePaletteKey)
+          .filter(Boolean);
+        if (validPalettes.length === 0) return;
+        const currentPalette = normalizePaletteKey(current.palette);
+        const idx = validPalettes.indexOf(currentPalette);
+        targetPalette = validPalettes[(idx + 1) % validPalettes.length];
       } else if (!targetPalette && intentEvent.type === "CYCLE_PALETTE") {
         const ks = Object.keys(PALETTES);
-        targetPalette = ks[(ks.indexOf(current.palette) + 1) % ks.length];
+        const currentPalette = normalizePaletteKey(current.palette);
+        targetPalette = ks[(ks.indexOf(currentPalette) + 1) % ks.length];
       }
-      if (targetPalette && PALETTES[targetPalette] && !rawPayload.customTheme) {
+      if (!targetPalette) return;
+      if (PALETTES[targetPalette] && !rawPayload.customTheme) {
         normalizedPayload = {
           ...rawPayload,
           palette: targetPalette,
           customTheme: themeFromPalette(PALETTES[targetPalette]),
         };
+      } else {
+        normalizedPayload = {
+          ...rawPayload,
+          palette: targetPalette,
+        };
       }
     } else if (intentEvent.type === "RESET_THEME") {
-      const targetPalette =
-        typeof rawPayload.palette === "string" && PALETTES[rawPayload.palette]
-          ? rawPayload.palette
-          : current.palette;
+      let targetPalette = current.palette;
+      if (
+        rawPayload.palette !== undefined &&
+        rawPayload.palette !== null &&
+        rawPayload.palette !== ""
+      ) {
+        const normalized = normalizePaletteKey(rawPayload.palette);
+        if (!normalized) return;
+        targetPalette = normalized;
+      }
       if (!rawPayload.customTheme) {
         normalizedPayload = {
           ...rawPayload,
           palette: targetPalette,
-          customTheme: themeFromPalette(
-            PALETTES[targetPalette] || PALETTES.ink
-          ),
+          customTheme: themeFromPalette(resolvePalette(targetPalette)),
         };
       }
     } else if (
@@ -1979,11 +2008,11 @@ export function useAppState() {
       !rawPayload.layout &&
       !Array.isArray(rawPayload.layouts)
     ) {
-      const ks = PRIMARY_LAYOUT_KEYS;
-      const cur = LAYOUT_ALIASES[current.layout] || current.layout;
+      const ks = PRIMARY_LAYOUT_KEYS.filter((k) => LAYOUTS[k]);
+      const currentLayout = normalizeLayoutKey(current.layout);
       normalizedPayload = {
         ...rawPayload,
-        layout: ks[(ks.indexOf(cur) + 1) % ks.length],
+        layout: ks[(ks.indexOf(currentLayout) + 1) % ks.length],
         layouts: ks,
       };
     }
@@ -2096,17 +2125,21 @@ export function useAppState() {
 
   const selectLayout = useCallback(
     (key) => {
-      dispatchIntent("SET_LAYOUT", { layout: key });
+      const canonical = normalizeLayoutKey(key);
+      if (!canonical) return;
+      dispatchIntent("SET_LAYOUT", { layout: canonical });
     },
     [dispatchIntent]
   );
 
   const selectPalette = useCallback(
     (key) => {
+      const canonical = normalizePaletteKey(key);
+      if (!canonical) return;
       dispatchIntent("SET_PALETTE", {
-        palette: key,
-        ...(PALETTES[key]
-          ? { customTheme: themeFromPalette(PALETTES[key]) }
+        palette: canonical,
+        ...(PALETTES[canonical]
+          ? { customTheme: themeFromPalette(PALETTES[canonical]) }
           : {}),
       });
     },
@@ -2132,7 +2165,7 @@ export function useAppState() {
     localStorage.removeItem(THEME_STORAGE_KEY);
     dispatchIntent("RESET_THEME", {
       palette: activePalette,
-      customTheme: themeFromPalette(PALETTES[activePalette] || PALETTES.ink),
+      customTheme: themeFromPalette(resolvePalette(activePalette)),
     });
     notify("Theme reset to the selected colour pack.");
   }, [dispatchIntent, notify]);
@@ -2154,22 +2187,20 @@ export function useAppState() {
   );
 
   const cycleLayout = useCallback(() => {
-    const ks = PRIMARY_LAYOUT_KEYS;
-    const cur =
-      LAYOUT_ALIASES[themeStateRef.current.layout] ||
-      themeStateRef.current.layout;
+    const ks = PRIMARY_LAYOUT_KEYS.filter((k) => LAYOUTS[k]);
+    const cur = normalizeLayoutKey(themeStateRef.current.layout);
     const next = ks[(ks.indexOf(cur) + 1) % ks.length];
     dispatchIntent("CYCLE_LAYOUT", { layout: next, layouts: ks });
   }, [dispatchIntent]);
 
   const cyclePalette = useCallback(() => {
     const ks = Object.keys(PALETTES);
-    const cur = themeStateRef.current.palette;
+    const cur = normalizePaletteKey(themeStateRef.current.palette);
     const next = ks[(ks.indexOf(cur) + 1) % ks.length];
     dispatchIntent("CYCLE_PALETTE", {
       palette: next,
       palettes: ks,
-      customTheme: themeFromPalette(PALETTES[next]),
+      customTheme: themeFromPalette(resolvePalette(next)),
     });
   }, [dispatchIntent]);
 
@@ -2186,112 +2217,8 @@ export function useAppState() {
     }
   }, [title]);
 
-  return {
-    state: {
-      layout,
-      palette,
-      customTheme,
-      device,
-      screen,
-      dialog,
-      dense,
-      tabs,
-      chip,
-      tileOk,
-      invOpen,
-      invSelectMode,
-      invSelected,
-      invMoveModal,
-      invItems,
-      dismissed,
-      pinned,
-      lureState,
-      chatSent,
-      chatTyping,
-      chatTypingWho,
-      toggles,
-      cond,
-      hudOn,
-      hudPos,
-      hudPicker,
-      target,
-      targetPicker,
-      navPeek,
-      cPad,
-      cHeld,
-      cRun,
-      cCam,
-      cHdg,
-      cPitch,
-      cDrag,
-      cEdit,
-      cFlash,
-      cReason,
-      cTog,
-      joystickVector,
-      rMode,
-      paneMode,
-      rOpen,
-      rMenu,
-      cDock,
-      flOpen,
-      flMin,
-      flShade,
-      flRect,
-      flZ,
-      menu,
-      storedAccounts,
-      selectedAccountId,
-      loginAvatarName,
-      loginPassword,
-      loginMode,
-      loginGrid,
-      loginBusy,
-      loginError,
-      customGrids,
-      addGrid,
-      addGridName,
-      addGridHost,
-      searchFrom,
-      searchTab,
-      searchQuery,
-      searchState,
-      reconnecting,
-      toast,
-      announcement,
-      invFilterQuery,
-      offlineRunning,
-      offlineUser,
-      offlineAccountModal,
-      offlineAccountFirstName,
-      offlineAccountLastName,
-      offlineAccountPassword,
-      oarFile,
-      oarRegionName,
-      oarCoords,
-      oarPrims,
-      assetName,
-      assetType,
-      localAssets,
-      offlineCacheSize,
-      consoleLevel,
-      consoleQuery,
-      consoleAutoscroll,
-      consoleLogs,
-      prefs,
-      cacheCleared,
-      camPreset,
-      lindenBalance,
-      exchangeRate,
-      lastSyncedAt,
-      recoveryState,
-      reconnectAttempts,
-      nextRetryDelay,
-      asyncQueryState,
-      title,
-      screenTitle,
-    },
-    actions: {
+  const actions = useMemo(
+    () => ({
       setLayout: selectLayout,
       setPalette: selectPalette,
       setThemeColor,
@@ -2433,7 +2360,226 @@ export function useAppState() {
       addDiagnosticLog,
       emitRecoveryEvent,
       subscribeRecoveryEvent,
+    }),
+    [
+      selectLayout,
+      selectPalette,
+      setThemeColor,
+      renameTheme,
+      saveTheme,
+      resetTheme,
+      importTheme,
+      downloadTheme,
+      shareTheme,
+      screenPick,
+      returnFromOverlay,
+      allGrids,
+      openAddGrid,
+      cancelAddGrid,
+      saveCustomGrid,
+      setTab,
+      setChip,
+      setTileOk,
+      toggleInvFolder,
+      toggleInvSelectMode,
+      toggleInvSelectedItem,
+      invLongPressItem,
+      invWearSelected,
+      invOpenMoveModal,
+      invCloseMoveModal,
+      invMoveSelected,
+      invDeleteSelected,
+      dismiss,
+      toggleSetting,
+      pin,
+      respondLure,
+      sendChat,
+      teleportToRegion,
+      teleportToAvatar,
+      savePreferences,
+      saveLandmark,
+      cycleLayout,
+      cyclePalette,
+      flR,
+      flDrag,
+      flResize,
+      flMove,
+      flFocus,
+      flToggle,
+      flToggleShade,
+      flClose,
+      hudDrag,
+      hudNudge,
+      toggleHud,
+      cf,
+      cTap,
+      cHold,
+      cPress,
+      sceneDown,
+      sceneMove,
+      sceneUp,
+      orbitCamera,
+      resetCamera,
+      handleJoystickMove,
+      holdStart,
+      holdEnd,
+      endEdit,
+      togglePad,
+      toggleRun,
+      flyUpDown,
+      flyDnDown,
+      flyRelease,
+      addSlot,
+      removeDockSlot,
+      radarTap,
+      radarHold,
+      radarRelease,
+      radarBlipPick,
+      cyclePaneMode,
+      connectLogin,
+      openSearch,
+      searchAdd,
+      startIm,
+      reconnect,
+      notify,
+      announce,
+      selectAccountProfile,
+      saveAccountProfile,
+      removeAccountProfile,
+      setPref,
+      setTelemetryVerbosity,
+      clearCache,
+      clearAllCache,
+      toggleOfflineGrid,
+      saveOfflineAccount,
+      importOarBackup,
+      addLocalAsset,
+      clearOfflineCache,
+      clearConsoleLogs,
+      restoreConsoleLogs,
+      copyConsoleLogs,
+      downloadConsoleLogs,
+      refreshBalance,
+      dispatchIntent,
+      getEventBus,
+      triggerRecovery,
+      attemptReconnection,
+      cancelRecovery,
+      resetRecovery,
+      runAsyncQuery,
+      retryAsyncQuery,
+      addDiagnosticLog,
+      emitRecoveryEvent,
+      subscribeRecoveryEvent,
+    ]
+  );
+
+  return {
+    state: {
+      layout,
+      palette,
+      customTheme,
+      device,
+      screen,
+      dialog,
+      dense,
+      tabs,
+      chip,
+      tileOk,
+      invOpen,
+      invSelectMode,
+      invSelected,
+      invMoveModal,
+      invItems,
+      dismissed,
+      pinned,
+      lureState,
+      chatSent,
+      chatTyping,
+      chatTypingWho,
+      toggles,
+      cond,
+      hudOn,
+      hudPos,
+      hudPicker,
+      target,
+      targetPicker,
+      navPeek,
+      cPad,
+      cHeld,
+      cRun,
+      cCam,
+      cHdg,
+      cPitch,
+      cDrag,
+      cEdit,
+      cFlash,
+      cReason,
+      cTog,
+      joystickVector,
+      rMode,
+      paneMode,
+      rOpen,
+      rMenu,
+      cDock,
+      flOpen,
+      flMin,
+      flShade,
+      flRect,
+      flZ,
+      menu,
+      storedAccounts,
+      selectedAccountId,
+      loginAvatarName,
+      loginPassword,
+      loginMode,
+      loginGrid,
+      loginBusy,
+      loginError,
+      customGrids,
+      addGrid,
+      addGridName,
+      addGridHost,
+      searchFrom,
+      searchTab,
+      searchQuery,
+      searchState,
+      reconnecting,
+      toast,
+      announcement,
+      invFilterQuery,
+      offlineRunning,
+      offlineUser,
+      offlineAccountModal,
+      offlineAccountFirstName,
+      offlineAccountLastName,
+      offlineAccountPassword,
+      oarFile,
+      oarRegionName,
+      oarCoords,
+      oarPrims,
+      assetName,
+      assetType,
+      localAssets,
+      offlineCacheSize,
+      consoleLevel,
+      consoleQuery,
+      consoleAutoscroll,
+      consoleLogs,
+      prefs,
+      cacheCleared,
+      camPreset,
+      lindenBalance,
+      exchangeRate,
+      lastSyncedAt,
+      recoveryState,
+      reconnectAttempts,
+      nextRetryDelay,
+      asyncQueryState,
+      title,
+      screenTitle,
     },
+    actions,
     T,
     D,
     navMode,

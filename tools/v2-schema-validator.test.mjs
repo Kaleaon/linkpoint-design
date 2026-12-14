@@ -47,6 +47,10 @@ function makeTempDocsRepo() {
     path.join(REPO_ROOT, "docs", "react", "src", "theme"),
     path.join(docsDest, "react", "src", "theme")
   );
+  copyDirRecursive(
+    path.join(REPO_ROOT, "docs", "shared"),
+    path.join(docsDest, "shared")
+  );
   return tmpRoot;
 }
 
