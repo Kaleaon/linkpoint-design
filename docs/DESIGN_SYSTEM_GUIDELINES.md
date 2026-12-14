@@ -4,7 +4,7 @@ This document establishes **Ktheme / linkpoint-design** as the primary source of
 
 ## 1. Unified Color Palettes (43 Presets)
 
-The Ktheme design system defines 43 standardized color palette presets grouped into four families:
+The Ktheme design system defines 43 standardized color palette presets grouped into four families derived deterministically from `docs/*.json` metadata (`darkMode: false` → **DAYLIGHT**; `darkMode: true` with `effects.metallic.enabled: true` → **METAL & JEWEL**; dark non-metallic palettes with canonical console/sci-fi tags → **CONSOLE & AMBER**; remaining dark non-metallic palettes → **TERMINAL & NEON**):
 
 1. **TERMINAL & NEON**
 
@@ -12,32 +12,26 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `pipboy` (Pip-Boy Phosphor): Wrist-terminal monochrome green phosphor on black-green.
    - `pipboy-amber` (Pip-Boy Amber): The amber phosphor variant of the wrist terminal.
    - `vaporwave` (Vaporwave): Sunset-grid retro-future: hot pink and cyan over deep purple.
-   - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
-   - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
    - `windows-phone-metro` (Windows Phone Metro): Flat single-accent cyan on pure black (`#000000`), 0px sharp corners, zero drop shadows.
-   - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
-   - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
    - `metro-cyan` (Metro Cyan): Vivid single-accent cyan tiles on pure black (`#000000`) with neutral greys and zero drop shadows.
    - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on pure black (`#000000`) with neutral greys and zero drop shadows.
    - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
    - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
+   - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
 
 2. **CONSOLE & AMBER**
 
    - `lcars` (LCARS Amber): Amber, mauve, and lilac on pure black (`#000000`) void with flat opaque structural bars.
-   - `midnight-amber` (Midnight Amber): Golden amber on midnight navy.
-   - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
-   - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
-   - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
-   - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
-   - `vault-tec` (Vault-Tec): Vault blue and safety yellow: corporate post-apocalypse.
    - `lcars-tng` (LCARS — TNG): Canonical TNG Okuda palette on pure black.
    - `stargate-atlantis` (Stargate Atlantis): Atlantean blue glass and bronze.
    - `stargate-sg1` (Stargate SG-1): Iris-bronze and event-horizon teal.
+   - `vault-tec` (Vault-Tec): Vault blue and safety yellow: corporate post-apocalypse.
 
 3. **METAL & JEWEL**
 
    - `navy-gold` (Navy Gold): Metallic gold on deep navy blue.
+   - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
+   - `linkpoint-gold` (Linkpoint Gold): Metallic gold on deep navy obsidian.
    - `art-deco` (Art Deco): Gold hairlines on ivory black.
    - `emerald-silver` (Emerald Silver): Silver on deep emerald green.
    - `royal-silver` (Royal Silver): Royal purple with silver metallic accents.
@@ -46,8 +40,12 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `slate-gunmetal` (Slate Gunmetal): Industrial slate gray with gunmetal accents.
    - `rose-gold` (Rose Gold): Warm rose gold with burgundy undertones.
    - `burgundy-rose-gold` (Burgundy Rose Gold): Rich burgundy with rose gold accents.
-   - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
-   - `linkpoint-gold` (Linkpoint Gold): Metallic gold on deep navy obsidian.
+   - `midnight-amber` (Midnight Amber): Golden amber on midnight navy.
+   - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
+   - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
+   - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
+   - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
+   - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
 
 4. **DAYLIGHT**
    - `frutiger-aero` (Frutiger Aero): Sky blue and nature green (light-first).
@@ -55,13 +53,15 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `art-nouveau` (Art Nouveau): Organic curves and botanical tones (light-first).
    - `calm-clinical` (Calm Clinical): Low-stress healthcare cyan/green (light-first).
    - `solarpunk-civic` (Solarpunk Civic): Daylight green and civic clarity (light-first).
-   - `bauhaus` (Bauhaus): Primary geometry: red, blue and yellow on cream, black rules (light-first).
-   - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
    - `material-design` (Material Design 3): M3 baseline light scheme, seed #6750A4.
    - `liquid-glass` (Liquid Glass): Apple Liquid Glass light, HIG system colours.
+   - `bauhaus` (Bauhaus): Primary geometry: red, blue and yellow on cream, black rules (light-first).
+   - `mid-century` (Mid-Century): Eames-era warmth: teal, mustard and burnt orange on warm cream (light-first).
+   - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
+   - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
 
 The live mockup palette set is 45 entries, not 43: the 43 above plus
-two mockup-only variants (`lcars_blue`, `metro_magenta`), documented
+two mockup-only variants (`lcars_blue` in **CONSOLE & AMBER** and `metro_magenta` in **TERMINAL & NEON**), documented
 in `DESIGN_LANGUAGE.md` §3.1. This section stays the authority for the 43 `docs/*.json` files only.
 
 ---
