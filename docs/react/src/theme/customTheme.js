@@ -1,6 +1,29 @@
+import { ratio } from "./color.js";
 import { validateThemeJson } from "./themeValidator.js";
 
 export const THEME_STORAGE_KEY = "linkpoint.custom-theme.v1";
+export const CONTRAST_AA_MIN = 4.5;
+
+const CUSTOM_THEME_CONTRAST_PAIRS = [
+  ["Text on background", "ink", "bg"],
+  ["Text on surface", "ink", "surf"],
+  ["Text on raised surface", "ink", "surf2"],
+  ["Muted text on background", "ink2", "bg"],
+  ["Muted text on surface", "ink2", "surf"],
+  ["Muted text on raised surface", "ink2", "surf2"],
+  ["Timestamp text on background", "muted", "bg"],
+  ["Timestamp text on surface", "muted", "surf"],
+  ["Timestamp text on raised surface", "muted", "surf2"],
+  ["Primary on background", "pri", "bg"],
+  ["Primary on surface", "pri", "surf"],
+  ["Secondary on background", "sec", "bg"],
+  ["Secondary on surface", "sec", "surf"],
+  ["Accent on background", "sec2", "bg"],
+  ["Accent on surface", "sec2", "surf"],
+  ["Success text on success", "onok", "ok"],
+  ["Warning text on warning", "onwarn", "warn"],
+  ["Danger text on danger", "onerr", "err"],
+];
 
 export const EDITABLE_THEME_TOKENS = [
   ["pri", "Primary"],
@@ -41,7 +64,42 @@ export const EDITABLE_THEME_TOKENS = [
 // optional token as valid — the base palette supplies it at runtime via
 // the {...base.c, ...custom.colors} merge in computeThemeTokens — while
 // a present-but-malformed one is still rejected.
-export const OPTIONAL_THEME_TOKENS = new Set(["onerr", "onok", "onwarn", "muted"]);
+export const OPTIONAL_THEME_TOKENS = new Set([
+  "onerr",
+  "onok",
+  "onwarn",
+  "muted",
+]);
+
+export function auditCustomThemeContrast(
+  colors,
+  fallbackColors = {},
+  minRatio = CONTRAST_AA_MIN
+) {
+  if (!colors) return [];
+
+  const resolveToken = (key) => colors[key] ?? fallbackColors?.[key];
+
+  return CUSTOM_THEME_CONTRAST_PAIRS.reduce(
+    (warnings, [label, foregroundKey, backgroundKey]) => {
+      const foreground = resolveToken(foregroundKey);
+      const background = resolveToken(backgroundKey);
+      if (!foreground || !background) return warnings;
+
+      const contrastRatio = ratio(foreground, background);
+      if (contrastRatio < minRatio) {
+        warnings.push({
+          label,
+          foregroundKey,
+          backgroundKey,
+          ratio: contrastRatio,
+        });
+      }
+      return warnings;
+    },
+    []
+  );
+}
 
 export function sanitizeTheme(input) {
   const result = validateThemeJson(input);
