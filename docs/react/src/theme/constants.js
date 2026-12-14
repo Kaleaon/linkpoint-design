@@ -859,6 +859,21 @@ export const HOLD_PAD_ACTIONS = [
   { id: "fly", label: "Fly", name: "FLY", filled: false },
   { id: "jump", label: "Jump", name: "JUMP", filled: true },
 ];
+// D660 (app-to-design sync intake, Android PR #588 snap grounded avatars
+// to terrain, merge 507f9c0c, mirrored cycle 580): grounding is a named
+// state shown in text — GROUNDED / AIRBORNE / FLYING — never colour
+// alone. Jump is edge-triggered (wasPressed, auto-repeat ignored) and
+// gated on wasGrounded, so holding Jump cannot bunny-hop; a gated press
+// explains itself. Landing is descent contact: snap to the terrain
+// radius, radial velocity zeroed, only descending and not flying — the
+// LAND control stands in for that contact. Fly turns ground snap off;
+// Fly off falls, then lands. Defects not copied: unbounded cliff snap,
+// level-triggered bunny-hop, NaN passthrough, fly-descend contradiction.
+export const HOLD_PAD_GROUND_NAMES = {
+  grounded: "GROUNDED",
+  airborne: "AIRBORNE",
+  flying: "FLYING",
+};
 
 // D627 (app-to-design intake, Android PR #568 head-tracked spatial
 // audio, merge 44ab1157, mirrored cycle 553): object/shot sounds only —

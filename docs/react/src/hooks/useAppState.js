@@ -358,6 +358,7 @@ export function useAppState() {
   const [holdPadsHeld, setHoldPadsHeld] = useState({});
   const [holdPadStatus, setHoldPadStatus] = useState("No pad held");
   const [holdPadsMinimised, setHoldPadsMinimised] = useState(false);
+  const [holdPadGround, setHoldPadGround] = useState("grounded");
   // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per
   // the registry); its position lives in hudPos under
   // AREA_SEARCH_PANEL.id; the query starts empty and the filter on "all",
@@ -2280,6 +2281,7 @@ export function useAppState() {
       if (!open) {
         setHoldPadsHeld({});
         setHoldPadStatus("No pad held");
+        setHoldPadGround("grounded");
       }
       return open;
     });
@@ -2300,15 +2302,45 @@ export function useAppState() {
       return held;
     });
   }, []);
+  // D660: Jump needs wasGrounded; Fly toggles the ground snap; Leave
+  // resets to grounded. A gated press explains itself, never no-ops.
   const holdPadAction = useCallback(
     (id) => {
       const a = HOLD_PAD_ACTIONS.find((x) => x.id === id);
       if (!a) return;
       releaseAllHoldPads();
-      setHoldPadStatus(a.label);
+      if (id === "jump") {
+        if (holdPadGround === "grounded") {
+          setHoldPadGround("airborne");
+          setHoldPadStatus("Jump");
+        } else {
+          setHoldPadStatus(
+            holdPadGround === "flying"
+              ? "Ground jump unavailable while flying"
+              : "Jump needs ground contact"
+          );
+        }
+      } else if (id === "fly") {
+        if (holdPadGround === "flying") {
+          setHoldPadGround("airborne");
+          setHoldPadStatus("Fly off · falling");
+        } else {
+          setHoldPadGround("flying");
+          setHoldPadStatus("Fly on · ground snap off");
+        }
+      } else {
+        setHoldPadGround("grounded");
+        setHoldPadStatus(a.label);
+      }
     },
-    [releaseAllHoldPads]
+    [releaseAllHoldPads, holdPadGround]
   );
+  // D660: descent contact — snap to terrain, radial velocity zeroed.
+  const holdPadLand = useCallback(() => {
+    if (holdPadGround !== "airborne") return;
+    setHoldPadGround("grounded");
+    setHoldPadStatus("Snapped to terrain");
+  }, [holdPadGround]);
 
   // D266: the AREA SEARCH panel — open/close (explicit value or flip),
   // minimise, query, filter, select and teleport. Selecting only marks
@@ -4279,6 +4311,7 @@ export function useAppState() {
       holdPadsHeld,
       holdPadStatus,
       holdPadsMinimised,
+      holdPadGround,
       areaSearchPanelOpen,
       areaSearchQuery,
       areaSearchFilter,
@@ -4552,6 +4585,7 @@ export function useAppState() {
       setHoldPad,
       releaseAllHoldPads,
       holdPadAction,
+      holdPadLand,
       toggleMaterialMinimise,
       toggleAreaSearchPanel,
       setAreaSearchQuery,

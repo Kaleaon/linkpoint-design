@@ -6099,3 +6099,44 @@ calculation; re-queue any drift. Status at D658: contract-level
 mirrors only, live wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.25 Grounded-avatar terrain snap (D660)
+
+Source: Android PR #588 "Snap grounded avatars to terrain surface in
+LocalWorldSession" (merge 507f9c0c), mirrored at contract level in
+mirror cycle 580 (Windows local-only, iOS/macOS/Linux pushed, live
+wiring owed; origin unshipped). The character-input lens: actions, not
+keys — Jump is an edge-triggered press (`wasPressed`, auto-repeat
+ignored), never a held level, so holding Jump cannot bunny-hop.
+
+What the design now specifies, identical in both renderers, on the
+PLANET HOLD PADS panel (C.7/D625):
+
+- **Grounding is a named state.** The status line always leads with
+  GROUNDED, AIRBORNE or FLYING in text — never colour or fill alone —
+  and stays a polite atomic live region.
+- **Jump is gated on wasGrounded.** A press while grounded jumps
+  (gravity applies the same tick); a press while airborne or flying
+  stays present and explains itself ("Jump needs ground contact" /
+  "Ground jump unavailable while flying") instead of silently
+  no-oping, and its accessible name says so.
+- **Landing is descent contact.** Only while descending and not
+  flying does the avatar snap onto the terrain radius with radial
+  velocity zeroed; underground positions clamp back to the surface.
+  The mockup's 44px LAND control stands in for that contact and
+  appears only while airborne. The snap is bounded — a cliff edge
+  does not teleport the avatar down an unbounded drop — and
+  non-finite position/velocity input is rejected, never propagated.
+- **Fly turns the snap off.** FLY is a pressed-state toggle
+  (`aria-pressed`, Fly on/Fly off names); Fly off falls, then the
+  descent-contact landing above applies. Leave resets to grounded,
+  as does closing the panel.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+jump only from wasGrounded with edge-triggered input (no bunny-hop),
+land only descending-and-not-flying with snap + zeroed radial
+velocity, bound the cliff snap, clamp underground, reject non-finite
+input, and resolve the fly-descend contradiction queued from PR #597;
+re-queue any drift. Status at D660: contract-level mirrors only, live
+wiring still owed — adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android run.

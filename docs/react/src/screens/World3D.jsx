@@ -22,6 +22,7 @@ import {
   HOLD_PADS_PANEL,
   HOLD_PADS,
   HOLD_PAD_ACTIONS,
+  HOLD_PAD_GROUND_NAMES,
   AREA_SEARCH_PANEL,
   AREA_SEARCH_RESULTS,
   filterAreaSearch,
@@ -2593,9 +2594,20 @@ export default function World3D() {
               </div>
               {!state.holdPadsMinimised ? (
                 <>
-                  <div data-hold-pad-status="true" role="status" aria-live="polite" aria-atomic="true"
+                  <div data-hold-pad-status="true"
                     style={{ display: "flex", alignItems: "center", flex: "none", minHeight: "44px", padding: "0 8px", borderBottom: "1px solid " + V.outv, font: "600 11px/1.3 " + t.font, color: V.ink }}>
-                    {state.holdPadStatus}
+                    <span role="status" aria-live="polite" aria-atomic="true" style={{ flex: 1 }}>
+                      {HOLD_PAD_GROUND_NAMES[state.holdPadGround] + " · " + state.holdPadStatus}
+                    </span>
+                    {state.holdPadGround === "airborne" ? (
+                      <span data-hold-pad-land="true" role="button" tabIndex={0}
+                        aria-label="Land — snap to terrain"
+                        onClick={(e) => { e.stopPropagation(); actions.holdPadLand(); }}
+                        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); actions.holdPadLand(); } }}
+                        style={{ flex: "none", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", marginLeft: "8px", cursor: "pointer", border: "1px solid " + V.pri, borderRadius: V.rs, background: "transparent", color: V.ink, font: "700 11px/1 " + t.font, letterSpacing: ".1em" }}>
+                        LAND
+                      </span>
+                    ) : null}
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", padding: "8px", borderBottom: "1px solid " + V.outv }}>
                     {HOLD_PADS.map((pad) => {
@@ -2622,9 +2634,12 @@ export default function World3D() {
                   <div style={{ display: "flex", gap: "6px", padding: "8px" }}>
                     {HOLD_PAD_ACTIONS.map((a) => (
                       <KInteractive key={a.id} as="span" label={a.label}
+                        data-hold-pad-action={a.id}
                         onClick={(e) => { e.stopPropagation(); actions.holdPadAction(a.id); }}
-                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); actions.holdPadAction(a.id); } }}
-                        role="button" tabIndex={0} aria-label={a.label}
+                        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); actions.holdPadAction(a.id); } }}
+                        role="button" tabIndex={0}
+                        aria-pressed={a.id === "fly" ? state.holdPadGround === "flying" : false}
+                        aria-label={a.id === "jump" && state.holdPadGround !== "grounded" ? "Jump unavailable — needs ground contact" : a.id === "fly" ? (state.holdPadGround === "flying" ? "Fly off" : "Fly on") : a.label}
                         style={{ flex: 1, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid " + (a.filled ? V.pri : V.outv), borderRadius: V.rs, background: a.filled ? V.pri : "transparent", color: a.filled ? V.onpri : V.ink, font: "700 11px/1 " + t.font, letterSpacing: ".1em" }}>
                         {a.name}
                       </KInteractive>

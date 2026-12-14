@@ -1056,7 +1056,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                     <span onClick="{{ holdPadsPanel.hide }}" onKeyDown="{{ holdPadsPanel.hideKeyDown }}" style="{{ holdPadsPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
                   </div>
                   <sc-if value="{{ ! holdPadsPanel.minimised }}" hint-placeholder-val="{{ false }}">
-                  <div data-hold-pad-status="true" role="status" aria-live="polite" aria-atomic="true" style="display:flex;align-items:center;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047);font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ holdPadsPanel.status }}</div>
+                  <div data-hold-pad-status="true" style="display:flex;align-items:center;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047);font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)"><span role="status" aria-live="polite" aria-atomic="true" style="flex:1">{{ holdPadsPanel.status }}</span><sc-if value="{{ holdPadsPanel.canLand }}" hint-placeholder-val="{{ false }}"><span data-hold-pad-land="true" onClick="{{ holdPadsPanel.land }}" onKeyDown="{{ holdPadsPanel.landKeyDown }}" role="button" aria-label="Land — snap to terrain" tabindex="0" style="{{ holdPadsPanel.landStyle }}">LAND</span></sc-if></div>
                   <div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--outv,#365047)">
                     <sc-for list="{{ holdPadsPanel.pads }}" as="hp" hint-placeholder-count="8">
                       <span data-hold-pad="{{ hp.id }}" onPointerDown="{{ hp.down }}" onPointerUp="{{ hp.up }}" onPointerLeave="{{ hp.up }}" onPointerCancel="{{ hp.up }}" onBlur="{{ hp.up }}" onKeyDown="{{ hp.keyDown }}" onKeyUp="{{ hp.keyUp }}" role="button" aria-pressed="{{ hp.held }}" aria-label="{{ hp.aria }}" tabindex="0" style="{{ hp.style }}"><span>{{ hp.name }}</span><span style="{{ hp.subStyle }}">{{ hp.sub }}</span></span>
@@ -1064,7 +1064,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   </div>
                   <div style="display:flex;gap:6px;padding:8px">
                     <sc-for list="{{ holdPadsPanel.actions }}" as="ha" hint-placeholder-count="3">
-                      <span onClick="{{ ha.pick }}" onKeyDown="{{ ha.pickKeyDown }}" role="button" aria-label="{{ ha.aria }}" tabindex="0" style="{{ ha.style }}">{{ ha.name }}</span>
+                      <span data-hold-pad-action="{{ ha.id }}" onClick="{{ ha.pick }}" onKeyDown="{{ ha.pickKeyDown }}" role="button" aria-pressed="{{ ha.pressed }}" aria-label="{{ ha.aria }}" tabindex="0" style="{{ ha.style }}">{{ ha.name }}</span>
                     </sc-for>
                   </div>
                   </sc-if>
@@ -4520,6 +4520,19 @@ const HOLD_PAD_ACTIONS = [
   { id:"fly",   label:"Fly",          name:"FLY",   filled:false },
   { id:"jump",  label:"Jump",         name:"JUMP",  filled:true },
 ];
+// D660 (app-to-design sync intake, Android PR #588 snap grounded avatars
+// to terrain, merge 507f9c0c, mirrored cycle 580): grounding is a named
+// state the panel always shows in text — GROUNDED / AIRBORNE / FLYING —
+// never colour alone. Jump is edge-triggered (character-input: wasPressed,
+// auto-repeat ignored) and gated on wasGrounded, so holding Jump cannot
+// bunny-hop; a press while airborne/flying stays present and explains
+// itself. Landing is the descent contact: snap onto the terrain radius,
+// radial velocity zeroed, only while descending and not flying — the
+// mockup's LAND control stands in for that contact. Fly turns the ground
+// snap off; Fly off falls, then lands. Defects not copied: unbounded
+// cliff snap, level-triggered bunny-hop, NaN passthrough, and the
+// fly-descend contradiction (queued app-side from PR #597).
+const HOLD_PAD_GROUND_NAMES = { grounded:"GROUNDED", airborne:"AIRBORNE", flying:"FLYING" };
 
 // D627 (app-to-design intake, Android PR #568 head-tracked spatial
 // audio, merge 44ab1157, mirrored cycle 553): object/shot sounds only —
@@ -5236,7 +5249,7 @@ class Component extends DCLogic {
     // under GEOMETRY_PANEL.id; sample sculpt starts mirrored (winding reversed).
     geometryPanelOpen: false, geometry: { ...GEOMETRY_SAMPLE }, geometryMinimised: false,
     // D625: the PLANET HOLD PADS panel — closed by default; no pad held.
-    holdPadsPanelOpen: false, holdPadsHeld: {}, holdPadStatus: "No pad held", holdPadsMinimised: false,
+    holdPadsPanelOpen: false, holdPadsHeld: {}, holdPadStatus: "No pad held", holdPadsMinimised: false, holdPadGround: "grounded",
     // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under AREA_SEARCH_PANEL.id; the
     // query starts empty and the filter on "all", so all 8 sample results show.
@@ -5627,10 +5640,23 @@ class Component extends DCLogic {
   // D625: the PLANET HOLD PADS panel — hold/release is one path for pointer
   // and keyboard; closing or minimising releases everything first, so a
   // pad can never stick held behind a hidden panel.
-  toggleHoldPadsPanel(force) { this.setState(s => { const open = force !== undefined ? force : !s.holdPadsPanelOpen; return open ? { holdPadsPanelOpen: true } : { holdPadsPanelOpen: false, holdPadsHeld: {}, holdPadStatus: "No pad held" }; }); }
+  toggleHoldPadsPanel(force) { this.setState(s => { const open = force !== undefined ? force : !s.holdPadsPanelOpen; return open ? { holdPadsPanelOpen: true } : { holdPadsPanelOpen: false, holdPadsHeld: {}, holdPadStatus: "No pad held", holdPadGround: "grounded" }; }); }
   setHoldPad(id, on) { const pad = HOLD_PADS.find(p => p.id === id); if (!pad) return; this.setState(s => { if (!!s.holdPadsHeld[id] === !!on) return {}; const held = { ...s.holdPadsHeld }; if (on) held[id] = true; else delete held[id]; return { holdPadsHeld: held, holdPadStatus: (on ? "Held: " : "Released: ") + pad.label }; }); }
   releaseAllHoldPads() { this.setState(s => Object.keys(s.holdPadsHeld).length ? { holdPadsHeld: {}, holdPadStatus: "Released: all pads" } : {}); }
-  holdPadAction(id) { const a = HOLD_PAD_ACTIONS.find(x => x.id === id); if (!a) return; this.releaseAllHoldPads(); this.setState({ holdPadStatus: a.label }); }
+  // D660: Jump needs wasGrounded; Fly toggles the ground snap; Leave
+  // resets to grounded. A gated press explains itself, never silently no-ops.
+  holdPadAction(id) { const a = HOLD_PAD_ACTIONS.find(x => x.id === id); if (!a) return; this.releaseAllHoldPads(); this.setState(s => {
+    if (id === "jump") return s.holdPadGround === "grounded"
+      ? { holdPadGround: "airborne", holdPadStatus: "Jump" }
+      : { holdPadStatus: s.holdPadGround === "flying" ? "Ground jump unavailable while flying" : "Jump needs ground contact" };
+    if (id === "fly") return s.holdPadGround === "flying"
+      ? { holdPadGround: "airborne", holdPadStatus: "Fly off · falling" }
+      : { holdPadGround: "flying", holdPadStatus: "Fly on · ground snap off" };
+    return { holdPadGround: "grounded", holdPadStatus: a.label };
+  }); }
+  // D660: descent contact — snap to terrain, radial velocity zeroed.
+  // Only from airborne (descending, not flying); grounded/flying no-op.
+  holdPadLand() { this.setState(s => s.holdPadGround === "airborne" ? { holdPadGround: "grounded", holdPadStatus: "Snapped to terrain" } : {}); }
 
   // D266: the AREA SEARCH panel — open/close (explicit value or flip), query,
   // filter, select and teleport. Selecting only marks the row (its name turns
@@ -10159,7 +10185,13 @@ class Component extends DCLogic {
       minimise: (e) => { e.stopPropagation(); this.releaseAllHoldPads(); this.setState(st => ({ holdPadsMinimised: !st.holdPadsMinimised })); },
       minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.releaseAllHoldPads(); this.setState(st => ({ holdPadsMinimised: !st.holdPadsMinimised })); } },
       minimised: s.holdPadsMinimised,
-      status: s.holdPadStatus,
+      status: HOLD_PAD_GROUND_NAMES[s.holdPadGround] + " · " + s.holdPadStatus,
+      canLand: s.holdPadGround === "airborne",
+      land: (e) => { e.stopPropagation(); this.holdPadLand(); },
+      landKeyDown: (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); this.holdPadLand(); } },
+      landStyle: { flex: "none", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", marginLeft: "8px", cursor: "pointer",
+        border: "1px solid " + V.pri, borderRadius: V.rs, background: "transparent", color: V.ink,
+        font: "700 11px/1 var(--font,'JetBrains Mono')", letterSpacing: ".1em" },
       style: { position: "absolute", boxSizing: "border-box", left: holdPadsPos.x + "px", top: holdPadsPos.y + "px", width: HOLD_PADS_PANEL.w + "px",
         height: s.holdPadsMinimised ? "auto" : HOLD_PADS_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
         background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
@@ -10180,9 +10212,12 @@ class Component extends DCLogic {
         subStyle: { font: "400 9px/1.2 var(--font,'JetBrains Mono')", color: held ? V.onpri : V.ink2 },
       }; }),
       actions: HOLD_PAD_ACTIONS.map(a => ({
-        id: a.id, name: a.name, aria: a.label,
+        id: a.id, name: a.name,
+        aria: a.id === "jump" && s.holdPadGround !== "grounded" ? "Jump unavailable — needs ground contact"
+          : a.id === "fly" ? (s.holdPadGround === "flying" ? "Fly off" : "Fly on") : a.label,
+        pressed: a.id === "fly" ? s.holdPadGround === "flying" : false,
         pick: (e) => { e.stopPropagation(); this.holdPadAction(a.id); },
-        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.holdPadAction(a.id); } },
+        pickKeyDown: (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); this.holdPadAction(a.id); } },
         style: { flex: 1, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
           border: "1px solid " + (a.filled ? V.pri : V.outv), borderRadius: V.rs,
           background: a.filled ? V.pri : "transparent", color: a.filled ? V.onpri : V.ink,
