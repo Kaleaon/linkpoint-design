@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function ElevationBadge({
   zDelta,
   compact = false,
@@ -34,7 +32,7 @@ export default function ElevationBadge({
         gap: "2px",
         padding: "1px 4px",
         borderRadius: "3px",
-        fontSize: "8.5px",
+        fontSize: "var(--ktheme-font-size-micro, 10px)",
         fontWeight: 600,
         lineHeight: 1,
         whiteSpace: "nowrap",
@@ -51,7 +49,7 @@ export default function ElevationBadge({
         gap: "4px",
         padding: "3px 7px",
         borderRadius: "4px",
-        fontSize: "11px",
+        fontSize: "var(--ktheme-font-size-micro, 10px)",
         fontWeight: 600,
         lineHeight: 1,
         whiteSpace: "nowrap",

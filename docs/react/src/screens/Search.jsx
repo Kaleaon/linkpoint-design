@@ -11,6 +11,7 @@ import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
 import { SkeletonCardList } from "../components/Skeletons.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -64,12 +65,27 @@ export default function Search() {
           style={{ color: online ? V.ok : V.ink2, flex: "none" }}
         />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ font: "600 13px/1.3 " + t.font, color: V.ink }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          >
             {name}
           </div>
           <div
             style={{
-              font: "400 10px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "1px",
             }}
@@ -123,12 +139,27 @@ export default function Search() {
           style={{ color: V.sec2, flex: "none" }}
         />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ font: "600 13px/1.3 " + t.font, color: V.ink }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          >
             {r.name}
           </div>
           <div
             style={{
-              font: "400 10px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "1px",
               overflow: "hidden",
@@ -144,7 +175,12 @@ export default function Search() {
             padding: "4px 8px",
             border: "1px solid " + V.outv,
             borderRadius: V.rs,
-            font: "400 11px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             color: V.ink2,
             flex: "none",
           }}
@@ -216,12 +252,27 @@ export default function Search() {
           style={{ color: V.sec2, flex: "none" }}
         />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ font: "600 13px/1.3 " + t.font, color: V.ink }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          >
             {sr.name}
           </div>
           <div
             style={{
-              font: "400 10px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "1px",
             }}
@@ -296,7 +347,12 @@ export default function Search() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
-              font: "700 18px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-large, 18px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".16em",
               color: V.pri,
             }}
@@ -305,12 +361,17 @@ export default function Search() {
           </div>
           <div
             style={{
-              font: "400 10.5px/1.3 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "2px",
             }}
           >
-            &gt; friends, who's nearby, or search the grid
+            &gt; friends, who&apos;s nearby, or search the grid
           </div>
         </div>
         {showBareThemeTrigger ? (
@@ -332,7 +393,7 @@ export default function Search() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "18px",
+              fontSize: "var(--ktheme-font-size-large, 18px)",
               cursor: "pointer",
             }}
           >
@@ -366,7 +427,12 @@ export default function Search() {
                 border: "1px solid " + (on ? V.pri : V.outv),
                 background: on ? V.priC : V.surf,
                 color: on ? V.onpriC : V.ink2,
-                font: "700 10.5px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".12em",
                 cursor: "pointer",
               }}
@@ -408,7 +474,12 @@ export default function Search() {
             minWidth: 0,
             border: "none",
             background: "transparent",
-            font: "400 13px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-body, 13px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             color: V.ink,
           }}
         />
@@ -451,12 +522,27 @@ export default function Search() {
               <Icon name="wifi-off" size={22} />
             </div>
             <div>
-              <div style={{ font: "700 14px/1.3 " + t.dfont, color: V.ink }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-medium, 14px)",
+                    lineHeight: "1.3",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 SEARCH QUERY TIMEOUT
               </div>
               <div
                 style={{
-                  font: "400 11.5px/1.5 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.5",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "4px",
                   maxWidth: "280px",
@@ -493,7 +579,12 @@ export default function Search() {
                 style={{
                   padding: "40px 0",
                   textAlign: "center",
-                  font: "400 12px/1.5 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.5",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                 }}
               >

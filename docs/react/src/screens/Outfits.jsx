@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -225,12 +226,27 @@ export default function Outfits() {
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <Icon name="shirt" size={20} style={{ color: V.pri }} />
             <div>
-              <div style={{ font: "700 15px/1.2 " + t.dfont, color: V.ink }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 {activeOutfit.name}
               </div>
               <div
                 style={{
-                  font: "400 11px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -245,7 +261,12 @@ export default function Outfits() {
               background: V.priC,
               color: V.onpriC,
               borderRadius: V.rs,
-              font: "700 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".1em",
               flex: "none",
             }}
@@ -338,14 +359,29 @@ export default function Outfits() {
               >
                 <span
                   style={{
-                    font: "700 10.5px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".18em",
                     color: V.pri,
                   }}
                 >
                   {sec.title}
                 </span>
-                <span style={{ font: "500 10px/1 " + t.font, color: V.ink2 }}>
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   {sec.list.length} items
                 </span>
               </div>
@@ -380,7 +416,12 @@ export default function Outfits() {
                       >
                         <span
                           style={{
-                            font: "500 13px/1.2 " + t.font,
+                            ...createTypographyStyle({
+                              weight: "500",
+                              size: "var(--ktheme-font-size-body, 13px)",
+                              lineHeight: "1.2",
+                              family: t.font,
+                            }),
                             color: V.ink,
                           }}
                         >
@@ -393,7 +434,12 @@ export default function Outfits() {
                               background: V.sec2,
                               color: V.onsec,
                               borderRadius: "2px",
-                              font: "700 8.5px/1 " + t.dfont,
+                              ...createTypographyStyle({
+                                weight: "700",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.dfont,
+                              }),
                             }}
                           >
                             HUD
@@ -402,7 +448,12 @@ export default function Outfits() {
                       </div>
                       <div
                         style={{
-                          font: "400 10.5px/1.3 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
                           color: V.ink2,
                           marginTop: "2px",
                         }}
@@ -426,7 +477,12 @@ export default function Outfits() {
                           }
                           style={{
                             padding: "0 10px",
-                            font: "600 10px/1 " + t.dfont,
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.dfont,
+                            }),
                             letterSpacing: ".08em",
                           }}
                         >
@@ -439,7 +495,12 @@ export default function Outfits() {
                         onClick={() => removeItem(sec.key, item.id, item.name)}
                         style={{
                           padding: "0 10px",
-                          font: "600 10px/1 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1",
+                            family: t.dfont,
+                          }),
                           letterSpacing: ".08em",
                         }}
                       >
@@ -491,13 +552,26 @@ export default function Outfits() {
                   />
                   <div>
                     <div
-                      style={{ font: "600 14px/1.2 " + t.dfont, color: V.ink }}
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-medium, 14px)",
+                          lineHeight: "1.2",
+                          family: t.dfont,
+                        }),
+                        color: V.ink,
+                      }}
                     >
                       {o.name}
                     </div>
                     <div
                       style={{
-                        font: "400 11px/1.3 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
                         color: V.ink2,
                         marginTop: "2px",
                       }}
@@ -508,7 +582,12 @@ export default function Outfits() {
                 </div>
                 <span
                   style={{
-                    font: "400 10px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     color: V.ink2,
                     flex: "none",
                   }}

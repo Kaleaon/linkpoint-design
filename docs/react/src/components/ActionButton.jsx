@@ -32,7 +32,9 @@ export const ActionButton = React.forwardRef(function ActionButton(
   },
   ref
 ) {
-  const ctx = useContext(ThemeTokensContext) || useContext(ThemeContext);
+  const tokensCtx = useContext(ThemeTokensContext);
+  const themeCtx = useContext(ThemeContext);
+  const ctx = tokensCtx || themeCtx;
   const V = ctx?.V || FALLBACK_V;
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
   const LK = ctx?.LK || { card: "box" };
@@ -63,8 +65,9 @@ export const ActionButton = React.forwardRef(function ActionButton(
     ...style,
   };
 
-  const combinedClassName =
-    `${isRetroOs ? "retro-bevel-btn" : ""} ${className}`.trim();
+  const combinedClassName = `${
+    isRetroOs ? "retro-bevel-btn" : ""
+  } ${className}`.trim();
 
   return (
     <KInteractive

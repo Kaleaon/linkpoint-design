@@ -6,12 +6,7 @@
     "description": "Apple Liquid Glass dark, HIG system colours",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "glass",
-      "dark",
-      "apple",
-      "liquid-glass"
-    ],
+    "tags": ["glass", "dark", "apple", "liquid-glass"],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
   },

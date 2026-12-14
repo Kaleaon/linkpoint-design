@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import React from "react";
 import { render, screen, act } from "@testing-library/react";
 import LiveRegionAnnouncer from "../LiveRegionAnnouncer.jsx";
 import { AppContext } from "../../context/AppContext.jsx";

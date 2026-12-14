@@ -5,6 +5,7 @@ import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -50,7 +51,12 @@ export default function Parcel() {
             <div>
               <div
                 style={{
-                  font: "700 9px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".18em",
                   color: V.sec2 || V.pri,
                 }}
@@ -59,7 +65,12 @@ export default function Parcel() {
               </div>
               <div
                 style={{
-                  font: "700 16px/1.2 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
                   color: V.ink,
                   marginTop: "2px",
                 }}
@@ -68,7 +79,12 @@ export default function Parcel() {
               </div>
               <div
                 style={{
-                  font: "400 11.5px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -83,7 +99,12 @@ export default function Parcel() {
               background: V.priC,
               color: V.onpriC,
               borderRadius: V.rs,
-              font: "700 10px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".1em",
               flex: "none",
             }}
@@ -92,7 +113,17 @@ export default function Parcel() {
           </span>
         </div>
 
-        <div style={{ font: "400 12px/1.6 " + t.font, color: V.ink2 }}>
+        <div
+          style={{
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1.6",
+              family: t.font,
+            }),
+            color: V.ink2,
+          }}
+        >
           Historic green public reserve on the continent of Sansara. Open for
           public events, gatherings, and building exploration.
         </div>
@@ -159,7 +190,12 @@ export default function Parcel() {
                 <div>
                   <div
                     style={{
-                      font: "700 8.5px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".16em",
                       color: V.sec2 || V.pri,
                     }}
@@ -168,7 +204,12 @@ export default function Parcel() {
                   </div>
                   <span
                     style={{
-                      font: "700 11px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".14em",
                       color: V.pri,
                     }}
@@ -177,7 +218,17 @@ export default function Parcel() {
                   </span>
                 </div>
               </div>
-              <span style={{ font: "700 12px/1 " + t.font, color: V.ink }}>
+              <span
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 {primUsed} / {primCap} prims ({Math.round(primRatio * 100)}%)
               </span>
             </div>
@@ -192,7 +243,17 @@ export default function Parcel() {
               label="Parcel prim capacity"
               showReadout={false}
             />
-            <div style={{ font: "400 11px/1.3 " + t.font, color: V.ink2 }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink2,
+              }}
+            >
               {primCap - primUsed} prims available for rezzing on this parcel.
             </div>
 
@@ -220,7 +281,12 @@ export default function Parcel() {
                 >
                   <div
                     style={{
-                      font: "600 8.5px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".1em",
                       color: V.ink2,
                     }}
@@ -229,7 +295,12 @@ export default function Parcel() {
                   </div>
                   <div
                     style={{
-                      font: "700 14px/1.2 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
                       color: V.ink,
                       marginTop: "4px",
                     }}
@@ -254,7 +325,7 @@ export default function Parcel() {
                   actions.notify("Returned 80 unassociated prims to inventory")
                 }
               >
-                RETURN OTHERS' PRIMS
+                RETURN OTHERS&apos; PRIMS
               </ActionButton>
             </div>
           </SurfacePanel>
@@ -270,7 +341,12 @@ export default function Parcel() {
             <div>
               <div
                 style={{
-                  font: "700 8.5px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".16em",
                   color: V.sec2 || V.pri,
                 }}
@@ -279,7 +355,12 @@ export default function Parcel() {
               </div>
               <div
                 style={{
-                  font: "700 11px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".14em",
                   color: V.pri,
                   marginTop: "2px",
@@ -296,12 +377,27 @@ export default function Parcel() {
               }}
             >
               <div>
-                <div style={{ font: "500 10px/1 " + t.font, color: V.ink2 }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   PARCEL OWNER
                 </div>
                 <div
                   style={{
-                    font: "600 13px/1.3 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-body, 13px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
                     color: V.ink,
                     marginTop: "3px",
                   }}
@@ -310,12 +406,27 @@ export default function Parcel() {
                 </div>
               </div>
               <div>
-                <div style={{ font: "500 10px/1 " + t.font, color: V.ink2 }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   GROUP DEED
                 </div>
                 <div
                   style={{
-                    font: "600 13px/1.3 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-body, 13px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
                     color: V.ink,
                     marginTop: "3px",
                   }}
@@ -324,12 +435,27 @@ export default function Parcel() {
                 </div>
               </div>
               <div>
-                <div style={{ font: "500 10px/1 " + t.font, color: V.ink2 }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   SALE STATUS
                 </div>
                 <div
                   style={{
-                    font: "600 13px/1.3 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-body, 13px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
                     color: V.ink,
                     marginTop: "3px",
                   }}
@@ -338,12 +464,27 @@ export default function Parcel() {
                 </div>
               </div>
               <div>
-                <div style={{ font: "500 10px/1 " + t.font, color: V.ink2 }}>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   SNAPSHOT ACCESS
                 </div>
                 <div
                   style={{
-                    font: "600 13px/1.3 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-body, 13px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
                     color: V.ink,
                     marginTop: "3px",
                   }}
@@ -365,7 +506,12 @@ export default function Parcel() {
             <div>
               <div
                 style={{
-                  font: "700 8.5px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".16em",
                   color: V.sec2 || V.pri,
                 }}
@@ -374,7 +520,12 @@ export default function Parcel() {
               </div>
               <div
                 style={{
-                  font: "700 11px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".14em",
                   color: V.pri,
                   marginTop: "2px",
@@ -416,7 +567,15 @@ export default function Parcel() {
                     style={{ color: flag.ok ? V.ok || V.pri : V.ink2 }}
                   />
                   <span
-                    style={{ font: "500 11px/1.2 " + t.font, color: V.ink }}
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                    }}
                   >
                     {flag.name}
                   </span>
@@ -459,7 +618,12 @@ export default function Parcel() {
                 <div>
                   <div
                     style={{
-                      font: "700 8.5px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".16em",
                       color: V.sec2 || V.pri,
                     }}
@@ -468,7 +632,12 @@ export default function Parcel() {
                   </div>
                   <span
                     style={{
-                      font: "700 11px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".14em",
                       color: V.pri,
                     }}
@@ -483,7 +652,12 @@ export default function Parcel() {
                   background: streamPlaying ? V.ok || V.pri : V.surf2,
                   color: streamPlaying ? V.bg : V.ink2,
                   borderRadius: V.rs,
-                  font: "700 9.5px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".08em",
                 }}
               >
@@ -494,7 +668,12 @@ export default function Parcel() {
             <div>
               <div
                 style={{
-                  font: "500 10px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginBottom: "4px",
                 }}
@@ -515,7 +694,12 @@ export default function Parcel() {
                   color: V.ink,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
-                  font: "400 11.5px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                 }}
               />
             </div>
@@ -547,7 +731,17 @@ export default function Parcel() {
                   gap: "5px",
                 }}
               >
-                <span style={{ font: "500 10px/1 " + t.font, color: V.ink2 }}>
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
                   VOL:
                 </span>
                 {["Muted", "25%", "50%", "70%", "100%"].map((v) => {
@@ -562,7 +756,12 @@ export default function Parcel() {
                         background: on ? V.pri : V.surf2,
                         color: on ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                         borderRadius: V.rs,
-                        font: "600 9.5px/1 " + t.dfont,
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.dfont,
+                        }),
                         cursor: "pointer",
                       }}
                     >
@@ -587,7 +786,12 @@ export default function Parcel() {
               <div>
                 <div
                   style={{
-                    font: "700 8.5px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".16em",
                     color: V.sec2 || V.pri,
                   }}
@@ -596,7 +800,12 @@ export default function Parcel() {
                 </div>
                 <span
                   style={{
-                    font: "700 11px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".14em",
                     color: V.pri,
                   }}
@@ -609,7 +818,12 @@ export default function Parcel() {
             <div>
               <div
                 style={{
-                  font: "500 10px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginBottom: "4px",
                 }}
@@ -630,7 +844,12 @@ export default function Parcel() {
                   color: V.ink,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
-                  font: "400 11.5px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                 }}
               />
             </div>
@@ -643,7 +862,17 @@ export default function Parcel() {
                 gap: "8px",
               }}
             >
-              <div style={{ font: "400 11px/1.3 " + t.font, color: V.ink2 }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                  color: V.ink2,
+                }}
+              >
                 Dimensions: 512 × 512 · Texture face 2 · HTML5 WebGL
               </div>
               <ActionButton

@@ -12,6 +12,7 @@ import {
   computeThemeTokens,
   computeThemeRuntime,
   createTypographyStyle,
+  DEFAULT_TYPOGRAPHY,
 } from "../theme/computeTheme.js";
 
 export { createTypographyStyle };
@@ -27,6 +28,8 @@ export function buildRootCssVariables(tokens) {
   const fontFamily = t?.dfont || t?.font;
 
   return {
+    ...(tokens.typography?.cssVars || {}),
+
     // Core --ktheme-* color, surface, semantic, and contrast-adjusted ink tokens
     "--ktheme-bg": V.bg,
     "--ktheme-surf": V.surf,
@@ -95,7 +98,13 @@ export function ThemeProvider({ children }) {
 
   const tokens = useMemo(
     () => computeThemeTokens(state),
-    [state.layout, state.palette, state.customTheme, state.dense]
+    [
+      state.layout,
+      state.palette,
+      state.customTheme,
+      state.dense,
+      state.toggles?.largeType,
+    ]
   );
 
   const runtime = useMemo(
@@ -120,19 +129,33 @@ export function ThemeProvider({ children }) {
       document.documentElement &&
       tokens?.V
     ) {
-      batchSetCssVariables(
-        document.documentElement,
-        buildRootCssVariables(tokens)
-      );
+      const rootEl = document.documentElement;
+      batchSetCssVariables(rootEl, buildRootCssVariables(tokens));
       if (!hasSyncedInitialCssVarsRef.current) {
         hasSyncedInitialCssVarsRef.current = true;
         flushCssVariables();
       }
+      if (tokens.typography?.cssVars) {
+        Object.entries(tokens.typography.cssVars).forEach(([prop, val]) => {
+          if (
+            prop !== "--ktheme-font-family" &&
+            val !== undefined &&
+            val !== null
+          ) {
+            rootEl.style.setProperty(prop, String(val));
+          }
+        });
+      }
       if (state.layout) {
-        document.documentElement.setAttribute("data-layout", state.layout);
+        rootEl.setAttribute("data-layout", state.layout);
+      }
+      if (state.toggles?.largeType) {
+        rootEl.setAttribute("data-large-type", "true");
+      } else {
+        rootEl.removeAttribute("data-large-type");
       }
     }
-  }, [tokens, state.layout]);
+  }, [tokens, state.layout, state.toggles?.largeType]);
 
   return (
     <ThemeTokensContext.Provider value={tokens}>
@@ -144,14 +167,19 @@ export function ThemeProvider({ children }) {
 }
 
 export function useThemeTokens() {
-  const ctx = useContext(ThemeTokensContext) || useContext(ThemeContext);
+  const tokensCtx = useContext(ThemeTokensContext);
+  const legacyCtx = useContext(ThemeContext);
+  const ctx = tokensCtx || legacyCtx;
   if (!ctx)
     throw new Error("useThemeTokens must be used inside <ThemeProvider>");
-  return ctx;
+  if (ctx.typography) return ctx;
+  return { ...ctx, typography: DEFAULT_TYPOGRAPHY };
 }
 
 export function useThemeRuntime() {
-  const ctx = useContext(ThemeRuntimeContext) || useContext(ThemeContext);
+  const runtimeCtx = useContext(ThemeRuntimeContext);
+  const legacyCtx = useContext(ThemeContext);
+  const ctx = runtimeCtx || legacyCtx;
   if (!ctx)
     throw new Error("useThemeRuntime must be used inside <ThemeProvider>");
   return ctx;
@@ -164,8 +192,11 @@ export function useTheme() {
   if (!tokens && !runtime && !legacy) {
     throw new Error("useTheme must be used inside <ThemeProvider>");
   }
-  return useMemo(
-    () => ({ ...(legacy || {}), ...(tokens || {}), ...(runtime || {}) }),
-    [legacy, tokens, runtime]
-  );
+  return useMemo(() => {
+    const merged = { ...(legacy || {}), ...(tokens || {}), ...(runtime || {}) };
+    if (!merged.typography) {
+      merged.typography = DEFAULT_TYPOGRAPHY;
+    }
+    return merged;
+  }, [legacy, tokens, runtime]);
 }

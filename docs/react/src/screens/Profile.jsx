@@ -5,6 +5,7 @@ import { PROFILE_BLOCKS } from "../data/content.js";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -138,7 +139,12 @@ export default function Profile() {
       >
         <span
           style={{
-            font: "400 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: "var(--ktheme-font, system-ui, sans-serif)",
+            }),
             color: "var(--ktheme-ink2)",
           }}
         >
@@ -167,14 +173,24 @@ export default function Profile() {
           <Heading
             level={1}
             style={{
-              font: "600 17px/1.2 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-large, 18px)",
+                lineHeight: "1.2",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
             }}
           >
             {residentName}
           </Heading>
           <div
             style={{
-              font: "400 11px/1.3 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.3",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: "var(--ktheme-ink2)",
               marginTop: "4px",
             }}
@@ -271,7 +287,12 @@ export default function Profile() {
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
-                    font: "500 12px/1 var(--ktheme-font, system-ui, sans-serif)",
+                    ...createTypographyStyle(
+                      500,
+                      "var(--ktheme-font-size-sm)",
+                      1,
+                      "var(--ktheme-font, system-ui, sans-serif)"
+                    ),
                     textAlign: "left",
                     cursor: "pointer",
                     width: "100%",
@@ -301,7 +322,12 @@ export default function Profile() {
             <Heading
               level={2}
               style={{
-                font: "600 11px/1 var(--ktheme-font, system-ui, sans-serif)",
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: "var(--ktheme-font, system-ui, sans-serif)",
+                }),
                 letterSpacing: ".26em",
                 color: "var(--ktheme-pri)",
                 marginBottom: "8px",
@@ -311,7 +337,12 @@ export default function Profile() {
             </Heading>
             <div
               style={{
-                font: "400 12px/1.65 var(--ktheme-font, system-ui, sans-serif)",
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.65",
+                  family: "var(--ktheme-font, system-ui, sans-serif)",
+                }),
                 color: "var(--ktheme-ink2)",
               }}
             >

@@ -6,12 +6,7 @@
     "description": "Iris-bronze and event-horizon teal",
     "author": "Ktheme",
     "version": "1.0.0",
-    "tags": [
-      "sci-fi",
-      "dark",
-      "bronze",
-      "teal"
-    ],
+    "tags": ["sci-fi", "dark", "bronze", "teal"],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
   },

@@ -57,8 +57,9 @@ export default function AccessibleDialogPortal({
   const portalId = useId();
   const contentRef = useRef(null);
   const focusStack = useFocusStack();
-  const themeTokens =
-    useContext(ThemeTokensContext) || useContext(ThemeContext) || {};
+  const tokensCtx = useContext(ThemeTokensContext);
+  const legacyCtx = useContext(ThemeContext);
+  const themeTokens = tokensCtx || legacyCtx || {};
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

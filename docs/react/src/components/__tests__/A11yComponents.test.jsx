@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import React from "react";
 import RailNav from "../RailNav.jsx";
 import BottomTabs from "../BottomTabs.jsx";
 import FloatersDesktop from "../FloatersDesktop.jsx";
@@ -201,7 +200,9 @@ describe("Keyboard Accessibility in Refactored Controls", () => {
 
   it("FloatersDesktop HUD close button and window controls respond to keyboard focus and keypresses", () => {
     const { actions } = renderComponent(<FloatersDesktop />);
-    const closeHudBtn = screen.getByRole("button", { name: "Close Camera HUD" });
+    const closeHudBtn = screen.getByRole("button", {
+      name: "Close Camera HUD",
+    });
     expect(closeHudBtn.getAttribute("tabindex")).toBe("0");
 
     fireEvent.keyDown(closeHudBtn, { key: "Enter" });

@@ -26,7 +26,9 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   },
   ref
 ) {
-  const ctx = useContext(ThemeTokensContext) || useContext(ThemeContext);
+  const tokensCtx = useContext(ThemeTokensContext);
+  const themeCtx = useContext(ThemeContext);
+  const ctx = tokensCtx || themeCtx;
   const V = ctx?.V || FALLBACK_V;
   const LK = ctx?.LK || { card: "box" };
   const pad = ctx?.pad || "12px";

@@ -16,29 +16,29 @@ Cache, Diagnostics, Offline Grid, Grid Console, Login, Search.
 ## Mockup ↔ React port: 1:1 (22 ↔ 22)
 
 | Mockup screen | React component (`docs/react/src/screens/`) |
-| --- | --- |
-| Cache | `Cache.jsx` |
-| Chat | `Chat.jsx` |
-| Diagnostics | `Diagnostics.jsx` |
-| Friends | `Friends.jsx` |
-| Grid Console | `GridConsole.jsx` |
-| Groups | `Groups.jsx` |
-| Inventory | `Inventory.jsx` |
-| Login | `Login.jsx` |
-| Map | `Map.jsx` |
-| Mute List | `MuteList.jsx` |
-| Notices | `Notices.jsx` |
-| Objects | `Objects.jsx` |
-| Offline Grid | `OfflineGrid.jsx` |
-| Outfits | `Outfits.jsx` |
-| Parcel | `Parcel.jsx` |
-| Profile | `Profile.jsx` |
-| Radar | `Radar.jsx` |
-| Search | `Search.jsx` |
-| Settings | `Settings.jsx` |
-| Teleport | `Teleport.jsx` |
-| Transactions | `Transactions.jsx` |
-| 3D View | `World3D.jsx` |
+| ------------- | ------------------------------------------- |
+| Cache         | `Cache.jsx`                                 |
+| Chat          | `Chat.jsx`                                  |
+| Diagnostics   | `Diagnostics.jsx`                           |
+| Friends       | `Friends.jsx`                               |
+| Grid Console  | `GridConsole.jsx`                           |
+| Groups        | `Groups.jsx`                                |
+| Inventory     | `Inventory.jsx`                             |
+| Login         | `Login.jsx`                                 |
+| Map           | `Map.jsx`                                   |
+| Mute List     | `MuteList.jsx`                              |
+| Notices       | `Notices.jsx`                               |
+| Objects       | `Objects.jsx`                               |
+| Offline Grid  | `OfflineGrid.jsx`                           |
+| Outfits       | `Outfits.jsx`                               |
+| Parcel        | `Parcel.jsx`                                |
+| Profile       | `Profile.jsx`                               |
+| Radar         | `Radar.jsx`                                 |
+| Search        | `Search.jsx`                                |
+| Settings      | `Settings.jsx`                              |
+| Teleport      | `Teleport.jsx`                              |
+| Transactions  | `Transactions.jsx`                          |
+| 3D View       | `World3D.jsx`                               |
 
 ## Where "20" came from
 
@@ -55,13 +55,13 @@ screens" figure was written. The figure survives, now stale, in:
 Those three should be updated to 22 when the design repo next takes a
 correction pass; this file is the reconciled record until then.
 
-*Correction (Session 32, 2026-11-26): `docs/DESIGN_LANGUAGE.md:9` now lists
+_Correction (Session 32, 2026-11-26): `docs/DESIGN_LANGUAGE.md:9` now lists
 all 22 screens including Offline Grid and Grid Console — that item is done.
 `README.md:4` was fixed to 22 × 9 in the same session; `NEW-VERSION-DESIGN.md`
 §3/§7 were corrected to 22 × 9 in Session 33 (correction note at its top);
 `docs/mockup-to-react.yaml` now lists all 22 screens (Offline Grid / Grid
 Console at lines 146–147) — verified Session 72. Nothing from this list
-remains open.*
+remains open._
 
 ## The two additions are tooling screens, not resident-facing v1 screens
 

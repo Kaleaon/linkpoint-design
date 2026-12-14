@@ -1,21 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
-import React, { useState } from "react";
+import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import {
-  TabGroup,
-  TabList,
-  Tab,
-  TabPanel,
-  useTabContext,
-} from "../TabGroup.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "../TabGroup.jsx";
 import SegmentedTabs from "../SegmentedTabs.jsx";
 import BottomTabs from "../BottomTabs.jsx";
 import ChipRow from "../ChipRow.jsx";
 import ScreenBody from "../ScreenBody.jsx";
 import Chat from "../../screens/Chat.jsx";
-import { AppProvider, AppContext } from "../../context/AppContext.jsx";
+import { AppContext } from "../../context/AppContext.jsx";
 import {
-  ThemeProvider,
   ThemeTokensContext,
   ThemeRuntimeContext,
 } from "../../context/ThemeContext.jsx";

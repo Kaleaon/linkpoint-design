@@ -1,7 +1,7 @@
-import React from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "../components/FormInput.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import Icon from "../components/Icon.jsx";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -47,7 +47,12 @@ export default function GridConsole() {
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-surf2)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: "var(--ktheme-ink)",
             }}
           >
@@ -58,7 +63,12 @@ export default function GridConsole() {
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
               background: V.warn,
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               color: V.onwarn || "var(--onwarn, #1F1F1F)",
             }}
           >
@@ -68,7 +78,12 @@ export default function GridConsole() {
             style={{
               padding: "4px 8px",
               borderRadius: "var(--ktheme-rs)",
-              font: "700 10px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
               background: errorCount > 0 ? V.err : "var(--ktheme-surf2)",
               color:
                 errorCount > 0
@@ -101,7 +116,12 @@ export default function GridConsole() {
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-bg)",
               color: "var(--ktheme-ink)",
-              font: "400 11px/1 var(--ktheme-font, system-ui, sans-serif)",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "var(--ktheme-font, system-ui, sans-serif)",
+              }),
             }}
           />
           <ActionButton onClick={actions.copyConsoleLogs} label="Copy logs">
@@ -167,7 +187,12 @@ export default function GridConsole() {
             </div>
             <div
               style={{
-                font: "700 13px/1.3 var(--ktheme-font, system-ui, sans-serif)",
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.3",
+                  family: "var(--ktheme-font, system-ui, sans-serif)",
+                }),
                 letterSpacing: "0.08em",
                 color: "var(--ktheme-ink)",
               }}
@@ -177,7 +202,12 @@ export default function GridConsole() {
             <div
               style={{
                 maxWidth: "320px",
-                font: "400 12px/1.6 var(--ktheme-font, system-ui, sans-serif)",
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.6",
+                  family: "var(--ktheme-font, system-ui, sans-serif)",
+                }),
                 color: "var(--ktheme-ink2)",
               }}
             >
@@ -214,7 +244,12 @@ export default function GridConsole() {
               <div
                 key={i}
                 style={{
-                  font: "400 11px/1.5 var(--ktheme-font, system-ui, sans-serif)",
+                  ...createTypographyStyle(
+                    400,
+                    "var(--ktheme-font-size-xs)",
+                    1.5,
+                    "var(--ktheme-font, system-ui, sans-serif)"
+                  ),
                   color: col,
                   display: "flex",
                   flexWrap: "wrap",

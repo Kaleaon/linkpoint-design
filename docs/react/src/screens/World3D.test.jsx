@@ -71,13 +71,11 @@ describe("World3D - Interactive Touch Joystick Overlay", () => {
   });
 
   it("updates knob position and avatar movement state on pointer press and drag", () => {
-    let appActions;
     let appStateRef;
 
     function StateInspector() {
       const { state, actions } = useAppState();
       appStateRef = state;
-      appActions = actions;
       const mockThemeContext = {
         V: {
           pri: "#00f0ff",

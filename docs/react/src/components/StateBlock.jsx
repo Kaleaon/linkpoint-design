@@ -1,8 +1,9 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "./Icon.jsx";
 import CrystalLoader from "./CrystalLoader.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export class GlobalErrorBoundary extends Component {
   constructor(props) {
@@ -50,7 +51,8 @@ export class GlobalErrorBoundary extends Component {
               flex: "none",
               borderRadius: "12px",
               border: "1px solid var(--err, #FF6C6C)",
-              background: "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
+              background:
+                "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -61,7 +63,12 @@ export class GlobalErrorBoundary extends Component {
           </div>
           <div
             style={{
-              font: "700 16px/1.3 sans-serif",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-base, 15px)",
+                lineHeight: "1.3",
+                family: "sans-serif",
+              }),
               letterSpacing: ".1em",
               color: "var(--err, #FF6C6C)",
             }}
@@ -71,12 +78,17 @@ export class GlobalErrorBoundary extends Component {
           <div
             style={{
               maxWidth: "320px",
-              font: "400 12px/1.6 sans-serif",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.6",
+                family: "sans-serif",
+              }),
               // D153: was hardcoded white .7 — unreadable on light palette
               // bgs (7/37 below 4.5). V.ink2 arrives as a prop from
               // ScreenBody (the boundary is a class, no hooks); fallback
               // is the default palette's ink2.
-              color: this.props.ink2 || "#A7C8BC",
+              color: this.props.ink2 || "var(--ink2, #A7C8BC)",
             }}
           >
             {this.state.error?.message ||
@@ -99,7 +111,12 @@ export class GlobalErrorBoundary extends Component {
               borderRadius: "8px",
               background: "var(--err, #FF6C6C)",
               color: "var(--onerr, #FFFFFF)",
-              font: "700 11px/1 sans-serif",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "sans-serif",
+              }),
               letterSpacing: ".18em",
               cursor: "pointer",
               gap: "8px",
@@ -177,7 +194,12 @@ export default function StateBlock() {
       )}
       <div
         style={{
-          font: "700 15px/1.3 " + t.dfont,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-base, 15px)",
+            lineHeight: "1.3",
+            family: t.dfont,
+          }),
           letterSpacing: V.tls,
           color: isError ? V.err : V.ink,
         }}
@@ -187,7 +209,12 @@ export default function StateBlock() {
       <div
         style={{
           maxWidth: "300px",
-          font: "400 12px/1.7 " + t.font,
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-small, 12px)",
+            lineHeight: "1.7",
+            family: t.font,
+          }),
           color: V.ink2,
         }}
       >
@@ -215,7 +242,12 @@ export default function StateBlock() {
       {condPack.log ? (
         <div
           style={{
-            font: "400 10.5px/1.75 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.75",
+              family: t.font,
+            }),
             color: V.ink2,
             textAlign: "left",
             border: "1px dashed " + V.outv,
@@ -242,7 +274,12 @@ export default function StateBlock() {
             borderRadius: V.rs,
             background: isError ? V.err : V.pri,
             color: isError ? V.onerr || V.ink : V.onpri,
-            font: "700 11px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".18em",
             cursor: "pointer",
             border: "none",

@@ -4,12 +4,13 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export default function VoiceChatBar({
   compact = false,
   channelName = "Spatial Voice",
 }) {
-  const { state, actions } = useApp();
+  const { actions } = useApp();
   const { V, t, ink } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
 
@@ -93,7 +94,17 @@ export default function VoiceChatBar({
           size={16}
           style={{ color: isSpeaking ? V.onpriC : modeColor }}
         />
-        <span style={{ font: "700 10px/1 " + t.dfont, letterSpacing: ".1em" }}>
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".1em",
+          }}
+        >
           {modeLabel}
         </span>
       </KInteractive>
@@ -110,7 +121,12 @@ export default function VoiceChatBar({
       >
         <span
           style={{
-            font: "500 11px/1.2 " + t.font,
+            ...createTypographyStyle({
+              weight: "500",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.2",
+              family: t.font,
+            }),
             color: V.ink2,
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -187,7 +203,12 @@ export default function VoiceChatBar({
             color: isPttHeld ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
             border: "1px solid " + (isPttHeld ? V.pri : V.outv),
             borderRadius: V.rs,
-            font: "700 10px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".14em",
             cursor: "pointer",
             userSelect: "none",
@@ -209,7 +230,12 @@ export default function VoiceChatBar({
             color: V.ink2,
             border: "1px solid " + V.outv,
             borderRadius: V.rs,
-            font: "600 9.5px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".08em",
             cursor: "pointer",
             display: "flex",

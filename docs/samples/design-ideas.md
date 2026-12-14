@@ -68,7 +68,7 @@ of this repo and the Ktheme standards. Split by who unblocks them.
 
 9. **Zune proposed values → sourced values.**
    Settle timing (250–300 ms) and header sizes in the pivot contract
-   are marked *proposed*: Microsoft's guideline text publishes neither.
+   are marked _proposed_: Microsoft's guideline text publishes neither.
    The WP7 UI Design and Interaction Guide PDF was downloaded during
    the Zune research; extracting its typography/motion tables would
    replace proposals with sourced values. Decide whether that

@@ -32,7 +32,7 @@ function StatefulMenuBarWrapper({ initialMenu = null, customActions = {} }) {
   const [menu, setMenu] = useState(initialMenu);
   const [screenName, setScreenName] = useState("Chat");
   const [flOpen, setFlOpen] = useState({ Chat: true, Settings: false });
-  const [flMin, setFlMin] = useState({});
+  const [flMin] = useState({});
 
   const state = {
     menu,
@@ -110,7 +110,7 @@ describe("MenuBar Component Accessibility & Keyboard Navigation", () => {
 
     const menubar = screen.getByRole("menubar", { name: "Desktop Menu Bar" });
     const headers = within(menubar).getAllByRole("menuitem");
-    const [fileH, editH, viewH, worldH, buildH, helpH] = headers;
+    const [fileH, editH, , , , helpH] = headers;
 
     fileH.focus();
     expect(document.activeElement).toBe(fileH);

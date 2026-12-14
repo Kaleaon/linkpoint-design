@@ -163,7 +163,7 @@ so no backend or HUD can bypass it:
 - **Finite by default.** Every command carries a duration.
   Indefinite commands are refused; renewals are explicit. A
   crashed viewer, dropped connection, or dead relay therefore
-  fails to *stopped*, never to stuck-on.
+  fails to _stopped_, never to stuck-on.
 - **Stop is everywhere.** A persistent Stop All control in the
   plugin panel, a Stop All in the viewer chat bar while any
   device is active, and logout / disconnect / grid teleport
@@ -227,7 +227,7 @@ keyboard rule: every text field stays above the keyboard):
   and connection state.
 - **Pairing:** per backend — Lovense shows the relay QR in-viewer
   (scan with Lovense Remote); Buttplug shows Intiface endpoint
-  + scan state; Handy takes a pasted connection key.
+  - scan state; Handy takes a pasted connection key.
 - **Devices:** per-device test control, intensity cap, rename.
 - **Allowlist:** avatars/objects permitted to drive, per device.
 - **Log:** recent command sources and stops (owner-visible

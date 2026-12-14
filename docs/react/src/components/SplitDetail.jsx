@@ -6,6 +6,7 @@ import Icon from "./Icon.jsx";
 import RadarScope from "./RadarScope.jsx";
 import { SkeletonDetail } from "./Skeletons.jsx";
 import Heading from "./Heading.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `isSplit` <sc-if> block — the 44% detail pane shown next to
 // the main screen on split (tablet/foldable) devices. D221 (W12 piece 1):
@@ -112,7 +113,12 @@ export default function SplitDetail() {
               level={2}
               style={{
                 flex: 1,
-                font: "600 13px/1.2 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.2",
+                  family: t.font,
+                }),
                 color: V.ink,
               }}
             >
@@ -140,7 +146,12 @@ export default function SplitDetail() {
                 border: "1px solid " + V.outv,
                 borderRadius: V.rs,
                 background: V.bg,
-                font: "600 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 cursor: "pointer",
               }}
@@ -150,7 +161,12 @@ export default function SplitDetail() {
           </div>
           <div
             style={{
-              font: "400 10.5px/1.4 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "4px",
             }}
@@ -183,13 +199,26 @@ export default function SplitDetail() {
               >
                 <Heading
                   level={3}
-                  style={{ font: "400 10px/1.3 " + t.font, color: V.pri }}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
+                    color: V.pri,
+                  }}
                 >
                   {head}
                 </Heading>
                 <div
                   style={{
-                    font: "400 12.5px/1.5 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.5",
+                      family: t.font,
+                    }),
                     color: V.ink,
                     marginTop: "4px",
                   }}
@@ -219,7 +248,12 @@ export default function SplitDetail() {
                 border: "1px solid " + V.outv,
                 borderRadius: V.rs,
                 background: V.bg,
-                font: "400 10px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
                 color: V.ink2,
               }}
             >
@@ -252,13 +286,26 @@ export default function SplitDetail() {
       >
         <Heading
           level={2}
-          style={{ font: "600 13px/1.2 " + t.font, color: V.ink }}
+          style={{
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-body, 13px)",
+              lineHeight: "1.2",
+              family: t.font,
+            }),
+            color: V.ink,
+          }}
         >
           {dd.title}
         </Heading>
         <div
           style={{
-            font: "400 10.5px/1.4 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.4",
+              family: t.font,
+            }),
             color: V.ink2,
             marginTop: "4px",
           }}
@@ -289,13 +336,26 @@ export default function SplitDetail() {
           >
             <Heading
               level={3}
-              style={{ font: "400 10px/1.3 " + t.font, color: V.pri }}
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.pri,
+              }}
             >
               {head}
             </Heading>
             <div
               style={{
-                font: "400 12.5px/1.5 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.5",
+                  family: t.font,
+                }),
                 color: V.ink,
                 marginTop: "4px",
               }}
@@ -324,7 +384,12 @@ export default function SplitDetail() {
             border: "1px solid " + V.outv,
             borderRadius: V.rs,
             background: V.bg,
-            font: "400 12px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             color: V.ink2,
           }}
         >

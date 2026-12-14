@@ -1,0 +1,91 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "lcars-blue",
+    "name": "LCARS Okuda Blue",
+    "description": "Okuda ice blue, pale purple, and gold on pure black",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": ["sci-fi", "dark", "lcars", "console", "blue"],
+    "createdAt": "2026-12-13T00:00:00.000Z",
+    "updatedAt": "2026-12-13T00:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF4444",
+    "onError": "#000000",
+    "errorContainer": "#93000A",
+    "onErrorContainer": "#FFDAD6",
+    "primary": "#5599FF",
+    "onPrimary": "#000000",
+    "primaryContainer": "#3164CA",
+    "onPrimaryContainer": "#F0E6FF",
+    "secondary": "#CC99FF",
+    "onSecondary": "#000000",
+    "secondaryContainer": "#5200A3",
+    "onSecondaryContainer": "#FFFFFF",
+    "tertiary": "#FF9900",
+    "onTertiary": "#000000",
+    "tertiaryContainer": "#A66300",
+    "onTertiaryContainer": "#FFFFFF",
+    "background": "#000000",
+    "onBackground": "#F0E6FF",
+    "surface": "#161024",
+    "onSurface": "#F0E6FF",
+    "surfaceVariant": "#281E3D",
+    "onSurfaceVariant": "#C5B5E6",
+    "outline": "#D5CEE5",
+    "outlineVariant": "#8E7BB8",
+    "scrim": "#000000",
+    "inverseSurface": "#F0E6FF",
+    "inverseOnSurface": "#000000",
+    "inversePrimary": "#3164CA"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": false,
+      "elevation": 0,
+      "blur": 0,
+      "color": "#00000000"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "lcars-elbow",
+        "cornerStyle": "pill",
+        "panelRadius": 18,
+        "controlRadius": 999,
+        "borderWidth": 1,
+        "shadow": "none"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.12em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 18,
+        "dropdownShadow": "none"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 999,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 999
+      },
+      "cameraHud": {
+        "panelRadius": 18,
+        "buttonRadius": 999,
+        "shadow": "none"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "999px",
+        "accentBand": "primary",
+        "showElbowBar": true
+      }
+    }
+  },
+  "schemaVersion": 2
+}

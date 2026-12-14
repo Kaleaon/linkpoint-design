@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import React from "react";
 import World3D from "../World3D.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
 import { ThemeContext } from "../../context/ThemeContext.jsx";
@@ -51,7 +50,7 @@ function renderWorld3D({ stateOverrides = {}, actionsOverrides = {} } = {}) {
       onbdg: "#FFFFFF",
     },
     t: { font: "sans-serif", dfont: "monospace" },
-    ink: (bg, [dark, light]) => light || "#FFFFFF",
+    ink: (bg, [, light]) => light || "#FFFFFF",
   };
 
   const renderResult = render(

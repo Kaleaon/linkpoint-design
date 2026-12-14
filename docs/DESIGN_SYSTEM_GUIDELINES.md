@@ -1,10 +1,10 @@
 # Ktheme Design System Guidelines
 
-This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (43 total), and structural layout variations across Linkpoint client applications.
+This document establishes **Ktheme / linkpoint-design** as the primary source of truth for design tokens, color palette presets (45 total), and structural layout variations across Linkpoint client applications.
 
-## 1. Unified Color Palettes (43 Presets)
+## 1. Unified Color Palettes (45 Presets)
 
-The Ktheme design system defines 43 standardized color palette presets grouped into four families derived deterministically from `docs/*.json` metadata (`darkMode: false` → **DAYLIGHT**; `darkMode: true` with `effects.metallic.enabled: true` → **METAL & JEWEL**; dark non-metallic palettes with canonical console/sci-fi tags → **CONSOLE & AMBER**; remaining dark non-metallic palettes → **TERMINAL & NEON**):
+The Ktheme design system defines 45 standardized color palette presets grouped into four families derived deterministically from `docs/*.json` metadata (`darkMode: false` → **DAYLIGHT**; `darkMode: true` with `effects.metallic.enabled: true` → **METAL & JEWEL**; dark non-metallic palettes with canonical console/sci-fi tags → **CONSOLE & AMBER**; remaining dark non-metallic palettes → **TERMINAL & NEON**):
 
 1. **TERMINAL & NEON**
 
@@ -15,6 +15,7 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `windows-phone-metro` (Windows Phone Metro): Flat single-accent cyan on pure black (`#000000`), 0px sharp corners, zero drop shadows.
    - `metro-cyan` (Metro Cyan): Vivid single-accent cyan tiles on pure black (`#000000`) with neutral greys and zero drop shadows.
    - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on pure black (`#000000`) with neutral greys and zero drop shadows.
+   - `metro-magenta` (Metro Magenta): Windows Phone magenta on pitch black (`#000000`) with sharp corners and zero drop shadows.
    - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
    - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
    - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
@@ -22,6 +23,7 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
 2. **CONSOLE & AMBER**
 
    - `lcars` (LCARS Amber): Amber, mauve, and lilac on pure black (`#000000`) void with flat opaque structural bars.
+   - `lcars-blue` (LCARS Okuda Blue): Okuda ice blue, pale purple, and gold on pure black (`#000000`) void with flat opaque structural bars.
    - `lcars-tng` (LCARS — TNG): Canonical TNG Okuda palette on pure black.
    - `stargate-atlantis` (Stargate Atlantis): Atlantean blue glass and bronze.
    - `stargate-sg1` (Stargate SG-1): Iris-bronze and event-horizon teal.
@@ -60,9 +62,7 @@ The Ktheme design system defines 43 standardized color palette presets grouped i
    - `retro-os` (Retro OS): 1995 desktop: bevelled silver panels and title-bar navy on muted teal (light-first).
    - `cassette-futurism` (Cassette Futurism): Industrial sci-fi warmth: cream panels, burnt orange and olive drab (light-first).
 
-The live mockup palette set is 45 entries, not 43: the 43 above plus
-two mockup-only variants (`lcars_blue` in **CONSOLE & AMBER** and `metro_magenta` in **TERMINAL & NEON**), documented
-in `DESIGN_LANGUAGE.md` §3.1. This section stays the authority for the 43 `docs/*.json` files only.
+All 45 live palettes in the React and vanilla web clients are registered above as first-class canonical `docs/*.json` presets (including `lcars-blue` in **CONSOLE & AMBER** and `metro-magenta` in **TERMINAL & NEON**), generated into `docs/react/src/theme/palettes.js` and `docs/index.html` by `scripts/generate-theme-catalog.mjs`.
 
 ---
 

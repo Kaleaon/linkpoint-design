@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
-import React from "react";
 import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider, useThemeTokens } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";

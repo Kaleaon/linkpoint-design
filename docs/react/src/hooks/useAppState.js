@@ -50,6 +50,7 @@ export function formatDocumentTitle(screenName) {
 }
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
+export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
 export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
 
 const DEFAULT_TOGGLES = {
@@ -238,9 +239,18 @@ export function useAppState() {
       !Array.isArray(saved.toggles)
         ? saved.toggles
         : null;
-    return savedToggles
+    const merged = savedToggles
       ? { ...DEFAULT_TOGGLES, ...savedToggles }
       : { ...DEFAULT_TOGGLES };
+    try {
+      const storedLargeType = localStorage.getItem(LARGE_TYPE_STORAGE_KEY);
+      if (storedLargeType === "true" || storedLargeType === "false") {
+        merged.largeType = storedLargeType === "true";
+      }
+    } catch {
+      /* ignore storage error */
+    }
+    return merged;
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
@@ -845,7 +855,18 @@ export function useAppState() {
     []
   );
   const toggleSetting = useCallback(
-    (key) => setToggles((s) => ({ ...s, [key]: !s[key] })),
+    (key) =>
+      setToggles((s) => {
+        const nextVal = !s[key];
+        if (key === "largeType") {
+          try {
+            localStorage.setItem(LARGE_TYPE_STORAGE_KEY, String(nextVal));
+          } catch {
+            /* ignore storage error */
+          }
+        }
+        return { ...s, [key]: nextVal };
+      }),
     []
   );
   const setTelemetryVerbosity = useCallback((mode) => {

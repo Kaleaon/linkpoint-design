@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import React from "react";
 import { AppProvider } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
 import Map from "../screens/Map.jsx";

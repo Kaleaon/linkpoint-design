@@ -1,4 +1,3 @@
-import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { AppProvider } from "../../context/AppContext.jsx";
@@ -18,7 +17,7 @@ function ProblemChild({ shouldThrow }) {
 describe("Recovery Components & Global Error Boundary", () => {
   it("GlobalErrorBoundary catches component errors and renders recovery UI with retry button", () => {
     const onResetMock = vi.fn();
-    const { rerender } = render(
+    render(
       <GlobalErrorBoundary onReset={onResetMock}>
         <ProblemChild shouldThrow={true} />
       </GlobalErrorBoundary>

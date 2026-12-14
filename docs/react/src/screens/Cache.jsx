@@ -3,6 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { CACHE_ROWS, cacheRows, cacheUsed } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -64,7 +65,12 @@ export default function Cache() {
             <div>
               <div
                 style={{
-                  font: "700 9px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".18em",
                   color: V.sec2 || V.pri,
                 }}
@@ -73,7 +79,12 @@ export default function Cache() {
               </div>
               <div
                 style={{
-                  font: "700 15px/1.2 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
                   color: V.ink,
                   marginTop: "2px",
                 }}
@@ -82,7 +93,12 @@ export default function Cache() {
               </div>
               <div
                 style={{
-                  font: "400 11px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -109,7 +125,12 @@ export default function Cache() {
             style={{
               display: "flex",
               justifyContent: "space-between",
-              font: "600 11.5px/1 " + (t.mfont || t.font),
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.mfont || t.font,
+              }),
             }}
           >
             <span style={{ color: V.ink }}>{totalUsed} MB used</span>
@@ -178,7 +199,12 @@ export default function Cache() {
                 <div style={{ minWidth: 0 }}>
                   <div
                     style={{
-                      font: "700 8.5px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                       letterSpacing: ".14em",
                       color: V.sec2 || V.pri,
                     }}
@@ -187,7 +213,12 @@ export default function Cache() {
                   </div>
                   <div
                     style={{
-                      font: "700 13px/1.2 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-body, 13px)",
+                        lineHeight: "1.2",
+                        family: t.dfont,
+                      }),
                       color: V.ink,
                       marginTop: "2px",
                     }}
@@ -196,7 +227,12 @@ export default function Cache() {
                   </div>
                   <div
                     style={{
-                      font: "400 11px/1.3 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.3",
+                        family: t.font,
+                      }),
                       color: V.ink2,
                       marginTop: "2px",
                     }}
@@ -213,7 +249,12 @@ export default function Cache() {
                   >
                     <span
                       style={{
-                        font: "600 11px/1 " + (t.mfont || t.font),
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.mfont || t.font,
+                        }),
                         color: V.pri,
                       }}
                     >

@@ -4,6 +4,7 @@ import { subView } from "../theme/constants.js";
 import { REGIONS, REGION_META } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -31,7 +32,7 @@ export default function Map() {
   const parsedCoords = useMemo(() => {
     if (!query) return null;
     const match = query.match(
-      /(?:<)?\s*(\d+)\s*[\s,\/]\s*(\d+)(?:\s*[\s,\/]\s*(\d+))?\s*(?:>)?/
+      /(?:<)?\s*(\d+)\s*[\s,/]\s*(\d+)(?:\s*[\s,/]\s*(\d+))?\s*(?:>)?/
     );
     if (match) {
       return `<${match[1]}, ${match[2]}, ${match[3] || 20}>`;
@@ -281,7 +282,12 @@ export default function Map() {
                 border: "1px solid var(--ktheme-outv)",
                 background: "var(--ktheme-surf)",
                 color: "var(--ktheme-ink)",
-                font: "400 11.5px/1 var(--ktheme-font, system-ui, sans-serif)",
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: "var(--ktheme-font, system-ui, sans-serif)",
+                }),
                 boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
               }}
             />
@@ -343,7 +349,12 @@ export default function Map() {
                 >
                   <span
                     style={{
-                      font: "600 11px/1.2 var(--ktheme-font, system-ui, sans-serif)",
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.2",
+                        family: "var(--ktheme-font, system-ui, sans-serif)",
+                      }),
                       color: "var(--ktheme-pri)",
                     }}
                   >
@@ -351,7 +362,12 @@ export default function Map() {
                   </span>
                   <span
                     style={{
-                      font: "400 9.5px/1.2 var(--ktheme-font, system-ui, sans-serif)",
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.2",
+                        family: "var(--ktheme-font, system-ui, sans-serif)",
+                      }),
                       color: "var(--ktheme-ink2)",
                     }}
                   >
@@ -419,7 +435,12 @@ export default function Map() {
                 >
                   <span
                     style={{
-                      font: "600 11px/1.25 var(--ktheme-font, system-ui, sans-serif)",
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.25",
+                        family: "var(--ktheme-font, system-ui, sans-serif)",
+                      }),
                       color: "var(--ktheme-ink)",
                       display: "block",
                     }}
@@ -428,7 +449,12 @@ export default function Map() {
                   </span>
                   <span
                     style={{
-                      font: "400 9.5px/1.25 var(--ktheme-font, system-ui, sans-serif)",
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.25",
+                        family: "var(--ktheme-font, system-ui, sans-serif)",
+                      }),
                       color: "var(--ktheme-ink2)",
                       display: "block",
                     }}
@@ -506,7 +532,12 @@ export default function Map() {
                 style={{
                   display: "flex",
                   gap: "12px",
-                  font: "400 10px/1.4 var(--ktheme-font, system-ui, sans-serif)",
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.4",
+                    family: "var(--ktheme-font, system-ui, sans-serif)",
+                  }),
                   color: "var(--ktheme-ink2)",
                 }}
               >
@@ -588,7 +619,12 @@ export default function Map() {
             left: "10px",
             ...(mini ? { bottom: "10px" } : { top: "64px" }),
             zIndex: 10,
-            font: "400 9.5px/1.35 var(--ktheme-font, system-ui, sans-serif)",
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.35",
+              family: "var(--ktheme-font, system-ui, sans-serif)",
+            }),
             color: "var(--ktheme-ink2)",
             maxWidth: "74%",
           }}
@@ -612,7 +648,12 @@ export default function Map() {
             flexShrink: 0,
             height: "46px",
             gap: "8px",
-            font: "700 12px/1 var(--ktheme-font, system-ui, sans-serif)",
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1",
+              family: "var(--ktheme-font, system-ui, sans-serif)",
+            }),
             letterSpacing: ".2em",
           }}
         >

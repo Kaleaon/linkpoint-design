@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import BlockKeypad from "../BlockKeypad.jsx";
 import SegmentedMeter from "../SegmentedMeter.jsx";
@@ -31,7 +30,7 @@ const mockThemeContext = {
 
 describe("Typography Token Binding in React UI Components", () => {
   it("renders BlockKeypad with CSS custom property font bindings", () => {
-    const { container } = render(
+    render(
       <ThemeContext.Provider value={mockThemeContext}>
         <BlockKeypad title="SECURITY CODE" systemCode="SEC-01-CODE" />
       </ThemeContext.Provider>
@@ -49,7 +48,7 @@ describe("Typography Token Binding in React UI Components", () => {
   });
 
   it("renders SegmentedMeter with CSS custom property font bindings", () => {
-    const { container } = render(
+    render(
       <ThemeContext.Provider value={mockThemeContext}>
         <SegmentedMeter
           value={50}

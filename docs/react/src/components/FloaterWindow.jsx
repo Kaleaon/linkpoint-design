@@ -4,6 +4,7 @@ import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
 import { retroBevelRaised } from "../theme/look.js";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TASKBAR_SCROLL_PADDING = "40px";
 
@@ -126,7 +127,12 @@ export default function FloaterWindow({
             : isRetroOs
               ? ink(V.sec, [V.onsec, V.ink, V.bg])
               : V.ink2,
-          font: "700 10.5px/1 " + t.dfont,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.dfont,
+          }),
           letterSpacing: isRetroOs ? ".04em" : ".14em",
           cursor: "move",
           userSelect: "none",
@@ -143,7 +149,12 @@ export default function FloaterWindow({
               background: isActive ? V.sec : V.sec2,
               color: isActive ? V.onsec : ink(V.sec2, [V.bg, V.onsec, V.ink]),
               borderRadius: "20px 0 0 0",
-              font: "700 9.5px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".1em",
               flex: "none",
               marginRight: "4px",
@@ -201,7 +212,12 @@ export default function FloaterWindow({
                   borderRadius: isSweepDesk ? "999px" : V.rs,
                   opacity: 0.85,
                 }),
-            font: "700 11px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             cursor: "pointer",
           }}
         >
@@ -242,7 +258,12 @@ export default function FloaterWindow({
                   borderRadius: isSweepDesk ? "999px" : V.rs,
                   opacity: 0.85,
                 }),
-            font: "700 11px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             cursor: "pointer",
           }}
         >
@@ -283,7 +304,12 @@ export default function FloaterWindow({
                   borderRadius: isSweepDesk ? "999px" : V.rs,
                   opacity: 0.85,
                 }),
-            font: "700 11px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             cursor: "pointer",
           }}
         >
@@ -322,7 +348,12 @@ export default function FloaterWindow({
                     style={{
                       flex: 1,
                       minWidth: 0,
-                      font: "400 11.5px/1.2 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
                       color: V.ink,
                       overflow: "hidden",
                       whiteSpace: "nowrap",
@@ -334,7 +365,12 @@ export default function FloaterWindow({
                   <span
                     style={{
                       flex: "none",
-                      font: "400 10px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       color: V.ink2,
                     }}
                   >

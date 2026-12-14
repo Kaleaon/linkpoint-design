@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from `toastStyle`/`{{ toast }}` — the transient acknowledgement
 // toast shared by every screen and layout pack, the feedback channel for
@@ -20,7 +21,12 @@ export default function Toast() {
         borderRadius: V.rs,
         background: V.priC,
         color: V.onpriC,
-        font: "600 11.5px/1.3 " + t.font,
+        ...createTypographyStyle({
+          weight: "600",
+          size: "var(--ktheme-font-size-small, 12px)",
+          lineHeight: "1.3",
+          family: t.font,
+        }),
         letterSpacing: ".02em",
         textAlign: "center",
         zIndex: V.z?.toast ?? "var(--ktheme-z-toast, 400)",

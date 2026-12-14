@@ -6,6 +6,7 @@ import Icon from "./Icon.jsx";
 import { navActive } from "../theme/look.js";
 import KInteractive from "./KInteractive.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `isTiles` <sc-if> block — Metro's bottom tile strip.
 export default function TileNav() {
@@ -122,7 +123,12 @@ export default function TileNav() {
                     padding: "0 4px",
                     background: active ? V.onpri : V.bdg || V.pri,
                     color: active ? V.pri : V.onbdg || "#ffffff",
-                    font: "700 9px/16px " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.2",
+                      family: t.dfont,
+                    }),
                     textAlign: "center",
                     borderRadius: "0px",
                   }}
@@ -142,7 +148,12 @@ export default function TileNav() {
             </div>
             <span
               style={{
-                font: "300 11px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "300",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".02em",
                 textTransform: "lowercase",
                 whiteSpace: "nowrap",

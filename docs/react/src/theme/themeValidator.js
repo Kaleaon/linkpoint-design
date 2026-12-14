@@ -1,7 +1,4 @@
-import {
-  EDITABLE_THEME_TOKENS,
-  OPTIONAL_THEME_TOKENS,
-} from "./customTheme.js";
+import { EDITABLE_THEME_TOKENS, OPTIONAL_THEME_TOKENS } from "./customTheme.js";
 
 export const MAX_THEME_FILE_SIZE = 500 * 1024; // 500 KB
 

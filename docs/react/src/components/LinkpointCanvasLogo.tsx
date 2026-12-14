@@ -39,9 +39,9 @@
 import React, { useEffect, useMemo, useRef } from "react";
 // The design mockup's ThemeContext is untyped JS; in typed consumers the
 // same context shape is provided by @ktheme/react. Only the import is loose.
-// @ts-ignore
+// @ts-expect-error ThemeContext is untyped JS in the mockup app
 import { ThemeTokensContext } from "../context/ThemeContext.jsx";
-// @ts-ignore
+// @ts-expect-error color.js is untyped JS in the mockup app
 import { ratio } from "../theme/color.js";
 
 // === LOGO CORE START ===
