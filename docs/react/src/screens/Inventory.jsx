@@ -11,6 +11,9 @@ import KInteractive from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
 import { subView } from "../theme/constants.js";
 import { SkeletonTree } from "../components/Skeletons.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 // Ported from the `isTree` <sc-if> block: search/grid toolbar, recent-items
 // strip, and the folder tree with multi-selection batch action bar support.
@@ -37,15 +40,6 @@ export default function Inventory() {
     gap: "8px",
     overflowX: "auto",
     padding: bleed ? "0 0 8px 10px" : "0 16px 10px",
-  };
-  const invListStyle = {
-    flex: 1,
-    minHeight: "320px",
-    overflowY: "auto",
-    display: "flex",
-    flexDirection: "column",
-    gap: bleed ? C.gap + "px" : 0,
-    background: bleed ? V.bg : "transparent",
   };
 
   const curSub = subView(state, "Inventory");
@@ -315,22 +309,26 @@ export default function Inventory() {
         ))}
       </div>
 
-      <div
+      <ScreenContainer
         id="inventory-results-tree"
         data-view-mode={viewMode}
-        style={invListStyle}
+        padding={0}
+        gap={bleed ? C.gap + "px" : 0}
+        style={{
+          minHeight: "320px",
+          background: bleed ? V.bg : "transparent",
+        }}
       >
         {isLoading || state.asyncQueryState?.inventory?.status === "loading" ? (
           <SkeletonTree style={{ minHeight: "320px" }} />
         ) : state.asyncQueryState?.inventory?.status === "timeout" ||
           state.asyncQueryState?.inventory?.status === "error" ? (
-          <div
+          <SurfacePanel
+            accent={V.err || "#FF6C6C"}
+            pad="20px 16px"
             style={{
               margin: "16px",
-              border: "1px solid " + (V.err || "#FF6C6C"),
-              borderRadius: V.rs,
               background: V.surf2,
-              padding: "20px 16px",
               textAlign: "center",
               display: "flex",
               flexDirection: "column",
@@ -368,44 +366,25 @@ export default function Inventory() {
                 async query recovery injected.
               </div>
             </div>
-            <div
+            <ActionButton
+              variant="primary"
+              label="Retry Inventory Fetch"
               onClick={() => {
                 actions.runAsyncQuery(
                   "inventory",
                   () => new Promise((resolve) => setTimeout(resolve, 300))
                 );
               }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.runAsyncQuery(
-                    "inventory",
-                    () => new Promise((resolve) => setTimeout(resolve, 300))
-                  );
-                }
-              }}
               style={{
                 padding: "0 20px",
-                height: "36px",
-                borderRadius: V.rs,
-                background: V.pri,
-                color: V.onpri,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
                 gap: "6px",
-                font: "700 11px/1 " + t.font,
                 letterSpacing: ".14em",
-                cursor: "pointer",
               }}
-              role="button"
-              aria-label="Retry Inventory Fetch"
-              tabIndex={0}
             >
               <Icon name="refresh-cw" size={14} />
               RETRY INVENTORY FETCH
-            </div>
-          </div>
+            </ActionButton>
+          </SurfacePanel>
         ) : nodes.length === 0 && q ? (
           <div
             style={{
@@ -629,15 +608,14 @@ export default function Inventory() {
             );
           })
         )}
-      </div>
+      </ScreenContainer>
 
       {hasSelected && (
-        <div
+        <SurfacePanel
+          accent={V.pri}
+          pad="10px"
           style={{
             margin: bleed ? "8px 10px 10px" : "8px 16px 12px",
-            padding: "10px",
-            border: "1px solid " + V.pri,
-            borderRadius: V.rs,
             background: V.surf2,
             boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
             display: "flex",
@@ -681,99 +659,42 @@ export default function Inventory() {
             </span>
           </div>
           <div style={{ display: "flex", gap: "8px" }}>
-            <div
+            <ActionButton
+              variant="primary"
+              flex={1}
+              label="Wear selected items"
               onClick={actions.invWearSelected}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.invWearSelected();
-                }
-              }}
-              style={{
-                flex: 1,
-                height: "44px",
-                borderRadius: V.rs,
-                background: V.pri,
-                color: V.onpri,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                font: "700 11px/1 " + t.font,
-                letterSpacing: ".1em",
-                cursor: "pointer",
-              }}
-              role="button"
-              tabIndex={0}
+              style={{ gap: "6px", letterSpacing: ".1em" }}
             >
               <Icon name="shirt" size={16} /> WEAR
-            </div>
-            <div
+            </ActionButton>
+            <ActionButton
+              flex={1}
+              label="Move selected items to folder"
               onClick={actions.invOpenMoveModal}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.invOpenMoveModal();
-                }
-              }}
-              style={{
-                flex: 1,
-                height: "44px",
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                background: V.surf,
-                color: V.ink,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                font: "700 11px/1 " + t.font,
-                letterSpacing: ".1em",
-                cursor: "pointer",
-              }}
-              role="button"
-              tabIndex={0}
+              style={{ gap: "6px", letterSpacing: ".1em" }}
             >
               <Icon name="folder-input" size={16} /> MOVE TO…
-            </div>
-            <div
+            </ActionButton>
+            <ActionButton
+              variant="danger"
+              flex={1}
+              label="Delete selected items"
               onClick={actions.invDeleteSelected}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.invDeleteSelected();
-                }
-              }}
-              style={{
-                flex: 1,
-                height: "44px",
-                borderRadius: V.rs,
-                background: V.err || "#FF6C6C",
-                color: V.onerr || "var(--onerr, #fff)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                font: "700 11px/1 " + t.font,
-                letterSpacing: ".1em",
-                cursor: "pointer",
-              }}
-              role="button"
-              tabIndex={0}
+              style={{ gap: "6px", letterSpacing: ".1em" }}
             >
               <Icon name="trash-2" size={16} /> DELETE
-            </div>
+            </ActionButton>
           </div>
-        </div>
+        </SurfacePanel>
       )}
 
       {state.invMoveModal && (
-        <div
+        <SurfacePanel
+          accent={V.pri}
+          pad="12px"
           style={{
             margin: bleed ? "8px 10px 10px" : "8px 16px 12px",
-            padding: "12px",
-            border: "1px solid " + V.pri,
-            borderRadius: V.rs,
             background: V.surf2,
             display: "flex",
             flexDirection: "column",
@@ -817,37 +738,25 @@ export default function Inventory() {
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             {targetFolders.map((folder) => (
-              <div
+              <ActionButton
                 key={folder}
+                fullWidth
+                label={`Move to ${folder}`}
                 onClick={() => actions.invMoveSelected(folder)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    actions.invMoveSelected(folder);
-                  }
-                }}
                 style={{
-                  height: "44px",
+                  justifyContent: "flex-start",
                   padding: "0 12px",
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
-                  background: V.surf,
-                  display: "flex",
-                  alignItems: "center",
                   gap: "8px",
-                  cursor: "pointer",
                 }}
-                role="button"
-                tabIndex={0}
               >
                 <Icon name="folder" size={16} style={{ color: V.sec2 }} />
                 <span style={{ font: "600 12px/1 " + t.font, color: V.ink }}>
                   {folder}
                 </span>
-              </div>
+              </ActionButton>
             ))}
           </div>
-        </div>
+        </SurfacePanel>
       )}
     </>
   );

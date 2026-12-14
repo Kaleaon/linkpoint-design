@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import { PROFILE_BLOCKS } from "../data/content.js";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 // Ported from the `isProfile` <sc-if> block.
 export default function Profile() {
@@ -11,6 +15,7 @@ export default function Profile() {
     state,
     actions: { startIm, notify },
   } = useApp();
+  const { LK } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const menuContainerRef = useRef(null);
@@ -119,7 +124,7 @@ export default function Profile() {
   };
 
   return (
-    <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+    <ScreenContainer padding={0}>
       <div
         style={{
           position: "relative",
@@ -179,63 +184,23 @@ export default function Profile() {
         </div>
       </div>
       <div style={{ display: "flex", gap: "8px", padding: "14px 16px" }}>
-        <div
-          role="button"
-          tabIndex={0}
+        <ActionButton
+          primary
+          flex={1}
           aria-label="Send IM"
           onClick={() => startIm(residentName)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              startIm(residentName);
-            }
-          }}
-          style={{
-            flex: 1,
-            height: "44px",
-            borderRadius: "var(--ktheme-rs)",
-            background: "var(--ktheme-pri)",
-            color: "var(--ktheme-onpri)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "6px",
-            font: "700 11px/1 var(--ktheme-font, system-ui, sans-serif)",
-            letterSpacing: ".16em",
-            cursor: "pointer",
-          }}
         >
           <Icon name="message-square" size={16} />
           IM
-        </div>
-        <div
-          role="button"
-          tabIndex={0}
+        </ActionButton>
+        <ActionButton
+          flex={1}
           aria-label="Offer Teleport"
           onClick={() => notify(`${residentName} — TELEPORT OFFER SENT`)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              notify(`${residentName} — TELEPORT OFFER SENT`);
-            }
-          }}
-          style={{
-            flex: 1,
-            height: "44px",
-            border: "1px solid var(--ktheme-outv)",
-            borderRadius: "var(--ktheme-rs)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "6px",
-            font: "700 11px/1 var(--ktheme-font, system-ui, sans-serif)",
-            letterSpacing: ".16em",
-            cursor: "pointer",
-          }}
         >
           <Icon name="zap" size={16} />
           OFFER TP
-        </div>
+        </ActionButton>
         <div ref={menuContainerRef} style={{ position: "relative" }}>
           <button
             ref={triggerRef}
@@ -320,40 +285,41 @@ export default function Profile() {
           )}
         </div>
       </div>
-      {(
-        PROFILE_BLOCKS[subView(state, "Profile")] || PROFILE_BLOCKS["2ND LIFE"]
-      ).map((pb) => (
-        <div
-          key={pb.label}
-          style={{
-            margin: "0 16px 12px",
-            border: "1px solid var(--ktheme-outv)",
-            borderRadius: "var(--ktheme-rs)",
-            background: "var(--ktheme-surf)",
-            padding: "12px",
-          }}
-        >
-          <Heading
-            level={2}
-            style={{
-              font: "600 11px/1 var(--ktheme-font, system-ui, sans-serif)",
-              letterSpacing: ".26em",
-              color: "var(--ktheme-pri)",
-              marginBottom: "8px",
-            }}
-          >
-            {pb.label}
-          </Heading>
-          <div
-            style={{
-              font: "400 12px/1.65 var(--ktheme-font, system-ui, sans-serif)",
-              color: "var(--ktheme-ink2)",
-            }}
-          >
-            {pb.body}
-          </div>
-        </div>
-      ))}
-    </div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: LK.gap ?? "12px",
+          padding: "0 16px 16px",
+        }}
+      >
+        {(
+          PROFILE_BLOCKS[subView(state, "Profile")] ||
+          PROFILE_BLOCKS["2ND LIFE"]
+        ).map((pb) => (
+          <SurfacePanel key={pb.label}>
+            <Heading
+              level={2}
+              style={{
+                font: "600 11px/1 var(--ktheme-font, system-ui, sans-serif)",
+                letterSpacing: ".26em",
+                color: "var(--ktheme-pri)",
+                marginBottom: "8px",
+              }}
+            >
+              {pb.label}
+            </Heading>
+            <div
+              style={{
+                font: "400 12px/1.65 var(--ktheme-font, system-ui, sans-serif)",
+                color: "var(--ktheme-ink2)",
+              }}
+            >
+              {pb.body}
+            </div>
+          </SurfacePanel>
+        ))}
+      </div>
+    </ScreenContainer>
   );
 }
