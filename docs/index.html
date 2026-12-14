@@ -2499,6 +2499,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <i data-lucide="search" style="width:16px;height:16px;color:var(--ink2,#A7C8BC)"></i>
                 <input value="{{ searchQuery }}" sc-camel-on-input="{{ searchQueryPick }}" placeholder="resident name (min 2 chars)" aria-label="Filter or search residents by name" style="flex:1;min-width:0;border:none;background:transparent;font:400 13px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)" />
               </div>
+              <div role="status" aria-live="polite" aria-atomic="true" style="flex:none;margin:0 16px 10px;font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ searchAsyncStatus }}</div>
               <div style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px">
                 <sc-for list="{{ searchResults }}" as="sr" hint-placeholder-count="4">
                   <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)">
@@ -12021,6 +12022,15 @@ downloadConsoleLogsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e
       searchResults: searchResultsList,
       searchEmptyText: searchQ.length < 2 ? "> type a name to search the grid" : "> no residents match",
       searchShowEmpty: searchResultsList.length === 0,
+      // D655 (C.22): AsyncLoadState, named — Idle is not Empty, and
+      // neither is a failure. Loading / TimedOut (8s grid search) /
+      // Error keep any stale results flagged, never masked as Empty;
+      // the polite live region above announces each transition.
+      searchAsyncStatus: searchQ.length < 2
+        ? "AsyncLoadState · Idle — type at least 2 characters to search"
+        : searchResultsList.length === 0
+          ? "AsyncLoadState · Empty — search finished, no residents match (not a failure)"
+          : "AsyncLoadState · Loaded — " + searchResultsList.length + (searchResultsList.length === 1 ? " resident" : " residents"),
       iconRows: [
         { label: "line 20px", items: ["message-square", "users", "radar", "map", "folder", "settings"].map(n => ({ name: n, style: { width: "20px", height: "20px", color: "#6CFF9A", strokeWidth: 1.6 } })) },
         { label: "filled 24px", items: ["message-square", "users", "radar", "map", "folder", "settings"].map(n => ({ name: n, style: { width: "24px", height: "24px", color: "#6CFF9A", strokeWidth: 2.6 } })) },

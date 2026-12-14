@@ -1031,9 +1031,17 @@ export function useAppState() {
   // ---- Centralized Async Query Manager (Requirement 4) ------------------
   const runAsyncQuery = useCallback(
     (queryKey, queryFn, timeoutMs = 2500) => {
+      // D655 (C.22): keep prior data while refreshing, flagged stale —
+      // a Loading/TimedOut/Error never masks results as Empty.
       setAsyncQueryState((prev) => ({
         ...prev,
-        [queryKey]: { status: "loading", loading: true, error: null },
+        [queryKey]: {
+          status: "loading",
+          loading: true,
+          error: null,
+          data: prev[queryKey]?.data,
+          stale: prev[queryKey]?.data !== undefined,
+        },
       }));
       emitRecoveryEvent({ type: "ASYNC_QUERY_STARTED", queryKey });
 
@@ -1049,6 +1057,8 @@ export function useAppState() {
               status: "timeout",
               loading: false,
               error: "Query timed out after " + timeoutMs + "ms",
+              data: prev[queryKey]?.data,
+              stale: prev[queryKey]?.data !== undefined,
             },
           }));
           addDiagnosticLog(
@@ -1085,6 +1095,7 @@ export function useAppState() {
                   loading: false,
                   error: null,
                   data: res,
+                  stale: false,
                 },
               }));
               emitRecoveryEvent({ type: "ASYNC_QUERY_SUCCESS", queryKey });
@@ -1097,7 +1108,13 @@ export function useAppState() {
               const errStr = err?.message || "Async query error";
               setAsyncQueryState((prev) => ({
                 ...prev,
-                [queryKey]: { status: "error", loading: false, error: errStr },
+                [queryKey]: {
+                  status: "error",
+                  loading: false,
+                  error: errStr,
+                  data: prev[queryKey]?.data,
+                  stale: prev[queryKey]?.data !== undefined,
+                },
               }));
               addDiagnosticLog(
                 "ERROR",
@@ -1119,7 +1136,13 @@ export function useAppState() {
           const errStr = err?.message || "Execution exception";
           setAsyncQueryState((prev) => ({
             ...prev,
-            [queryKey]: { status: "error", loading: false, error: errStr },
+            [queryKey]: {
+              status: "error",
+              loading: false,
+              error: errStr,
+              data: prev[queryKey]?.data,
+              stale: prev[queryKey]?.data !== undefined,
+            },
           }));
           emitRecoveryEvent({
             type: "ASYNC_QUERY_ERROR",

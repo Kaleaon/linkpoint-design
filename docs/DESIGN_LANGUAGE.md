@@ -5968,3 +5968,49 @@ re-queue any drift. Status at D653: Android PR #527 mirrored at
 contract level (Windows local-only), live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.22 Async load state — Idle is not Empty, failure is not Empty (D655)
+
+Source: Android PR #523 (shared async state/feedback), mirrored at
+contract level in mirror cycle 571 (Windows local-only,
+iOS/macOS/Linux pushed, live wiring owed). The live-region-controller
+lens: a state change a sighted user sees must be announced, politely,
+from a region that already exists in the DOM — never created and
+filled in the same breath, and never assertive for routine progress.
+Before D655 the React Search screen had loading/timeout/error
+branches but rendered timeout and error with one "SEARCH QUERY
+TIMEOUT" card, and the vanilla Search screen had no named async
+state at all: its empty text conflated "not searched yet" with
+"searched, nothing found".
+
+What the design now specifies, identical in both renderers:
+
+- **One named state machine.** Every async surface carries
+  AsyncLoadState — Idle / Loading / Loaded / Empty / TimedOut /
+  Error — and the Search screen names it in a status line. Idle
+  (fewer than 2 characters, nothing asked yet) is distinct from
+  Empty (the search finished and matched nobody); Empty copy says
+  so explicitly: "not a failure".
+- **Failure never renders as Empty.** TimedOut and Error get their
+  own cards and copy ("SEARCH TIMED OUT" vs "SEARCH FAILED", each
+  stating it is not an empty result) with a 44px RETRY SEARCH
+  affordance. Grid search times out at 8s.
+- **Stale results are flagged, not masked.** While a refresh runs,
+  and after it times out or errors, prior results stay visible and
+  the status line says they are stale; a successful load clears
+  the flag. AsyncActionFeedback follows the same rule: pending,
+  succeeded and failed are distinct, and a failed action stays
+  retryable rather than reading as done or as nothing.
+- **Announced politely.** The status line is a permanent
+  `role="status"` / `aria-live="polite"` / `aria-atomic="true"`
+  region in both renderers, updated in place; loading, loaded
+  counts, empty, timeout and error all pass through it.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+carry AsyncLoadState with Idle distinct from Empty, TimedOut/Error
+never rendered as Empty, the 8s grid-search timeout, stale results
+flagged through refresh/failure, a polite live region, and a
+Retry affordance; re-queue any drift. Status at D655: Android
+PR #523 mirrored at contract level (Windows local-only), live
+wiring still owed — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's PC/Android run.

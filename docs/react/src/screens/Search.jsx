@@ -280,6 +280,25 @@ export default function Search() {
   }
 
   const isLoading = state?.cond === "loading";
+  // D655 (C.22): AsyncLoadState, named — Idle is not Empty, and a
+  // TimedOut/Error is never rendered as Empty. Stale results stay
+  // visible and flagged while a refresh runs or after it fails.
+  const asyncSearch = state.asyncQueryState?.search || {};
+  const asyncStatus =
+    asyncSearch.status === "loading" || isLoading
+      ? "AsyncLoadState · Loading — searching the grid" +
+        (asyncSearch.stale ? " · showing stale results" : "")
+      : asyncSearch.status === "timeout"
+        ? "AsyncLoadState · TimedOut — no answer in 8s (not an empty result)" +
+          (asyncSearch.stale ? " · stale results kept" : "")
+        : asyncSearch.status === "error"
+          ? "AsyncLoadState · Error — the grid returned an error (not an empty result)" +
+            (asyncSearch.stale ? " · stale results kept" : "")
+          : tab === "SEARCH" && q.length < 2
+            ? "AsyncLoadState · Idle — type at least 2 characters to search"
+            : rows.length === 0
+              ? "AsyncLoadState · Empty — search finished, nothing matches (not a failure)"
+              : "AsyncLoadState · Loaded — " + rows.length + (rows.length === 1 ? " result" : " results");
 
   return (
     <div
@@ -418,6 +437,20 @@ export default function Search() {
       </div>
 
       <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        style={{
+          flex: "none",
+          margin: "0 16px 10px",
+          font: "400 11px/1.5 " + t.font,
+          color: V.ink2,
+        }}
+      >
+        {asyncStatus}
+      </div>
+
+      <div
         id="search-results-list"
         style={{
           flex: 1,
@@ -462,7 +495,9 @@ export default function Search() {
             </div>
             <div>
               <div style={{ font: "700 14px/1.3 " + t.dfont, color: V.ink }}>
-                SEARCH QUERY TIMEOUT
+                {state.asyncQueryState?.search?.status === "timeout"
+                  ? "SEARCH TIMED OUT"
+                  : "SEARCH FAILED"}
               </div>
               <div
                 style={{
@@ -472,15 +507,17 @@ export default function Search() {
                   maxWidth: "280px",
                 }}
               >
-                High grid server load prevented search query from completing.
-                Centralized recovery injected.
+                {state.asyncQueryState?.search?.status === "timeout"
+                  ? "No answer from the grid in 8 seconds. This is a timeout, not an empty result — retry when ready."
+                  : "The grid returned an error. This is a failure, not an empty result — retry when ready."}
               </div>
             </div>
             <div
               onClick={() => {
                 actions.runAsyncQuery(
                   "search",
-                  () => new Promise((resolve) => setTimeout(resolve, 300))
+                  () => new Promise((resolve) => setTimeout(resolve, 300)),
+                  8000
                 );
               }}
               onKeyDown={(e) => {
@@ -488,7 +525,8 @@ export default function Search() {
                   e.preventDefault();
                   actions.runAsyncQuery(
                     "search",
-                    () => new Promise((resolve) => setTimeout(resolve, 300))
+                    () => new Promise((resolve) => setTimeout(resolve, 300)),
+                    8000
                   );
                 }
               }}
