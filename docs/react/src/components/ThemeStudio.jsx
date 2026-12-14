@@ -8,7 +8,11 @@ import { AppContext } from "../context/AppContext.jsx";
 import { EDITABLE_THEME_TOKENS } from "../theme/customTheme.js";
 import { FAMILIES, PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
-import { LAYOUTS } from "../theme/layouts.js";
+import {
+  LAYOUTS,
+  PRIMARY_LAYOUT_KEYS,
+  LAYOUT_ALIASES,
+} from "../theme/layouts.js";
 import Icon from "./Icon.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
@@ -220,22 +224,25 @@ function StandaloneThemeStudio({ open: controlledOpen, onClose } = {}) {
                 <section className="theme-preset-section">
                   <h2>App layouts</h2>
                   <div className="theme-layout-grid">
-                    {Object.entries(LAYOUTS).map(([key, layout]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className={
-                          state.layout === key
-                            ? "theme-layout-active"
-                            : undefined
-                        }
-                        onClick={() => actions.setLayout?.(key)}
-                        aria-pressed={state.layout === key}
-                      >
-                        <strong>{layout.name}</strong>
-                        <span>{layout.nav}</span>
-                      </button>
-                    ))}
+                    {PRIMARY_LAYOUT_KEYS.map((key) => {
+                      const layout = LAYOUTS[key];
+                      if (!layout) return null;
+                      const active =
+                        state.layout === key ||
+                        LAYOUT_ALIASES[state.layout] === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={active ? "theme-layout-active" : undefined}
+                          onClick={() => actions.setLayout?.(key)}
+                          aria-pressed={active}
+                        >
+                          <strong>{layout.name}</strong>
+                          <span>{layout.nav}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               )}

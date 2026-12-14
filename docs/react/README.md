@@ -47,7 +47,7 @@ src/
                               (flR/flDrag/flFocus/flToggle/flClose, hudDrag/
                               toggleHud, T/D/navMode, cf/cTap/cHold/cPress, …)
   theme/
-    layouts.js                LAYOUTS (13 variations, ported verbatim)
+    layouts.js                LAYOUTS (14 variations, ported verbatim)
     palettes.js                PALETTES (45 live) + LEGACY_PALETTES (6) + FAMILIES
     dialogs.js                 DIALOGS (the 6 SL system moments)
     constants.js               DEVICES, FLOATERS, FMENU, SCREENS, CBTN, CSUB,
@@ -62,8 +62,6 @@ src/
                                 buildCards() (Friends/Groups/Notices/Teleport/
                                 Settings/Diagnostics card lists + their callbacks)
   components/
-    ControlPanels.jsx          source reference for the GitHub Pages-only
-                                design controls (not imported by the app)
     DeviceFrame.jsx            responsive, borderless application viewport
     MenuBar.jsx, BottomTabs.jsx, TileNav.jsx, RailNav.jsx
     Shell.jsx                  plain (non-console, non-desktop) content shell
@@ -99,7 +97,7 @@ screens, all 6 layout packs, a spread of colour packs, all 5 devices, all 6
 system dialogs (open + close), and the loading/empty/error states were
 clicked through with **zero console errors and zero page errors**.
 (Counts are as of that run — 13 screens, 6 layout packs then; the port
-has since grown to 22 screens / 13 variations, see Feature coverage
+has since grown to 22 screens / 14 variations, see Feature coverage
 above. The run has not been repeated at the current counts.)
 Interaction spot-checks (friend request accept, inventory folder collapse,
 settings toggle, desktop floaters) all produced the expected visual result.
@@ -110,8 +108,8 @@ settings toggle, desktop floaters) all produced the expected visual result.
   Inventory, Profile, Groups, Notices, Teleport, Outfits, Objects, Parcel,
   Transactions, Mute List, Settings, Cache, Diagnostics, Offline Grid,
   Grid Console, Login, Search.
-- All 13 layout packs (Terminal, Pip-Boy, LCARS, Metro, Frutiger Aero,
-  Art Deco, Press, Modern Glass, Material3, Cyberpunk, Swiss Grid, Brutalist, Skeuomorph) and all 45 colour packs
+- All 14 layout packs (Terminal, Pip-Boy, Retro OS, LCARS, Metro, Frutiger Aero,
+  Art Deco, Press, Modern Glass, Material3, Cyberpunk, Swiss Grid, Brutalist, Skeuomorph) and all 45 colour packs (630 combinations)
   are selectable from Settings
   and use the exact hex/radius/spacing tokens from the source.
 - The form factor follows the browser viewport automatically: phone, foldable,

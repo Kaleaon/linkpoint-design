@@ -7,6 +7,7 @@ import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { validateV2Contracts } from "./v2-schema-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -115,7 +116,9 @@ function cleanup() {
   for (const s of activeServers) {
     try {
       s.close();
-    } catch (_) {}
+    } catch (_) {
+      // Ignore errors when closing servers during process exit
+    }
   }
   activeServers.clear();
 }
@@ -238,12 +241,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -676,6 +676,20 @@ async function taskUnitTests() {
     if (layoutTestRes.status !== 0) success = false;
   }
 
+  const v2SchemaTestPath = path.join(cwd, "tools/v2-schema-validator.test.mjs");
+  if (fs.existsSync(v2SchemaTestPath)) {
+    log("Running V2 Schema & Density Parity Unit Tests...", "info");
+    const v2TestRes = spawnSync(
+      process.execPath,
+      ["--test", v2SchemaTestPath],
+      {
+        cwd,
+        stdio: "inherit",
+      }
+    );
+    if (v2TestRes.status !== 0) success = false;
+  }
+
   if (success) {
     log("Unit tests passed successfully.", "success");
   } else {
@@ -947,7 +961,9 @@ async function verifyDesignPaletteCatalogParity() {
           [...reactSet].some((k) => !htmlSet.has(k))
         ) {
           errors.push(
-            `docs/index.html: Family "${name}" keys drift from palettes.js (html=[${htmlKeys.join(", ")}] vs react=[${reactKeys.join(", ")}])`
+            `docs/index.html: Family "${name}" keys drift from palettes.js (html=[${htmlKeys.join(
+              ", "
+            )}] vs react=[${reactKeys.join(", ")}])`
           );
         }
       }
@@ -994,7 +1010,9 @@ async function verifyDesignPaletteCatalogParity() {
       for (const id of jsonById.keys()) {
         if (!seenDocIds.has(id)) {
           errors.push(
-            `docs/DESIGN_SYSTEM_GUIDELINES.md: Missing palette "${id}" (expected under "${expectedFamilyById.get(id)}")`
+            `docs/DESIGN_SYSTEM_GUIDELINES.md: Missing palette "${id}" (expected under "${expectedFamilyById.get(
+              id
+            )}")`
           );
         }
       }
@@ -1045,7 +1063,9 @@ async function verifyDesignPaletteCatalogParity() {
       for (const id of jsonById.keys()) {
         if (!seenLangIds.has(id)) {
           errors.push(
-            `docs/DESIGN_LANGUAGE.md: Missing palette "${id}" (expected under "${expectedFamilyById.get(id)}")`
+            `docs/DESIGN_LANGUAGE.md: Missing palette "${id}" (expected under "${expectedFamilyById.get(
+              id
+            )}")`
           );
         }
       }
@@ -1064,7 +1084,11 @@ async function verifyDesignPaletteCatalogParity() {
   }
 
   log(
-    `Palette family & catalog parity verified across ${jsonById.size} JSON palettes, ${Object.keys(PALETTES).length} runtime palettes (palettes.js & docs/index.html), DESIGN_SYSTEM_GUIDELINES.md, and DESIGN_LANGUAGE.md.`,
+    `Palette family & catalog parity verified across ${
+      jsonById.size
+    } JSON palettes, ${
+      Object.keys(PALETTES).length
+    } runtime palettes (palettes.js & docs/index.html), DESIGN_SYSTEM_GUIDELINES.md, and DESIGN_LANGUAGE.md.`,
     "success"
   );
   return { applicable: true, ok: true };
@@ -1121,29 +1145,53 @@ async function taskSchemaValidation() {
   if (fs.existsSync(binPath)) {
     cmd = binPath;
   }
-  let res = spawnSync(cmd, cmdArgs, {
-    cwd: targetDir,
-    stdio: "inherit",
-    shell: true,
-  });
+  const runKthemeCheck = (command, argsList) =>
+    spawnSync(command, argsList, {
+      cwd: targetDir,
+      encoding: "utf8",
+      shell: true,
+    });
+  let res = runKthemeCheck(cmd, cmdArgs);
   if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
     // Retry with the locally installed (vendored) binary before any npx
     // fallback: ktheme-schema is a file: dependency and is not on the
     // public registry, so npx can only 404 for it.
-    res = spawnSync(binPath, cmdArgs, {
-      cwd: targetDir,
-      stdio: "inherit",
-      shell: true,
-    });
+    res = runKthemeCheck(binPath, cmdArgs);
   }
   if (res.status !== 0 && !fs.existsSync(binPath)) {
-    res = spawnSync("npx", ["ktheme-schema", "sync", "--check"], {
-      cwd: targetDir,
-      stdio: "inherit",
-      shell: true,
-    });
+    res = runKthemeCheck("npx", ["ktheme-schema", "sync", "--check"]);
   }
-  if (res.status === 0) {
+  if (res.stdout) process.stdout.write(res.stdout);
+  if (res.stderr) process.stderr.write(res.stderr);
+
+  const combinedOutput = `${res.stdout || ""}\n${res.stderr || ""}`;
+  let ok = res.status === 0;
+  if (/minimumMetadata/i.test(combinedOutput)) {
+    log(
+      "ktheme-schema reported a minimumMetadata warning; move metadata floor into an approved field.",
+      "error"
+    );
+    ok = false;
+  }
+
+  log(
+    "Validating v2 JSON schemas (layout-schema.v2.json, palette-schema.v2.json) and densityProfile parity...",
+    "info"
+  );
+  const v2Result = await validateV2Contracts(targetDir);
+  if (!v2Result.valid) {
+    for (const err of v2Result.errors) {
+      log(err, "error");
+    }
+    ok = false;
+  } else {
+    log(
+      `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.vanillaFiles} vanilla layout files (monotonic densityProfile parity confirmed).`,
+      "success"
+    );
+  }
+
+  if (ok) {
     log("Theme schema validation passed.", "success");
     return true;
   } else {
@@ -1567,7 +1615,9 @@ async function taskA11yAudit() {
             // and the latent ReferenceError never fired). Report the
             // effective background the ratio was actually measured against.
             const bgEff = getEffectiveBackground(el);
-            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(bgEff.g)}, ${Math.round(bgEff.b)})`;
+            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(
+              bgEff.g
+            )}, ${Math.round(bgEff.b)})`;
             if (ratio !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =
