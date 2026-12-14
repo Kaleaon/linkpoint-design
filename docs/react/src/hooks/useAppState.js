@@ -297,6 +297,7 @@ export function useAppState() {
       lodFactor: "1.25×",
       shadowScale: "1.00×",
       vram: "256 MB",
+      fov: "60°",
     };
   });
   const [cacheCleared, setCacheCleared] = useState({});

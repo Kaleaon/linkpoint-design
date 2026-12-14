@@ -220,6 +220,25 @@ export default function Settings() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "6px" }}
               >
+                <label htmlFor="pref-fov" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Field of View — kept across resize, rotation and folding
+                </label>
+                <select
+                  id="pref-fov"
+                  value={prefs.fov || "60°"}
+                  onChange={(e) => actions.setPref("fov", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="45°">45° (Narrow)</option>
+                  <option value="60°">60° (Standard)</option>
+                  <option value="75°">75° (Wide)</option>
+                  <option value="90°">90° (Widest)</option>
+                </select>
+              </div>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
                 <label htmlFor="pref-quality" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
                   Quality Preset
                 </label>

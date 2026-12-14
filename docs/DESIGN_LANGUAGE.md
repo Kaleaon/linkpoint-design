@@ -5370,3 +5370,49 @@ on a static mask; re-queue any drift. Status at D629: Android on
 main unshipped, other shells mirrored at contract level, live wiring
 still owed — adoption is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+### C.10 Viewport lifetime: FOV survives resize, one skybox owner (D631)
+
+Source: Linkpoint-Android PR #549 (merge `0a17ce48`, substantive
+`cd7f3883`, on Android main, **not yet in a shipped release** at
+intake; latest shipped v2.0.0.434 predates it), mirrored in mirror
+cycle 557 (Windows local, iOS/macOS pushed, Linux flag-blocked, live
+wiring owed). Before D631 the design said nothing about field of
+view, skybox ownership or surface lifetime at all.
+
+What the design now specifies:
+
+- **FIELD OF VIEW — a user setting, never a resize side-effect.**
+  Settings › Graphics & Performance carries a stepped Field of view
+  select (45°/60°/75°/90°, 60° default) in both renderers. The chosen
+  angle is clamped to range and re-applied unchanged when the
+  surface resizes, rotates or folds/unfolds — a viewport change must
+  never silently reset framing the user picked (the viewport skill's
+  snapshot-and-restore rule, applied to the app: FOV persists, so
+  only the user changes it).
+- **SKY — one owner at a time.** Exactly one skybox is attached to
+  the scene; a Studio Backdrop and the region sky never both own
+  the background. The Atmospheric / dynamic sky lighting toggle
+  decides which, and switching detaches the old owner before the
+  new one attaches — no frame shows two skies or none by accident.
+- **SURFACE TEARDOWN — detach before destroy, swap before free.**
+  Refraction render targets detach from the view before they are
+  destroyed; water surfaces swap the new allocation in before
+  freeing the old, and a partial allocation cleans up after itself.
+  The user-visible contract: resizing or toggling water/refraction
+  never flashes a stale frame, a black surface, or a crash.
+
+Defects not copied: the mirror legs recorded source-text-only
+contract tests, a catch-Throwable destroy-bound risk, stale
+instance-0 positions, and unconditional detach — the design records
+behaviour-level tests and conditional, ownership-checked detach as
+the follow-up bar.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+keep the clamped FOV across resize/rotation/fold, show a single
+skybox owner against the Studio Backdrop, and detach/swap render
+targets without a stale or black frame; re-queue any drift. Status
+at D631: Android on main unshipped, other shells mirrored at
+contract level (Linux flag-blocked), live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.
