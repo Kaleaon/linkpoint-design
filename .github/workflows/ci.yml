@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     name: Run Pre-commit & Tests
@@ -41,11 +45,14 @@ jobs:
       - name: Install React Dependencies
         run: |
           if [ -d "docs/react" ]; then
-            cd docs/react && (npm ci || npm install) && cd ../..
+            cd docs/react && npm ci && cd ../..
           fi
 
       - name: Run React Unit Tests
         run: cd docs/react && npm test
+
+      - name: Build React Application
+        run: npm run build
 
       - name: Run Layout Validator Unit Tests
         run: npm run test:layouts

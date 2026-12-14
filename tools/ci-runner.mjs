@@ -82,7 +82,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --port <number>     Specify static server port override
   --help, -h          Show this help message
 
-  ${colors.gray}If no task flags (--app, --unit, --catalog, --schema, --palette, --a11y, --visual) are specified,
+  ${colors.gray}If no task flags (--app, --unit, --catalog, --schema, --palette, --a11y, --visual, --dialog, --layouts) are specified,
   all applicable validation tasks for the current repository will run.${colors.reset}
 `);
   process.exit(0);
@@ -107,6 +107,7 @@ if (
   runPalette = true;
   runA11y = true;
   runVisual = true;
+  runDialog = true;
   runLayouts = true;
 }
 
