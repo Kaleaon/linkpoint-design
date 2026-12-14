@@ -74,6 +74,16 @@ export function retroBevelInset() {
 export function cardLooks(V, pad) {
   const surfC = V.surfaceContainer || V.surf;
   const surfLow = V.surfaceContainerLow || V.surf;
+  const frosted = {
+    ...fullBorder("1px", V.outv || "rgba(255,255,255,0.18)"),
+    borderRadius: V.rp,
+    backgroundColor: surfLow,
+    padding: pad,
+    boxShadow:
+      "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
+    backdropFilter: "blur(16px) saturate(160%)",
+    WebkitBackdropFilter: "blur(16px) saturate(160%)",
+  };
   return {
     box: {
       ...fullBorder("1px", V.outv),
@@ -87,16 +97,30 @@ export function cardLooks(V, pad) {
       background: surfLow,
       padding: pad,
     },
-    soft: {
-      ...fullBorder("1px", V.outv || "rgba(255,255,255,0.18)"),
+    bevel: {
+      ...fullBorder("1px", V.outv || "rgba(0,0,0,0.28)"),
       borderRadius: V.rp,
-      background: surfLow,
+      backgroundColor: surfC,
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.07) 100%)",
       padding: pad,
       boxShadow:
-        "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
-      backdropFilter: "blur(12px)",
-      WebkitBackdropFilter: "blur(12px)",
+        "0 2px 5px rgba(0,0,0,.32), 0 1px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.24)",
     },
+    gloss: {
+      ...fullBorder("1px", V.outv || "rgba(255,255,255,0.28)"),
+      borderRadius: V.rp,
+      backgroundColor: surfLow,
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 50%, rgba(0,0,0,.04) 100%)",
+      padding: pad,
+      boxShadow:
+        "0 4px 14px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.14)",
+      backdropFilter: "blur(6px) saturate(130%)",
+      WebkitBackdropFilter: "blur(6px) saturate(130%)",
+    },
+    frosted,
+    soft: frosted,
     rule: {
       ...sideBorder("Top", "1px", V.outv),
       borderRadius: "0px",
@@ -148,8 +172,25 @@ export function cardAccentStyle(cardKind, V, accent) {
   if (cardKind === "rule") return { borderTopColor: accent };
   if (cardKind === "tonal")
     return { outline: "2px solid " + accent, outlineOffset: "-2px" };
+  if (cardKind === "bevel")
+    return {
+      boxShadow:
+        "inset 4px 0 0 " +
+        accent +
+        ", 0 2px 5px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.24)",
+    };
+  if (cardKind === "gloss")
+    return {
+      boxShadow:
+        "inset 4px 0 0 " +
+        accent +
+        ", 0 4px 14px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.55)",
+    };
   return {
-    boxShadow: "inset 4px 0 0 " + accent + ", 0 4px 16px rgba(0,0,0,.25)",
+    boxShadow:
+      "inset 4px 0 0 " +
+      accent +
+      ", 0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
   };
 }
 
@@ -174,6 +215,8 @@ export function panelLook(V, LK, pad, accent, layoutId) {
 export function actionButtonStyle(V, font, a, cardKind, layoutId) {
   const resolvedLayoutId = layoutId || V?.layoutId;
   const isRetroOs = resolvedLayoutId === "retro_os" || cardKind === "retro_os";
+  const isBevel = cardKind === "bevel" && !isRetroOs;
+  const isGloss = cardKind === "gloss" && !isRetroOs;
   const isPill = V.rs === "999px";
   const isFlat = cardKind === "flat" && !isRetroOs;
   const isSharp = V.rs === "0px";
@@ -196,24 +239,39 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
     textTransform: isPill || isSharp ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
+    ...(isBevel
+      ? {
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+          boxShadow:
+            "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+        }
+      : isGloss
+        ? {
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+            boxShadow:
+              "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+          }
+        : null),
   };
   if (a.primary)
     return {
       ...base,
-      background: V.pri,
+      backgroundColor: V.pri,
       color: V.onpri,
       ...(isRetroOs || isFlat ? null : { borderColor: V.pri }),
     };
   if (a.dim)
     return {
       ...base,
-      background: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
+      backgroundColor: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
       color: V.err,
       ...(isRetroOs || isFlat ? null : { borderColor: V.err }),
     };
   return {
     ...base,
-    background: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
+    backgroundColor: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
   };
 }
 

@@ -13,7 +13,7 @@ window.LAYOUTS["modern_glass"] = {
     tls: ".04em",
   },
   look: {
-    card: "soft",
+    card: "frosted",
     head: "stack",
     seg: "fill",
     chips: true,

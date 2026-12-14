@@ -1176,6 +1176,40 @@ async function taskSchemaValidation() {
   const binPath = path.join(targetDir, "node_modules", ".bin", "ktheme-schema");
   let cmd = "ktheme-schema";
   let cmdArgs = ["sync", "--check"];
+  const layoutVariationsFile = path.join(
+    targetDir,
+    "docs",
+    "layout-variations.json"
+  );
+  if (fs.existsSync(layoutVariationsFile)) {
+    try {
+      const lv = JSON.parse(fs.readFileSync(layoutVariationsFile, "utf8"));
+      if (typeof lv.schemaVersion === "number" && lv.schemaVersion > 2) {
+        // ktheme-schema only supports v2 theme files; layout-variations.json (v3+)
+        // is validated against layout-schema.v3.json by validateV2Contracts below.
+        const docsDir = path.join(targetDir, "docs");
+        const kthemeTargets = fs
+          .readdirSync(docsDir)
+          .filter((f) => f.endsWith(".json") && f !== "layout-variations.json")
+          .sort()
+          .map((f) => path.join("docs", f));
+        for (const extraDir of [
+          "themes",
+          "ktheme-pr",
+          "libs/ktheme-runtime/src/main/resources/themes",
+        ]) {
+          if (fs.existsSync(path.join(targetDir, extraDir))) {
+            kthemeTargets.push(extraDir);
+          }
+        }
+        if (kthemeTargets.length > 0) {
+          cmdArgs = ["sync", "--check", ...kthemeTargets];
+        }
+      }
+    } catch (_) {
+      // Fall back to default ktheme-schema discovery
+    }
+  }
   if (fs.existsSync(binPath)) {
     cmd = binPath;
   }
@@ -1183,7 +1217,7 @@ async function taskSchemaValidation() {
     spawnSync(command, argsList, {
       cwd: targetDir,
       encoding: "utf8",
-      shell: true,
+      shell: false,
     });
   let res = runKthemeCheck(cmd, cmdArgs);
   if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
@@ -1209,7 +1243,7 @@ async function taskSchemaValidation() {
   }
 
   log(
-    "Validating v2 JSON schemas (layout-schema.v2.json, palette-schema.v2.json) and densityProfile parity...",
+    "Validating JSON schemas (layout-schema.v3.json, palette-schema.v2.json) and densityProfile parity...",
     "info"
   );
   const v2Result = await validateV2Contracts(targetDir);
