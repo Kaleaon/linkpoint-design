@@ -127,7 +127,7 @@ test("FloatersDesktop resize handles use 24px KInteractive with 15px corner indi
 
   // Resize handle uses KInteractive rather than a raw 15x15px div
   expect(fileContent).toMatch(
-    /<KInteractive[\s\S]*?onMouseDown=\{\(e\) => actions\.flDrag\(f\.id, e, "size"\)\}[\s\S]*?onKeyDown=\{\(e\) => actions\.flResize\(f\.id, e\)\}[\s\S]*?aria-label=\{`Resize \$\{f\.title\} window — arrow keys resize it`\}/
+    /<KInteractive[\s\S]*?onPointerDown=\{\(e\) => actions\.flDrag\(f\.id, e, "size"\)\}[\s\S]*?onKeyDown=\{\(e\) => actions\.flResize\(f\.id, e\)\}[\s\S]*?aria-label=\{`Resize \$\{f\.title\} window — arrow keys resize it`\}/
   );
   expect(fileContent).not.toMatch(/width:\s*"15px",\s*height:\s*"15px"/);
   expect(fileContent).toMatch(/backgroundSize:\s*"15px 15px"/);

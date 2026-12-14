@@ -22,7 +22,7 @@ function FloatersDesktopHarness() {
   );
 }
 
-describe("FloatersDesktop Portal Focus Containment", () => {
+describe("FloatersDesktop Inline Region & Focus Management", () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="modal-root"></div>';
   });
@@ -31,7 +31,7 @@ describe("FloatersDesktop Portal Focus Containment", () => {
     document.body.innerHTML = "";
   });
 
-  it("renders active desktop floater inside #modal-root via AccessibleDialogPortal", () => {
+  it("renders active desktop floater inline inside #app-root instead of #modal-root", () => {
     render(
       <AppProvider>
         <FocusStackProvider>
@@ -46,10 +46,19 @@ describe("FloatersDesktop Portal Focus Containment", () => {
 
     const modalRoot = document.getElementById("modal-root");
     expect(modalRoot).not.toBeNull();
-    expect(modalRoot.querySelector(".accessible-dialog-portal")).not.toBeNull();
+    expect(modalRoot.querySelector(".accessible-dialog-portal")).toBeNull();
+    expect(document.querySelector('[data-sentinel="start"]')).toBeNull();
+    expect(document.querySelector('[data-sentinel="end"]')).toBeNull();
+
+    const appRoot = document.getElementById("app-root");
+    const region = screen.getByRole("region", { name: "Local Chat Floater" });
+    expect(appRoot.contains(region)).toBe(true);
+    expect(region.style.minWidth).toBe("0px");
+    expect(region.style.minHeight).toBe("0px");
+    expect(region.style.overflow).toBe("hidden");
   });
 
-  it("contains focus sentinels in portaled desktop floater", () => {
+  it("moves focus to the active floater region on activation and closes it on Escape", () => {
     render(
       <AppProvider>
         <FocusStackProvider>
@@ -62,10 +71,12 @@ describe("FloatersDesktop Portal Focus Containment", () => {
       </AppProvider>
     );
 
-    const startSentinel = document.querySelector('[data-sentinel="start"]');
-    const endSentinel = document.querySelector('[data-sentinel="end"]');
+    const region = screen.getByRole("region", { name: "Local Chat Floater" });
+    expect(document.activeElement).toBe(region);
 
-    expect(startSentinel).not.toBeNull();
-    expect(endSentinel).not.toBeNull();
+    fireEvent.keyDown(region, { key: "Escape" });
+    expect(
+      screen.queryByRole("region", { name: "Local Chat Floater" })
+    ).toBeNull();
   });
 });
