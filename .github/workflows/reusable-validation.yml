@@ -3,8 +3,48 @@ name: Reusable Validation Workflow
 on:
   workflow_call:
     inputs:
-      target-flags:
-        description: "Target flags to pass to tools/ci-runner.mjs (e.g. --app, --unit, --a11y, --visual)"
+      run-app:
+        description: "Run application validation suite (--app)"
+        required: false
+        type: boolean
+        default: false
+      run-unit:
+        description: "Run unit test suites (--unit)"
+        required: false
+        type: boolean
+        default: false
+      run-catalog:
+        description: "Run theme catalog parity checks (--catalog)"
+        required: false
+        type: boolean
+        default: false
+      run-schema:
+        description: "Run Ktheme theme schema validation (--schema)"
+        required: false
+        type: boolean
+        default: false
+      run-palette:
+        description: "Run static WCAG 2.2 AA color palette contrast audit (--palette)"
+        required: false
+        type: boolean
+        default: false
+      run-a11y:
+        description: "Run automated WCAG 2.1 AA accessibility auditing (--a11y)"
+        required: false
+        type: boolean
+        default: false
+      run-visual:
+        description: "Run Playwright visual snapshot regression suite (--visual)"
+        required: false
+        type: boolean
+        default: false
+      run-dialog:
+        description: "Run dialog keyboard test (--dialog)"
+        required: false
+        type: boolean
+        default: false
+      artifact-suffix:
+        description: "Optional suffix appended to the visual diff artifact name"
         required: false
         type: string
         default: ""
@@ -13,6 +53,14 @@ on:
         required: false
         type: string
         default: "22"
+      install-playwright:
+        description: "Whether to install Playwright Chromium browser and system dependencies"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -21,6 +69,26 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - name: Prepare visual diff artifact name
+        id: visual-diff-artifact
+        env:
+          JOB_ID: ${{ github.job }}
+          JOB_INDEX: ${{ strategy.job-index }}
+          ARTIFACT_SUFFIX: ${{ inputs.artifact-suffix }}
+        run: |
+          if [ -n "${ARTIFACT_SUFFIX}" ]; then
+            if [[ ! "${ARTIFACT_SUFFIX}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ "${ARTIFACT_SUFFIX}" == *".."* ]]; then
+              echo "::error::Invalid artifact-suffix '${ARTIFACT_SUFFIX}'. Only safe path characters (alphanumeric, '.', '_', '-') without '..' are allowed."
+              exit 1
+            fi
+          fi
+          job_index="${JOB_INDEX:-0}"
+          artifact_name="visual-diffs-${JOB_ID}-${job_index}"
+          if [ -n "${ARTIFACT_SUFFIX}" ]; then
+            artifact_name="${artifact_name}-${ARTIFACT_SUFFIX}"
+          fi
+          echo "name=${artifact_name}" >> "${GITHUB_OUTPUT}"
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -35,34 +103,69 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs/react/package-lock.json
 
       - name: Install dependencies
         run: |
           if [ -f "package.json" ]; then
-            npm ci || npm install
+            npm ci
           fi
           if [ -d "docs/react" ]; then
-            cd docs/react && (npm ci || npm install) && cd ../..
+            cd docs/react && npm ci && cd ../..
           fi
 
-      - name: Validate theme schemas
-        run: npx ktheme-schema sync --check
+      - name: Resolve Playwright version
+        if: inputs.install-playwright
+        id: playwright-version
+        run: |
+          PW_VERSION=$(node -p "const lock = require('./package-lock.json'); lock.packages?.['node_modules/playwright']?.version || lock.dependencies?.playwright?.version || ''")
+          echo "version=${PW_VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Run Application Validation Suite
-        run: node tools/ci-runner.mjs --app
+      - name: Cache Playwright Browsers
+        if: inputs.install-playwright
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version || hashFiles('package-lock.json') }}
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps chromium
+        if: inputs.install-playwright && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+      - name: Install Playwright System Dependencies
+        if: inputs.install-playwright
+        run: npx playwright install-deps chromium
 
       - name: Run Unified Validation CLI
         env:
           VISUAL_DIFF_TOLERANCE: "2.0"
-        run: node tools/ci-runner.mjs ${{ inputs.target-flags }}
+          RUN_APP: ${{ inputs.run-app }}
+          RUN_UNIT: ${{ inputs.run-unit }}
+          RUN_CATALOG: ${{ inputs.run-catalog }}
+          RUN_SCHEMA: ${{ inputs.run-schema }}
+          RUN_PALETTE: ${{ inputs.run-palette }}
+          RUN_A11Y: ${{ inputs.run-a11y }}
+          RUN_VISUAL: ${{ inputs.run-visual }}
+          RUN_DIALOG: ${{ inputs.run-dialog }}
+        run: |
+          args=()
+          if [ "${RUN_APP}" = "true" ]; then args+=(--app); fi
+          if [ "${RUN_UNIT}" = "true" ]; then args+=(--unit); fi
+          if [ "${RUN_CATALOG}" = "true" ]; then args+=(--catalog); fi
+          if [ "${RUN_SCHEMA}" = "true" ]; then args+=(--schema); fi
+          if [ "${RUN_PALETTE}" = "true" ]; then args+=(--palette); fi
+          if [ "${RUN_A11Y}" = "true" ]; then args+=(--a11y); fi
+          if [ "${RUN_VISUAL}" = "true" ]; then args+=(--visual); fi
+          if [ "${RUN_DIALOG}" = "true" ]; then args+=(--dialog); fi
+          node tools/ci-runner.mjs "${args[@]}"
 
       - name: Upload Visual Diff Artifacts
-        if: failure()
+        if: failure() && steps.visual-diff-artifact.outputs.name != ''
         uses: actions/upload-artifact@v4
         with:
-          name: visual-diffs
+          name: ${{ steps.visual-diff-artifact.outputs.name }}
           path: docs/screenshots/diffs/
           if-no-files-found: ignore

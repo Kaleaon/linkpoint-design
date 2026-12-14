@@ -62,7 +62,7 @@
   },
   "adaptation": {
     "layout": {
-      "density": "comfortable",
+      "density": "compact",
       "cornerStyle": "sharp",
       "spacingScale": 1.25,
       "panelStyle": "flat",

@@ -43,6 +43,7 @@ function getModalRootNode() {
 export default function AccessibleDialogPortal({
   isOpen = true,
   isModal = true,
+  closeOnEscape = isModal,
   onClose,
   triggerElement,
   ariaLabel,
@@ -115,9 +116,9 @@ export default function AccessibleDialogPortal({
     };
   }, [isOpen, mounted]);
 
-  // Escape key handling
+  // Escape key handling (enabled by default for modals only)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !closeOnEscape) return;
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Esc") {
@@ -134,7 +135,7 @@ export default function AccessibleDialogPortal({
     return () => {
       window.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [isOpen, onClose, focusStack, portalId]);
+  }, [isOpen, closeOnEscape, onClose, focusStack, portalId]);
 
   if (!isOpen || !mounted) return null;
 
@@ -201,37 +202,40 @@ export default function AccessibleDialogPortal({
       className={`accessible-dialog-portal ${className || ""}`.trim()}
       style={portalWrapperStyle}
     >
-      {/* Top Focus Sentinel */}
-      <div
-        tabIndex={0}
-        aria-hidden="true"
-        data-sentinel="start"
-        onFocus={handleStartSentinelFocus}
-        style={sentinelStyle}
-      />
+      {/* Top Focus Sentinel (modal portals only per WCAG G21) */}
+      {isModal ? (
+        <div
+          tabIndex={0}
+          aria-hidden="true"
+          data-sentinel="start"
+          onFocus={handleStartSentinelFocus}
+          style={sentinelStyle}
+        />
+      ) : null}
 
       {/* Main Dialog Overlay Container */}
       <div
         ref={contentRef}
         role={role}
-        aria-modal="true"
+        aria-modal={isModal ? "true" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         aria-describedby={ariaDescribedby}
         tabIndex={-1}
-        style={{ outline: "none" }}
       >
         {children}
       </div>
 
-      {/* Bottom Focus Sentinel */}
-      <div
-        tabIndex={0}
-        aria-hidden="true"
-        data-sentinel="end"
-        onFocus={handleEndSentinelFocus}
-        style={sentinelStyle}
-      />
+      {/* Bottom Focus Sentinel (modal portals only per WCAG G21) */}
+      {isModal ? (
+        <div
+          tabIndex={0}
+          aria-hidden="true"
+          data-sentinel="end"
+          onFocus={handleEndSentinelFocus}
+          style={sentinelStyle}
+        />
+      ) : null}
     </div>
   );
 
