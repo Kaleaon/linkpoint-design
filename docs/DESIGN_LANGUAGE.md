@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
-- **Interchangeable layout variations** — 13 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (13 × 45 = 585 combinations).
+- **Interchangeable layout variations** — 14 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (14 × 45 = 630 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -258,7 +258,7 @@ layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(13 × 45 = 585 combinations across the live palette set, §3.1).
+(14 × 45 = 630 combinations across the live palette set, §3.1).
 
 Each file maps to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -369,7 +369,7 @@ goal workspace (not in this repo).
 
 ## 4. Navigation & Layout Variations
 
-Linkpoint Design defines 13 named layout variations
+Linkpoint Design defines 14 named layout variations
 (`layout-variations.json`; the same table is in
 `DESIGN_SYSTEM_GUIDELINES.md` §2 and in `docs/react/README.md`
 "Feature coverage"). A variation is a complete look — navigation
@@ -378,7 +378,7 @@ looks — providing full adaptability across mobile screens, tablets,
 foldables, and desktop displays. Colour is orthogonal (§3): any
 palette applies over any variation.
 
-The 13 variations sit on 4 navigation models — TABS (8 variations),
+The 14 variations sit on 4 navigation models — TABS (9 variations),
 RAIL (3), SWEEP (1), TILES (1). Do not confuse the two axes: the
 nav model is _how you move_ (tabs / rail / sweep / tiles); the
 variation is the _named look_ (Terminal, LCARS, Metro, …). An
@@ -496,7 +496,7 @@ Floaters Desktop is the window-manager paradigm for desktop: N
 draggable/resizable floater windows, menu bar, taskbar/dock, and
 camera HUD, dynamically inheriting the active variation's corner
 styles and title-bar grammar. It has no entry in
-`layout-variations.json` and is not counted among the 13 variations;
+`layout-variations.json` and is not counted among the 14 variations;
 its chrome rules live in §5 (`adaptation.desktopAdaptation`).
 
 Card data and card rendering are deliberately split, and the split is
@@ -525,7 +525,7 @@ Joe's TeleFlip spec — 480×800 physical px at 240dpi, a 1.5× density, so
 gestures); lists page/step by key focus. The keypad nav model itself
 (focus movement, Back-key and soft-key semantics) is a later F1 piece;
 this cycle lands the device + breakpoint row only, and the device is
-selectable in the page's device picker with all 13 packs × 45 palettes
+selectable in the page's device picker with all 14 packs × 45 palettes
 behind it (Joe's page-sampling rule, Dec 4, 2026).
 
 ### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)
