@@ -51,6 +51,9 @@ jobs:
       - name: Run React Unit Tests
         run: cd docs/react && npm test
 
+      - name: Run Theme & Layout Parity Check
+        run: node tools/ci-runner.mjs --parity
+
       - name: Build React Application
         run: npm run build
 

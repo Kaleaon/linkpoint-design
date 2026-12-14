@@ -1,0 +1,118 @@
+{
+  "canonicalLayoutSource": "docs/layout-variations.json",
+  "layoutFieldMapping": {
+    "navModel": "navigationStyle",
+    "cornerProfile": "cornerStyle",
+    "densityProfile": "density",
+    "cardLook": "panelStyle"
+  },
+  "embeddedLayouts": {
+    "docs/lcars.json": "lcars",
+    "docs/windows-phone-metro.json": "metro",
+    "docs/art-deco.json": "art_deco",
+    "docs/frutiger-aero.json": "frutiger_aero",
+    "docs/art-nouveau.json": "frutiger_aero"
+  },
+  "communityExports": {
+    "stripTopLevelKeys": ["$schema"],
+    "themes": [
+      {
+        "id": "lcars-tng",
+        "source": "docs/lcars-tng.json",
+        "target": "ktheme-pr/themes/community/lcars-tng.json",
+        "kthemeOverrides": {
+          "typography": {
+            "fontFamily": "'Antonio', 'Oswald', 'Helvetica Neue', sans-serif",
+            "fontSize": {
+              "small": 12,
+              "medium": 16,
+              "large": 22,
+              "xlarge": 32
+            },
+            "fontWeight": {
+              "light": 400,
+              "regular": 500,
+              "medium": 600,
+              "bold": 700
+            },
+            "lineHeight": 1.2,
+            "letterSpacing": 1.1
+          }
+        }
+      },
+      {
+        "id": "metro-cyan",
+        "source": "docs/metro-cyan.json",
+        "target": "ktheme-pr/themes/community/metro-cyan.json",
+        "kthemeOverrides": {
+          "typography": {
+            "fontFamily": "'Segoe UI', 'Helvetica Neue', sans-serif",
+            "fontSize": {
+              "small": 12,
+              "medium": 16,
+              "large": 22,
+              "xlarge": 36
+            },
+            "fontWeight": {
+              "light": 200,
+              "regular": 300,
+              "medium": 400,
+              "bold": 600
+            },
+            "lineHeight": 1.3,
+            "letterSpacing": 0
+          }
+        }
+      },
+      {
+        "id": "stargate-atlantis",
+        "source": "docs/stargate-atlantis.json",
+        "target": "ktheme-pr/themes/community/stargate-atlantis.json",
+        "kthemeOverrides": {
+          "typography": {
+            "fontFamily": "'Inter', system-ui, sans-serif",
+            "displayFontFamily": "'Cinzel', 'Trajan Pro', serif",
+            "fontSize": {
+              "small": 12,
+              "medium": 16,
+              "large": 20,
+              "xlarge": 28
+            },
+            "fontWeight": {
+              "light": 300,
+              "regular": 400,
+              "medium": 500,
+              "bold": 600
+            },
+            "lineHeight": 1.5,
+            "letterSpacing": 0.04
+          }
+        }
+      },
+      {
+        "id": "stargate-sg1",
+        "source": "docs/stargate-sg1.json",
+        "target": "ktheme-pr/themes/community/stargate-sg1.json",
+        "kthemeOverrides": {
+          "typography": {
+            "fontFamily": "'Inter', system-ui, sans-serif",
+            "fontSize": {
+              "small": 12,
+              "medium": 16,
+              "large": 20,
+              "xlarge": 28
+            },
+            "fontWeight": {
+              "light": 300,
+              "regular": 400,
+              "medium": 500,
+              "bold": 700
+            },
+            "lineHeight": 1.5,
+            "letterSpacing": 0
+          }
+        }
+      }
+    ]
+  }
+}

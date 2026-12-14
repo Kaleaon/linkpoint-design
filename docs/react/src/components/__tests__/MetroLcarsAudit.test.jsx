@@ -184,8 +184,9 @@ describe("Metro & LCARS Theme JSON Audit", () => {
       const desktop =
         theme.desktopAdaptation || theme.adaptation?.desktopAdaptation;
       if (theme.adaptation?.layout) {
-        expect(theme.adaptation.layout.cornerStyle).toBe("pill");
-        expect(theme.adaptation.layout.panelStyle).toBe("flat");
+        expect(theme.adaptation.layout.cornerStyle).toBe("pilled");
+        expect(theme.adaptation.layout.panelStyle).toBe("cap");
+        expect(theme.adaptation.layout.navigationStyle).toBe("sweep");
       }
       if (desktop?.floaterWindow) {
         expect(desktop.floaterWindow.shadow).toBe("none");

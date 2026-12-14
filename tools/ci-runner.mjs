@@ -44,6 +44,7 @@ const args = process.argv.slice(2);
 let runApp = args.includes("--app");
 let runUnit = args.includes("--unit");
 let runCatalog = args.includes("--catalog");
+let runParity = args.includes("--parity");
 let runSchema = args.includes("--schema");
 let runPalette = args.includes("--palette");
 let runA11y = args.includes("--a11y");
@@ -71,6 +72,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --app               Run application validation suite (tokens, screens, floaters, contrast)
   --unit              Run unit test suites
   --catalog           Run theme catalog parity checks
+  --parity            Run canonical theme & layout parity checks
   --schema            Run Ktheme theme schema validation
   --palette           Run static WCAG 2.2 AA color palette contrast audit
   --a11y              Run automated WCAG 2.1 AA accessibility auditing
@@ -94,6 +96,7 @@ if (
   !runApp &&
   !runUnit &&
   !runCatalog &&
+  !runParity &&
   !runSchema &&
   !runPalette &&
   !runA11y &&
@@ -104,6 +107,7 @@ if (
   runApp = true;
   runUnit = true;
   runCatalog = true;
+  runParity = true;
   runSchema = true;
   runPalette = true;
   runA11y = true;
@@ -725,6 +729,34 @@ async function taskCatalogCheck() {
   }
 }
 
+// TASK 2B: Canonical Theme & Layout Parity Check
+async function taskParityCheck() {
+  const scriptPath = path.join(cwd, "scripts/sync-community-themes.mjs");
+  if (!fs.existsSync(scriptPath)) {
+    log(
+      "No theme parity sync script found in this repository. Skipped.",
+      "info"
+    );
+    return true;
+  }
+
+  log("Checking Canonical Theme & Layout Parity...", "header");
+  const res = spawnSync(process.execPath || "node", [scriptPath, "--check"], {
+    cwd,
+    stdio: "inherit",
+  });
+  if (res.status === 0) {
+    log("Canonical theme & layout parity verified.", "success");
+    return true;
+  } else {
+    log(
+      "Theme exports or embedded layout blocks are out of sync. Run `node scripts/sync-community-themes.mjs`.",
+      "error"
+    );
+    return false;
+  }
+}
+
 // TASK 3: Theme Schema Validation
 async function taskSchemaValidation() {
   log("Running Theme Schema Validation...", "header");
@@ -1030,7 +1062,13 @@ async function taskPaletteCheck() {
             deltaEErrors++;
             totalErrors++;
             log(
-              `Canonical JSON primary collision: "${a.id}" (${a.c.primary}) vs "${b.id}" (${b.c.primary}) primary Delta-E = ${priDE.toFixed(2)} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
+              `Canonical JSON primary collision: "${a.id}" (${
+                a.c.primary
+              }) vs "${b.id}" (${
+                b.c.primary
+              }) primary Delta-E = ${priDE.toFixed(
+                2
+              )} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
               "error"
             );
           }
@@ -1046,7 +1084,11 @@ async function taskPaletteCheck() {
             deltaEErrors++;
             totalErrors++;
             log(
-              `Canonical JSON same-polarity collision: "${a.id}" vs "${b.id}" mean Delta-E = ${meanDE.toFixed(2)} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
+              `Canonical JSON same-polarity collision: "${a.id}" vs "${
+                b.id
+              }" mean Delta-E = ${meanDE.toFixed(
+                2
+              )} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
               "error"
             );
           }
@@ -1069,7 +1111,8 @@ async function taskPaletteCheck() {
       const runtimeEntries = Object.entries(loadedRuntimePalettes).map(
         ([key, p]) => {
           const rgb = hexToRgb(p.c.bg);
-          const perceived = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+          const perceived =
+            (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
           return {
             id: key,
             name: p.name,
@@ -1090,7 +1133,11 @@ async function taskPaletteCheck() {
             deltaEErrors++;
             totalErrors++;
             log(
-              `Runtime palette primary collision: "${a.id}" (${a.c.pri}) vs "${b.id}" (${b.c.pri}) primary Delta-E = ${priDE.toFixed(2)} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
+              `Runtime palette primary collision: "${a.id}" (${a.c.pri}) vs "${
+                b.id
+              }" (${b.c.pri}) primary Delta-E = ${priDE.toFixed(
+                2
+              )} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
               "error"
             );
           }
@@ -1106,14 +1153,21 @@ async function taskPaletteCheck() {
             deltaEErrors++;
             totalErrors++;
             log(
-              `Runtime palette same-polarity collision: "${a.id}" vs "${b.id}" mean Delta-E = ${meanDE.toFixed(2)} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
+              `Runtime palette same-polarity collision: "${a.id}" vs "${
+                b.id
+              }" mean Delta-E = ${meanDE.toFixed(
+                2
+              )} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
               "error"
             );
           }
         }
       }
     } catch (err) {
-      log(`Error running runtime palette Delta-E audit: ${err.message}`, "error");
+      log(
+        `Error running runtime palette Delta-E audit: ${err.message}`,
+        "error"
+      );
       deltaEErrors++;
       totalErrors++;
     }
@@ -1137,7 +1191,10 @@ async function taskPaletteCheck() {
   }
 
   if (totalErrors === 0) {
-    log("WCAG 2.2 AA static palette contrast & Delta-E verification passed!", "success");
+    log(
+      "WCAG 2.2 AA static palette contrast & Delta-E verification passed!",
+      "success"
+    );
     return true;
   } else {
     log(
@@ -1884,6 +1941,7 @@ Active Tasks: ${[
     runApp && "App",
     runUnit && "Unit",
     runCatalog && "Catalog",
+    runParity && "Parity",
     runSchema && "Schema",
     runPalette && "Palette",
     runA11y && "A11y",
@@ -1908,6 +1966,10 @@ Active Tasks: ${[
 
   if (runCatalog) {
     results.catalog = await taskCatalogCheck();
+  }
+
+  if (runParity) {
+    results.parity = await taskParityCheck();
   }
 
   if (runSchema) {
