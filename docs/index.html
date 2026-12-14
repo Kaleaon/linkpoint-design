@@ -866,6 +866,16 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                    derived, role=status so the change is announced. -->
               <div data-input-gate="{{ inputGate.kind }}" style="{{ inputGate.style }}" role="status" aria-label="{{ inputGate.aria }}">{{ inputGate.label }}</div>
 
+              <!-- D666: RLVa run+sit lock audit (mirror 591) — locks
+                   named in text, emergency clear always enabled. -->
+              <div data-rlva-locks="{{ rlvaLocks.count }}" style="{{ rlvaLocks.style }}" role="region" aria-label="{{ rlvaLocks.aria }}">
+                <div role="status" style="flex:1;min-width:0">
+                  <div style="font:700 9px/1.3 var(--font,'JetBrains Mono');letter-spacing:.06em">{{ rlvaLocks.title }}</div>
+                  <div style="font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ rlvaLocks.detail }}</div>
+                </div>
+                <div data-rlva-clear="true" onClick="{{ rlvaLocks.clear }}" onKeyDown="{{ rlvaLocks.clearKeyDown }}" role="button" tabindex="0" aria-disabled="false" aria-label="Emergency clear all RLVa locks" style="{{ rlvaLocks.clearStyle }}">EMERGENCY CLEAR</div>
+              </div>
+
               <!-- D651: the AO docked detent host (mirror 569/573) — AO is
                    a docked viewport tool, not a modal sheet: peek /
                    compact / expanded detents, handle + dots + chevron in
@@ -5236,6 +5246,9 @@ class Component extends DCLogic {
     aoPanelOpen: false, aoEnabled: true, aoActiveSlot: "stand", aoMinimised: false,
     // D651: the AO docked detent host (mirror 569/573) — peek by default.
     aoDetent: "peek",
+    // D666: RLVa run+sit locks (mirror 591 / Android PR #796) — sample
+    // lock set for the audit readout; emergency clear empties it.
+    rlvaLocks: { alwaysRun: true, tempRun: true, sitGround: true, sitDistanceM: 1.5 },
     // D262: the POSER panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under POSER_PANEL.id, the
     // avatar starts frozen in the Stand Neutral pose.
@@ -7780,6 +7793,11 @@ class Component extends DCLogic {
   }
 
   cHold(k) {
+    // D666: RLVa locks — a locked control stays present and explains
+    // itself instead of acting (present-but-disabled, spoken reason).
+    const rl = this.state.rlvaLocks || {};
+    if (k === "run" && (rl.alwaysRun || rl.tempRun)) { this.notify("Run is RLVA locked \u2014 see the RLVa lock audit; emergency clear stays available"); return; }
+    if (k === "sit" && rl.sitGround) { this.notify("Ground sit is RLVA locked \u2014 see the RLVa lock audit; emergency clear stays available"); return; }
     if (k === "run") this.setState(s => ({ cRun: !s.cRun }));
     else if (k === "cam") this.setCameraMode(this.state.cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT");
     else this.setState({ cHeld: k });
@@ -9947,6 +9965,35 @@ class Component extends DCLogic {
       border: "1px solid " + (inputGate.kind === "modal" ? V.err : V.pri),
       color: V.ink, font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em",
       pointerEvents: "none" };
+    // D666 (mirror 591 / Android PR #796): RLVa run+sit lock audit.
+    // Every active lock is named in text (never colour alone), the
+    // sit-distance limit shows its metre value, and EMERGENCY CLEAR
+    // is always enabled \u2014 no lock may lock away the way out.
+    const rlva = s.rlvaLocks || {};
+    const rlvaNames = [
+      rlva.alwaysRun ? "ALWAYS RUN" : null,
+      rlva.tempRun ? "TEMP RUN" : null,
+      rlva.sitGround ? "GROUND SIT" : null,
+      rlva.sitDistanceM != null ? "SIT \u2264" + rlva.sitDistanceM + "m" : null,
+    ].filter(Boolean);
+    const rlvaLocks = {
+      count: rlvaNames.length,
+      title: "RLVA LOCKS \u00b7 " + (rlvaNames.length ? rlvaNames.length + " ACTIVE" : "NONE"),
+      detail: rlvaNames.length ? rlvaNames.join(" \u00b7 ") : "Run and sit are unrestricted",
+      aria: rlvaNames.length
+        ? "RLVa locks active: " + rlvaNames.join(", ") + ". Emergency clear is always available."
+        : "No RLVa locks active. Run and sit are unrestricted.",
+      clear: () => { this.setState({ rlvaLocks: { alwaysRun: false, tempRun: false, sitGround: false, sitDistanceM: null } }); this.notify("RLVa locks cleared"); },
+      clearKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rlvaLocks.clear(); } },
+      style: { position: "absolute", left: "12px", top: "144px", zIndex: 8,
+        width: "min(280px, calc(100% - 24px))", display: "flex", alignItems: "stretch", gap: "8px",
+        padding: "8px", borderRadius: V.rs, background: V.surf,
+        border: "1px solid " + (rlvaNames.length ? V.warn : V.pri), color: V.ink },
+      clearStyle: { flex: "none", minHeight: "44px", display: "flex", alignItems: "center",
+        padding: "0 10px", borderRadius: V.rs, background: V.surf2,
+        border: "1px solid " + V.err, color: V.ink, cursor: "pointer",
+        font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em", textAlign: "center" },
+    };
     // D261: the picker's LAYOUT PANELS row — a navigation, not a toggle:
     // it opens the AO panel and closes the picker explicitly in both
     // renderers (so the row does not depend on the vanilla picker's
@@ -11547,8 +11594,8 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
       endEditKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ cEdit: false }); } },
       togglePad: () => this.setState(st => ({ cPad: !st.cPad })),
       togglePadKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState(st => ({ cPad: !st.cPad })); } },
-      toggleRun: () => this.setState(st => ({ cRun: !st.cRun })),
-      toggleRunKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState(st => ({ cRun: !st.cRun })); } },
+      toggleRun: () => this.cHold("run"),
+      toggleRunKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.cHold("run"); } },
       flyDown: (k) => () => this.setState({ cHeld: k }),
       flyUpDown: () => this.setState({ cHeld: "up" }),
       flyUpDownKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ cHeld: "up" }); } },
@@ -11579,7 +11626,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       hudScale: s.hudScale, hudPad: s.hudPad,
       hudScaleLabel: s.hudScale.toFixed(2) + "\u00d7",

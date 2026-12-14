@@ -325,6 +325,15 @@ export function useAppState() {
   const [aoMinimised, setAoMinimised] = useState(false);
   // D651: the AO docked detent host (mirror 569/573) — peek by default.
   const [aoDetent, setAoDetent] = useState("peek");
+  // D666: RLVa run+sit locks (mirror 591 / Android PR #796) — sample
+  // lock set for the audit readout; emergency clear empties it and is
+  // never itself locked away.
+  const [rlvaLocks, setRlvaLocks] = useState({
+    alwaysRun: true, tempRun: true, sitGround: true, sitDistanceM: 1.5,
+  });
+  const clearRlvaLocks = useCallback(() => {
+    setRlvaLocks({ alwaysRun: false, tempRun: false, sitGround: false, sitDistanceM: null });
+  }, []);
   // D262: the POSER panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under POSER_PANEL.id, the
   // avatar starts frozen in the Stand Neutral pose.
@@ -2581,10 +2590,19 @@ export function useAppState() {
   }, []);
 
   const cHold = useCallback((k) => {
+    // D666: a locked control stays present and explains itself.
+    if (k === "run" && (rlvaLocks.alwaysRun || rlvaLocks.tempRun)) {
+      notify("Run is RLVA locked \u2014 see the RLVa lock audit; emergency clear stays available");
+      return;
+    }
+    if (k === "sit" && rlvaLocks.sitGround) {
+      notify("Ground sit is RLVA locked \u2014 see the RLVa lock audit; emergency clear stays available");
+      return;
+    }
     if (k === "run") setCRun((r) => !r);
     else if (k === "cam") setCameraMode(cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT");
     else setCHeld(k);
-  }, [cCam, setCameraMode]);
+  }, [cCam, setCameraMode, rlvaLocks, notify]);
 
   const handleJoystickMove = useCallback((normX, normY) => {
     setJoystickVector({ x: normX, y: normY });
@@ -2641,7 +2659,7 @@ export function useAppState() {
   const holdEnd = useCallback(() => clearTimeout(clpRef.current), []);
   const endEdit = useCallback(() => setCEdit(false), []);
   const togglePad = useCallback(() => setCPad((p) => !p), []);
-  const toggleRun = useCallback(() => setCRun((r) => !r), []);
+  const toggleRun = useCallback(() => cHold("run"), [cHold]);
   const flyUpDown = useCallback(() => setCHeld("up"), []);
   const flyDnDown = useCallback(() => setCHeld("dn"), []);
   const flyRelease = useCallback(() => setCHeld(""), []);
@@ -4294,6 +4312,7 @@ export function useAppState() {
       aoActiveSlot,
       aoMinimised,
       aoDetent,
+      rlvaLocks,
       poserPanelOpen,
       poserFrozen,
       poserActivePose,
@@ -4563,6 +4582,7 @@ export function useAppState() {
       toggleAoMinimise,
       stepAoDetent,
       cycleAoDetent,
+      clearRlvaLocks,
       togglePoserPanel,
       setPoserFrozen,
       applyPoserPose,

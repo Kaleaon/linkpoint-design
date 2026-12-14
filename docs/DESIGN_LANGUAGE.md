@@ -6218,3 +6218,49 @@ locomotion under text entry, and classify unknown tools fail-closed;
 re-queue any drift. Status at D664: contract-level mirrors only, live
 wiring still owed — adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.28 RLVa run + sit locks (D666)
+
+Source: Android PR #796 (RLVa run+sit locks: `@alwaysrun`,
+`@temprun`, `@sitground`, `@sittp`), mirrored at contract level in
+mirror cycle 591 (Windows local-only, iOS/macOS/Linux pushed, live
+wiring owed; origin unshipped). The permission-UX lens: a denial
+must explain itself in context, the recovery path stays
+discoverable, and a denied user can still use the rest of the app.
+Before D666 the design's only RLVa surface was the EEP parcel-apply
+banner; run/sit locks had no audit surface at all.
+
+What the design now specifies, identical in both renderers (lock
+audit readout on the 3D view below the Combat Meter default seat,
+`role="status"` title, sample lock set in the mockup):
+
+- **Every lock named in text.** ALWAYS RUN, TEMP RUN, GROUND SIT
+  and the sit-distance limit (`SIT ≤1.5m`) are listed by name with
+  an active count — never colour, icon or absence alone. No locks
+  reads `RLVA LOCKS · NONE` with run/sit stated unrestricted.
+- **Locked controls present-but-disabled with a reason.** RUN and
+  ground-sit stay visible and focusable; activating one explains
+  the lock and points at the audit instead of acting or silently
+  no-oping. Clearing a lock never destroys the user's own run
+  preference underneath it.
+- **Sit distance is a minimum across sources.** A bare `@sittp`
+  means 1.5 m; several limits resolve to the smallest, and the
+  audit shows that resolved metre value. Non-finite or malformed
+  limits (`Infinity`, unparseable) are rejected, never treated as
+  unlimited, and an unknown avatar position fails closed — a sit
+  is never allowed on a position the viewer cannot verify.
+- **Emergency clear is always enabled.** No lock may lock away
+  the way out: EMERGENCY CLEAR (44px) stays enabled with locks
+  active, with none, and under any other restriction; owner-say
+  clearing is an additional path, never the only one. Clearing
+  announces the new state via the status readout.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show run/sprint/ground-sit locks plus the resolved sit-distance
+limit in an audit surface, locked controls present-but-disabled
+with a spoken reason, emergency clear/disable always enabled,
+unknown-position sit failing closed, and non-finite/malformed
+`@sittp` rejected rather than fail-open; re-queue any drift.
+Status at D666: contract-level mirrors only, live wiring still
+owed — adoption is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.

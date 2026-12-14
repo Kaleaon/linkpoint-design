@@ -1286,6 +1286,73 @@ export default function World3D() {
         );
       })()}
 
+      {/* D666 (mirror 591 / Android PR #796): RLVa run+sit lock
+          audit — every active lock named in text, sit-distance limit
+          shown in metres, EMERGENCY CLEAR always enabled (no lock
+          may lock away the way out). Seat top:144px, below the
+          Combat Meter default (y96 h40), clear of the AO default. */}
+      {(() => {
+        const rlva = state.rlvaLocks || {};
+        const names = [
+          rlva.alwaysRun ? "ALWAYS RUN" : null,
+          rlva.tempRun ? "TEMP RUN" : null,
+          rlva.sitGround ? "GROUND SIT" : null,
+          rlva.sitDistanceM != null ? "SIT \u2264" + rlva.sitDistanceM + "m" : null,
+        ].filter(Boolean);
+        const clear = () => {
+          actions.clearRlvaLocks();
+          actions.notify("RLVa locks cleared");
+        };
+        return (
+          <div
+            data-rlva-locks={names.length}
+            role="region"
+            aria-label={
+              names.length
+                ? "RLVa locks active: " + names.join(", ") + ". Emergency clear is always available."
+                : "No RLVa locks active. Run and sit are unrestricted."
+            }
+            style={{
+              position: "absolute", left: "12px", top: "144px", zIndex: 8,
+              width: "min(280px, calc(100% - 24px))", display: "flex",
+              alignItems: "stretch", gap: "8px", padding: "8px",
+              borderRadius: V.rs, background: V.surf,
+              border: "1px solid " + (names.length ? V.warn : V.pri),
+              color: V.ink,
+            }}
+          >
+            <div role="status" style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em" }}>
+                {"RLVA LOCKS \u00b7 " + (names.length ? names.length + " ACTIVE" : "NONE")}
+              </div>
+              <div style={{ font: "400 10px/1.45 var(--font,'JetBrains Mono')", color: V.ink2 }}>
+                {names.length ? names.join(" \u00b7 ") : "Run and sit are unrestricted"}
+              </div>
+            </div>
+            <div
+              data-rlva-clear="true"
+              onClick={clear}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clear(); }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-disabled={false}
+              aria-label="Emergency clear all RLVa locks"
+              style={{
+                flex: "none", minHeight: "44px", display: "flex", alignItems: "center",
+                padding: "0 10px", borderRadius: V.rs, background: V.surf2,
+                border: "1px solid " + V.err, color: V.ink, cursor: "pointer",
+                font: "700 9px/1.3 var(--font,'JetBrains Mono')",
+                letterSpacing: ".06em", textAlign: "center",
+              }}
+            >
+              EMERGENCY CLEAR
+            </div>
+          </div>
+        );
+      })()}
+
       {/* D651: the AO docked detent host (mirror 569/573) — AO is a
           docked viewport tool, not a modal sheet: peek / compact /
           expanded detents, handle + dots + chevron in sync, scene
