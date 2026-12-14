@@ -1250,7 +1250,9 @@ export default function World3D() {
           gate, derived from the open surfaces, never stored. Only a
           MODAL sheet blocks world input; a docked tool leaves
           locomotion live; text entry suppresses it. Unknown surfaces
-          fail closed as modal. role=status announces the change. */}
+          fail closed as modal. role=status announces the change.
+          D665: seated top:64px, below the region readout/nav-peek
+          stack it covered at top:12px (rotation-29 Frutiger QA). */}
       {(() => {
         const modalOpen = !!(
           state.dialog || state.softKeyMenu || state.sendPicker ||
@@ -1272,7 +1274,7 @@ export default function World3D() {
             role="status"
             aria-label={gate.aria}
             style={{
-              position: "absolute", left: "12px", top: "12px", zIndex: 8,
+              position: "absolute", left: "12px", top: "64px", zIndex: 8,
               padding: "6px 10px", borderRadius: V.rs, background: V.surf,
               border: "1px solid " + (gate.kind === "modal" ? V.err : V.pri),
               color: V.ink, font: "700 9px/1.3 var(--font,'JetBrains Mono')",
