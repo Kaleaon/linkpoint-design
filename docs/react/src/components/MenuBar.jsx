@@ -12,7 +12,6 @@ export default function MenuBar() {
   const { state, actions } = useApp();
   const { V, t, ink, isFloat, isSweepDesk } = useTheme();
   const { openThemeStudio } = useShell();
-  if (!isFloat) return null;
 
   const handleMenuClick = (menuLabel, itemLabel) => {
     actions.setMenu(null);
@@ -73,6 +72,8 @@ export default function MenuBar() {
     onSelect: handleSelectItem,
     ariaLabel: "Desktop Menu Bar",
   });
+
+  if (!isFloat) return null;
 
   return (
     <header

@@ -32,8 +32,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
       pad="0"
       style={{
         marginTop: "8px",
-        maxHeight: "140px",
-        height: "128px",
+        minHeight: "128px",
         overflow: "hidden",
         background: V.bg,
         display: "flex",
@@ -43,7 +42,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
       <div
         style={{
           width: "96px",
-          height: "100%",
+          alignSelf: "stretch",
           flex: "none",
           position: "relative",
           background:
@@ -138,7 +137,14 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "6px",
+            flexWrap: "wrap",
+            marginTop: "8px",
+          }}
+        >
           <ActionButton
             as="button"
             compact
@@ -149,7 +155,8 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             }
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               ...createTypographyStyle({
                 weight: "600",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -176,7 +183,8 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             }}
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               ...createTypographyStyle({
                 weight: "500",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -202,7 +210,8 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             onClick={() => actions.saveLandmark(slurlData.regionName)}
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               ...createTypographyStyle({
                 weight: "500",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -237,7 +246,6 @@ function LureCard({ msg, state, actions, V, t }) {
       }
       style={{
         marginTop: "8px",
-        maxHeight: "140px",
         background: V.bg,
         display: "flex",
         flexDirection: "column",
@@ -326,7 +334,8 @@ function LureCard({ msg, state, actions, V, t }) {
               )
             }
             style={{
-              padding: "5px 10px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 10px",
               ...createTypographyStyle({
                 weight: "600",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -353,7 +362,8 @@ function LureCard({ msg, state, actions, V, t }) {
               )
             }
             style={{
-              padding: "5px 10px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 10px",
               ...createTypographyStyle({
                 weight: "500",
                 size: "var(--ktheme-font-size-micro, 10px)",

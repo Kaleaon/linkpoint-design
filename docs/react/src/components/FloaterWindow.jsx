@@ -395,25 +395,32 @@ export default function FloaterWindow({
               <ScreenBody />
             </div>
           )}
-          <div
+          <KInteractive
+            as="button"
             onPointerDown={(e) => actions.flDrag(floater.id, e, "size")}
             onKeyDown={(e) => actions.flResize(floater.id, e)}
-            role="button"
-            tabIndex={0}
+            label={`Resize ${floater.title} window — arrow keys resize it`}
             aria-label={`Resize ${floater.title} window — arrow keys resize it`}
             style={{
               position: "absolute",
               right: 0,
               bottom: 0,
-              width: "15px",
-              height: "15px",
+              width:
+                V.touchTargetMinDesktop ||
+                "var(--ktheme-touch-target-min-desktop, 24px)",
+              height:
+                V.touchTargetMinDesktop ||
+                "var(--ktheme-touch-target-min-desktop, 24px)",
               zIndex: 10,
               cursor: "nwse-resize",
               touchAction: "none",
-              background:
+              backgroundImage:
                 "linear-gradient(135deg,transparent 0 52%," +
                 (isActive ? V.pri : V.outv) +
                 " 52% 100%)",
+              backgroundSize: "15px 15px",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "right bottom",
             }}
           />
         </>

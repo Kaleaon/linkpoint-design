@@ -17,6 +17,7 @@ import {
   HUDS,
   CBTN,
   GRIDS,
+  getScreenMeta,
 } from "../theme/constants.js";
 import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
 import {
@@ -193,6 +194,7 @@ export function useAppState() {
   });
   const [device, setDevice] = useState(() => deviceForViewport());
   const [screen, setScreen] = useState("Chat");
+  const lastWorkspaceScreenRef = useRef("Chat");
   const [dialog, setDialog] = useState(null);
   const [dense, setDense] = useState(() => {
     const saved = readSavedPreferences();
@@ -1212,16 +1214,7 @@ export function useAppState() {
     notify("Added grid — " + name);
   }, [addGridName, addGridHost, customGrids]);
 
-  // ---- resident search (openSearch/searchAdd) -----------------------------
-  // `tab` picks which of the picker's three panes opens first: FRIENDS (the
-  // contacts list, default — matches a real SL viewer's "start a conversation"
-  // flow), NEARBY (radar-range residents), or SEARCH (grid-wide name lookup).
-  const openSearch = useCallback((from, tab = "FRIENDS") => {
-    setSearchFrom(from);
-    setSearchTab(tab);
-    setSearchQuery("");
-    setScreen("Search");
-  }, []);
+  // ---- resident search (searchAdd) ----------------------------------------
   const searchAdd = useCallback((name) => {
     setSearchState((s) => ({ ...s, [name]: "sending" }));
     clearTimeout(searchTimerRef.current);
@@ -1229,12 +1222,6 @@ export function useAppState() {
       () => setSearchState((s) => ({ ...s, [name]: "sent" })),
       700
     );
-  }, []);
-  // Start (or resume) an IM thread with a resident picked from Friends/Nearby.
-  const startIm = useCallback((name) => {
-    setTabs((s) => ({ ...s, Chat: "IM" }));
-    setChip(name);
-    setScreen("Chat");
   }, []);
 
   // ---- cache management ---------------------------------------------------
@@ -1890,6 +1877,9 @@ export function useAppState() {
         setInvSelected([]);
         setInvMoveModal(false);
       }
+      if (getScreenMeta(id)?.desktopMode !== "overlay") {
+        lastWorkspaceScreenRef.current = id;
+      }
       if (navMode() === "floaters" && FLOATERS.some((f) => f.id === id)) {
         flFocus(id);
         setDialog(null);
@@ -1899,6 +1889,33 @@ export function useAppState() {
       setDialog(null);
     },
     [navMode, flFocus]
+  );
+
+  const returnFromOverlay = useCallback(() => {
+    screenPick(lastWorkspaceScreenRef.current || "Chat");
+  }, [screenPick]);
+
+  // ---- resident search (openSearch / startIm) -----------------------------
+  // Routed through screenPick so Desktop opens & focuses the Search / Chat
+  // floater instead of dropping to an unfocused scene.
+  const openSearch = useCallback(
+    (from, tab = "FRIENDS") => {
+      setSearchFrom(from);
+      setSearchTab(tab);
+      setSearchQuery("");
+      screenPick("Search");
+    },
+    [screenPick]
+  );
+
+  // Start (or resume) an IM thread with a resident picked from Friends/Nearby.
+  const startIm = useCallback(
+    (name) => {
+      setTabs((s) => ({ ...s, Chat: "IM" }));
+      setChip(name);
+      screenPick("Chat");
+    },
+    [screenPick]
   );
 
   const getEventBus = useCallback(() => eventBusRef.current, []);
@@ -2286,6 +2303,7 @@ export function useAppState() {
       shareTheme,
       setDevice,
       setScreen: screenPick,
+      returnFromOverlay,
       setDialog,
       setDense,
       allGrids,

@@ -13,7 +13,7 @@ window.LAYOUTS["glass"] = {
     tls: ".06em",
   },
   look: {
-    card: "soft",
+    card: "gloss",
     head: "stack",
     seg: "fill",
     chips: true,
