@@ -8,7 +8,7 @@ By establishing a single, coherent reference frame, all client implementations s
 
 - **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
-- **Interchangeable layout variations** — 13 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (13 × 45 = 585 combinations).
+- **Interchangeable layout variations** — 14 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (14 × 45 = 630 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
 
 ---
@@ -221,8 +221,9 @@ the Liquid Glass body precedent — and `h1` 28 — the Apple title precedent;
 both were already live as BlockKeypad fallbacks, so the minting registers
 the names and changes no size. They are not in the contract's four-rung
 `typeScale`, and whether the contract adopts them is open. The floor itself
-is now minted downstream in `layout-variations.json` as top-level
-`typography.minimumMetadata: 20` (D64) — a downstream record of the §2.3
+is recorded downstream in `layout-variations.json` via `metadata.tags`
+(`"minimum-metadata:20"`, D64, moved out of top-level `typography.minimumMetadata`
+for `ktheme-schema` v2 compatibility) — a downstream record of the §2.3
 value, not a contract rung; no layout carries a per-layout typography block,
 and no renderer reads the key yet. The D17 menuBar item closes with it: the
 floor does not govern desktop chrome — the 28px menu bar cannot hold
@@ -258,7 +259,7 @@ layout file, not a palette). They are organised into four aesthetic
 families, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1;
 that file is the file-grounded authority and this section mirrors it.
 Any colour pack can be applied over any layout variation
-(13 × 45 = 585 combinations across the live palette set, §3.1).
+(14 × 45 = 630 combinations across the live palette set, §3.1).
 
 Each file maps to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -369,7 +370,7 @@ goal workspace (not in this repo).
 
 ## 4. Navigation & Layout Variations
 
-Linkpoint Design defines 13 named layout variations
+Linkpoint Design defines 14 named layout variations
 (`layout-variations.json`; the same table is in
 `DESIGN_SYSTEM_GUIDELINES.md` §2 and in `docs/react/README.md`
 "Feature coverage"). A variation is a complete look — navigation
@@ -378,7 +379,7 @@ looks — providing full adaptability across mobile screens, tablets,
 foldables, and desktop displays. Colour is orthogonal (§3): any
 palette applies over any variation.
 
-The 13 variations sit on 4 navigation models — TABS (8 variations),
+The 14 variations sit on 4 navigation models — TABS (9 variations),
 RAIL (3), SWEEP (1), TILES (1). Do not confuse the two axes: the
 nav model is _how you move_ (tabs / rail / sweep / tiles); the
 variation is the _named look_ (Terminal, LCARS, Metro, …). An
@@ -387,22 +388,32 @@ axes, lumped Frutiger Aero and Modern Glass into one "Aero Glass"
 item, and counted Floaters Desktop as a variation — it is not one
 (see §4.5).
 
+**Density profile thresholds (enforced in CI via `tools/ci-runner.mjs --schema`).**
+Each variation's `densityProfile` in `layout-variations.json` is derived
+deterministically from its rendered `pad` and `gap` pixel tokens in
+`docs/react/src/theme/layouts.js` and the 14 vanilla `docs/*.js` files so
+spacing scales monotonically (`COMPACT` < `STANDARD` < `COMFORTABLE`):
+
+- **`COMPACT`**: `pad + gap <= 18px` (`pad <= 11px` or `gap <= 6px`) — Art Deco (`11px`/`0px`), Brutalist (`8px`/`4px`), Cyberpunk (`10px`/`4px`), Press (`14px`/`0px`), LCARS (`10px`/`6px`), Metro (`14px`/`2px`).
+- **`STANDARD`**: `19px <= pad + gap <= 23px` (`12px <= pad <= 13px` and `7px <= gap <= 10px`) — Retro OS (`12px`/`8px`), Skeuomorph (`12px`/`8px`), Terminal (`12px`/`9px`), Pip-Boy (`12px`/`10px`).
+- **`COMFORTABLE`**: `pad + gap >= 24px` (`pad >= 14px` and `gap >= 10px`) — Material3 (`14px`/`10px`), Frutiger Aero (`14px`/`11px`), Modern Glass (`14px`/`12px`), Swiss Grid (`16px`/`16px`).
+
 | Variation                           | Nav model | Corner              | Density     | Motion     | Font / display font                                               | Card / head / segment    |
 | ----------------------------------- | --------- | ------------------- | ----------- | ---------- | ----------------------------------------------------------------- | ------------------------ |
-| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | COMPACT     | STANDARD   | JetBrains Mono / JetBrains Mono                                   | box / stack / fill       |
-| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Share Tech Mono, JetBrains Mono / Share Tech Mono, JetBrains Mono | box / stack / fill       |
+| **Terminal** (`terminal`)           | TABS      | SHARP (`4px`)       | STANDARD    | STANDARD   | JetBrains Mono / JetBrains Mono                                   | box / stack / fill       |
+| **Pip-Boy** (`pipboy`)              | TABS      | SHARP (`2px`)       | STANDARD    | STANDARD   | Share Tech Mono, JetBrains Mono / Share Tech Mono, JetBrains Mono | box / stack / fill       |
 | **Retro OS** (`retro_os`)           | TABS      | SHARP (`0px`)       | STANDARD    | STANDARD   | Tahoma, Segoe UI / Tahoma, Segoe UI                               | box / stack / fill       |
-| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMFORTABLE | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
-| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | STANDARD    | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
+| **Press** (`press`)                 | TABS      | SHARP (`2px`)       | COMPACT     | STANDARD   | Source Serif 4 / Jost                                             | quiet / editorial / text |
+| **Material3** (`material3`)         | TABS      | ROUNDED (`12–24px`) | COMFORTABLE | STANDARD   | Roboto / Roboto                                                   | tonal / stack / fill     |
 | **Frutiger Aero** (`frutiger_aero`) | TABS      | ROUNDED (`12–18px`) | COMFORTABLE | STANDARD   | Nunito Sans / Nunito Sans                                         | soft / stack / fill      |
-| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | STANDARD    | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
+| **Modern Glass** (`modern_glass`)   | TABS      | ROUNDED (`14–22px`) | COMFORTABLE | EXPRESSIVE | SF Pro / SF Pro                                                   | soft / stack / fill      |
 | **Brutalist** (`brutalist`)         | TABS      | SHARP (`0px`)       | COMPACT     | STANDARD   | Arial / Courier New                                               | box / stack / text       |
-| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
+| **Skeuomorph** (`skeuomorph`)       | TABS      | ROUNDED (`10–18px`) | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | soft / stack / fill      |
 | **Art Deco** (`art_deco`)           | RAIL      | SHARP (`0px`)       | COMPACT     | STANDARD   | Jost / Jost                                                       | rule / rule / text       |
 | **Cyberpunk** (`cyberpunk`)         | RAIL      | SHARP (`0px`)       | COMPACT     | EXPRESSIVE | JetBrains Mono / JetBrains Mono                                   | chamfer / sweep / fill   |
-| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | STANDARD    | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |
+| **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |
 | **LCARS** (`lcars`)                 | SWEEP     | PILLED (`999px`)    | COMPACT     | STANDARD   | Nunito Sans / Antonio                                             | cap / sweep / fill       |
-| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans                         | flat / pivot / pivot     |
+| **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMPACT     | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans                         | flat / pivot / pivot     |
 
 ### 4.1 TABS variations — Terminal, Pip-Boy, Retro OS, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
 
@@ -496,7 +507,7 @@ Floaters Desktop is the window-manager paradigm for desktop: N
 draggable/resizable floater windows, menu bar, taskbar/dock, and
 camera HUD, dynamically inheriting the active variation's corner
 styles and title-bar grammar. It has no entry in
-`layout-variations.json` and is not counted among the 13 variations;
+`layout-variations.json` and is not counted among the 14 variations;
 its chrome rules live in §5 (`adaptation.desktopAdaptation`).
 
 Card data and card rendering are deliberately split, and the split is
@@ -525,7 +536,7 @@ Joe's TeleFlip spec — 480×800 physical px at 240dpi, a 1.5× density, so
 gestures); lists page/step by key focus. The keypad nav model itself
 (focus movement, Back-key and soft-key semantics) is a later F1 piece;
 this cycle lands the device + breakpoint row only, and the device is
-selectable in the page's device picker with all 13 packs × 45 palettes
+selectable in the page's device picker with all 14 packs × 45 palettes
 behind it (Joe's page-sampling rule, Dec 4, 2026).
 
 ### 4.7 Persistent radar/map pane (D221, 2026-12-04 — W12 piece 1)

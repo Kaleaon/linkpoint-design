@@ -9,7 +9,7 @@ import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
-// Refined Login / Splash Page component using LinkpointLogo
+// Refined Login / Splash Page component using LinkpointCanvasLogo
 export default function Login() {
   const { state, actions } = useApp();
   const { V, t, headLook, isFloat, isConsole } = useTheme();
