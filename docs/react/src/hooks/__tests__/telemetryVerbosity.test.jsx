@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { renderHook, act, render, screen } from "@testing-library/react";
-import React from "react";
+import { renderHook, act, render } from "@testing-library/react";
 import { useAppState } from "../useAppState.js";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";

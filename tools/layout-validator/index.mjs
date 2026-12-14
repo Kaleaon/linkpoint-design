@@ -353,16 +353,20 @@ export async function auditRepository(repoRoot, options = {}) {
   };
 
   // Build targets: all registered layouts from docs/layout-variations.json + retro-os
-  const targets = layoutVariations.layouts.map((layoutDef) => ({
-    id: layoutDef.id,
-    name: layoutDef.name,
-    family: layoutDef.id,
-    layoutDef,
-    reactLayout: reactLayouts[layoutDef.id] || null,
-    legacyLayout: legacyLayouts[layoutDef.id] || null,
-  }));
+  const targets = layoutVariations.layouts.map((layoutDef) => {
+    const isRetroOs =
+      layoutDef.id === "retro_os" || layoutDef.id === "retro-os";
+    return {
+      id: isRetroOs ? "retro-os" : layoutDef.id,
+      name: isRetroOs ? "Retro OS (Win98)" : layoutDef.name,
+      family: isRetroOs ? "retro-os" : layoutDef.id,
+      layoutDef,
+      reactLayout: reactLayouts[layoutDef.id] || null,
+      legacyLayout: legacyLayouts[layoutDef.id] || null,
+    };
+  });
 
-  if (!targets.some((t) => t.id === "retro-os" || t.id === "retro_os")) {
+  if (!targets.some((t) => t.id === "retro-os")) {
     targets.push({
       id: "retro-os",
       name: "Retro OS (Win98)",
@@ -377,6 +381,7 @@ export async function auditRepository(repoRoot, options = {}) {
     ? targets.filter(
         (t) =>
           filterLayouts.has(t.id.toLowerCase()) ||
+          (t.id === "retro-os" && filterLayouts.has("retro_os")) ||
           (t.id === "lcars" && filterLayouts.has("sweep")) ||
           (t.id === "metro" && filterLayouts.has("tiles"))
       )

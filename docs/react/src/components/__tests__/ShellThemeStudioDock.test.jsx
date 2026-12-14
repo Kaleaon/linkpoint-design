@@ -5,7 +5,6 @@ import Header from "../Header.jsx";
 import PivotHeader from "../PivotHeader.jsx";
 import MenuBar from "../MenuBar.jsx";
 import BottomTabs from "../BottomTabs.jsx";
-import ScreenBody from "../ScreenBody.jsx";
 import DeviceFrame from "../DeviceFrame.jsx";
 import Map from "../../screens/Map.jsx";
 import Login from "../../screens/Login.jsx";

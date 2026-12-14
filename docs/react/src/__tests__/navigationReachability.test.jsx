@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from "vitest";
 import "@testing-library/jest-dom";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { useEffect } from "react";
-import App from "../App.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import {
   SCREENS,

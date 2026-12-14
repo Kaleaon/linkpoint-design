@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
-import React, { useRef, useEffect } from "react";
+import { memo, useRef, useEffect } from "react";
 import {
   KthemeProvider,
   batchSetCssVariables,
@@ -67,7 +67,7 @@ describe("Theme Token Update Re-render Optimization", () => {
   it("handles active color edits in ThemeStudio via ThemeProvider batchSetCssVariables without re-rendering CSS-var consumers", () => {
     const renderSpy = vi.fn();
 
-    const CssVarConsumer = React.memo(function CssVarConsumer() {
+    const CssVarConsumer = memo(function CssVarConsumer() {
       renderSpy();
       return (
         <div

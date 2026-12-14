@@ -10,13 +10,11 @@ import { SkeletonCardList } from "./Skeletons.jsx";
 // Friends/Groups/Notices/Teleport/Settings/Diagnostics all share.
 // Enhanced with pull-to-refresh swipe gesture detection for balance sync.
 export default function CardList({ cards }) {
-  let LK = {},
-    V = {},
+  let V = {},
     t = {};
   try {
     const themeCtx = useThemeTokens();
     if (themeCtx) {
-      LK = themeCtx.LK || {};
       V = themeCtx.V || {};
       t = themeCtx.t || {};
     }

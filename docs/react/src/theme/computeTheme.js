@@ -1,4 +1,4 @@
-import { LAYOUTS, resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
+import { resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { PALETTES } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
 import { lum, pickInk, ratio } from "./color.js";

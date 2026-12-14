@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { render } from "@testing-library/react";
 import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
@@ -178,21 +178,21 @@ describe("Shared layout surface primitives contract", () => {
 
   describe("Live screens under retro_os", () => {
     const RETRO_SCREENS = [
-      ["Settings", <Settings />],
-      ["Friends", <Friends />],
-      ["Groups", <Groups />],
-      ["Notices", <Notices />],
-      ["Cache", <Cache />],
-      ["Profile", <Profile />],
-      ["Transactions", <Transactions />],
-      ["OfflineGrid", <OfflineGrid />],
-      ["Outfits", <Outfits />],
+      ["Settings", Settings],
+      ["Friends", Friends],
+      ["Groups", Groups],
+      ["Notices", Notices],
+      ["Cache", Cache],
+      ["Profile", Profile],
+      ["Transactions", Transactions],
+      ["OfflineGrid", OfflineGrid],
+      ["Outfits", Outfits],
     ];
 
     it.each(RETRO_SCREENS)(
       "%s renders raised 2px bevel SurfacePanels and retro-bevel-btn ActionButtons",
-      (_name, element) => {
-        const { container } = renderWithLayout("retro_os", element);
+      (_name, ScreenComponent) => {
+        const { container } = renderWithLayout("retro_os", <ScreenComponent />);
         const panels = container.querySelectorAll(
           '[data-surface-panel="true"]'
         );
@@ -215,32 +215,32 @@ describe("Shared layout surface primitives contract", () => {
 
   describe("Live screens under press (reading measure vs fullBleed spatial canvases)", () => {
     const READING_SCREENS = [
-      ["Settings", <Settings />],
-      ["Friends", <Friends />],
-      ["Groups", <Groups />],
-      ["Notices", <Notices />],
-      ["Cache", <Cache />],
-      ["Diagnostics", <Diagnostics />],
-      ["MuteList", <MuteList />],
-      ["OfflineGrid", <OfflineGrid />],
-      ["Outfits", <Outfits />],
-      ["Parcel", <Parcel />],
-      ["Profile", <Profile />],
-      ["Radar", <Radar />],
-      ["Search", <Search />],
-      ["Teleport", <Teleport />],
-      ["Transactions", <Transactions />],
-      ["Objects", <Objects />],
-      ["GridConsole", <GridConsole />],
-      ["Chat", <Chat />],
-      ["Inventory", <Inventory />],
-      ["Login", <Login />],
+      ["Settings", Settings],
+      ["Friends", Friends],
+      ["Groups", Groups],
+      ["Notices", Notices],
+      ["Cache", Cache],
+      ["Diagnostics", Diagnostics],
+      ["MuteList", MuteList],
+      ["OfflineGrid", OfflineGrid],
+      ["Outfits", Outfits],
+      ["Parcel", Parcel],
+      ["Profile", Profile],
+      ["Radar", Radar],
+      ["Search", Search],
+      ["Teleport", Teleport],
+      ["Transactions", Transactions],
+      ["Objects", Objects],
+      ["GridConsole", GridConsole],
+      ["Chat", Chat],
+      ["Inventory", Inventory],
+      ["Login", Login],
     ];
 
     it.each(READING_SCREENS)(
       "%s applies press 58ch reading measure on ScreenContainer",
-      (_name, element) => {
-        const { container } = renderWithLayout("press", element);
+      (_name, ScreenComponent) => {
+        const { container } = renderWithLayout("press", <ScreenComponent />);
         const sc = container.querySelector('[data-screen-container="true"]');
         expect(sc).not.toBeNull();
         expect(sc.getAttribute("data-full-bleed")).toBe("false");

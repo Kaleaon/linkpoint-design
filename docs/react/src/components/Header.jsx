@@ -1,7 +1,7 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
-import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
+import { resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { HEAD } from "../data/content.js";
 import Icon from "./Icon.jsx";
@@ -15,7 +15,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // isPivotHead/isRuleHead/isPressHead) plus the shared title/subtitle lookup.
 export default function Header() {
   const { state } = useApp();
-  const { V, t, headLook, condPack, scr, isConsole } = useTheme();
+  const { headLook, condPack, scr, isConsole } = useTheme();
 
   const L = resolveLayout(state.layout);
   const P = PALETTES[state.palette] || PALETTES.ink;

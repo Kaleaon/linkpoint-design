@@ -31,7 +31,7 @@ export function TabGroup({
   children,
   ...props
 }) {
-  const reactId = typeof useId === "function" ? useId() : null;
+  const reactId = useId();
   const [fallbackId] = useState(() => {
     fallbackCounter += 1;
     return `tabgroup-${fallbackCounter}`;

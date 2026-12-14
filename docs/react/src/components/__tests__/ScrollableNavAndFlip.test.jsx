@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, within, fireEvent, act } from "@testing-library/react";
-import React from "react";
+import { render, screen, within, fireEvent } from "@testing-library/react";
 import TileNav from "../TileNav.jsx";
 import RailNav from "../RailNav.jsx";
 import BottomTabs from "../BottomTabs.jsx";

@@ -425,7 +425,8 @@ export default function Inventory() {
               color: V.ink2,
             }}
           >
-            No inventory items match '{(state.invFilterQuery || "").trim()}'
+            No inventory items match &apos;{(state.invFilterQuery || "").trim()}
+            &apos;
           </div>
         ) : isGrid ? (
           <div

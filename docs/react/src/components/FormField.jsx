@@ -31,7 +31,7 @@ export function FormField({
     // Fallback if rendered outside ThemeProvider
   }
 
-  const reactId = typeof useId === "function" ? useId() : null;
+  const reactId = useId();
   const [fallbackId] = useState(() => {
     fallbackIdCounter += 1;
     return `form-field-${fallbackIdCounter}`;

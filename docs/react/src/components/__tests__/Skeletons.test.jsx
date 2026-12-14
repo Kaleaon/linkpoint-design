@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import React from "react";
 import {
   SkeletonCardList,
   SkeletonTree,
@@ -12,9 +11,8 @@ import Inventory from "../../screens/Inventory.jsx";
 import Search from "../../screens/Search.jsx";
 import SplitDetail from "../SplitDetail.jsx";
 import StateBlock from "../StateBlock.jsx";
-import ScreenBody from "../ScreenBody.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
-import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
+import { ThemeContext } from "../../context/ThemeContext.jsx";
 
 const mockThemeTokens = {
   V: {
@@ -44,7 +42,7 @@ const mockThemeTokens = {
 
 describe("Modular Contextual Skeletons & Reserved Layout Geometry", () => {
   it("renders SkeletonCardList with shimmer animation and reserved container bounds", () => {
-    const { container } = render(
+    render(
       <ThemeContext.Provider value={mockThemeTokens}>
         <SkeletonCardList count={4} />
       </ThemeContext.Provider>

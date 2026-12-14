@@ -31,6 +31,9 @@ repos:
           - "eslint@8.57.0"
           - "eslint-plugin-react@7.34.1"
           - "eslint-plugin-react-hooks@4.6.0"
+          - "@typescript-eslint/parser@7.18.0"
+          - "@typescript-eslint/eslint-plugin@7.18.0"
+          - "typescript@5.5.4"
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.28.0
@@ -41,6 +44,11 @@ repos:
         exclude: ^docs/.*-schema\.v\d+\.json$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (meta-schemas)
+        files: ^docs/.*-schema\.v\d+\.json$
+        types: [json]
+        args: ["--check-metaschema"]
 
   - repo: local
     hooks:

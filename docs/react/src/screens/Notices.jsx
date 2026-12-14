@@ -85,7 +85,7 @@ export default function Notices() {
   const curSub = subView(state, "Notices") || "IM";
 
   const [imNotices, setImNotices] = useState(NOTICES_IM);
-  const [sysNotices, setSysNotices] = useState(NOTICES_SYSTEM);
+  const [sysNotices] = useState(NOTICES_SYSTEM);
 
   const markAllRead = () => {
     setImNotices((prev) => prev.map((n) => ({ ...n, unread: false })));

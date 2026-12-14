@@ -17,7 +17,7 @@ const bandTone = (V, dm) =>
 // and the sorted list with tap-to-open actions / long-press moderator menu.
 export default function Radar() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad } = useTheme();
+  const { V, t, bleed, pad } = useTheme();
 
   const objMode = state.rMode === "OBJ";
   const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)

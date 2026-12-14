@@ -3,7 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { NAV_ALL, NAV_ALL_IDS, HEAD } from "../data/content.js";
-import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
+import { resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import {
   CBTN,
@@ -22,7 +22,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import * as KthemeReact from "@ktheme/react";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
-const fallbackUseMotionTokens = () => {
+const useFallbackMotionTokens = () => {
   const reducedMotion = usePrefersReducedMotion();
   const duration = "300ms";
   const easing = "cubic-bezier(0.25, 0.1, 0.25, 1.0)";
@@ -49,7 +49,7 @@ const fallbackUseMotionTokens = () => {
 const useMotionTokens =
   typeof KthemeReact?.useMotionTokens === "function"
     ? KthemeReact.useMotionTokens
-    : fallbackUseMotionTokens;
+    : useFallbackMotionTokens;
 
 // The 3D View's sim/location — shared by the in-scene region tag and the
 // console's own top bar so the two never disagree.
@@ -117,7 +117,8 @@ export default function ConsoleFrame() {
   const { V, t, C, ink, consoleScene } = useTheme();
   const { openThemeStudio } = useShell();
   const motion = useMotionTokens();
-  const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const reducedMotion = motion?.reducedMotion ?? prefersReducedMotion;
   const tick = useTelemetryTick();
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const railSubCount = NAV_ALL.some((n) =>
@@ -888,7 +889,8 @@ function ConsoleScene() {
   const { state, actions } = useApp();
   const { V, t, C, ink } = useTheme();
   const motion = useMotionTokens();
-  const reducedMotion = motion?.reducedMotion ?? usePrefersReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const reducedMotion = motion?.reducedMotion ?? prefersReducedMotion;
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
 
   const cfScene = {

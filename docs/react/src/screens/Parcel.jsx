@@ -325,7 +325,7 @@ export default function Parcel() {
                   actions.notify("Returned 80 unassociated prims to inventory")
                 }
               >
-                RETURN OTHERS' PRIMS
+                RETURN OTHERS&apos; PRIMS
               </ActionButton>
             </div>
           </SurfacePanel>

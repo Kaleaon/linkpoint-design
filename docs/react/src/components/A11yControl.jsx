@@ -1,4 +1,3 @@
-import React from "react";
 import useA11yTrigger from "../hooks/useA11yTrigger.js";
 
 /**

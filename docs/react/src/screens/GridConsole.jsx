@@ -1,4 +1,3 @@
-import React from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "../components/FormInput.jsx";

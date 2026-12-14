@@ -26,17 +26,17 @@ The drawing reads exactly nine roles. No other colour enters the mark
 except the core's white-hot centre (`#FFFFFF` at gradient stop 0 — a fixed
 highlight, not a theme colour).
 
-| Role | React V token | Ktheme JSON token | Used for |
-|---|---|---|---|
-| `pri` | `pri` | `primary` | Title text, top-face hot stop, core glow, top base-cap rim, every 3rd mote |
-| `priC` | `priC` | `primaryContainer` | Deep stop paired with `pri` in face gradients |
-| `sec` | `sec` | `secondary` | Bottom-face stops, bottom base-cap rim, core glow falloff |
-| `sec2` | `sec2` | `tertiary` | Orbit ellipse (dashed), mote colour, gradient companion |
-| `outv` | `outv` | `outline` | Orbital rings, ground-plane chevrons, dashed axes |
-| `surf` | `surf` | `surface` | Base-cap fill (inner floor of each pyramid) |
-| `ink` | `ink` | `onSurface` | Face strokes, core diamond |
-| `ink2` | `ink2` | `onSurfaceVariant` | Subtitle text |
-| `bg` | `bg` | `background` | Optional plate fill behind the mark (icon export) |
+| Role   | React V token | Ktheme JSON token  | Used for                                                                   |
+| ------ | ------------- | ------------------ | -------------------------------------------------------------------------- |
+| `pri`  | `pri`         | `primary`          | Title text, top-face hot stop, core glow, top base-cap rim, every 3rd mote |
+| `priC` | `priC`        | `primaryContainer` | Deep stop paired with `pri` in face gradients                              |
+| `sec`  | `sec`         | `secondary`        | Bottom-face stops, bottom base-cap rim, core glow falloff                  |
+| `sec2` | `sec2`        | `tertiary`         | Orbit ellipse (dashed), mote colour, gradient companion                    |
+| `outv` | `outv`        | `outline`          | Orbital rings, ground-plane chevrons, dashed axes                          |
+| `surf` | `surf`        | `surface`          | Base-cap fill (inner floor of each pyramid)                                |
+| `ink`  | `ink`         | `onSurface`        | Face strokes, core diamond                                                 |
+| `ink2` | `ink2`        | `onSurfaceVariant` | Subtitle text                                                              |
+| `bg`   | `bg`          | `background`       | Optional plate fill behind the mark (icon export)                          |
 
 Face gradient palettes (pairs of roles, per 90° segment, lerped by the
 in-segment fraction `t`):
@@ -108,8 +108,8 @@ modulo), `segment = floor(shifted / (π/2)) mod 4`,
 ## Z-order
 
 1. Far motes → 2. far ring/axes/ellipses → 3. bottom pyramid → 4. top
-pyramid → 4.5 core → 5. near motes → 6. near ring → 7. lockup text
-(full variant only).
+   pyramid → 4.5 core → 5. near motes → 6. near ring → 7. lockup text
+   (full variant only).
 
 ## Lockup text (full variant)
 
@@ -149,7 +149,7 @@ mid ×10/×6, near ×16/×9 logical px).
   (±5.5) counter-rotated at −2·coreRot relative.
 - **Motes:** trail segment from angle − 0.38·speed to the mote
   (α ×0.28 far / ×0.35 near), radius twinkle ×(0.85 + 0.3·sin(time·0.003
-  + offset·7)).
+  - offset·7)).
 - **Near ring:** node dots r 2.5, `sec2` @ 0.8, at the four chevron/orbit
   meeting points (106/406/82/430, 256).
 - **Progress arc:** track circle r 236, `outv` @ 0.35, width 5; progress
@@ -166,8 +166,7 @@ framing at z 0.5 — above the aura/background glow, below the mark (the
 glow circle stays in the background, behind the bars) — theme roles
 only, enclosing the mark area (lockup sits below it, outside the frame).
 Geometry follows `Ktheme/src/standards/layouts.v1.json` (sweep frame)
-scaled to the 512 box: rail x 10 w 30, bars h 15, gap 4, inner radius
-14. Drawn only when requested; other themes stay frameless by design.
+scaled to the 512 box: rail x 10 w 30, bars h 15, gap 4, inner radius 14. Drawn only when requested; other themes stay frameless by design.
 
 **Elbows (the standard, not a circular arc):** each corner elbow is the
 band between a quarter **ellipse** — outer radii = inner+rail across
@@ -180,6 +179,7 @@ standard.
 **Labelling (Sweep contract `frame.labelling` — every filled segment
 carries a visible label naming a real screen/data; only pure frame may
 go unlabelled):**
+
 - Rail, seven flat segments (heights 54/30/84/44/70/36/69 from y 43,
   gap 4; colours pri, sec2, sec, priC, sec2, pri, sec), each labelled
   rotated, reading bottom-up: 3D VIEW, MAP, INVENTORY, RADAR, FRIENDS,

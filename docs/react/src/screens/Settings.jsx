@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import ThemeStudio from "../components/ThemeStudio.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -12,7 +11,6 @@ import ActionButton from "../components/ActionButton.jsx";
 export default function Settings() {
   const { state, actions } = useApp();
   const { V, t, LK, ink, bleed } = useTheme();
-  const curSub = subView(state, "Settings") || "PREFS";
 
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("GRAPHICS");

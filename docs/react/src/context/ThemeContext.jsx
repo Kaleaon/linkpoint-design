@@ -272,7 +272,9 @@ export function ThemeProvider({ children }) {
 }
 
 export function useThemeTokens() {
-  const ctx = useContext(ThemeTokensContext) || useContext(ThemeContext);
+  const tokensCtx = useContext(ThemeTokensContext);
+  const legacyCtx = useContext(ThemeContext);
+  const ctx = tokensCtx || legacyCtx;
   if (!ctx)
     throw new Error("useThemeTokens must be used inside <ThemeProvider>");
   if (ctx.typography) return ctx;
@@ -280,7 +282,9 @@ export function useThemeTokens() {
 }
 
 export function useThemeRuntime() {
-  const ctx = useContext(ThemeRuntimeContext) || useContext(ThemeContext);
+  const runtimeCtx = useContext(ThemeRuntimeContext);
+  const legacyCtx = useContext(ThemeContext);
+  const ctx = runtimeCtx || legacyCtx;
   if (!ctx)
     throw new Error("useThemeRuntime must be used inside <ThemeProvider>");
   return ctx;

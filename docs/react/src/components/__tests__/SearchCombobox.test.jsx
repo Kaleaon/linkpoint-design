@@ -1,35 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import React, { useState } from "react";
+import { useState } from "react";
 import SearchCombobox from "../SearchCombobox.jsx";
 import LiveRegionAnnouncer from "../LiveRegionAnnouncer.jsx";
 import Search from "../../screens/Search.jsx";
 import Inventory from "../../screens/Inventory.jsx";
 import Friends from "../../screens/Friends.jsx";
-import { AppProvider, AppContext, useApp } from "../../context/AppContext.jsx";
+import { AppProvider, AppContext } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
-
-const mockThemeContext = {
-  LK: { card: "box", gap: "8px" },
-  V: {
-    pri: "#00f0ff",
-    onpri: "#000",
-    surf: "#12141a",
-    surf2: "#1c1f26",
-    outv: "#333",
-    ink: "#ffffff",
-    ink2: "#aaa",
-    rs: "4px",
-    rp: "8px",
-    ok: "#22c55e",
-    sec2: "#00f0ff",
-  },
-  t: { font: "sans-serif", dfont: "sans-serif" },
-  bleed: false,
-  pad: "10px",
-  C: { gap: 8 },
-  ink: (c) => c,
-};
 
 describe("SearchCombobox Component & WCAG Compliance", () => {
   beforeEach(() => {

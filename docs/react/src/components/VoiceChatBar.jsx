@@ -10,7 +10,7 @@ export default function VoiceChatBar({
   compact = false,
   channelName = "Spatial Voice",
 }) {
-  const { state, actions } = useApp();
+  const { actions } = useApp();
   const { V, t, ink } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
 

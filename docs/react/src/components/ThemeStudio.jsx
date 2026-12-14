@@ -1,4 +1,4 @@
-import React, { useContext, useId, useRef, useState } from "react";
+import { useContext, useId, useRef, useState } from "react";
 import { AppContext } from "../context/AppContext.jsx";
 import {
   EDITABLE_THEME_TOKENS,

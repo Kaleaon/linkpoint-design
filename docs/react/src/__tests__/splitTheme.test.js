@@ -162,7 +162,7 @@ describe("Split Theme Context Architecture", () => {
     let compositeComponentRenders = 0;
 
     function TokenComponent() {
-      const { V, t } = useThemeTokens();
+      const { t } = useThemeTokens();
       tokenComponentRenders++;
       return React.createElement("div", null, `Token: ${t.font}`);
     }
@@ -174,7 +174,7 @@ describe("Split Theme Context Architecture", () => {
     }
 
     function CompositeComponent() {
-      const { V, scr } = useTheme();
+      const { scr } = useTheme();
       compositeComponentRenders++;
       return React.createElement("div", null, `Composite: ${scr}`);
     }
