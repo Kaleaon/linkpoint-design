@@ -1241,6 +1241,184 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D651: the AO docked detent host (mirror 569/573) — AO is a
+          docked viewport tool, not a modal sheet: peek / compact /
+          expanded detents, handle + dots + chevron in sync, scene
+          stays live behind it (non-modal). Handle is a full 44px
+          target; Escape collapses one detent, never dismisses. */}
+      {(() => {
+        const detent = state.aoDetent || "peek";
+        const detentIdx = ["peek", "compact", "expanded"].indexOf(detent);
+        const rows = AO_SLOTS.slice(
+          0,
+          detent === "peek" ? 0 : detent === "compact" ? 3 : 9
+        );
+        return (
+          <div
+            data-ao-dock="true"
+            data-detent={detent}
+            role="region"
+            aria-label="Animation override docked tool"
+            style={{
+              position: "absolute",
+              left: "50%",
+              transform: "translateX(-50%)",
+              bottom: "12px",
+              width: "min(220px, calc(100% - 24px))",
+              zIndex: 8,
+              display: "flex",
+              flexDirection: "column",
+              height:
+                detent === "peek"
+                  ? "52px"
+                  : detent === "compact"
+                    ? "188px"
+                    : "284px",
+              background: V.surf,
+              border: "1px solid " + V.pri,
+              borderRadius: V.rs,
+              boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+              overflow: "hidden",
+            }}
+          >
+            <KInteractive
+              as="div"
+              label={
+                "Animation override dock, " +
+                detent +
+                " — activate to change detent, arrow keys step, Escape collapses"
+              }
+              onClick={() => actions.cycleAoDetent()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  actions.cycleAoDetent();
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  actions.stepAoDetent(1);
+                } else if (e.key === "ArrowDown" || e.key === "Escape") {
+                  e.preventDefault();
+                  actions.stepAoDetent(-1);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-expanded={detent !== "peek"}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                minHeight: "44px",
+                padding: "0 8px",
+                cursor: "pointer",
+                flex: "none",
+                borderBottom: "1px solid " + V.outv,
+              }}
+            >
+              <span
+                style={{
+                  width: "28px",
+                  height: "4px",
+                  borderRadius: "2px",
+                  background: V.ink2,
+                  flex: "none",
+                }}
+              />
+              <span
+                style={{
+                  flex: 1,
+                  font: "700 9px/1.3 " + t.font,
+                  letterSpacing: ".06em",
+                  color: V.ink,
+                  overflow: "hidden",
+                  whiteSpace: "nowrap",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {"AO · " + detent.toUpperCase()}
+              </span>
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: "7px",
+                    height: "7px",
+                    borderRadius: "4px",
+                    flex: "none",
+                    background: i === detentIdx ? V.pri : V.surf2,
+                    border: "1px solid " + V.outv,
+                  }}
+                />
+              ))}
+              <span
+                aria-hidden="true"
+                style={{
+                  font: "700 14px/1 " + t.font,
+                  color: V.pri,
+                  width: "24px",
+                  textAlign: "center",
+                }}
+              >
+                {detent === "expanded" ? "⌄" : "⌃"}
+              </span>
+            </KInteractive>
+            <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+              {rows.map((sl) => (
+                <div
+                  key={sl.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    minHeight: "44px",
+                    padding: "0 8px",
+                    borderBottom: "1px solid " + V.outv,
+                    opacity: state.aoEnabled ? 1 : 0.55,
+                  }}
+                >
+                  <span
+                    style={{
+                      font: "700 10px/1 " + t.font,
+                      letterSpacing: ".1em",
+                      color: V.ink2,
+                      width: "64px",
+                      flex: "none",
+                    }}
+                  >
+                    {sl.label}
+                  </span>
+                  <span
+                    style={{
+                      flex: 1,
+                      font: "400 11px/1.3 " + t.font,
+                      color: state.aoActiveSlot === sl.id ? V.pri : V.ink,
+                      overflow: "hidden",
+                      whiteSpace: "nowrap",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {sl.anim}
+                  </span>
+                </div>
+              ))}
+              {detent === "expanded" ? (
+                <div
+                  style={{
+                    padding: "8px",
+                    font: "400 10px/1.45 " + t.font,
+                    color: V.ink2,
+                  }}
+                >
+                  Live preview — the scene stays interactive behind this
+                  dock. Escape collapses one detent; it never dismisses
+                  as a modal.
+                </div>
+              ) : null}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* D262: the POSER panel (registry poser) — a floating docked-model
           panel beside the worn HUDs, under the same chrome contract:
           drag-by-title-bar, keyboard nudge, whole-panel clamp, 24x24

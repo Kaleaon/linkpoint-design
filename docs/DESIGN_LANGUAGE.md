@@ -5882,3 +5882,46 @@ Status at D649: Android PR #569 mirrored at contract level
 (Windows local-only), live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.20 Docked detent host — AO is a viewport tool, not a modal (D651)
+
+Source: Android PR #531 (docked-viewport detent host), mirrored at
+contract level in mirror cycle 569, with AO's classification
+reconciled as docked on every shell by mirror cycles 570–573
+(Windows/macOS modal→docked, iOS two-stage Escape collapse). The
+touch-ui lens: the handle is a real touch target (44px floor), and
+nothing about the detent state may depend on hover. Before D651 the
+design's AO surface was a floating panel only, and the picker row
+called it FLOATING — the legs' divergence, preserved in the design.
+
+What the design now specifies, identical in both renderers:
+
+- **Three detents, one host.** The AO dock sits at the bottom of the
+  3D viewport: **peek** (handle alone, 52px), **compact** (first
+  three slots), **expanded** (all nine slots + the live-preview
+  note). Tapping the handle cycles peek→compact→expanded→peek;
+  ArrowUp/ArrowDown step one detent.
+- **Handle, dots and chevron never disagree.** The grip, the three
+  detent dots (active dot in pri) and the chevron (⌃ while more can
+  be revealed, ⌄ at expanded) are all derived from the same detent
+  value — the peek chevron cannot point the wrong way because it is
+  not stored separately. The handle row is a full 44px target with
+  `aria-expanded` and a label naming the current detent.
+- **Non-modal live preview.** The dock is a viewport tool: no scrim,
+  the scene and its controls stay live behind it, and slot changes
+  preview in place (including at peek). Modal sheets remain for
+  decisions that must finish; tools that tune the world dock.
+- **Layered Escape, focus return.** Escape collapses one detent
+  (expanded→compact→peek) and never dismisses the dock as a modal;
+  at peek it is a no-op. Closing returns focus to the control that
+  opened the tool. The picker row now reads DOCKED · <detent>.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+host AO (and peer viewport tools) in the detent host at
+peek/compact/expanded with handle+dots+chevron derived from one
+detent value, live preview at every detent including peek, layered
+Escape collapse-then-close with focus return, and no modal sheet
+standing in for a docked tool; re-queue any drift. Status at D651:
+Android PR #531 mirrored at contract level (Windows local-only),
+live wiring still owed — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's PC/Android run.

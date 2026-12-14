@@ -320,6 +320,8 @@ export function useAppState() {
   const [aoEnabled, setAoEnabled] = useState(true);
   const [aoActiveSlot, setAoActiveSlot] = useState("stand");
   const [aoMinimised, setAoMinimised] = useState(false);
+  // D651: the AO docked detent host (mirror 569/573) — peek by default.
+  const [aoDetent, setAoDetent] = useState("peek");
   // D262: the POSER panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under POSER_PANEL.id, the
   // avatar starts frozen in the Stand Neutral pose.
@@ -2136,6 +2138,19 @@ export function useAppState() {
     []
   );
   const toggleAoMinimise = useCallback(() => setAoMinimised((s) => !s), []);
+  // D651: detent host — tap cycles peek→compact→expanded→peek;
+  // ArrowUp/Down step one detent; Escape collapses one detent
+  // (layered: expanded→compact→peek, never a modal dismiss).
+  const stepAoDetent = useCallback((delta) => {
+    const order = ["peek", "compact", "expanded"];
+    setAoDetent((s) =>
+      order[Math.max(0, Math.min(2, order.indexOf(s) + delta))]
+    );
+  }, []);
+  const cycleAoDetent = useCallback(() => {
+    const order = ["peek", "compact", "expanded"];
+    setAoDetent((s) => order[(order.indexOf(s) + 1) % 3]);
+  }, []);
   const playAoSlot = useCallback(
     (sl) => {
       if (!aoEnabled) return;
@@ -4183,6 +4198,7 @@ export function useAppState() {
       aoEnabled,
       aoActiveSlot,
       aoMinimised,
+      aoDetent,
       poserPanelOpen,
       poserFrozen,
       poserActivePose,
@@ -4449,6 +4465,8 @@ export function useAppState() {
       setAoEnabled,
       playAoSlot,
       toggleAoMinimise,
+      stepAoDetent,
+      cycleAoDetent,
       togglePoserPanel,
       setPoserFrozen,
       applyPoserPose,
