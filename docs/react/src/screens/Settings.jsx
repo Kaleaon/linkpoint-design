@@ -16,6 +16,23 @@ export default function Settings() {
 
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("GRAPHICS");
+  // D643 (C.16): My Environments picker state.
+  const [envFilter, setEnvFilter] = useState("All");
+  const [envQuery, setEnvQuery] = useState("");
+  const [envActive, setEnvActive] = useState("Aurora Dawn");
+  const ENVIRONMENTS = [
+    { name: "Aurora Dawn", kind: "Sky" },
+    { name: "Harbor Glass", kind: "Water" },
+    { name: "Long Summer", kind: "Day Cycle" },
+    { name: "Midnight Reef", kind: "Water" },
+    { name: "Legacy Windlight", kind: "Unknown type" },
+  ];
+  const envRows = ENVIRONMENTS.filter(
+    (e) =>
+      (envFilter === "All" || e.kind === envFilter) &&
+      (!envQuery.trim() ||
+        e.name.toLowerCase().includes(envQuery.trim().toLowerCase())),
+  );
 
   const actBtn = (primary = false) => ({
     minHeight: "44px",
@@ -544,6 +561,91 @@ export default function Settings() {
                   discs, sky tone-mapped once, fullbright stays fullbright
                 </span>
               </label>
+
+              {/* D643 (Android PR #538, mirror 564; C.16): My Environments
+                  picker — filters with counts, search, Active badge, RLVA
+                  banner, Use Shared; no-match never reads as empty
+                  inventory, unknown subtype never reads as Sky. */}
+              <div data-env-picker style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <div style={{ font: "700 12px/1 " + t.font, color: V.ink }}>My Environments</div>
+                <div role="status" style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+                  Inventory folders loaded · {ENVIRONMENTS.length} environments · showing {envRows.length}
+                </div>
+                <div style={{ border: "1px solid " + V.warn, borderRadius: V.rs, padding: "8px 10px", font: "400 11px/1.5 " + t.font, color: V.ink }}>
+                  RLVA locked — parcel/grid apply is disabled here; applying locally to your own view still works.
+                </div>
+                <input
+                  value={envQuery}
+                  onChange={(e) => setEnvQuery(e.target.value)}
+                  placeholder="Search environments by name"
+                  aria-label="Search environments by name"
+                  style={{ minHeight: "44px", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf, color: V.ink, font: "400 12px/1 " + t.font }}
+                />
+                <div role="radiogroup" aria-label="Filter environments by type" style={{ display: "flex", gap: "6px", overflowX: "auto" }}>
+                  {["All", "Sky", "Water", "Day Cycle"].map((f) => (
+                    <button
+                      key={f}
+                      role="radio"
+                      aria-checked={envFilter === f}
+                      onClick={() => setEnvFilter(f)}
+                      style={{ flex: "none", minHeight: "44px", padding: "0 12px", border: "1px solid " + (envFilter === f ? V.pri : V.outv), borderRadius: V.rs, background: envFilter === f ? V.surf2 : "transparent", color: envFilter === f ? V.pri : V.ink, font: "600 10.5px/1 " + t.font, cursor: "pointer" }}
+                    >
+                      {f} ({f === "All" ? ENVIRONMENTS.length : ENVIRONMENTS.filter((e) => e.kind === f).length})
+                    </button>
+                  ))}
+                </div>
+                {envRows.length === 0 && (
+                  <>
+                    <div role="status" style={{ font: "400 12px/1.6 " + t.font, color: V.ink2 }}>
+                      No environments match {envQuery.trim() ? "\u201c" + envQuery.trim() + "\u201d" : "this filter"}
+                      {envFilter !== "All" ? " in " + envFilter : ""} — your inventory is not empty; clear the search or pick All.
+                    </div>
+                    <button
+                      onClick={() => { setEnvFilter("All"); setEnvQuery(""); }}
+                      style={{ minHeight: "44px", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", color: V.pri, font: "700 11px/1 " + t.font, cursor: "pointer" }}
+                    >
+                      CLEAR SEARCH + FILTER
+                    </button>
+                  </>
+                )}
+                {envRows.map((e) => (
+                  <div
+                    key={e.name}
+                    style={{ minHeight: "56px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", border: envActive === e.name ? "2px solid " + V.pri : "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "8px 10px" }}
+                  >
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: "block", font: "600 12px/1.4 " + t.font, color: V.ink }}>{e.name}</span>
+                      <span style={{ display: "block", font: "400 11px/1.4 " + t.font, color: V.ink2 }}>
+                        {e.kind === "Unknown type" ? "Unknown type — subtype not reported, not assumed Sky" : e.kind}
+                      </span>
+                    </span>
+                    {envActive === e.name && (
+                      <span style={{ flex: "none", padding: "4px 8px", borderRadius: "999px", background: V.bdg, color: V.onbdg, font: "700 10px/1 " + t.font }}>ACTIVE</span>
+                    )}
+                    <button
+                      aria-label={"Apply " + e.name + " locally"}
+                      onClick={() => { setEnvActive(e.name); actions.notify(e.name + " applied locally"); }}
+                      style={{ flex: "none", minHeight: "44px", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", color: V.pri, font: "700 10.5px/1 " + t.font, cursor: "pointer" }}
+                    >
+                      APPLY LOCAL
+                    </button>
+                    <button
+                      aria-label={"Apply " + e.name + " to parcel (RLVA locked)"}
+                      aria-disabled="true"
+                      onClick={() => actions.notify("Parcel apply is RLVA-locked — local apply still works")}
+                      style={{ flex: "none", minHeight: "44px", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", color: V.ink2, opacity: 0.72, font: "700 10.5px/1 " + t.font, cursor: "pointer" }}
+                    >
+                      PARCEL
+                    </button>
+                  </div>
+                ))}
+                <button
+                  onClick={() => { setEnvActive("Shared"); actions.notify("Using the shared region environment"); }}
+                  style={{ minHeight: "44px", border: "1px solid " + V.pri, borderRadius: V.rs, background: "transparent", color: V.pri, font: "700 11px/1 " + t.font, cursor: "pointer" }}
+                >
+                  {envActive === "Shared" ? "SHARED ENVIRONMENT ACTIVE" : "USE SHARED (REGION) ENVIRONMENT"}
+                </button>
+              </div>
 
               <label
                 style={{

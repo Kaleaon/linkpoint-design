@@ -1683,6 +1683,35 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       </sc-for>
                     </div>
                   </sc-if>
+                  <!-- D643: My Environments picker (C.16) -->
+                  <sc-if value="{{ c.envPicker }}" hint-placeholder-val="{{ false }}">
+                    <div data-env-picker style="margin-top:11px;display:flex;flex-direction:column;gap:8px">
+                      <div role="status" style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.envPicker.status }}</div>
+                      <div style="border:1px solid var(--warn,#FFB020);border-radius:var(--rs,4px);padding:8px 10px;font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">RLVA locked — parcel/grid apply is disabled here; applying locally to your own view still works.</div>
+                      <div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)"><i data-lucide="search" style="width:15px;height:15px;opacity:.55"></i><input value="{{ c.envPicker.query }}" onChange="{{ c.envPicker.queryChange }}" placeholder="Search environments by name" aria-label="Search environments by name" style="flex:1;min-width:0;border:none;background:transparent;font:400 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)" /></div>
+                      <div role="radiogroup" aria-label="Filter environments by type" style="display:flex;gap:6px;overflow-x:auto">
+                        <sc-for list="{{ c.envPicker.filters }}" as="ef" hint-placeholder-count="4">
+                          <div onClick="{{ ef.pick }}" onKeyDown="{{ ef.pickKeyDown }}" role="radio" aria-checked="{{ ef.selected }}" tabindex="0" style="{{ ef.style }}">{{ ef.label }}</div>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{ c.envPicker.empty }}" hint-placeholder-val="{{ false }}">
+                        <div role="status" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.envPicker.emptyText }}</div>
+                        <div onClick="{{ c.envPicker.clearPick }}" onKeyDown="{{ c.envPicker.clearKeyDown }}" role="button" tabindex="0" style="min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--pri,#6CFF9A);cursor:pointer">CLEAR SEARCH + FILTER</div>
+                      </sc-if>
+                      <sc-for list="{{ c.envPicker.rows }}" as="er" hint-placeholder-count="5">
+                        <div style="{{ er.style }}">
+                          <span style="flex:1;min-width:0">
+                            <span style="display:block;font:600 12px/1.4 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ er.name }}</span>
+                            <span style="display:block;font:400 11px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ er.kindLabel }}</span>
+                          </span>
+                          <sc-if value="{{ er.active }}" hint-placeholder-val="{{ false }}"><span style="flex:none;padding:4px 8px;border-radius:999px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 10px/1 var(--font,'JetBrains Mono')">ACTIVE</span></sc-if>
+                          <div onClick="{{ er.applyPick }}" onKeyDown="{{ er.applyKeyDown }}" role="button" tabindex="0" aria-label="{{ er.applyLabel }}" style="flex:none;min-height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10.5px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);cursor:pointer">APPLY LOCAL</div>
+                          <div onClick="{{ er.editPick }}" onKeyDown="{{ er.editKeyDown }}" role="button" tabindex="0" aria-label="{{ er.editLabel }}" aria-disabled="true" style="flex:none;min-height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10.5px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);opacity:.72;cursor:pointer">PARCEL</div>
+                        </div>
+                      </sc-for>
+                      <div onClick="{{ c.envPicker.sharedPick }}" onKeyDown="{{ c.envPicker.sharedKeyDown }}" role="button" tabindex="0" style="min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--pri,#6CFF9A);cursor:pointer">{{ c.envPicker.sharedLabel }}</div>
+                    </div>
+                  </sc-if>
                 </div>
               </sc-for>
               <!-- D249: the diagram + bindings ride INSIDE #card-list now —
@@ -5173,7 +5202,7 @@ class Component extends DCLogic {
     // D258 (P2): the Appearance preset groups — Android
     // AppearancePicker.kt (c3c5a6e0): all groups start minimized;
     // presetFamily filters the groups shown ("ALL" shows all four).
-    presetExpanded: [], presetFamily: "ALL",
+    presetExpanded: [], presetFamily: "ALL", envFilter: "All", envQuery: "", envActive: "Aurora Dawn",
     // D252 (P5): the confirmed L$ payment modal — Android
     // LindenPaymentModal.kt at f1b4c402. payOpen gates the sheet;
     // payTarget is a PAY_TARGETS entry (object sample by default);
@@ -8337,6 +8366,11 @@ class Component extends DCLogic {
         { icon: "shapes", title: "Object & mesh detail (LOD factor)", right: s.prefs.lodFactor, body: "Matches RenderVolumeLODFactor (0.5x\u20134.0x). Higher keeps distant mesh detail; lower boosts FPS.", select: true, options: ["0.50×", "0.75×", "1.25×", "2.00×", "4.00×"].map(v => ({ label: v, value: v })), value: s.prefs.lodFactor, onChange: (v) => this.setPref("lodFactor", v) },
         { icon: "bone", title: "Hardware bone skinning (GPU)", body: "Rigged avatars & Animesh skin on GPU via mobile-compiled prim_lit_skinned.", toggle: true, on: s.toggles.gpuSkinning, togglePick: () => this.toggleSetting("gpuSkinning") },
         { icon: "cloud-sun", title: "Atmospheric / dynamic sky lighting", body: "Sky, reflections and IBL follow the region's EEP day cycle. Sun and moon discs fade out at the horizon instead of clipping through it, the sky is tone-mapped once with the scene, and fullbright faces stay fullbright.", toggle: true, on: s.toggles.skyIbl, togglePick: () => this.toggleSetting("skyIbl") },
+        // D643 (Android PR #538, mirror 564): My Environments picker —
+        // All/Sky/Water/Day Cycle filters + search, Active badge, RLVA
+        // banner, Use Shared; empty states distinguish no-assets from
+        // filter-no-match, unknown subtype never reads as Sky (C.16).
+        { icon: "cloud-sun", title: "My Environments", envPicker: true },
         { icon: "sparkles", title: "Glow / bloom", body: "Glowing faces bloom \u2014 bright emissives soften into the scene.", toggle: true, on: s.toggles.glow, togglePick: () => this.toggleSetting("glow") },
         { icon: "memory-stick", title: "GPU texture memory (VRAM budget)", right: s.prefs.vram, body: "Caps decoded GPU texture memory with LRU eviction for smooth mobile performance.", select: true, options: ["64 MB", "128 MB", "256 MB", "512 MB", "1024 MB"].map(v => ({ label: v, value: v })), value: s.prefs.vram, onChange: (v) => this.setPref("vram", v) },
 
@@ -8594,6 +8628,50 @@ class Component extends DCLogic {
               }),
             };
           }),
+        };
+      })(),
+      // D643 (C.16): My Environments — search-ux lens: placeholder names
+      // what is searchable, filter chips carry counts, zero-results
+      // confirms the query and offers recovery, never a blank list.
+      envPicker: !c.envPicker ? null : (() => {
+        const ALL = [
+          { name: "Aurora Dawn", kind: "Sky" },
+          { name: "Harbor Glass", kind: "Water" },
+          { name: "Long Summer", kind: "Day Cycle" },
+          { name: "Midnight Reef", kind: "Water" },
+          { name: "Legacy Windlight", kind: "Unknown type" },
+        ];
+        const filt = s.envFilter || "All";
+        const q = (s.envQuery || "").trim().toLowerCase();
+        const rows = ALL.filter(e => (filt === "All" || e.kind === filt) && (!q || e.name.toLowerCase().includes(q)));
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const clear = () => this.setState({ envFilter: "All", envQuery: "" });
+        return {
+          status: "Inventory folders loaded \u00b7 " + ALL.length + " environments \u00b7 showing " + rows.length,
+          query: s.envQuery || "",
+          queryChange: (e) => this.set("envQuery", e.target.value),
+          filters: ["All", "Sky", "Water", "Day Cycle"].map(f => {
+            const n = f === "All" ? ALL.length : ALL.filter(e => e.kind === f).length;
+            const pick = () => this.set("envFilter", f);
+            return { label: f + " (" + n + ")", selected: filt === f, pick, pickKeyDown: kd(pick),
+              style: { flex: "none", minHeight: "44px", display: "flex", alignItems: "center", padding: "0 12px", border: "1px solid " + (filt === f ? V.pri : V.outv), borderRadius: V.rs, font: "600 10.5px/1 " + t.font, color: filt === f ? V.pri : V.ink, background: filt === f ? V.surf2 : "transparent", cursor: "pointer" } };
+          }),
+          empty: rows.length === 0,
+          emptyText: "No environments match " + (q ? "\u201c" + (s.envQuery || "").trim() + "\u201d" : "this filter") + (filt !== "All" ? " in " + filt : "") + " \u2014 your inventory is not empty; clear the search or pick All.",
+          clearPick: clear, clearKeyDown: kd(clear),
+          rows: rows.map(e => {
+            const active = s.envActive === e.name;
+            const apply = () => { this.set("envActive", e.name); this.notify(e.name + " applied locally"); };
+            const parcel = () => this.notify("Parcel apply is RLVA-locked \u2014 local apply still works");
+            return { name: e.name, active,
+              kindLabel: e.kind === "Unknown type" ? "Unknown type \u2014 subtype not reported, not assumed Sky" : e.kind,
+              applyLabel: "Apply " + e.name + " locally", editLabel: "Apply " + e.name + " to parcel (RLVA locked)",
+              applyPick: apply, applyKeyDown: kd(apply), editPick: parcel, editKeyDown: kd(parcel),
+              style: { minHeight: "56px", display: "flex", alignItems: "center", gap: "8px", border: active ? "2px solid " + V.pri : "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "8px 10px", flexWrap: "wrap" } };
+          }),
+          sharedLabel: s.envActive === "Shared" ? "SHARED ENVIRONMENT ACTIVE" : "USE SHARED (REGION) ENVIRONMENT",
+          sharedPick: () => { this.set("envActive", "Shared"); this.notify("Using the shared region environment"); },
+          sharedKeyDown: kd(() => { this.set("envActive", "Shared"); this.notify("Using the shared region environment"); }),
         };
       })(),
     }));

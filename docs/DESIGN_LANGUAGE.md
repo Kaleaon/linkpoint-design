@@ -5710,3 +5710,52 @@ main unshipped, other shells mirrored at contract level (Windows
 local-only), live wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.16 My Environments picker — search, filters, honest empty states (D643)
+
+Source: Linkpoint-Android PR #538 (unified EEP Settings fetcher + My
+Environments picker + inventory actions), mirrored at contract level
+in mirror cycle 564 (Windows local, iOS/macOS/Linux pushed, live
+wiring owed). Before D643 the design had the EEP sky-lighting toggle
+and no environment picker at all. The search-ux skill is the lens:
+the placeholder names what is searchable, filters carry counts, and
+the zero-results state confirms what was searched and offers a way
+back instead of a blank list.
+
+What the design now specifies, identical in both renderers' Settings
+(Graphics, beside the sky-lighting toggle):
+
+- **Filters with counts, search by name.** All / Sky / Water /
+  Day Cycle chips each show their count, so an empty filter is
+  predictable before it is tapped; the search field's placeholder
+  says "Search environments by name". A status line states folders
+  loaded, total, and showing count.
+- **Three empty states, never conflated.** (1) Folders still loading
+  reads as loading, not as zero environments. (2) A genuinely empty
+  inventory says so and points at where environments come from.
+  (3) Filter/search no-match confirms the query and filter ("No
+  environments match … in Sky — your inventory is not empty") and
+  offers CLEAR SEARCH + FILTER. A fetch error is its own state with
+  retry; it never masquerades as empty.
+- **Unknown subtype is unknown.** An asset whose subtype is not
+  reported is labelled "Unknown type — subtype not reported, not
+  assumed Sky", appears under All only, and is never silently
+  bucketed as Sky (the mirror legs flagged that assumption).
+- **Active is a badge plus words.** The active environment carries
+  an ACTIVE pill; USE SHARED (REGION) ENVIRONMENT returns to the
+  shared environment and then reads SHARED ENVIRONMENT ACTIVE.
+- **RLVA gates parcel/grid, not local.** A banner states the lock;
+  per-row PARCEL apply renders dimmed with `aria-disabled` and
+  explains on tap, while APPLY LOCAL stays fully available.
+  Settings inventory actions follow the same split: apply local
+  freely, parcel apply only with permission and confirmation,
+  open-in-editor distinct from apply.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show counted filters, the three distinct empty states, unknown
+subtype never labelled Sky, Active + Use Shared, and RLVA gating
+parcel/grid apply while local apply stays open; re-queue any drift.
+Status at D643: Android PR #538 mirrored at contract level (Windows
+local-only), live wiring still owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued for Joe's
+PC/Android run.
