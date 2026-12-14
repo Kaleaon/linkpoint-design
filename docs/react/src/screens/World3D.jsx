@@ -915,28 +915,8 @@ export default function World3D() {
           aria-label="Fly up"
           role="button"
           tabIndex={0}
-          onMouseDown={actions.flyUpDown}
-          onMouseUp={actions.flyRelease}
-          onMouseLeave={actions.flyRelease}
-          onTouchStart={actions.flyUpDown}
-          onTouchEnd={actions.flyRelease}
-          onTouchCancel={actions.flyRelease}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyUpDown();
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyRelease();
-            }
-          }}
-          onClick={() => {
-            actions.flyUpDown();
-            actions.flyRelease();
-          }}
+          onPressStart={actions.flyUpDown}
+          onPressEnd={actions.flyRelease}
           style={{
             width: "46px",
             height: "46px",
@@ -957,28 +937,8 @@ export default function World3D() {
           aria-label="Fly down"
           role="button"
           tabIndex={0}
-          onMouseDown={actions.flyDnDown}
-          onMouseUp={actions.flyRelease}
-          onMouseLeave={actions.flyRelease}
-          onTouchStart={actions.flyDnDown}
-          onTouchEnd={actions.flyRelease}
-          onTouchCancel={actions.flyRelease}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyDnDown();
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyRelease();
-            }
-          }}
-          onClick={() => {
-            actions.flyDnDown();
-            actions.flyRelease();
-          }}
+          onPressStart={actions.flyDnDown}
+          onPressEnd={actions.flyRelease}
           style={{
             width: "46px",
             height: "46px",

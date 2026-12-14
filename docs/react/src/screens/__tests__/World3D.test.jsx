@@ -293,5 +293,23 @@ describe("World3D Overlay Controls Accessibility and Interaction", () => {
       ).toBeNull();
       expect(screen.queryByText("CONTROLS")).toBeNull();
     });
+
+    it("guards key repeat and releases on blur for Fly up and Fly down via KInteractive press-and-hold", () => {
+      const { actions } = renderWorld3D();
+      const flyUp = screen.getByLabelText("Fly up");
+      const flyDown = screen.getByLabelText("Fly down");
+
+      fireEvent.keyDown(flyUp, { key: "Enter" });
+      fireEvent.keyDown(flyUp, { key: "Enter", repeat: true });
+      expect(actions.flyUpDown).toHaveBeenCalledTimes(1);
+      fireEvent.blur(flyUp);
+      expect(actions.flyRelease).toHaveBeenCalledTimes(1);
+
+      fireEvent.keyDown(flyDown, { key: " " });
+      fireEvent.keyDown(flyDown, { key: " ", repeat: true });
+      expect(actions.flyDnDown).toHaveBeenCalledTimes(1);
+      fireEvent.blur(flyDown);
+      expect(actions.flyRelease).toHaveBeenCalledTimes(2);
+    });
   });
 });
