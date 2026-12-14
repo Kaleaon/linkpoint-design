@@ -6178,3 +6178,43 @@ destination cards through the themed card/badge/tile shapes;
 re-queue any drift. Status at D662: contract-level mirrors only,
 live wiring still owed — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.27 Modal-vs-docked input gate (D664)
+
+Source: Android PR #645 (modal-vs-docked overlay gating), mirrored at
+contract level in mirror cycle 582 (Windows local-only, iOS/macOS/
+Linux pushed, live wiring owed; origin unshipped). The
+modal-accessibility lens: a modal traps focus, closes on Escape and
+returns focus to its trigger — and only a modal may block the world
+behind it. Before D664 the design classified surfaces (C.20 docked
+AO) but never said which class gates locomotion, so a docked tool
+could silently inherit modal behaviour.
+
+What the design now specifies, identical in both renderers (derived
+`inputGate` in vanilla, the same derivation in React `World3D.jsx`,
+rendered as a `role="status"` readout on the 3D view):
+
+- **Only MODAL_SHEET blocks.** `anyOverlayOpen` gates world tools
+  only on modal sheets (dialog, payment, balance, update, bug,
+  crash, upload studio, bind, pickers, offline-account, soft-key
+  menu). Camera-controls expansion is not an overlay and never
+  gates.
+- **Docked stays live.** A docked viewport panel (AO dock past
+  peek, camera controls) with viewport focus keeps WASD/gamepad
+  locomotion live; panel focus clears axes and passes navigation
+  keys to the panel instead.
+- **Text entry suppresses.** While a text field holds focus,
+  keyboard and gamepad locomotion are both off — typing never
+  walks the avatar.
+- **Derived, announced, fail-closed.** The gate is computed from
+  the open surfaces, never stored, and its readout announces
+  changes via `role="status"`. An unclassified surface counts as
+  modal until classified — unknown tools fail closed, never open.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+gate tools only on modal sheets, keep locomotion live with a docked
+panel open and viewport focused, clear axes on panel focus, suppress
+locomotion under text entry, and classify unknown tools fail-closed;
+re-queue any drift. Status at D664: contract-level mirrors only, live
+wiring still owed — adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android run.

@@ -1246,6 +1246,44 @@ export default function World3D() {
         })()
       ) : null}
 
+      {/* D664 (mirror 582 / Android PR #645): modal-vs-docked input
+          gate, derived from the open surfaces, never stored. Only a
+          MODAL sheet blocks world input; a docked tool leaves
+          locomotion live; text entry suppresses it. Unknown surfaces
+          fail closed as modal. role=status announces the change. */}
+      {(() => {
+        const modalOpen = !!(
+          state.dialog || state.softKeyMenu || state.sendPicker ||
+          state.buyPicker || state.bindTarget || state.bindConflict ||
+          state.payTarget || state.balOpen || state.updateOpen ||
+          state.bugOpen || state.crashOpen || state.uploadStudioOpen ||
+          state.offlineAccountModal
+        );
+        const gate = modalOpen
+          ? { kind: "modal", label: "INPUT GATE · BLOCKED — MODAL SHEET", aria: "World input blocked: a modal sheet is open. Escape closes it and returns focus." }
+          : state.textEntry
+            ? { kind: "text", label: "INPUT GATE · TEXT ENTRY — LOCOMOTION OFF", aria: "Text entry focused: keyboard and gamepad locomotion are suppressed." }
+            : (state.aoDetent || "peek") !== "peek"
+              ? { kind: "docked", label: "INPUT GATE · LIVE — DOCKED TOOL", aria: "Docked tool open: locomotion stays live while the viewport holds focus." }
+              : { kind: "live", label: "INPUT GATE · LIVE — VIEWPORT", aria: "Viewport focused: locomotion is live." };
+        return (
+          <div
+            data-input-gate={gate.kind}
+            role="status"
+            aria-label={gate.aria}
+            style={{
+              position: "absolute", left: "12px", top: "12px", zIndex: 8,
+              padding: "6px 10px", borderRadius: V.rs, background: V.surf,
+              border: "1px solid " + (gate.kind === "modal" ? V.err : V.pri),
+              color: V.ink, font: "700 9px/1.3 var(--font,'JetBrains Mono')",
+              letterSpacing: ".06em", pointerEvents: "none",
+            }}
+          >
+            {gate.label}
+          </div>
+        );
+      })()}
+
       {/* D651: the AO docked detent host (mirror 569/573) — AO is a
           docked viewport tool, not a modal sheet: peek / compact /
           expanded detents, handle + dots + chevron in sync, scene

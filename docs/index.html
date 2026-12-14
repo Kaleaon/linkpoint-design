@@ -862,6 +862,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D664: modal-vs-docked input gate readout (mirror 582) —
+                   derived, role=status so the change is announced. -->
+              <div data-input-gate="{{ inputGate.kind }}" style="{{ inputGate.style }}" role="status" aria-label="{{ inputGate.aria }}">{{ inputGate.label }}</div>
+
               <!-- D651: the AO docked detent host (mirror 569/573) — AO is
                    a docked viewport tool, not a modal sheet: peek /
                    compact / expanded detents, handle + dots + chevron in
@@ -9920,6 +9924,27 @@ class Component extends DCLogic {
       })),
       note: s.aoDetent === "expanded",
     };
+    // D664 (mirror 582 / Android PR #645): modal-vs-docked input gate,
+    // derived from the open surfaces, never stored. Only a MODAL sheet
+    // blocks world input; a docked viewport tool (AO dock past peek,
+    // camera controls) leaves locomotion live while the viewport holds
+    // focus; text entry suppresses keyboard + gamepad locomotion.
+    // Unknown surfaces fail closed as modal — never fail open.
+    const modalOpen = !!(s.dialog || s.softKeyMenu || s.sendPicker || s.buyPicker ||
+      s.bindTarget || s.bindConflict || s.payOpen || s.balOpen || s.updateOpen ||
+      s.bugOpen || s.crashOpen || s.uploadStudioOpen || s.offlineAccountModal);
+    const inputGate = modalOpen
+      ? { kind: "modal", label: "INPUT GATE · BLOCKED — MODAL SHEET", aria: "World input blocked: a modal sheet is open. Escape closes it and returns focus." }
+      : s.textEntry
+        ? { kind: "text", label: "INPUT GATE · TEXT ENTRY — LOCOMOTION OFF", aria: "Text entry focused: keyboard and gamepad locomotion are suppressed." }
+        : s.aoDetent !== "peek"
+          ? { kind: "docked", label: "INPUT GATE · LIVE — DOCKED TOOL", aria: "Docked tool open: locomotion stays live while the viewport holds focus." }
+          : { kind: "live", label: "INPUT GATE · LIVE — VIEWPORT", aria: "Viewport focused: locomotion is live." };
+    inputGate.style = { position: "absolute", left: "12px", top: "12px", zIndex: 8,
+      padding: "6px 10px", borderRadius: V.rs, background: V.surf,
+      border: "1px solid " + (inputGate.kind === "modal" ? V.err : V.pri),
+      color: V.ink, font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em",
+      pointerEvents: "none" };
     // D261: the picker's LAYOUT PANELS row — a navigation, not a toggle:
     // it opens the AO panel and closes the picker explicitly in both
     // renderers (so the row does not depend on the vanilla picker's
@@ -11552,7 +11577,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoDock, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       hudScale: s.hudScale, hudPad: s.hudPad,
       hudScaleLabel: s.hudScale.toFixed(2) + "\u00d7",
