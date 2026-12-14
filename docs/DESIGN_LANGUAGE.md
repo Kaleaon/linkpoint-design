@@ -5663,3 +5663,50 @@ Status at D639: Android on main unshipped, other shells mirrored at
 contract level (Windows local-only), live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.15 Map search and teleport lookup run side by side (D641)
+
+Source: Linkpoint-Android PR #579 (head `38d0bdcf`, on Android main,
+**not yet in a shipped release** at intake), mirrored in mirror
+cycle 563 (Windows local, iOS/macOS/Linux pushed, live wiring owed).
+One MapBlockReply stream serves two intents — the region search the
+user is typing in, and a teleport destination lookup — and before
+the demux a reply meant for one could land on the other. The
+focus-management skill is the lens: a background reply never moves
+focus, never traps it, and the surface the user is in keeps it.
+
+What the design now specifies, identical in both renderers:
+
+- **SEARCH-ACTIVE IS A VISIBLE STATE.** While the map search field
+  holds a query, a non-interactive status line under it says a
+  teleport lookup can run alongside and its reply won't clear the
+  search or steal focus. It is `role="status"`, pointer-transparent,
+  and disappears with the query — no banner to dismiss.
+- **REPLIES ARE DEMUXED BY INTENT.** A search-active sentinel/empty
+  reply suppresses only the concurrent teleport lookup's noise: no
+  error toast, no cleared results, no focus change, query and
+  selection untouched. Suppression is scoped to that overlap — a
+  teleport failure with no search active still surfaces as a
+  teleport failure, in teleport copy.
+- **EMPTY IS NOT "NOT FOUND".** An empty/suppressed reply never
+  reads as the searched region not existing; the search keeps its
+  own honest no-match state, reached only by a real search reply.
+- **DIAGNOSTICS ARE INVARIANT.** Coordinates, distances and counts
+  in map/teleport diagnostics format the same in every locale
+  (Locale.ROOT in the app) — no decimal-comma drift in a readout
+  the user may copy into a teleport target.
+
+Defects not copied: suppression swallowing a genuine teleport error
+outside the search-active overlap, and any reply path that moves
+focus to announce itself — announcements go through the status
+line / live region, focus stays where the user put it.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show the search-active state, keep query/results/focus intact when
+a teleport reply lands mid-search, surface teleport failures
+normally when no search is active, and keep diagnostic formatting
+locale-invariant; re-queue any drift. Status at D641: Android on
+main unshipped, other shells mirrored at contract level (Windows
+local-only), live wiring still owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued for Joe's
+PC/Android run.

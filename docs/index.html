@@ -726,6 +726,9 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <div style="position:relative;display:flex;align-items:center">
                   <input type="text" value="{{ mapSearch }}" onChange="{{ mapSearchChange }}" placeholder="Search region or <x, y, z>..." aria-label="Search map region or coordinates" style="{{ mapSearchInputStyle }}" />
                 </div>
+                <sc-if value="{{ mapSearchActive }}" hint-placeholder-val="{{ false }}">
+                  <div role="status" style="margin-top:6px;padding:6px 8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink2,#A7C8BC);font:400 9.5px/1.35 var(--font,'JetBrains Mono');pointer-events:none">Search active — a teleport lookup can run alongside; its reply won't clear this search or steal focus.</div>
+                </sc-if>
               </div>
               <div style="{{ mapViewportStyle }}">
                 <div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
@@ -11537,6 +11540,7 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
 invGridToggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState(st => ({ invGrid: !st.invGrid })); this.notify(this.state.invGrid ? "List view" : "Grid view"); } },
       invGridIcon: s.invGrid ? "list" : "layout-grid",
       mapSearch: s.mapSearch || "",
+      mapSearchActive: !!((s.mapSearch || "").trim()),
       mapSearchChange: (e) => {
         const val = e.target.value;
         this.setState({ mapSearch: val });

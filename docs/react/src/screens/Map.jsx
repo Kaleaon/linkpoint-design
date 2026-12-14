@@ -302,12 +302,31 @@ export default function Map() {
             ) : null}
           </div>
 
+          {query.trim() ? (
+            <div
+              role="status"
+              style={{
+                marginTop: "6px",
+                padding: "6px 8px",
+                border: "1px solid var(--ktheme-outv)",
+                borderRadius: "var(--ktheme-rs)",
+                background: "var(--ktheme-surf)",
+                color: "var(--ktheme-ink2)",
+                font: "400 9.5px/1.35 var(--ktheme-font, system-ui, sans-serif)",
+                pointerEvents: "none",
+              }}
+            >
+              Search active — a teleport lookup can run alongside; its reply
+              won&apos;t clear this search or steal focus.
+            </div>
+          ) : null}
+
           {/* Auto-complete suggestions dropdown */}
           {showSuggestions && suggestions.length > 0 ? (
             <div
               style={{
                 position: "absolute",
-                top: "40px",
+                top: "calc(100% + 6px)",
                 left: 0,
                 right: 0,
                 maxHeight: "180px",
