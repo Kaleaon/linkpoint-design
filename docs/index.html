@@ -1196,6 +1196,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                     <span onClick="{{ cameraPanel.pitchUp }}" onKeyDown="{{ cameraPanel.pitchUpKeyDown }}" role="button" tabindex="0" aria-label="Pitch up 10 degrees" style="{{ cameraPanel.nudgeStyle }}">▲</span>
                     <span onClick="{{ cameraPanel.pitchDown }}" onKeyDown="{{ cameraPanel.pitchDownKeyDown }}" role="button" tabindex="0" aria-label="Pitch down 10 degrees" style="{{ cameraPanel.nudgeStyle }}">▼</span>
                   </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 8px;border-top:1px solid var(--outv,#365047)">
+                    <span style="font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--ink2,#A7C8BC);width:64px;flex:none">SIT CAM</span>
+                    <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ cameraPanel.sitText }}</span>
+                    <span onClick="{{ cameraPanel.sitPick }}" onKeyDown="{{ cameraPanel.sitKeyDown }}" role="button" tabindex="0" aria-label="{{ cameraPanel.sitAria }}" style="{{ cameraPanel.resetStyle }}">{{ cameraPanel.sitLabel }}</span>
+                  </div>
                   </sc-if>
                 </div>
               </sc-if>
@@ -4419,7 +4424,7 @@ const TEXT_MODE_PANEL = { id:"textModePanel", name:"TEXT MODE", set:"Text Mode \
 // ZHAO + Combat on) the same seat is free. Flip (0, 0) covers exactly
 // one close, Combat Meter's (11,972 px², the D268/D269 flip seat).
 const CAMERA_PANEL = { id:"cameraPanel", name:"CAMERA", set:"Camera \u00b7 Default",
-  w:200, h:232, x:192, y:512, flipX:0, flipY:0 };
+  w:200, h:276, x:192, y:512, flipX:0, flipY:0 };
 // D271 (A-list item 11, piece 11): the O1 registry's voice panel
 // (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT the
 // VoiceChatBar. It is the EDITOR for the voice state the bar drives (the
@@ -5015,7 +5020,7 @@ class Component extends DCLogic {
     // time Login is shown with a pending crash, then never again until
     // a report is reopened from Diagnostics).
     crashOpen: false, crashNotes: "", crashShowTrace: false, crashSaveNotice: null, crashSent: false, crashPromptShown: false,
-    cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
+    cPad: true, cHeld: "", cRun: false, cCam: "ORBIT", cHdg: 214, cPitch: 0, cSitCam: "off", cSitHdg: 214, cSitPitch: 0, cDrag: false, cEdit: false, cFlash: "", cReason: "",
     cVoiceMode: "muted", cVoicePtt: false,
     rMode: "AV", rOpen: null, rMenu: null,
     // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
@@ -5305,10 +5310,19 @@ class Component extends DCLogic {
   // pitch ±10 clamped -70..+70. RESET restores the full default framing
   // (ORBIT / 214 / 0) and notifies with the HUD reset's exact words.
   toggleCameraPanel(force) { this.setState(s => ({ cameraPanelOpen: force !== undefined ? force : !s.cameraPanelOpen })); }
-  setCameraMode(mode) { this.setState({ cCam: mode }); }
-  cameraNudgeHdg(dir) { this.setState(st => ({ cHdg: st.cHdg + dir * 15 })); }
-  cameraNudgePitch(dir) { this.setState(st => ({ cPitch: Math.max(-70, Math.min(70, st.cPitch + dir * 10)) })); }
-  cameraReset() { this.setState({ cCam: "ORBIT", cHdg: 214, cPitch: 0 }); this.notify("Camera Reset"); }
+  // D621 (Appendix C.5): sit camera is a temporary layer over the base
+  // camera. Every real transition (mode / custom angle / reset, and in
+  // the app preset + bookmark) clears the active sit framing atomically
+  // FIRST, through this one path — no direct cCam writes. Improved over
+  // the app: validate before clearing (a no-op transition clears
+  // nothing) and the cleared framing is SAVED while seated, so RETURN
+  // restores it; standing discards it.
+  sitClearPatch(st) { return st.cSitCam === "active" ? { cSitCam: "saved", cSitHdg: st.cHdg, cSitPitch: st.cPitch } : {}; }
+  setCameraMode(mode) { this.setState(st => st.cCam === mode ? {} : { ...this.sitClearPatch(st), cCam: mode }); }
+  cameraNudgeHdg(dir) { this.setState(st => ({ ...this.sitClearPatch(st), cHdg: st.cHdg + dir * 15 })); }
+  cameraNudgePitch(dir) { this.setState(st => { const p = Math.max(-70, Math.min(70, st.cPitch + dir * 10)); return p === st.cPitch ? {} : { ...this.sitClearPatch(st), cPitch: p }; }); }
+  cameraReset() { this.setState(st => (st.cCam === "ORBIT" && st.cHdg === 214 && st.cPitch === 0) ? {} : { ...this.sitClearPatch(st), cCam: "ORBIT", cHdg: 214, cPitch: 0 }); this.notify("Camera Reset"); }
+  sitCameraToggle() { this.setState(st => st.cSitCam === "active" ? { cSitCam: "off" } : st.cSitCam === "saved" ? { cSitCam: "active", cCam: "ORBIT", cHdg: st.cSitHdg, cPitch: st.cSitPitch } : { cSitCam: "active", cSitHdg: st.cHdg, cSitPitch: st.cPitch }); }
   // D271: the VOICE panel actions — all write the mockup's voice state
   // (cVoiceMode / cVoicePtt), the same state the React VoiceChatBar's
   // mode cycle + PTT hold write (lifted into useAppState this cycle).
@@ -7330,7 +7344,7 @@ class Component extends DCLogic {
 
   cHold(k) {
     if (k === "run") this.setState(s => ({ cRun: !s.cRun }));
-    else if (k === "cam") this.setState(s => ({ cCam: s.cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT" }));
+    else if (k === "cam") this.setCameraMode(this.state.cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT");
     else this.setState({ cHeld: k });
   }
 
@@ -9935,6 +9949,11 @@ class Component extends DCLogic {
       nudgeStyle: { width: "44px", height: "44px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
         borderRadius: V.rs, background: V.sec2, color: this.ink(V.sec2, [V.bg, V.onpri, V.ink]),
         font: "700 12px/1 var(--font,'JetBrains Mono')", cursor: "pointer" },
+      sitText: s.cSitCam.toUpperCase(),
+      sitLabel: s.cSitCam === "active" ? "STAND" : s.cSitCam === "saved" ? "RETURN" : "SIT",
+      sitAria: s.cSitCam === "active" ? "Stand up and discard sit camera framing" : s.cSitCam === "saved" ? "Return to saved sit camera framing" : "Activate sit camera framing",
+      sitPick: () => this.sitCameraToggle(),
+      sitKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.sitCameraToggle(); } },
     } : null;
     // D270: the picker's LAYOUT PANELS row — a navigation, not a toggle:
     // it opens the CAMERA panel and closes the picker explicitly in both
@@ -10455,7 +10474,7 @@ toggleCamHudKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
       camOrbitLeft: () => this.setState(st => ({ cHdg: st.cHdg - 15 })),
       camOrbitRight: () => this.setState(st => ({ cHdg: st.cHdg + 15 })),
       camReset: () => { this.setState({ cHdg: 214, cPitch: 0 }); this.notify("Camera Reset"); },
-      camModeToggle: () => this.setState(st => ({ cCam: st.cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT" })),
+      camModeToggle: () => this.setCameraMode(s.cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT"),
       flRegionRead: { position: "absolute", left: "14px", bottom: "52px", display: "flex", alignItems: "center", height: "24px",
         padding: "0 11px", background: V.surf, color: V.ink2, font: "500 10px/1 " + t.font, letterSpacing: ".08em",
         borderLeft: "5px solid " + V.sec2 },

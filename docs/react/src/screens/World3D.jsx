@@ -3876,6 +3876,19 @@ export default function World3D() {
                       ▼
                     </KInteractive>
                   </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: "none", minHeight: "44px", padding: "0 8px", borderTop: "1px solid " + V.outv }}>
+                    <span style={{ font: "700 10px/1 " + t.font, letterSpacing: ".1em", color: V.ink2, width: "64px", flex: "none" }}>SIT CAM</span>
+                    <span style={{ flex: 1, font: "600 12px/1 " + t.font, color: V.ink }}>{(state.cSitCam || "off").toUpperCase()}</span>
+                    <KInteractive as="span"
+                      label={state.cSitCam === "active" ? "Stand up and discard sit camera framing" : state.cSitCam === "saved" ? "Return to saved sit camera framing" : "Activate sit camera framing"}
+                      onClick={() => actions.sitCameraToggle()}
+                      onKeyDown={(e) => verbKey(e, () => actions.sitCameraToggle())}
+                      role="button" tabIndex={0}
+                      aria-label={state.cSitCam === "active" ? "Stand up and discard sit camera framing" : state.cSitCam === "saved" ? "Return to saved sit camera framing" : "Activate sit camera framing"}
+                      style={{ flex: "none", minHeight: "44px", padding: "0 14px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: V.rs, background: V.sec2, color: ink(V.sec2, [V.bg, V.onpri, V.ink]), font: "700 10px/1 " + t.font, letterSpacing: ".08em", cursor: "pointer" }}>
+                      {state.cSitCam === "active" ? "STAND" : state.cSitCam === "saved" ? "RETURN" : "SIT"}
+                    </KInteractive>
+                  </div>
                 </>
               ) : null}
             </div>

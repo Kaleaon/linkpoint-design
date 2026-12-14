@@ -5115,3 +5115,55 @@ voice status where mute is never masked by the call label; re-queue
 any drift. Status at D618: Android shipped, other shells mirrored at
 contract level (Windows local, iOS/macOS/Linux remote), live wiring
 still owed — adoption is **unverified in-app**.
+
+### C.5 Sit camera — temporary layer, saved return (D621)
+
+Source: Linkpoint-Android PR #403 ("sit camera clears on
+mode/preset/custom-angle/bookmark transitions", merge `dfc728a0`, on
+Android main, **not yet in a shipped release** at intake), mirrored at
+contract level to the other shells in mirror cycles 549–550. Before
+D621 the design camera was mode + heading + pitch only — no sit state
+existed in either renderer, so a seated framing could neither be shown
+nor cleared.
+
+What the design now specifies, in both renderers' CAMERA panel:
+
+- **Sit camera is a temporary layer over the base camera**
+  (build-game-camera-controls: lock-on/scripted framing layers over the
+  base, never replaces it). The panel gains a fifth 44px row,
+  `SIT CAM · OFF / ACTIVE / SAVED`, with one action — SIT, STAND, or
+  RETURN. Status is text, never colour alone; the action's aria-label
+  says what it does to the framing.
+- **Every real transition clears first, atomically, through one
+  path:** mode change, custom-angle nudge, reset — and in the app,
+  preset and bookmark transitions — clear the active sit framing
+  before applying, all sit fields together. There is no direct
+  mode setter bypass: the CAM HUD toggle and the movement-pad cam
+  button route through the same transition as the panel pills (the
+  mirror legs found a direct-setter bypass in app code; it is not
+  copied).
+- **Validate before clearing:** a no-op transition clears nothing —
+  re-picking the active mode, nudging pitch against its clamp, or
+  resetting an already-default framing leaves the sit layer intact
+  (the app clears before validating; not copied).
+- **Restore, not irreversible discard** — the explicit design
+  question from the intake note, decided here: clearing while seated
+  **saves** the sit framing (heading + pitch) and the row offers
+  RETURN, which restores it in ORBIT. Standing (STAND) discards it.
+  A person who glances away with MOUSELOOK while seated gets their
+  seated framing back in one action instead of re-framing from
+  scratch; the saved snapshot is session-scoped and never survives
+  standing, teleport, or logout.
+- **Form factors:** the row is the standard 44px panel grammar, so
+  packs, densities and the flip keypad focus walk inherit it; the
+  panel grows 232→276px tall, still inside the flip scene.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+clear sit framing on all nine transitions through one path with no
+direct-setter bypass, that no-op transitions clear nothing, and adopt
+the saved-RETURN behaviour (or record why a shell keeps irreversible
+discard); re-queue any drift. Status at D621: Android on main
+unshipped, other shells mirrored at contract level (Windows local,
+iOS/macOS/Linux remote), live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains queued for
+Joe's PC/Android run.

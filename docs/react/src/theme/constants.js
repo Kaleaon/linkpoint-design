@@ -780,7 +780,7 @@ export const AREA_SEARCH_PANEL = {
   id: "areaSearchPanel",
   name: "AREA SEARCH",
   w: 200,
-  h: 232,
+  h: 276,
   x: 0,
   y: 512,
   flipX: 0,

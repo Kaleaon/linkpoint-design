@@ -547,6 +547,9 @@ export function useAppState() {
   const [cCam, setCCam] = useState("ORBIT");
   const [cHdg, setCHdg] = useState(214);
   const [cPitch, setCPitch] = useState(0);
+  const [cSitCam, setCSitCam] = useState("off");
+  const [cSitHdg, setCSitHdg] = useState(214);
+  const [cSitPitch, setCSitPitch] = useState(0);
   const [cDrag, setCDrag] = useState(false);
   const [cEdit, setCEdit] = useState(false);
   const [cFlash, setCFlash] = useState("");
@@ -2249,18 +2252,30 @@ export function useAppState() {
     []
   );
   const toggleCameraMinimise = useCallback(() => setCameraMinimised((s) => !s), []);
-  const setCameraMode = useCallback((mode) => setCCam(mode), []);
-  const cameraNudgeHdg = useCallback((dir) => setCHdg((h) => h + dir * 15), []);
-  const cameraNudgePitch = useCallback(
-    (dir) => setCPitch((p) => Math.max(-70, Math.min(70, p + dir * 10))),
-    []
-  );
+  // D621 (Appendix C.5): sit camera layer — one transition path clears
+  // the active sit framing atomically first; validate-before-clear (a
+  // no-op clears nothing); cleared framing is saved for RETURN while
+  // seated, discarded on stand. No direct cCam writes outside here.
+  const sitClear = useCallback(() => {
+    if (cSitCam === "active") { setCSitHdg(cHdg); setCSitPitch(cPitch); setCSitCam("saved"); }
+  }, [cSitCam, cHdg, cPitch]);
+  const setCameraMode = useCallback((mode) => { if (mode === cCam) return; sitClear(); setCCam(mode); }, [cCam, sitClear]);
+  const cameraNudgeHdg = useCallback((dir) => { sitClear(); setCHdg((h) => h + dir * 15); }, [sitClear]);
+  const cameraNudgePitch = useCallback((dir) => {
+    const p = Math.max(-70, Math.min(70, cPitch + dir * 10));
+    if (p === cPitch) return; sitClear(); setCPitch(p);
+  }, [cPitch, sitClear]);
   const cameraReset = useCallback(() => {
-    setCCam("ORBIT");
-    setCHdg(214);
-    setCPitch(0);
+    if (!(cCam === "ORBIT" && cHdg === 214 && cPitch === 0)) {
+      sitClear(); setCCam("ORBIT"); setCHdg(214); setCPitch(0);
+    }
     notify("Camera Reset");
-  }, [notify]);
+  }, [notify, cCam, cHdg, cPitch, sitClear]);
+  const sitCameraToggle = useCallback(() => {
+    if (cSitCam === "active") setCSitCam("off");
+    else if (cSitCam === "saved") { setCCam("ORBIT"); setCHdg(cSitHdg); setCPitch(cSitPitch); setCSitCam("active"); }
+    else { setCSitHdg(cHdg); setCSitPitch(cPitch); setCSitCam("active"); }
+  }, [cSitCam, cSitHdg, cSitPitch, cHdg, cPitch]);
   // D271: the VOICE panel actions — all write the mockup's voice state
   // (voiceMode / voicePttHeld), the same state the VoiceChatBar's mode
   // cycle + PTT hold write. Modes are the bar's three: "muted" |
@@ -2403,10 +2418,9 @@ export function useAppState() {
 
   const cHold = useCallback((k) => {
     if (k === "run") setCRun((r) => !r);
-    else if (k === "cam")
-      setCCam((c) => (c === "ORBIT" ? "MOUSELOOK" : "ORBIT"));
+    else if (k === "cam") setCameraMode(cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT");
     else setCHeld(k);
-  }, []);
+  }, [cCam, setCameraMode]);
 
   const handleJoystickMove = useCallback((normX, normY) => {
     setJoystickVector({ x: normX, y: normY });
@@ -4143,6 +4157,7 @@ export function useAppState() {
       cCam,
       cHdg,
       cPitch,
+      cSitCam,
       cDrag,
       cEdit,
       cFlash,
@@ -4336,6 +4351,7 @@ export function useAppState() {
       cameraNudgeHdg,
       cameraNudgePitch,
       cameraReset,
+      sitCameraToggle,
       toggleVoicePanel,
       toggleVoiceMinimise,
       setVoiceMode,
