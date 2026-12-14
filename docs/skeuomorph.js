@@ -13,7 +13,7 @@ window.LAYOUTS["skeuomorph"] = {
     tls: ".01em",
   },
   look: {
-    card: "soft",
+    card: "bevel",
     head: "stack",
     seg: "fill",
     chips: true,

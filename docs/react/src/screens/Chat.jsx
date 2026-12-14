@@ -31,8 +31,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
       pad="0"
       style={{
         marginTop: "8px",
-        maxHeight: "140px",
-        height: "128px",
+        minHeight: "128px",
         overflow: "hidden",
         background: V.bg,
         display: "flex",
@@ -42,7 +41,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
       <div
         style={{
           width: "96px",
-          height: "100%",
+          alignSelf: "stretch",
           flex: "none",
           position: "relative",
           background:
@@ -122,7 +121,14 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "6px",
+            flexWrap: "wrap",
+            marginTop: "8px",
+          }}
+        >
           <ActionButton
             as="button"
             compact
@@ -133,7 +139,8 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             }
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               font: "600 10px/1 " + t.dfont,
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
@@ -155,7 +162,8 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             }}
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               font: "500 10px/1 " + t.font,
               gap: "4px",
             }}
@@ -176,7 +184,8 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             onClick={() => actions.saveLandmark(slurlData.regionName)}
             style={{
               flex: "none",
-              padding: "4px 8px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 8px",
               font: "500 10px/1 " + t.font,
               gap: "4px",
             }}
@@ -206,7 +215,6 @@ function LureCard({ msg, state, actions, V, t }) {
       }
       style={{
         marginTop: "8px",
-        maxHeight: "140px",
         background: V.bg,
         display: "flex",
         flexDirection: "column",
@@ -265,7 +273,8 @@ function LureCard({ msg, state, actions, V, t }) {
               )
             }
             style={{
-              padding: "5px 10px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 10px",
               font: "600 10px/1 " + t.dfont,
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
@@ -287,7 +296,8 @@ function LureCard({ msg, state, actions, V, t }) {
               )
             }
             style={{
-              padding: "5px 10px",
+              minHeight: V.touchTargetMinDesktop,
+              padding: "6px 10px",
               font: "500 10px/1 " + t.font,
             }}
           >
@@ -507,7 +517,7 @@ export default function Chat() {
         >
           <ScreenContainer
             padding={bleed ? 0 : "8px 12px"}
-            gap={bleed ? C.gap + "px" : (LK?.gap ?? "6px")}
+            gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
             style={{ background: bleed ? V.bg : undefined }}
           >
             {messages.map((m, i) => {
