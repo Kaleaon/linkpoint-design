@@ -86,6 +86,17 @@ const DEFAULT_STORED_ACCOUNTS = [
   },
 ];
 
+export function deviceForViewport(
+  width = typeof window !== "undefined" ? window.innerWidth : 393,
+  height = typeof window !== "undefined" ? window.innerHeight : 852
+) {
+  if (width >= 1280) return "desk";
+  if (width >= 900) return "tab";
+  if (width >= 600) return "fold";
+  if (width <= 360 || (width < 400 && height <= 600)) return "flip";
+  return width >= 400 ? "and" : "ios";
+}
+
 // Ported from the mockup's `state = {...}` initializer and its instance
 // methods (flR/flDrag/flFocus/flToggle/flClose, hudDrag/toggleHud, T/D/navMode,
 // set/setTab/dismiss/toggleSetting/pin/cycle, cf/cTap/cHold/cPress).
@@ -100,14 +111,7 @@ export function useAppState() {
     );
     return shared || readSavedTheme() || themeFromPalette(PALETTES.ink);
   });
-  const deviceForViewport = useCallback(() => {
-    const width = window.innerWidth;
-    if (width >= 1280) return "desk";
-    if (width >= 900) return "tab";
-    if (width >= 600) return "fold";
-    return width >= 400 ? "and" : "ios";
-  }, []);
-  const [device, setDevice] = useState(deviceForViewport);
+  const [device, setDevice] = useState(() => deviceForViewport());
   const [screen, setScreen] = useState("Chat");
   const [dialog, setDialog] = useState(null);
   const [dense, setDense] = useState(false);
@@ -402,7 +406,7 @@ export function useAppState() {
     const syncDevice = () => setDevice(deviceForViewport());
     window.addEventListener("resize", syncDevice);
     return () => window.removeEventListener("resize", syncDevice);
-  }, [deviceForViewport]);
+  }, []);
 
   // ---- timers / drag refs (were plain `this.x` fields on the class) -----
   const eventBusRef = useRef(null);
@@ -763,6 +767,7 @@ export function useAppState() {
     const t = T(),
       d = D();
     if (d.desk) return "floaters";
+    if (d.keypad) return "tabs";
     if (t.nav === "SWEEP") return "sweep";
     if (d.split) return "rail";
     return t.nav === "TILES"
