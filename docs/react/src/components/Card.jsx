@@ -1,24 +1,16 @@
-import { useApp } from "../context/AppContext.jsx";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
-import {
-  cardLooks,
-  cardAccentStyle,
-  actionButtonStyle,
-  retroBevelRaised,
-} from "../theme/look.js";
 import Icon from "./Icon.jsx";
 import Toggle from "./Toggle.jsx";
 import SegmentedMeter from "./SegmentedMeter.jsx";
+import SurfacePanel from "./SurfacePanel.jsx";
+import ActionButton from "./ActionButton.jsx";
 
 // Ported from the CARDS.map(...) block + the `isCards` template section
 // (sc-if value="{{ isCards }}"). One card renders: icon+title+right/badge/
 // toggle header row, optional body text, optional big stat, optional action
 // row.
 export default function Card({ c }) {
-  const { state } = useApp();
-  const { V, t, LK, pad } = useThemeTokens();
-  const isRetroOs = state.layout === "retro_os";
-  const looks = cardLooks(V, pad);
+  const { V, t, LK } = useThemeTokens();
 
   // A `sect` entry is a group heading inside the list, not a card: it drops the
   // card chrome and prints a tracked label, so a long preferences screen reads as
@@ -47,18 +39,13 @@ export default function Card({ c }) {
     );
   }
 
-  const style = {
-    ...(looks[LK.card] || looks.box),
-    ...cardAccentStyle(LK.card, V, c.accent ? V[c.accent] : null),
-    ...(isRetroOs ? { ...retroBevelRaised(), borderRadius: "0px" } : null),
-  };
   const meterPct =
     c.meter == null
       ? null
       : Math.max(1, Math.min(100, Math.round(c.meter * 100)));
 
   return (
-    <div style={style}>
+    <SurfacePanel accent={c.accent ? V[c.accent] : undefined}>
       <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
         {c.icon && <Icon name={c.icon} size={16} style={{ color: V.pri }} />}
         <span
@@ -205,25 +192,19 @@ export default function Card({ c }) {
       {c.actions && c.actions.length ? (
         <div style={{ display: "flex", gap: "8px", marginTop: "11px" }}>
           {c.actions.map((a, i) => (
-            <div
+            <ActionButton
               key={i}
+              as="div"
               onClick={a.pick}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  if (a.pick) a.pick();
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              className={isRetroOs ? "retro-bevel-btn" : undefined}
-              style={actionButtonStyle(V, t.font, a, LK.card, state.layout)}
+              primary={Boolean(a.primary)}
+              danger={Boolean(a.dim)}
+              flex={1}
             >
               {a.label}
-            </div>
+            </ActionButton>
           ))}
         </div>
       ) : null}
-    </div>
+    </SurfacePanel>
   );
 }

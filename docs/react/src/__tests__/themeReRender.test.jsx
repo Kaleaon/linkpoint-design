@@ -7,6 +7,7 @@ import {
   flushCssVariables,
 } from "@ktheme/react";
 import { AppProvider } from "../context/AppContext.jsx";
+import { ThemeProvider } from "../context/ThemeContext.jsx";
 import ThemeStudio from "../components/ThemeStudio.jsx";
 
 describe("Theme Token Update Re-render Optimization", () => {
@@ -33,7 +34,7 @@ describe("Theme Token Update Re-render Optimization", () => {
       );
     }
 
-    const { getByTestId } = render(
+    render(
       <KthemeProvider themeId="navy-gold">
         <TrackedComponent />
       </KthemeProvider>
@@ -63,42 +64,47 @@ describe("Theme Token Update Re-render Optimization", () => {
     expect(renderSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("handles active slider movement in ThemeStudio via batchSetCssVariables without re-rendering", () => {
+  it("handles active color edits in ThemeStudio via ThemeProvider batchSetCssVariables without re-rendering CSS-var consumers", () => {
     const renderSpy = vi.fn();
 
-    function MonitoredTree() {
+    const CssVarConsumer = React.memo(function CssVarConsumer() {
       renderSpy();
       return (
-        <div>
-          <ThemeStudio />
+        <div
+          data-testid="css-var-consumer"
+          style={{
+            color: "var(--ktheme-pri)",
+            background: "var(--ktheme-surf)",
+          }}
+        >
+          CSS Var Consumer
         </div>
       );
-    }
+    });
 
-    const { container } = render(
+    const { getByLabelText } = render(
       <AppProvider>
-        <KthemeProvider themeId="navy-gold">
-          <MonitoredTree />
-        </KthemeProvider>
+        <ThemeProvider>
+          <CssVarConsumer />
+          <ThemeStudio open={true} onClose={() => {}} />
+        </ThemeProvider>
       </AppProvider>
     );
 
     const initialRenders = renderSpy.mock.calls.length;
+    const primaryInput = getByLabelText("Primary color");
 
-    const colorInput = container.querySelector('input[type="color"]');
-    if (colorInput) {
-      act(() => {
-        fireEvent.input(colorInput, { target: { value: "#123456" } });
-        flushCssVariables();
-      });
+    act(() => {
+      fireEvent.change(primaryInput, { target: { value: "#123456" } });
+    });
+    flushCssVariables();
 
-      // CSS variable on document element should be updated
-      expect(
-        document.documentElement.style.getPropertyValue("--ktheme-pri")
-      ).toBe("#123456");
+    // CSS variable on document element should be updated via ThemeProvider
+    expect(
+      document.documentElement.style.getPropertyValue("--ktheme-pri")
+    ).toBe("#123456");
 
-      // Active input should not trigger whole tree re-render before commit
-      expect(renderSpy.mock.calls.length).toBe(initialRenders);
-    }
+    // Memoized CSS-variable-only consumer should not re-render on color edits
+    expect(renderSpy.mock.calls.length).toBe(initialRenders);
   });
 });

@@ -109,6 +109,7 @@ button:focus-visible,
 [role="switch"]:focus-visible,
 [role="group"]:focus-visible,
 [role="region"]:focus-visible,
+[role="dialog"]:focus-visible,
 .k-interactive:focus-visible,
 [role="tab"]:focus-visible,
 [role="tabpanel"]:focus-visible,
@@ -118,6 +119,11 @@ textarea:focus-visible {
   outline: 2px solid var(--k-focus-ring, currentColor);
   outline-offset: 2px;
   box-shadow: 0 0 0 1px var(--k-focus-ring-shadow, rgba(0, 0, 0, 0.6));
+}
+
+.floater-window-body,
+.floater-window-body * {
+  scroll-padding-bottom: 40px;
 }
 
 /* D36: the FormSwitch track keeps its 42x24 visual, but the hit area is
@@ -876,6 +882,7 @@ textarea:focus-visible {
 [data-layout="retro_os"] [role="switch"]:focus-visible,
 [data-layout="retro_os"] [role="group"]:focus-visible,
 [data-layout="retro_os"] [role="region"]:focus-visible,
+[data-layout="retro_os"] [role="dialog"]:focus-visible,
 [data-layout="retro_os"] .k-interactive:focus-visible,
 [data-layout="retro_os"] [role="tab"]:focus-visible,
 [data-layout="retro_os"] [role="tabpanel"]:focus-visible,

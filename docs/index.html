@@ -8615,7 +8615,6 @@
       window.PRIMARY_LAYOUT_KEYS = PRIMARY_LAYOUT_KEYS;
       window.LAYOUT_ALIASES = LAYOUT_ALIASES;
 
-
       const DEVICES = {
         ios:  { name: "iPhone 15 Pro", dims: "393×852", w: 393, h: 852, split: false, notch: "island" },
         and:  { name: "Pixel 8", dims: "412×892", w: 412, h: 892, split: false, notch: "hole" },
@@ -9157,7 +9156,7 @@
           this.notify("All caches cleared \u2014 assets refetch on demand");
         }
         pin(key) { this.setState(s => ({ pinned: { ...s.pinned, [key]: !s.pinned[key] } })); }
-        cycle(map, key) { const ks = Object.keys(map); this.setState(s => ({ [key]: ks[(ks.indexOf(s[key]) + 1) % ks.length] })); }
+        cycle(map, key) { const ks = Array.isArray(map) ? map : Object.keys(map); this.setState(s => { const cur = key === "layout" ? (LAYOUT_ALIASES[s[key]] || s[key]) : s[key]; return { [key]: ks[(ks.indexOf(cur) + 1) % ks.length] }; }); }
 
         // ---- resident search (openSearch/searchAdd) ----------------------------
         openSearch(from) { this.setState({ searchFrom: from, searchQuery: "", screen: "Search" }); }
@@ -10083,7 +10082,7 @@
                 actions: [{ label: "DISCONNECT", dim: true, pick: () => this.goScreen("Login") }] },
 
               { sect: true, title: "APPEARANCE" },
-              { icon: "palette", title: "Layout pack", right: lObj.name, body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(LAYOUTS, "layout") }] },
+              { icon: "palette", title: "Layout pack", right: lObj.name, body: "13 layout packs: geometry, nav model, type and density. Colour is a separate pack.", actions: [{ label: "PREVIEW ALL", pick: () => this.cycle(PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]), "layout") }] },
               { icon: "layout", title: "Nav layout", body: "Tabs, rail, tiles, sweep console or desktop floaters — set by the pack.", select: true, options: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => ({ label: LAYOUTS[k].name, value: k })), value: s.layout, onChange: (v) => this.set("layout", v) },
               { icon: "droplets", title: "Colour pack", right: PALETTES[s.palette].name, body: "45 Ktheme palettes grouped by family; any pack drops into any layout (585 combinations).", actions: [{ label: "BROWSE PACKS", pick: () => this.cycle(PALETTES, "palette") }, { label: "SYSTEM MATCH", pick: () => this.set("palette", "ink") }] },
               { icon: "droplet", title: "Colour palette", body: "Pick a palette directly instead of cycling through them.", select: true, options: Object.keys(PALETTES).map(k => ({ label: PALETTES[k].name, value: k })), value: s.palette, onChange: (v) => this.set("palette", v) },
