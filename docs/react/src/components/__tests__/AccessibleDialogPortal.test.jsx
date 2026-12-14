@@ -144,7 +144,7 @@ describe("AccessibleDialogPortal Component", () => {
     expect(document.activeElement).toBe(triggerBtn);
   });
 
-  it("dismisses only the topmost portal on Escape when multiple portals are stacked", () => {
+  it("dismisses only modal portals on Escape and omits modal-only attributes when isModal={false}", () => {
     function StackedPortals() {
       const [baseOpen, setBaseOpen] = useState(true);
       const [topOpen, setTopOpen] = useState(true);
@@ -187,8 +187,20 @@ describe("AccessibleDialogPortal Component", () => {
 
     render(<StackedPortals />);
 
-    expect(screen.getByRole("region", { name: "Base Overlay" })).toBeTruthy();
-    expect(screen.getByRole("dialog", { name: "Top Modal" })).toBeTruthy();
+    const baseOverlay = screen.getByRole("region", { name: "Base Overlay" });
+    const topModal = screen.getByRole("dialog", { name: "Top Modal" });
+    expect(baseOverlay).toBeTruthy();
+    expect(baseOverlay.getAttribute("aria-modal")).toBeNull();
+    expect(baseOverlay.style.outline).not.toBe("none");
+    expect(topModal).toBeTruthy();
+    expect(topModal.getAttribute("aria-modal")).toBe("true");
+    expect(topModal.style.outline).not.toBe("none");
+
+    // Only the modal portal renders focus sentinels (1 start + 1 end total)
+    expect(document.querySelectorAll('[data-sentinel="start"]')).toHaveLength(
+      1
+    );
+    expect(document.querySelectorAll('[data-sentinel="end"]')).toHaveLength(1);
 
     // First Escape closes only the top modal, keeping the base overlay open
     act(() => {
@@ -197,10 +209,19 @@ describe("AccessibleDialogPortal Component", () => {
     expect(screen.queryByRole("dialog", { name: "Top Modal" })).toBeNull();
     expect(screen.getByRole("region", { name: "Base Overlay" })).toBeTruthy();
 
-    // Second Escape closes the remaining base overlay
+    // Non-modal portal has no focus sentinels and does not mark #app-root inert
+    expect(document.querySelectorAll('[data-sentinel="start"]')).toHaveLength(
+      0
+    );
+    expect(document.querySelectorAll('[data-sentinel="end"]')).toHaveLength(0);
+    const appRoot = document.getElementById("app-root");
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(appRoot.hasAttribute("aria-hidden")).toBe(false);
+
+    // Second Escape does NOT close the non-modal base overlay by default
     act(() => {
       fireEvent.keyDown(window, { key: "Escape" });
     });
-    expect(screen.queryByRole("region", { name: "Base Overlay" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Base Overlay" })).toBeTruthy();
   });
 });
