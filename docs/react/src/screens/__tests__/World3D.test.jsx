@@ -257,4 +257,59 @@ describe("World3D Overlay Controls Accessibility and Interaction", () => {
       expect(actions.holdEnd).toHaveBeenCalled();
     });
   });
+
+  describe("Consolidated VirtualJoystick and single altitude column", () => {
+    it("renders exactly one Fly up and one Fly down button and omits D-Pad/CONTROLS with cPad enabled", () => {
+      renderWorld3D({ stateOverrides: { cPad: true } });
+
+      expect(screen.getAllByLabelText("Fly up")).toHaveLength(1);
+      expect(screen.getAllByLabelText("Fly down")).toHaveLength(1);
+      expect(
+        screen.queryByLabelText("Show touch movement controls")
+      ).toBeNull();
+      expect(
+        screen.queryByLabelText("Hide touch movement controls")
+      ).toBeNull();
+      expect(screen.queryByLabelText("Toggle camera mode")).toBeNull();
+      expect(screen.queryByLabelText("Toggle run")).toBeNull();
+      expect(screen.queryByText("CONTROLS")).toBeNull();
+
+      const joystick = screen.getByTestId("virtual-joystick");
+      const hudPicker = screen.getByLabelText("Open HUD picker");
+      expect(joystick.style.left).toBe("14px");
+      expect(joystick.style.bottom).toBe("72px");
+      expect(hudPicker.style.left).toBe("14px");
+      expect(hudPicker.style.bottom).toBe("14px");
+      expect(hudPicker.style.height).toBe("46px");
+    });
+
+    it("omits the CONTROLS restore button when cPad is false", () => {
+      renderWorld3D({ stateOverrides: { cPad: false } });
+
+      expect(screen.getAllByLabelText("Fly up")).toHaveLength(1);
+      expect(screen.getAllByLabelText("Fly down")).toHaveLength(1);
+      expect(
+        screen.queryByLabelText("Show touch movement controls")
+      ).toBeNull();
+      expect(screen.queryByText("CONTROLS")).toBeNull();
+    });
+
+    it("guards key repeat and releases on blur for Fly up and Fly down via KInteractive press-and-hold", () => {
+      const { actions } = renderWorld3D();
+      const flyUp = screen.getByLabelText("Fly up");
+      const flyDown = screen.getByLabelText("Fly down");
+
+      fireEvent.keyDown(flyUp, { key: "Enter" });
+      fireEvent.keyDown(flyUp, { key: "Enter", repeat: true });
+      expect(actions.flyUpDown).toHaveBeenCalledTimes(1);
+      fireEvent.blur(flyUp);
+      expect(actions.flyRelease).toHaveBeenCalledTimes(1);
+
+      fireEvent.keyDown(flyDown, { key: " " });
+      fireEvent.keyDown(flyDown, { key: " ", repeat: true });
+      expect(actions.flyDnDown).toHaveBeenCalledTimes(1);
+      fireEvent.blur(flyDown);
+      expect(actions.flyRelease).toHaveBeenCalledTimes(2);
+    });
+  });
 });

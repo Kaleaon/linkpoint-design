@@ -1,4 +1,12 @@
-import { createContext, useContext, useMemo, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import { batchSetCssVariables, flushCssVariables } from "@ktheme/react";
 import { useApp } from "./AppContext.jsx";
 import {
   computeThemeTokens,
@@ -7,6 +15,76 @@ import {
 } from "../theme/computeTheme.js";
 
 export { createTypographyStyle };
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+export function buildRootCssVariables(tokens) {
+  const V = tokens?.V;
+  const t = tokens?.t;
+  if (!V) return {};
+
+  const fontFamily = t?.dfont || t?.font;
+
+  return {
+    // Core --ktheme-* color, surface, semantic, and contrast-adjusted ink tokens
+    "--ktheme-bg": V.bg,
+    "--ktheme-surf": V.surf,
+    "--ktheme-surf2": V.surf2,
+    "--ktheme-ink": V.ink,
+    "--ktheme-ink2": V.ink2,
+    "--ktheme-pri": V.pri,
+    "--ktheme-onpri": V.onpri,
+    "--ktheme-priC": V.priC,
+    "--ktheme-onpriC": V.onpriC,
+    "--ktheme-sec": V.sec,
+    "--ktheme-onsec": V.onsec,
+    "--ktheme-sec2": V.sec2,
+    "--ktheme-outv": V.outv,
+    "--ktheme-ok": V.ok,
+    "--ktheme-onok": V.onok,
+    "--ktheme-warn": V.warn,
+    "--ktheme-onwarn": V.onwarn,
+    "--ktheme-err": V.err,
+    "--ktheme-onerr": V.onerr,
+
+    // Geometry and typography tokens
+    "--ktheme-rs": V.rs,
+    "--ktheme-rl": V.rl,
+    "--ktheme-rp": V.rp,
+    "--ktheme-pad": tokens.pad ?? V.pad,
+    "--ktheme-font": t?.font,
+    "--ktheme-font-family": fontFamily,
+
+    // 3D world horizon tokens
+    "--ktheme-sky1": V.sky1,
+    "--ktheme-sky2": V.sky2,
+    "--ktheme-gnd1": V.gnd,
+    "--ktheme-gnd2": V.gnd2,
+
+    // Material Design 3 system color aliases
+    "--md-sys-color-primary": V.pri,
+    "--md-sys-color-on-primary": V.onpri,
+    "--md-sys-color-primary-container": V.priC,
+    "--md-sys-color-on-primary-container": V.onpriC,
+    "--md-sys-color-secondary": V.sec,
+    "--md-sys-color-on-secondary": V.onsec,
+    "--md-sys-color-surface": V.surf,
+    "--md-sys-color-on-surface": V.ink,
+    "--md-sys-color-surface-variant": V.surf2,
+    "--md-sys-color-background": V.bg,
+    "--md-sys-color-on-background": V.ink,
+    "--md-sys-color-outline": V.outv,
+    "--md-sys-color-error": V.err,
+    "--md-sys-color-on-error": V.onerr,
+    "--md-sys-color-warning": V.warn,
+    "--md-sys-color-success": V.ok,
+
+    // Accessible focus ring tokens
+    "--k-focus-ring": V.focusRing,
+    "--k-focus-ring-shadow": V.focusRingShadow,
+  };
+}
 
 export const ThemeTokensContext = createContext(null);
 export const ThemeRuntimeContext = createContext(null);
@@ -34,23 +112,21 @@ export function ThemeProvider({ children }) {
     ]
   );
 
-  useEffect(() => {
+  const hasSyncedInitialCssVarsRef = useRef(false);
+
+  useIsomorphicLayoutEffect(() => {
     if (
       typeof document !== "undefined" &&
       document.documentElement &&
       tokens?.V
     ) {
-      if (tokens.V.focusRing) {
-        document.documentElement.style.setProperty(
-          "--k-focus-ring",
-          tokens.V.focusRing
-        );
-      }
-      if (tokens.V.focusRingShadow) {
-        document.documentElement.style.setProperty(
-          "--k-focus-ring-shadow",
-          tokens.V.focusRingShadow
-        );
+      batchSetCssVariables(
+        document.documentElement,
+        buildRootCssVariables(tokens)
+      );
+      if (!hasSyncedInitialCssVarsRef.current) {
+        hasSyncedInitialCssVarsRef.current = true;
+        flushCssVariables();
       }
       if (state.layout) {
         document.documentElement.setAttribute("data-layout", state.layout);
