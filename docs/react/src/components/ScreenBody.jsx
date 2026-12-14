@@ -42,22 +42,7 @@ export default function ScreenBody() {
   const isLoading = state?.cond === "loading";
   const curSub = subView(state, scr);
 
-  const customLoadingScreen = [
-    "Inventory",
-    "Search",
-    "Outfits",
-    "Parcel",
-    "Objects",
-    "Transactions",
-    "Mute List",
-    "Teleport",
-    "Friends",
-    "Groups",
-    "Notices",
-    "Settings",
-    "Cache",
-    "Diagnostics",
-  ].includes(scr);
+  const customLoadingScreen = ["Inventory", "Search"].includes(scr);
 
   const subs = CSUB[scr] || [];
   const activeSubIndex = subs.findIndex(([label]) => label === curSub);
@@ -147,7 +132,7 @@ export default function ScreenBody() {
               {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
               {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
               {scr === "Login" && <Login />}
-              {scr === "Search" && <Search />}
+              {norm && scr === "Search" && <Search />}
               {!norm && <StateBlock />}
             </GlobalErrorBoundary>
           </TabPanel>

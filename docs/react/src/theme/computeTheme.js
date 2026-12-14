@@ -259,7 +259,7 @@ export function computeThemeRuntime(state, cf, tokens) {
   const stateBlockActive =
     !!condPack &&
     state.cond !== "loading" &&
-    !["Login", "Settings", "Cache", "Search"].includes(scr);
+    !["Login", "Settings", "Cache"].includes(scr);
   const norm = !stateBlockActive;
   const bare = ["3D View", "Login", "Search"].includes(scr);
   const immersive = scr === "3D View" && norm;

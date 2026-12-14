@@ -48,6 +48,39 @@ export function formatDocumentTitle(screenName) {
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
 
+export const INITIAL_CONSOLE_LOGS = [
+  {
+    ts: "16:30:33,123",
+    level: "INFO",
+    tag: "[LOGIN SERVICE]",
+    msg: "User Jane Doe authenticated via XML-RPC.",
+  },
+  {
+    ts: "16:30:35,456",
+    level: "INFO",
+    tag: "[SCENE]",
+    msg: "Region Welcome Island loaded 1420 prims from OAR archive.",
+  },
+  {
+    ts: "16:31:02,890",
+    level: "WARN",
+    tag: "[ASSET SERVICE]",
+    msg: "Texture 89a2f1... fetch took > 1500ms.",
+  },
+  {
+    ts: "16:32:10,012",
+    level: "ERROR",
+    tag: "[HYPERGRID]",
+    msg: "Unable to resolve remote grid link test.osgrid.org:8002.",
+  },
+  {
+    ts: "16:33:01,500",
+    level: "INFO",
+    tag: "[LOCAL GRID]",
+    msg: "Grid listener active on 127.0.0.1:9000.",
+  },
+];
+
 export const obscureToken = (plainText) => {
   if (!plainText) return "";
   try {
@@ -312,38 +345,9 @@ export function useAppState() {
   const [consoleLevel, setConsoleLevel] = useState("ALL");
   const [consoleQuery, setConsoleQuery] = useState("");
   const [consoleAutoscroll, setConsoleAutoscroll] = useState(true);
-  const [consoleLogs, setConsoleLogs] = useState([
-    {
-      ts: "16:30:33,123",
-      level: "INFO",
-      tag: "[LOGIN SERVICE]",
-      msg: "User Jane Doe authenticated via XML-RPC.",
-    },
-    {
-      ts: "16:30:35,456",
-      level: "INFO",
-      tag: "[SCENE]",
-      msg: "Region Welcome Island loaded 1420 prims from OAR archive.",
-    },
-    {
-      ts: "16:31:02,890",
-      level: "WARN",
-      tag: "[ASSET SERVICE]",
-      msg: "Texture 89a2f1... fetch took > 1500ms.",
-    },
-    {
-      ts: "16:32:10,012",
-      level: "ERROR",
-      tag: "[HYPERGRID]",
-      msg: "Unable to resolve remote grid link test.osgrid.org:8002.",
-    },
-    {
-      ts: "16:33:01,500",
-      level: "INFO",
-      tag: "[LOCAL GRID]",
-      msg: "Grid listener active on 127.0.0.1:9000.",
-    },
-  ]);
+  const [consoleLogs, setConsoleLogs] = useState(() =>
+    INITIAL_CONSOLE_LOGS.map((entry) => ({ ...entry }))
+  );
   const [searchTab, setSearchTab] = useState("FRIENDS");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState({});
@@ -1753,6 +1757,12 @@ export function useAppState() {
     notify("Grid Console Logs Cleared.");
   }, [notify]);
 
+  const restoreConsoleLogs = useCallback(() => {
+    setConsoleLogs(INITIAL_CONSOLE_LOGS.map((entry) => ({ ...entry })));
+    setConsoleQuery("");
+    notify("Grid Console Logs Restored.");
+  }, [notify]);
+
   const copyConsoleLogs = useCallback(() => {
     notify("Console Logs copied to clipboard.");
   }, [notify]);
@@ -2289,6 +2299,7 @@ export function useAppState() {
       setConsoleQuery,
       setConsoleAutoscroll,
       clearConsoleLogs,
+      restoreConsoleLogs,
       copyConsoleLogs,
       downloadConsoleLogs,
       refreshBalance,
