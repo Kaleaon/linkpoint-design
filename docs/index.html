@@ -2992,7 +2992,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           <div style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">{{ update.detail }}</div>
         </sc-if>
         <sc-if value="{{ update.isDownloading }}" hint-placeholder-val="{{ false }}">
-          <div role="progressbar" aria-valuenow="{{ update.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ update.progressLabel }}" style="margin-top:14px;height:6px;border-radius:3px;background:var(--surf2,#1B2A2D);overflow:hidden">
+          <div role="progressbar" aria-valuenow="{{ update.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ update.progressLabel }}" style="{{ update.progressTrackStyle }}">
             <div style="{{ update.progressStyle }}"></div>
           </div>
           <sc-if value="{{ update.sizeText }}" hint-placeholder-val="{{ false }}">
@@ -3154,7 +3154,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
             </sc-for>
           </div>
           <sc-if value="{{ uploadStudio.converting }}" hint-placeholder-val="{{ false }}">
-            <div role="progressbar" aria-label="Converting Collada to glTF" style="height:6px;border-radius:3px;background:var(--bg,#0A1112);overflow:hidden;margin-top:10px"><div style="width:40%;height:100%;background:var(--pri,#6CFF9A)"></div></div>
+            <div role="progressbar" aria-label="Converting Collada to glTF" style="{{ uploadStudio.progressTrackStyle }}"><div style="{{ uploadStudio.progressFillStyle }}"></div></div>
             <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">{{ uploadStudio.convertingText }}</div>
           </sc-if>
           <sc-if value="{{ uploadStudio.isCollada }}" hint-placeholder-val="{{ false }}">
@@ -3254,7 +3254,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
           <div aria-live="polite" style="font:400 12px/1.6 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);margin-top:10px">{{ uploadStudio.notice }}</div>
         </sc-if>
         <sc-if value="{{ uploadStudio.uploading }}" hint-placeholder-val="{{ false }}">
-          <div role="progressbar" aria-label="Uploading asset to grid" style="height:6px;border-radius:3px;background:var(--bg,#0A1112);overflow:hidden;margin-top:10px"><div style="width:40%;height:100%;background:var(--pri,#6CFF9A)"></div></div>
+          <div role="progressbar" aria-label="Uploading asset to grid" style="{{ uploadStudio.progressTrackStyle }}"><div style="{{ uploadStudio.progressFillStyle }}"></div></div>
           <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:6px">{{ uploadStudio.uploadingLabel }}</div>
         </sc-if>
         <sc-if value="{{ uploadStudio.uploadError }}" hint-placeholder-val="{{ false }}">
@@ -8680,6 +8680,22 @@ class Component extends DCLogic {
       : LK.card === "rule" ? { borderTopColor: accent }
       : LK.card === "tonal" ? { outline: "2px solid " + accent, outlineOffset: "-2px" }
       : { boxShadow: "inset 3px 0 0 " + accent + ", 0 3px 12px rgba(0,0,0,.20)" };
+    // D662 (mirror 581 / Android PR #640 progress-track tokens): a
+    // progress track derives its shape from the pack's card kind —
+    // flat/rule/quiet rect, cap/tonal pill, chamfer cut, soft capped
+    // at the half-height threshold, box at the card radius; a border
+    // only on bordered packs (box/soft/chamfer). React twin:
+    // progressTrackLook/progressFillLook in theme/look.js.
+    const progressTrack = (bg) => {
+      const base = { height: "6px", boxSizing: "border-box", background: bg, overflow: "hidden" };
+      if (LK.card === "cap" || LK.card === "tonal") return { ...base, border: "none", borderRadius: "999px" };
+      if (LK.card === "chamfer") return { ...base, border: "1px solid " + (V.pri || V.outv), borderRadius: "0px", clipPath: "polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px)" };
+      if (LK.card === "soft") return { ...base, border: "1px solid " + (V.outv || "rgba(255,255,255,.18)"), borderRadius: "3px" };
+      if (LK.card === "box") return { ...base, border: "1px solid " + V.outv, borderRadius: V.rs };
+      return { ...base, border: "none", borderRadius: "0px" };
+    };
+    const progressFill = (width) => ({ width, height: "100%", background: V.pri,
+      borderRadius: LK.card === "cap" || LK.card === "tonal" ? "999px" : LK.card === "soft" ? "3px" : LK.card === "box" ? V.rs : "0px" });
     const actBase = { flex: 1, height: "44px", border: "1px solid " + V.outv, borderRadius: V.rs, display: "flex", alignItems: "center", justifyContent: "center", font: "700 10.5px/1 " + t.font, letterSpacing: ".16em", color: V.ink, cursor: "pointer" };
     // Teleport's starred/recent rows have no action buttons but are the real-app
     // tap target in an SL viewer: tapping the row travels there.
@@ -9044,7 +9060,8 @@ class Component extends DCLogic {
         sizeText: isDownloading ? rel.sizeText + " download" : false,
         isAvailable, isDownloading, isPermission, isFailed,
         percent: s.updateProgress,
-        progressStyle: { width: s.updateProgress + "%", height: "100%", background: V.pri, borderRadius: "2px" },
+        progressTrackStyle: { marginTop: "14px", ...progressTrack(V.surf2) },
+        progressStyle: progressFill(s.updateProgress + "%"),
         progressLabel: s.updateProgress + "% of Linkpoint " + rel.tag,
         // Android's Failed dialog shows the message in the error colour.
         subtitleStyle: isFailed
@@ -9551,6 +9568,8 @@ class Component extends DCLogic {
         capStyle: { display: "flex", alignItems: "center", gap: "8px", padding: "8px 10px", borderRadius: V.rs, border: "1px solid " + (gridOn ? V.ok : V.outv), background: gridOn ? "transparent" : V.surf2 },
         diagStyle: { display: "flex", alignItems: "center", gap: "8px", padding: "8px", marginTop: "8px", borderRadius: V.rs, border: "1px solid " + (diagHealthy ? V.ok : V.err), background: "transparent" },
         warnStyle: { display: "flex", alignItems: "center", gap: "6px", padding: "8px", marginTop: "8px", borderRadius: V.rs, border: "1px solid " + V.warn, background: "transparent" },
+        progressTrackStyle: { marginTop: "10px", ...progressTrack(V.bg) },
+        progressFillStyle: progressFill("40%"),
         converting: stage === "CONVERTING_COLLADA_TO_GLTF",
         convertingText: "Converting Collada XML geometries, normals, UVs, and materials to binary glTF 2.0 (.glb)…",
         yUpOn: !!s.uploadConvertYUp, yUpPick: () => this.toggleUploadConvertOpt("yUp"), yUpKeyDown: kd(() => this.toggleUploadConvertOpt("yUp")),

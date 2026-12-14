@@ -4,6 +4,7 @@ import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
 import FormInput from "./FormInput.jsx";
 import FormSwitch from "./FormSwitch.jsx";
+import { progressTrackLook, progressFillLook } from "../theme/look.js";
 import {
   UPLOAD_KINDS,
   UPLOAD_STAGES,
@@ -29,7 +30,7 @@ import {
 // and uploads only while it runs.
 export default function UploadStudio() {
   const { state, actions } = useApp();
-  const { V, t } = useTheme();
+  const { V, t, LK } = useTheme();
 
   const isOpen = !!state.uploadStudioOpen;
   if (!isOpen) return null;
@@ -733,20 +734,11 @@ export default function UploadStudio() {
                     role="progressbar"
                     aria-label="Converting Collada to glTF"
                     style={{
-                      height: "6px",
-                      borderRadius: "3px",
-                      background: V.bg,
-                      overflow: "hidden",
                       marginTop: "10px",
+                      ...progressTrackLook(V, LK, V.bg),
                     }}
                   >
-                    <div
-                      style={{
-                        width: "40%",
-                        height: "100%",
-                        background: V.pri,
-                      }}
-                    />
+                    <div style={progressFillLook(V, LK, "40%")} />
                   </div>
                   <div
                     style={{
@@ -1245,16 +1237,11 @@ export default function UploadStudio() {
                 role="progressbar"
                 aria-label="Uploading asset to grid"
                 style={{
-                  height: "6px",
-                  borderRadius: "3px",
-                  background: V.bg,
-                  overflow: "hidden",
                   marginTop: "10px",
+                  ...progressTrackLook(V, LK, V.bg),
                 }}
               >
-                <div
-                  style={{ width: "40%", height: "100%", background: V.pri }}
-                />
+                <div style={progressFillLook(V, LK, "40%")} />
               </div>
               <div
                 style={{

@@ -5222,6 +5222,7 @@ shells mirrored at contract level (Windows local, iOS/macOS/Linux
 remote), live wiring still owed — adoption is **unverified in-app**,
 and the live HUD/AO session remains queued for Joe's PC/Android run.
 
+
 ### C.7 Planet hold pads — named, announced, total release (D625)
 
 Source: Linkpoint-Android PR #574 (planet hold-pad themed/a11y
@@ -6140,3 +6141,40 @@ input, and resolve the fly-descend contradiction queued from PR #597;
 re-queue any drift. Status at D660: contract-level mirrors only, live
 wiring still owed — adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.26 Progress-track shape tokens (D662)
+
+Source: Android PR #640 "progress-track tokens + ThemedCard
+migration", mirrored at contract level in mirror cycle 581 (Windows
+local-only, iOS/macOS/Linux pushed, live wiring owed; origin
+unshipped). The design-system-tokens lens: component tokens derive
+from the alias tier — a progress track is a component token of the
+pack's card kind, never a hard-coded radius pasted per surface.
+
+What the design now specifies, identical in both renderers
+(`progressTrack`/`progressFill` in vanilla, `progressTrackLook`/
+`progressFillLook` in React `theme/look.js`), on every progress bar
+(update download, Collada conversion, asset upload):
+
+- **Shape follows the card kind.** flat/rule/quiet packs get a
+  square rect track; cap/tonal a full pill; chamfer a cut-corner
+  track (3px clip, the card's 8px chamfer scaled to track height);
+  soft a radius capped at the half-height threshold (3px on the 6px
+  track); box the card radius token itself. The fill carries the
+  same shape family as its track.
+- **Borders are conditional.** Only bordered packs (box, soft,
+  chamfer) draw a 1px track border; borderless packs stay
+  borderless — a track must not invent chrome its cards refuse.
+- **Height is invariant.** The track is 6px including any border
+  (`border-box`), so adopting a bordered pack never shifts layout.
+- **Semantics unchanged.** `role="progressbar"` with value/label as
+  before; shape is presentation, the spoken percent is the state.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+derive every progress track's shape from the themed card style
+(flat rect, cap/tonal pill, chamfer cut, soft threshold), draw
+track borders only on bordered packs, and route state/async/
+destination cards through the themed card/badge/tile shapes;
+re-queue any drift. Status at D662: contract-level mirrors only,
+live wiring still owed — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's PC/Android run.

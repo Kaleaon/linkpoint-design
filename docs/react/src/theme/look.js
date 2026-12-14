@@ -107,6 +107,57 @@ export function cardAccentStyle(cardKind, V, accent) {
   };
 }
 
+// D662 (mirror 581 / Android PR #640 progress-track tokens): a progress
+// track derives its shape from the pack's card kind, never a hard-coded
+// radius — flat/rule/quiet rect, cap/tonal pill, chamfer cut, soft
+// capped at the half-height threshold, box at the card radius. A
+// border appears only on bordered packs (box/soft/chamfer).
+export function progressTrackLook(V, LK, bg) {
+  const kind = LK?.card || "box";
+  const base = {
+    height: "6px",
+    boxSizing: "border-box",
+    background: bg,
+    overflow: "hidden",
+  };
+  if (kind === "cap" || kind === "tonal")
+    return { ...base, border: "none", borderRadius: "999px" };
+  if (kind === "chamfer")
+    return {
+      ...base,
+      border: "1px solid " + (V.pri || V.outv),
+      borderRadius: "0px",
+      clipPath:
+        "polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px)",
+    };
+  if (kind === "soft")
+    return {
+      ...base,
+      border: "1px solid " + (V.outv || "rgba(255,255,255,0.18)"),
+      borderRadius: "3px",
+    };
+  if (kind === "box")
+    return { ...base, border: "1px solid " + V.outv, borderRadius: V.rs };
+  return { ...base, border: "none", borderRadius: "0px" };
+}
+
+export function progressFillLook(V, LK, width) {
+  const kind = LK?.card || "box";
+  return {
+    width,
+    height: "100%",
+    background: V.pri,
+    borderRadius:
+      kind === "cap" || kind === "tonal"
+        ? "999px"
+        : kind === "soft"
+          ? "3px"
+          : kind === "box"
+            ? V.rs
+            : "0px",
+  };
+}
+
 export function panelLook(V, LK, pad, accent) {
   const cardKind = LK?.card || "box";
   const looks = cardLooks(V, pad);

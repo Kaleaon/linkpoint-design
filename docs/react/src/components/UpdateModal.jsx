@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { progressTrackLook, progressFillLook } from "../theme/look.js";
 
 // D253 (M4, item 8): the app self-update popup — Android
 // UpdateUiState at 93fcd098 (UpdateChecker / UpdateController /
@@ -23,7 +24,7 @@ import Icon from "./Icon.jsx";
 // live check — v2.0.0.97 genuinely never shipped.
 export default function UpdateModal() {
   const { state, actions } = useApp();
-  const { V, t } = useTheme();
+  const { V, t, LK } = useTheme();
   const {
     updateOpen,
     updateState,
@@ -237,20 +238,10 @@ export default function UpdateModal() {
                 aria-label={updateProgress + "% of Linkpoint " + rel.tag}
                 style={{
                   marginTop: "14px",
-                  height: "6px",
-                  borderRadius: "3px",
-                  background: V.surf2,
-                  overflow: "hidden",
+                  ...progressTrackLook(V, LK, V.surf2),
                 }}
               >
-                <div
-                  style={{
-                    width: updateProgress + "%",
-                    height: "100%",
-                    background: V.pri,
-                    borderRadius: "2px",
-                  }}
-                />
+                <div style={progressFillLook(V, LK, updateProgress + "%")} />
               </div>
               <div
                 style={{
