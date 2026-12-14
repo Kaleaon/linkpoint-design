@@ -1,7 +1,7 @@
 # linkpoint-design
 
 Design mockup for **Linkpoint**, a mobile Second Life/OpenSim viewer —
-22 screens × 13 layout packs × 45 colour packs × 5 device sizes, plus the
+22 screens × 14 layout packs × 45 colour packs (630 combinations) × 5 device sizes, plus the
 Second Life system dialogs (permissions, teleport lures, pay, etc.).
 
 **Current Linkpoint release: [v2.0.0.11 (Android)](https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11)** · [All Android releases](https://github.com/Kaleaon/Linkpoint-Android/releases) · [linkpoint-design releases](https://github.com/Kaleaon/linkpoint-design/releases) (none yet — this repo is the design source, not an app)
@@ -34,3 +34,12 @@ The repository utilizes automated sync workflows (`.github/workflows/sync-react-
    ```bash
    python3 tools/sync_todos.py
    ```
+
+### Local Build & Validation Commands
+
+Run the React production bundle build and dialog keyboard accessibility checks locally:
+
+```bash
+npm run build
+npm run test:dialog
+```

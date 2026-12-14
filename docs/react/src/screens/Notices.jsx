@@ -3,7 +3,9 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const NOTICES_IM = [
   {
@@ -78,7 +80,7 @@ const NOTICES_SYSTEM = [
 
 export default function Notices() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, ink } = useTheme();
+  const { V, t, LK, ink } = useTheme();
   const curSub = subView(state, "Notices") || "IM";
 
   const [imNotices, setImNotices] = useState(NOTICES_IM);
@@ -94,45 +96,14 @@ export default function Notices() {
     actions.notify("Notification dismissed");
   };
 
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   const unreadCount = imNotices.filter((n) => n.unread).length;
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Header Banner */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          padding: pad,
-          background: V.surf,
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderLeft: bleed ? "4px solid " + V.pri : undefined,
-          borderRadius: bleed ? 0 : V.rp,
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -181,17 +152,15 @@ export default function Notices() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
             onClick={markAllRead}
-            style={actBtn(false)}
             aria-label="Mark all notifications as read"
           >
             <Icon name="check-check" size={14} />
             <span>MARK ALL READ</span>
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* IM / OFFERS SUB-VIEW */}
       {curSub === "IM" && (
@@ -199,7 +168,7 @@ export default function Notices() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           {imNotices.length === 0 ? (
@@ -215,14 +184,10 @@ export default function Notices() {
             </div>
           ) : (
             imNotices.map((n) => (
-              <div
+              <SurfacePanel
                 key={n.id}
+                accent={n.unread ? V.pri : undefined}
                 style={{
-                  padding: pad,
-                  background: V.surf,
-                  border: bleed ? "none" : "1px solid " + V.outv,
-                  borderLeft: n.unread ? "4px solid " + V.pri : undefined,
-                  borderRadius: bleed ? 0 : V.rp,
                   display: "flex",
                   flexDirection: "column",
                   gap: "10px",
@@ -367,80 +332,74 @@ export default function Notices() {
                   }}
                 >
                   {n.attachment?.type === "landmark" && (
-                    <KInteractive
-                      as="button"
+                    <ActionButton
+                      primary
                       onClick={() => {
                         actions.notify(
                           `Teleporting via notice to ${n.attachment.coords}...`
                         );
                         actions.setScreen("Map");
                       }}
-                      style={actBtn(true)}
                       aria-label="Teleport via landmark"
                     >
                       <Icon name="zap" size={13} />
                       <span>TELEPORT NOW</span>
-                    </KInteractive>
+                    </ActionButton>
                   )}
 
                   {n.type === "group" && (
-                    <KInteractive
-                      as="button"
+                    <ActionButton
+                      primary
                       onClick={() => {
                         actions.setTab("Chat", "GROUP");
                         actions.setChip(n.source);
                         actions.setScreen("Chat");
                       }}
-                      style={actBtn(true)}
                       aria-label={`Open chat for ${n.source}`}
                     >
                       <Icon name="message-square" size={13} />
                       <span>OPEN GROUP CHAT</span>
-                    </KInteractive>
+                    </ActionButton>
                   )}
 
                   {n.type === "teleport" && (
-                    <KInteractive
-                      as="button"
+                    <ActionButton
+                      primary
                       onClick={() => {
                         actions.notify("Teleport offer accepted");
                         actions.setScreen("Map");
                       }}
-                      style={actBtn(true)}
                       aria-label="Accept teleport offer"
                     >
                       <Icon name="zap" size={13} />
                       <span>ACCEPT TELEPORT</span>
-                    </KInteractive>
+                    </ActionButton>
                   )}
 
                   {n.type === "inventory" && (
-                    <KInteractive
-                      as="button"
+                    <ActionButton
+                      primary
                       onClick={() => {
                         actions.notify(
                           `Accepted “${n.attachment.name}” into Inventory`
                         );
                         dismissNotice(n.id);
                       }}
-                      style={actBtn(true)}
                       aria-label="Accept inventory item"
                     >
                       <Icon name="package-check" size={13} />
                       <span>ACCEPT ITEM</span>
-                    </KInteractive>
+                    </ActionButton>
                   )}
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => dismissNotice(n.id)}
-                    style={actBtn(false)}
                     aria-label="Dismiss notice"
                   >
                     <span>DISMISS</span>
-                  </KInteractive>
+                  </ActionButton>
                 </div>
-              </div>
+              </SurfacePanel>
             ))
           )}
         </div>
@@ -452,25 +411,17 @@ export default function Notices() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           {sysNotices.map((sn) => {
             const isWarn = sn.severity === "warning";
             const isSuccess = sn.severity === "success";
             return (
-              <div
+              <SurfacePanel
                 key={sn.id}
+                accent={isWarn ? V.warn : isSuccess ? V.ok : V.pri}
                 style={{
-                  padding: pad,
-                  background: V.surf,
-                  border: bleed ? "none" : "1px solid " + V.outv,
-                  borderLeft: isWarn
-                    ? "4px solid " + (V.warn || "#f59e0b")
-                    : isSuccess
-                      ? "4px solid " + (V.ok || "#22c55e")
-                      : "4px solid " + V.pri,
-                  borderRadius: bleed ? 0 : V.rp,
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
@@ -538,11 +489,11 @@ export default function Notices() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </SurfacePanel>
             );
           })}
         </div>
       )}
-    </div>
+    </ScreenContainer>
   );
 }

@@ -1,6 +1,8 @@
 name: PR Validation
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -17,4 +19,7 @@ jobs:
     uses: ./.github/workflows/reusable-validation.yml
     with:
       node-version: "22"
-      target-flags: "--a11y --visual"
+      run-a11y: true
+      run-visual: true
+      run-dialog: true
+      install-playwright: true

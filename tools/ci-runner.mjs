@@ -7,6 +7,8 @@ import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
+import { validateV2Contracts } from "./v2-schema-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,7 +83,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --port <number>     Specify static server port override
   --help, -h          Show this help message
 
-  ${colors.gray}If no task flags (--app, --unit, --catalog, --schema, --palette, --a11y, --visual) are specified,
+  ${colors.gray}If no task flags (--app, --unit, --catalog, --schema, --palette, --a11y, --visual, --dialog, --layouts) are specified,
   all applicable validation tasks for the current repository will run.${colors.reset}
 `);
   process.exit(0);
@@ -106,6 +108,7 @@ if (
   runPalette = true;
   runA11y = true;
   runVisual = true;
+  runDialog = true;
   runLayouts = true;
 }
 
@@ -115,7 +118,9 @@ function cleanup() {
   for (const s of activeServers) {
     try {
       s.close();
-    } catch (_) {}
+    } catch (_) {
+      // Ignore errors when closing servers during process exit
+    }
   }
   activeServers.clear();
 }
@@ -238,12 +243,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -676,6 +678,20 @@ async function taskUnitTests() {
     if (layoutTestRes.status !== 0) success = false;
   }
 
+  const v2SchemaTestPath = path.join(cwd, "tools/v2-schema-validator.test.mjs");
+  if (fs.existsSync(v2SchemaTestPath)) {
+    log("Running V2 Schema & Density Parity Unit Tests...", "info");
+    const v2TestRes = spawnSync(
+      process.execPath,
+      ["--test", v2SchemaTestPath],
+      {
+        cwd,
+        stdio: "inherit",
+      }
+    );
+    if (v2TestRes.status !== 0) success = false;
+  }
+
   if (success) {
     log("Unit tests passed successfully.", "success");
   } else {
@@ -721,29 +737,53 @@ async function taskSchemaValidation() {
   if (fs.existsSync(binPath)) {
     cmd = binPath;
   }
-  let res = spawnSync(cmd, cmdArgs, {
-    cwd: targetDir,
-    stdio: "inherit",
-    shell: true,
-  });
+  const runKthemeCheck = (command, argsList) =>
+    spawnSync(command, argsList, {
+      cwd: targetDir,
+      encoding: "utf8",
+      shell: true,
+    });
+  let res = runKthemeCheck(cmd, cmdArgs);
   if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
     // Retry with the locally installed (vendored) binary before any npx
     // fallback: ktheme-schema is a file: dependency and is not on the
     // public registry, so npx can only 404 for it.
-    res = spawnSync(binPath, cmdArgs, {
-      cwd: targetDir,
-      stdio: "inherit",
-      shell: true,
-    });
+    res = runKthemeCheck(binPath, cmdArgs);
   }
   if (res.status !== 0 && !fs.existsSync(binPath)) {
-    res = spawnSync("npx", ["ktheme-schema", "sync", "--check"], {
-      cwd: targetDir,
-      stdio: "inherit",
-      shell: true,
-    });
+    res = runKthemeCheck("npx", ["ktheme-schema", "sync", "--check"]);
   }
-  if (res.status === 0) {
+  if (res.stdout) process.stdout.write(res.stdout);
+  if (res.stderr) process.stderr.write(res.stderr);
+
+  const combinedOutput = `${res.stdout || ""}\n${res.stderr || ""}`;
+  let ok = res.status === 0;
+  if (/minimumMetadata/i.test(combinedOutput)) {
+    log(
+      "ktheme-schema reported a minimumMetadata warning; move metadata floor into an approved field.",
+      "error"
+    );
+    ok = false;
+  }
+
+  log(
+    "Validating v2 JSON schemas (layout-schema.v2.json, palette-schema.v2.json) and densityProfile parity...",
+    "info"
+  );
+  const v2Result = await validateV2Contracts(targetDir);
+  if (!v2Result.valid) {
+    for (const err of v2Result.errors) {
+      log(err, "error");
+    }
+    ok = false;
+  } else {
+    log(
+      `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.vanillaFiles} vanilla layout files (monotonic densityProfile parity confirmed).`,
+      "success"
+    );
+  }
+
+  if (ok) {
     log("Theme schema validation passed.", "success");
     return true;
   } else {
@@ -756,34 +796,32 @@ async function taskSchemaValidation() {
 async function taskPaletteCheck() {
   log("Running WCAG 2.2 AA Static Color Palette Audit...", "header");
 
-  function hexToRgb(hex) {
-    hex = hex.replace(/^#/, "");
-    if (hex.length === 3)
-      hex = hex
-        .split("")
-        .map((c) => c + c)
-        .join("");
-    if (hex.length === 8) hex = hex.slice(0, 6);
-    const num = parseInt(hex, 16);
-    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-  }
+  const getContrastRatio = (hex1, hex2) =>
+    !hex1 || !hex2 ? null : ratio(hex1, hex2);
 
-  function getLuminance(r, g, b) {
-    const [rs, gs, bs] = [r, g, b].map((c) => {
-      c = c / 255;
-      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  function rgbToLab(r, g, b) {
+    const [R, G, B] = [r, g, b].map((v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     });
-    return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    const X = (R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047;
+    const Y = (R * 0.2126729 + G * 0.7151522 + B * 0.072175) / 1.0;
+    const Z = (R * 0.0193339 + G * 0.119192 + B * 0.9503041) / 1.08883;
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const fx = f(X);
+    const fy = f(Y);
+    const fz = f(Z);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
   }
 
-  function getContrastRatio(hex1, hex2) {
+  function getDeltaE(hex1, hex2) {
     if (!hex1 || !hex2) return null;
     try {
       const rgb1 = hexToRgb(hex1);
       const rgb2 = hexToRgb(hex2);
-      const l1 = getLuminance(rgb1.r, rgb1.g, rgb1.b);
-      const l2 = getLuminance(rgb2.r, rgb2.g, rgb2.b);
-      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      const [L1, a1, b1] = rgbToLab(rgb1.r, rgb1.g, rgb1.b);
+      const [L2, a2, b2] = rgbToLab(rgb2.r, rgb2.g, rgb2.b);
+      return Math.hypot(L1 - L2, a1 - a2, b1 - b2);
     } catch {
       return null;
     }
@@ -791,6 +829,7 @@ async function taskPaletteCheck() {
 
   let totalAudited = 0;
   let totalErrors = 0;
+  let loadedRuntimePalettes = null;
 
   // 1. Check linkpoint-design palettes.js if present
   const palettesPath = path.join(cwd, "docs/react/src/theme/palettes.js");
@@ -803,6 +842,7 @@ async function taskPaletteCheck() {
       const script = new Script(fileContent + "; PALETTES;");
       const ctx = createContext({});
       const PALETTES = script.runInContext(ctx);
+      loadedRuntimePalettes = PALETTES;
 
       for (const [key, p] of Object.entries(PALETTES)) {
         const c = p.c;
@@ -813,13 +853,13 @@ async function taskPaletteCheck() {
           if (!tVal) continue;
           for (const bgVal of bgSurfaces) {
             totalAudited++;
-            const ratio = getContrastRatio(tVal, bgVal);
-            if (ratio !== null && ratio < 4.5) {
+            const r = getContrastRatio(tVal, bgVal);
+            if (r !== null && r < 4.5) {
               totalErrors++;
               log(
                 `Palette "${key}" (${
                   p.name
-                }): secondary text token "${tName}" (${tVal}) vs surface (${bgVal}) contrast is ${ratio.toFixed(
+                }): secondary text token "${tName}" (${tVal}) vs surface (${bgVal}) contrast is ${r.toFixed(
                   2
                 )}:1 (required >= 4.5:1)`,
                 "error"
@@ -831,13 +871,13 @@ async function taskPaletteCheck() {
         if (c.outv) {
           for (const bgVal of bgSurfaces) {
             totalAudited++;
-            const ratio = getContrastRatio(c.outv, bgVal);
-            if (ratio !== null && ratio < 3.0) {
+            const r = getContrastRatio(c.outv, bgVal);
+            if (r !== null && r < 3.0) {
               totalErrors++;
               log(
                 `Palette "${key}" (${p.name}): outline token "outv" (${
                   c.outv
-                }) vs surface (${bgVal}) contrast is ${ratio.toFixed(
+                }) vs surface (${bgVal}) contrast is ${r.toFixed(
                   2
                 )}:1 (required >= 3.0:1)`,
                 "error"
@@ -933,14 +973,175 @@ async function taskPaletteCheck() {
     }
   }
 
-  log(`Audited ${totalAudited} static palette color pairings`, "info");
+  // 3. CIELAB Delta-E Uniqueness Gate (Canonical docs/*.json & Runtime palettes.js)
+  const DELTA_E_MEAN_MIN = 15.0;
+  const DELTA_E_PRIMARY_MIN = 5.0;
+  let deltaEErrors = 0;
+  let jsonPaletteCount = 0;
+  let jsonSamePolPairs = 0;
+  let runtimePaletteCount = 0;
+  let runtimeSamePolPairs = 0;
+
+  // 3a. Audit canonical docs/*.json palettes across the 7 core colorScheme roles
+  const docsDir = path.join(cwd, "docs");
+  if (fs.existsSync(docsDir)) {
+    try {
+      const coreJsonRoles = [
+        "background",
+        "surface",
+        "surfaceVariant",
+        "primary",
+        "secondary",
+        "tertiary",
+        "onBackground",
+      ];
+      const jsonFiles = fs
+        .readdirSync(docsDir)
+        .filter(
+          (f) =>
+            f.endsWith(".json") &&
+            !f.includes("schema") &&
+            f !== "layout-variations.json"
+        )
+        .sort();
+
+      const canonicalPalettes = [];
+      for (const file of jsonFiles) {
+        const json = JSON.parse(
+          fs.readFileSync(path.join(docsDir, file), "utf8")
+        );
+        if (!json.colorScheme || !json.metadata?.id) continue;
+        canonicalPalettes.push({
+          id: json.metadata.id,
+          file,
+          dark: Boolean(json.darkMode),
+          c: json.colorScheme,
+        });
+      }
+      jsonPaletteCount = canonicalPalettes.length;
+
+      for (let i = 0; i < canonicalPalettes.length; i++) {
+        for (let j = i + 1; j < canonicalPalettes.length; j++) {
+          const a = canonicalPalettes[i];
+          const b = canonicalPalettes[j];
+
+          const priDE = getDeltaE(a.c.primary, b.c.primary);
+          if (priDE !== null && priDE < DELTA_E_PRIMARY_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Canonical JSON primary collision: "${a.id}" (${a.c.primary}) vs "${b.id}" (${b.c.primary}) primary Delta-E = ${priDE.toFixed(2)} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+
+          if (a.dark !== b.dark) continue;
+          jsonSamePolPairs++;
+          const deltas = coreJsonRoles.map((role) =>
+            getDeltaE(a.c[role], b.c[role])
+          );
+          if (deltas.some((d) => d === null)) continue;
+          const meanDE = deltas.reduce((s, d) => s + d, 0) / deltas.length;
+          if (meanDE < DELTA_E_MEAN_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Canonical JSON same-polarity collision: "${a.id}" vs "${b.id}" mean Delta-E = ${meanDE.toFixed(2)} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+        }
+      }
+    } catch (err) {
+      log(
+        `Error running canonical JSON Delta-E audit: ${err.message}`,
+        "error"
+      );
+      deltaEErrors++;
+      totalErrors++;
+    }
+  }
+
+  // 3b. Audit runtime palettes.js entries across the 7 core roles
+  if (loadedRuntimePalettes) {
+    try {
+      const coreRtRoles = ["bg", "surf", "surf2", "pri", "sec", "sec2", "ink"];
+      const runtimeEntries = Object.entries(loadedRuntimePalettes).map(
+        ([key, p]) => {
+          const rgb = hexToRgb(p.c.bg);
+          const perceived = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+          return {
+            id: key,
+            name: p.name,
+            dark: perceived < 0.5,
+            c: p.c,
+          };
+        }
+      );
+      runtimePaletteCount = runtimeEntries.length;
+
+      for (let i = 0; i < runtimeEntries.length; i++) {
+        for (let j = i + 1; j < runtimeEntries.length; j++) {
+          const a = runtimeEntries[i];
+          const b = runtimeEntries[j];
+
+          const priDE = getDeltaE(a.c.pri, b.c.pri);
+          if (priDE !== null && priDE < DELTA_E_PRIMARY_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Runtime palette primary collision: "${a.id}" (${a.c.pri}) vs "${b.id}" (${b.c.pri}) primary Delta-E = ${priDE.toFixed(2)} (required >= ${DELTA_E_PRIMARY_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+
+          if (a.dark !== b.dark) continue;
+          runtimeSamePolPairs++;
+          const deltas = coreRtRoles.map((role) =>
+            getDeltaE(a.c[role], b.c[role])
+          );
+          if (deltas.some((d) => d === null)) continue;
+          const meanDE = deltas.reduce((s, d) => s + d, 0) / deltas.length;
+          if (meanDE < DELTA_E_MEAN_MIN) {
+            deltaEErrors++;
+            totalErrors++;
+            log(
+              `Runtime palette same-polarity collision: "${a.id}" vs "${b.id}" mean Delta-E = ${meanDE.toFixed(2)} (required >= ${DELTA_E_MEAN_MIN.toFixed(1)})`,
+              "error"
+            );
+          }
+        }
+      }
+    } catch (err) {
+      log(`Error running runtime palette Delta-E audit: ${err.message}`, "error");
+      deltaEErrors++;
+      totalErrors++;
+    }
+  }
+
+  log(
+    `Audited ${totalAudited} static palette color pairings and CIELAB Delta-E uniqueness across ${jsonPaletteCount} canonical JSON (${jsonSamePolPairs} same-polarity pairs) and ${runtimePaletteCount} runtime palettes (${runtimeSamePolPairs} same-polarity pairs)`,
+    "info"
+  );
+
+  if (deltaEErrors === 0) {
+    log(
+      "CIELAB Delta-E uniqueness check passed (0 same-polarity or primary collisions)!",
+      "success"
+    );
+  } else {
+    log(
+      `CIELAB Delta-E uniqueness check failed with ${deltaEErrors} collision(s).`,
+      "error"
+    );
+  }
 
   if (totalErrors === 0) {
-    log("WCAG 2.2 AA static palette contrast verification passed!", "success");
+    log("WCAG 2.2 AA static palette contrast & Delta-E verification passed!", "success");
     return true;
   } else {
     log(
-      `Static palette verification failed with ${totalErrors} contrast violation(s).`,
+      `Static palette verification failed with ${totalErrors} violation(s).`,
       "error"
     );
     return false;
@@ -991,17 +1192,6 @@ async function taskA11yAudit() {
         await page.waitForTimeout(1000);
 
         auditResults = await page.evaluate(() => {
-          // Helper function for relative luminance
-          function getLuminance(r, g, b) {
-            const [rs, gs, bs] = [r, g, b].map((c) => {
-              c = c / 255;
-              return c <= 0.03928
-                ? c / 12.92
-                : Math.pow((c + 0.055) / 1.055, 2.4);
-            });
-            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
-          }
-
           function parseRgb(colorStr) {
             const match = colorStr.match(
               /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
@@ -1065,7 +1255,7 @@ async function taskA11yAudit() {
           // no such case exists in the live page today (the probe's only
           // sub-1.0 chains are the two status-bar spans at 0.9 on the
           // element itself, both passing at 13.34).
-          function getContrastRatio(fgStr, el) {
+          function getEffectiveColors(fgStr, el) {
             const fg = parseRgb(fgStr);
             if (!fg) return null;
             const bg = getEffectiveBackground(el);
@@ -1084,11 +1274,7 @@ async function taskA11yAudit() {
               b: fg.b * a + bg.b * (1 - a),
             };
 
-            const l1 = getLuminance(effFg.r, effFg.g, effFg.b);
-            const l2 = getLuminance(bg.r, bg.g, bg.b);
-            const lighter = Math.max(l1, l2);
-            const darker = Math.min(l1, l2);
-            return (lighter + 0.05) / (darker + 0.05);
+            return { effFg, bg };
           }
 
           const issues = [];
@@ -1141,7 +1327,8 @@ async function taskA11yAudit() {
             }
           }
 
-          // 2. WCAG Contrast Audit
+          // 2. WCAG Contrast Audit (collect DOM-composited channels; compute contrast in Node)
+          const contrastCandidates = [];
           const textNodesSelector =
             "p, span, h1, h2, h3, h4, h5, h6, button, a, label, div";
           const textElements = Array.from(
@@ -1159,45 +1346,31 @@ async function taskA11yAudit() {
             const style = window.getComputedStyle(el);
             const fgColor = style.color;
 
-            const ratio = getContrastRatio(fgColor, el);
-            // D151 — bgColor was referenced by the issue object below but
-            // never defined (the D143 fix deleted the old `style
-            // .backgroundColor` read when the call moved to (fgColor, el),
-            // and no pair failed afterwards, so the push never executed
-            // and the latent ReferenceError never fired). Report the
-            // effective background the ratio was actually measured against.
-            const bgEff = getEffectiveBackground(el);
-            const bgColor = `rgb(${Math.round(bgEff.r)}, ${Math.round(bgEff.g)}, ${Math.round(bgEff.b)})`;
-            if (ratio !== null) {
+            const effective = getEffectiveColors(fgColor, el);
+            if (effective !== null) {
               const fontSize = parseFloat(style.fontSize);
               const isBold =
                 style.fontWeight === "bold" ||
                 parseInt(style.fontWeight, 10) >= 700;
               const requiredRatio =
                 fontSize >= 18 || (fontSize >= 14 && isBold) ? 3.0 : 4.5;
-
-              if (ratio < requiredRatio && ratio > 1.05) {
-                // Exclude identical transparent / overlapping layers
-                issues.push({
-                  type: "wcag-contrast",
-                  element: el.tagName.toLowerCase(),
-                  snippet: el.innerText.slice(0, 30),
-                  ratio: parseFloat(ratio.toFixed(2)),
-                  requiredRatio,
-                  fgColor,
-                  bgColor,
-                  message: `Insufficient text contrast ratio (${ratio.toFixed(
-                    2
-                  )}:1 < required ${requiredRatio}:1) for "${el.innerText.slice(
-                    0,
-                    20
-                  )}..."`,
-                });
-              }
+              const bgColor = `rgb(${Math.round(effective.bg.r)}, ${Math.round(
+                effective.bg.g
+              )}, ${Math.round(effective.bg.b)})`;
+              contrastCandidates.push({
+                effFg: effective.effFg,
+                bg: effective.bg,
+                element: el.tagName.toLowerCase(),
+                snippet: el.innerText.slice(0, 30),
+                messageSnippet: el.innerText.slice(0, 20),
+                requiredRatio,
+                fgColor,
+                bgColor,
+              });
             }
           }
 
-          return { auditedNodes, issues };
+          return { auditedNodes, issues, contrastCandidates };
         });
 
         await browser.close();
@@ -1210,6 +1383,33 @@ async function taskA11yAudit() {
           "warn"
         );
         await new Promise((r) => setTimeout(r, 500));
+      }
+    }
+
+    for (const candidate of auditResults.contrastCandidates) {
+      const l1 = lumFromRgb(
+        candidate.effFg.r,
+        candidate.effFg.g,
+        candidate.effFg.b
+      );
+      const l2 = lumFromRgb(candidate.bg.r, candidate.bg.g, candidate.bg.b);
+      const contrast = ratio(l1, l2);
+      if (contrast < candidate.requiredRatio && contrast > 1.05) {
+        // Exclude identical transparent / overlapping layers
+        auditResults.issues.push({
+          type: "wcag-contrast",
+          element: candidate.element,
+          snippet: candidate.snippet,
+          ratio: parseFloat(contrast.toFixed(2)),
+          requiredRatio: candidate.requiredRatio,
+          fgColor: candidate.fgColor,
+          bgColor: candidate.bgColor,
+          message: `Insufficient text contrast ratio (${contrast.toFixed(
+            2
+          )}:1 < required ${candidate.requiredRatio}:1) for "${
+            candidate.messageSnippet
+          }..."`,
+        });
       }
     }
 

@@ -258,105 +258,58 @@ describe("World3D Overlay Controls Accessibility and Interaction", () => {
     });
   });
 
-  describe("Compact movement pod controls (cPad: true)", () => {
-    it("supports keyboard press, release, repeat guard, and blur for all 4 directional D-pad buttons", () => {
-      const { actions } = renderWorld3D({ stateOverrides: { cPad: true } });
+  describe("Consolidated VirtualJoystick and single altitude column", () => {
+    it("renders exactly one Fly up and one Fly down button and omits D-Pad/CONTROLS with cPad enabled", () => {
+      renderWorld3D({ stateOverrides: { cPad: true } });
 
-      ["fwd", "bck", "lft", "rgt"].forEach((dir) => {
-        actions.cHold.mockClear();
-        actions.holdEnd.mockClear();
+      expect(screen.getAllByLabelText("Fly up")).toHaveLength(1);
+      expect(screen.getAllByLabelText("Fly down")).toHaveLength(1);
+      expect(
+        screen.queryByLabelText("Show touch movement controls")
+      ).toBeNull();
+      expect(
+        screen.queryByLabelText("Hide touch movement controls")
+      ).toBeNull();
+      expect(screen.queryByLabelText("Toggle camera mode")).toBeNull();
+      expect(screen.queryByLabelText("Toggle run")).toBeNull();
+      expect(screen.queryByText("CONTROLS")).toBeNull();
 
-        const btn = screen.getByLabelText(`Move ${dir}`);
-        expect(btn.tagName).toBe("BUTTON");
-
-        // Enter key press & release
-        fireEvent.keyDown(btn, { key: "Enter" });
-        expect(actions.cHold).toHaveBeenCalledTimes(1);
-        expect(actions.cHold).toHaveBeenCalledWith(dir);
-
-        // Repeat keydown should not flood state
-        fireEvent.keyDown(btn, { key: "Enter", repeat: true });
-        expect(actions.cHold).toHaveBeenCalledTimes(1);
-
-        fireEvent.keyUp(btn, { key: "Enter" });
-        expect(actions.holdEnd).toHaveBeenCalledTimes(1);
-        expect(actions.cHold).toHaveBeenLastCalledWith("");
-
-        // Space key press & blur release
-        actions.cHold.mockClear();
-        actions.holdEnd.mockClear();
-        fireEvent.keyDown(btn, { key: " " });
-        expect(actions.cHold).toHaveBeenCalledWith(dir);
-        fireEvent.blur(btn);
-        expect(actions.holdEnd).toHaveBeenCalledTimes(1);
-        expect(actions.cHold).toHaveBeenLastCalledWith("");
-      });
+      const joystick = screen.getByTestId("virtual-joystick");
+      const hudPicker = screen.getByLabelText("Open HUD picker");
+      expect(joystick.style.left).toBe("14px");
+      expect(joystick.style.bottom).toBe("72px");
+      expect(hudPicker.style.left).toBe("14px");
+      expect(hudPicker.style.bottom).toBe("14px");
+      expect(hudPicker.style.height).toBe("46px");
     });
 
-    it("toggles camera mode via click, Enter, and Space without pointer-down duplication", () => {
-      const { actions } = renderWorld3D({
-        stateOverrides: { cPad: true, cCam: "ORBIT" },
-      });
+    it("omits the CONTROLS restore button when cPad is false", () => {
+      renderWorld3D({ stateOverrides: { cPad: false } });
 
-      const camBtn = screen.getByLabelText("Toggle camera mode");
-      expect(camBtn.tagName).toBe("BUTTON");
-
-      // Pointer/touch down alone should not toggle camera mode
-      fireEvent.mouseDown(camBtn);
-      fireEvent.touchStart(camBtn);
-      expect(actions.setCamPreset).not.toHaveBeenCalled();
-
-      fireEvent.click(camBtn);
-      expect(actions.setCamPreset).toHaveBeenCalledTimes(1);
-      expect(actions.setCamPreset).toHaveBeenLastCalledWith("MOUSE");
-
-      fireEvent.keyDown(camBtn, { key: "Enter" });
-      expect(actions.setCamPreset).toHaveBeenCalledTimes(2);
-      expect(actions.setCamPreset).toHaveBeenLastCalledWith("MOUSE");
-
-      fireEvent.keyDown(camBtn, { key: " " });
-      expect(actions.setCamPreset).toHaveBeenCalledTimes(3);
-      expect(actions.setCamPreset).toHaveBeenLastCalledWith("MOUSE");
+      expect(screen.getAllByLabelText("Fly up")).toHaveLength(1);
+      expect(screen.getAllByLabelText("Fly down")).toHaveLength(1);
+      expect(
+        screen.queryByLabelText("Show touch movement controls")
+      ).toBeNull();
+      expect(screen.queryByText("CONTROLS")).toBeNull();
     });
 
-    it("supports keyboard press/release, blur, and synthetic click for compact Fly up and Fly down", () => {
-      const { actions } = renderWorld3D({ stateOverrides: { cPad: true } });
+    it("guards key repeat and releases on blur for Fly up and Fly down via KInteractive press-and-hold", () => {
+      const { actions } = renderWorld3D();
+      const flyUp = screen.getByLabelText("Fly up");
+      const flyDown = screen.getByLabelText("Fly down");
 
-      const flyUpButtons = screen.getAllByLabelText("Fly up");
-      const flyDownButtons = screen.getAllByLabelText("Fly down");
-      expect(flyUpButtons).toHaveLength(2);
-      expect(flyDownButtons).toHaveLength(2);
-
-      const compactFlyUp = flyUpButtons[1];
-      const compactFlyDown = flyDownButtons[1];
-
-      // Compact Fly up: synthetic click pulse
-      fireEvent.click(compactFlyUp);
+      fireEvent.keyDown(flyUp, { key: "Enter" });
+      fireEvent.keyDown(flyUp, { key: "Enter", repeat: true });
       expect(actions.flyUpDown).toHaveBeenCalledTimes(1);
+      fireEvent.blur(flyUp);
       expect(actions.flyRelease).toHaveBeenCalledTimes(1);
 
-      // Compact Fly up: Enter hold & release
-      fireEvent.keyDown(compactFlyUp, { key: "Enter" });
-      expect(actions.flyUpDown).toHaveBeenCalledTimes(2);
-      fireEvent.keyUp(compactFlyUp, { key: "Enter" });
-      expect(actions.flyRelease).toHaveBeenCalledTimes(2);
-
-      // Compact Fly up: Space hold & blur
-      fireEvent.keyDown(compactFlyUp, { key: " " });
-      expect(actions.flyUpDown).toHaveBeenCalledTimes(3);
-      fireEvent.blur(compactFlyUp);
-      expect(actions.flyRelease).toHaveBeenCalledTimes(3);
-
-      // Compact Fly down: synthetic click pulse
-      fireEvent.click(compactFlyDown);
+      fireEvent.keyDown(flyDown, { key: " " });
+      fireEvent.keyDown(flyDown, { key: " ", repeat: true });
       expect(actions.flyDnDown).toHaveBeenCalledTimes(1);
-      expect(actions.flyRelease).toHaveBeenCalledTimes(4);
-
-      // Compact Fly down: Space hold & release
-      fireEvent.keyDown(compactFlyDown, { key: " " });
-      expect(actions.flyDnDown).toHaveBeenCalledTimes(2);
-      fireEvent.keyUp(compactFlyDown, { key: " " });
-      expect(actions.flyRelease).toHaveBeenCalledTimes(5);
+      fireEvent.blur(flyDown);
+      expect(actions.flyRelease).toHaveBeenCalledTimes(2);
     });
   });
 });

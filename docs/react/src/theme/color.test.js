@@ -1,5 +1,12 @@
 import { test, assert } from "vitest";
-import { lum, ratio, pickInk, lumCache, hexToRgba } from "./color.js";
+import {
+  lum,
+  lumFromRgb,
+  ratio,
+  pickInk,
+  lumCache,
+  hexToRgba,
+} from "./color.js";
 
 test("lum: returns consistent luminance for hex inputs and caches results", () => {
   lumCache.clear();
@@ -159,4 +166,40 @@ test("hexToRgba: handles invalid, non-hex, null, or undefined inputs gracefully"
   assert.equal(hexToRgba("invalid-color", 0.2), "invalid-color");
   assert.equal(hexToRgba(null), null);
   assert.equal(hexToRgba(undefined), undefined);
+});
+
+test("lumFromRgb: computes WCAG relative luminance directly from RGB channels", () => {
+  assert.equal(lumFromRgb(0, 0, 0), 0);
+  assert.equal(lumFromRgb(255, 255, 255), 1);
+
+  const redLum = lumFromRgb(255, 0, 0);
+  const greenLum = lumFromRgb(0, 255, 0);
+  const blueLum = lumFromRgb(0, 0, 255);
+  assert.equal(redLum, lum("#FF0000"));
+  assert.equal(greenLum, lum("#00FF00"));
+  assert.equal(blueLum, lum("#0000FF"));
+  assert.ok(greenLum > redLum && redLum > blueLum);
+  assert.ok(Math.abs(redLum + greenLum + blueLum - 1) < 1e-12);
+
+  // Below and above the 0.03928 sRGB linearization threshold
+  const lowLinear = 10 / 255 / 12.92;
+  assert.ok(Math.abs(lumFromRgb(10, 10, 10) - lowLinear) < 1e-12);
+  const highGamma = Math.pow((11 / 255 + 0.055) / 1.055, 2.4);
+  assert.ok(Math.abs(lumFromRgb(11, 11, 11) - highGamma) < 1e-12);
+
+  // Matches lum() on equivalent hex input
+  assert.equal(lumFromRgb(212, 175, 55), lum("#D4AF37"));
+});
+
+test("lum and ratio: parse 8-digit hex inputs using the first six RGB digits", () => {
+  lumCache.clear();
+
+  assert.equal(lum("#FFFFFF80"), 1);
+  assert.equal(lumCache.has("#FFFFFF80"), true);
+  assert.equal(lum("#000000FF"), 0);
+  assert.equal(lum("#D4AF37CC"), lum("#D4AF37"));
+  assert.equal(lum("d4af3740"), lum("#D4AF37"));
+
+  assert.equal(ratio("#FFFFFF80", "#000000FF"), 21);
+  assert.equal(ratio("#D4AF37CC", "#0A1630FF"), ratio("#D4AF37", "#0A1630"));
 });
