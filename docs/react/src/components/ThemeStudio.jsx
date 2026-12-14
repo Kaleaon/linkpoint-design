@@ -242,6 +242,7 @@ function StandaloneThemeStudio({ app, open: controlledOpen, onClose } = {}) {
                     <div className="theme-layout-grid">
                       {PRIMARY_LAYOUT_KEYS.map((key) => {
                         const layout = LAYOUTS[key];
+                        if (!layout) return null;
                         const isActive =
                           state.layout === key ||
                           LAYOUT_ALIASES[state.layout] === key;
@@ -272,7 +273,9 @@ function StandaloneThemeStudio({ app, open: controlledOpen, onClose } = {}) {
                           {contrastWarnings
                             .map(
                               (warning) =>
-                                `${warning.label}: ${warning.ratio.toFixed(1)}:1`
+                                `${warning.label}: ${warning.ratio.toFixed(
+                                  1
+                                )}:1`
                             )
                             .join("; ")}
                         </span>

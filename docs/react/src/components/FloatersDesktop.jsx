@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "./FormInput.jsx";
@@ -18,7 +18,6 @@ import { parShift } from "./ConsoleFrame.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu from "./RadialPieMenu.jsx";
-import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import KInteractive from "./KInteractive.jsx";
 import { retroBevelRaised } from "../theme/look.js";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
@@ -200,12 +199,30 @@ export default function FloatersDesktop() {
   const openFloaters = FLOATERS.filter(
     (f) => state.flOpen[f.id] && !state.flMin[f.id]
   );
-  const flFocused =
+  const activeFloaterId =
     state.flOpen[state.screen] &&
     !state.flMin[state.screen] &&
     !state.flShade?.[state.screen]
-      ? actions.flR(state.screen)
+      ? state.screen
       : null;
+  const focusedFloaterRef = useRef(null);
+  const focusedBodyRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeFloaterId || !focusedBodyRef.current) return;
+    const activeEl =
+      typeof document !== "undefined" ? document.activeElement : null;
+    if (
+      focusedFloaterRef.current &&
+      activeEl &&
+      focusedFloaterRef.current.contains(activeEl)
+    ) {
+      return;
+    }
+    if (typeof focusedBodyRef.current.focus === "function") {
+      focusedBodyRef.current.focus({ preventScroll: true });
+    }
+  }, [activeFloaterId]);
 
   const sendQuickChat = (e) => {
     e?.preventDefault();
@@ -216,6 +233,7 @@ export default function FloatersDesktop() {
 
   return (
     <div
+      data-floater-workspace="true"
       style={{
         position: "absolute",
         inset: 0,
@@ -339,7 +357,7 @@ export default function FloatersDesktop() {
             >
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: 0, clientY: -10 })}
+                onClick={() => actions.orbitCamera(0, -10)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -382,7 +400,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: 0, clientY: 10 })}
+                onClick={() => actions.orbitCamera(0, 10)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -402,7 +420,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: -15, clientY: 0 })}
+                onClick={() => actions.orbitCamera(-15, 0)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -422,7 +440,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.notify("Camera Reset")}
+                onClick={() => actions.resetCamera()}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -442,7 +460,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: 15, clientY: 0 })}
+                onClick={() => actions.orbitCamera(15, 0)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -473,8 +491,18 @@ export default function FloatersDesktop() {
         return (
           <div
             key={f.id}
-            onMouseDown={() => actions.flFocus(f.id)}
-            onKeyDown={(e) => actions.flMove(f.id, e)}
+            ref={act ? focusedFloaterRef : null}
+            onPointerDown={() => actions.flFocus(f.id)}
+            onKeyDown={(e) => {
+              if (act && (e.key === "Escape" || e.key === "Esc")) {
+                if (pieMenu || state.dialog || state.menu) return;
+                e.preventDefault();
+                e.stopPropagation();
+                actions.dispatchIntent("FLOATER_CLOSE", { id: f.id });
+                return;
+              }
+              actions.flMove(f.id, e);
+            }}
             tabIndex={0}
             role="group"
             aria-label={`Move ${f.title} window — arrow keys move it`}
@@ -520,7 +548,7 @@ export default function FloatersDesktop() {
             }}
           >
             <div
-              onMouseDown={(e) => actions.flDrag(f.id, e, "move")}
+              onPointerDown={(e) => actions.flDrag(f.id, e, "move")}
               onDoubleClick={() =>
                 actions.dispatchIntent("FLOATER_SHADE", { id: f.id })
               }
@@ -545,6 +573,7 @@ export default function FloatersDesktop() {
                 letterSpacing: isRetroOs ? ".04em" : ".14em",
                 cursor: "move",
                 userSelect: "none",
+                touchAction: "none",
               }}
             >
               {isSweepDesk && (
@@ -582,6 +611,7 @@ export default function FloatersDesktop() {
               </span>
               <KInteractive
                 as="button"
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   actions.dispatchIntent("FLOATER_SHADE", { id: f.id });
@@ -625,6 +655,7 @@ export default function FloatersDesktop() {
               </KInteractive>
               <KInteractive
                 as="button"
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   actions.dispatchIntent("FLOATER_MINIMIZE", { id: f.id });
@@ -665,6 +696,7 @@ export default function FloatersDesktop() {
               </KInteractive>
               <KInteractive
                 as="button"
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   actions.dispatchIntent("FLOATER_CLOSE", { id: f.id });
@@ -756,10 +788,26 @@ export default function FloatersDesktop() {
                     ))}
                   </FocusableScrollRegion>
                 ) : (
-                  <div style={{ flex: 1, minHeight: 0, background: V.bg }} />
+                  <div
+                    ref={focusedBodyRef}
+                    role="region"
+                    aria-label={`${f.title} Floater`}
+                    tabIndex={-1}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      minHeight: 0,
+                      display: "flex",
+                      overflow: "hidden",
+                      background: V.surf,
+                      outline: "none",
+                    }}
+                  >
+                    <ScreenBody />
+                  </div>
                 )}
                 <div
-                  onMouseDown={(e) => actions.flDrag(f.id, e, "size")}
+                  onPointerDown={(e) => actions.flDrag(f.id, e, "size")}
                   onKeyDown={(e) => actions.flResize(f.id, e)}
                   role="button"
                   tabIndex={0}
@@ -770,7 +818,9 @@ export default function FloatersDesktop() {
                     bottom: 0,
                     width: "15px",
                     height: "15px",
+                    zIndex: 10,
                     cursor: "nwse-resize",
+                    touchAction: "none",
                     background:
                       "linear-gradient(135deg,transparent 0 52%," +
                       (act ? V.pri : V.outv) +
@@ -782,43 +832,6 @@ export default function FloatersDesktop() {
           </div>
         );
       })}
-
-      {flFocused ? (
-        <AccessibleDialogPortal
-          isOpen={true}
-          isModal={false}
-          onClose={() =>
-            actions.dispatchIntent("FLOATER_CLOSE", { id: state.screen })
-          }
-          ariaLabel={`${state.screen} Floater Overlay`}
-          role="region"
-        >
-          <div
-            style={{
-              position: "fixed",
-              left: flFocused.x + "px",
-              top: flFocused.y + FBAR + "px",
-              width: flFocused.w + "px",
-              height: flFocused.h - FBAR + "px",
-              display: "flex",
-              minWidth: 0,
-              overflow: "hidden",
-              background: V.surf,
-              borderWidth: "0 1px 1px",
-              borderStyle: "solid",
-              borderColor: V.pri,
-              borderBottomLeftRadius: isSweepDesk ? "14px" : V.rp,
-              borderBottomRightRadius: isSweepDesk ? "14px" : V.rp,
-              boxSizing: "border-box",
-              zIndex: `calc(var(--ktheme-z-taskbar, ${
-                V.z?.taskbar ?? 50
-              }) - 1)`,
-            }}
-          >
-            <ScreenBody />
-          </div>
-        </AccessibleDialogPortal>
-      ) : null}
 
       {/* Firestorm Desktop Taskbar & Nearby Quick-Chat Dock */}
       <div
