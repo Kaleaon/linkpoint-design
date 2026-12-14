@@ -829,6 +829,38 @@ export const HOLD_PAD_ACTIONS = [
   { id: "jump", label: "Jump", name: "JUMP", filled: true },
 ];
 
+// D627 (app-to-design intake, Android PR #568 head-tracked spatial
+// audio, merge 44ab1157, mirrored cycle 553): object/shot sounds only —
+// voice keeps its own spatial path and is never rerouted by this
+// switch. Active is DERIVED from six gates, never stored: OS support,
+// user preference, spatializer available, system enabled, head tracker
+// present, multichannel spatializable. The sample gates below model a
+// ready device so the mockup shows the active branch; the summary
+// precedence is the app's exact order. Shared verbatim with vanilla.
+export const SPATIAL_AUDIO_SAMPLE_GATES = {
+  supportedByOs: true,
+  isAvailable: true,
+  isEnabled: true,
+  isHeadTrackerAvailable: true,
+  canSpatializeMultichannel: true,
+};
+export function spatialAudioStatus(prefOn, g) {
+  const active = !!(g.supportedByOs && prefOn && g.isAvailable && g.isEnabled &&
+    g.isHeadTrackerAvailable && g.canSpatializeMultichannel);
+  if (!g.supportedByOs) return { active, route: "STEREO FALLBACK",
+    summary: "Requires Android 13+ with Spatial Audio support (stereo fallback active)." };
+  if (!prefOn && g.isHeadTrackerAvailable) return { active, route: "STEREO FALLBACK",
+    summary: "Off · Head-tracking earbuds detected; enable for 3D HRTF." };
+  if (!prefOn) return { active, route: "STEREO FALLBACK",
+    summary: "Off · Using constant-power stereo panning." };
+  if (active) return { active, route: "5.1 SPATIALIZER",
+    summary: "Active · Head-tracking earbuds connected (5.1 OS Spatializer)." };
+  if (g.isAvailable && !g.isEnabled) return { active, route: "STEREO FALLBACK",
+    summary: "Spatial Audio is off in Android system settings (stereo fallback active)." };
+  return { active, route: "STEREO FALLBACK",
+    summary: "Waiting for head-tracking earbuds (stereo fallback active)." };
+}
+
 // D266 (A-list item 11, piece 6): the O1 registry's area_search panel
 // (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
 // the five worn HUDs. It searches the region around the avatar: the

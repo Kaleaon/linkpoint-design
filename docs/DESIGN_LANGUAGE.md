@@ -5276,3 +5276,54 @@ contract level, live wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for Joe's
 PC/Android run. PR #568 head-tracked spatial audio status surface is
 queued as the next sync intake.
+
+### C.8 Head-tracked spatial audio — derived status, object sounds only (D627)
+
+Source: Linkpoint-Android PR #568 (merge `44ab1157`, on Android main,
+**not yet in a shipped release** at intake), mirrored at contract
+level in mirror cycle 553 (all five shells; live wiring owed). The
+app surface is one switch in Sound settings whose summary line is the
+whole status readout; before D627 the design had no head-tracked
+surface at all (the React "Spatial 3D Voice Audio" checkbox is the
+separate voice path and stays separate).
+
+What the design now specifies, in Settings › Sound & voice (vanilla)
+and Audio & Voice (React), identical in both renderers:
+
+- **The switch, on by default** (the app preference default), named
+  "Head-Tracked Spatial Audio", with a route chip beside it —
+  `5.1 SPATIALIZER` when active, `STEREO FALLBACK` otherwise — so the
+  current route is readable without parsing the summary sentence.
+- **Active is derived, never stored:** six gates ANDed — OS support
+  (Android 13+), user preference, spatializer available, system
+  spatial audio enabled, head tracker present, multichannel
+  spatializable. No surface may show "Active" from the preference
+  alone. The mockup's sample gates model a ready device; shells feed
+  real gate values into the same function.
+- **Summary precedence is the app's exact order:** unsupported OS →
+  off with earbuds ready → off → active → system spatial audio off →
+  waiting for head-tracking earbuds. Every non-active summary names
+  the stereo fallback, so silence is never mistaken for a fault. The
+  summary is a polite atomic live region in React; vanilla carries it
+  as the row body under the switch, the app's own placement.
+- **Object sounds only:** the summary always ends "Object sounds
+  only — voice is not rerouted." Voice keeps its own spatial path
+  (secondlife-voice-webrtc: gate on SimulatorFeatures/VoiceServerType,
+  never initialise both stacks); this switch must never be presented
+  as a voice control. Routing under the hood (spatial under 8 voices,
+  then binaural, long, pool; 5.1 constant-power VBAP ring FL−30/FC0/
+  FR+30/BL−120/BR+120, LFE silent, sub-1 m omni blend) is engine
+  contract, not settings copy.
+- **Defects not copied:** the mirror legs recorded API-32 never
+  activating (floor is 13), restart-not-crossfade hot-swap,
+  post-pan attenuation, ignored elevation, no gain smoothing/hard
+  clip, NaN propagation and hardcoded English — the design records
+  crossfade-on-reroute and localised summaries as the follow-up bar.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show the six-gate derived status with this precedence, the route chip
+or equivalent, object-only scope copy, and crossfade (not restart)
+when the route hot-swaps; re-queue any drift. Status at D627:
+Android on main unshipped, other shells mirrored at contract level,
+live wiring still owed — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's PC/Android run.

@@ -252,6 +252,9 @@ export function useAppState() {
     notifWorldAlerts: true,
     autoReconnect: true,
     keepWifiAwake: false,
+    // D627 (Android PR #568): head-tracked spatial audio preference,
+    // on by default in the app; active state is derived, not stored.
+    headTrackedSpatialAudio: true,
   });
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.

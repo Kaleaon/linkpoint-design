@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { subView } from "../theme/constants.js";
+import { subView, SPATIAL_AUDIO_SAMPLE_GATES, spatialAudioStatus } from "../theme/constants.js";
 import { updateStatusText } from "../data/update.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
@@ -926,6 +926,67 @@ export default function Settings() {
                 <span>Autoplay Parcel Music & Shared Media (MOAP)</span>
               </label>
             </div>
+
+            {/* D627 (Android PR #568): head-tracked spatial audio —
+                object sounds only; status derived from six gates. */}
+            {(() => {
+              const spatial = spatialAudioStatus(
+                toggles.headTrackedSpatialAudio,
+                SPATIAL_AUDIO_SAMPLE_GATES
+              );
+              return (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                    borderTop: "1px solid " + V.outv,
+                    paddingTop: "10px",
+                  }}
+                >
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "44px",
+                      gap: "8px",
+                      cursor: "pointer",
+                      font: "500 12px/1 " + t.font,
+                      color: V.ink,
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={toggles.headTrackedSpatialAudio}
+                      onChange={() =>
+                        actions.toggleSetting("headTrackedSpatialAudio")
+                      }
+                      style={{ accentColor: V.pri, cursor: "pointer" }}
+                    />
+                    <span>Head-Tracked Spatial Audio</span>
+                    <span
+                      style={{
+                        marginLeft: "auto",
+                        font: "700 10px/1 " + t.dfont,
+                        letterSpacing: ".08em",
+                        color: spatial.active ? V.pri : V.ink2,
+                      }}
+                    >
+                      {spatial.route}
+                    </span>
+                  </label>
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    style={{ font: "500 12px/1.35 " + t.font, color: V.ink2 }}
+                  >
+                    {spatial.summary} Object sounds only — voice is not
+                    rerouted.
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
