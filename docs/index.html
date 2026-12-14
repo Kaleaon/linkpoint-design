@@ -8495,12 +8495,18 @@ class Component extends DCLogic {
         { sub: "AGNI", title: "DNS", right: "12 ms", body: "OK · login.agni.lindenlab.com", style: { borderColor: V.ok } },
         { sub: "AGNI", title: "TCP / TLS", right: "38 ms", body: "OK · handshake reachable", style: { borderColor: V.ok } },
         { sub: "AGNI", title: "SIM CIRCUIT", right: "live", body: "rx 18 204 / tx 6 118 packets · 0.2% loss" },
+        // D645 (mirror 565 / Android PR #540 state kit): SimStats tiles
+        // reach vanilla (React-only before) WITH freshness — a stale
+        // reading must never read as live. AGNI is the live sample;
+        // ADITI below is the stale shape (age + STALE, no ok colour).
+        { sub: "AGNI", title: "SIMSTATS · LIVE", right: "updated 2s ago", body: "sim FPS 44.8 / 45.0 · time dilation 0.998 · ping 48 ms · packet loss 0.02% — source: SimStats + circuit RTT", style: { borderColor: V.ok } },
         { sub: "AGNI", title: "ENDPOINT", body: "viewer Linkpoint Mobile 2.0 · server_time 2026-09-10T14:32:07Z" },
         { sub: "AGNI", title: "CAPS", body: "display names OK · event queue OK · avatar picker OK · inventory skeleton OK" },
         { sub: "ADITI", title: "LATENCY", big: "212", body: "> fair · aditi · round trip", bigStyle: { color: V.sec2 } },
         { sub: "ADITI", title: "DNS", right: "34 ms", body: "OK · login.aditi.lindenlab.com", style: { borderColor: V.ok } },
         { sub: "ADITI", title: "TCP / TLS", right: "96 ms", body: "OK · handshake reachable · beta certificate", style: { borderColor: V.ok } },
         { sub: "ADITI", title: "SIM CIRCUIT", right: "idle", body: "no agent on this grid · last session 2026-08-30", style: { borderColor: V.outv } },
+        { sub: "ADITI", title: "SIMSTATS · STALE", right: "last update 2026-08-30", body: "STALE — no live circuit on this grid; last known sim FPS 41.2 · dilation 0.971 are history, not current telemetry", style: { borderColor: V.outv } },
         { sub: "ADITI", title: "ENDPOINT", body: "viewer Linkpoint Mobile 2.0 · server_time 2026-09-10T14:32:11Z · beta channel" },
         { sub: "ADITI", title: "CAPS", body: "display names OK · event queue OK · avatar picker DEGRADED · inventory skeleton OK", style: { borderColor: V.sec2 } },
         // D254 (M5 piece 1): Android's Diagnostics screen hosts the

@@ -19,6 +19,10 @@ export default function Diagnostics() {
   const { state, actions } = useApp();
   const { V, t, LK, bleed, pad, ink } = useTheme();
   const curSub = subView(state, "Diagnostics") || "AGNI";
+  // D645 (mirror 565 / Android PR #540): freshness is part of the
+  // reading. Only the grid with a live circuit is LIVE; any other
+  // grid's figures are STALE history and lose their ok colour.
+  const simStale = curSub !== "AGNI";
   const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [simFps, setSimFps] = useState(44.8);
@@ -136,6 +140,19 @@ export default function Diagnostics() {
                   )
                 </span>{" "}
                 · Region: Da Boom
+              </div>
+              <div
+                role="status"
+                data-simstats-freshness={simStale ? "stale" : "live"}
+                style={{
+                  font: "700 11px/1.3 " + t.font,
+                  color: simStale ? V.ink2 : V.ok || "#22c55e",
+                  marginTop: "4px",
+                }}
+              >
+                {simStale
+                  ? "STALE — no live circuit on this grid; figures below are last known, not current telemetry"
+                  : "LIVE — SimStats updated 2s ago · source: SimStats + circuit RTT"}
               </div>
             </div>
           </div>

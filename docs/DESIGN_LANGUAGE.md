@@ -5759,3 +5759,43 @@ Status at D643: Android PR #538 mirrored at contract level (Windows
 local-only), live wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.17 SimStats freshness — stale never reads as live (D645)
+
+Source: Linkpoint-Android PR #540 (shared state kit / SimStats /
+transactions / offline-grid / routes), mirrored at contract level in
+mirror cycles 565 and 567 (Windows local-only, iOS/macOS/Linux
+pushed, live wiring owed). The ux-designer lens is Nielsen
+visibility of system status: a number without its age is a claim
+the screen cannot back. Before D645 the React Diagnostics screen
+had the four SimStats KPI tiles (sim FPS, time dilation, ping,
+packet loss) with no freshness at all, and vanilla Diagnostics
+had no SimStats surface — only the connectivity probe cards.
+
+What the design now specifies:
+
+- **Both renderers carry SimStats.** Vanilla gains a SIMSTATS card
+  beside SIM CIRCUIT with the same four figures and thresholds
+  React already used (B.19); the source is named on the card
+  (SimStats message + circuit round-trip), never implied.
+- **Freshness rides with the figures.** The live grid reads
+  "LIVE — SimStats updated 2s ago" (role=status in React); age is
+  part of the reading, so a frozen feed ages visibly instead of
+  holding a green pose.
+- **Stale is a shape, not just a colour.** A grid with no live
+  circuit reads "STALE — no live circuit on this grid; figures
+  are last known, not current telemetry", carries the last-update
+  date, and loses the ok/green treatment entirely — stale values
+  are history. The same rule binds the shared state-block /
+  skeleton kit from the same PR: loading, empty, error and stale
+  are four distinct states, and none may borrow another's copy
+  or colour.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show SimStats tiles with age + source, stale marking with date and
+no ok colour when the circuit drops, and the state-block kit's
+loading/empty/error/stale distinction; re-queue any drift.
+Status at D645: Android PR #540 mirrored at contract level
+(Windows local-only), live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains queued
+for Joe's PC/Android run.
