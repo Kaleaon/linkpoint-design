@@ -239,9 +239,11 @@ export function computeThemeRuntime(state, cf, tokens) {
   const d = DEVICES[state.device] || DEVICES.and;
   const L = resolveLayout(state.layout);
   const tNav = tokens ? tokens.t.nav : L.nav;
+  const isKeypad = Boolean(d.keypad);
 
   let nav;
   if (d.desk) nav = "floaters";
+  else if (isKeypad) nav = "tabs";
   else if (tNav === "SWEEP") nav = "sweep";
   else if (d.split) nav = "rail";
   else
@@ -291,6 +293,7 @@ export function computeThemeRuntime(state, cf, tokens) {
   return {
     d,
     nav,
+    isKeypad,
     scr,
     sel,
     condPack,

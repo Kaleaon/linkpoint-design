@@ -207,6 +207,7 @@ export default function FloatersDesktop() {
 
   return (
     <div
+      data-floater-workspace="true"
       style={{
         position: "absolute",
         inset: 0,
@@ -330,7 +331,7 @@ export default function FloatersDesktop() {
             >
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: 0, clientY: -10 })}
+                onClick={() => actions.orbitCamera(0, -10)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -373,7 +374,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: 0, clientY: 10 })}
+                onClick={() => actions.orbitCamera(0, 10)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -393,7 +394,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: -15, clientY: 0 })}
+                onClick={() => actions.orbitCamera(-15, 0)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -413,7 +414,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.notify("Camera Reset")}
+                onClick={() => actions.resetCamera()}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||
@@ -433,7 +434,7 @@ export default function FloatersDesktop() {
               </button>
               <button
                 type="button"
-                onClick={() => actions.sceneMove({ clientX: 15, clientY: 0 })}
+                onClick={() => actions.orbitCamera(15, 0)}
                 style={{
                   height:
                     V.touchTargetMinDesktop ||

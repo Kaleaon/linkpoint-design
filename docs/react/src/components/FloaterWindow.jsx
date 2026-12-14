@@ -57,7 +57,7 @@ export default function FloaterWindow({
     <div
       ref={windowRef}
       data-floater-id={floater.id}
-      onMouseDown={() => actions.flFocus(floater.id)}
+      onPointerDown={() => actions.flFocus(floater.id)}
       onFocus={handleFocus}
       onKeyDown={(e) => actions.flMove(floater.id, e)}
       tabIndex={0}
@@ -105,7 +105,7 @@ export default function FloaterWindow({
       }}
     >
       <div
-        onMouseDown={(e) => actions.flDrag(floater.id, e, "move")}
+        onPointerDown={(e) => actions.flDrag(floater.id, e, "move")}
         onDoubleClick={() =>
           actions.dispatchIntent("FLOATER_SHADE", { id: floater.id })
         }
@@ -130,6 +130,7 @@ export default function FloaterWindow({
           letterSpacing: isRetroOs ? ".04em" : ".14em",
           cursor: "move",
           userSelect: "none",
+          touchAction: "none",
         }}
       >
         {isSweepDesk && (
@@ -167,6 +168,7 @@ export default function FloaterWindow({
         </span>
         <KInteractive
           as="button"
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
             actions.dispatchIntent("FLOATER_SHADE", { id: floater.id });
@@ -207,6 +209,7 @@ export default function FloaterWindow({
         </KInteractive>
         <KInteractive
           as="button"
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
             actions.dispatchIntent("FLOATER_MINIMIZE", { id: floater.id });
@@ -247,6 +250,7 @@ export default function FloaterWindow({
         </KInteractive>
         <KInteractive
           as="button"
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
             actions.dispatchIntent("FLOATER_CLOSE", { id: floater.id });
@@ -356,7 +360,7 @@ export default function FloaterWindow({
             </div>
           )}
           <div
-            onMouseDown={(e) => actions.flDrag(floater.id, e, "size")}
+            onPointerDown={(e) => actions.flDrag(floater.id, e, "size")}
             onKeyDown={(e) => actions.flResize(floater.id, e)}
             role="button"
             tabIndex={0}
@@ -367,8 +371,9 @@ export default function FloaterWindow({
               bottom: 0,
               width: "15px",
               height: "15px",
-              zIndex: 2,
+              zIndex: 10,
               cursor: "nwse-resize",
+              touchAction: "none",
               background:
                 "linear-gradient(135deg,transparent 0 52%," +
                 (isActive ? V.pri : V.outv) +

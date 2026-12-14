@@ -61,12 +61,13 @@ describe("FloatersDesktop Inline FloaterWindow Accessibility", () => {
     const chatFloater = screen.getByRole("region", { name: "Local Chat" });
     expect(appRoot.contains(chatFloater)).toBe(true);
     expect(chatFloater.getAttribute("aria-modal")).toBeNull();
-    expect(chatFloater.querySelector(".floater-window-body")).not.toBeNull();
+    const chatBody = chatFloater.querySelector(".floater-window-body");
+    expect(chatBody).not.toBeNull();
+    expect(chatBody.style.minWidth).toBe("0px");
+    expect(chatBody.style.minHeight).toBe("0px");
+    expect(chatBody.style.overflow).toBe("hidden");
     expect(chatFloater.querySelector("#main-content")).not.toBeNull();
-    expect(
-      chatFloater.querySelector(".floater-window-body").style
-        .scrollPaddingBottom
-    ).toBe("40px");
+    expect(chatBody.style.scrollPaddingBottom).toBe("40px");
   });
 
   it("keeps desktop floaters open when Escape is pressed", () => {
