@@ -9312,7 +9312,7 @@
           this.notify("All caches cleared \u2014 assets refetch on demand");
         }
         pin(key) { this.setState(s => ({ pinned: { ...s.pinned, [key]: !s.pinned[key] } })); }
-        cycle(map, key) { const ks = Object.keys(map); this.setState(s => ({ [key]: ks[(ks.indexOf(s[key]) + 1) % ks.length] })); }
+        cycle(map, key) { const ks = Array.isArray(map) ? map : Object.keys(map); this.setState(s => { const cur = key === "layout" ? (LAYOUT_ALIASES[s[key]] || s[key]) : s[key]; return { [key]: ks[(ks.indexOf(cur) + 1) % ks.length] }; }); }
 
         // ---- resident search (openSearch/searchAdd) ----------------------------
         openSearch(from) { this.setState({ searchFrom: from, searchQuery: "", screen: "Search" }); }
