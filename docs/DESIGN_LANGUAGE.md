@@ -5221,3 +5221,58 @@ re-queue any drift. Status at D623: Android on main unshipped, other
 shells mirrored at contract level (Windows local, iOS/macOS/Linux
 remote), live wiring still owed — adoption is **unverified in-app**,
 and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.7 Planet hold pads — named, announced, total release (D625)
+
+Source: Linkpoint-Android PR #574 (planet hold-pad themed/a11y
+guardrails; merge `1f95026f`, on Android main, **not yet in a shipped
+release** at intake), mirrored at contract level in mirror cycle 552
+(Windows local, iOS/macOS remote; Linux judged the substance already
+present from an earlier cycle and took PR #568 spatial audio instead —
+that surface is the next intake item, not folded in here). Before D625
+no planet movement surface existed in either renderer.
+
+What the design now specifies, in both renderers' new PLANET HOLD PADS
+panel (picker LAYOUT PANELS, same floating-panel chrome as PRIM
+GEOMETRY: drag, keyboard nudge, whole-panel clamp, 24px close,
+minimise, closed by default; seat (192,340), flip seat (120,60)):
+
+- **The app's pads and values, unchanged:** eight hold pads in a
+  two-column grid — yaw ±0.03, pitch ±0.02, strafe ±1, forward ±1
+  (BACK/FORWARD) — each pad showing its value, then LEAVE and FLY
+  outlined with JUMP filled (primary/on-primary tokens), all at the
+  44px floor and fully themed (no hardcoded colour anywhere).
+- **Held is a named, announced state, not a pulse:** every pad carries
+  an accessibility label ("Hold yaw left"), `aria-pressed`, and a
+  visible sublabel that flips `hold · −0.03` → `HELD · −0.03` with the
+  fill. The panel status line is a polite, atomic live region that
+  exists before it changes (live-region-controller) and announces the
+  short form — "Held: Yaw left", "Released: Yaw left" — never
+  assertive for routine state. The app's 180ms assistive pulse may
+  ride along as feedback but is never the only signal, and it is
+  suppressed under reduced-motion. Pad labels live in one table so
+  they localise as a set; the mirror legs' hardcoded-English and
+  blank-name/focus-loss defects are not copied — holding never moves
+  or drops focus.
+- **Release is total:** pointer up, pointer leave, pointer cancel,
+  key up (Space/Enter hold, key repeat ignored), blur, minimise,
+  close, and any of LEAVE/FLY/JUMP all release — a pad can never
+  stick held behind a hidden panel or after a cancelled gesture (the
+  mirror legs' pulse finally-cancel race and no-dispose-release
+  defects are not copied). Multiple pads may be held at once; the
+  status line reports the most recent transition.
+- **Drag stands down on pads:** pressing a pad or action never starts
+  a panel drag, and arrow-key nudge stands down while a pad has focus.
+- **Form factors:** the standard 44px panel grammar, so packs,
+  densities and the flip keypad focus walk inherit it; on the flip
+  device the pads are D-pad reachable in grid order.
+
+App follow-up recorded for the mirror loop: verify shipped shells show
+spoken Held/Released per pad with the values above, Leave/Fly outlined
+and Jump filled in theme tokens, release on cancel/blur/dispose (no
+stuck hold), and localised labels from one table; re-queue any drift.
+Status at D625: Android on main unshipped, other shells mirrored at
+contract level, live wiring still owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued for Joe's
+PC/Android run. PR #568 head-tracked spatial audio status surface is
+queued as the next sync intake.

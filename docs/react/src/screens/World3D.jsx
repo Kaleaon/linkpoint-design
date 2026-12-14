@@ -17,6 +17,9 @@ import {
   GEOMETRY_PANEL,
   GEOMETRY_ROWS,
   GEOMETRY_STEPS,
+  HOLD_PADS_PANEL,
+  HOLD_PADS,
+  HOLD_PAD_ACTIONS,
   AREA_SEARCH_PANEL,
   AREA_SEARCH_RESULTS,
   filterAreaSearch,
@@ -2341,6 +2344,109 @@ export default function World3D() {
                         </div>
                       );
                     })}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
+      {/* D625: the PLANET HOLD PADS panel (app-to-design intake, Android
+          PR #574) — 8 hold pads, Leave/Fly outlined, Jump filled; status
+          is a polite atomic live region; release is total. */}
+      {state.holdPadsPanelOpen ? (
+        (() => {
+          const holdPadsDef = DEVICES[state.device]?.keypad
+            ? { x: HOLD_PADS_PANEL.flipX, y: HOLD_PADS_PANEL.flipY }
+            : { x: HOLD_PADS_PANEL.x, y: HOLD_PADS_PANEL.y };
+          const holdPadsPos = state.hudPos[HOLD_PADS_PANEL.id] || holdPadsDef;
+          const chromeBtn = {
+            cursor: "pointer", display: "flex", position: "relative",
+            alignItems: "center", justifyContent: "center",
+            width: "24px", height: "24px", flex: "none",
+          };
+          return (
+            <div
+              data-hold-pads-panel="true"
+              onPointerDown={(e) => {
+                if (e.target.closest && e.target.closest("[data-hold-pad],[role=button]")) return;
+                actions.hudDrag(HOLD_PADS_PANEL.id, e, holdPadsDef);
+              }}
+              onKeyDown={(e) => {
+                if (e.target.closest && e.target.closest("[data-hold-pad]")) return;
+                actions.hudNudge(HOLD_PADS_PANEL.id, e, holdPadsDef);
+              }}
+              tabIndex={0}
+              role="group"
+              aria-label={HOLD_PADS_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute", boxSizing: "border-box",
+                left: holdPadsPos.x + "px", top: holdPadsPos.y + "px",
+                width: HOLD_PADS_PANEL.w + "px",
+                height: state.holdPadsMinimised ? "auto" : HOLD_PADS_PANEL.h + "px",
+                display: "flex", flexDirection: "column", zIndex: 7,
+                background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri,
+                borderRadius: V.rs, boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab", touchAction: "none", userSelect: "none",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" }}>
+                <Icon name="grip-horizontal" size={12} />
+                <span style={{ flex: 1, font: "700 8.5px/1 " + t.font, letterSpacing: ".08em", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+                  {HOLD_PADS_PANEL.name}
+                </span>
+                <KInteractive as="span" label="Minimise panel"
+                  onClick={(e) => { e.stopPropagation(); actions.toggleHoldPadsMinimise(); }}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); actions.toggleHoldPadsMinimise(); } }}
+                  role="button" tabIndex={0} aria-label="Minimise panel" style={chromeBtn}>
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive as="span" label={`Close ${HOLD_PADS_PANEL.name}`}
+                  onClick={(e) => { e.stopPropagation(); actions.toggleHoldPadsPanel(false); }}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); actions.toggleHoldPadsPanel(false); } }}
+                  role="button" tabIndex={0} aria-label="Close panel" style={chromeBtn}>
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.holdPadsMinimised ? (
+                <>
+                  <div data-hold-pad-status="true" role="status" aria-live="polite" aria-atomic="true"
+                    style={{ display: "flex", alignItems: "center", flex: "none", minHeight: "44px", padding: "0 8px", borderBottom: "1px solid " + V.outv, font: "600 11px/1.3 " + t.font, color: V.ink }}>
+                    {state.holdPadStatus}
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", padding: "8px", borderBottom: "1px solid " + V.outv }}>
+                    {HOLD_PADS.map((pad) => {
+                      const held = !!state.holdPadsHeld[pad.id];
+                      const release = () => actions.setHoldPad(pad.id, false);
+                      return (
+                        <span key={pad.id} data-hold-pad={pad.id}
+                          onPointerDown={(e) => { e.stopPropagation(); actions.setHoldPad(pad.id, true); }}
+                          onPointerUp={release} onPointerLeave={release}
+                          onPointerCancel={release} onBlur={release}
+                          onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); actions.setHoldPad(pad.id, true); } }}
+                          onKeyUp={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); release(); } }}
+                          role="button" aria-pressed={held}
+                          aria-label={"Hold " + pad.label.toLowerCase()} tabIndex={0}
+                          style={{ flex: "1 1 44%", minHeight: "44px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px", border: "1px solid " + (held ? V.pri : V.outv), borderRadius: V.rs, cursor: "pointer", background: held ? V.pri : V.surf, color: held ? V.onpri : V.ink, font: "700 11px/1.2 " + t.font, letterSpacing: ".06em" }}>
+                          <span>{pad.name}</span>
+                          <span style={{ font: "400 9px/1.2 " + t.font, color: held ? V.onpri : V.ink2 }}>
+                            {(held ? "HELD · " : "hold · ") + pad.value}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <div style={{ display: "flex", gap: "6px", padding: "8px" }}>
+                    {HOLD_PAD_ACTIONS.map((a) => (
+                      <KInteractive key={a.id} as="span" label={a.label}
+                        onClick={(e) => { e.stopPropagation(); actions.holdPadAction(a.id); }}
+                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); actions.holdPadAction(a.id); } }}
+                        role="button" tabIndex={0} aria-label={a.label}
+                        style={{ flex: 1, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid " + (a.filled ? V.pri : V.outv), borderRadius: V.rs, background: a.filled ? V.pri : "transparent", color: a.filled ? V.onpri : V.ink, font: "700 11px/1 " + t.font, letterSpacing: ".1em" }}>
+                        {a.name}
+                      </KInteractive>
+                    ))}
                   </div>
                 </>
               ) : null}
@@ -5086,6 +5192,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.geometryPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleHoldPadsPanel();
+              }}
+              label={
+                state.holdPadsPanelOpen
+                  ? "Close planet hold pads panel"
+                  : "Open planet hold pads panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.holdPadsPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="gamepad-2"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                PLANET HOLD PADS
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.holdPadsPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
             <KInteractive

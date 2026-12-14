@@ -794,6 +794,41 @@ export const GEOMETRY_ROWS = [
 export const GEOMETRY_SAMPLE = { mirror: true, invert: false, taper: "0.50", shear: "0.00", pathScale: "0.50" };
 export const GEOMETRY_DEFAULTS = { mirror: false, invert: false, taper: "0.00", shear: "0.00", pathScale: "0.00" };
 
+// D625 (app-to-design intake, Android PR #574 planet hold pads, merge
+// 1f95026f, mirrored cycle 552): the PLANET HOLD PADS panel. App values
+// kept (yaw ±0.03, pitch ±0.02, strafe/forward ±1; Leave/Fly outlined,
+// Jump filled); guardrails improved (live-region-controller: polite
+// atomic status region existing before it changes, short Held/Released):
+// every pad named, held is text + fill (never the 180ms pulse alone),
+// release total (up/leave/cancel/key-up/blur/minimise/close) so no pad
+// sticks held. Labels in one table for localisation as a set.
+export const HOLD_PADS_PANEL = {
+  id: "holdPadsPanel",
+  name: "PLANET HOLD PADS",
+  set: "Planet · hold to move",
+  w: 200,
+  h: 344,
+  x: 192,
+  y: 340,
+  flipX: 120,
+  flipY: 60,
+};
+export const HOLD_PADS = [
+  { id: "yawLeft", label: "Yaw left", name: "YAW −", value: "−0.03" },
+  { id: "yawRight", label: "Yaw right", name: "YAW +", value: "+0.03" },
+  { id: "pitchDown", label: "Pitch down", name: "PITCH −", value: "−0.02" },
+  { id: "pitchUp", label: "Pitch up", name: "PITCH +", value: "+0.02" },
+  { id: "strafeLeft", label: "Strafe left", name: "STRAFE −", value: "−1" },
+  { id: "strafeRight", label: "Strafe right", name: "STRAFE +", value: "+1" },
+  { id: "back", label: "Move back", name: "BACK", value: "−1" },
+  { id: "forward", label: "Move forward", name: "FORWARD", value: "+1" },
+];
+export const HOLD_PAD_ACTIONS = [
+  { id: "leave", label: "Leave planet", name: "LEAVE", filled: false },
+  { id: "fly", label: "Fly", name: "FLY", filled: false },
+  { id: "jump", label: "Jump", name: "JUMP", filled: true },
+];
+
 // D266 (A-list item 11, piece 6): the O1 registry's area_search panel
 // (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
 // the five worn HUDs. It searches the region around the avatar: the

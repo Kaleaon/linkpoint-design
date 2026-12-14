@@ -1015,6 +1015,35 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D625: the PLANET HOLD PADS panel (app-to-design intake, Android
+                   PR #574) — 8 hold pads in a 2-col grid, Leave/Fly outlined and
+                   Jump filled; the status line is a polite atomic live region
+                   announcing Held/Released; release is total (up/leave/cancel/
+                   key-up/blur/close), so no pad sticks held. -->
+              <sc-if value="{{ holdPadsPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-hold-pads-panel="true" style="{{ holdPadsPanel.style }}" onPointerDown="{{ holdPadsPanel.down }}" onKeyDown="{{ holdPadsPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ holdPadsPanel.label }}">
+                  <div style="{{ holdPadsPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ holdPadsPanel.name }}</span>
+                    <span onClick="{{ holdPadsPanel.minimise }}" onKeyDown="{{ holdPadsPanel.minimiseKeyDown }}" style="{{ holdPadsPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ holdPadsPanel.hide }}" onKeyDown="{{ holdPadsPanel.hideKeyDown }}" style="{{ holdPadsPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! holdPadsPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div data-hold-pad-status="true" role="status" aria-live="polite" aria-atomic="true" style="display:flex;align-items:center;flex:none;min-height:44px;padding:0 8px;border-bottom:1px solid var(--outv,#365047);font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ holdPadsPanel.status }}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--outv,#365047)">
+                    <sc-for list="{{ holdPadsPanel.pads }}" as="hp" hint-placeholder-count="8">
+                      <span data-hold-pad="{{ hp.id }}" onPointerDown="{{ hp.down }}" onPointerUp="{{ hp.up }}" onPointerLeave="{{ hp.up }}" onPointerCancel="{{ hp.up }}" onBlur="{{ hp.up }}" onKeyDown="{{ hp.keyDown }}" onKeyUp="{{ hp.keyUp }}" role="button" aria-pressed="{{ hp.held }}" aria-label="{{ hp.aria }}" tabindex="0" style="{{ hp.style }}"><span>{{ hp.name }}</span><span style="{{ hp.subStyle }}">{{ hp.sub }}</span></span>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:6px;padding:8px">
+                    <sc-for list="{{ holdPadsPanel.actions }}" as="ha" hint-placeholder-count="3">
+                      <span onClick="{{ ha.pick }}" onKeyDown="{{ ha.pickKeyDown }}" role="button" aria-label="{{ ha.aria }}" tabindex="0" style="{{ ha.style }}">{{ ha.name }}</span>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <!-- D266: the AREA SEARCH panel (registry area_search) — a floating
                    docked-model panel beside the worn HUDs, under the same
                    chrome contract. The search row + filter row stay visible;
@@ -2520,6 +2549,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="box" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ geometryPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ geometryPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ holdPadsPickerRow.pick }}" onKeyDown="{{ holdPadsPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ holdPadsPickerRow.label }}" style="{{ holdPadsPickerRow.rowStyle }}">
+              <i data-lucide="gamepad-2" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ holdPadsPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ holdPadsPickerRow.meta }}</span>
             </div>
             <div onClick="{{ areaSearchPickerRow.pick }}" onKeyDown="{{ areaSearchPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ areaSearchPickerRow.label }}" style="{{ areaSearchPickerRow.rowStyle }}">
               <i data-lucide="search" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
@@ -4318,6 +4352,37 @@ const GEOMETRY_ROWS = [
 const GEOMETRY_SAMPLE = { mirror:true, invert:false, taper:"0.50", shear:"0.00", pathScale:"0.50" };
 const GEOMETRY_DEFAULTS = { mirror:false, invert:false, taper:"0.00", shear:"0.00", pathScale:"0.00" };
 
+// D625 (app-to-design intake, Android PR #574 planet hold pads, merge
+// 1f95026f, mirrored cycle 552): the PLANET HOLD PADS panel — no planet
+// movement surface existed in either renderer. The app's values are kept
+// (yaw ±0.03, pitch ±0.02, strafe/forward ±1; Leave/Fly outlined, Jump
+// filled) and its guardrails improved (live-region-controller: a polite,
+// atomic status region that exists before it changes, short Held/Released
+// announcements, never assertive for routine state): every pad is named,
+// held state is text + fill (never the 180ms assistive pulse alone, and
+// the pulse is a reduced-motion-off effect, not a signal), and release is
+// total — pointer up/leave/cancel, key up, blur, minimise and close all
+// release, so no pad can stick held (the mirror legs' finally-cancel race
+// and no-dispose-release defects are not copied). Labels live in this one
+// table so they can be localised as a set (hardcoded-English defect).
+const HOLD_PADS_PANEL = { id:"holdPadsPanel", name:"PLANET HOLD PADS", set:"Planet \u00b7 hold to move",
+  w:200, h:344, x:192, y:340, flipX:120, flipY:60 };
+const HOLD_PADS = [
+  { id:"yawLeft",     label:"Yaw left",     name:"YAW \u2212",     value:"\u22120.03" },
+  { id:"yawRight",    label:"Yaw right",    name:"YAW +",     value:"+0.03" },
+  { id:"pitchDown",   label:"Pitch down",   name:"PITCH \u2212",   value:"\u22120.02" },
+  { id:"pitchUp",     label:"Pitch up",     name:"PITCH +",   value:"+0.02" },
+  { id:"strafeLeft",  label:"Strafe left",  name:"STRAFE \u2212",  value:"\u22121" },
+  { id:"strafeRight", label:"Strafe right", name:"STRAFE +",  value:"+1" },
+  { id:"back",        label:"Move back",    name:"BACK",      value:"\u22121" },
+  { id:"forward",     label:"Move forward", name:"FORWARD",   value:"+1" },
+];
+const HOLD_PAD_ACTIONS = [
+  { id:"leave", label:"Leave planet", name:"LEAVE", filled:false },
+  { id:"fly",   label:"Fly",          name:"FLY",   filled:false },
+  { id:"jump",  label:"Jump",         name:"JUMP",  filled:true },
+];
+
 // D266 (A-list item 11, piece 6): the O1 registry's area_search panel
 // (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
 // the five worn HUDs. It searches the region around the avatar: the
@@ -4992,6 +5057,8 @@ class Component extends DCLogic {
     // D623: the PRIM GEOMETRY panel — closed by default; position in hudPos
     // under GEOMETRY_PANEL.id; sample sculpt starts mirrored (winding reversed).
     geometryPanelOpen: false, geometry: { ...GEOMETRY_SAMPLE }, geometryMinimised: false,
+    // D625: the PLANET HOLD PADS panel — closed by default; no pad held.
+    holdPadsPanelOpen: false, holdPadsHeld: {}, holdPadStatus: "No pad held", holdPadsMinimised: false,
     // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under AREA_SEARCH_PANEL.id; the
     // query starts empty and the filter on "all", so all 8 sample results show.
@@ -5367,6 +5434,14 @@ class Component extends DCLogic {
   setGeometryFactor(id, val) { if (!GEOMETRY_STEPS[id] || !Number.isFinite(Number(val)) || !GEOMETRY_STEPS[id].includes(val)) return; this.setState(s => ({ geometry: { ...s.geometry, [id]: val } })); }
   setGeometryFlag(id, on) { if (id !== "mirror" && id !== "invert") return; this.setState(s => ({ geometry: { ...s.geometry, [id]: !!on } })); }
   resetGeometry() { this.setState({ geometry: { ...GEOMETRY_DEFAULTS } }); this.notify("Geometry reset to neutral"); }
+
+  // D625: the PLANET HOLD PADS panel — hold/release is one path for pointer
+  // and keyboard; closing or minimising releases everything first, so a
+  // pad can never stick held behind a hidden panel.
+  toggleHoldPadsPanel(force) { this.setState(s => { const open = force !== undefined ? force : !s.holdPadsPanelOpen; return open ? { holdPadsPanelOpen: true } : { holdPadsPanelOpen: false, holdPadsHeld: {}, holdPadStatus: "No pad held" }; }); }
+  setHoldPad(id, on) { const pad = HOLD_PADS.find(p => p.id === id); if (!pad) return; this.setState(s => { if (!!s.holdPadsHeld[id] === !!on) return {}; const held = { ...s.holdPadsHeld }; if (on) held[id] = true; else delete held[id]; return { holdPadsHeld: held, holdPadStatus: (on ? "Held: " : "Released: ") + pad.label }; }); }
+  releaseAllHoldPads() { this.setState(s => Object.keys(s.holdPadsHeld).length ? { holdPadsHeld: {}, holdPadStatus: "Released: all pads" } : {}); }
+  holdPadAction(id) { const a = HOLD_PAD_ACTIONS.find(x => x.id === id); if (!a) return; this.releaseAllHoldPads(); this.setState({ holdPadStatus: a.label }); }
 
   // D266: the AREA SEARCH panel — open/close (explicit value or flip), query,
   // filter, select and teleport. Selecting only marks the row (its name turns
@@ -9727,6 +9802,62 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.geometryPanelOpen ? V.ink : V.ink2 },
     };
+    // D625: the PLANET HOLD PADS panel render — same chrome contract as
+    // GEOMETRY; pads are hold buttons (pointer + Space/Enter, key repeat
+    // ignored), held = filled + "HELD" text, status is the live region.
+    // Drag/nudge stand down when the event starts on a pad or action, so
+    // holding never drags the panel.
+    const holdPadsDef = this.D().keypad ? { x: HOLD_PADS_PANEL.flipX, y: HOLD_PADS_PANEL.flipY } : { x: HOLD_PADS_PANEL.x, y: HOLD_PADS_PANEL.y };
+    const holdPadsPos = s.hudPos[HOLD_PADS_PANEL.id] || holdPadsDef;
+    const holdPadsPanel = s.holdPadsPanelOpen ? {
+      name: HOLD_PADS_PANEL.name,
+      down: (e) => { if (e.target.closest && e.target.closest("[data-hold-pad],[role=button]")) return; this.hudDrag(HOLD_PADS_PANEL.id, e, holdPadsDef); },
+      keyDown: (e) => { if (e.target.closest && e.target.closest("[data-hold-pad]")) return; this.hudNudge(HOLD_PADS_PANEL.id, e, holdPadsDef); },
+      label: HOLD_PADS_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleHoldPadsPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleHoldPadsPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.releaseAllHoldPads(); this.setState(st => ({ holdPadsMinimised: !st.holdPadsMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.releaseAllHoldPads(); this.setState(st => ({ holdPadsMinimised: !st.holdPadsMinimised })); } },
+      minimised: s.holdPadsMinimised,
+      status: s.holdPadStatus,
+      style: { position: "absolute", boxSizing: "border-box", left: holdPadsPos.x + "px", top: holdPadsPos.y + "px", width: HOLD_PADS_PANEL.w + "px",
+        height: s.holdPadsMinimised ? "auto" : HOLD_PADS_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      pads: HOLD_PADS.map(p => { const held = !!s.holdPadsHeld[p.id]; return {
+        id: p.id, name: p.name, held, aria: "Hold " + p.label.toLowerCase(),
+        sub: (held ? "HELD \u00b7 " : "hold \u00b7 ") + p.value,
+        down: (e) => { e.stopPropagation(); this.setHoldPad(p.id, true); },
+        up: () => this.setHoldPad(p.id, false),
+        keyDown: (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); this.setHoldPad(p.id, true); } },
+        keyUp: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setHoldPad(p.id, false); } },
+        style: { flex: "1 1 44%", minHeight: "44px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px",
+          border: "1px solid " + (held ? V.pri : V.outv), borderRadius: V.rs, cursor: "pointer",
+          background: held ? V.pri : V.surf, color: held ? V.onpri : V.ink,
+          font: "700 11px/1.2 var(--font,'JetBrains Mono')", letterSpacing: ".06em" },
+        subStyle: { font: "400 9px/1.2 var(--font,'JetBrains Mono')", color: held ? V.onpri : V.ink2 },
+      }; }),
+      actions: HOLD_PAD_ACTIONS.map(a => ({
+        id: a.id, name: a.name, aria: a.label,
+        pick: (e) => { e.stopPropagation(); this.holdPadAction(a.id); },
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.holdPadAction(a.id); } },
+        style: { flex: 1, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+          border: "1px solid " + (a.filled ? V.pri : V.outv), borderRadius: V.rs,
+          background: a.filled ? V.pri : "transparent", color: a.filled ? V.onpri : V.ink,
+          font: "700 11px/1 var(--font,'JetBrains Mono')", letterSpacing: ".1em" },
+      })),
+    } : null;
+    const holdPadsPickerRow = {
+      name: "PLANET HOLD PADS",
+      meta: s.holdPadsPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.holdPadsPanelOpen ? "Close planet hold pads panel" : "Open planet hold pads panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleHoldPadsPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleHoldPadsPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.holdPadsPanelOpen ? V.ink : V.ink2 },
+    };
     // D266: the AREA SEARCH panel — a floating docked-model panel (registry
     // area_search), rendered beside the worn HUDs under the same chrome
     // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
@@ -11027,7 +11158,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },

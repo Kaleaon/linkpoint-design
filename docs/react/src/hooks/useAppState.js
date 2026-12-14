@@ -17,6 +17,8 @@ import { DEVICES,
   GEOMETRY_SAMPLE,
   GEOMETRY_DEFAULTS,
   GEOMETRY_STEPS,
+  HOLD_PADS,
+  HOLD_PAD_ACTIONS,
   TEXT_MODE_OBJECTS,
   TEXT_MODE_LANDMARKS,
   textModeObjectVerb,
@@ -335,6 +337,11 @@ export function useAppState() {
   const [geometryPanelOpen, setGeometryPanelOpen] = useState(false);
   const [geometry, setGeometry] = useState({ ...GEOMETRY_SAMPLE });
   const [geometryMinimised, setGeometryMinimised] = useState(false);
+  // D625: the PLANET HOLD PADS panel — closed by default; no pad held.
+  const [holdPadsPanelOpen, setHoldPadsPanelOpen] = useState(false);
+  const [holdPadsHeld, setHoldPadsHeld] = useState({});
+  const [holdPadStatus, setHoldPadStatus] = useState("No pad held");
+  const [holdPadsMinimised, setHoldPadsMinimised] = useState(false);
   // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per
   // the registry); its position lives in hudPos under
   // AREA_SEARCH_PANEL.id; the query starts empty and the filter on "all",
@@ -2205,6 +2212,51 @@ export function useAppState() {
   const resetGeometry = useCallback(() => {
     setGeometry({ ...GEOMETRY_DEFAULTS });
   }, []);
+
+  // D625: the PLANET HOLD PADS panel — one hold/release path for pointer
+  // and keyboard; closing/minimising releases everything first.
+  const releaseAllHoldPads = useCallback(() => {
+    setHoldPadsHeld((s) => {
+      if (!Object.keys(s).length) return s;
+      setHoldPadStatus("Released: all pads");
+      return {};
+    });
+  }, []);
+  const toggleHoldPadsPanel = useCallback((force) => {
+    setHoldPadsPanelOpen((s) => {
+      const open = force !== undefined ? force : !s;
+      if (!open) {
+        setHoldPadsHeld({});
+        setHoldPadStatus("No pad held");
+      }
+      return open;
+    });
+  }, []);
+  const toggleHoldPadsMinimise = useCallback(() => {
+    releaseAllHoldPads();
+    setHoldPadsMinimised((s) => !s);
+  }, [releaseAllHoldPads]);
+  const setHoldPad = useCallback((id, on) => {
+    const pad = HOLD_PADS.find((p) => p.id === id);
+    if (!pad) return;
+    setHoldPadsHeld((s) => {
+      if (!!s[id] === !!on) return s;
+      const held = { ...s };
+      if (on) held[id] = true;
+      else delete held[id];
+      setHoldPadStatus((on ? "Held: " : "Released: ") + pad.label);
+      return held;
+    });
+  }, []);
+  const holdPadAction = useCallback(
+    (id) => {
+      const a = HOLD_PAD_ACTIONS.find((x) => x.id === id);
+      if (!a) return;
+      releaseAllHoldPads();
+      setHoldPadStatus(a.label);
+    },
+    [releaseAllHoldPads]
+  );
 
   // D266: the AREA SEARCH panel — open/close (explicit value or flip),
   // minimise, query, filter, select and teleport. Selecting only marks
@@ -4093,6 +4145,10 @@ export function useAppState() {
       geometryPanelOpen,
       geometry,
       geometryMinimised,
+      holdPadsPanelOpen,
+      holdPadsHeld,
+      holdPadStatus,
+      holdPadsMinimised,
       areaSearchPanelOpen,
       areaSearchQuery,
       areaSearchFilter,
@@ -4354,6 +4410,11 @@ export function useAppState() {
       setGeometryFactor,
       setGeometryFlag,
       resetGeometry,
+      toggleHoldPadsPanel,
+      toggleHoldPadsMinimise,
+      setHoldPad,
+      releaseAllHoldPads,
+      holdPadAction,
       toggleMaterialMinimise,
       toggleAreaSearchPanel,
       setAreaSearchQuery,
