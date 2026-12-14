@@ -3,7 +3,9 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const INITIAL_MUTED_AVATARS = [
   {
@@ -73,7 +75,7 @@ const INITIAL_MUTED_SOUNDS = [
 
 export default function MuteList() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, ink } = useTheme();
+  const { V, t, LK } = useTheme();
   const curSub = subView(state, "Mute List") || "AVATARS";
 
   const [avatars, setAvatars] = useState(INITIAL_MUTED_AVATARS);
@@ -132,50 +134,14 @@ export default function MuteList() {
     });
   };
 
-  const actBtn = (primary = false, danger = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : danger ? V.err || "#dc2626" : V.surf2,
-    color: primary
-      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-      : danger
-        ? V.onerr || "var(--onerr, #fff)"
-        : V.ink,
-    border:
-      "1px solid " + (primary ? V.pri : danger ? V.err || "#dc2626" : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   const totalBlocked = avatars.length + objects.length + sounds.length;
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Header Banner */}
-      <div
+      <SurfacePanel
+        accent={V.warn}
         style={{
-          padding: pad,
-          background: V.surf,
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderLeft: bleed ? "4px solid " + (V.warn || "#f59e0b") : undefined,
-          borderRadius: bleed ? 0 : V.rp,
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -224,10 +190,9 @@ export default function MuteList() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
+            primary
             onClick={() => openAddBlockModal(curSub)}
-            style={actBtn(true)}
             aria-label="Add new block rule"
           >
             <Icon name="plus" size={14} />
@@ -239,20 +204,17 @@ export default function MuteList() {
                   ? "OBJECT..."
                   : "SOUND..."}
             </span>
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Filter / Search Bar */}
-      <div
+      <SurfacePanel
+        pad="6px 12px"
         style={{
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          background: V.surf,
-          padding: "6px 12px",
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderRadius: bleed ? 0 : V.rp,
           minHeight: "44px",
         }}
       >
@@ -286,7 +248,7 @@ export default function MuteList() {
             <Icon name="x" size={14} />
           </button>
         )}
-      </div>
+      </SurfacePanel>
 
       {/* AVATARS SUB-VIEW */}
       {curSub === "AVATARS" && (
@@ -294,7 +256,7 @@ export default function MuteList() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           {avatars.length === 0 ? (
@@ -317,13 +279,9 @@ export default function MuteList() {
                   a.uuid.includes(query)
               )
               .map((av) => (
-                <div
+                <SurfacePanel
                   key={av.id}
                   style={{
-                    padding: pad,
-                    background: V.surf,
-                    border: bleed ? "none" : "1px solid " + V.outv,
-                    borderRadius: bleed ? 0 : V.rp,
                     display: "flex",
                     flexDirection: "column",
                     gap: "10px",
@@ -390,15 +348,13 @@ export default function MuteList() {
                       </div>
                     </div>
 
-                    <KInteractive
-                      as="button"
+                    <ActionButton
                       onClick={() => unblockAvatar(av.id, av.name)}
-                      style={actBtn(false, false)}
                       aria-label={`Unmute ${av.name}`}
                     >
                       <Icon name="volume-2" size={13} />
                       <span>UNMUTE</span>
-                    </KInteractive>
+                    </ActionButton>
                   </div>
 
                   {/* Granular Block Flags */}
@@ -440,7 +396,7 @@ export default function MuteList() {
                       </label>
                     ))}
                   </div>
-                </div>
+                </SurfacePanel>
               ))
           )}
         </div>
@@ -452,7 +408,7 @@ export default function MuteList() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           {objects.length === 0 ? (
@@ -475,13 +431,9 @@ export default function MuteList() {
                   o.uuid.includes(query)
               )
               .map((obj) => (
-                <div
+                <SurfacePanel
                   key={obj.id}
                   style={{
-                    padding: pad,
-                    background: V.surf,
-                    border: bleed ? "none" : "1px solid " + V.outv,
-                    borderRadius: bleed ? 0 : V.rp,
                     display: "flex",
                     flexDirection: "column",
                     gap: "8px",
@@ -548,17 +500,15 @@ export default function MuteList() {
                       </div>
                     </div>
 
-                    <KInteractive
-                      as="button"
+                    <ActionButton
                       onClick={() => unblockObject(obj.id, obj.name)}
-                      style={actBtn(false, false)}
                       aria-label={`Unblock ${obj.name}`}
                     >
                       <Icon name="check" size={13} />
                       <span>UNBLOCK</span>
-                    </KInteractive>
+                    </ActionButton>
                   </div>
-                </div>
+                </SurfacePanel>
               ))
           )}
         </div>
@@ -570,7 +520,7 @@ export default function MuteList() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           {sounds.length === 0 ? (
@@ -593,13 +543,9 @@ export default function MuteList() {
                   s.uuid.includes(query)
               )
               .map((snd) => (
-                <div
+                <SurfacePanel
                   key={snd.id}
                   style={{
-                    padding: pad,
-                    background: V.surf,
-                    border: bleed ? "none" : "1px solid " + V.outv,
-                    borderRadius: bleed ? 0 : V.rp,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -650,20 +596,18 @@ export default function MuteList() {
                     </div>
                   </div>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => unblockSound(snd.id, snd.name)}
-                    style={actBtn(false, false)}
                     aria-label={`Unmute sound ${snd.name}`}
                   >
                     <Icon name="volume-2" size={13} />
                     <span>UNMUTE</span>
-                  </KInteractive>
-                </div>
+                  </ActionButton>
+                </SurfacePanel>
               ))
           )}
         </div>
       )}
-    </div>
+    </ScreenContainer>
   );
 }

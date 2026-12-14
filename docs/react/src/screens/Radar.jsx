@@ -4,8 +4,10 @@ import { RADAR_AVATARS, RADAR_OBJECTS, COMPASS } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import ElevationBadge from "../components/ElevationBadge.jsx";
 import KInteractive from "../components/KInteractive.jsx";
-import { panelLook } from "../theme/look.js";
 import RadarScope from "../components/RadarScope.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const bandTone = (V, dm) =>
   dm <= 10 ? V.pri : dm <= 20 ? V.ok : dm <= 100 ? V.info : V.ink2;
@@ -20,32 +22,6 @@ export default function Radar() {
   const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)
     .slice()
     .sort((a, b) => a.distance - b.distance);
-
-  const actChip = (tone) => ({
-    display: "flex",
-    alignItems: "center",
-    minHeight: "44px",
-    padding: "0 13px",
-    cursor: "pointer",
-    font: "600 10px/1 " + t.dfont,
-    letterSpacing: ".12em",
-    borderRadius: V.rs,
-    background: tone ? "transparent" : V.surf2,
-    color: tone || V.ink,
-    border: tone ? "1px solid " + tone : "1px solid " + V.outv,
-    whiteSpace: "nowrap",
-  });
-
-  const rListWrap = {
-    flex: 1,
-    minHeight: 0,
-    overflowY: "auto",
-    display: "flex",
-    flexDirection: "column",
-    gap: bleed ? "4px" : "8px",
-    padding: bleed ? "0" : "0 16px 16px",
-    background: bleed ? V.bg : "transparent",
-  };
 
   return (
     <>
@@ -86,7 +62,12 @@ export default function Radar() {
 
       <RadarScope />
 
-      <div style={rListWrap}>
+      <ScreenContainer
+        style={{
+          background: bleed ? V.bg : "transparent",
+          padding: bleed ? "0" : undefined,
+        }}
+      >
         {rSrc.map((r) => {
           const name = r.name,
             dm = r.distance,
@@ -97,23 +78,12 @@ export default function Radar() {
           const tone = bandTone(V, dm),
             open = state.rOpen === name,
             menu = state.rMenu === name;
-          const acts = (
-            objMode
-              ? ["INSPECT", "TOUCH", "DERENDER", "TRACK"]
-              : ["PROFILE", "IM", "TRACK", "TELEPORT TO", "OFFER TELEPORT"]
-          ).map((label) => ({ label, style: actChip(null) }));
-          const mods = (
-            objMode
-              ? ["RETURN", "MUTE OWNER", "BLOCK", "REPORT"]
-              : ["MUTE", "DERENDER", "FREEZE", "EJECT", "BAN", "REPORT"]
-          ).map((label) => ({ label, style: actChip(V.err) }));
-          const wrap = {
-            ...panelLook(V, LK, 0, open || menu ? tone : undefined),
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-            padding: open || menu ? "0 0 8px" : "0",
-          };
+          const acts = objMode
+            ? ["INSPECT", "TOUCH", "DERENDER", "TRACK"]
+            : ["PROFILE", "IM", "TRACK", "TELEPORT TO", "OFFER TELEPORT"];
+          const mods = objMode
+            ? ["RETURN", "MUTE OWNER", "BLOCK", "REPORT"]
+            : ["MUTE", "DERENDER", "FREEZE", "EJECT", "BAN", "REPORT"];
           const handleAction = (label) => {
             if (objMode) {
               switch (label) {
@@ -136,7 +106,8 @@ export default function Radar() {
             } else {
               switch (label) {
                 case "PROFILE":
-                  actions.openSearch("Radar", "SEARCH");
+                  actions.setChip(name);
+                  actions.setScreen("Profile");
                   break;
                 case "IM":
                   actions.startIm(name);
@@ -145,7 +116,7 @@ export default function Radar() {
                   actions.notify("Tracking avatar: " + name);
                   break;
                 case "TELEPORT TO":
-                  actions.teleportToRegion(name);
+                  actions.teleportToAvatar(name);
                   break;
                 default:
                   actions.notify(label + " — " + name);
@@ -201,7 +172,17 @@ export default function Radar() {
           };
 
           return (
-            <div key={r.id || name} style={wrap}>
+            <SurfacePanel
+              key={r.id || name}
+              pad={0}
+              accent={open || menu ? tone : undefined}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+                padding: open || menu ? "0 0 8px" : "0",
+              }}
+            >
               <KInteractive
                 onClick={() => actions.radarTap(name)}
                 onMouseDown={() => actions.radarHold(name)}
@@ -265,15 +246,14 @@ export default function Radar() {
                     padding: "0 " + pad,
                   }}
                 >
-                  {acts.map((a, i) => (
-                    <KInteractive
+                  {acts.map((label, i) => (
+                    <ActionButton
                       key={i}
-                      onClick={() => handleAction(a.label)}
-                      label={a.label}
-                      style={a.style}
+                      onClick={() => handleAction(label)}
+                      label={label}
                     >
-                      {a.label}
-                    </KInteractive>
+                      {label}
+                    </ActionButton>
                   ))}
                 </div>
               ) : null}
@@ -303,23 +283,23 @@ export default function Radar() {
                       padding: "0 " + pad,
                     }}
                   >
-                    {mods.map((a, i) => (
-                      <KInteractive
+                    {mods.map((label, i) => (
+                      <ActionButton
                         key={i}
-                        onClick={() => handleModeration(a.label)}
-                        label={a.label}
-                        style={a.style}
+                        danger
+                        onClick={() => handleModeration(label)}
+                        label={label}
                       >
-                        {a.label}
-                      </KInteractive>
+                        {label}
+                      </ActionButton>
                     ))}
                   </div>
                 </div>
               ) : null}
-            </div>
+            </SurfacePanel>
           );
         })}
-      </div>
+      </ScreenContainer>
     </>
   );
 }

@@ -1,10 +1,23 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
+
+const isActivationKey = (key) =>
+  key === "Enter" || key === " " || key === "Spacebar";
 
 export const KInteractive = React.forwardRef(function KInteractive(
   {
     as: Component = "button",
     onClick,
     onKeyDown,
+    onKeyUp,
+    onBlur,
+    onMouseDown,
+    onMouseUp,
+    onMouseLeave,
+    onTouchStart,
+    onTouchEnd,
+    onTouchCancel,
+    onPressStart,
+    onPressEnd,
     children,
     label,
     role,
@@ -19,16 +32,119 @@ export const KInteractive = React.forwardRef(function KInteractive(
 ) {
   const isButton = Component === "button";
   const buttonType = isButton ? type || "button" : undefined;
+  const hasPressHold = Boolean(onPressStart || onPressEnd);
+
+  const isPressedRef = useRef(false);
+  const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current) {
+        clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearSuppressTimer = () => {
+    if (suppressTimerRef.current) {
+      clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = null;
+    }
+  };
+
+  const startPress = (e) => {
+    clearSuppressTimer();
+    isPressedRef.current = true;
+    suppressClickRef.current = true;
+    if (onPressStart) onPressStart(e);
+  };
+
+  const endPress = (e) => {
+    if (!isPressedRef.current) return;
+    isPressedRef.current = false;
+    clearSuppressTimer();
+    suppressTimerRef.current = setTimeout(() => {
+      suppressClickRef.current = false;
+      suppressTimerRef.current = null;
+    }, 0);
+    if (onPressEnd) onPressEnd(e);
+  };
 
   const handleKeyDown = (e) => {
     if (disabled) return;
     if (onKeyDown) onKeyDown(e);
-    if (
-      !e.defaultPrevented &&
-      (e.key === "Enter" || e.key === " " || e.key === "Spacebar")
-    ) {
+    if (!e.defaultPrevented && isActivationKey(e.key)) {
       e.preventDefault();
-      if (onClick) onClick(e);
+      if (hasPressHold) {
+        if (!e.repeat) {
+          startPress(e);
+        }
+      } else if (onClick) {
+        onClick(e);
+      }
+    }
+  };
+
+  const handleKeyUp = (e) => {
+    if (disabled && !isPressedRef.current) return;
+    if (onKeyUp) onKeyUp(e);
+    if (hasPressHold && !e.defaultPrevented && isActivationKey(e.key)) {
+      e.preventDefault();
+      endPress(e);
+    }
+  };
+
+  const handleBlur = (e) => {
+    if (onBlur) onBlur(e);
+    if (hasPressHold && isPressedRef.current) {
+      endPress(e);
+    }
+  };
+
+  const handleMouseDown = (e) => {
+    if (disabled) return;
+    if (onMouseDown) onMouseDown(e);
+    if (!e.defaultPrevented && (e.button === undefined || e.button === 0)) {
+      startPress(e);
+    }
+  };
+
+  const handleMouseUp = (e) => {
+    if (disabled && !isPressedRef.current) return;
+    if (onMouseUp) onMouseUp(e);
+    if (!e.defaultPrevented) {
+      endPress(e);
+    }
+  };
+
+  const handleMouseLeave = (e) => {
+    if (onMouseLeave) onMouseLeave(e);
+    if (isPressedRef.current) {
+      endPress(e);
+    }
+  };
+
+  const handleTouchStart = (e) => {
+    if (disabled) return;
+    if (onTouchStart) onTouchStart(e);
+    if (!e.defaultPrevented) {
+      startPress(e);
+    }
+  };
+
+  const handleTouchEnd = (e) => {
+    if (disabled && !isPressedRef.current) return;
+    if (onTouchEnd) onTouchEnd(e);
+    if (!e.defaultPrevented) {
+      endPress(e);
+    }
+  };
+
+  const handleTouchCancel = (e) => {
+    if (onTouchCancel) onTouchCancel(e);
+    if (isPressedRef.current) {
+      endPress(e);
     }
   };
 
@@ -37,11 +153,45 @@ export const KInteractive = React.forwardRef(function KInteractive(
       e.preventDefault();
       return;
     }
-    if (onClick) onClick(e);
+    if (onClick) {
+      onClick(e);
+      return;
+    }
+    if (hasPressHold) {
+      if (suppressClickRef.current) {
+        suppressClickRef.current = false;
+        clearSuppressTimer();
+        return;
+      }
+      if (onPressStart) onPressStart(e);
+      if (onPressEnd) onPressEnd(e);
+    }
   };
 
   const combinedClassName = `k-interactive ${className}`.trim();
   const ariaLabel = label || props["aria-label"];
+
+  const holdProps = hasPressHold
+    ? {
+        onKeyUp: handleKeyUp,
+        onBlur: handleBlur,
+        onMouseDown: handleMouseDown,
+        onMouseUp: handleMouseUp,
+        onMouseLeave: handleMouseLeave,
+        onTouchStart: handleTouchStart,
+        onTouchEnd: handleTouchEnd,
+        onTouchCancel: handleTouchCancel,
+      }
+    : {
+        onKeyUp,
+        onBlur,
+        onMouseDown,
+        onMouseUp,
+        onMouseLeave,
+        onTouchStart,
+        onTouchEnd,
+        onTouchCancel,
+      };
 
   return (
     <Component
@@ -54,6 +204,7 @@ export const KInteractive = React.forwardRef(function KInteractive(
       aria-disabled={disabled ? true : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
+      {...holdProps}
       className={combinedClassName}
       style={style}
       {...props}

@@ -11,6 +11,9 @@ import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
 import { SkeletonCardList } from "../components/Skeletons.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const TABS = [
   { id: "FRIENDS", label: "FRIENDS", icon: "users" },
@@ -25,7 +28,7 @@ const TABS = [
 // to SEARCH) and Chat's "ALL (n)" chip (opens on FRIENDS, see searchFrom).
 export default function Search() {
   const { state, actions } = useApp();
-  const { V, t, headLook, isFloat, isConsole } = useTheme();
+  const { V, t, headLook, isFloat, isConsole, LK } = useTheme();
   const { openThemeStudio } = useShell();
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
@@ -38,39 +41,20 @@ export default function Search() {
 
   const startIm = (name) => actions.startIm(name);
 
-  const imPillStyle = (known) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    height: "30px",
-    padding: "0 12px",
-    borderRadius: V.rs,
-    border: "1px solid " + V.pri,
-    background: known ? V.pri : "transparent",
-    color: known ? V.onpri : V.pri,
-    font: "700 10.5px/1 " + t.font,
-    letterSpacing: ".14em",
-    cursor: "pointer",
-    flex: "none",
-  });
-
   let rows = null;
   let emptyText = "";
 
   if (tab === "FRIENDS") {
     const list = FRIEND_ROWS.filter(([n]) => !q || n.toLowerCase().includes(q));
     rows = list.map(([name, meta, online]) => (
-      <div
+      <SurfacePanel
         key={name}
+        pad="10px 12px"
         onClick={() => startIm(name)}
         style={{
           display: "flex",
           alignItems: "center",
           gap: "10px",
-          padding: "10px 12px",
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
           cursor: "pointer",
         }}
       >
@@ -93,16 +77,24 @@ export default function Search() {
             {meta}
           </div>
         </div>
-        <div
+        <ActionButton
+          compact
+          variant={IM_CHIPS.includes(name) ? "primary" : "default"}
+          label={`IM ${name}`}
           onClick={(e) => {
             e.stopPropagation();
             startIm(name);
           }}
-          style={imPillStyle(IM_CHIPS.includes(name))}
+          style={{
+            height: "30px",
+            padding: "0 12px",
+            letterSpacing: ".14em",
+            flex: "none",
+          }}
         >
           IM
-        </div>
-      </div>
+        </ActionButton>
+      </SurfacePanel>
     ));
     emptyText = q
       ? "> no friends match “" + state.searchQuery + "”"
@@ -114,17 +106,14 @@ export default function Search() {
       .slice()
       .sort((a, b) => a.distance - b.distance);
     rows = list.map((r) => (
-      <div
+      <SurfacePanel
         key={r.id || r.name}
+        pad="10px 12px"
         onClick={() => startIm(r.name)}
         style={{
           display: "flex",
           alignItems: "center",
           gap: "10px",
-          padding: "10px 12px",
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
           cursor: "pointer",
         }}
       >
@@ -162,26 +151,24 @@ export default function Search() {
         >
           {r.distance}m
         </div>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label={`IM ${r.name}`}
+        <ActionButton
+          compact
+          variant={IM_CHIPS.includes(r.name) ? "primary" : "default"}
+          label={`IM ${r.name}`}
           onClick={(e) => {
             e.stopPropagation();
             startIm(r.name);
           }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              e.stopPropagation();
-              startIm(r.name);
-            }
+          style={{
+            height: "30px",
+            padding: "0 12px",
+            letterSpacing: ".14em",
+            flex: "none",
           }}
-          style={imPillStyle(IM_CHIPS.includes(r.name))}
         >
           IM
-        </div>
-      </div>
+        </ActionButton>
+      </SurfacePanel>
     ));
     emptyText = q
       ? "> nobody nearby matches “" + state.searchQuery + "”"
@@ -207,44 +194,20 @@ export default function Search() {
                 name: n,
                 id: n.toLowerCase().replace(/\s+/g, "-").slice(0, 8),
                 label,
+                pillOn,
+                canAdd: !isFriend && !st,
                 pick: !isFriend && !st ? () => actions.searchAdd(n) : () => {},
-                pickKey:
-                  !isFriend && !st
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          actions.searchAdd(n);
-                        }
-                      }
-                    : () => {},
                 ariaLabel: `${label} ${n}`,
-                style: {
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  height: "44px",
-                  padding: "0 12px",
-                  borderRadius: V.rs,
-                  border: "1px solid " + (pillOn ? V.ok : V.pri),
-                  background: pillOn ? "transparent" : V.pri,
-                  color: pillOn ? V.ok : V.onpri,
-                  font: "700 10.5px/1 " + t.font,
-                  letterSpacing: ".14em",
-                  cursor: !isFriend && !st ? "pointer" : "default",
-                },
               };
             });
     rows = results.map((sr) => (
-      <div
+      <SurfacePanel
         key={sr.name}
+        pad="10px 12px"
         style={{
           display: "flex",
           alignItems: "center",
           gap: "10px",
-          padding: "10px 12px",
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
         }}
       >
         <Icon
@@ -266,17 +229,20 @@ export default function Search() {
             resident · {sr.id}
           </div>
         </div>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label={sr.ariaLabel}
+        <ActionButton
+          variant={sr.pillOn ? "default" : "primary"}
+          label={sr.ariaLabel}
           onClick={sr.pick}
-          onKeyDown={sr.pickKey}
-          style={sr.style}
+          style={{
+            padding: "0 12px",
+            letterSpacing: ".14em",
+            cursor: sr.canAdd ? "pointer" : "default",
+            ...(sr.pillOn ? { color: V.ok } : null),
+          }}
         >
           {sr.label}
-        </div>
-      </div>
+        </ActionButton>
+      </SurfacePanel>
     ));
     emptyText =
       q.length < 2
@@ -448,28 +414,21 @@ export default function Search() {
         />
       </div>
 
-      <div
+      <ScreenContainer
         id="search-results-list"
-        style={{
-          flex: 1,
-          minHeight: "300px",
-          overflowY: "auto",
-          padding: "0 16px 16px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-        }}
+        padding="0 16px 16px"
+        gap={LK?.gap ?? "8px"}
+        style={{ minHeight: "300px" }}
       >
         {isLoading || state.asyncQueryState?.search?.status === "loading" ? (
           <SkeletonCardList style={{ minHeight: "300px" }} />
         ) : state.asyncQueryState?.search?.status === "timeout" ||
           state.asyncQueryState?.search?.status === "error" ? (
-          <div
+          <SurfacePanel
+            accent={V.err || "#FF6C6C"}
+            pad="20px 16px"
             style={{
-              border: "1px solid " + (V.err || "#FF6C6C"),
-              borderRadius: V.rs,
               background: V.surf2,
-              padding: "20px 16px",
               textAlign: "center",
               display: "flex",
               flexDirection: "column",
@@ -507,44 +466,25 @@ export default function Search() {
                 Centralized recovery injected.
               </div>
             </div>
-            <div
+            <ActionButton
+              variant="primary"
+              label="Retry Search"
               onClick={() => {
                 actions.runAsyncQuery(
                   "search",
                   () => new Promise((resolve) => setTimeout(resolve, 300))
                 );
               }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.runAsyncQuery(
-                    "search",
-                    () => new Promise((resolve) => setTimeout(resolve, 300))
-                  );
-                }
-              }}
               style={{
                 padding: "0 20px",
-                height: "44px",
-                borderRadius: V.rs,
-                background: V.pri,
-                color: V.onpri,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
                 gap: "6px",
-                font: "700 11px/1 " + t.font,
                 letterSpacing: ".14em",
-                cursor: "pointer",
               }}
-              role="button"
-              aria-label="Retry Search"
-              tabIndex={0}
             >
               <Icon name="refresh-cw" size={14} />
               RETRY SEARCH
-            </div>
-          </div>
+            </ActionButton>
+          </SurfacePanel>
         ) : (
           <>
             {rows}
@@ -562,7 +502,7 @@ export default function Search() {
             ) : null}
           </>
         )}
-      </div>
+      </ScreenContainer>
     </div>
   );
 }
