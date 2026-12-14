@@ -1,0 +1,91 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "metro-magenta",
+    "name": "Metro Magenta",
+    "description": "Windows Phone magenta on pitch black",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": ["metro", "dark", "magenta", "flat"],
+    "createdAt": "2026-12-13T00:00:00.000Z",
+    "updatedAt": "2026-12-13T00:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF6B8A",
+    "onError": "#000000",
+    "errorContainer": "#93000A",
+    "onErrorContainer": "#FFDAD6",
+    "primary": "#FF2E93",
+    "onPrimary": "#000000",
+    "primaryContainer": "#A00040",
+    "onPrimaryContainer": "#FFFFFF",
+    "secondary": "#E86BFF",
+    "onSecondary": "#000000",
+    "secondaryContainer": "#960043",
+    "onSecondaryContainer": "#FFFFFF",
+    "tertiary": "#FF7AD9",
+    "onTertiary": "#000000",
+    "tertiaryContainer": "#FF0273",
+    "onTertiaryContainer": "#000000",
+    "background": "#000000",
+    "onBackground": "#FFFFFF",
+    "surface": "#141414",
+    "onSurface": "#FFFFFF",
+    "surfaceVariant": "#282828",
+    "onSurfaceVariant": "#B3B3B3",
+    "outline": "#C0C0C0",
+    "outlineVariant": "#808080",
+    "scrim": "#000000",
+    "inverseSurface": "#FFFFFF",
+    "inverseOnSurface": "#000000",
+    "inversePrimary": "#A00040"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": false,
+      "elevation": 0,
+      "blur": 0,
+      "color": "#00000000"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 26,
+        "headerStyle": "flat",
+        "cornerStyle": "sharp",
+        "panelRadius": 0,
+        "controlRadius": 0,
+        "borderWidth": 1,
+        "shadow": "none"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.02em",
+        "textTransform": "lowercase",
+        "dropdownRadius": 0,
+        "dropdownShadow": "none"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 0,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 0
+      },
+      "cameraHud": {
+        "panelRadius": 0,
+        "buttonRadius": 0,
+        "shadow": "none"
+      },
+      "sweep": {
+        "elbowWidth": 26,
+        "titleCapRadius": "0px",
+        "accentBand": "primary",
+        "showElbowBar": false
+      }
+    }
+  },
+  "schemaVersion": 2
+}

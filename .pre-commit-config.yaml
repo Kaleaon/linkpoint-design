@@ -54,6 +54,6 @@ repos:
         name: ktheme-style-lint
         entry: python3 scripts/ktheme-style-lint.py
         language: python
-        files: ^docs/react/src/(screens|components)/.*
-        types_or: [javascript, jsx, ts, tsx]
+        files: ^docs/react/src/((screens|components)/.*|.*\.css)$
+        types_or: [javascript, jsx, ts, tsx, css]
         exclude: ^(dist/|node_modules/|build/|ktheme-pr/|.*\.test\.(js|jsx|ts|tsx)$|__tests__/|docs/react/src/theme/|docs/react/src/data/)

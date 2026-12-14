@@ -761,7 +761,7 @@ export const PALETTES = {
       gnd: "#181228",
       gnd2: "#000000",
     },
-    "lcars, Okuda ice blue + pale purple + gold on pure black"
+    "lcars-blue, Okuda ice blue + pale purple + gold on pure black"
   ),
   metro: mkPal(
     "Windows Phone Metro",
@@ -881,7 +881,7 @@ export const PALETTES = {
       gnd: "#1a050d",
       gnd2: "#000000",
     },
-    "windows-phone-metro, Windows Phone magenta on pitch black"
+    "metro-magenta, Windows Phone magenta on pitch black"
   ),
   aero: mkPal(
     "Frutiger Aero",
@@ -889,7 +889,7 @@ export const PALETTES = {
       bg: "#EAF7FF",
       surf: "#F7FCFF",
       surf2: "#DDF1FF",
-      ink: "#14344A",
+      ink: "#173A52",
       ink2: "#34566E",
       muted: "#467393",
       pri: "#12729F",
@@ -2134,8 +2134,7 @@ export const PALETTES = {
 
 // Colour packs grouped by family — 45 packs derived from docs/*.json metadata:
 // DAYLIGHT (darkMode: false), METAL & JEWEL (dark + effects.metallic.enabled),
-// CONSOLE & AMBER (dark non-metallic console/sci-fi + lcars_blue),
-// TERMINAL & NEON (remaining dark non-metallic + metro_magenta).
+// CONSOLE & AMBER (dark non-metallic console/sci-fi), TERMINAL & NEON (remaining dark non-metallic).
 export const FAMILIES = [
   {
     name: "TERMINAL & NEON",

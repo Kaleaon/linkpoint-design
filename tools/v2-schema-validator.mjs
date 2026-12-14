@@ -312,7 +312,7 @@ export function loadVanillaLayouts(docsDir) {
 /**
  * Validates:
  * 1. docs/layout-variations.json against docs/layout-schema.v2.json
- * 2. All 43 palette JSON files in docs/ against docs/palette-schema.v2.json
+ * 2. All 45 palette JSON files in docs/ against docs/palette-schema.v2.json
  * 3. densityProfile parity and strict monotonicity against docs/react/src/theme/layouts.js
  *    and all 14 vanilla docs/*.js files.
  */
@@ -345,7 +345,7 @@ export async function validateV2Contracts(repoRoot) {
     errors.push(`docs/layout-variations.json: ${err}`);
   }
 
-  // 2. Validate all 43 palette JSON files against docs/palette-schema.v2.json
+  // 2. Validate all 45 palette JSON files against docs/palette-schema.v2.json
   const paletteSchemaPath = path.join(docsDir, "palette-schema.v2.json");
   const paletteSchema = JSON.parse(fs.readFileSync(paletteSchemaPath, "utf8"));
   const nonPaletteFiles = new Set([
@@ -364,9 +364,9 @@ export async function validateV2Contracts(repoRoot) {
     )
     .sort();
 
-  if (paletteFiles.length !== 43) {
+  if (paletteFiles.length !== 45) {
     errors.push(
-      `docs/: expected 43 palette JSON files, found ${paletteFiles.length}`
+      `docs/: expected 45 palette JSON files, found ${paletteFiles.length}`
     );
   }
 

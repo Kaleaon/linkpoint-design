@@ -20,13 +20,22 @@ def check_file(filepath):
         print(f"[ktheme-style-lint] Warning: Could not read file {filepath}: {e}")
         return violations
 
+    in_block_comment = False
     for idx, line in enumerate(lines, 1):
         if 'ktheme-ignore' in line or 'ktheme-style-lint-disable' in line:
             continue
 
         stripped = line.strip()
+        if in_block_comment:
+            if '*/' in stripped:
+                in_block_comment = False
+            continue
+        if stripped.startswith('/*'):
+            if '*/' not in stripped[2:]:
+                in_block_comment = True
+            continue
         # Skip pure single-line comment lines
-        if stripped.startswith('//') or stripped.startswith('*') or stripped.startswith('/*'):
+        if stripped.startswith('//') or stripped.startswith('*'):
             continue
 
         # Strip CSS var fallbacks e.g. var(--token, #6CFF9A) and V token fallbacks e.g. V.ok || "#22c55e"

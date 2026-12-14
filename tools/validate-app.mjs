@@ -615,18 +615,9 @@ async function runTestSuite() {
       )
       .sort();
 
-    // Documented mockup-only variants without standalone docs/*.json files
-    // (see docs/DESIGN_SYSTEM_GUIDELINES.md §1 and docs/DESIGN_LANGUAGE.md §3.1)
-    const mockupOnlyPalettes = ["lcars_blue", "metro_magenta"];
-    const expectedPaletteCount =
-      paletteJsonFiles.length + mockupOnlyPalettes.length;
-
-    for (const variantKey of mockupOnlyPalettes) {
-      assert(
-        PALETTES[variantKey],
-        `Documented mockup-only palette "${variantKey}" must be declared in PALETTES`
-      );
-    }
+    // All 45 palettes (including lcars-blue and metro-magenta) are canonical
+    // standalone docs/*.json files (see docs/DESIGN_SYSTEM_GUIDELINES.md §1).
+    const expectedPaletteCount = paletteJsonFiles.length;
 
     const paletteSlugsInRegistry = new Set(
       Object.values(PALETTES)
@@ -647,7 +638,7 @@ async function runTestSuite() {
     assert.strictEqual(
       paletteKeys.length,
       expectedPaletteCount,
-      `PALETTES must contain ${expectedPaletteCount} palettes (${paletteJsonFiles.length} docs/*.json files + ${mockupOnlyPalettes.length} mockup-only variants), found ${paletteKeys.length}`
+      `PALETTES must contain ${expectedPaletteCount} palettes (1:1 with docs/*.json files), found ${paletteKeys.length}`
     );
 
     const m3SurfaceTokens = [
@@ -800,7 +791,7 @@ async function runTestSuite() {
 
     pass(
       "Color Engine & Shared Theme Parity",
-      `Verified luminance, WCAG 2.1 contrast math, 7 M3 surface tokens across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} JSON presets + ${mockupOnlyPalettes.length} mockup-only variants), and shared look helpers`
+      `Verified luminance, WCAG 2.1 contrast math, 7 M3 surface tokens across all ${paletteKeys.length} palettes (${paletteJsonFiles.length} canonical JSON presets), and shared look helpers`
     );
   } catch (err) {
     fail("Color Engine Verification", err);
