@@ -154,9 +154,9 @@ function loadImplementationSources(repoRoot) {
     computeThemeJs: readTextIfExists(
       path.join(repoRoot, "docs/react/src/theme/computeTheme.js")
     ),
-    lookJs: readTextIfExists(
-      path.join(repoRoot, "docs/react/src/theme/look.js")
-    ),
+    lookJs:
+      readTextIfExists(path.join(repoRoot, "docs/shared/look.js")) ||
+      readTextIfExists(path.join(repoRoot, "docs/react/src/theme/look.js")),
     consoleFrameJsx: readTextIfExists(
       path.join(repoRoot, "docs/react/src/components/ConsoleFrame.jsx")
     ),
