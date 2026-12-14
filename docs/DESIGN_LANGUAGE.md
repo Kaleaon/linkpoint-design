@@ -5327,3 +5327,46 @@ when the route hot-swaps; re-queue any drift. Status at D627:
 Android on main unshipped, other shells mirrored at contract level,
 live wiring still owed — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.9 Lit-shader normal ordering + exposure-independent emissive (D629)
+
+Source: Linkpoint-Android PR #546 (merge `7fc0b2a0`, on Android main,
+**not yet in a shipped release** at intake; latest shipped
+v2.0.0.433), mirrored in mirror cycle 554 (all five shells; iOS and
+Linux fixed real shader sources, live wiring owed). Before D629 the
+design's MATERIAL EDITOR said emissive was "no glow" and said nothing
+about normal maps or glow — the opposite of the shipped contract.
+
+What the design now specifies, in the MATERIAL EDITOR panel,
+identical in both renderers (display rows; the state is derived from
+the resolved material, never a toggle that can desync):
+
+- **EMISSIVE — exposure-independent, reaches bloom.** Emissive is
+  written with exposure weight 0.0, so glTF emissive and TE glow are
+  not dimmed by scene exposure and can reach the bloom pass. The row
+  states this in words; glow is never the only cue for the state
+  (beam-glow-states: a glow accent must stay understandable through
+  text when the effect is absent).
+- **NORMAL MAP — applied before lighting, gated.** The gated
+  (> 0.5) linear normal `normalize(rgb*2-1)`, sampled through the TE
+  UV transform, is assigned strictly before `prepareMaterial`, so
+  directional and IBL lighting actually see it; assigning it after
+  (the pre-#546 order) silently ignored it.
+- **GLOW — additive by alpha mode, static mask none.** Glow adds
+  per alpha mode; a static mask contributes no TE glow additive.
+
+Defects not copied: the mirror legs recorded a comment-fakeable
+substring contract test, unguarded `normalize` (NaN on a flat texel),
+no `normalTexture.scale` / Y-flip handling, an all-or-nothing
+exposure weight against differing bloom calibration, and stale
+`.filamat` being undetectable — the design records guarded
+normalisation, scale/Y-flip support and a detectable shader-bundle
+version as the follow-up bar.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show emissive/glow reading exposure-independent, the normal map
+applied before lighting on every lit path, and no TE glow additive
+on a static mask; re-queue any drift. Status at D629: Android on
+main unshipped, other shells mirrored at contract level, live wiring
+still owed — adoption is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.
