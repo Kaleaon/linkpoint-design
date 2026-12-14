@@ -24,6 +24,11 @@ import {
   createTypographyStyle,
 } from "../theme/computeTheme.js";
 import {
+  cardLooks,
+  cardAccentStyle,
+  actionButtonStyle,
+} from "../theme/look.js";
+import {
   ThemeTokensContext,
   ThemeRuntimeContext,
   ThemeProvider,
@@ -204,6 +209,7 @@ describe("Split Theme Context Architecture", () => {
       "modern_glass",
       "material3",
       "cyberpunk",
+      "skeuomorph",
     ];
     const legacyAliases = ["sweep", "tiles", "glass", "rules"];
     const allKeys = [...canonicalLayouts, ...legacyAliases];
@@ -255,7 +261,7 @@ describe("Split Theme Context Architecture", () => {
       if (key === "frutiger_aero" || key === "glass") {
         expect(runtime.nav).toBe("tabs");
         expect(tokens.V.rs).toBe("12px");
-        expect(tokens.LK.card).toBe("soft");
+        expect(tokens.LK.card).toBe("gloss");
       }
       if (key === "art_deco" || key === "rules") {
         expect(tokens.V.rs).toBe("0px");
@@ -279,11 +285,79 @@ describe("Split Theme Context Architecture", () => {
         expect(runtime.nav).toBe("tabs");
       }
       if (key === "modern_glass") {
-        expect(tokens.LK.card).toBe("soft");
+        expect(tokens.LK.card).toBe("frosted");
         expect(tokens.V.rs).toBe("14px");
         expect(runtime.nav).toBe("tabs");
       }
+      if (key === "skeuomorph") {
+        expect(tokens.LK.card).toBe("bevel");
+        expect(tokens.V.rs).toBe("10px");
+        expect(runtime.nav).toBe("tabs");
+      }
     }
+  });
+
+  it("renders distinct bevel, gloss, and frosted card looks with soft aliased to frosted", () => {
+    const V = {
+      surf: "#101A1C",
+      surf2: "#1B2A2D",
+      surfaceContainer: "#142023",
+      surfaceContainerLow: "#101A1C",
+      surfaceContainerHigh: "#1F3034",
+      outv: "#365047",
+      rp: "14px",
+      rs: "12px",
+      ink: "#D7F5E6",
+      pri: "#6CFF9A",
+      onpri: "#03240F",
+      err: "#D37283",
+    };
+    const looks = cardLooks(V, "12px");
+
+    // Skeuomorph bevel: completely opaque, zero backdrop blur
+    expect(looks.bevel).toBeDefined();
+    expect(looks.bevel.backdropFilter).toBeUndefined();
+    expect(looks.bevel.WebkitBackdropFilter).toBeUndefined();
+    expect(looks.bevel.backgroundColor).toBe(V.surfaceContainer);
+    expect(looks.bevel.boxShadow).toContain("inset 0 1px 0");
+
+    // Frutiger Aero gloss: glossy gradient sheen + light translucency
+    expect(looks.gloss).toBeDefined();
+    expect(looks.gloss.backgroundImage).toContain("linear-gradient");
+    expect(looks.gloss.backdropFilter).toContain("blur(6px)");
+
+    // Modern Glass frosted: deep frosted blur, soft aliases frosted
+    expect(looks.frosted).toBeDefined();
+    expect(looks.frosted.backdropFilter).toContain("blur(16px)");
+    expect(looks.soft).toEqual(looks.frosted);
+
+    // Accent styles preserve distinct shadow treatments
+    expect(cardAccentStyle("bevel", V, V.pri).boxShadow).toContain(V.pri);
+    expect(cardAccentStyle("gloss", V, V.pri).boxShadow).toContain(V.pri);
+    expect(cardAccentStyle("frosted", V, V.pri).boxShadow).toContain(V.pri);
+    expect(cardAccentStyle("soft", V, V.pri)).toEqual(
+      cardAccentStyle("frosted", V, V.pri)
+    );
+
+    // Action button styles include tactile bevel and glossy sheen treatments
+    const bevelBtn = actionButtonStyle(
+      V,
+      "Helvetica",
+      { primary: true },
+      "bevel"
+    );
+    expect(bevelBtn.backgroundColor).toBe(V.pri);
+    expect(bevelBtn.backgroundImage).toContain("linear-gradient");
+    expect(bevelBtn.backdropFilter).toBeUndefined();
+
+    const glossBtn = actionButtonStyle(
+      V,
+      "Nunito Sans",
+      { primary: true },
+      "gloss"
+    );
+    expect(glossBtn.backgroundColor).toBe(V.pri);
+    expect(glossBtn.backgroundImage).toContain("linear-gradient");
   });
 
   it("verifies isSweepDesk desktop adaptation on both lcars and sweep keys", () => {

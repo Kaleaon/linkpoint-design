@@ -19,11 +19,13 @@ const LIQUID_GLASS_PALETTES = ["liquid_glass", "liquid_glass_dark"];
 
 export default function BottomTabs({ children, style }) {
   const { state, actions } = useApp();
-  const { V, t, nav, immersive } = useTheme();
+  const { V, t, LK, nav, immersive } = useTheme();
   if (nav !== "tabs" || immersive) return null;
   const items = NAV_ALL.filter((n) => TABS_NAV_IDS.includes(n.id));
 
-  const activeIndex = items.findIndex((n) => navActive(state.screen, n.id));
+  const activeIndex = items.findIndex((n) =>
+    navActive(state.screen, n.id, TABS_NAV_IDS)
+  );
 
   const handleSelect = (index) => {
     if (items[index]) {
@@ -42,6 +44,10 @@ export default function BottomTabs({ children, style }) {
   // Retro OS taskbar/tabs: authentic directional 3D bevels (raised when inactive,
   // inverted inset when active/pressed) with modernized >=64px ergonomic hit targets.
   const isRetroOs = state.layout === "retro_os";
+  // Skeuomorph tactile beveled bar (opaque, zero backdrop blur)
+  const isBevel = state.layout === "skeuomorph" || LK?.card === "bevel";
+  // Frutiger Aero glossy bar (upper-half sheen + light translucency)
+  const isGloss = state.layout === "frutiger_aero" || LK?.card === "gloss";
 
   return (
     <nav
@@ -49,13 +55,13 @@ export default function BottomTabs({ children, style }) {
       style={{
         flex: "none",
         display: "flex",
-        background: isPipboy ? V.surf2 : V.surf,
+        backgroundColor: isPipboy || isBevel ? V.surf2 || V.surf : V.surf,
         ...(isCapsuleTabs
           ? {
               // Inset floating capsule: pill ends, 12px off the frame edges
               // (the layout's own 12px gap), a full 1px outline instead of
               // the flat bar's top rule, the theme's 20px blur, and the
-              // layout's soft-card lift + specular edge so it reads as
+              // layout's frosted-card lift + specular edge so it reads as
               // floating glass.
               border: "1px solid " + V.outv,
               borderRadius: "999px",
@@ -87,14 +93,43 @@ export default function BottomTabs({ children, style }) {
                   paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
                 }
-              : {
-                  borderTop: "1px solid " + V.outv,
-                  paddingTop: "6px",
-                  paddingRight: "0px",
-                  paddingLeft: "0px",
-                  paddingBottom:
-                    "calc(10px + env(safe-area-inset-bottom, 0px))",
-                }),
+              : isBevel
+                ? {
+                    borderTop: "1px solid " + V.outv,
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.14) 100%)",
+                    paddingTop: "6px",
+                    paddingRight: "6px",
+                    paddingLeft: "6px",
+                    paddingBottom:
+                      "calc(10px + env(safe-area-inset-bottom, 0px))",
+                    boxShadow:
+                      "inset 0 1px 0 rgba(255,255,255,.32), 0 -2px 6px rgba(0,0,0,.22)",
+                  }
+                : isGloss
+                  ? {
+                      borderTop:
+                        "1px solid " + (V.outv || "rgba(255,255,255,.28)"),
+                      backgroundImage:
+                        "linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.04) 48%, rgba(0,0,0,.04) 100%)",
+                      paddingTop: "6px",
+                      paddingRight: "4px",
+                      paddingLeft: "4px",
+                      paddingBottom:
+                        "calc(10px + env(safe-area-inset-bottom, 0px))",
+                      backdropFilter: "blur(6px) saturate(130%)",
+                      WebkitBackdropFilter: "blur(6px) saturate(130%)",
+                      boxShadow:
+                        "inset 0 1px 0 rgba(255,255,255,.55), 0 -2px 10px rgba(0,0,0,.16)",
+                    }
+                  : {
+                      borderTop: "1px solid " + V.outv,
+                      paddingTop: "6px",
+                      paddingRight: "0px",
+                      paddingLeft: "0px",
+                      paddingBottom:
+                        "calc(10px + env(safe-area-inset-bottom, 0px))",
+                    }),
         ...style,
       }}
     >
@@ -110,11 +145,15 @@ export default function BottomTabs({ children, style }) {
             flex: 1,
             minHeight: "64px",
             display: "flex",
-            gap: isPipboy ? "6px" : isRetroOs ? "4px" : undefined,
+            gap: isPipboy
+              ? "6px"
+              : isRetroOs || isBevel || isGloss
+                ? "4px"
+                : undefined,
           }}
         >
           {items.map((n, index) => {
-            const active = navActive(state.screen, n.id);
+            const active = navActive(state.screen, n.id, TABS_NAV_IDS);
             return (
               <Tab
                 key={n.id}
@@ -129,7 +168,7 @@ export default function BottomTabs({ children, style }) {
                   minHeight: "64px",
                   padding: isPipboy
                     ? "9px 2px 7px"
-                    : isRetroOs
+                    : isRetroOs || isBevel || isGloss
                       ? "8px 4px"
                       : "8px 0",
                   cursor: "pointer",
@@ -155,7 +194,34 @@ export default function BottomTabs({ children, style }) {
                           color: active ? V.onpriC : V.ink,
                           ...(active ? retroBevelInset() : retroBevelRaised()),
                         }
-                      : null),
+                      : isBevel
+                        ? {
+                            borderRadius: V.navr || "8px",
+                            border: active
+                              ? "1px solid " + V.outv
+                              : "1px solid transparent",
+                            backgroundColor: active ? V.priC : "transparent",
+                            backgroundImage: active
+                              ? "linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(255,255,255,.08) 100%)"
+                              : undefined,
+                            color: active ? V.onpriC : V.ink2,
+                            boxShadow: active
+                              ? "inset 0 2px 4px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.25)"
+                              : undefined,
+                          }
+                        : isGloss
+                          ? {
+                              borderRadius: V.navr || "12px",
+                              backgroundColor: active ? V.priC : "transparent",
+                              backgroundImage: active
+                                ? "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.04) 52%, rgba(0,0,0,.04) 100%)"
+                                : undefined,
+                              color: active ? V.onpriC : V.ink2,
+                              boxShadow: active
+                                ? "inset 0 1px 0 rgba(255,255,255,.60), 0 2px 6px rgba(0,0,0,.16)"
+                                : undefined,
+                            }
+                          : null),
                 }}
               >
                 <Icon name={n.icon} size={22} />

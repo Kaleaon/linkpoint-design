@@ -42,6 +42,17 @@
     "inversePrimary": "#856D34"
   },
   "effects": {
+    "metallic": {
+      "enabled": true,
+      "variant": "GOLD",
+      "gradient": {
+        "base": "#D4AF37",
+        "highlight": "#FFD700",
+        "shadow": "#856D34",
+        "shimmer": "#FFF8DC"
+      },
+      "intensity": 0.8
+    },
     "shadows": {
       "enabled": true,
       "elevation": 3,

@@ -42,6 +42,17 @@
     "inversePrimary": "#0369A1"
   },
   "effects": {
+    "metallic": {
+      "enabled": true,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#878681",
+        "highlight": "#BDBBB8",
+        "shadow": "#4A4A48",
+        "shimmer": "#D0CFCC"
+      },
+      "intensity": 0.7
+    },
     "shadows": {
       "enabled": true,
       "elevation": 3,

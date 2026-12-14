@@ -2,7 +2,7 @@ import { useContext, useRef, useState } from "react";
 import { ratio } from "../theme/color.js";
 import { AppContext } from "../context/AppContext.jsx";
 import { EDITABLE_THEME_TOKENS } from "../theme/customTheme.js";
-import { PALETTES } from "../theme/palettes.js";
+import { FAMILIES, PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
 import {
   LAYOUTS,
@@ -168,29 +168,43 @@ function AppThemeStudio({ app, open: controlledOpen, onClose }) {
               {studioTab === "PALETTES" && (
                 <section className="theme-preset-section">
                   <h2>Colour palettes</h2>
-                  <div className="theme-palette-grid">
-                    {Object.entries(PALETTES).map(([key, palette]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className={
-                          state.palette === key
-                            ? "theme-palette-active"
-                            : undefined
-                        }
-                        onClick={() => actions.setPalette?.(key)}
-                        aria-pressed={state.palette === key}
-                      >
-                        <span
-                          className="theme-palette-swatch"
-                          aria-hidden="true"
-                        >
-                          <i style={{ background: palette.c.bg }} />
-                          <i style={{ background: palette.c.surf }} />
-                          <i style={{ background: palette.c.pri }} />
-                        </span>
-                        <span>{palette.name}</span>
-                      </button>
+                  <div className="theme-palette-families">
+                    {FAMILIES.map((family) => (
+                      <div key={family.name} className="theme-palette-family">
+                        <h3 className="theme-palette-family-heading">
+                          {family.name}
+                        </h3>
+                        <div className="theme-palette-grid">
+                          {family.keys
+                            .filter((key) => PALETTES[key])
+                            .map((key) => {
+                              const palette = PALETTES[key];
+                              return (
+                                <button
+                                  key={key}
+                                  type="button"
+                                  className={
+                                    state.palette === key
+                                      ? "theme-palette-active"
+                                      : undefined
+                                  }
+                                  onClick={() => actions.setPalette?.(key)}
+                                  aria-pressed={state.palette === key}
+                                >
+                                  <span
+                                    className="theme-palette-swatch"
+                                    aria-hidden="true"
+                                  >
+                                    <i style={{ background: palette.c.bg }} />
+                                    <i style={{ background: palette.c.surf }} />
+                                    <i style={{ background: palette.c.pri }} />
+                                  </span>
+                                  <span>{palette.name}</span>
+                                </button>
+                              );
+                            })}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </section>

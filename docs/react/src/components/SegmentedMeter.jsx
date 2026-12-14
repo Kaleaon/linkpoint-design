@@ -32,10 +32,18 @@ export default function SegmentedMeter({
   const activeCount = Math.round(ratio * segments);
 
   const blockBg = inactiveColor || V.surf2 || "rgba(255,255,255,0.08)";
-  const blockRadius =
-    LK?.card === "cap" || LK?.card === "flat" || LK?.card === "chamfer"
+  const isPill =
+    LK?.card === "gloss" ||
+    LK?.card === "frosted" ||
+    LK?.card === "soft" ||
+    V.rs === "999px";
+  const blockRadius = isPill
+    ? "999px"
+    : LK?.card === "cap" || LK?.card === "flat" || LK?.card === "chamfer"
       ? "0px"
-      : "1px";
+      : LK?.card === "bevel"
+        ? "2px"
+        : "1px";
 
   const defaultReadout = `${safeVal.toLocaleString()} / ${safeMax.toLocaleString()} (${percent}%)`;
   const readoutText = readoutFormat
