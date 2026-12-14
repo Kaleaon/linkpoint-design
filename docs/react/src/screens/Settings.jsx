@@ -539,7 +539,10 @@ export default function Settings() {
                   onChange={() => actions.toggleSetting("skyIbl")}
                   style={{ accentColor: V.pri, cursor: "pointer" }}
                 />
-                <span>Atmospheric / Dynamic Sky Lighting</span>
+                <span>
+                  Atmospheric / Dynamic Sky Lighting — horizon-faded sun/moon
+                  discs, sky tone-mapped once, fullbright stays fullbright
+                </span>
               </label>
 
               <label

@@ -5416,3 +5416,64 @@ at D631: Android on main unshipped, other shells mirrored at
 contract level (Linux flag-blocked), live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.11 Sky discs, fullbright and render-path recovery (D633)
+
+Source: Linkpoint-Android PR #554 (merge `32e5b083`, substantive
+`ce2f72d6`, on Android main, **not yet in a shipped release** at
+intake; latest shipped v2.0.0.434 predates it), mirrored in mirror
+cycle 558 (Windows local, iOS/macOS/Linux pushed, live wiring owed).
+Before D633 the design's only sky sentence was the Atmospheric /
+dynamic sky lighting toggle copy; it said nothing about horizon
+behaviour, tone mapping, fullbright, or what happens when the GPU
+context dies. The 3d-sky-background skill's rules are the lens:
+visible sky, environment lighting and direct sun are three
+responsibilities, tone mapping happens once at the final stage, and
+the horizon never shows a hard edge.
+
+What the design now specifies:
+
+- **HORIZON — discs fade, never clip.** Sun and moon discs (and
+  their halos) are gated by a smooth horizon mask: as a disc sinks
+  to the horizon it fades into the haze instead of slicing through
+  terrain or water with a hard edge. The disc the user sees and
+  the directional light that lights the scene share one sun
+  direction — shadows never disagree with the visible sun.
+- **TONE MAPPING — exactly once.** The sky is rendered raw-linear
+  into the offscreen HDR path and tone-mapped a single time with
+  the rest of the scene at the final stage; on the direct path it
+  arrives already tone-mapped. No path double-maps the sky (the
+  washed-out / double-exposed look), and exposure changes move sky
+  and scene together.
+- **FULLBRIGHT — stays fullbright.** A face the creator marked
+  fullbright (PBR, emissive or KHR) renders at its authored colour
+  regardless of sun, shadow or exposure — emissive is added after
+  the lighting mix, not dimmed by it. Turning atmospheric lighting
+  off must never make a fullbright sign go dark.
+- **RENDER PATH — probe, degrade, recover quietly.** Offscreen
+  precision is probed per device (HDR float, then packed float,
+  then plain 8-bit; depth likewise) and the best working format is
+  used — the user sees the same scene, never a format error. If
+  the GPU context is lost, handles are dropped without deleting
+  into the dead context, recreated and reattached, and rendering
+  resumes in place: no restart, no lost session, no black screen
+  left behind. Each view (main, reflection, preview) carries its
+  own camera pose; one view's camera never leaks into another.
+
+Defects not copied: the mirror legs recorded source-text-only
+contract tests, error classification that can collapse distinct
+failures or stall silently, and unbounded context-loss recreation
+— the design records behaviour-level tests, a surfaced status when
+recovery gives up, and a bounded retry with backoff as the
+follow-up bar.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+fade sun/moon discs at the horizon with shadows agreeing, tone-map
+the sky exactly once on both paths, keep fullbright faces at
+authored colour under every exposure, degrade offscreen precision
+without a visible error, and recover from context loss in place
+within a bounded retry; re-queue any drift. Status at D633:
+Android on main unshipped, other shells mirrored at contract level
+(Windows local-only), live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains queued
+for Joe's PC/Android run.
