@@ -93,6 +93,108 @@ test("FloatersDesktop control button target sizes meet target requirements", () 
       /height:\s*(V\.touchTargetMinDesktop|"24px"|"var\(--ktheme-touch-target-min-desktop,\s*24px\)")/g
     ) || []
   ).length;
-  expect(width24Matches).toBeGreaterThanOrEqual(3);
-  expect(height24Matches).toBeGreaterThanOrEqual(3);
+  expect(width24Matches).toBeGreaterThanOrEqual(4);
+  expect(height24Matches).toBeGreaterThanOrEqual(4);
+});
+
+test("KInteractive enforces shared 24px minimum target contract with inline opt-out", () => {
+  const componentContent = fs.readFileSync(
+    path.join(__dirname, "KInteractive.jsx"),
+    "utf8"
+  );
+  const cssContent = fs.readFileSync(
+    path.join(__dirname, "..", "index.css"),
+    "utf8"
+  );
+
+  // KInteractive accepts targetSize and emits data-target-size="inline" when opted in
+  expect(componentContent).toMatch(/targetSize/);
+  expect(componentContent).toMatch(
+    /data-target-size=\{targetSize === "inline" \? "inline" : undefined\}/
+  );
+
+  // Technique C42 CSS rule binds min-width and min-height to --ktheme-touch-target-min-desktop (24px)
+  expect(cssContent).toMatch(
+    /button\.k-interactive:not\(\[data-target-size="inline"\]\),\s*\[role="button"\]\.k-interactive:not\(\[data-target-size="inline"\]\)\s*\{[^}]*min-width:\s*var\(--ktheme-touch-target-min-desktop,\s*24px\);[^}]*min-height:\s*var\(--ktheme-touch-target-min-desktop,\s*24px\);/s
+  );
+});
+
+test("FloaterWindow resize handles use 24px KInteractive with 15px corner indicator", () => {
+  const fileContent = fs.readFileSync(
+    path.join(__dirname, "FloaterWindow.jsx"),
+    "utf8"
+  );
+
+  // Resize handle uses KInteractive rather than a raw 15x15px div
+  expect(fileContent).toMatch(
+    /<KInteractive[\s\S]*?onPointerDown=\{\(e\) => actions\.flDrag\(floater\.id, e, "size"\)\}[\s\S]*?onKeyDown=\{\(e\) => actions\.flResize\(floater\.id, e\)\}[\s\S]*?aria-label=\{`Resize \$\{floater\.title\} window — arrow keys resize it`\}/
+  );
+  expect(fileContent).not.toMatch(/width:\s*"15px",\s*height:\s*"15px"/);
+  expect(fileContent).toMatch(/backgroundSize:\s*"15px 15px"/);
+  expect(fileContent).toMatch(/backgroundPosition:\s*"right bottom"/);
+});
+
+test("Chat LandmarkCard and LureCard actions use ActionButton with 24px minimum height", () => {
+  const fileContent = fs.readFileSync(
+    path.join(__dirname, "..", "screens", "Chat.jsx"),
+    "utf8"
+  );
+
+  expect(fileContent).toMatch(
+    /import\s+ActionButton\s+from\s+"\.\.\/components\/ActionButton\.jsx"/
+  );
+
+  const landmarkSection = fileContent.slice(
+    fileContent.indexOf("function LandmarkCard"),
+    fileContent.indexOf("function LureCard")
+  );
+  const lureSection = fileContent.slice(
+    fileContent.indexOf("function LureCard"),
+    fileContent.indexOf("export default function Chat")
+  );
+
+  expect(landmarkSection).not.toMatch(/<button\b/);
+  expect(lureSection).not.toMatch(/<button\b/);
+  expect((landmarkSection.match(/<ActionButton\b/g) || []).length).toBe(3);
+  expect((lureSection.match(/<ActionButton\b/g) || []).length).toBe(2);
+  expect(
+    (landmarkSection.match(/minHeight:\s*V\.touchTargetMinDesktop/g) || [])
+      .length
+  ).toBe(3);
+  expect(
+    (lureSection.match(/minHeight:\s*V\.touchTargetMinDesktop/g) || []).length
+  ).toBe(2);
+});
+
+test("World3D enforces camera strip overlay clearance and 24px HUD Close panel button", () => {
+  const fileContent = fs.readFileSync(
+    path.join(__dirname, "..", "screens", "World3D.jsx"),
+    "utf8"
+  );
+  const cssContent = fs.readFileSync(
+    path.join(__dirname, "..", "index.css"),
+    "utf8"
+  );
+
+  // Camera strip clears the always-visible VirtualJoystick and altitude column
+  expect(fileContent).toMatch(/bottom:\s*"214px"/);
+
+  // Worn-HUD Close panel is upgraded from span to a 24x24px KInteractive button
+  const closePanelBlock = fileContent.slice(
+    fileContent.lastIndexOf(
+      "<KInteractive",
+      fileContent.indexOf('aria-label="Close panel"')
+    ),
+    fileContent.indexOf(
+      "</KInteractive>",
+      fileContent.indexOf('aria-label="Close panel"')
+    )
+  );
+  expect(closePanelBlock).toMatch(/as="button"/);
+  expect(closePanelBlock).not.toMatch(/as="span"/);
+  expect(closePanelBlock).toMatch(/width:\s*V\.touchTargetMinDesktop/);
+  expect(closePanelBlock).toMatch(/height:\s*V\.touchTargetMinDesktop/);
+
+  // 3D avatar targets retain .world-pick::after 44px hit halo
+  expect(cssContent).toMatch(/\.world-pick::after\s*\{/);
 });

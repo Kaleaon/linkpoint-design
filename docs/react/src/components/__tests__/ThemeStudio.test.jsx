@@ -566,6 +566,77 @@ describe("ThemeStudio refactored shell, tablist, contrast audit, layouts, and ho
   });
 });
 
+describe("ThemeStudio grouped palette families", () => {
+  it("renders all four family headings and groups light and metallic palettes accurately", () => {
+    const setPalette = vi.fn();
+    const contextValue = {
+      state: { customTheme: mockTheme, palette: "ink" },
+      actions: {
+        importTheme: vi.fn().mockResolvedValue(true),
+        resetTheme: vi.fn(),
+        saveTheme: vi.fn(),
+        shareTheme: vi.fn(),
+        downloadTheme: vi.fn(),
+        renameTheme: vi.fn(),
+        setThemeColor: vi.fn(),
+        setPalette,
+      },
+    };
+
+    render(
+      <AppContext.Provider value={contextValue}>
+        <ThemeStudio open={true} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "PALETTES" }));
+
+    const familyHeadings = screen
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(familyHeadings).toEqual([
+      "TERMINAL & NEON",
+      "CONSOLE & AMBER",
+      "METAL & JEWEL",
+      "DAYLIGHT",
+    ]);
+
+    const daylightGroup = screen
+      .getByRole("heading", { level: 3, name: "DAYLIGHT" })
+      .closest(".theme-palette-family");
+    expect(daylightGroup).not.toBeNull();
+    expect(daylightGroup.querySelectorAll("button")).toHaveLength(11);
+    expect(daylightGroup.textContent).toContain("Retro OS");
+    expect(daylightGroup.textContent).toContain("Cassette Futurism");
+
+    const metalGroup = screen
+      .getByRole("heading", { level: 3, name: "METAL & JEWEL" })
+      .closest(".theme-palette-family");
+    expect(metalGroup).not.toBeNull();
+    expect(metalGroup.querySelectorAll("button")).toHaveLength(17);
+    for (const expectedName of [
+      "Linkpoint Cobalt",
+      "Linkpoint Gold",
+      "Forest Copper",
+      "Midnight Amber",
+      "Obsidian Crimson",
+      "Royal Bronze",
+      "Neo-Noir Neon",
+      "Slate Cyan",
+    ]) {
+      expect(metalGroup.textContent).toContain(expectedName);
+    }
+
+    const inkBtn = screen.getByRole("button", { name: "Ink Terminal" });
+    expect(inkBtn.getAttribute("aria-pressed")).toBe("true");
+
+    const cobaltBtn = screen.getByRole("button", { name: "Linkpoint Cobalt" });
+    expect(cobaltBtn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(cobaltBtn);
+    expect(setPalette).toHaveBeenCalledWith("cobalt");
+  });
+});
+
 describe("ThemeStudio LAYOUTS tab", () => {
   function renderStudioOnLayoutsTab({ layout = "terminal", open } = {}) {
     const setLayout = vi.fn();

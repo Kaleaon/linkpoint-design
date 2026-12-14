@@ -2,7 +2,8 @@ import { useState, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
+import { navActive } from "../theme/look.js";
 import { HUDS, TARGETS, CSUB, subView, setSub } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
@@ -434,7 +435,7 @@ export default function World3D() {
               </KInteractive>
             </div>
             {NAV_ALL.map((n) => {
-              const active = state.screen === n.id;
+              const active = navActive(state.screen, n.id, NAV_ALL_IDS);
               return (
                 <KInteractive
                   key={n.id}
@@ -633,7 +634,7 @@ export default function World3D() {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: "196px",
+          bottom: "214px",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -647,6 +648,10 @@ export default function World3D() {
               onClick={() => setSub(actions, "3D View", label)}
               label={label}
               style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: V.touchTargetMinDesktop,
                 padding: "6px 12px",
                 borderRadius: V.rs,
                 cursor: "pointer",
@@ -743,6 +748,10 @@ export default function World3D() {
                   }}
                   label={`Camera ${cp}`}
                   style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minHeight: V.touchTargetMinDesktop,
                     padding: "6px 10px",
                     background: on ? V.priC : V.surf,
                     border: "1px solid " + (on ? V.pri : V.outv),
@@ -792,7 +801,7 @@ export default function World3D() {
                 display: "flex",
                 alignItems: "center",
                 gap: "5px",
-                padding: "4px 5px",
+                padding: "2px 4px",
                 background: V.pri,
                 color: V.onpri,
               }}
@@ -811,8 +820,9 @@ export default function World3D() {
                 {h.name}
               </span>
               <KInteractive
-                as="span"
+                as="button"
                 label={`Close ${h.name}`}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   actions.toggleHud(h.id);
@@ -824,12 +834,19 @@ export default function World3D() {
                     actions.toggleHud(h.id);
                   }
                 }}
-                role="button"
-                tabIndex={0}
                 aria-label="Close panel"
                 style={{
+                  width:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  height:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  flex: "none",
                   cursor: "pointer",
                   display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   position: "relative",
                 }}
               >
