@@ -2676,7 +2676,31 @@ export function useAppState() {
     );
   }, []);
 
+  const invProtectedReason = useCallback(() => {
+    // D657 (Android PR #609): present-but-disabled with spoken reason;
+    // restore wins COF∩Trash; unknown fails closed.
+    const items =
+      invItems ||
+      INVENTORY_SOURCE.map(([name, icon, depth, parent]) => ({ name, parent }));
+    const parents = invSelected.map((name) => {
+      const it = items.find((x) => x.name === name);
+      return it ? it.parent : null;
+    });
+    if (parents.includes(null))
+      return "Unknown item — action blocked until it resolves";
+    if (parents.includes("Trash"))
+      return "In Trash — restore before use; a resolved link in Trash loses use actions";
+    if (parents.includes("Current Outfit"))
+      return "Current Outfit is protected — Properties / Take Off stay available";
+    return "";
+  }, [invSelected, invItems]);
+
   const invWearSelected = useCallback(() => {
+    const prot = invProtectedReason();
+    if (invSelected.length > 0 && prot) {
+      notify(prot);
+      return;
+    }
     // D616 capability intersection (Android PR #356): refuse, keep the
     // selection, and say why when a non-wearable item is included.
     const items = invItems || INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({ name, parent }));
@@ -2693,7 +2717,7 @@ export function useAppState() {
     }
     setInvSelected([]);
     setInvSelectMode(false);
-  }, [notify, invSelected, invItems]);
+  }, [notify, invSelected, invItems, invProtectedReason]);
 
   // D639 (Android PR #508 intake): SHARE is the single give entry; it
   // opens the recipient picker sheet instead of toast-only copy.
@@ -2739,8 +2763,13 @@ export function useAppState() {
   }, [notify, invGiveUuid, invGiveTo]);
 
   const invOpenMoveModal = useCallback(() => {
+    const prot = invProtectedReason();
+    if (prot) {
+      notify(prot);
+      return;
+    }
     setInvMoveModal(true);
-  }, []);
+  }, [invProtectedReason, notify]);
 
   const invCloseMoveModal = useCallback(() => {
     setInvMoveModal(false);
@@ -2776,6 +2805,11 @@ export function useAppState() {
   );
 
   const invDeleteSelected = useCallback(() => {
+    const prot = invProtectedReason();
+    if (prot) {
+      notify(prot);
+      return;
+    }
     setInvSelected((sel) => {
       const count = sel.length;
       if (count > 0) {
@@ -2793,7 +2827,7 @@ export function useAppState() {
       return [];
     });
     setInvSelectMode(false);
-  }, [notify]);
+  }, [notify, invProtectedReason]);
 
   const toggleOfflineGrid = useCallback(() => {
     setOfflineRunning((r) => {

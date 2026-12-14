@@ -126,8 +126,24 @@ export default function Inventory() {
   // D616 (Android PR #356): Trash is a protected destination — bulk move
   // never offers it; TRASH is its own action. Lost & Found likewise.
   const targetFolders = INVENTORY_FOLDERS.filter(
-    (f) => f !== "Inventory" && f !== "Trash"
+    (f) =>
+      f !== "Inventory" &&
+      f !== "Trash" &&
+      f !== "Current Outfit" &&
+      f !== "Lost & Found"
   );
+  // D657 (Android PR #609): present-but-disabled with spoken reason.
+  const protectedParents = (state.invSelected || []).map((name) => {
+    const it = all.find((x) => x.name === name);
+    return it ? it.parent : null;
+  });
+  const protectedReason = protectedParents.includes(null)
+    ? "Unknown item — action blocked until it resolves"
+    : protectedParents.includes("Trash")
+      ? "In Trash — restore before use; a resolved link in Trash loses use actions"
+      : protectedParents.includes("Current Outfit")
+        ? "Current Outfit is protected — Properties / Take Off stay available"
+        : "";
   // Capability intersection: WEAR only when every selected item is wearable.
   const selectedItems = all.filter((n) => n.isSelected);
   const wearable =
@@ -513,6 +529,17 @@ export default function Inventory() {
               CANCEL
             </span>
           </div>
+          {protectedReason && (
+            <span
+              role="status"
+              style={{
+                font: "600 10px/1.5 " + t.font,
+                color: V.ink2,
+              }}
+            >
+              PROTECTED · {protectedReason}
+            </span>
+          )}
           <div style={{ display: "flex", gap: "8px" }}>
             <div
               onClick={actions.invWearSelected}
@@ -522,21 +549,22 @@ export default function Inventory() {
                   actions.invWearSelected();
                 }
               }}
-              aria-disabled={!wearable}
+              aria-disabled={!wearable || !!protectedReason}
               style={{
                 flex: 1,
                 height: "44px",
                 borderRadius: V.rs,
-                background: wearable ? V.pri : V.surf2,
-                color: wearable ? V.onpri : V.ink2,
-                opacity: wearable ? 1 : 0.72,
+                background: wearable && !protectedReason ? V.pri : V.surf2,
+                color: wearable && !protectedReason ? V.onpri : V.ink2,
+                opacity: wearable && !protectedReason ? 1 : 0.72,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
                 font: "700 11px/1 " + t.font,
                 letterSpacing: ".1em",
-                cursor: wearable ? "pointer" : "not-allowed",
+                cursor:
+                  wearable && !protectedReason ? "pointer" : "not-allowed",
               }}
               role="button"
               tabIndex={0}
@@ -579,6 +607,7 @@ export default function Inventory() {
                   actions.invOpenMoveModal();
                 }
               }}
+              aria-disabled={!!protectedReason}
               style={{
                 flex: 1,
                 height: "44px",
@@ -586,13 +615,14 @@ export default function Inventory() {
                 borderRadius: V.rs,
                 background: V.surf,
                 color: V.ink,
+                opacity: protectedReason ? 0.72 : 1,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
                 font: "700 11px/1 " + t.font,
                 letterSpacing: ".1em",
-                cursor: "pointer",
+                cursor: protectedReason ? "not-allowed" : "pointer",
               }}
               role="button"
               tabIndex={0}
@@ -607,19 +637,23 @@ export default function Inventory() {
                   actions.invDeleteSelected();
                 }
               }}
+              aria-disabled={!!protectedReason}
               style={{
                 flex: 1,
                 height: "44px",
                 borderRadius: V.rs,
-                background: V.err || "#FF6C6C",
-                color: V.onerr || "var(--onerr, #fff)",
+                background: protectedReason ? V.surf2 : V.err || "#FF6C6C",
+                color: protectedReason
+                  ? V.ink2
+                  : V.onerr || "var(--onerr, #fff)",
+                opacity: protectedReason ? 0.72 : 1,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
                 font: "700 11px/1 " + t.font,
                 letterSpacing: ".1em",
-                cursor: "pointer",
+                cursor: protectedReason ? "not-allowed" : "pointer",
               }}
               role="button"
               tabIndex={0}

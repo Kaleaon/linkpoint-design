@@ -641,21 +641,27 @@ export const INVENTORY_SOURCE = [
   ["Body Parts", "user", 1, "Inventory", "v4"],
   ["Ruth Classic Mesh", "user", 2, "Body Parts", "", ["worn"]],
   ["Shape — Nyx v4", "user", 2, "Body Parts", "", ["worn"]],
+  ["Current Outfit", "shirt", 1, "Inventory", "v6"],
+  ["Urban Jacket (link)", "link", 2, "Current Outfit", "", ["worn"]],
   ["Landmarks", "map-pin", 1, "Inventory", "v12"],
   ["Bay City — Hollywood", "map-pin", 2, "Landmarks", "", ["recent"]],
   ["Textures", "image", 1, "Inventory", "v31"],
   ["Brass Panel 512", "image", 2, "Textures", "", ["recent"]],
   ["Scripts", "file-code", 1, "Inventory", "v7"],
+  ["Lost & Found", "package-search", 1, "Inventory", "v1"],
   ["Trash", "trash-2", 1, "Inventory", "v2"],
+  ["Old Lamp (link)", "link", 2, "Trash", ""],
 ];
 export const INVENTORY_FOLDERS = [
   "Inventory",
   "Objects",
   "Clothing",
   "Body Parts",
+  "Current Outfit",
   "Landmarks",
   "Textures",
   "Scripts",
+  "Lost & Found",
   "Trash",
 ];
 export const INVENTORY_RECENTS = [

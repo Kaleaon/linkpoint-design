@@ -6014,3 +6014,42 @@ Retry affordance; re-queue any drift. Status at D655: Android
 PR #523 mirrored at contract level (Windows local-only), live
 wiring still owed — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.23 COF / Trash protected folders — present-but-disabled, spoken reason (D657)
+
+Source: Android PR #609 (COF/Trash inventory guards), mirrored at
+contract level in mirror cycle 579 (Windows local-only,
+iOS/macOS/Linux pushed, live wiring owed). The ui-a11y lens: a
+guarded action must not vanish or rely on colour alone — it stays
+present, focusable, `aria-disabled`, and explains itself. Before
+D657 neither renderer had a Current Outfit or Lost & Found folder
+at all, and TRASH / MOVE TO… acted on any selection unchecked.
+
+What the design now specifies, identical in both renderers:
+
+- **Protected folders exist in the tree.** Current Outfit (with a
+  worn link leaf), Lost & Found and Trash (with a link leaf) render
+  as system folders; none of the three is ever a move destination.
+- **Present-but-disabled with a spoken reason.** Selecting a COF
+  link disables WEAR / MOVE TO… / TRASH (0.72 dock-dim, surf2,
+  `aria-disabled`, still focusable at 44px); a `role="status"` line
+  in the bulk bar reads "PROTECTED · Current Outfit is protected —
+  Properties / Take Off stay available", and tapping a disabled
+  action repeats that reason instead of acting. Properties and
+  Take Off are never guarded away.
+- **Trash loses use actions; restore wins.** A resolved link in
+  Trash is not wearable/movable/trashable again — the reason says
+  restore first. An item in both Current Outfit and Trash resolves
+  to the Trash/restore state, never to COF use actions.
+- **Unknown fails closed.** A selected item that does not resolve
+  blocks the guarded actions with its own reason until it resolves;
+  it is never treated as an ordinary item.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show COF/Trash guards present-but-disabled with spoken reason,
+Properties/Take Off kept, resolved-link-in-Trash without use
+actions, restore winning COF∩Trash, and fail-closed unknown items;
+re-queue any drift. Status at D657: Android PR #609 mirrored at
+contract level (Windows local-only), live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

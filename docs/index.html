@@ -1415,11 +1415,12 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <span style="font:700 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);letter-spacing:.12em">{{ invSelectedCount }} SELECTED</span>
                   <span onClick="{{ invSelectToggle }}" onKeyDown="{{ invSelectToggleKeyDown }}" style="font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 8px" role="button" tabindex="0">CANCEL</span>
                 </div>
+                <sc-if value="{{ invProtected }}"><span role="status" style="font:600 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">PROTECTED · {{ invProtectedReason }}</span></sc-if>
                 <div style="display:flex;gap:8px">
                   <div onClick="{{ invWearBtn }}" onKeyDown="{{ invWearBtnKeyDown }}" style="{{ invWearStyle }}" role="button" tabindex="0" aria-disabled="{{ invWearDisabled }}"><i data-lucide="shirt" style="width:16px;height:16px"></i>WEAR</div>
                   <div onClick="{{ invShareBtn }}" onKeyDown="{{ invShareBtnKeyDown }}" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink,#D7F5E6);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="share-2" style="width:16px;height:16px"></i>SHARE</div>
-                  <div onClick="{{ invMoveBtn }}" onKeyDown="{{ invMoveBtnKeyDown }}" style="flex:1;height:44px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink,#D7F5E6);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="folder-input" style="width:16px;height:16px"></i>MOVE TO…</div>
-                  <div onClick="{{ invDeleteBtn }}" onKeyDown="{{ invDeleteBtnKeyDown }}" style="flex:1;height:44px;border-radius:var(--rs,4px);background:var(--err,#FF6C6C);color:var(--onerr,#FFFFFF);display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0"><i data-lucide="trash-2" style="width:16px;height:16px"></i>TRASH</div>
+                  <div onClick="{{ invMoveBtn }}" onKeyDown="{{ invMoveBtnKeyDown }}" style="{{ invMoveStyle }}" role="button" tabindex="0" aria-disabled="{{ invProtected }}"><i data-lucide="folder-input" style="width:16px;height:16px"></i>MOVE TO…</div>
+                  <div onClick="{{ invDeleteBtn }}" onKeyDown="{{ invDeleteBtnKeyDown }}" style="{{ invDeleteStyle }}" role="button" tabindex="0" aria-disabled="{{ invProtected }}"><i data-lucide="trash-2" style="width:16px;height:16px"></i>TRASH</div>
                 </div>
               </div>
             </sc-if>
@@ -6938,12 +6939,16 @@ class Component extends DCLogic {
       { name: "Body Parts", icon: "user", depth: 1, parent: "Inventory", ver: "v4" },
       { name: "Ruth Classic Mesh", icon: "user", depth: 2, parent: "Body Parts", ver: "", tags: ["worn"] },
       { name: "Shape — Nyx v4", icon: "user", depth: 2, parent: "Body Parts", ver: "", tags: ["worn"] },
+      { name: "Current Outfit", icon: "shirt", depth: 1, parent: "Inventory", ver: "v6" },
+      { name: "Urban Jacket (link)", icon: "link", depth: 2, parent: "Current Outfit", ver: "", tags: ["worn"] },
       { name: "Landmarks", icon: "map-pin", depth: 1, parent: "Inventory", ver: "v12" },
       { name: "Bay City — Hollywood", icon: "map-pin", depth: 2, parent: "Landmarks", ver: "", tags: ["recent"] },
       { name: "Textures", icon: "image", depth: 1, parent: "Inventory", ver: "v31" },
       { name: "Brass Panel 512", icon: "image", depth: 2, parent: "Textures", ver: "", tags: ["recent"] },
       { name: "Scripts", icon: "file-code", depth: 1, parent: "Inventory", ver: "v7" },
+      { name: "Lost & Found", icon: "package-search", depth: 1, parent: "Inventory", ver: "v1" },
       { name: "Trash", icon: "trash-2", depth: 1, parent: "Inventory", ver: "v2" },
+      { name: "Old Lamp (link)", icon: "link", depth: 2, parent: "Trash", ver: "" },
     ];
   }
   toggleInvSelectMode() {
@@ -6978,8 +6983,23 @@ class Component extends DCLogic {
       return it && (it.parent === "Clothing" || it.parent === "Body Parts");
     });
   }
+  invProtectedReason() {
+    // D657 (Android PR #609 intake): COF/Trash guards are present-but-
+    // disabled with a spoken reason, never hidden. Restore wins when an
+    // item sits in both Current Outfit and Trash; unknown items fail
+    // closed. Properties / Take Off stay available for COF links.
+    const sel = this.state.invSelected || [];
+    const items = this.getInvItems();
+    const parents = sel.map(name => { const it = items.find(x => x.name === name); return it ? it.parent : null; });
+    if (parents.includes(null)) return "Unknown item — action blocked until it resolves";
+    if (parents.includes("Trash")) return "In Trash — restore before use; a resolved link in Trash loses use actions";
+    if (parents.includes("Current Outfit")) return "Current Outfit is protected — Properties / Take Off stay available";
+    return "";
+  }
   invWearSelected() {
     const count = (this.state.invSelected || []).length;
+    const prot = this.invProtectedReason();
+    if (count > 0 && prot) { this.notify(prot); return; }
     if (count > 0 && !this.invWearableSelected()) {
       this.notify("WEAR needs clothing / body parts only — deselect the rest");
       return;
@@ -7015,6 +7035,8 @@ class Component extends DCLogic {
     this.invGiveTo(uuid);
   }
   invOpenMoveModal() {
+    const prot = this.invProtectedReason();
+    if (prot) { this.notify(prot); return; }
     this.setState({ invMoveModal: true });
   }
   invCloseMoveModal() {
@@ -7033,6 +7055,8 @@ class Component extends DCLogic {
     }
   }
   invDeleteSelected() {
+    const prot = this.invProtectedReason();
+    if (prot) { this.notify(prot); return; }
     const sel = this.state.invSelected || [];
     const count = sel.length;
     if (count > 0) {
@@ -8172,7 +8196,7 @@ class Component extends DCLogic {
     // The tree gained leaves under Clothing and Body Parts so the WORN sub-view
     // has something to list: the 5th field tags an item `worn`, `recent` or both.
     const rawInv = this.getInvItems();
-    const kids = ["Inventory", "Objects", "Clothing", "Body Parts", "Landmarks", "Textures", "Scripts", "Trash"];
+    const kids = ["Inventory", "Objects", "Clothing", "Body Parts", "Current Outfit", "Landmarks", "Textures", "Scripts", "Lost & Found", "Trash"];
     const invTree = rawInv.map(item => {
       const { name, icon, depth, parent, ver, tags } = item;
       const isFolder = kids.includes(name);
@@ -11688,14 +11712,28 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
       invSelectToggleStyle: { width: "44px", height: "44px", border: "1px solid " + (s.invSelectMode ? V.pri : V.outv),
         borderRadius: V.rs, display: "flex", alignItems: "center", justifyContent: "center",
         color: s.invSelectMode ? V.onpri : V.pri, background: s.invSelectMode ? V.pri : "transparent", cursor: "pointer" },
-      invWearDisabled: !this.invWearableSelected(),
-      invWearStyle: { flex: 1, height: "44px", borderRadius: V.rs,
-        background: this.invWearableSelected() ? V.pri : V.surf2,
-        color: this.invWearableSelected() ? V.onpri : V.ink2,
+      invProtected: !!this.invProtectedReason(),
+      invProtectedReason: this.invProtectedReason(),
+      invMoveStyle: { flex: 1, height: "44px", border: "1px solid " + V.outv, borderRadius: V.rs,
+        background: V.surf, color: V.ink, display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+        font: "700 11px/1 " + t.font, letterSpacing: ".1em",
+        cursor: this.invProtectedReason() ? "not-allowed" : "pointer",
+        opacity: this.invProtectedReason() ? 0.72 : 1 },
+      invDeleteStyle: { flex: 1, height: "44px", borderRadius: V.rs,
+        background: this.invProtectedReason() ? V.surf2 : V.err,
+        color: this.invProtectedReason() ? V.ink2 : V.onerr,
         display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
         font: "700 11px/1 " + t.font, letterSpacing: ".1em",
-        cursor: this.invWearableSelected() ? "pointer" : "not-allowed",
-        opacity: this.invWearableSelected() ? 1 : 0.72 },
+        cursor: this.invProtectedReason() ? "not-allowed" : "pointer",
+        opacity: this.invProtectedReason() ? 0.72 : 1 },
+      invWearDisabled: !this.invWearableSelected() || !!this.invProtectedReason(),
+      invWearStyle: { flex: 1, height: "44px", borderRadius: V.rs,
+        background: this.invWearableSelected() && !this.invProtectedReason() ? V.pri : V.surf2,
+        color: this.invWearableSelected() && !this.invProtectedReason() ? V.onpri : V.ink2,
+        display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+        font: "700 11px/1 " + t.font, letterSpacing: ".1em",
+        cursor: this.invWearableSelected() && !this.invProtectedReason() ? "pointer" : "not-allowed",
+        opacity: this.invWearableSelected() && !this.invProtectedReason() ? 1 : 0.72 },
       invWearBtn: () => this.invWearSelected(),
       invShareBtn: () => this.invShareSelected(),
       invShareBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invShareSelected(); } },
