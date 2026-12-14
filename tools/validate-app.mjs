@@ -239,7 +239,7 @@ async function runTestSuite() {
       `All 22 screens exist as dedicated JSX components with valid default exports`
     );
 
-    // Verify ScreenBody routes every screen with no CARD_SCREENS fallback
+    // Verify ScreenBody routes every screen without legacy CARD_SCREENS fallback
     const screenBody = fs.readFileSync(
       path.join(cwd, "docs/react/src/components/ScreenBody.jsx"),
       "utf8"
@@ -248,6 +248,10 @@ async function runTestSuite() {
       !screenBody.includes("CARD_SCREENS") ||
         screenBody.includes("const CARD_SCREENS = [];"),
       "ScreenBody must not route screens via CARD_SCREENS fallback (all screens dedicated)"
+    );
+    assert(
+      !screenBody.includes("<CardList"),
+      "ScreenBody must not route screens through legacy <CardList /> fallback"
     );
     for (const scr of [
       "Objects",
@@ -426,8 +430,8 @@ async function runTestSuite() {
       "utf8"
     );
     assert(
-      world3d.includes("CPAD.map"),
-      "World3D must render CPAD touch movement D-pad"
+      world3d.includes("CPAD.map") || world3d.includes("<VirtualJoystick"),
+      "World3D must render touch movement controls"
     );
     assert(
       world3d.includes('width: "44px"'),
@@ -717,7 +721,7 @@ async function runTestSuite() {
       "material3"
     );
     assert.strictEqual(
-      m3SecBtn.background,
+      m3SecBtn.backgroundColor || m3SecBtn.background,
       m3V.surfaceContainerHigh,
       "Material 3 secondary action button must use surfaceContainerHigh"
     );

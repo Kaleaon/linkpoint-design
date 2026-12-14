@@ -30,10 +30,11 @@ import Notices from "../screens/Notices.jsx";
 import Settings from "../screens/Settings.jsx";
 import Cache from "../screens/Cache.jsx";
 import Diagnostics from "../screens/Diagnostics.jsx";
+import MoreHub from "../screens/MoreHub.jsx";
 
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
-// -> chips -> the 22 screens' bodies), plus the split-view detail pane that
-// sits beside it on tablet/foldable devices.
+// -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
+// pane that sits beside it on tablet/foldable devices.
 export default function ScreenBody() {
   const { state, actions } = useApp();
   const { V } = useTheme();
@@ -131,6 +132,7 @@ export default function ScreenBody() {
               {!isLoading && norm && scr === "Diagnostics" && <Diagnostics />}
               {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
               {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
+              {!isLoading && norm && scr === "More" && <MoreHub />}
               {scr === "Login" && <Login />}
               {norm && scr === "Search" && <Search />}
               {!norm && <StateBlock />}

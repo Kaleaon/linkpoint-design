@@ -6,7 +6,7 @@ import net from "node:net";
 import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
 
@@ -704,29 +704,450 @@ async function taskUnitTests() {
   return success;
 }
 
+// Derive canonical palette family deterministically from Ktheme JSON metadata.
+function derivePaletteFamilyFromJson(paletteJson) {
+  if (paletteJson.darkMode === false) {
+    return "DAYLIGHT";
+  }
+  if (paletteJson.effects?.metallic?.enabled === true) {
+    return "METAL & JEWEL";
+  }
+  const tags = new Set(
+    (paletteJson.metadata?.tags || []).map((t) => String(t).toLowerCase())
+  );
+  if (tags.has("sci-fi") || tags.has("console") || tags.has("lcars")) {
+    return "CONSOLE & AMBER";
+  }
+  return "TERMINAL & NEON";
+}
+
+function parseIndexHtmlFamilies(htmlContent) {
+  const match = htmlContent.match(
+    /const\s+FAMILIES\s*=\s*(\[[\s\S]*?\n\s*\]);/
+  );
+  if (!match) {
+    return {
+      error: "Could not locate `const FAMILIES = [...]` in docs/index.html.",
+    };
+  }
+  try {
+    const families = new Function(`return (${match[1]});`)();
+    if (!Array.isArray(families)) {
+      return { error: "`FAMILIES` in docs/index.html is not an array." };
+    }
+    return { families };
+  } catch (err) {
+    return {
+      error: `Failed to parse FAMILIES in docs/index.html: ${err.message}`,
+    };
+  }
+}
+
+function parseGuidelinesFamilies(mdContent) {
+  const startIdx = mdContent.indexOf("## 1. Unified Color Palettes");
+  const endIdx = mdContent.indexOf("## 2.", startIdx === -1 ? 0 : startIdx);
+  if (startIdx === -1) {
+    return {
+      error:
+        "Could not locate `## 1. Unified Color Palettes` in docs/DESIGN_SYSTEM_GUIDELINES.md.",
+    };
+  }
+  const section =
+    endIdx === -1
+      ? mdContent.slice(startIdx)
+      : mdContent.slice(startIdx, endIdx);
+  const families = new Map();
+  let currentFamily = null;
+  for (const line of section.split(/\r?\n/)) {
+    const headingMatch = line.match(/^\d+\.\s+\*\*([^*]+)\*\*/);
+    if (headingMatch) {
+      currentFamily = headingMatch[1].trim();
+      families.set(currentFamily, []);
+      continue;
+    }
+    if (currentFamily) {
+      const itemMatch = line.match(/^\s*-\s+`([a-z0-9-]+)`\s+\(/);
+      if (itemMatch) {
+        families.get(currentFamily).push(itemMatch[1]);
+      }
+    }
+  }
+  return { families };
+}
+
+function parseDesignLanguageFamilies(mdContent) {
+  const startIdx = mdContent.indexOf("## 3. Palette Families");
+  const endIdx = mdContent.indexOf("### 3.1", startIdx === -1 ? 0 : startIdx);
+  if (startIdx === -1) {
+    return {
+      error:
+        "Could not locate `## 3. Palette Families` in docs/DESIGN_LANGUAGE.md.",
+    };
+  }
+  const section =
+    endIdx === -1
+      ? mdContent.slice(startIdx)
+      : mdContent.slice(startIdx, endIdx);
+  const families = new Map();
+  const declaredCounts = new Map();
+  for (const line of section.split(/\r?\n/)) {
+    const familyMatch = line.match(
+      /^\d+\.\s+\*\*([^*]+)\*\*\s+\((\d+)\):\s*(.+)$/
+    );
+    if (!familyMatch) continue;
+    const familyName = familyMatch[1].trim();
+    const declaredCount = parseInt(familyMatch[2], 10);
+    const body = familyMatch[3];
+    const ids = [];
+    for (const entryMatch of body.matchAll(
+      /`([a-z0-9-]+)`\s*→\s*`([a-z0-9_]+)`/g
+    )) {
+      ids.push(entryMatch[1]);
+    }
+    families.set(familyName, ids);
+    declaredCounts.set(familyName, declaredCount);
+  }
+  return { families, declaredCounts };
+}
+
+async function verifyDesignPaletteCatalogParity() {
+  const docsDir = path.join(cwd, "docs");
+  const palettesJsPath = path.join(cwd, "docs/react/src/theme/palettes.js");
+  if (!fs.existsSync(docsDir) || !fs.existsSync(palettesJsPath)) {
+    return { applicable: false, ok: true };
+  }
+
+  const errors = [];
+  const jsonFiles = fs
+    .readdirSync(docsDir)
+    .filter(
+      (f) =>
+        f.endsWith(".json") &&
+        !f.includes("schema") &&
+        f !== "layout-variations.json"
+    )
+    .sort();
+
+  const jsonById = new Map();
+  const expectedFamilyById = new Map();
+  const expectedIdsByFamily = new Map([
+    ["TERMINAL & NEON", new Set()],
+    ["CONSOLE & AMBER", new Set()],
+    ["METAL & JEWEL", new Set()],
+    ["DAYLIGHT", new Set()],
+  ]);
+
+  for (const file of jsonFiles) {
+    const filePath = path.join(docsDir, file);
+    let data;
+    try {
+      data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    } catch (err) {
+      errors.push(`docs/${file}: Invalid JSON (${err.message})`);
+      continue;
+    }
+    const id = data?.metadata?.id;
+    if (!id) {
+      errors.push(`docs/${file}: Missing metadata.id`);
+      continue;
+    }
+    if (typeof data.darkMode !== "boolean") {
+      errors.push(`docs/${file}: darkMode must be a boolean`);
+      continue;
+    }
+    const metallicEnabled = data.effects?.metallic?.enabled === true;
+    const tags = (data.metadata?.tags || []).map((t) =>
+      String(t).toLowerCase()
+    );
+    if (tags.includes("metallic") && !metallicEnabled) {
+      errors.push(
+        `docs/${file}: Carries "metallic" tag in metadata.tags while effects.metallic.enabled is not true`
+      );
+    }
+
+    const derivedFamily = derivePaletteFamilyFromJson(data);
+    jsonById.set(id, data);
+    expectedFamilyById.set(id, derivedFamily);
+    expectedIdsByFamily.get(derivedFamily).add(id);
+  }
+
+  // 1. Validate docs/react/src/theme/palettes.js
+  const palettesModule = await import(pathToFileURL(palettesJsPath).href);
+  const { PALETTES, FAMILIES } = palettesModule;
+  const runtimeKeyToJsonId = new Map();
+  for (const [key, pal] of Object.entries(PALETTES)) {
+    const jsonId = pal?.note ? pal.note.split(",")[0].trim() : null;
+    if (!jsonId || !jsonById.has(jsonId)) {
+      errors.push(
+        `docs/react/src/theme/palettes.js: Runtime key "${key}" references unknown JSON id "${jsonId}"`
+      );
+    } else {
+      runtimeKeyToJsonId.set(key, jsonId);
+    }
+  }
+
+  // Ensure every JSON palette is represented in PALETTES
+  const coveredJsonIds = new Set(runtimeKeyToJsonId.values());
+  for (const id of jsonById.keys()) {
+    if (!coveredJsonIds.has(id)) {
+      errors.push(
+        `docs/react/src/theme/palettes.js: JSON palette "${id}" is not mapped in PALETTES`
+      );
+    }
+  }
+
+  const seenRuntimeKeys = new Set();
+  for (const family of FAMILIES) {
+    if (!expectedIdsByFamily.has(family.name)) {
+      errors.push(
+        `docs/react/src/theme/palettes.js: Unknown family "${family.name}" in FAMILIES`
+      );
+      continue;
+    }
+    for (const key of family.keys) {
+      if (!PALETTES[key]) {
+        errors.push(
+          `docs/react/src/theme/palettes.js: FAMILIES["${family.name}"] references unknown PALETTES key "${key}"`
+        );
+        continue;
+      }
+      if (seenRuntimeKeys.has(key)) {
+        errors.push(
+          `docs/react/src/theme/palettes.js: Duplicate key "${key}" in FAMILIES`
+        );
+        continue;
+      }
+      seenRuntimeKeys.add(key);
+      const jsonId = runtimeKeyToJsonId.get(key);
+      if (jsonId) {
+        const expectedFamily = expectedFamilyById.get(jsonId);
+        if (family.name !== expectedFamily) {
+          errors.push(
+            `docs/react/src/theme/palettes.js: Key "${key}" (${jsonId}) is in "${family.name}", expected "${expectedFamily}" from JSON metadata`
+          );
+        }
+      }
+    }
+  }
+  for (const key of Object.keys(PALETTES)) {
+    if (!seenRuntimeKeys.has(key)) {
+      errors.push(
+        `docs/react/src/theme/palettes.js: PALETTES key "${key}" is missing from FAMILIES`
+      );
+    }
+  }
+
+  // 2. Validate docs/index.html FAMILIES parity with palettes.js
+  const indexHtmlPath = path.join(cwd, "docs/index.html");
+  if (fs.existsSync(indexHtmlPath)) {
+    const htmlContent = fs.readFileSync(indexHtmlPath, "utf8");
+    const sharedPalettesPath = path.join(cwd, "docs/shared/palettes.js");
+    const loadsSharedPalettes =
+      /<script[^>]+src=["']\.\/shared\/palettes\.js["']/.test(htmlContent) &&
+      fs.existsSync(sharedPalettesPath);
+    let parsed;
+    if (loadsSharedPalettes) {
+      const sharedMod = await import(pathToFileURL(sharedPalettesPath).href);
+      parsed = Array.isArray(sharedMod.FAMILIES)
+        ? { families: sharedMod.FAMILIES }
+        : { error: "`FAMILIES` in docs/shared/palettes.js is not an array." };
+    } else {
+      parsed = parseIndexHtmlFamilies(htmlContent);
+    }
+    if (parsed.error) {
+      errors.push(parsed.error);
+    } else {
+      const reactByName = new Map(FAMILIES.map((f) => [f.name, f.keys]));
+      const htmlByName = new Map(parsed.families.map((f) => [f.name, f.keys]));
+      if (reactByName.size !== htmlByName.size) {
+        errors.push(
+          `docs/index.html: Family count mismatch (${htmlByName.size} vs ${reactByName.size} in palettes.js)`
+        );
+      }
+      for (const [name, reactKeys] of reactByName.entries()) {
+        const htmlKeys = htmlByName.get(name);
+        if (!htmlKeys) {
+          errors.push(`docs/index.html: Missing family "${name}"`);
+          continue;
+        }
+        const reactSet = new Set(reactKeys);
+        const htmlSet = new Set(htmlKeys);
+        if (
+          reactKeys.length !== htmlKeys.length ||
+          reactSet.size !== htmlSet.size ||
+          [...reactSet].some((k) => !htmlSet.has(k))
+        ) {
+          errors.push(
+            `docs/index.html: Family "${name}" keys drift from palettes.js (html=[${htmlKeys.join(
+              ", "
+            )}] vs react=[${reactKeys.join(", ")}])`
+          );
+        }
+      }
+    }
+  }
+
+  // 3. Validate docs/DESIGN_SYSTEM_GUIDELINES.md §1
+  const guidelinesPath = path.join(cwd, "docs/DESIGN_SYSTEM_GUIDELINES.md");
+  if (fs.existsSync(guidelinesPath)) {
+    const parsed = parseGuidelinesFamilies(
+      fs.readFileSync(guidelinesPath, "utf8")
+    );
+    if (parsed.error) {
+      errors.push(parsed.error);
+    } else {
+      const seenDocIds = new Set();
+      for (const [familyName, ids] of parsed.families.entries()) {
+        if (!expectedIdsByFamily.has(familyName)) {
+          errors.push(
+            `docs/DESIGN_SYSTEM_GUIDELINES.md: Unknown family "${familyName}"`
+          );
+          continue;
+        }
+        for (const id of ids) {
+          if (seenDocIds.has(id)) {
+            errors.push(
+              `docs/DESIGN_SYSTEM_GUIDELINES.md: Duplicate palette "${id}"`
+            );
+            continue;
+          }
+          seenDocIds.add(id);
+          const expectedFamily = expectedFamilyById.get(id);
+          if (!expectedFamily) {
+            errors.push(
+              `docs/DESIGN_SYSTEM_GUIDELINES.md: Lists unknown palette "${id}" under "${familyName}"`
+            );
+          } else if (expectedFamily !== familyName) {
+            errors.push(
+              `docs/DESIGN_SYSTEM_GUIDELINES.md: Palette "${id}" is under "${familyName}", expected "${expectedFamily}"`
+            );
+          }
+        }
+      }
+      for (const id of jsonById.keys()) {
+        if (!seenDocIds.has(id)) {
+          errors.push(
+            `docs/DESIGN_SYSTEM_GUIDELINES.md: Missing palette "${id}" (expected under "${expectedFamilyById.get(
+              id
+            )}")`
+          );
+        }
+      }
+    }
+  }
+
+  // 4. Validate docs/DESIGN_LANGUAGE.md §3
+  const designLangPath = path.join(cwd, "docs/DESIGN_LANGUAGE.md");
+  if (fs.existsSync(designLangPath)) {
+    const parsed = parseDesignLanguageFamilies(
+      fs.readFileSync(designLangPath, "utf8")
+    );
+    if (parsed.error) {
+      errors.push(parsed.error);
+    } else {
+      const seenLangIds = new Set();
+      for (const [familyName, ids] of parsed.families.entries()) {
+        if (!expectedIdsByFamily.has(familyName)) {
+          errors.push(
+            `docs/DESIGN_LANGUAGE.md: Unknown family "${familyName}"`
+          );
+          continue;
+        }
+        const declared = parsed.declaredCounts.get(familyName);
+        if (declared !== ids.length) {
+          errors.push(
+            `docs/DESIGN_LANGUAGE.md: Family "${familyName}" declares (${declared}) palettes but lists ${ids.length}`
+          );
+        }
+        for (const id of ids) {
+          if (seenLangIds.has(id)) {
+            errors.push(`docs/DESIGN_LANGUAGE.md: Duplicate palette "${id}"`);
+            continue;
+          }
+          seenLangIds.add(id);
+          const expectedFamily = expectedFamilyById.get(id);
+          if (!expectedFamily) {
+            errors.push(
+              `docs/DESIGN_LANGUAGE.md: Lists unknown palette "${id}" under "${familyName}"`
+            );
+          } else if (expectedFamily !== familyName) {
+            errors.push(
+              `docs/DESIGN_LANGUAGE.md: Palette "${id}" is under "${familyName}", expected "${expectedFamily}"`
+            );
+          }
+        }
+      }
+      for (const id of jsonById.keys()) {
+        if (!seenLangIds.has(id)) {
+          errors.push(
+            `docs/DESIGN_LANGUAGE.md: Missing palette "${id}" (expected under "${expectedFamilyById.get(
+              id
+            )}")`
+          );
+        }
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    for (const err of errors) {
+      log(err, "error");
+    }
+    log(
+      `Palette family & catalog parity check failed with ${errors.length} error(s).`,
+      "error"
+    );
+    return { applicable: true, ok: false };
+  }
+
+  log(
+    `Palette family & catalog parity verified across ${
+      jsonById.size
+    } JSON palettes, ${
+      Object.keys(PALETTES).length
+    } runtime palettes (palettes.js & docs/index.html), DESIGN_SYSTEM_GUIDELINES.md, and DESIGN_LANGUAGE.md.`,
+    "success"
+  );
+  return { applicable: true, ok: true };
+}
+
 // TASK 2: Catalog Parity Check
 async function taskCatalogCheck() {
   const scriptPath = path.join(cwd, "scripts/generate-theme-catalog.mjs");
-  if (!fs.existsSync(scriptPath)) {
+  let ranAny = false;
+  let allPassed = true;
+
+  if (fs.existsSync(scriptPath)) {
+    ranAny = true;
+    log("Checking Theme Catalog Parity...", "header");
+    const res = spawnSync("node", [scriptPath, "--check"], {
+      cwd,
+      stdio: "inherit",
+    });
+    if (res.status === 0) {
+      log("Theme catalog parity verified.", "success");
+    } else {
+      log("Theme catalog is out of sync with SHARED_PRESET_REGISTRY.", "error");
+      allPassed = false;
+    }
+  }
+
+  log("Checking Palette Family Derivation & Catalog Parity...", "header");
+  const parityRes = await verifyDesignPaletteCatalogParity();
+  if (parityRes.applicable) {
+    ranAny = true;
+    if (!parityRes.ok) allPassed = false;
+  }
+
+  if (!ranAny) {
     log(
-      "No theme catalog generator script found in this repository. Skipped.",
+      "No theme catalog generator script or palette catalog found in this repository. Skipped.",
       "info"
     );
     return true;
   }
 
-  log("Checking Theme Catalog Parity...", "header");
-  const res = spawnSync("node", [scriptPath, "--check"], {
-    cwd,
-    stdio: "inherit",
-  });
-  if (res.status === 0) {
-    log("Theme catalog parity verified.", "success");
-    return true;
-  } else {
-    log("Theme catalog is out of sync with SHARED_PRESET_REGISTRY.", "error");
-    return false;
-  }
+  return allPassed;
 }
 
 // TASK 2B: Canonical Theme & Layout Parity Check
@@ -766,6 +1187,40 @@ async function taskSchemaValidation() {
   const binPath = path.join(targetDir, "node_modules", ".bin", "ktheme-schema");
   let cmd = "ktheme-schema";
   let cmdArgs = ["sync", "--check"];
+  const layoutVariationsFile = path.join(
+    targetDir,
+    "docs",
+    "layout-variations.json"
+  );
+  if (fs.existsSync(layoutVariationsFile)) {
+    try {
+      const lv = JSON.parse(fs.readFileSync(layoutVariationsFile, "utf8"));
+      if (typeof lv.schemaVersion === "number" && lv.schemaVersion > 2) {
+        // ktheme-schema only supports v2 theme files; layout-variations.json (v3+)
+        // is validated against layout-schema.v3.json by validateV2Contracts below.
+        const docsDir = path.join(targetDir, "docs");
+        const kthemeTargets = fs
+          .readdirSync(docsDir)
+          .filter((f) => f.endsWith(".json") && f !== "layout-variations.json")
+          .sort()
+          .map((f) => path.join("docs", f));
+        for (const extraDir of [
+          "themes",
+          "ktheme-pr",
+          "libs/ktheme-runtime/src/main/resources/themes",
+        ]) {
+          if (fs.existsSync(path.join(targetDir, extraDir))) {
+            kthemeTargets.push(extraDir);
+          }
+        }
+        if (kthemeTargets.length > 0) {
+          cmdArgs = ["sync", "--check", ...kthemeTargets];
+        }
+      }
+    } catch (_) {
+      // Fall back to default ktheme-schema discovery
+    }
+  }
   if (fs.existsSync(binPath)) {
     cmd = binPath;
   }
@@ -773,7 +1228,7 @@ async function taskSchemaValidation() {
     spawnSync(command, argsList, {
       cwd: targetDir,
       encoding: "utf8",
-      shell: true,
+      shell: false,
     });
   let res = runKthemeCheck(cmd, cmdArgs);
   if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
@@ -799,7 +1254,7 @@ async function taskSchemaValidation() {
   }
 
   log(
-    "Validating v2 JSON schemas (layout-schema.v2.json, palette-schema.v2.json) and densityProfile parity...",
+    "Validating JSON schemas (layout-schema.v3.json, palette-schema.v2.json) and densityProfile parity...",
     "info"
   );
   const v2Result = await validateV2Contracts(targetDir);
