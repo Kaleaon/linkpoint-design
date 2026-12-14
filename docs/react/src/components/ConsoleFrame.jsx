@@ -1,7 +1,7 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
-import { NAV_ALL, HEAD } from "../data/content.js";
+import { NAV_ALL, HEAD, formatBadge, badgeAria } from "../data/content.js";
 import { LAYOUTS, resolveLayout } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import {
@@ -409,10 +409,29 @@ export default function ConsoleFrame() {
             <A11yControl
               key={i}
               onClick={n.pick}
-              aria-label={n.label || "Nav item"}
+              aria-label={n.ariaLabel || n.label || "Nav item"}
               style={n.style}
             >
               {n.code ? <span style={n.codeStyle}>{n.code}</span> : null}
+              {n.badge ? (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: "4px",
+                    right: "6px",
+                    minWidth: "16px",
+                    height: "16px",
+                    padding: "0 4px",
+                    borderRadius: "8px",
+                    background: V.bdg,
+                    color: V.onbdg,
+                    font: "700 9px/16px " + t.font,
+                    textAlign: "center",
+                  }}
+                >
+                  {formatBadge(n.badge)}
+                </span>
+              ) : null}
               <span style={{ font: "inherit", letterSpacing: "inherit" }}>
                 {n.label}
               </span>
@@ -724,6 +743,10 @@ function buildConsoleNav({
       code: "0" + (i + 1) + "-" + (4471 + i * 17),
       pick: () => actions.cTap(n.id),
       on,
+      // D620: same clamped unread badges as tabs/tiles/rail (D618
+      // missed the sweep console rail); exact count in aria-label.
+      badge: n.badge,
+      ariaLabel: badgeAria(n.label, n.badge),
       codeStyle: {
         position: "absolute",
         left: "8px",

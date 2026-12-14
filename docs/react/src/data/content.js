@@ -25,7 +25,8 @@ export const NAV_ALL = [
   { id: "Settings", label: "MORE", tile: "settings", icon: "settings" },
 ];
 // D618 (Android PR #353 intake): CHAT and PEOPLE (Friends) both carry
-// unread badges, on every nav form (tabs/tiles/rail), clamped at 99+
+// unread badges, on every nav form (tabs/tiles/rail/sweep console
+// rail since D620), clamped at 99+
 // so a three-digit count cannot widen the pill into its neighbour; the
 // exact count stays in the aria-label.
 export const formatBadge = (n) => (n > 99 ? "99+" : n);
