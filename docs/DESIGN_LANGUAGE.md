@@ -6053,3 +6053,49 @@ re-queue any drift. Status at D657: Android PR #609 mirrored at
 contract level (Windows local-only), live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.24 HUD overlay scale + edge padding (D658)
+
+Source: Android 764e98e0 (HUD overlay layout/padding), mirrored at
+contract level in mirror cycle 583 (Windows/iOS/macOS/Linux
+contract-level, live wiring owed; origin unshipped). The safe-area
+lens: padding is a per-edge inset applied once — a safe-inset pad
+never stacks on a second safe-area pad, and immersive (none) stays a
+real choice, not a missing value.
+
+What the design now specifies, identical in both renderers, in the
+WORN HUDS picker (the sheet now stops propagation like its sibling
+pickers, so adjusting a control cannot dismiss it):
+
+- **Global scale 0.50–1.75.** One slider scales every worn HUD;
+  the value is always shown as a multiplier (1.00× default) and the
+  range is clamped at both ends, never wrapping or resetting.
+- **Edge-padding presets + Custom.** None (0) / Compact (12,
+  default — today's seats unchanged) / Comfortable (20) / Safe
+  inset (28 in the mockup; in the app this is the platform inset —
+  notch, home indicator — applied once). Hand-setting the padding
+  slider switches the named state to Custom; picking a preset
+  restores its exact value. The current preset and pixel value are
+  always named in text, not colour alone.
+- **One seat calculation.** Fit and pick share `hudSeat`: an
+  edge-anchored HUD moves inward by the padding delta, but its
+  centre never crosses the scene centre, so large padding on a
+  narrow (flip) scene cannot push a left HUD into the right half.
+  A centre-anchored HUD recentres on its own centre —
+  (bottom − top) / 2 vertically, likewise horizontally — so scale
+  and padding grow it symmetrically instead of drifting it.
+  Bottom-anchored HUDs keep their bottom edge; top-anchored keep
+  their top offset plus padding.
+- **Targets stay honest.** Preset chips and both sliders are 44px;
+  the status line (`role="status"`) announces scale and padding
+  after every change.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+carry global scale 0.50–1.75 with the value shown, the four presets
+plus a Custom state, safe-inset from the platform inset applied
+once, edge HUDs never centre-crossing under padding, centre HUDs
+recentring by (bottom − top) / 2, and fit/pick sharing one padding
+calculation; re-queue any drift. Status at D658: contract-level
+mirrors only, live wiring still owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued for Joe's
+PC/Android run.

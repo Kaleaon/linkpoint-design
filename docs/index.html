@@ -2596,13 +2596,23 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
 
         <sc-if value="{{ hudPickerOpen }}" hint-placeholder-val="{{ false }}">
         <div data-picker-sheet="hud" onClick="{{ closeHudPicker }}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:9">
-          <div style="{{ sheetStyle }}">
+          <div onClick="{{ stopProp }}" style="{{ sheetStyle }}">
             <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
               <i data-lucide="layers" style="width:17px;height:17px;color:var(--pri,#6CFF9A)"></i>
               <span style="flex:1;font:600 12px/1 var(--font,'JetBrains Mono');letter-spacing:.2em;color:var(--pri,#6CFF9A)">WORN HUDS</span>
               <span onClick="{{ closeHudPicker }}" onKeyDown="{{ closeHudPickerKeyDown }}" role="button" tabindex="0" aria-label="Done picking HUDs" style="position:relative;font:400 11px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer">DONE</span>
             </div>
             <div style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:6px">Tick a HUD to paint it over the world view. Drag anywhere on the panel — or focus it and use the arrow keys — to move it.</div>
+            <div style="font:600 11px/1.6 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC)">HUD SCALE · {{ hudScaleLabel }}</div>
+            <input aria-label="HUD scale" type="range" min="0.5" max="1.75" step="0.05" value="{{ hudScale }}" onChange="{{ hudScaleInput }}" style="width:100%;min-height:44px" />
+            <div style="font:600 11px/1.6 var(--font,'JetBrains Mono');letter-spacing:.14em;color:var(--ink2,#A7C8BC)">EDGE PADDING · {{ hudPadLabel }}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <sc-for list="{{ hudPadPresets }}" as="pp" hint-placeholder-count="4">
+                <span onClick="{{ pp.pick }}" onKeyDown="{{ pp.pickKeyDown }}" role="button" tabindex="0" aria-pressed="{{ pp.on }}" aria-label="{{ pp.label }}" style="{{ pp.chipStyle }}">{{ pp.label }}</span>
+              </sc-for>
+            </div>
+            <input aria-label="HUD edge padding" type="range" min="0" max="40" step="2" value="{{ hudPad }}" onChange="{{ hudPadInput }}" style="width:100%;min-height:44px" />
+            <div role="status" style="font:400 11px/1.6 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-bottom:6px">{{ hudLayoutStatus }}</div>
             <sc-for list="{{ hudList }}" as="hl" hint-placeholder-count="5">
               <div onClick="{{ hl.pick }}" style="{{ hl.rowStyle }}">
                 <span style="{{ hl.boxStyle }}"><sc-if value="{{ hl.on }}" hint-placeholder-val="{{ false }}"><i data-lucide="check" style="width:14px;height:14px"></i></sc-if></span>
@@ -4270,6 +4280,35 @@ const HUDS = [
   { id:"vehicle", name:"Vehicle Control",     attach:"bottom right", w:104, h:104, kind:"pad",  x:176, y:214 },
 ];
 const HUD_DEFAULT = { ao:true, meter:true };
+// D658 (mirror 583 / Android 764e98e0): global HUD overlay scale + edge
+// padding. Scale clamps 0.50-1.75; padding presets none/compact/
+// comfortable/safe_inset, and any hand-set padding reads Custom.
+// safe_inset is the platform inset in the app (notch/home indicator);
+// 28px here is the mockup stand-in, applied once — never stacked on a
+// second safe-area pad. hudSeat is the ONE seat calculation fit and
+// pick share: edge-anchored HUDs move inward by the padding delta but
+// their centre never crosses the scene centre; a centre-anchored HUD
+// recentres on its own centre (bottom-top)/2, so scale/padding changes
+// grow it symmetrically instead of drifting it.
+const HUD_PAD_PRESETS = [
+  { id:"none", label:"None", pad:0 },
+  { id:"compact", label:"Compact", pad:12 },
+  { id:"comfortable", label:"Comfortable", pad:20 },
+  { id:"safe_inset", label:"Safe inset", pad:28 },
+];
+function hudSeat(h, p, scale, pad, sceneW) {
+  const w = Math.round(h.w * scale);
+  const bodyH = Math.max(18, Math.round((h.h - 26) * scale));
+  const delta = pad - 12;
+  let x, y;
+  if (h.attach.includes("left")) x = Math.max(pad, Math.min(p.x + delta, sceneW / 2 - w / 2));
+  else if (h.attach.includes("right")) x = Math.min(sceneW - pad - w, Math.max(p.x - delta - (w - h.w), sceneW / 2 - w / 2));
+  else x = (p.x + h.w / 2) - w / 2;
+  if (h.attach.includes("bottom")) y = p.y - delta - (bodyH - (h.h - 26));
+  else if (h.attach.includes("top")) y = p.y + delta;
+  else y = ((p.y + (p.y + h.h)) / 2) - (bodyH + 26) / 2;
+  return { x: Math.round(x), y: Math.round(y), w, bodyH };
+}
 
 // D261 (A-list item 11, piece 2): the O1 registry's animation_override
 // panel (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one
@@ -5173,7 +5212,7 @@ class Component extends DCLogic {
       // Android ladder (Low..Ultra, Mid recommended) instead of the old
       // 4-option list — "Balanced" maps to Mid per GraphicsPreset.byKey.
       fov: "60\u00b0", maxObjects: "1000", lodFactor: "1.25×", shadowScale: "1.00×", vram: "256 MB" },
-    cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, target: null, targetPicker: false, navPeek: false,
+    cond: "normal", hudOn: { ...HUD_DEFAULT }, hudPos: {}, hudPicker: false, hudScale: 1, hudPadPreset: "compact", hudPad: 12, target: null, targetPicker: false, navPeek: false,
     // D261: the AO panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under AO_PANEL.id, the AO
     // is on, and the avatar is standing.
@@ -9726,7 +9765,9 @@ class Component extends DCLogic {
     const hudCells = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
     const hudCols = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
     const hudPanels = HUDS.filter(h => s.hudOn[h.id]).map(h => {
-      const p = s.hudPos[h.id] || { x: h.x, y: h.y };
+      const p0 = s.hudPos[h.id] || { x: h.x, y: h.y };
+      const seat = hudSeat(h, p0, s.hudScale, s.hudPad, this.D().w);
+      const p = seat;
       const n = hudCells[h.kind] || 4;
       return {
         name: h.name,
@@ -9735,11 +9776,11 @@ class Component extends DCLogic {
         label: h.name + " panel — arrow keys move it",
         hide: (e) => { e.stopPropagation(); this.toggleHud(h.id); },
         hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleHud(h.id); } },
-        style: { position: "absolute", left: p.x + "px", top: p.y + "px", width: h.w + "px", zIndex: 6,
+        style: { position: "absolute", left: p.x + "px", top: p.y + "px", width: seat.w + "px", zIndex: 6,
           background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
           boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
         barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri },
-        bodyStyle: { display: "grid", gridTemplateColumns: "repeat(" + hudCols[h.kind] + ",1fr)", gap: "3px", padding: "5px", height: (h.h - 26) + "px" },
+        bodyStyle: { display: "grid", gridTemplateColumns: "repeat(" + hudCols[h.kind] + ",1fr)", gap: "3px", padding: "5px", height: seat.bodyH + "px" },
         // D261: the AO attachment's first cell is pri while the override
         // is on, surf2 while off — the live state the AO panel edits.
         cells: Array.from({ length: n }, (_, i) => { const on0 = i === 0 && !(h.id === "ao" && !s.aoEnabled); return { background: on0 ? V.pri : V.surf2, opacity: on0 ? .95 : .75, border: "1px solid " + V.outv }; }),
@@ -11459,6 +11500,21 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
       hudPanels, hudList, targetList, aoPanel, aoDock, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
+      hudScale: s.hudScale, hudPad: s.hudPad,
+      hudScaleLabel: s.hudScale.toFixed(2) + "\u00d7",
+      hudPadLabel: (s.hudPadPreset === "custom" ? "Custom" : HUD_PAD_PRESETS.find(pp => pp.id === s.hudPadPreset).label) + " \u00b7 " + s.hudPad + "px",
+      hudLayoutStatus: "Scale " + s.hudScale.toFixed(2) + "\u00d7 (0.50\u20131.75) \u00b7 edge padding " + s.hudPad + "px \u2014 edge HUDs stop at centre, centred HUDs recentre.",
+      hudScaleInput: (e) => this.setState({ hudScale: Math.min(1.75, Math.max(0.5, parseFloat(e.target.value) || 1)) }),
+      hudPadInput: (e) => this.setState({ hudPad: parseInt(e.target.value, 10) || 0, hudPadPreset: "custom" }),
+      hudPadPresets: HUD_PAD_PRESETS.map(pp => ({
+        label: pp.label, on: s.hudPadPreset === pp.id,
+        pick: () => this.setState({ hudPadPreset: pp.id, hudPad: pp.pad }),
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPadPreset: pp.id, hudPad: pp.pad }); } },
+        chipStyle: { display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", cursor: "pointer",
+          border: "1px solid " + (s.hudPadPreset === pp.id ? V.pri : V.outv), borderRadius: V.rs,
+          background: s.hudPadPreset === pp.id ? V.pri : "transparent", color: s.hudPadPreset === pp.id ? V.onpri : V.ink2,
+          font: "600 11px/1 " + t.font },
+      })),
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },
       closeHudPicker: () => this.set("hudPicker", false),

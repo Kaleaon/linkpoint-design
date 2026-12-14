@@ -5,6 +5,8 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { NAV_ALL, formatBadge, badgeAria } from "../data/content.js";
 import {
   HUDS,
+  HUD_PAD_PRESETS,
+  hudSeat,
   AO_PANEL,
   AO_SLOTS,
   POSER_PANEL,
@@ -889,7 +891,9 @@ export default function World3D() {
       </div>
 
       {hudPanels.map((h) => {
-        const p = state.hudPos[h.id] || { x: h.x, y: h.y };
+        const p0 = state.hudPos[h.id] || { x: h.x, y: h.y };
+        const seat = hudSeat(h, p0, state.hudScale, state.hudPad, DEVICES[state.device]?.w || 393);
+        const p = seat;
         const n = HUD_CELLS[h.kind] || 4;
         return (
           <div
@@ -903,7 +907,7 @@ export default function World3D() {
               position: "absolute",
               left: p.x + "px",
               top: p.y + "px",
-              width: h.w + "px",
+              width: seat.w + "px",
               zIndex: 6,
               background: "rgba(0,0,0,.34)",
               border: "1px solid " + V.pri,
@@ -965,7 +969,7 @@ export default function World3D() {
                 gridTemplateColumns: "repeat(" + HUD_COLS[h.kind] + ",1fr)",
                 gap: "3px",
                 padding: "5px",
-                height: h.h - 26 + "px",
+                height: seat.bodyH + "px",
                 // D115: the mockup renders this body content-box (no global
                 // box-sizing rule), so its box is h-16 and the panel h+6;
                 // the app's global `* { box-sizing: border-box; }` made it
@@ -5128,6 +5132,54 @@ export default function World3D() {
             >
               Tick a HUD to paint it over the world view. Drag anywhere on the panel
               — or focus it and use the arrow keys — to move it.
+            </div>
+            <div style={{ font: "600 11px/1.6 " + t.font, letterSpacing: ".14em", color: V.ink2 }}>
+              {"HUD SCALE · " + state.hudScale.toFixed(2) + "×"}
+            </div>
+            <input
+              aria-label="HUD scale"
+              type="range"
+              min="0.5"
+              max="1.75"
+              step="0.05"
+              value={state.hudScale}
+              onChange={(e) => actions.setHudScale(Math.min(1.75, Math.max(0.5, parseFloat(e.target.value) || 1)))}
+              style={{ width: "100%", minHeight: "44px" }}
+            />
+            <div style={{ font: "600 11px/1.6 " + t.font, letterSpacing: ".14em", color: V.ink2 }}>
+              {"EDGE PADDING · " + (state.hudPadPreset === "custom" ? "Custom" : HUD_PAD_PRESETS.find((pp) => pp.id === state.hudPadPreset).label) + " · " + state.hudPad + "px"}
+            </div>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              {HUD_PAD_PRESETS.map((pp) => (
+                <KInteractive
+                  key={pp.id}
+                  onClick={() => { actions.setHudPadPreset(pp.id); actions.setHudPad(pp.pad); }}
+                  label={pp.label}
+                  aria-pressed={state.hudPadPreset === pp.id}
+                  style={{
+                    display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", cursor: "pointer",
+                    border: "1px solid " + (state.hudPadPreset === pp.id ? V.pri : V.outv), borderRadius: V.rs,
+                    background: state.hudPadPreset === pp.id ? V.pri : "transparent",
+                    color: state.hudPadPreset === pp.id ? V.onpri : V.ink2,
+                    font: "600 11px/1 " + t.font,
+                  }}
+                >
+                  {pp.label}
+                </KInteractive>
+              ))}
+            </div>
+            <input
+              aria-label="HUD edge padding"
+              type="range"
+              min="0"
+              max="40"
+              step="2"
+              value={state.hudPad}
+              onChange={(e) => { actions.setHudPad(parseInt(e.target.value, 10) || 0); actions.setHudPadPreset("custom"); }}
+              style={{ width: "100%", minHeight: "44px" }}
+            />
+            <div role="status" style={{ font: "400 11px/1.6 " + t.font, color: V.ink2, marginBottom: "6px" }}>
+              {"Scale " + state.hudScale.toFixed(2) + "× (0.50–1.75) · edge padding " + state.hudPad + "px — edge HUDs stop at centre, centred HUDs recentre."}
             </div>
             {HUDS.map((h) => {
               const on = !!state.hudOn[h.id];

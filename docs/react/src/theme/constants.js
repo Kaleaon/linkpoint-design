@@ -514,6 +514,33 @@ export const CPADR = {
 // D217/W8: dance y=332 clears the vehicle panel's rendered bottom (324) + 8px —
 // at y=230 dance overlapped AO (66x54) and vehicle (80x74), covering AO's close
 // x and its own under vehicle (D115). Keep dance top >= vehicle bottom + 8.
+// D658 (mirror 583 / Android 764e98e0): global HUD overlay scale +
+// edge padding — same contract as vanilla. Scale clamps 0.50-1.75;
+// presets none/compact/comfortable/safe_inset, hand-set padding reads
+// Custom; safe_inset is the platform inset in the app (28px mockup
+// stand-in, applied once, never stacked). hudSeat is the one seat
+// calculation fit and pick share: edge HUDs move inward by the padding
+// delta but never centre-cross the scene; centre HUDs recentre on
+// (bottom-top)/2 so they grow symmetrically.
+export const HUD_PAD_PRESETS = [
+  { id: "none", label: "None", pad: 0 },
+  { id: "compact", label: "Compact", pad: 12 },
+  { id: "comfortable", label: "Comfortable", pad: 20 },
+  { id: "safe_inset", label: "Safe inset", pad: 28 },
+];
+export function hudSeat(h, p, scale, pad, sceneW) {
+  const w = Math.round(h.w * scale);
+  const bodyH = Math.max(18, Math.round((h.h - 26) * scale));
+  const delta = pad - 12;
+  let x, y;
+  if (h.attach.includes("left")) x = Math.max(pad, Math.min(p.x + delta, sceneW / 2 - w / 2));
+  else if (h.attach.includes("right")) x = Math.min(sceneW - pad - w, Math.max(p.x - delta - (w - h.w), sceneW / 2 - w / 2));
+  else x = p.x + h.w / 2 - w / 2;
+  if (h.attach.includes("bottom")) y = p.y - delta - (bodyH - (h.h - 26));
+  else if (h.attach.includes("top")) y = p.y + delta;
+  else y = (p.y + (p.y + h.h)) / 2 - (bodyH + 26) / 2;
+  return { x: Math.round(x), y: Math.round(y), w, bodyH };
+}
 export const HUDS = [
   {
     id: "ao",

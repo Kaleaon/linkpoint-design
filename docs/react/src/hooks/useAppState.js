@@ -313,6 +313,9 @@ export function useAppState() {
   const [hudOn, setHudOn] = useState({ ...HUD_DEFAULT });
   const [hudPos, setHudPos] = useState({});
   const [hudPicker, setHudPicker] = useState(false);
+  const [hudScale, setHudScale] = useState(1);
+  const [hudPadPreset, setHudPadPreset] = useState("compact");
+  const [hudPad, setHudPad] = useState(12);
   // D261: the AO panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under AO_PANEL.id, the AO
   // is on, and the avatar is standing.
@@ -4251,6 +4254,9 @@ export function useAppState() {
       hudOn,
       hudPos,
       hudPicker,
+      hudScale,
+      hudPadPreset,
+      hudPad,
       aoPanelOpen,
       aoEnabled,
       aoActiveSlot,
@@ -4592,6 +4598,9 @@ export function useAppState() {
       textModeStopAnim,
       textModeStopAllAnims,
       setHudPicker,
+      setHudScale,
+      setHudPadPreset,
+      setHudPad,
       setTarget,
       setTargetPicker,
       setGesturesOpen,
