@@ -63,10 +63,10 @@ test("ConsoleFrame dock slot remove button size meets target requirements", () =
 });
 
 test("FloatersDesktop control button target sizes meet target requirements", () => {
-  const fileContent = fs.readFileSync(
-    path.join(__dirname, "FloatersDesktop.jsx"),
-    "utf8"
-  );
+  const fileContent =
+    fs.readFileSync(path.join(__dirname, "FloatersDesktop.jsx"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(__dirname, "FloaterWindow.jsx"), "utf8");
 
   // Minimize button width/height 24px
   expect(fileContent).toMatch(/aria-label="Minimize"/);
@@ -119,29 +119,29 @@ test("KInteractive enforces shared 24px minimum target contract with inline opt-
   );
 });
 
-test("FloatersDesktop resize handles use 24px KInteractive with 15px corner indicator", () => {
+test("FloaterWindow resize handles use 24px KInteractive with 15px corner indicator", () => {
   const fileContent = fs.readFileSync(
-    path.join(__dirname, "FloatersDesktop.jsx"),
+    path.join(__dirname, "FloaterWindow.jsx"),
     "utf8"
   );
 
   // Resize handle uses KInteractive rather than a raw 15x15px div
   expect(fileContent).toMatch(
-    /<KInteractive[\s\S]*?onPointerDown=\{\(e\) => actions\.flDrag\(f\.id, e, "size"\)\}[\s\S]*?onKeyDown=\{\(e\) => actions\.flResize\(f\.id, e\)\}[\s\S]*?aria-label=\{`Resize \$\{f\.title\} window — arrow keys resize it`\}/
+    /<KInteractive[\s\S]*?onPointerDown=\{\(e\) => actions\.flDrag\(floater\.id, e, "size"\)\}[\s\S]*?onKeyDown=\{\(e\) => actions\.flResize\(floater\.id, e\)\}[\s\S]*?aria-label=\{`Resize \$\{floater\.title\} window — arrow keys resize it`\}/
   );
   expect(fileContent).not.toMatch(/width:\s*"15px",\s*height:\s*"15px"/);
   expect(fileContent).toMatch(/backgroundSize:\s*"15px 15px"/);
   expect(fileContent).toMatch(/backgroundPosition:\s*"right bottom"/);
 });
 
-test("Chat LandmarkCard and LureCard actions use KButton with 24px minimum height", () => {
+test("Chat LandmarkCard and LureCard actions use ActionButton with 24px minimum height", () => {
   const fileContent = fs.readFileSync(
     path.join(__dirname, "..", "screens", "Chat.jsx"),
     "utf8"
   );
 
   expect(fileContent).toMatch(
-    /import\s*\{\s*KButton\s*\}\s*from\s*"\.\.\/components\/KInteractive\.jsx"/
+    /import\s+ActionButton\s+from\s+"\.\.\/components\/ActionButton\.jsx"/
   );
 
   const landmarkSection = fileContent.slice(
@@ -155,8 +155,8 @@ test("Chat LandmarkCard and LureCard actions use KButton with 24px minimum heigh
 
   expect(landmarkSection).not.toMatch(/<button\b/);
   expect(lureSection).not.toMatch(/<button\b/);
-  expect((landmarkSection.match(/<KButton\b/g) || []).length).toBe(3);
-  expect((lureSection.match(/<KButton\b/g) || []).length).toBe(2);
+  expect((landmarkSection.match(/<ActionButton\b/g) || []).length).toBe(3);
+  expect((lureSection.match(/<ActionButton\b/g) || []).length).toBe(2);
   expect(
     (landmarkSection.match(/minHeight:\s*V\.touchTargetMinDesktop/g) || [])
       .length
@@ -176,10 +176,8 @@ test("World3D enforces camera strip overlay clearance and 24px HUD Close panel b
     "utf8"
   );
 
-  // Camera strip clears the 202px Fly up button by 12px when D-Pad is open, and drops to 70px when hidden
-  expect(fileContent).toMatch(
-    /bottom:\s*state\.cPad\s*\?\s*"214px"\s*:\s*"70px"/
-  );
+  // Camera strip clears the always-visible VirtualJoystick and altitude column
+  expect(fileContent).toMatch(/bottom:\s*"214px"/);
 
   // Worn-HUD Close panel is upgraded from span to a 24x24px KInteractive button
   const closePanelBlock = fileContent.slice(

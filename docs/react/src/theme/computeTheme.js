@@ -1,34 +1,7 @@
 import { LAYOUTS, resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { PALETTES } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
-import { pickInk, ratio } from "./color.js";
-
-function getLuminance(hex) {
-  if (!hex || typeof hex !== "string") return 0;
-  const cleanHex = hex.replace("#", "");
-  const fullHex =
-    cleanHex.length === 3
-      ? cleanHex
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : cleanHex;
-  const num = parseInt(fullHex, 16);
-  if (isNaN(num)) return 0;
-  const r = ((num >> 16) & 255) / 255;
-  const g = ((num >> 8) & 255) / 255;
-  const b = (num & 255) / 255;
-  const a = [r, g, b].map((v) =>
-    v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-  );
-  return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
-}
-
-function getContrastRatio(hex1, hex2) {
-  const l1 = getLuminance(hex1);
-  const l2 = getLuminance(hex2);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
+import { lum, pickInk, ratio } from "./color.js";
 
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
@@ -105,6 +78,7 @@ export function computeThemeTokens(state) {
   const V = t.v;
   V.z = z;
   V.elevation = elevation;
+  V.layoutId = L.id;
 
   // Runtime contrast fallback: keep authored palette colors for normal
   // surfaces, but guarantee readable text roles and filled-control text.
@@ -125,14 +99,15 @@ export function computeThemeTokens(state) {
   V.onwarn = ensureTextContrast(V.warn, V.onwarn);
 
   let focusRing = V.pri;
-  if (getContrastRatio(focusRing, V.bg) < 3.0) {
-    if (V.sec2 && getContrastRatio(V.sec2, V.bg) >= 3.0) {
+  if (ratio(focusRing, V.bg) < 3.0) {
+    if (V.sec2 && ratio(V.sec2, V.bg) >= 3.0) {
       focusRing = V.sec2;
-    } else if (V.ink && getContrastRatio(V.ink, V.bg) >= 3.0) {
+    } else if (V.ink && ratio(V.ink, V.bg) >= 3.0) {
       focusRing = V.ink;
     }
   }
-  const isLightBg = getLuminance(V.bg) >= 0.5;
+  const isLightBg =
+    typeof V.bg === "string" && V.bg.length > 0 && lum(V.bg) >= 0.5;
   const focusRingShadow = isLightBg
     ? "rgba(0, 0, 0, 0.4)"
     : "rgba(0, 0, 0, 0.6)";
@@ -205,7 +180,17 @@ export function computeThemeTokens(state) {
     outlineVsSurface: outlineVsSurf,
   };
 
-  return { V, t, pad, LK, ink, motion, typography, contrastAudit };
+  return {
+    V,
+    t,
+    pad,
+    LK,
+    layoutId: L.id,
+    ink,
+    motion,
+    typography,
+    contrastAudit,
+  };
 }
 
 /**
@@ -274,7 +259,7 @@ export function computeThemeRuntime(state, cf, tokens) {
   const stateBlockActive =
     !!condPack &&
     state.cond !== "loading" &&
-    !["Login", "Settings", "Cache", "Search"].includes(scr);
+    !["Login", "Settings", "Cache"].includes(scr);
   const norm = !stateBlockActive;
   const bare = ["3D View", "Login", "Search"].includes(scr);
   const immersive = scr === "3D View" && norm;

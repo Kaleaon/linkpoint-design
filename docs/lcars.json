@@ -16,8 +16,8 @@
     "onError": "#000000",
     "errorContainer": "#93000A",
     "onErrorContainer": "#FFDAD6",
-    "primary": "#FF9900",
-    "onPrimary": "#1B0E24",
+    "primary": "#FF7722",
+    "onPrimary": "#140800",
     "primaryContainer": "#CC7A2B",
     "onPrimaryContainer": "#000000",
     "secondary": "#D874A6",
@@ -63,10 +63,10 @@
   "adaptation": {
     "layout": {
       "density": "compact",
-      "cornerStyle": "pill",
+      "cornerStyle": "pilled",
       "spacingScale": 0.92,
-      "panelStyle": "flat",
-      "navigationStyle": "rail",
+      "panelStyle": "cap",
+      "navigationStyle": "sweep",
       "accessibility": {
         "landmarks": {
           "main": "main",
