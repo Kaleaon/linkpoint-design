@@ -133,11 +133,11 @@ describe("Map and Radar Action Handlers", () => {
         </AppProvider>
       );
 
-      // PROFILE chip triggers openSearch
+      // PROFILE chip navigates to Profile with chip set to avatar name
       const profileChip = getByLabelText("PROFILE");
       fireEvent.click(profileChip);
-      expect(getByTestId("screen").textContent).toBe("Search");
-      expect(getByTestId("search-tab").textContent).toBe("SEARCH");
+      expect(getByTestId("screen").textContent).toBe("Profile");
+      expect(getByTestId("chat-chip").textContent).toBe("Nyx Vaher");
 
       // IM chip triggers startIm
       const imChip = getByLabelText("IM");
@@ -152,12 +152,13 @@ describe("Map and Radar Action Handlers", () => {
         "Tracking avatar: Nyx Vaher"
       );
 
-      // TELEPORT TO chip triggers teleportToRegion
+      // TELEPORT TO chip triggers avatar teleport without routing to Map
       const tpChip = getByLabelText("TELEPORT TO");
       fireEvent.click(tpChip);
       expect(getByTestId("toast").textContent).toContain(
-        "Teleporting to Nyx Vaher"
+        "Teleporting to avatar Nyx Vaher"
       );
+      expect(getByTestId("screen").textContent).not.toBe("Map");
     });
 
     it("dispatches object action chips (INSPECT, TOUCH, DERENDER, TRACK)", () => {

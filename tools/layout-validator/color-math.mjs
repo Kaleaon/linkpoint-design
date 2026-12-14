@@ -3,6 +3,8 @@
  * utilities for layout and theme validation.
  */
 
+import { lumFromRgb, ratio } from "../../docs/react/src/theme/color.js";
+
 const HEX_6_RE = /^#([0-9a-fA-F]{6})$/;
 const HEX_3_RE = /^#([0-9a-fA-F]{3})$/;
 const HEX_8_RE = /^#([0-9a-fA-F]{8})$/;
@@ -78,22 +80,12 @@ export function normalizeHex(value) {
 
 /**
  * Computes WCAG 2.2 relative luminance for a hex string or { r, g, b } object.
- * Uses the W3C sRGB linearization threshold 0.04045 (0.03928 in older drafts
- * produces <0.0001 difference, well within WCAG rounding).
+ * Delegates to the canonical lumFromRgb helper in docs/react/src/theme/color.js.
  */
 export function relativeLuminance(color) {
   const rgb = typeof color === "string" ? parseHex(color) : color;
   if (!rgb) return null;
-
-  const linearize = (channel) => {
-    const s = channel / 255;
-    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-
-  const r = linearize(rgb.r);
-  const g = linearize(rgb.g);
-  const b = linearize(rgb.b);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lumFromRgb(rgb.r, rgb.g, rgb.b);
 }
 
 /**
@@ -104,9 +96,7 @@ export function contrastRatio(fg, bg) {
   const l1 = relativeLuminance(fg);
   const l2 = relativeLuminance(bg);
   if (l1 === null || l2 === null) return null;
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
+  return ratio(l1, l2);
 }
 
 /**

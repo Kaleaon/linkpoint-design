@@ -6,13 +6,21 @@
 
 export const lumCache = new Map();
 
+export function lumFromRgb(r, g, b) {
+  const f = (v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
 export function lum(c) {
   if (lumCache.has(c)) {
     return lumCache.get(c);
   }
   const m = String(c)
     .trim()
-    .match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    .match(/^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   let r, g, b;
   if (m) {
     let x = m[1];
@@ -30,11 +38,7 @@ export function lum(c) {
     g = +n[1];
     b = +n[2];
   }
-  const f = (v) => {
-    v /= 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  };
-  const val = 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  const val = lumFromRgb(r, g, b);
   lumCache.set(c, val);
   return val;
 }

@@ -192,29 +192,43 @@ export function cardAccentStyle(cardKind, V, accent) {
   };
 }
 
-export function panelLook(V, LK, pad, accent) {
+export function panelLook(V, LK, pad, accent, layoutId) {
   const cardKind = LK?.card || "box";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isRetroOs = resolvedLayoutId === "retro_os";
   const looks = cardLooks(V, pad);
   const base = looks[cardKind] || looks.box;
   const acc = cardAccentStyle(cardKind, V, accent);
+  if (isRetroOs) {
+    return {
+      ...base,
+      ...acc,
+      ...retroBevelRaised(),
+      borderRadius: "0px",
+    };
+  }
   return { ...base, ...acc };
 }
 
 export function actionButtonStyle(V, font, a, cardKind, layoutId) {
-  const isRetroOs = layoutId === "retro_os" || cardKind === "retro_os";
+  const resolvedLayoutId = layoutId || V?.layoutId;
+  const isRetroOs = resolvedLayoutId === "retro_os" || cardKind === "retro_os";
   const isBevel = cardKind === "bevel" && !isRetroOs;
   const isGloss = cardKind === "gloss" && !isRetroOs;
   const isPill = V.rs === "999px";
   const isFlat = cardKind === "flat" && !isRetroOs;
   const isSharp = V.rs === "0px";
+  const borderStyle = isRetroOs
+    ? retroBevelRaised()
+    : isFlat
+      ? { borderWidth: 0, borderStyle: "none", borderColor: "transparent" }
+      : { borderWidth: "1px", borderStyle: "solid", borderColor: V.outv };
   const base = {
     flex: 1,
     height: "44px",
     minHeight: "44px",
-    borderWidth: isFlat ? 0 : isRetroOs ? "2px" : "1px",
-    borderStyle: isFlat ? "none" : "solid",
-    borderColor: V.outv,
-    borderRadius: V.rs,
+    ...borderStyle,
+    borderRadius: isRetroOs ? "0px" : V.rs,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -223,36 +237,35 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
     textTransform: isPill || isSharp ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
-    ...(isRetroOs
-      ? retroBevelRaised()
-      : isBevel
+    ...(isBevel
+      ? {
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+          boxShadow:
+            "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+        }
+      : isGloss
         ? {
             backgroundImage:
-              "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+              "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
             boxShadow:
-              "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+              "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
           }
-        : isGloss
-          ? {
-              backgroundImage:
-                "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
-              boxShadow:
-                "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
-            }
-          : null),
+        : null),
   };
   if (a.primary)
     return {
       ...base,
       backgroundColor: V.pri,
       color: V.onpri,
-      ...(isRetroOs ? null : { borderColor: V.pri }),
+      ...(isRetroOs || isFlat ? null : { borderColor: V.pri }),
     };
   if (a.dim)
     return {
       ...base,
+      backgroundColor: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
       color: V.err,
-      ...(isRetroOs ? { backgroundColor: V.surf } : { borderColor: V.err }),
+      ...(isRetroOs || isFlat ? null : { borderColor: V.err }),
     };
   return {
     ...base,
