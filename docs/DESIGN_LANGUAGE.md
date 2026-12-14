@@ -5925,3 +5925,46 @@ standing in for a docked tool; re-queue any drift. Status at D651:
 Android PR #531 mirrored at contract level (Windows local-only),
 live wiring still owed — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.21 Unified PBR material — static/skinned, glowing mask, lit blend (D653)
+
+Source: Android PR #527 (PBR material unify), mirrored at contract
+level in mirror cycle 570 (Windows local-only, iOS/macOS/Linux
+pushed, live wiring owed). The blender-pbr-materials lens: metallic
+is binary in practice, base colour and emissive are sRGB while
+metallic-roughness / normal / occlusion are Non-Color data, and
+glTF normals are OpenGL (Y+). Before D653 the MATERIAL EDITOR
+already carried emissive, normal-map and glow rows (D629), but
+nothing said the static and skinned paths share one material, that
+a glowing mask gates glow rather than the base, or that lit
+blending is energy-conserving.
+
+What the design now specifies, identical in both renderers:
+
+- **One material, two vertex paths.** A RENDER PATH row reads
+  "static · skinned · one material / unified": skinning changes
+  how vertices move, never which factors, textures or alpha rules
+  apply. There is no separate skinned material to drift.
+- **Glowing mask is lit, and gates glow only.** The GLOW row now
+  reads "lit · mask gates glow only / off · no mask": a mask
+  selects where glow/emissive blooms; unmasked texels keep their
+  lit base colour — the mask never darkens or replaces the base.
+- **Lit blend conserves.** A LIT BLEND row reads "conserve gate ·
+  no double light / on": blended lit surfaces pass the conserve
+  gate, so diffuse + specular + glow cannot sum past the light
+  that arrived; fullbright/emissive stay exposure-independent
+  (C.13/D629) and are not a way around the gate.
+- **Colour spaces are part of the contract.** Base colour and
+  emissive textures are sRGB; metallic-roughness, normal and
+  occlusion are Non-Color data, normals OpenGL Y+. A washed-out
+  normal or wrong roughness is a colour-space defect, named as
+  such rather than re-tuned by eye.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+render static and skinned faces from the one unified PBR material,
+glowing-mask texels lit with glow gated to the mask only, and
+lit-blend passing the conserve gate with no double-lighting;
+re-queue any drift. Status at D653: Android PR #527 mirrored at
+contract level (Windows local-only), live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.
