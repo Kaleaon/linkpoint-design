@@ -1,6 +1,6 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, formatBadge, badgeAria } from "../data/content.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
 // D237 (F1 piece 3a): the LSK destination menu — all 12 destinations in
@@ -116,7 +116,7 @@ export default function SoftKeyMenu() {
                   }}
                   role="button"
                   tabIndex={0}
-                  aria-label={"Go to " + n.id}
+                  aria-label={"Go to " + badgeAria(n.id, n.badge)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -141,7 +141,25 @@ export default function SoftKeyMenu() {
                       : "transparent",
                   }}
                 >
-                  {n.id + (current ? " · CURRENT" : "")}
+                  <span>{n.id + (current ? " · CURRENT" : "")}</span>
+                  {n.badge ? (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        marginLeft: "auto",
+                        minWidth: "16px",
+                        height: "16px",
+                        padding: "0 4px",
+                        borderRadius: "8px",
+                        background: V.bdg,
+                        color: V.onbdg,
+                        font: "700 9px/16px " + t.font,
+                        textAlign: "center",
+                      }}
+                    >
+                      {formatBadge(n.badge)}
+                    </span>
+                  ) : null}
                 </div>
               );
             })}

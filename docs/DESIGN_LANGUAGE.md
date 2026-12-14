@@ -5085,9 +5085,12 @@ showed no badge at all, and no count was clamped.
 What the design now specifies, in both renderers:
 
 - **CHAT and PEOPLE badges, every nav form:** both destinations carry
-  unread badges on tabs, tiles, rail and the sweep console rail
-  (D620 — D618's three sites missed the console's separate markup)
-  alike — a badge that exists
+  unread badges on tabs, tiles, rail, the sweep console rail
+  (D620 — D618's three sites missed the console's separate markup),
+  the flip soft-key destination menu and the 3D View nav-peek menu
+  (D622 — both render the full destination list, so both are nav
+  forms; on the keypad the focused row's exact-count label is what
+  gets read aloud) alike — a badge that exists
   on one form factor and vanishes on another reads as "nothing
   unread" on the second. Counts clamp at **99+** so a three-digit
   count cannot widen the pill into its neighbour; the exact count

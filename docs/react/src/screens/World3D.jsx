@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
-import { NAV_ALL } from "../data/content.js";
+import { NAV_ALL, formatBadge, badgeAria } from "../data/content.js";
 import {
   HUDS,
   AO_PANEL,
@@ -582,7 +582,7 @@ export default function World3D() {
                     actions.setScreen(n.id);
                     actions.setNavPeek(false);
                   }}
-                  label={n.label}
+                  label={badgeAria(n.label, n.badge)}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -599,6 +599,24 @@ export default function World3D() {
                 >
                   <Icon name={n.icon} size={18} />
                   <span>{n.label}</span>
+                  {n.badge ? (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        marginLeft: "auto",
+                        minWidth: "16px",
+                        height: "16px",
+                        padding: "0 4px",
+                        borderRadius: "8px",
+                        background: V.bdg,
+                        color: V.onbdg,
+                        font: "700 9px/16px " + t.font,
+                        textAlign: "center",
+                      }}
+                    >
+                      {formatBadge(n.badge)}
+                    </span>
+                  ) : null}
                 </KInteractive>
               );
             })}

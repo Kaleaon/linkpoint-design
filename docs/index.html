@@ -776,9 +776,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                     <span onClick="{{ closeNavPeek }}" onKeyDown="{{ closeNavPeekKeyDown }}" style="cursor:pointer;color:var(--ink2,#A7C8BC);display:flex" role="button" aria-label="Close navigation menu" tabindex="0"><i data-lucide="x" style="width:16px;height:16px"></i></span>
                   </div>
                   <sc-for list="{{ peekItems }}" as="pi" hint-placeholder-count="7">
-                    <div onClick="{{ pi.pick }}" style="{{ pi.style }}">
+                    <div onClick="{{ pi.pick }}" onKeyDown="{{ pi.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ pi.ariaLabel }}" style="{{ pi.style }}">
                       <i data-lucide="{{ pi.icon }}" style="width:18px;height:18px"></i>
                       <span>{{ pi.label }}</span>
+                      <sc-if value="{{ pi.badge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="margin-left:auto;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ pi.badge }}</span></sc-if>
                     </div>
                   </sc-for>
                 </div>
@@ -3164,7 +3165,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
         <div id="skm-desc" style="font:400 12.5px/1.65 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);margin-top:8px">D-pad moves · Center selects · RSK closes</div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
           <sc-for list="{{ softKeyMenuRows }}" as="m" hint-placeholder-count="12">
-            <div onClick="{{ m.pick }}" onKeyDown="{{ m.pickKeyDown }}" role="button" tabindex="0" data-dest="{{ m.id }}" aria-label="Go to {{ m.id }}" style="{{ m.style }}">{{ m.label }}</div>
+            <div onClick="{{ m.pick }}" onKeyDown="{{ m.pickKeyDown }}" role="button" tabindex="0" data-dest="{{ m.id }}" aria-label="{{ m.aria }}" style="{{ m.style }}"><span>{{ m.label }}</span><sc-if value="{{ m.badge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="margin-left:auto;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bdg,#8AD0B0);color:var(--onbdg,#0E3021);font:700 9px/16px var(--font,'JetBrains Mono');text-align:center">{{ m.badge }}</span></sc-if></div>
           </sc-for>
         </div>
       </div>
@@ -7428,8 +7429,9 @@ class Component extends DCLogic {
       : { flex: "none", display: "flex", background: V.surf, borderTop: "1px solid " + V.outv, padding: "6px 0 10px" };
     const tileBase = { flex: 1, height: "62px", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "7px", cursor: "pointer", background: V.surf, color: V.ink, position: "relative" };
     // D618 (Android PR #353 intake): CHAT and PEOPLE (Friends) both carry
-    // unread badges, on every nav form (tabs/tiles/rail/sweep console
-    // rail since D620), clamped at 99+
+    // unread badges, on every nav form (tabs/tiles/rail, sweep console
+    // rail since D620, flip destination menu + 3D nav-peek since D622),
+    // clamped at 99+
     // so a three-digit count cannot widen the pill into its neighbour;
     // the exact count stays in the aria-label.
     const navItems = nvList.map(n => ({
@@ -9172,6 +9174,11 @@ class Component extends DCLogic {
     // dialog buttons are toast-only by design), so it is its own sheet.
     const softKeyMenuRows = nvAll.map(n => ({
       id: n.id, label: n.id + (n.id === scr ? " · CURRENT" : ""),
+      // D622: the flip destination menu is a nav form too — same clamped
+      // pill + exact-count aria as tabs/tiles/rail (D618/D620); on a
+      // keypad the focused row's label is what gets read aloud.
+      badge: n.badge > 99 ? "99+" : n.badge,
+      aria: "Go to " + n.id + (n.badge ? ", " + n.badge + " unread" : ""),
       pick: () => { this.closeSoftKeyMenu(); this.goScreen(n.id); },
       pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.closeSoftKeyMenu(); this.goScreen(n.id); } },
       style: { flex: "none", display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px solid " + (n.id === scr ? V.pri : V.outv), borderRadius: V.rs, font: "600 12px/1 " + t.font, letterSpacing: ".14em", color: n.id === scr ? V.pri : V.ink, cursor: "pointer", background: n.id === scr ? "rgba(108,255,154,.08)" : "transparent" },
@@ -10992,6 +10999,12 @@ closeNavPeekKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preven
         color: V.pri, cursor: "pointer" },
       peekItems: nvAll.map(n => ({
         label: n.label, icon: n.icon, pick: () => this.setState({ screen: n.id, navPeek: false }),
+        // D622: nav-peek is a nav form too — clamped pill + exact-count
+        // aria, and the rows gain the button role/keyboard path the
+        // other nav forms already had.
+        badge: n.badge > 99 ? "99+" : n.badge,
+        ariaLabel: n.badge ? n.label + ", " + n.badge + " unread" : n.label,
+        pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ screen: n.id, navPeek: false }); } },
         style: { display: "flex", alignItems: "center", gap: "10px", minHeight: "44px", padding: "0 10px", cursor: "pointer",
           borderRadius: V.rs, background: sel(n.id) ? V.pri : "transparent", color: sel(n.id) ? V.onpri : V.ink,
           font: "600 11px/1 " + t.font, letterSpacing: ".12em" },
