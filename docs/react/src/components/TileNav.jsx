@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL } from "../data/content.js";
@@ -12,7 +13,49 @@ export default function TileNav() {
   const { state, actions } = useApp();
   const { V, t, nav } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
+  const buttonRefs = useRef([]);
+  const activeIndex = NAV_ALL.findIndex((n) => navActive(state.screen, n.id));
+  const [focusedIndex, setFocusedIndex] = useState(
+    activeIndex >= 0 ? activeIndex : 0
+  );
+
+  useEffect(() => {
+    if (activeIndex >= 0) {
+      setFocusedIndex(activeIndex);
+    }
+  }, [activeIndex]);
+
+  useEffect(() => {
+    if (nav !== "tiles" || activeIndex < 0) return;
+    const el = buttonRefs.current[activeIndex];
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({
+        behavior: reducedMotion ? "instant" : "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
+    }
+  }, [state.screen, activeIndex, reducedMotion, nav]);
+
   if (nav !== "tiles") return null;
+
+  const handleKeyDown = (index, e) => {
+    let nextIndex = null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (index + 1) % NAV_ALL.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (index - 1 + NAV_ALL.length) % NAV_ALL.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = NAV_ALL.length - 1;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      setFocusedIndex(nextIndex);
+      buttonRefs.current[nextIndex]?.focus();
+    }
+  };
 
   return (
     <nav
@@ -23,9 +66,12 @@ export default function TileNav() {
         gap: "3px",
         background: V.bg,
         padding: "3px",
+        overflowX: "auto",
+        overflowY: "hidden",
+        scrollSnapType: "x proximity",
       }}
     >
-      {NAV_ALL.map((n) => {
+      {NAV_ALL.map((n, index) => {
         const active = navActive(state.screen, n.id);
         const bg = active ? V.pri : V.surf;
         const fg = active ? V.onpri : V.ink;
@@ -33,11 +79,19 @@ export default function TileNav() {
           <KInteractive
             as="button"
             key={n.id}
+            ref={(el) => {
+              buttonRefs.current[index] = el;
+            }}
             onClick={() => actions.setScreen(n.id)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onFocus={() => setFocusedIndex(index)}
             label={"Go to " + n.id}
-            aria-pressed={active}
+            aria-current={active ? "page" : undefined}
+            tabIndex={index === focusedIndex ? 0 : -1}
             style={{
-              flex: 1,
+              flex: "0 0 auto",
+              minWidth: "68px",
+              scrollSnapAlign: "start",
               height: "64px",
               display: "flex",
               flexDirection: "column",
@@ -100,6 +154,7 @@ export default function TileNav() {
                 }),
                 letterSpacing: ".02em",
                 textTransform: "lowercase",
+                whiteSpace: "nowrap",
               }}
             >
               {n.tile}

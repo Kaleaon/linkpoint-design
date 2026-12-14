@@ -5,6 +5,9 @@ import { REGIONS, REGION_META } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Map() {
   const { state, actions } = useApp();
@@ -202,9 +205,6 @@ export default function Map() {
     margin: "2px 16px",
     position: "relative",
     overflow: "hidden",
-    border: "1px solid var(--ktheme-outv)",
-    borderRadius: "var(--ktheme-rs)",
-    background: "var(--ktheme-surf)",
   };
   const mapFootStyle = {
     flex: "0 0 auto",
@@ -215,8 +215,14 @@ export default function Map() {
   };
 
   return (
-    <>
-      <div
+    <ScreenContainer
+      fullBleed
+      padding={0}
+      gap={0}
+      style={{ overflow: "hidden" }}
+    >
+      <SurfacePanel
+        pad="0"
         style={mapBoxStyle}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -311,7 +317,8 @@ export default function Map() {
 
           {/* Auto-complete suggestions dropdown */}
           {showSuggestions && suggestions.length > 0 ? (
-            <div
+            <SurfacePanel
+              pad="0"
               style={{
                 position: "absolute",
                 top: "40px",
@@ -320,8 +327,6 @@ export default function Map() {
                 maxHeight: "180px",
                 overflowY: "auto",
                 background: "var(--ktheme-surf2)",
-                border: "1px solid var(--ktheme-outv)",
-                borderRadius: "var(--ktheme-rs)",
                 boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
                 zIndex: 20,
               }}
@@ -370,7 +375,7 @@ export default function Map() {
                   </span>
                 </div>
               ))}
-            </div>
+            </SurfacePanel>
           ) : null}
         </div>
 
@@ -503,8 +508,9 @@ export default function Map() {
 
         {/* Minimap Position Readout Overlay (if subView is MINI) */}
         {mini ? (
-          <div
+          <SurfacePanel
             className="map-control-overlay"
+            pad="8px 10px"
             style={{
               position: "absolute",
               left: "10px",
@@ -513,10 +519,6 @@ export default function Map() {
               display: "flex",
               flexDirection: "column",
               gap: "3px",
-              background: "var(--ktheme-surf)",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              padding: "8px 10px",
             }}
           >
             {[
@@ -552,7 +554,7 @@ export default function Map() {
                 <span>{v}</span>
               </div>
             ))}
-          </div>
+          </SurfacePanel>
         ) : null}
 
         {/* Floating Zoom and Pan Controls (Plus, Minus, Reset) */}
@@ -568,60 +570,40 @@ export default function Map() {
             gap: "6px",
           }}
         >
-          <KInteractive
+          <ActionButton
             onClick={handleZoomIn}
             label="Zoom in map"
             style={{
               width: "44px",
               height: "44px",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              background: "var(--ktheme-surf)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--ktheme-ink)",
-              cursor: "pointer",
+              padding: 0,
             }}
           >
             <Icon name="plus" size={16} />
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             onClick={handleZoomOut}
             label="Zoom out map"
             style={{
               width: "44px",
               height: "44px",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              background: "var(--ktheme-surf)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--ktheme-ink)",
-              cursor: "pointer",
+              padding: 0,
             }}
           >
             <Icon name="minus" size={16} />
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             onClick={handleReset}
             label="Recenter map viewport"
             style={{
               width: "44px",
               height: "44px",
-              border: "1px solid var(--ktheme-outv)",
-              borderRadius: "var(--ktheme-rs)",
-              background: "var(--ktheme-surf)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              padding: 0,
               color: "var(--ktheme-pri)",
-              cursor: "pointer",
             }}
           >
             <Icon name="locate-fixed" size={16} />
-          </KInteractive>
+          </ActionButton>
         </div>
 
         {/* Map Attribution and Zoom Status Note — under the search field
@@ -629,8 +611,9 @@ export default function Map() {
             labels it used to cover (D171); in MINI mode the readout
             occupies the top, so it stays at the bottom where there are
             no labels to cover (regions=[] there). */}
-        <div
+        <SurfacePanel
           className="map-control-overlay"
+          pad="4px 6px"
           style={{
             position: "absolute",
             left: "10px",
@@ -643,9 +626,6 @@ export default function Map() {
               family: "var(--ktheme-font, system-ui, sans-serif)",
             }),
             color: "var(--ktheme-ink2)",
-            background: "var(--ktheme-surf)",
-            border: "1px solid var(--ktheme-outv)",
-            padding: "4px 6px",
             maxWidth: "74%",
           }}
         >
@@ -654,25 +634,19 @@ export default function Map() {
             : tileOk
               ? `live SL map tile · zoom ${zoom.toFixed(2)}x`
               : "tile CDN unreachable — themed vector grid fallback"}
-        </div>
-      </div>
+        </SurfacePanel>
+      </SurfacePanel>
 
       {/* Map Action Footer */}
       <div style={mapFootStyle}>
-        <KInteractive
+        <ActionButton
+          variant="primary"
+          flex={1}
           onClick={() => actions.teleportToRegion(selectedRegion)}
           label="Teleport to region"
           style={{
-            flex: 1,
             flexShrink: 0,
-            minHeight: "44px",
             height: "46px",
-            borderRadius: "var(--ktheme-rs)",
-            background: "var(--ktheme-pri)",
-            color: "var(--ktheme-onpri)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
             gap: "8px",
             ...createTypographyStyle({
               weight: "700",
@@ -681,33 +655,26 @@ export default function Map() {
               family: "var(--ktheme-font, system-ui, sans-serif)",
             }),
             letterSpacing: ".2em",
-            cursor: "pointer",
           }}
         >
           <Icon name="zap" size={16} />
           TELEPORT
-        </KInteractive>
-        <KInteractive
+        </ActionButton>
+        <ActionButton
           onClick={() => actions.saveLandmark(selectedRegion)}
           label="Bookmark location"
           style={{
             flexShrink: 0,
             minWidth: "46px",
-            minHeight: "44px",
             width: "46px",
             height: "46px",
-            border: "1px solid var(--ktheme-outv)",
-            borderRadius: "var(--ktheme-rs)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            padding: 0,
             color: "var(--ktheme-pri)",
-            cursor: "pointer",
           }}
         >
           <Icon name="star" size={18} />
-        </KInteractive>
+        </ActionButton>
       </div>
-    </>
+    </ScreenContainer>
   );
 }

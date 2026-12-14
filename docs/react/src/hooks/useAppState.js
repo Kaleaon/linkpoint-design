@@ -4,7 +4,11 @@ import {
   intentReducer,
   THEME_INTENT_TYPES,
 } from "../../../shared/eventBus.js";
-import { LAYOUTS } from "../theme/layouts.js";
+import {
+  LAYOUTS,
+  PRIMARY_LAYOUT_KEYS,
+  LAYOUT_ALIASES,
+} from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import {
   DEVICES,
@@ -44,6 +48,85 @@ export function formatDocumentTitle(screenName) {
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
 export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
+export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
+
+const DEFAULT_TOGGLES = {
+  largeType: false,
+  push: true,
+  voice: true,
+  chatCmds: true,
+  autoresponse: true,
+  rlv: false,
+  shadows: false,
+  battery: true,
+  timestamps: true,
+  imLogs: true,
+  mediaAuto: false,
+  showOnline: true,
+  typingSent: true,
+  cacheOnExit: false,
+};
+
+const DEFAULT_PREFS = {
+  draw: "96 m",
+  quality: "Balanced",
+  fps: "60 fps",
+  complexity: "80 000",
+  volume: "70%",
+  translate: "Off",
+  maturity: "Moderate",
+  bandwidth: "1 500 kbps",
+  cacheLimit: 512,
+  cacheLoc: "Internal storage",
+  telemetryVerbosity: "simple",
+};
+
+function readSavedPreferences() {
+  try {
+    const raw = localStorage.getItem(LINKPOINT_PREFS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+    /* ignore storage or parse error */
+  }
+  return null;
+}
+
+export const INITIAL_CONSOLE_LOGS = [
+  {
+    ts: "16:30:33,123",
+    level: "INFO",
+    tag: "[LOGIN SERVICE]",
+    msg: "User Jane Doe authenticated via XML-RPC.",
+  },
+  {
+    ts: "16:30:35,456",
+    level: "INFO",
+    tag: "[SCENE]",
+    msg: "Region Welcome Island loaded 1420 prims from OAR archive.",
+  },
+  {
+    ts: "16:31:02,890",
+    level: "WARN",
+    tag: "[ASSET SERVICE]",
+    msg: "Texture 89a2f1... fetch took > 1500ms.",
+  },
+  {
+    ts: "16:32:10,012",
+    level: "ERROR",
+    tag: "[HYPERGRID]",
+    msg: "Unable to resolve remote grid link test.osgrid.org:8002.",
+  },
+  {
+    ts: "16:33:01,500",
+    level: "INFO",
+    tag: "[LOCAL GRID]",
+    msg: "Grid listener active on 127.0.0.1:9000.",
+  },
+];
 
 export const obscureToken = (plainText) => {
   if (!plainText) return "";
@@ -83,6 +166,17 @@ const DEFAULT_STORED_ACCOUNTS = [
   },
 ];
 
+export function deviceForViewport(
+  width = typeof window !== "undefined" ? window.innerWidth : 393,
+  height = typeof window !== "undefined" ? window.innerHeight : 852
+) {
+  if (width >= 1280) return "desk";
+  if (width >= 900) return "tab";
+  if (width >= 600) return "fold";
+  if (width <= 360 || (width < 400 && height <= 600)) return "flip";
+  return width >= 400 ? "and" : "ios";
+}
+
 // Ported from the mockup's `state = {...}` initializer and its instance
 // methods (flR/flDrag/flFocus/flToggle/flClose, hudDrag/toggleHud, T/D/navMode,
 // set/setTab/dismiss/toggleSetting/pin/cycle, cf/cTap/cHold/cPress).
@@ -97,17 +191,13 @@ export function useAppState() {
     );
     return shared || readSavedTheme() || themeFromPalette(PALETTES.ink);
   });
-  const deviceForViewport = useCallback(() => {
-    const width = window.innerWidth;
-    if (width >= 1280) return "desk";
-    if (width >= 900) return "tab";
-    if (width >= 600) return "fold";
-    return width >= 400 ? "and" : "ios";
-  }, []);
-  const [device, setDevice] = useState(deviceForViewport);
+  const [device, setDevice] = useState(() => deviceForViewport());
   const [screen, setScreen] = useState("Chat");
   const [dialog, setDialog] = useState(null);
-  const [dense, setDense] = useState(false);
+  const [dense, setDense] = useState(() => {
+    const saved = readSavedPreferences();
+    return typeof saved?.dense === "boolean" ? saved.dense : false;
+  });
   const [tabs, setTabs] = useState({
     Chat: "LOCAL",
     Friends: "ALL",
@@ -138,52 +228,54 @@ export function useAppState() {
   const [chatTyping, setChatTyping] = useState(false);
   const [chatTypingWho, setChatTypingWho] = useState("");
   const [toggles, setToggles] = useState(() => {
-    let savedLargeType = false;
+    const saved = readSavedPreferences();
+    const savedToggles =
+      saved?.toggles &&
+      typeof saved.toggles === "object" &&
+      !Array.isArray(saved.toggles)
+        ? saved.toggles
+        : null;
+    const merged = savedToggles
+      ? { ...DEFAULT_TOGGLES, ...savedToggles }
+      : { ...DEFAULT_TOGGLES };
     try {
-      savedLargeType = localStorage.getItem(LARGE_TYPE_STORAGE_KEY) === "true";
-    } catch {
-      /* ignore storage error */
-    }
-    return {
-      largeType: savedLargeType,
-      push: true,
-      voice: true,
-      chatCmds: true,
-      autoresponse: true,
-      rlv: false,
-      shadows: false,
-      battery: true,
-      timestamps: true,
-      imLogs: true,
-      mediaAuto: false,
-      showOnline: true,
-      typingSent: true,
-      cacheOnExit: false,
-    };
-  });
-  // Everything the preferences screens expose as a <select>: one flat bag so a
-  // new preference is one entry here plus one card, not a new state key each time.
-  const [prefs, setPrefs] = useState(() => {
-    let savedVerbosity = "simple";
-    try {
-      const val = localStorage.getItem("telemetryVerbosity");
-      if (val === "simple" || val === "advanced") {
-        savedVerbosity = val;
+      const storedLargeType = localStorage.getItem(LARGE_TYPE_STORAGE_KEY);
+      if (storedLargeType === "true" || storedLargeType === "false") {
+        merged.largeType = storedLargeType === "true";
       }
     } catch {
       /* ignore storage error */
     }
+    return merged;
+  });
+  // Everything the preferences screens expose as a <select>: one flat bag so a
+  // new preference is one entry here plus one card, not a new state key each time.
+  const [prefs, setPrefs] = useState(() => {
+    const saved = readSavedPreferences();
+    const savedPrefs =
+      saved?.prefs &&
+      typeof saved.prefs === "object" &&
+      !Array.isArray(saved.prefs)
+        ? saved.prefs
+        : null;
+    let savedVerbosity =
+      savedPrefs?.telemetryVerbosity === "simple" ||
+      savedPrefs?.telemetryVerbosity === "advanced"
+        ? savedPrefs.telemetryVerbosity
+        : "simple";
+    if (!savedPrefs?.telemetryVerbosity) {
+      try {
+        const val = localStorage.getItem("telemetryVerbosity");
+        if (val === "simple" || val === "advanced") {
+          savedVerbosity = val;
+        }
+      } catch {
+        /* ignore storage error */
+      }
+    }
     return {
-      draw: "96 m",
-      quality: "Balanced",
-      fps: "60 fps",
-      complexity: "80 000",
-      volume: "70%",
-      translate: "Off",
-      maturity: "Moderate",
-      bandwidth: "1 500 kbps",
-      cacheLimit: 512,
-      cacheLoc: "Internal storage",
+      ...DEFAULT_PREFS,
+      ...(savedPrefs || {}),
       telemetryVerbosity: savedVerbosity,
     };
   });
@@ -313,38 +405,9 @@ export function useAppState() {
   const [consoleLevel, setConsoleLevel] = useState("ALL");
   const [consoleQuery, setConsoleQuery] = useState("");
   const [consoleAutoscroll, setConsoleAutoscroll] = useState(true);
-  const [consoleLogs, setConsoleLogs] = useState([
-    {
-      ts: "16:30:33,123",
-      level: "INFO",
-      tag: "[LOGIN SERVICE]",
-      msg: "User Jane Doe authenticated via XML-RPC.",
-    },
-    {
-      ts: "16:30:35,456",
-      level: "INFO",
-      tag: "[SCENE]",
-      msg: "Region Welcome Island loaded 1420 prims from OAR archive.",
-    },
-    {
-      ts: "16:31:02,890",
-      level: "WARN",
-      tag: "[ASSET SERVICE]",
-      msg: "Texture 89a2f1... fetch took > 1500ms.",
-    },
-    {
-      ts: "16:32:10,012",
-      level: "ERROR",
-      tag: "[HYPERGRID]",
-      msg: "Unable to resolve remote grid link test.osgrid.org:8002.",
-    },
-    {
-      ts: "16:33:01,500",
-      level: "INFO",
-      tag: "[LOCAL GRID]",
-      msg: "Grid listener active on 127.0.0.1:9000.",
-    },
-  ]);
+  const [consoleLogs, setConsoleLogs] = useState(() =>
+    INITIAL_CONSOLE_LOGS.map((entry) => ({ ...entry }))
+  );
   const [searchTab, setSearchTab] = useState("FRIENDS");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState({});
@@ -407,7 +470,7 @@ export function useAppState() {
     const syncDevice = () => setDevice(deviceForViewport());
     window.addEventListener("resize", syncDevice);
     return () => window.removeEventListener("resize", syncDevice);
-  }, [deviceForViewport]);
+  }, []);
 
   // ---- timers / drag refs (were plain `this.x` fields on the class) -----
   const eventBusRef = useRef(null);
@@ -768,6 +831,7 @@ export function useAppState() {
     const t = T(),
       d = D();
     if (d.desk) return "floaters";
+    if (d.keypad) return "tabs";
     if (t.nav === "SWEEP") return "sweep";
     if (d.split) return "rail";
     return t.nav === "TILES"
@@ -861,6 +925,32 @@ export function useAppState() {
     },
     [loginMode, notify]
   );
+  const teleportToAvatar = useCallback(
+    (avatarName) => {
+      if (loginMode === "offline") {
+        notify("Cannot teleport to avatar while offline");
+        return;
+      }
+      notify(`Teleporting to avatar ${avatarName || "resident"}…`);
+    },
+    [loginMode, notify]
+  );
+  const savePreferences = useCallback(() => {
+    try {
+      localStorage.setItem(
+        LINKPOINT_PREFS_KEY,
+        JSON.stringify({ prefs, toggles, dense })
+      );
+      if (prefs.telemetryVerbosity) {
+        localStorage.setItem("telemetryVerbosity", prefs.telemetryVerbosity);
+      }
+      notify("Preferences saved to local storage");
+      return true;
+    } catch {
+      notify("Unable to save preferences: browser storage unavailable");
+      return false;
+    }
+  }, [prefs, toggles, dense, notify]);
   const sendChat = useCallback((channelKey, replier, text) => {
     // Ported from the mockup's sendChat(channelKey, replier) (index.html:2320):
     // plain Enter sends (composeKeyDown, index.html:3583). The "⌘↩ sends"
@@ -1168,6 +1258,58 @@ export function useAppState() {
   }, []);
 
   // ---- desktop floater window model (flR/flDrag/flFocus/flToggle/flClose) --
+  const FLOATER_MIN_W = 216;
+  const FLOATER_MIN_H = 96;
+  const FLOATER_TASKBAR_H = 40;
+  const FLOATER_MENUBAR_H = 32;
+
+  const getFloaterWorkspaceBounds = (targetEl) => {
+    const container =
+      targetEl?.closest?.(
+        '[data-cf-wrap="true"], [data-floater-workspace="true"]'
+      ) ||
+      (typeof document !== "undefined"
+        ? document.querySelector(
+            '[data-cf-wrap="true"], [data-floater-workspace="true"]'
+          )
+        : null);
+    if (container && container.clientWidth > 0 && container.clientHeight > 0) {
+      return {
+        w: Math.max(FLOATER_MIN_W, container.clientWidth),
+        h: Math.max(FLOATER_MIN_H, container.clientHeight - FLOATER_TASKBAR_H),
+      };
+    }
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+    return {
+      w: Math.max(FLOATER_MIN_W, vw),
+      h: Math.max(FLOATER_MIN_H, vh - FLOATER_MENUBAR_H - FLOATER_TASKBAR_H),
+    };
+  };
+
+  const clampFloaterRect = (rect, targetEl) => {
+    const { w: wsW, h: wsH } = getFloaterWorkspaceBounds(targetEl);
+    const w = Math.max(FLOATER_MIN_W, Math.min(rect.w, wsW));
+    const h = Math.max(FLOATER_MIN_H, Math.min(rect.h, wsH));
+    const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - w)));
+    const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - h)));
+    return { x, y, w, h };
+  };
+
+  const clampFloaterResize = (rect, nextW, nextH, targetEl) => {
+    const { w: wsW, h: wsH } = getFloaterWorkspaceBounds(targetEl);
+    const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - FLOATER_MIN_W)));
+    const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - FLOATER_MIN_H)));
+    const maxW = Math.max(FLOATER_MIN_W, wsW - x);
+    const maxH = Math.max(FLOATER_MIN_H, wsH - y);
+    return {
+      x,
+      y,
+      w: Math.max(FLOATER_MIN_W, Math.min(nextW, maxW)),
+      h: Math.max(FLOATER_MIN_H, Math.min(nextH, maxH)),
+    };
+  };
+
   const flR = useCallback(
     (id) => {
       const f = FLOATERS.find((x) => x.id === id) || {
@@ -1176,32 +1318,9 @@ export function useAppState() {
         w: 320,
         h: 240,
       };
-      const custom = flRect[id];
-      if (custom) {
-        const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
-        const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-        return {
-          x: Math.max(0, Math.min(custom.x, vw - 216)),
-          y: Math.max(32, Math.min(custom.y, vh - 96)),
-          w: Math.max(216, Math.min(custom.w, vw)),
-          h: Math.max(96, Math.min(custom.h, vh - 32)),
-        };
-      }
-      if (device === "desk" && id === screen) {
-        const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
-        const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-        const w = Math.min(vw - 32, Math.max(f.w * 1.35, vw * 0.48));
-        const h = Math.min(vh - 96, Math.max(f.h * 1.25, vh * 0.62));
-        return {
-          x: Math.max(16, (vw - w) / 2),
-          y: Math.max(48, (vh - h) / 2 - 16),
-          w,
-          h,
-        };
-      }
-      return { ...f };
+      return clampFloaterRect(flRect[id] || f);
     },
-    [flRect, device, screen]
+    [flRect]
   );
 
   // Focusing a window has to open it as well: only five floaters start open, so
@@ -1225,6 +1344,7 @@ export function useAppState() {
     (id, e, mode) => {
       e.preventDefault();
       e.stopPropagation();
+      const targetEl = e.currentTarget;
       const r = flR(id),
         sx = e.clientX,
         sy = e.clientY;
@@ -1233,26 +1353,26 @@ export function useAppState() {
           dy = ev.clientY - sy;
         const n =
           mode === "size"
-            ? {
-                x: r.x,
-                y: r.y,
-                w: Math.max(216, r.w + dx),
-                h: Math.max(96, r.h + dy),
-              }
-            : {
-                x: Math.max(0, r.x + dx),
-                y: Math.max(0, r.y + dy),
-                w: r.w,
-                h: r.h,
-              };
+            ? clampFloaterResize(r, r.w + dx, r.h + dy, targetEl)
+            : clampFloaterRect(
+                {
+                  x: r.x + dx,
+                  y: r.y + dy,
+                  w: r.w,
+                  h: r.h,
+                },
+                targetEl
+              );
         setFlRect((st) => ({ ...st, [id]: n }));
       };
       const up = () => {
-        window.removeEventListener("mousemove", move);
-        window.removeEventListener("mouseup", up);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
       };
-      window.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", up);
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
       flFocus(id);
     },
     [flR, flFocus]
@@ -1260,7 +1380,7 @@ export function useAppState() {
 
   // Keyboard resize for a floater (D104): the 15x15 grip is mouse-only
   // otherwise (WCAG 2.1.1), so arrows resize 10px, Shift+arrows 1px,
-  // clamped to flDrag's size mins (w >= 216, h >= 96).
+  // clamped to flDrag's size mins (w >= 216, h >= 96) and workspace bounds.
   const flResize = useCallback(
     (id, e) => {
       const step = e.shiftKey ? 1 : 10;
@@ -1273,15 +1393,11 @@ export function useAppState() {
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
+      const targetEl = e.currentTarget;
       const r = flR(id);
       setFlRect((st) => ({
         ...st,
-        [id]: {
-          x: r.x,
-          y: r.y,
-          w: Math.max(216, r.w + d[0]),
-          h: Math.max(96, r.h + d[1]),
-        },
+        [id]: clampFloaterResize(r, r.w + d[0], r.h + d[1], targetEl),
       }));
       flFocus(id);
     },
@@ -1402,8 +1518,7 @@ export function useAppState() {
 
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
-  // clamped to flDrag's move mins (x >= 0, y >= 0) — no upper clamp,
-  // same as a pointer drag (D96 design call).
+  // clamped to the measured workspace bounds above the 40px taskbar.
   const flMove = useCallback(
     (id, e) => {
       if (e.target !== e.currentTarget) return;
@@ -1417,15 +1532,19 @@ export function useAppState() {
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
+      const targetEl = e.currentTarget;
       const r = flR(id);
       setFlRect((st) => ({
         ...st,
-        [id]: {
-          x: Math.max(0, r.x + d[0]),
-          y: Math.max(0, r.y + d[1]),
-          w: r.w,
-          h: r.h,
-        },
+        [id]: clampFloaterRect(
+          {
+            x: r.x + d[0],
+            y: r.y + d[1],
+            w: r.w,
+            h: r.h,
+          },
+          targetEl
+        ),
       }));
       flFocus(id);
     },
@@ -1518,6 +1637,19 @@ export function useAppState() {
     [cDrag]
   );
   const sceneUp = useCallback(() => setCDrag((d) => (d ? false : d)), []);
+  const orbitCamera = useCallback((deltaHdg = 0, deltaPitch = 0) => {
+    if (deltaHdg) {
+      setCHdg((h) => h + deltaHdg);
+    }
+    if (deltaPitch) {
+      setCPitch((p) => Math.max(-70, Math.min(70, p + deltaPitch)));
+    }
+  }, []);
+  const resetCamera = useCallback(() => {
+    setCHdg(214);
+    setCPitch(0);
+    notify("Camera Reset");
+  }, [notify]);
 
   // ---- console dock hold-to-edit / radar long-press ----------------------
   const holdStart = useCallback(() => {
@@ -1722,6 +1854,12 @@ export function useAppState() {
     notify("Grid Console Logs Cleared.");
   }, [notify]);
 
+  const restoreConsoleLogs = useCallback(() => {
+    setConsoleLogs(INITIAL_CONSOLE_LOGS.map((entry) => ({ ...entry })));
+    setConsoleQuery("");
+    notify("Grid Console Logs Restored.");
+  }, [notify]);
+
   const copyConsoleLogs = useCallback(() => {
     notify("Console Logs copied to clipboard.");
   }, [notify]);
@@ -1824,10 +1962,11 @@ export function useAppState() {
       !rawPayload.layout &&
       !Array.isArray(rawPayload.layouts)
     ) {
-      const ks = Object.keys(LAYOUTS);
+      const ks = PRIMARY_LAYOUT_KEYS;
+      const cur = LAYOUT_ALIASES[current.layout] || current.layout;
       normalizedPayload = {
         ...rawPayload,
-        layout: ks[(ks.indexOf(current.layout) + 1) % ks.length],
+        layout: ks[(ks.indexOf(cur) + 1) % ks.length],
         layouts: ks,
       };
     }
@@ -1998,8 +2137,10 @@ export function useAppState() {
   );
 
   const cycleLayout = useCallback(() => {
-    const ks = Object.keys(LAYOUTS);
-    const cur = themeStateRef.current.layout;
+    const ks = PRIMARY_LAYOUT_KEYS;
+    const cur =
+      LAYOUT_ALIASES[themeStateRef.current.layout] ||
+      themeStateRef.current.layout;
     const next = ks[(ks.indexOf(cur) + 1) % ks.length];
     dispatchIntent("CYCLE_LAYOUT", { layout: next, layouts: ks });
   }, [dispatchIntent]);
@@ -2171,6 +2312,8 @@ export function useAppState() {
       respondLure,
       sendChat,
       teleportToRegion,
+      teleportToAvatar,
+      savePreferences,
       saveLandmark,
       cycleLayout,
       cyclePalette,
@@ -2198,6 +2341,8 @@ export function useAppState() {
       sceneDown,
       sceneMove,
       sceneUp,
+      orbitCamera,
+      resetCamera,
       handleJoystickMove,
       holdStart,
       holdEnd,
@@ -2253,6 +2398,7 @@ export function useAppState() {
       setConsoleQuery,
       setConsoleAutoscroll,
       clearConsoleLogs,
+      restoreConsoleLogs,
       copyConsoleLogs,
       downloadConsoleLogs,
       refreshBalance,

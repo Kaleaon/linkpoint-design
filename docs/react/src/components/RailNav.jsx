@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL } from "../data/content.js";
@@ -11,7 +12,37 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 export default function RailNav() {
   const { state, actions } = useApp();
   const { V, t, nav, immersive } = useTheme();
+  const buttonRefs = useRef([]);
+  const activeIndex = NAV_ALL.findIndex((n) => navActive(state.screen, n.id));
+  const [focusedIndex, setFocusedIndex] = useState(
+    activeIndex >= 0 ? activeIndex : 0
+  );
+
+  useEffect(() => {
+    if (activeIndex >= 0) {
+      setFocusedIndex(activeIndex);
+    }
+  }, [activeIndex]);
+
   if (nav !== "rail" || immersive) return null;
+
+  const handleKeyDown = (index, e) => {
+    let nextIndex = null;
+    if (e.key === "ArrowDown") {
+      nextIndex = (index + 1) % NAV_ALL.length;
+    } else if (e.key === "ArrowUp") {
+      nextIndex = (index - 1 + NAV_ALL.length) % NAV_ALL.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = NAV_ALL.length - 1;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      setFocusedIndex(nextIndex);
+      buttonRefs.current[nextIndex]?.focus();
+    }
+  };
 
   return (
     <nav
@@ -25,10 +56,15 @@ export default function RailNav() {
         flexDirection: "column",
         gap: "5px",
         padding: "12px 8px",
+        overflowY: "auto",
+        minHeight: 0,
+        maxHeight: "100%",
+        overscrollBehavior: "contain",
       }}
     >
       <div
         style={{
+          flexShrink: 0,
           ...createTypographyStyle({
             weight: "700",
             size: "var(--ktheme-font-size-body, 13px)",
@@ -44,16 +80,23 @@ export default function RailNav() {
         <br />
         POINT
       </div>
-      {NAV_ALL.map((n) => {
+      {NAV_ALL.map((n, index) => {
         const active = navActive(state.screen, n.id);
         return (
           <KInteractive
             as="button"
             key={n.id}
+            ref={(el) => {
+              buttonRefs.current[index] = el;
+            }}
             label={n.label}
             aria-current={active ? "page" : undefined}
+            tabIndex={index === focusedIndex ? 0 : -1}
             onClick={() => actions.setScreen(n.id)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onFocus={() => setFocusedIndex(index)}
             style={{
+              flexShrink: 0,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",

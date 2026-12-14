@@ -151,27 +151,41 @@ export function cardAccentStyle(cardKind, V, accent) {
   };
 }
 
-export function panelLook(V, LK, pad, accent) {
+export function panelLook(V, LK, pad, accent, layoutId) {
   const cardKind = LK?.card || "box";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isRetroOs = resolvedLayoutId === "retro_os";
   const looks = cardLooks(V, pad);
   const base = looks[cardKind] || looks.box;
   const acc = cardAccentStyle(cardKind, V, accent);
+  if (isRetroOs) {
+    return {
+      ...base,
+      ...acc,
+      ...retroBevelRaised(),
+      borderRadius: "0px",
+    };
+  }
   return { ...base, ...acc };
 }
 
 export function actionButtonStyle(V, font, a, cardKind, layoutId) {
-  const isRetroOs = layoutId === "retro_os" || cardKind === "retro_os";
+  const resolvedLayoutId = layoutId || V?.layoutId;
+  const isRetroOs = resolvedLayoutId === "retro_os" || cardKind === "retro_os";
   const isPill = V.rs === "999px";
   const isFlat = cardKind === "flat" && !isRetroOs;
   const isSharp = V.rs === "0px";
+  const borderStyle = isRetroOs
+    ? retroBevelRaised()
+    : isFlat
+      ? { borderWidth: 0, borderStyle: "none", borderColor: "transparent" }
+      : { borderWidth: "1px", borderStyle: "solid", borderColor: V.outv };
   const base = {
     flex: 1,
     height: "44px",
     minHeight: "44px",
-    borderWidth: isFlat ? 0 : isRetroOs ? "2px" : "1px",
-    borderStyle: isFlat ? "none" : "solid",
-    borderColor: V.outv,
-    borderRadius: V.rs,
+    ...borderStyle,
+    borderRadius: isRetroOs ? "0px" : V.rs,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -184,20 +198,20 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
     textTransform: isPill || isSharp ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
-    ...(isRetroOs ? retroBevelRaised() : null),
   };
   if (a.primary)
     return {
       ...base,
       background: V.pri,
       color: V.onpri,
-      ...(isRetroOs ? null : { borderColor: V.pri }),
+      ...(isRetroOs || isFlat ? null : { borderColor: V.pri }),
     };
   if (a.dim)
     return {
       ...base,
+      background: isRetroOs ? V.surf : V.surfaceContainerHigh || V.surf2,
       color: V.err,
-      ...(isRetroOs ? { background: V.surf } : { borderColor: V.err }),
+      ...(isRetroOs || isFlat ? null : { borderColor: V.err }),
     };
   return {
     ...base,

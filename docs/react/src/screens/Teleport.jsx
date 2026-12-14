@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
-import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const LANDMARKS_DATA = [
   {
@@ -108,37 +109,14 @@ const TELEPORT_HISTORY = [
 
 export default function Teleport() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
+  const { V, t, LK, ink } = useTheme();
   const curSub = subView(state, "Teleport") || "LANDMARK";
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [slurlInput, setSlurlInput] = useState("");
   const [category, setCategory] = useState("ALL");
   const [history, setHistory] = useState(TELEPORT_HISTORY);
   const [landmarks, setLandmarks] = useState(LANDMARKS_DATA);
   const [keypadConfig, setKeypadConfig] = useState(null);
-
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    ...createTypographyStyle({
-      weight: "700",
-      size: "var(--ktheme-font-size-micro, 10px)",
-      lineHeight: "1",
-      family: t.dfont,
-    }),
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
 
   const handleSlurlTeleport = (e) => {
     e?.preventDefault();
@@ -194,21 +172,11 @@ export default function Teleport() {
   );
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* SLURL Teleport Resolver Bar */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          ...cardStyle(V.pri),
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -275,31 +243,28 @@ export default function Teleport() {
           </div>
 
           <div style={{ display: "flex", gap: "6px" }}>
-            <KInteractive
-              as="button"
+            <ActionButton
+              primary
               onClick={() =>
                 triggerTeleport("Home (Da Boom)", "<128, 128, 26>")
               }
-              style={actBtn(true)}
               aria-label="Teleport home"
             >
               <Icon name="home" size={13} />
               <span>TELEPORT HOME</span>
-            </KInteractive>
+            </ActionButton>
 
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={() =>
                 actions.notify(
                   "Home location set to current position <128, 128, 26>"
                 )
               }
-              style={actBtn(false)}
               aria-label="Set home here"
             >
               <Icon name="map-pin" size={13} />
               <span>SET HOME HERE</span>
-            </KInteractive>
+            </ActionButton>
           </div>
         </div>
 
@@ -364,28 +329,21 @@ export default function Teleport() {
             )}
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
             type="button"
             onClick={openCoordKeypad}
-            style={actBtn(false)}
             aria-label="Open coordinate numeric keypad"
           >
             <Icon name="grid" size={13} />
             <span>KEYPAD COORDS</span>
-          </KInteractive>
+          </ActionButton>
 
-          <KInteractive
-            as="button"
-            type="submit"
-            style={actBtn(true)}
-            aria-label="Teleport to SLURL"
-          >
+          <ActionButton primary type="submit" aria-label="Teleport to SLURL">
             <Icon name="send" size={13} />
             <span>RESOLVE &amp; TELEPORT</span>
-          </KInteractive>
+          </ActionButton>
         </form>
-      </div>
+      </SurfacePanel>
 
       {/* LANDMARK SUB-VIEW */}
       {curSub === "LANDMARK" && (
@@ -434,14 +392,14 @@ export default function Teleport() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: bleed ? "4px" : "8px",
+              gap: LK.gap ?? "8px",
             }}
           >
             {filteredLandmarks.map((lm) => (
-              <div
+              <SurfacePanel
                 key={lm.id}
+                accent={lm.pinned ? V.pri : undefined}
                 style={{
-                  ...cardStyle(lm.pinned ? V.pri : undefined),
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
@@ -592,40 +550,35 @@ export default function Teleport() {
                     justifyContent: "flex-end",
                   }}
                 >
-                  <KInteractive
-                    as="button"
+                  <ActionButton
+                    primary
                     onClick={() => triggerTeleport(lm.name, lm.coords)}
-                    style={actBtn(true)}
                     aria-label={`Teleport to ${lm.name}`}
                   >
                     <Icon name="zap" size={13} />
                     <span>TELEPORT</span>
-                  </KInteractive>
+                  </ActionButton>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => {
                       actions.notify(`Viewing ${lm.region} on World Map`);
                       actions.setScreen("Map");
                     }}
-                    style={actBtn(false)}
                     aria-label={`Show ${lm.name} on map`}
                   >
                     <Icon name="map" size={13} />
                     <span>SHOW ON MAP</span>
-                  </KInteractive>
+                  </ActionButton>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => actions.notify(`Copied SLURL: ${lm.slurl}`)}
-                    style={actBtn(false)}
                     aria-label="Copy SLURL"
                   >
                     <Icon name="copy" size={13} />
                     <span>COPY SLURL</span>
-                  </KInteractive>
+                  </ActionButton>
                 </div>
-              </div>
+              </SurfacePanel>
             ))}
           </div>
         </>
@@ -637,7 +590,7 @@ export default function Teleport() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           <div
@@ -662,18 +615,16 @@ export default function Teleport() {
             >
               RECENT TELEPORT LOCATIONS ({history.length})
             </span>
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={() => {
                 setHistory([]);
                 actions.notify("Teleport history cleared");
               }}
-              style={actBtn(false)}
               aria-label="Clear teleport history"
             >
               <Icon name="trash-2" size={12} />
               <span>CLEAR HISTORY</span>
-            </KInteractive>
+            </ActionButton>
           </div>
 
           {history.length === 0 ? (
@@ -694,12 +645,10 @@ export default function Teleport() {
             </div>
           ) : (
             history.map((h) => (
-              <div
+              <SurfacePanel
                 key={h.id}
+                accent={h.timestamp === "Current Region" ? V.pri : undefined}
                 style={{
-                  ...cardStyle(
-                    h.timestamp === "Current Region" ? V.pri : undefined
-                  ),
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -772,17 +721,16 @@ export default function Teleport() {
                 </div>
 
                 <div style={{ display: "flex", gap: "6px" }}>
-                  <KInteractive
-                    as="button"
+                  <ActionButton
+                    primary
                     onClick={() => triggerTeleport(h.region, h.coords)}
-                    style={actBtn(true)}
                     aria-label={`Teleport to ${h.region}`}
                   >
                     <Icon name="zap" size={13} />
                     <span>TELEPORT</span>
-                  </KInteractive>
+                  </ActionButton>
                 </div>
-              </div>
+              </SurfacePanel>
             ))
           )}
         </div>
@@ -790,6 +738,6 @@ export default function Teleport() {
 
       {/* Block-Matrix Numeric Keypad Modal */}
       {keypadConfig && <BlockKeypad {...keypadConfig} />}
-    </div>
+    </ScreenContainer>
   );
 }

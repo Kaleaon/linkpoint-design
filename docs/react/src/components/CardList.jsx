@@ -3,6 +3,7 @@ import { useThemeTokens } from "../context/ThemeContext.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import Card from "./Card.jsx";
 import Icon from "./Icon.jsx";
+import ScreenContainer from "./ScreenContainer.jsx";
 import { SkeletonCardList } from "./Skeletons.jsx";
 
 // Ported from `cardListStyle` in renderVals() — the scrollable column that
@@ -80,26 +81,13 @@ export default function CardList({ cards }) {
     return <SkeletonCardList style={{ minHeight: "320px" }} />;
   }
 
-  const style = {
-    flex: 1,
-    minHeight: "320px",
-    overflowY: "auto",
-    padding: LK?.card === "flat" ? "0 12px 18px 0" : "2px 16px 18px",
-    display: "flex",
-    flexDirection: "column",
-    gap: LK?.gap || "8px",
-    maxWidth: LK?.measure || "none",
-    boxSizing: "border-box",
-    position: "relative",
-  };
-
   const showIndicator = pullDistance > 0 || refreshing;
   const indicatorHeight = refreshing ? 44 : Math.min(pullDistance, 48);
 
   return (
-    <div
+    <ScreenContainer
       ref={containerRef}
-      style={style}
+      style={{ minHeight: "320px" }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -147,6 +135,6 @@ export default function CardList({ cards }) {
       {cards.map((c, i) => (
         <Card key={i} c={c} />
       ))}
-    </div>
+    </ScreenContainer>
   );
 }

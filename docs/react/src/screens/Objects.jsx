@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
-import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const NEARBY_OBJECTS = [
   {
@@ -202,9 +203,8 @@ const NEARBY_OBJECTS = [
 
 export default function Objects() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
+  const { V, t, LK, ink } = useTheme();
   const curSub = subView(state, "Objects") || "NEARBY";
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [filter, setFilter] = useState("ALL");
   const [query, setQuery] = useState("");
@@ -232,33 +232,6 @@ export default function Objects() {
     return true;
   });
 
-  const actBtn = (primary = false, danger = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : danger ? V.err || "#dc2626" : V.surf2,
-    color: primary
-      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-      : danger
-        ? V.onerr || "var(--onerr, #fff)"
-        : V.ink,
-    border:
-      "1px solid " + (primary ? V.pri : danger ? V.err || "#dc2626" : V.outv),
-    borderRadius: V.rs,
-    ...createTypographyStyle({
-      weight: "700",
-      size: "var(--ktheme-font-size-micro, 10px)",
-      lineHeight: "1",
-      family: t.dfont,
-    }),
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   const inspectObject = (obj) => {
     setSelectedId(obj.id);
     actions.setTab("Objects", "INSPECT");
@@ -275,23 +248,13 @@ export default function Objects() {
   };
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {curSub === "NEARBY" && (
         <>
           {/* Summary / Search Header */}
-          <div
+          <SurfacePanel
+            accent={V.pri}
             style={{
-              ...cardStyle(V.pri),
               display: "flex",
               flexDirection: "column",
               gap: "10px",
@@ -451,14 +414,14 @@ export default function Objects() {
                 }
               )}
             </div>
-          </div>
+          </SurfacePanel>
 
           {/* Objects List */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: bleed ? "4px" : "8px",
+              gap: LK.gap ?? "8px",
             }}
           >
             {filteredObjects.length === 0 ? (
@@ -481,10 +444,10 @@ export default function Objects() {
               filteredObjects.map((obj) => {
                 const isTracked = trackedId === obj.id;
                 return (
-                  <div
+                  <SurfacePanel
                     key={obj.id}
+                    accent={isTracked ? V.pri : undefined}
                     style={{
-                      ...cardStyle(isTracked ? V.pri : undefined),
                       display: "flex",
                       flexDirection: "column",
                       gap: "10px",
@@ -689,71 +652,62 @@ export default function Objects() {
                         paddingTop: "8px",
                       }}
                     >
-                      <KInteractive
-                        as="button"
+                      <ActionButton
+                        primary
                         onClick={() => actions.notify(`Touched ${obj.name}`)}
-                        style={actBtn(true)}
                         aria-label={`Touch ${obj.name}`}
                       >
                         <Icon name="hand" size={13} />
                         <span>TOUCH</span>
-                      </KInteractive>
+                      </ActionButton>
 
-                      <KInteractive
-                        as="button"
+                      <ActionButton
                         onClick={() => actions.notify(`Sitting on ${obj.name}`)}
-                        style={actBtn(false)}
                         aria-label={`Sit on ${obj.name}`}
                       >
                         <Icon name="armchair" size={13} />
                         <span>SIT</span>
-                      </KInteractive>
+                      </ActionButton>
 
-                      <KInteractive
-                        as="button"
+                      <ActionButton
                         onClick={() => inspectObject(obj)}
-                        style={actBtn(false)}
                         aria-label={`Inspect ${obj.name}`}
                       >
                         <Icon name="info" size={13} />
                         <span>INSPECT</span>
-                      </KInteractive>
+                      </ActionButton>
 
-                      <KInteractive
-                        as="button"
+                      <ActionButton
+                        primary={isTracked}
                         onClick={() => toggleTrack(obj.id, obj.name)}
-                        style={actBtn(isTracked)}
                         aria-label={`Track ${obj.name}`}
                       >
                         <Icon name="radar" size={13} />
                         <span>{isTracked ? "TRACKING" : "TRACK"}</span>
-                      </KInteractive>
+                      </ActionButton>
 
-                      <KInteractive
-                        as="button"
+                      <ActionButton
                         onClick={() =>
                           actions.notify(`Took ${obj.name} to Inventory`)
                         }
-                        style={actBtn(false)}
                         aria-label={`Take ${obj.name}`}
                       >
                         <Icon name="archive" size={13} />
                         <span>TAKE</span>
-                      </KInteractive>
+                      </ActionButton>
 
                       {obj.owner === "Ruth Resident" && (
-                        <KInteractive
-                          as="button"
+                        <ActionButton
+                          danger
                           onClick={() => actions.notify(`Derezzed ${obj.name}`)}
-                          style={actBtn(false, true)}
                           aria-label={`Derez ${obj.name}`}
                         >
                           <Icon name="trash-2" size={13} />
                           <span>DEREZ</span>
-                        </KInteractive>
+                        </ActionButton>
                       )}
                     </div>
-                  </div>
+                  </SurfacePanel>
                 );
               })
             )}
@@ -772,15 +726,13 @@ export default function Objects() {
               gap: "8px",
             }}
           >
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={() => actions.setTab("Objects", "NEARBY")}
-              style={actBtn(false)}
               aria-label="Back to nearby objects"
             >
               <Icon name="arrow-left" size={14} />
               <span>BACK TO NEARBY</span>
-            </KInteractive>
+            </ActionButton>
 
             <span
               style={{
@@ -798,9 +750,9 @@ export default function Objects() {
           </div>
 
           {/* Object Header Card */}
-          <div
+          <SurfacePanel
+            accent={V.pri}
             style={{
-              ...cardStyle(V.pri),
               display: "flex",
               flexDirection: "column",
               gap: "10px",
@@ -879,18 +831,16 @@ export default function Objects() {
                 paddingTop: "8px",
               }}
             >
-              <KInteractive
-                as="button"
+              <ActionButton
+                primary
                 onClick={() => actions.notify(`Touched ${selectedObj.name}`)}
-                style={actBtn(true)}
                 aria-label={`Touch ${selectedObj.name}`}
               >
                 <Icon name="hand" size={13} />
                 <span>TOUCH OBJECT</span>
-              </KInteractive>
+              </ActionButton>
 
-              <KInteractive
-                as="button"
+              <ActionButton
                 onClick={() =>
                   actions.setDialog({
                     icon: "banknote",
@@ -914,49 +864,43 @@ export default function Objects() {
                     ],
                   })
                 }
-                style={actBtn(false)}
                 aria-label={`Pay ${selectedObj.name}`}
               >
                 <Icon name="banknote" size={13} />
                 <span>PAY L$...</span>
-              </KInteractive>
+              </ActionButton>
 
-              <KInteractive
-                as="button"
+              <ActionButton
                 onClick={() =>
                   actions.notify(`${selectedObj.name} — scripts reset`)
                 }
-                style={actBtn(false)}
                 aria-label={`Reset scripts of ${selectedObj.name}`}
               >
                 <Icon name="refresh-cw" size={13} />
                 <span>RESET SCRIPTS</span>
-              </KInteractive>
+              </ActionButton>
 
-              <KInteractive
-                as="button"
+              <ActionButton
                 onClick={() => actions.notify(`Derendered ${selectedObj.name}`)}
-                style={actBtn(false)}
                 aria-label={`Derender ${selectedObj.name}`}
               >
                 <Icon name="eye-off" size={13} />
                 <span>DERENDER</span>
-              </KInteractive>
+              </ActionButton>
             </div>
-          </div>
+          </SurfacePanel>
 
           {/* Details Grid */}
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: bleed ? "6px" : "10px",
+              gap: LK.gap ?? "10px",
             }}
           >
             {/* Ownership Card */}
-            <div
+            <SurfacePanel
               style={{
-                ...cardStyle(),
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
@@ -1031,12 +975,11 @@ export default function Objects() {
                   </span>
                 </div>
               </div>
-            </div>
+            </SurfacePanel>
 
             {/* Transform & Spatial Card */}
-            <div
+            <SurfacePanel
               style={{
-                ...cardStyle(),
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
@@ -1119,12 +1062,11 @@ export default function Objects() {
                   </span>
                 </div>
               </div>
-            </div>
+            </SurfacePanel>
 
             {/* Permissions Matrix */}
-            <div
+            <SurfacePanel
               style={{
-                ...cardStyle(),
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
@@ -1265,12 +1207,11 @@ export default function Objects() {
                   </div>
                 </div>
               </div>
-            </div>
+            </SurfacePanel>
 
             {/* Script Telemetry Card */}
-            <div
+            <SurfacePanel
               style={{
-                ...cardStyle(),
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
@@ -1373,10 +1314,10 @@ export default function Objects() {
                   </span>
                 </div>
               </div>
-            </div>
+            </SurfacePanel>
           </div>
         </>
       )}
-    </div>
+    </ScreenContainer>
   );
 }

@@ -6,10 +6,13 @@ import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Heading from "../components/Heading.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function OfflineGrid() {
   const { state, actions } = useApp();
-  const { V, t } = useTheme();
+  const { V, t, LK } = useTheme();
 
   const isRunning = state.offlineRunning !== false;
   const userFullName =
@@ -57,25 +60,8 @@ export default function OfflineGrid() {
   }, [state.offlineAccountModal]);
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        padding: "16px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "14px",
-      }}
-    >
-      <div
-        style={{
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
-          padding: "14px",
-        }}
-      >
+    <ScreenContainer padding="16px" gap={LK?.gap ?? "14px"}>
+      <SurfacePanel pad="14px">
         <div
           style={{
             display: "flex",
@@ -115,34 +101,14 @@ export default function OfflineGrid() {
               OpenSim Local Server
             </Heading>
           </div>
-          <div
+          <ActionButton
+            variant="primary"
+            label="Toggle grid status"
             onClick={actions.toggleOfflineGrid}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                actions.toggleOfflineGrid();
-              }
-            }}
-            style={{
-              padding: "8px 14px",
-              borderRadius: V.rs,
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-              letterSpacing: ".14em",
-              cursor: "pointer",
-              background: V.pri,
-              color: V.onpri,
-            }}
-            role="button"
-            aria-label="Toggle grid status"
-            tabIndex={0}
+            style={{ padding: "8px 14px", letterSpacing: ".14em" }}
           >
             {isRunning ? "STOP GRID" : "START GRID"}
-          </div>
+          </ActionButton>
         </div>
         <div
           style={{
@@ -209,17 +175,14 @@ export default function OfflineGrid() {
             ACCOUNT SETUP
           </div>
         </div>
-      </div>
+      </SurfacePanel>
 
       {(state.recoveryState !== "idle" || !isRunning) && (
-        <div
+        <SurfacePanel
+          accent={state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri}
+          pad="14px"
           style={{
-            border:
-              "1px solid " +
-              (state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri),
-            borderRadius: V.rs,
             background: V.surf2,
-            padding: "14px",
             display: "flex",
             flexDirection: "column",
             gap: "10px",
@@ -331,90 +294,34 @@ export default function OfflineGrid() {
           </div>
 
           <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
-            <div
+            <ActionButton
+              variant="primary"
+              flex={1}
+              label="Retry Reconnection"
               onClick={() => {
                 if (!isRunning) actions.toggleOfflineGrid();
                 actions.attemptReconnection(1);
               }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  if (!isRunning) actions.toggleOfflineGrid();
-                  actions.attemptReconnection(1);
-                }
-              }}
-              style={{
-                flex: 1,
-                height: "44px",
-                borderRadius: V.rs,
-                background: V.pri,
-                color: V.onpri,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".12em",
-                cursor: "pointer",
-              }}
-              role="button"
-              aria-label="Retry Reconnection"
-              tabIndex={0}
+              style={{ gap: "6px", letterSpacing: ".12em" }}
             >
               <Icon name="refresh-cw" size={14} />
               RETRY RECONNECTION NOW
-            </div>
+            </ActionButton>
             {state.recoveryState !== "idle" && (
-              <div
+              <ActionButton
+                label="Cancel Recovery"
                 onClick={actions.cancelRecovery}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    actions.cancelRecovery();
-                  }
-                }}
-                style={{
-                  padding: "0 12px",
-                  height: "44px",
-                  borderRadius: V.rs,
-                  border: "1px solid " + V.outv,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  cursor: "pointer",
-                }}
-                role="button"
-                aria-label="Cancel Recovery"
-                tabIndex={0}
+                style={{ padding: "0 12px" }}
               >
                 CANCEL
-              </div>
+              </ActionButton>
             )}
           </div>
-        </div>
+        </SurfacePanel>
       )}
 
       {state.offlineAccountModal && (
-        <div
-          style={{
-            border: "1px solid " + V.pri,
-            borderRadius: V.rs,
-            background: V.surf2,
-            padding: "14px",
-          }}
-        >
+        <SurfacePanel accent={V.pri} pad="14px" style={{ background: V.surf2 }}>
           <Heading
             level={3}
             style={{
@@ -506,82 +413,28 @@ export default function OfflineGrid() {
               />
             </FormField>
             <div style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
-              <div
+              <ActionButton
+                variant="primary"
+                flex={1}
+                label="Save account"
                 onClick={actions.saveOfflineAccount}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    actions.saveOfflineAccount();
-                  }
-                }}
-                style={{
-                  flex: 1,
-                  height: "44px",
-                  borderRadius: V.rs,
-                  background: V.pri,
-                  color: V.onpri,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".16em",
-                  cursor: "pointer",
-                }}
-                role="button"
-                aria-label="Save account"
-                tabIndex={0}
+                style={{ letterSpacing: ".16em" }}
               >
                 SAVE ACCOUNT
-              </div>
-              <div
+              </ActionButton>
+              <ActionButton
+                flex={1}
+                label="Cancel modal"
                 onClick={() => actions.setOfflineAccountModal(false)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    actions.setOfflineAccountModal(false);
-                  }
-                }}
-                style={{
-                  flex: 1,
-                  height: "44px",
-                  borderRadius: V.rs,
-                  border: "1px solid " + V.outv,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  cursor: "pointer",
-                }}
-                role="button"
-                aria-label="Cancel modal"
-                tabIndex={0}
               >
                 CANCEL
-              </div>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </SurfacePanel>
       )}
 
-      <div
-        style={{
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
-          padding: "14px",
-        }}
-      >
+      <SurfacePanel pad="14px">
         <Heading
           level={2}
           style={{
@@ -639,50 +492,18 @@ export default function OfflineGrid() {
             prims
           </div>
         </div>
-        <div
+        <ActionButton
+          fullWidth
+          label="Import OAR"
           onClick={actions.importOarBackup}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.importOarBackup();
-            }
-          }}
-          style={{
-            height: "44px",
-            borderRadius: V.rs,
-            border: "1px solid " + V.outv,
-            background: V.surf2,
-            color: V.pri,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "6px",
-            ...createTypographyStyle({
-              weight: "700",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            letterSpacing: ".16em",
-            cursor: "pointer",
-          }}
-          role="button"
-          aria-label="Import OAR"
-          tabIndex={0}
+          style={{ gap: "6px", letterSpacing: ".16em" }}
         >
           <Icon name="download-cloud" size={16} />
           IMPORT OAR BACKUP
-        </div>
-      </div>
+        </ActionButton>
+      </SurfacePanel>
 
-      <div
-        style={{
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
-          padding: "14px",
-        }}
-      >
+      <SurfacePanel pad="14px">
         <Heading
           level={2}
           style={{
@@ -746,38 +567,14 @@ export default function OfflineGrid() {
               }),
             }}
           />
-          <div
+          <ActionButton
+            variant="primary"
+            label="Add local asset"
             onClick={actions.addLocalAsset}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                actions.addLocalAsset();
-              }
-            }}
-            style={{
-              padding: "0 12px",
-              height: "44px",
-              borderRadius: V.rs,
-              background: V.pri,
-              color: V.onpri,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-              letterSpacing: ".12em",
-              cursor: "pointer",
-            }}
-            role="button"
-            aria-label="Add local asset"
-            tabIndex={0}
+            style={{ padding: "0 12px", letterSpacing: ".12em" }}
           >
             ADD
-          </div>
+          </ActionButton>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           {(state.localAssets || []).map((ast) => (
@@ -824,7 +621,9 @@ export default function OfflineGrid() {
                   UUID: {ast.uuid} · {ast.size}
                 </div>
               </div>
-              <div
+              <ActionButton
+                compact
+                label="Upload to SL"
                 onClick={() =>
                   actions.notify(
                     "Uploading " +
@@ -834,24 +633,8 @@ export default function OfflineGrid() {
                       ") to SL Grid..."
                   )
                 }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    actions.notify(
-                      "Uploading " +
-                        ast.name +
-                        " (" +
-                        ast.uuid +
-                        ") to SL Grid..."
-                    );
-                  }
-                }}
                 style={{
                   padding: "5px 9px",
-                  borderRadius: V.rs,
-                  border: "1px solid " + V.outv,
-                  background: V.surf2,
-                  color: V.pri,
                   ...createTypographyStyle({
                     weight: "700",
                     size: "var(--ktheme-font-size-micro, 10px)",
@@ -859,27 +642,16 @@ export default function OfflineGrid() {
                     family: t.font,
                   }),
                   letterSpacing: ".12em",
-                  cursor: "pointer",
                 }}
-                role="button"
-                aria-label="Upload to SL"
-                tabIndex={0}
               >
                 UPLOAD TO SL
-              </div>
+              </ActionButton>
             </div>
           ))}
         </div>
-      </div>
+      </SurfacePanel>
 
-      <div
-        style={{
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
-          padding: "14px",
-        }}
-      >
+      <SurfacePanel pad="14px">
         <Heading
           level={2}
           style={{
@@ -961,39 +733,16 @@ export default function OfflineGrid() {
             }}
           />
         </div>
-        <div
+        <ActionButton
+          variant="danger"
+          fullWidth
+          label="Clear cache"
           onClick={actions.clearOfflineCache}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.clearOfflineCache();
-            }
-          }}
-          style={{
-            height: "44px",
-            borderRadius: V.rs,
-            border: "1px solid " + V.outv,
-            background: V.surf2,
-            color: V.err,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            ...createTypographyStyle({
-              weight: "700",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            letterSpacing: ".14em",
-            cursor: "pointer",
-          }}
-          role="button"
-          aria-label="Clear cache"
-          tabIndex={0}
+          style={{ letterSpacing: ".14em" }}
         >
           CLEAR OFFLINE CACHE
-        </div>
-      </div>
-    </div>
+        </ActionButton>
+      </SurfacePanel>
+    </ScreenContainer>
   );
 }

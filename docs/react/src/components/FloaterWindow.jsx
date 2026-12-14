@@ -1,0 +1,423 @@
+import { useEffect, useRef } from "react";
+import Icon from "./Icon.jsx";
+import KInteractive from "./KInteractive.jsx";
+import ScreenBody from "./ScreenBody.jsx";
+import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
+import { retroBevelRaised } from "../theme/look.js";
+import { createTypographyStyle } from "../theme/computeTheme.js";
+
+const TASKBAR_SCROLL_PADDING = "40px";
+
+export default function FloaterWindow({
+  floater,
+  rect,
+  isActive,
+  isTopZ,
+  isShaded,
+  zIndexOffset,
+  rows,
+  titleBarHeight,
+  isRetroOs,
+  isSweepDesk,
+  V,
+  t,
+  ink,
+  actions,
+}) {
+  const windowRef = useRef(null);
+  const previewRef = useRef(null);
+  const restoreFrameFocusRef = useRef(false);
+
+  // If keyboard focus entered via the preview list that unmounts when the
+  // floater activates and swaps to <ScreenBody />, keep focus on the window
+  // frame so it never drops to document.body.
+  useEffect(() => {
+    if (isActive && restoreFrameFocusRef.current) {
+      restoreFrameFocusRef.current = false;
+      const frame = windowRef.current;
+      if (
+        frame &&
+        typeof document !== "undefined" &&
+        !frame.contains(document.activeElement)
+      ) {
+        frame.focus();
+      }
+    }
+  }, [isActive]);
+
+  const handleFocus = (e) => {
+    if (!isActive && previewRef.current?.contains(e.target)) {
+      restoreFrameFocusRef.current = true;
+    }
+    if (!isActive || !isTopZ) {
+      actions.flFocus(floater.id);
+    }
+  };
+
+  return (
+    <div
+      ref={windowRef}
+      data-floater-id={floater.id}
+      onPointerDown={() => actions.flFocus(floater.id)}
+      onFocus={handleFocus}
+      onKeyDown={(e) => actions.flMove(floater.id, e)}
+      tabIndex={0}
+      role="region"
+      aria-label={floater.title}
+      style={{
+        position: "absolute",
+        left: rect.x + "px",
+        top: rect.y + "px",
+        width: rect.w + "px",
+        height: (isShaded ? titleBarHeight : rect.h) + "px",
+        zIndex: `calc(var(--ktheme-z-window, ${
+          V.z?.window ?? 10
+        }) + ${zIndexOffset})`,
+        display: "flex",
+        flexDirection: "column",
+        background: V.surf,
+        ...(isRetroOs
+          ? {
+              ...retroBevelRaised(),
+              borderRadius: "0px",
+              boxShadow: isActive
+                ? "3px 3px 0 rgba(0,0,0,.45), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)"
+                : "2px 2px 0 rgba(0,0,0,.32), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)",
+            }
+          : {
+              border:
+                (isSweepDesk ? "2px solid " : "1px solid ") +
+                (isActive ? V.pri : V.outv),
+              borderRadius: isSweepDesk
+                ? isShaded
+                  ? "22px"
+                  : "22px 22px 14px 14px"
+                : isShaded
+                  ? V.rs
+                  : V.rp,
+              boxShadow:
+                isSweepDesk || t.nav === "TILES"
+                  ? "none"
+                  : isActive
+                    ? "0 18px 48px rgba(0,0,0,.65)"
+                    : "0 6px 18px rgba(0,0,0,.34)",
+            }),
+        overflow: "hidden",
+      }}
+    >
+      <div
+        onPointerDown={(e) => actions.flDrag(floater.id, e, "move")}
+        onDoubleClick={() =>
+          actions.dispatchIntent("FLOATER_SHADE", { id: floater.id })
+        }
+        style={{
+          flex: "none",
+          height: titleBarHeight + "px",
+          display: "flex",
+          alignItems: "center",
+          gap: isRetroOs ? "4px" : "7px",
+          padding: isSweepDesk
+            ? "0 5px 0 0"
+            : isRetroOs
+              ? "0 3px 0 8px"
+              : "0 5px 0 9px",
+          background: isActive ? V.pri : isRetroOs ? V.sec : V.surf2,
+          color: isActive
+            ? ink(V.pri, [V.onpri, V.bg, V.ink])
+            : isRetroOs
+              ? ink(V.sec, [V.onsec, V.ink, V.bg])
+              : V.ink2,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.dfont,
+          }),
+          letterSpacing: isRetroOs ? ".04em" : ".14em",
+          cursor: "move",
+          userSelect: "none",
+          touchAction: "none",
+        }}
+      >
+        {isSweepDesk && (
+          <span
+            style={{
+              display: "flex",
+              alignItems: "center",
+              height: "100%",
+              padding: "0 8px",
+              background: isActive ? V.sec : V.sec2,
+              color: isActive ? V.onsec : ink(V.sec2, [V.bg, V.onsec, V.ink]),
+              borderRadius: "20px 0 0 0",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              letterSpacing: ".1em",
+              flex: "none",
+              marginRight: "4px",
+            }}
+          >
+            {isActive ? "LCARS" : "SYS"}
+          </span>
+        )}
+        <Icon name={floater.icon} size={13} />
+        <span
+          style={{
+            flex: 1,
+            minWidth: 0,
+            font: "inherit",
+            letterSpacing: "inherit",
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {floater.title}
+        </span>
+        <KInteractive
+          as="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            actions.dispatchIntent("FLOATER_SHADE", { id: floater.id });
+          }}
+          label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
+          aria-label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
+          className={isRetroOs ? "retro-bevel-btn" : undefined}
+          style={{
+            width:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            height:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            ...(isRetroOs
+              ? {
+                  width: "28px",
+                  height: "28px",
+                  background: V.surf,
+                  color: V.ink,
+                  borderRadius: "0px",
+                  ...retroBevelRaised(),
+                }
+              : {
+                  border: "1px solid currentColor",
+                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  opacity: 0.85,
+                }),
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            cursor: "pointer",
+          }}
+        >
+          <Icon name={isShaded ? "chevron-down" : "chevron-up"} size={11} />
+        </KInteractive>
+        <KInteractive
+          as="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            actions.dispatchIntent("FLOATER_MINIMIZE", { id: floater.id });
+          }}
+          label="Minimize"
+          aria-label="Minimize"
+          className={isRetroOs ? "retro-bevel-btn" : undefined}
+          style={{
+            width:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            height:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            ...(isRetroOs
+              ? {
+                  width: "28px",
+                  height: "28px",
+                  background: V.surf,
+                  color: V.ink,
+                  borderRadius: "0px",
+                  ...retroBevelRaised(),
+                }
+              : {
+                  border: "1px solid currentColor",
+                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  opacity: 0.85,
+                }),
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            cursor: "pointer",
+          }}
+        >
+          &minus;
+        </KInteractive>
+        <KInteractive
+          as="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            actions.dispatchIntent("FLOATER_CLOSE", { id: floater.id });
+          }}
+          label="Close"
+          aria-label="Close"
+          className={isRetroOs ? "retro-bevel-btn" : undefined}
+          style={{
+            width:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            height:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            ...(isRetroOs
+              ? {
+                  width: "28px",
+                  height: "28px",
+                  background: V.surf,
+                  color: V.ink,
+                  borderRadius: "0px",
+                  ...retroBevelRaised(),
+                }
+              : {
+                  border: "1px solid currentColor",
+                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  opacity: 0.85,
+                }),
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            cursor: "pointer",
+          }}
+        >
+          &times;
+        </KInteractive>
+      </div>
+      {!isShaded && (
+        <>
+          {rows ? (
+            <FocusableScrollRegion
+              ref={previewRef}
+              ariaLabel={`${floater.title} preview list`}
+              style={{
+                flex: 1,
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: "1px",
+                background: V.bg,
+                scrollPaddingBottom: TASKBAR_SCROLL_PADDING,
+              }}
+            >
+              {rows.map((row, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    minHeight: "26px",
+                    padding: "0 10px",
+                    background: V.surf,
+                  }}
+                >
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                      overflow: "hidden",
+                      whiteSpace: "nowrap",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {row.a}
+                  </span>
+                  <span
+                    style={{
+                      flex: "none",
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    {row.b}
+                  </span>
+                </div>
+              ))}
+            </FocusableScrollRegion>
+          ) : (
+            <div
+              className="floater-window-body"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                minHeight: 0,
+                display: "flex",
+                overflow: "hidden",
+                background: V.surf,
+                scrollPaddingBottom: TASKBAR_SCROLL_PADDING,
+              }}
+            >
+              <ScreenBody />
+            </div>
+          )}
+          <div
+            onPointerDown={(e) => actions.flDrag(floater.id, e, "size")}
+            onKeyDown={(e) => actions.flResize(floater.id, e)}
+            role="button"
+            tabIndex={0}
+            aria-label={`Resize ${floater.title} window — arrow keys resize it`}
+            style={{
+              position: "absolute",
+              right: 0,
+              bottom: 0,
+              width: "15px",
+              height: "15px",
+              zIndex: 10,
+              cursor: "nwse-resize",
+              touchAction: "none",
+              background:
+                "linear-gradient(135deg,transparent 0 52%," +
+                (isActive ? V.pri : V.outv) +
+                " 52% 100%)",
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}

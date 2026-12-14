@@ -25,9 +25,9 @@ test("SystemDialog delegates WAI-ARIA dialog attributes to AccessibleDialogPorta
   expect(dialogCode).toContain('id="dialog-title"');
   expect(dialogCode).toContain('id="dialog-desc"');
 
-  // The portal supplies the dialog semantics
+  // The portal supplies the dialog semantics (aria-modal only when isModal is true)
   expect(portalCode).toContain('role = "dialog"');
-  expect(portalCode).toContain('aria-modal="true"');
+  expect(portalCode).toContain('aria-modal={isModal ? "true" : undefined}');
   expect(portalCode).toContain("aria-labelledby={ariaLabelledby}");
   expect(portalCode).toContain("aria-describedby={ariaDescribedby}");
   // And manages focus while open (focus stack registration)

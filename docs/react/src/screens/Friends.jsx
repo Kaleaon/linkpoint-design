@@ -3,10 +3,11 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
-import { panelLook } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const INITIAL_FRIENDS = [
   {
@@ -67,9 +68,8 @@ const INITIAL_FRIENDS = [
 
 export default function Friends() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
+  const { V, t, LK } = useTheme();
   const curSub = subView(state, "Friends") || "ALL";
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [friends, setFriends] = useState(INITIAL_FRIENDS);
   const [query, setQuery] = useState("");
@@ -98,28 +98,6 @@ export default function Friends() {
     actions.setScreen("Chat");
   };
 
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    ...createTypographyStyle({
-      weight: "700",
-      size: "var(--ktheme-font-size-micro, 10px)",
-      lineHeight: "1",
-      family: t.dfont,
-    }),
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   const onlineFriends = friends.filter((f) => f.online);
   const displayFriends = friends
     .filter((f) => curSub === "ALL" || f.online)
@@ -128,21 +106,11 @@ export default function Friends() {
     );
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Header Banner */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          ...cardStyle(V.pri),
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -220,30 +188,25 @@ export default function Friends() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
+            primary
             onClick={() => {
               actions.setScreen("Search");
               actions.setTab("Search", "FRIENDS");
             }}
-            style={actBtn(true)}
             aria-label="Find and add residents"
           >
             <Icon name="user-plus" size={14} />
             <span>ADD FRIEND...</span>
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Pending Friend Request Banner */}
       {!friendReqDismissed && (
-        <div
+        <SurfacePanel
+          accent={V.pri}
           style={{
-            padding: pad,
-            background: V.surf,
-            border: "1px solid " + (V.pri || "#3b82f6"),
-            borderLeft: "4px solid " + (V.pri || "#3b82f6"),
-            borderRadius: bleed ? 0 : V.rp,
             display: "flex",
             flexDirection: "column",
             gap: "8px",
@@ -297,44 +260,38 @@ export default function Friends() {
             </div>
 
             <div style={{ display: "flex", gap: "6px" }}>
-              <KInteractive
-                as="button"
+              <ActionButton
+                primary
                 onClick={() => {
                   setFriendReqDismissed(true);
                   actions.notify("Accepted friend request from Kit Sandalwood");
                 }}
-                style={actBtn(true)}
                 aria-label="Accept friend request"
               >
                 <span>ACCEPT</span>
-              </KInteractive>
+              </ActionButton>
 
-              <KInteractive
-                as="button"
+              <ActionButton
                 onClick={() => {
                   setFriendReqDismissed(true);
                   actions.notify("Declined friend request");
                 }}
-                style={actBtn(false)}
                 aria-label="Decline friend request"
               >
                 <span>DECLINE</span>
-              </KInteractive>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </SurfacePanel>
       )}
 
       {/* Filter / Search Bar */}
-      <div
+      <SurfacePanel
+        pad="6px 12px"
         style={{
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          background: V.surf,
-          padding: "6px 12px",
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderRadius: bleed ? 0 : V.rp,
           minHeight: "44px",
         }}
       >
@@ -375,7 +332,7 @@ export default function Friends() {
             <Icon name="x" size={14} />
           </button>
         )}
-      </div>
+      </SurfacePanel>
 
       {/* Friends List */}
       <div
@@ -383,7 +340,7 @@ export default function Friends() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: bleed ? "4px" : "8px",
+          gap: LK.gap ?? "8px",
         }}
       >
         {displayFriends.length === 0 ? (
@@ -404,10 +361,10 @@ export default function Friends() {
           </div>
         ) : (
           displayFriends.map((f) => (
-            <div
+            <SurfacePanel
               key={f.id}
+              accent={f.online ? V.ok : undefined}
               style={{
-                ...cardStyle(f.online ? V.ok || "#22c55e" : undefined),
                 display: "flex",
                 flexDirection: "column",
                 gap: "10px",
@@ -637,44 +594,38 @@ export default function Friends() {
                 }}
               >
                 {f.online && (
-                  <KInteractive
-                    as="button"
+                  <ActionButton
+                    primary
                     onClick={() => startIM(f)}
-                    style={actBtn(true)}
                     aria-label={`Instant Message ${f.name}`}
                   >
                     <Icon name="message-square" size={13} />
                     <span>IM</span>
-                  </KInteractive>
+                  </ActionButton>
                 )}
 
                 {f.online && (
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => offerTeleport(f)}
-                    style={actBtn(false)}
                     aria-label={`Offer teleport to ${f.name}`}
                   >
                     <Icon name="send" size={13} />
                     <span>OFFER TELEPORT</span>
-                  </KInteractive>
+                  </ActionButton>
                 )}
 
-                <KInteractive
-                  as="button"
+                <ActionButton
                   onClick={() => {
                     actions.setChip(f.name);
                     actions.setScreen("Profile");
                   }}
-                  style={actBtn(false)}
                   aria-label={`View profile for ${f.name}`}
                 >
                   <Icon name="user" size={13} />
                   <span>PROFILE</span>
-                </KInteractive>
+                </ActionButton>
 
-                <KInteractive
-                  as="button"
+                <ActionButton
                   onClick={() =>
                     actions.setDialog({
                       icon: "banknote",
@@ -696,17 +647,16 @@ export default function Friends() {
                       ],
                     })
                   }
-                  style={actBtn(false)}
                   aria-label={`Pay ${f.name}`}
                 >
                   <Icon name="banknote" size={13} />
                   <span>PAY L$...</span>
-                </KInteractive>
+                </ActionButton>
               </div>
-            </div>
+            </SurfacePanel>
           ))
         )}
       </div>
-    </div>
+    </ScreenContainer>
   );
 }

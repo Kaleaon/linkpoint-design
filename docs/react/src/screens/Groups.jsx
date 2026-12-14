@@ -4,12 +4,14 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import { GROUPS_DATA } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Groups() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, ink } = useTheme();
+  const { V, t, LK, ink } = useTheme();
   const curSub = subView(state, "Groups") || "GROUPS";
 
   const [groups, setGroups] = useState(GROUPS_DATA);
@@ -43,50 +45,14 @@ export default function Groups() {
     actions.setScreen("Chat");
   };
 
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    ...createTypographyStyle({
-      weight: "700",
-      size: "var(--ktheme-font-size-micro, 10px)",
-      lineHeight: "1",
-      family: t.dfont,
-    }),
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   const activeGroup = groups.find((g) => g.activeTag);
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Active Group Title Header */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          padding: pad,
-          background: V.surf,
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderLeft: bleed ? "4px solid " + V.pri : undefined,
-          borderRadius: bleed ? 0 : V.rp,
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -152,17 +118,16 @@ export default function Groups() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
+            primary
             onClick={() => actions.notify("Opened Create Group dialog")}
-            style={actBtn(true)}
             aria-label="Create new group"
           >
             <Icon name="plus" size={14} />
             <span>CREATE GROUP (L$ 100)</span>
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* GROUPS SUB-VIEW */}
       {curSub === "GROUPS" && (
@@ -170,22 +135,16 @@ export default function Groups() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
           {groups.map((group) => {
             const isActiveTag = group.activeTag;
             return (
-              <div
+              <SurfacePanel
                 key={group.id}
+                accent={isActiveTag ? V.pri : undefined}
                 style={{
-                  padding: pad,
-                  background: V.surf,
-                  border: bleed
-                    ? "none"
-                    : "1px solid " + (isActiveTag ? V.pri : V.outv),
-                  borderLeft: isActiveTag ? "4px solid " + V.pri : undefined,
-                  borderRadius: bleed ? 0 : V.rp,
                   display: "flex",
                   flexDirection: "column",
                   gap: "10px",
@@ -326,45 +285,39 @@ export default function Groups() {
                     justifyContent: "flex-end",
                   }}
                 >
-                  <KInteractive
-                    as="button"
+                  <ActionButton
+                    primary
                     onClick={() => openGroupChat(group)}
-                    style={actBtn(true)}
                     aria-label={`Open chat for ${group.name}`}
                   >
                     <Icon name="message-square" size={13} />
                     <span>GROUP CHAT</span>
-                  </KInteractive>
+                  </ActionButton>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
+                    primary={isActiveTag}
                     onClick={() => setActiveTag(group.id)}
-                    style={actBtn(isActiveTag)}
                     aria-label="Activate group title tag"
                   >
                     <Icon name="shield" size={13} />
                     <span>
                       {isActiveTag ? "ACTIVE TITLE" : "ACTIVATE TITLE"}
                     </span>
-                  </KInteractive>
+                  </ActionButton>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => {
                       setSelectedGroupId(group.id);
                       actions.setTab("Groups", "ROLES");
                     }}
-                    style={actBtn(false)}
                     aria-label={`View roles for ${group.name}`}
                   >
                     <Icon name="award" size={13} />
                     <span>ROLES & ABILITIES</span>
-                  </KInteractive>
+                  </ActionButton>
 
-                  <KInteractive
-                    as="button"
+                  <ActionButton
                     onClick={() => toggleNotices(group.id)}
-                    style={actBtn(false)}
                     aria-label="Toggle group notices"
                   >
                     <Icon
@@ -374,9 +327,9 @@ export default function Groups() {
                     <span>
                       {group.noticesEnabled ? "NOTICES ON" : "NOTICES MUTED"}
                     </span>
-                  </KInteractive>
+                  </ActionButton>
                 </div>
-              </div>
+              </SurfacePanel>
             );
           })}
         </div>
@@ -388,7 +341,7 @@ export default function Groups() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "6px" : "10px",
+            gap: LK.gap ?? "10px",
           }}
         >
           <div
@@ -398,15 +351,13 @@ export default function Groups() {
               justifyContent: "space-between",
             }}
           >
-            <KInteractive
-              as="button"
+            <ActionButton
               onClick={() => actions.setTab("Groups", "GROUPS")}
-              style={actBtn(false)}
               aria-label="Back to groups"
             >
               <Icon name="arrow-left" size={14} />
               <span>BACK TO GROUPS</span>
-            </KInteractive>
+            </ActionButton>
 
             <span
               style={{
@@ -427,17 +378,13 @@ export default function Groups() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: bleed ? "4px" : "8px",
+              gap: LK.gap ?? "8px",
             }}
           >
             {selectedGroup.roles.map((r, i) => (
-              <div
+              <SurfacePanel
                 key={i}
                 style={{
-                  padding: pad,
-                  background: V.surf,
-                  border: bleed ? "none" : "1px solid " + V.outv,
-                  borderRadius: bleed ? 0 : V.rp,
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
@@ -500,11 +447,11 @@ export default function Groups() {
                     </span>
                   ))}
                 </div>
-              </div>
+              </SurfacePanel>
             ))}
           </div>
         </div>
       )}
-    </div>
+    </ScreenContainer>
   );
 }

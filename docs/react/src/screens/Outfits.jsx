@@ -3,8 +3,10 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const DEFAULT_WORN = {
   body: [
@@ -168,7 +170,7 @@ const SAVED_OUTFITS = [
 
 export default function Outfits() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, ink } = useTheme();
+  const { V, t, bleed, LK } = useTheme();
   const curSub = subView(state, "Outfits") || "WORN";
   const [worn, setWorn] = useState(DEFAULT_WORN);
   const [outfits, setOutfits] = useState(SAVED_OUTFITS);
@@ -199,48 +201,15 @@ export default function Outfits() {
     worn.body.length + worn.clothing.length + worn.attachments.length;
   const activeOutfit = outfits.find((o) => o.active) || outfits[0];
 
-  const chipBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 14px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    ...createTypographyStyle({
-      weight: "700",
-      size: "var(--ktheme-font-size-micro, 10px)",
-      lineHeight: "1",
-      family: t.dfont,
-    }),
-    letterSpacing: ".12em",
-    whiteSpace: "nowrap",
-  });
-
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
+    <ScreenContainer
+      padding={bleed ? "8px 0 16px" : "8px 16px 16px"}
+      gap={LK?.gap ?? (bleed ? "6px" : "10px")}
     >
       {/* Active Outfit Header Card */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          padding: pad,
-          background: V.surf,
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderLeft: bleed ? "4px solid " + V.pri : undefined,
-          borderRadius: bleed ? 0 : V.rp,
           display: "flex",
           flexDirection: "column",
           gap: "8px",
@@ -314,43 +283,50 @@ export default function Outfits() {
             marginTop: "4px",
           }}
         >
-          <KInteractive
+          <ActionButton
+            variant="primary"
             label="Save outfit as new"
             onClick={() =>
               actions.notify("Saved current appearance as new Outfit")
             }
-            style={chipBtn(true)}
+            style={{ padding: "0 14px", gap: "6px", whiteSpace: "nowrap" }}
           >
             <Icon name="save" size={14} />
             SAVE AS NEW
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             label="Take off all attachments"
             onClick={() => {
               setWorn((w) => ({ ...w, attachments: [] }));
               actions.notify("Detached all accessories & HUDs");
             }}
-            style={chipBtn(false)}
+            style={{ padding: "0 14px", gap: "6px", whiteSpace: "nowrap" }}
           >
             <Icon name="trash-2" size={14} />
             DETACH ALL
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             label="Reset avatar skeleton"
             onClick={() =>
               actions.notify("Avatar skeleton & mesh morphs reset")
             }
-            style={chipBtn(false)}
+            style={{ padding: "0 14px", gap: "6px", whiteSpace: "nowrap" }}
           >
             <Icon name="refresh-cw" size={14} />
             RESET SKELETON
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Sub-view: WORN items */}
       {curSub === "WORN" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK?.gap ?? "10px",
+          }}
+        >
           {[
             { key: "body", title: "BODY & SHAPE", list: worn.body },
             {
@@ -364,12 +340,10 @@ export default function Outfits() {
               list: worn.attachments,
             },
           ].map((sec) => (
-            <div
+            <SurfacePanel
               key={sec.key}
+              pad="0"
               style={{
-                background: V.surf,
-                border: bleed ? "none" : "1px solid " + V.outv,
-                borderRadius: bleed ? 0 : V.rp,
                 overflow: "hidden",
               }}
             >
@@ -496,18 +470,13 @@ export default function Outfits() {
                       }}
                     >
                       {item.hud && (
-                        <KInteractive
+                        <ActionButton
                           label={`Touch ${item.name}`}
                           onClick={() =>
                             actions.notify(`Touched HUD: ${item.name}`)
                           }
                           style={{
-                            minHeight: "44px",
                             padding: "0 10px",
-                            border: "1px solid " + V.outv,
-                            borderRadius: V.rs,
-                            background: "transparent",
-                            color: V.ink,
                             ...createTypographyStyle({
                               weight: "600",
                               size: "var(--ktheme-font-size-micro, 10px)",
@@ -515,24 +484,17 @@ export default function Outfits() {
                               family: t.dfont,
                             }),
                             letterSpacing: ".08em",
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
                           }}
                         >
                           TOUCH
-                        </KInteractive>
+                        </ActionButton>
                       )}
-                      <KInteractive
+                      <ActionButton
+                        variant="danger"
                         label={`Take off ${item.name}`}
                         onClick={() => removeItem(sec.key, item.id, item.name)}
                         style={{
-                          minHeight: "44px",
                           padding: "0 10px",
-                          border: "1px solid " + V.outv,
-                          borderRadius: V.rs,
-                          background: "transparent",
-                          color: V.err || V.ink2,
                           ...createTypographyStyle({
                             weight: "600",
                             size: "var(--ktheme-font-size-micro, 10px)",
@@ -540,38 +502,33 @@ export default function Outfits() {
                             family: t.dfont,
                           }),
                           letterSpacing: ".08em",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
                         }}
                       >
                         {item.hud ? "DETACH" : "TAKE OFF"}
-                      </KInteractive>
+                      </ActionButton>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
+            </SurfacePanel>
           ))}
         </div>
       )}
 
       {/* Sub-view: SAVED Outfits */}
       {curSub === "SAVED" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK?.gap ?? "8px",
+          }}
+        >
           {outfits.map((o) => (
-            <div
+            <SurfacePanel
               key={o.id}
+              accent={o.active ? V.pri : undefined}
               style={{
-                padding: pad,
-                background: V.surf,
-                border: bleed
-                  ? "none"
-                  : "1px solid " + (o.active ? V.pri : V.outv),
-                borderLeft: bleed
-                  ? "4px solid " + (o.active ? V.pri : "transparent")
-                  : undefined,
-                borderRadius: bleed ? 0 : V.rp,
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
@@ -647,91 +604,43 @@ export default function Outfits() {
                   marginTop: "4px",
                 }}
               >
-                <KInteractive
+                <ActionButton
+                  variant="primary"
                   label={o.active ? "Currently wearing" : `Wear ${o.name}`}
                   onClick={() => wearOutfit(o)}
                   style={{
-                    minHeight: "44px",
                     padding: "0 12px",
-                    background: o.active ? V.priC : V.pri,
-                    color: o.active
-                      ? V.onpriC
-                      : ink(V.pri, [V.bg, V.onpri, V.ink]),
-                    border: "1px solid " + (o.active ? V.priC : V.pri),
-                    borderRadius: V.rs,
-                    ...createTypographyStyle({
-                      weight: "700",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                    letterSpacing: ".12em",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
                     gap: "5px",
+                    ...(o.active
+                      ? { background: V.priC, color: V.onpriC }
+                      : null),
                   }}
                 >
                   <Icon name={o.active ? "check" : "shirt"} size={13} />
                   {o.active ? "CURRENT" : "WEAR (REPLACE)"}
-                </KInteractive>
-                <KInteractive
+                </ActionButton>
+                <ActionButton
                   label={`Add ${o.name} to current look`}
                   onClick={() => addOutfit(o)}
-                  style={{
-                    minHeight: "44px",
-                    padding: "0 12px",
-                    background: V.surf2,
-                    color: V.ink,
-                    border: "1px solid " + V.outv,
-                    borderRadius: V.rs,
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                    letterSpacing: ".1em",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                  }}
+                  style={{ padding: "0 12px", gap: "5px" }}
                 >
                   <Icon name="plus" size={13} />
                   ADD TO LOOK
-                </KInteractive>
-                <KInteractive
+                </ActionButton>
+                <ActionButton
                   label={`Rename ${o.name}`}
                   onClick={() =>
                     actions.notify(`Rename outfit dialog: ${o.name}`)
                   }
-                  style={{
-                    minHeight: "44px",
-                    padding: "0 12px",
-                    background: "transparent",
-                    color: V.ink2,
-                    border: "1px solid " + V.outv,
-                    borderRadius: V.rs,
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                    letterSpacing: ".08em",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
+                  style={{ padding: "0 12px" }}
                 >
                   RENAME
-                </KInteractive>
+                </ActionButton>
               </div>
-            </div>
+            </SurfacePanel>
           ))}
         </div>
       )}
-    </div>
+    </ScreenContainer>
   );
 }

@@ -2,17 +2,18 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
-import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Parcel() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
+  const { V, t, LK, ink } = useTheme();
   const curSub = subView(state, "Parcel") || "GENERAL";
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [streamPlaying, setStreamPlaying] = useState(false);
   const [streamUrl, setStreamUrl] = useState(
@@ -26,44 +27,12 @@ export default function Parcel() {
   const primCap = 1875;
   const primRatio = Math.min(1, primUsed / primCap);
 
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 14px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    ...createTypographyStyle({
-      weight: "700",
-      size: "var(--ktheme-font-size-micro, 10px)",
-      lineHeight: "1",
-      family: t.dfont,
-    }),
-    letterSpacing: ".12em",
-    whiteSpace: "nowrap",
-  });
-
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Parcel Hero Card */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          ...cardStyle(V.pri),
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -160,44 +129,48 @@ export default function Parcel() {
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          <KInteractive
+          <ActionButton
+            primary
             label="Teleport here"
             onClick={() =>
               actions.teleportToRegion("Da Boom", "<128, 128, 26>")
             }
-            style={actBtn(true)}
           >
             <Icon name="zap" size={14} />
             TELEPORT HERE
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             label="Create landmark"
             onClick={() => actions.saveLandmark("Linden Public Park")}
-            style={actBtn(false)}
           >
             <Icon name="star" size={14} />
             LANDMARK
-          </KInteractive>
-          <KInteractive
+          </ActionButton>
+          <ActionButton
             label="Region info"
             onClick={() =>
               actions.notify("Region: Da Boom · Server 2026.09 · Channel Main")
             }
-            style={actBtn(false)}
           >
             <Icon name="info" size={14} />
             ABOUT REGION
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Sub-view: GENERAL */}
       {curSub === "GENERAL" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK.gap ?? "10px",
+          }}
+        >
           {/* Prim / Land Capacity */}
-          <div
+          <SurfacePanel
+            accent={V.pri}
             style={{
-              ...cardStyle(V.pri),
               display: "flex",
               flexDirection: "column",
               gap: "8px",
@@ -345,39 +318,21 @@ export default function Parcel() {
                 marginTop: "4px",
               }}
             >
-              <KInteractive
+              <ActionButton
+                danger
                 label="Return others' prims"
                 onClick={() =>
                   actions.notify("Returned 80 unassociated prims to inventory")
                 }
-                style={{
-                  minHeight: "44px",
-                  padding: "0 12px",
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
-                  background: "transparent",
-                  color: V.err || V.ink2,
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.dfont,
-                  }),
-                  letterSpacing: ".08em",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                }}
               >
                 RETURN OTHERS' PRIMS
-              </KInteractive>
+              </ActionButton>
             </div>
-          </div>
+          </SurfacePanel>
 
           {/* Ownership & Group */}
-          <div
+          <SurfacePanel
             style={{
-              ...cardStyle(),
               display: "flex",
               flexDirection: "column",
               gap: "10px",
@@ -538,12 +493,11 @@ export default function Parcel() {
                 </div>
               </div>
             </div>
-          </div>
+          </SurfacePanel>
 
           {/* Parcel Rules & Flags */}
-          <div
+          <SurfacePanel
             style={{
-              ...cardStyle(),
               display: "flex",
               flexDirection: "column",
               gap: "10px",
@@ -628,17 +582,23 @@ export default function Parcel() {
                 </div>
               ))}
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
 
       {/* Sub-view: MEDIA */}
       {curSub === "MEDIA" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK.gap ?? "10px",
+          }}
+        >
           {/* Audio / Music Stream */}
-          <div
+          <SurfacePanel
+            accent={V.pri}
             style={{
-              ...cardStyle(V.pri),
               display: "flex",
               flexDirection: "column",
               gap: "10px",
@@ -745,7 +705,8 @@ export default function Parcel() {
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <KInteractive
+              <ActionButton
+                primary={!streamPlaying}
                 label={
                   streamPlaying ? "Stop audio stream" : "Play audio stream"
                 }
@@ -757,11 +718,10 @@ export default function Parcel() {
                       : "Connecting to parcel audio stream..."
                   );
                 }}
-                style={actBtn(!streamPlaying)}
               >
                 <Icon name={streamPlaying ? "pause" : "play"} size={14} />
                 {streamPlaying ? "STOP STREAM" : "PLAY STREAM"}
-              </KInteractive>
+              </ActionButton>
 
               <div
                 style={{
@@ -811,12 +771,11 @@ export default function Parcel() {
                 })}
               </div>
             </div>
-          </div>
+          </SurfacePanel>
 
           {/* Shared Media (MOAP) */}
-          <div
+          <SurfacePanel
             style={{
-              ...cardStyle(),
               display: "flex",
               flexDirection: "column",
               gap: "10px",
@@ -916,20 +875,19 @@ export default function Parcel() {
               >
                 Dimensions: 512 × 512 · Texture face 2 · HTML5 WebGL
               </div>
-              <KInteractive
+              <ActionButton
                 label="Reload media"
                 onClick={() =>
                   actions.notify("Reloaded parcel shared media texture")
                 }
-                style={actBtn(false)}
               >
                 <Icon name="refresh-cw" size={13} />
                 RELOAD MEDIA
-              </KInteractive>
+              </ActionButton>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
-    </div>
+    </ScreenContainer>
   );
 }
