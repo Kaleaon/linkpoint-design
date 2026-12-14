@@ -106,7 +106,7 @@
       "density": "comfortable",
       "cornerStyle": "rounded",
       "spacingScale": 1.1,
-      "panelStyle": "glass",
+      "panelStyle": "soft",
       "navigationStyle": "tabs",
       "accessibility": {
         "landmarks": {

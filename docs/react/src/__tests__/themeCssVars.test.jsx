@@ -3,6 +3,7 @@ import React from "react";
 import { render, act, cleanup } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
+import { flushCssVariables } from "@ktheme/react";
 import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
 import { computeThemeTokens } from "../theme/computeTheme.js";
@@ -52,6 +53,7 @@ describe("Root --ktheme-* CSS Custom Properties & Light-Theme Contrast", () => {
       act(() => {
         setPaletteFn(paletteKey);
       });
+      flushCssVariables();
 
       const expectedTokens = computeThemeTokens({
         layout: "terminal",
