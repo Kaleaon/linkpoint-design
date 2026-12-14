@@ -10,6 +10,7 @@ import TileNav from "../TileNav.jsx";
 import { AppContext, AppProvider } from "../../context/AppContext.jsx";
 import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
 import { PALETTES } from "../../theme/palettes.js";
+import { ratio } from "../../theme/color.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DOCS_DIR = path.resolve(__dirname, "../../../../");
@@ -44,23 +45,6 @@ const REQUIRED_28_ROLES = [
   "inversePrimary",
   "scrim",
 ];
-
-function relLuminance(hex) {
-  const clean = hex.replace("#", "").slice(0, 6);
-  const rgb = [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16) / 255);
-  const lin = rgb.map((c) =>
-    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
-  );
-  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-}
-
-function contrastRatio(hexA, hexB) {
-  const l1 = relLuminance(hexA);
-  const l2 = relLuminance(hexB);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
 
 function loadThemeJson(filename) {
   const fullPath = path.join(DOCS_DIR, filename);
@@ -124,9 +108,9 @@ describe("Metro & LCARS Theme JSON Audit", () => {
       ];
 
       for (const [fg, bg] of textPairs) {
-        const ratio = contrastRatio(cs[fg], cs[bg]);
+        const contrast = ratio(cs[fg], cs[bg]);
         expect(
-          ratio,
+          contrast,
           `${filename} ${fg} (${cs[fg]}) on ${bg} (${cs[bg]})`
         ).toBeGreaterThanOrEqual(4.5);
       }
@@ -138,9 +122,9 @@ describe("Metro & LCARS Theme JSON Audit", () => {
         ["outlineVariant", "surface"],
       ];
       for (const [fg, bg] of chromePairs) {
-        const ratio = contrastRatio(cs[fg], cs[bg]);
+        const contrast = ratio(cs[fg], cs[bg]);
         expect(
-          ratio,
+          contrast,
           `${filename} ${fg} (${cs[fg]}) on ${bg} (${cs[bg]})`
         ).toBeGreaterThanOrEqual(3.0);
       }
@@ -200,8 +184,9 @@ describe("Metro & LCARS Theme JSON Audit", () => {
       const desktop =
         theme.desktopAdaptation || theme.adaptation?.desktopAdaptation;
       if (theme.adaptation?.layout) {
-        expect(theme.adaptation.layout.cornerStyle).toBe("pill");
-        expect(theme.adaptation.layout.panelStyle).toBe("flat");
+        expect(theme.adaptation.layout.cornerStyle).toBe("pilled");
+        expect(theme.adaptation.layout.panelStyle).toBe("cap");
+        expect(theme.adaptation.layout.navigationStyle).toBe("sweep");
       }
       if (desktop?.floaterWindow) {
         expect(desktop.floaterWindow.shadow).toBe("none");
@@ -236,15 +221,15 @@ describe("Metro & LCARS Runtime Palette Audit", () => {
       expect(p.ok.toUpperCase()).not.toBe(p.err.toUpperCase());
 
       // Text contrast >= 4.5:1
-      expect(contrastRatio(p.ink, p.bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.ink, p.surf)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.ink2, p.bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.ink2, p.surf)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.onpri, p.pri)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.onsec, p.sec)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.onok, p.ok)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.onwarn, p.warn)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(p.onerr, p.err)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.ink, p.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.ink, p.surf)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.ink2, p.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.ink2, p.surf)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.onpri, p.pri)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.onsec, p.sec)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.onok, p.ok)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.onwarn, p.warn)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(p.onerr, p.err)).toBeGreaterThanOrEqual(4.5);
     }
   );
 });

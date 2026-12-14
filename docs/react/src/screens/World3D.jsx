@@ -4,18 +4,13 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
 import { navActive } from "../theme/look.js";
-import {
-  HUDS,
-  TARGETS,
-  CSUB,
-  subView,
-  setSub,
-  CPAD,
-  CPADR,
-} from "../theme/constants.js";
+import { HUDS, TARGETS, CSUB, subView, setSub } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadialPieMenu from "../components/RadialPieMenu.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -72,7 +67,7 @@ const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {
   const { state, actions } = useApp();
-  const { V, t, ink, headLook, isFloat, isConsole } = useTheme();
+  const { V, t, headLook, isFloat, isConsole } = useTheme();
   const { openThemeStudio } = useShell();
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const [pieMenu, setPieMenu] = useState(null);
@@ -96,10 +91,7 @@ export default function World3D() {
     left: 0,
     right: 0,
     bottom: 0,
-    background: V.surf,
-    borderTop: "1px solid " + V.pri,
     borderRadius: V.rl + " " + V.rl + " 0 0",
-    padding: "16px 16px 20px",
     maxHeight: "62%",
     overflowY: "auto",
   };
@@ -157,10 +149,11 @@ export default function World3D() {
   };
 
   return (
-    <div
+    <ScreenContainer
+      fullBleed
+      padding={0}
+      gap={0}
       style={{
-        flex: 1,
-        minHeight: 0,
         position: "relative",
         overflow: "hidden",
       }}
@@ -335,7 +328,8 @@ export default function World3D() {
           cursor: "pointer",
         }}
       />
-      <div
+      <SurfacePanel
+        pad="6px 8px"
         style={{
           position: "absolute",
           left: "70px",
@@ -344,9 +338,6 @@ export default function World3D() {
             ? "calc(100% - 196px)"
             : "calc(100% - 140px)",
           overflow: "hidden",
-          padding: "6px 8px",
-          background: V.surf,
-          border: "1px solid " + V.outv,
           font: "400 10px/1.45 " + t.font,
           color: V.ink2,
         }}
@@ -364,7 +355,7 @@ export default function World3D() {
             View distance 96m · Smooth (34 fps)
           </>
         )}
-      </div>
+      </SurfacePanel>
 
       <KInteractive
         label="Open navigation menu"
@@ -597,15 +588,14 @@ export default function World3D() {
         </div>
       ) : null}
 
-      <div
+      <SurfacePanel
+        pad="0"
         style={{
           position: "absolute",
           right: "12px",
           top: "66px",
           width: "88px",
           height: "88px",
-          border: "1px solid " + V.outv,
-          background: V.surf,
           overflow: "hidden",
         }}
       >
@@ -635,7 +625,7 @@ export default function World3D() {
             background: V.pri,
           }}
         />
-      </div>
+      </SurfacePanel>
       {/* 3D View is immersive: there is no header to hang a tab strip under, so
           its CAM/GFX sub-views switch from a pill inside the scene, right above
           the strip they control. The LCARS rail drives the same state. */}
@@ -926,28 +916,8 @@ export default function World3D() {
           aria-label="Fly up"
           role="button"
           tabIndex={0}
-          onMouseDown={actions.flyUpDown}
-          onMouseUp={actions.flyRelease}
-          onMouseLeave={actions.flyRelease}
-          onTouchStart={actions.flyUpDown}
-          onTouchEnd={actions.flyRelease}
-          onTouchCancel={actions.flyRelease}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyUpDown();
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyRelease();
-            }
-          }}
-          onClick={() => {
-            actions.flyUpDown();
-            actions.flyRelease();
-          }}
+          onPressStart={actions.flyUpDown}
+          onPressEnd={actions.flyRelease}
           style={{
             width: "46px",
             height: "46px",
@@ -968,28 +938,8 @@ export default function World3D() {
           aria-label="Fly down"
           role="button"
           tabIndex={0}
-          onMouseDown={actions.flyDnDown}
-          onMouseUp={actions.flyRelease}
-          onMouseLeave={actions.flyRelease}
-          onTouchStart={actions.flyDnDown}
-          onTouchEnd={actions.flyRelease}
-          onTouchCancel={actions.flyRelease}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyDnDown();
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.flyRelease();
-            }
-          }}
-          onClick={() => {
-            actions.flyDnDown();
-            actions.flyRelease();
-          }}
+          onPressStart={actions.flyDnDown}
+          onPressEnd={actions.flyRelease}
           style={{
             width: "46px",
             height: "46px",
@@ -1043,7 +993,12 @@ export default function World3D() {
             zIndex: 9,
           }}
         >
-          <div style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+          <SurfacePanel
+            pad="16px 16px 20px"
+            accent={V.pri}
+            style={sheetStyle}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
               style={{
                 display: "flex",
@@ -1130,7 +1085,7 @@ export default function World3D() {
                 </KInteractive>
               );
             })}
-          </div>
+          </SurfacePanel>
         </div>
       ) : null}
 
@@ -1144,7 +1099,12 @@ export default function World3D() {
             zIndex: 9,
           }}
         >
-          <div style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+          <SurfacePanel
+            pad="16px 16px 20px"
+            accent={V.pri}
+            style={sheetStyle}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
               style={{
                 display: "flex",
@@ -1216,226 +1176,9 @@ export default function World3D() {
                 </span>
               </KInteractive>
             ))}
-          </div>
+          </SurfacePanel>
         </div>
       ) : null}
-
-      {/* On-Screen Touch Movement D-Pad Pod */}
-      {state.cPad ? (
-        <div
-          style={{
-            position: "absolute",
-            left: "14px",
-            bottom: "14px",
-            display: "flex",
-            alignItems: "flex-end",
-            gap: "8px",
-            zIndex: 6,
-          }}
-        >
-          {/* 3x3 Movement D-Pad */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 44px)",
-              gridTemplateRows: "repeat(3, 44px)",
-              gap: "4px",
-              background: "rgba(0,0,0,0.55)",
-              padding: "4px",
-              borderRadius: V.rp,
-              backdropFilter: "blur(6px)",
-              border: "1px solid " + V.outv,
-            }}
-          >
-            {CPAD.map((p, i) => {
-              if (!p.k)
-                return <div key={i} style={{ background: "transparent" }} />;
-              const active = p.k === "cam" ? false : state.cHeld === p.k;
-              const bg = active ? V.pri : p.k === "cam" ? V.surf : V.surf2;
-              return (
-                <KInteractive
-                  key={i}
-                  as="button"
-                  onMouseDown={() =>
-                    p.k === "cam"
-                      ? actions.setCamPreset(
-                          state.cCam === "ORBIT" ? "MOUSE" : "ORBIT"
-                        )
-                      : actions.cHold(p.k)
-                  }
-                  onMouseUp={() => p.k !== "cam" && actions.holdEnd()}
-                  onTouchStart={() =>
-                    p.k === "cam"
-                      ? actions.setCamPreset(
-                          state.cCam === "ORBIT" ? "MOUSE" : "ORBIT"
-                        )
-                      : actions.cHold(p.k)
-                  }
-                  onTouchEnd={() => p.k !== "cam" && actions.holdEnd()}
-                  aria-label={
-                    p.k === "cam" ? "Toggle camera mode" : `Move ${p.k}`
-                  }
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "2px",
-                    cursor: "pointer",
-                    background: bg,
-                    color: active
-                      ? typeof ink === "function"
-                        ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                        : V.onpri
-                      : V.ink,
-                    borderRadius: CPADR[i] || V.rs,
-                    border: "1px solid " + V.outv,
-                    font: "700 8px/1 " + t.dfont,
-                    letterSpacing: ".08em",
-                    width: "44px",
-                    height: "44px",
-                  }}
-                >
-                  <Icon name={p.icon} size={16} />
-                  {p.k === "cam" && (
-                    <span>{state.cCam === "ORBIT" ? "ORBIT" : "FREE"}</span>
-                  )}
-                </KInteractive>
-              );
-            })}
-          </div>
-
-          {/* Altitude (Fly Up/Dn) and Run toggle strip */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <KInteractive
-              as="button"
-              onMouseDown={actions.flyUpDown}
-              onMouseUp={actions.flyRelease}
-              onTouchStart={actions.flyUpDown}
-              onTouchEnd={actions.flyRelease}
-              aria-label="Fly up"
-              style={{
-                width: "44px",
-                height: "44px",
-                background: state.cHeld === "up" ? V.pri : V.surf,
-                color:
-                  state.cHeld === "up"
-                    ? typeof ink === "function"
-                      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                      : V.onpri
-                    : V.ink,
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              <Icon name="chevron-up" size={16} />
-            </KInteractive>
-
-            <KInteractive
-              as="button"
-              onMouseDown={actions.flyDnDown}
-              onMouseUp={actions.flyRelease}
-              onTouchStart={actions.flyDnDown}
-              onTouchEnd={actions.flyRelease}
-              aria-label="Fly down"
-              style={{
-                width: "44px",
-                height: "44px",
-                background: state.cHeld === "dn" ? V.pri : V.surf,
-                color:
-                  state.cHeld === "dn"
-                    ? typeof ink === "function"
-                      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                      : V.onpri
-                    : V.ink,
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              <Icon name="chevron-down" size={16} />
-            </KInteractive>
-
-            <KInteractive
-              as="button"
-              onClick={actions.toggleRun}
-              aria-label="Toggle run"
-              style={{
-                width: "44px",
-                height: "44px",
-                background: state.cRun ? V.ok || "#22c55e" : V.surf,
-                color: state.cRun
-                  ? V.onok || V.onpri || "var(--onok, #fff)"
-                  : V.ink,
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                font: "700 8.5px/1 " + t.dfont,
-              }}
-            >
-              RUN
-            </KInteractive>
-
-            <KInteractive
-              as="button"
-              onClick={actions.togglePad}
-              aria-label="Hide touch movement controls"
-              style={{
-                width: "44px",
-                height: "44px",
-                background: V.surf2,
-                color: V.ink2,
-                border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              <Icon name="eye-off" size={12} />
-            </KInteractive>
-          </div>
-        </div>
-      ) : (
-        <KInteractive
-          as="button"
-          onClick={actions.togglePad}
-          aria-label="Show touch movement controls"
-          style={{
-            position: "absolute",
-            left: "14px",
-            bottom: "14px",
-            height: "44px",
-            padding: "0 12px",
-            background: "rgba(0,0,0,0.65)",
-            border: "1px solid " + V.outv,
-            borderLeft: "4px solid " + V.pri,
-            borderRadius: V.rs,
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            color: V.ink,
-            font: "700 10px/1 " + t.dfont,
-            letterSpacing: ".1em",
-            cursor: "pointer",
-            zIndex: 6,
-          }}
-        >
-          <Icon name="navigation" size={12} style={{ color: V.pri }} />
-          <span>CONTROLS</span>
-        </KInteractive>
-      )}
 
       {pieMenu && (
         <RadialPieMenu
@@ -1446,7 +1189,7 @@ export default function World3D() {
           onClose={() => setPieMenu(null)}
         />
       )}
-    </div>
+    </ScreenContainer>
   );
 }
 
@@ -1873,31 +1616,18 @@ export function World3DActionBar() {
       }}
     >
       {actionBar.map((a) => (
-        <div
+        <ActionButton
           key={a.label}
+          flex={1}
+          variant={a.active ? "primary" : "default"}
+          label={a.label}
           onClick={() => handleAction(a.label)}
-          role="button"
-          tabIndex={0}
-          aria-label={a.label}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleAction(a.label);
-            }
-          }}
           style={{
-            flex: 1,
             height: "46px",
-            border: "1px solid " + (a.active ? V.pri : V.outv),
-            borderRadius: V.rs,
-            display: "flex",
             flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
             gap: "3px",
-            color: a.active ? V.onpriC : V.ink,
-            background: a.active ? V.priC : "transparent",
-            cursor: "pointer",
+            padding: "4px 6px",
+            ...(a.active ? { background: V.priC, color: V.onpriC } : null),
           }}
         >
           <Icon
@@ -1908,7 +1638,7 @@ export function World3DActionBar() {
           <span style={{ font: "600 9px/1 " + t.font, letterSpacing: ".12em" }}>
             {a.label}
           </span>
-        </div>
+        </ActionButton>
       ))}
     </div>
   );

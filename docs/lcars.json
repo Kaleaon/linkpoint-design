@@ -63,10 +63,10 @@
   "adaptation": {
     "layout": {
       "density": "compact",
-      "cornerStyle": "pill",
+      "cornerStyle": "pilled",
       "spacingScale": 0.92,
-      "panelStyle": "flat",
-      "navigationStyle": "rail",
+      "panelStyle": "cap",
+      "navigationStyle": "sweep",
       "accessibility": {
         "landmarks": {
           "main": "main",

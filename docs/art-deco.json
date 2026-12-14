@@ -88,7 +88,7 @@
       "density": "compact",
       "cornerStyle": "sharp",
       "spacingScale": 0.94,
-      "panelStyle": "elevated",
+      "panelStyle": "rule",
       "navigationStyle": "rail",
       "accessibility": {
         "landmarks": {

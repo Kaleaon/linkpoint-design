@@ -265,7 +265,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       screen.queryByTestId("desktop-screen-overlay")
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Local Chat Floater" })
+      screen.getByRole("region", { name: "Local Chat" })
     ).toBeInTheDocument();
   });
 
@@ -283,7 +283,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     // Search floater is focused and renders interactive ScreenBody content
     const searchRegion = screen.getByRole("region", {
-      name: "Search Floater",
+      name: "Search",
     });
     expect(searchRegion).toBeInTheDocument();
     expect(

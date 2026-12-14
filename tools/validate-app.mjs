@@ -247,7 +247,7 @@ async function runTestSuite() {
     assert(
       !screenBody.includes("CARD_SCREENS") ||
         screenBody.includes("const CARD_SCREENS = [];"),
-      "CARD_SCREENS must be removed or empty (all screens dedicated)"
+      "ScreenBody must not route screens via CARD_SCREENS fallback (all screens dedicated)"
     );
     assert(
       !screenBody.includes("<CardList"),
@@ -430,8 +430,8 @@ async function runTestSuite() {
       "utf8"
     );
     assert(
-      world3d.includes("CPAD.map"),
-      "World3D must render CPAD touch movement D-pad"
+      world3d.includes("CPAD.map") || world3d.includes("<VirtualJoystick"),
+      "World3D must render touch movement controls"
     );
     assert(
       world3d.includes('width: "44px"'),

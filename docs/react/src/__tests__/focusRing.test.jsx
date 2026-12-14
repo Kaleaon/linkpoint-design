@@ -19,37 +19,11 @@ import Settings from "../screens/Settings.jsx";
 import { AppProvider } from "../context/AppContext.jsx";
 import { ThemeProvider, useThemeTokens } from "../context/ThemeContext.jsx";
 import { computeThemeTokens } from "../theme/computeTheme.js";
+import { ratio } from "../theme/color.js";
 import { PALETTES } from "../theme/palettes.js";
 import { LINKPOINT_ACCOUNTS_KEY } from "../hooks/useAppState.js";
 import fs from "fs";
 import path from "path";
-
-function getLuminance(hex) {
-  if (!hex || typeof hex !== "string") return 0;
-  const cleanHex = hex.replace("#", "");
-  const fullHex =
-    cleanHex.length === 3
-      ? cleanHex
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : cleanHex;
-  const num = parseInt(fullHex, 16);
-  if (isNaN(num)) return 0;
-  const r = ((num >> 16) & 255) / 255;
-  const g = ((num >> 8) & 255) / 255;
-  const b = (num & 255) / 255;
-  const a = [r, g, b].map((v) =>
-    v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-  );
-  return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
-}
-
-function getContrastRatio(hex1, hex2) {
-  const l1 = getLuminance(hex1);
-  const l2 = getLuminance(hex2);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
 
 describe("Theme-Aware Focus Rings & Accessibility", () => {
   it("computes contrast-compliant focus ring colors for all palettes (>= 3:1 WCAG SC 1.4.11)", () => {
@@ -59,7 +33,7 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
       expect(tokens.V.focusRing).toBeDefined();
       expect(tokens.V.focusRingShadow).toBeDefined();
 
-      const contrast = getContrastRatio(tokens.V.focusRing, tokens.V.bg);
+      const contrast = ratio(tokens.V.focusRing, tokens.V.bg);
       expect(contrast).toBeGreaterThanOrEqual(3.0);
     }
   });

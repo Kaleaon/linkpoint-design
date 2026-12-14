@@ -3,9 +3,10 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { MORE_CATEGORIES, SCREEN_REGISTRY } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import FocusableScrollRegion from "../components/FocusableScrollRegion.jsx";
-import { retroBevelRaised } from "../theme/look.js";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 // Categorized More hub exposing all secondary and system workflows under
 // plain-language headings while inheriting active theme tokens (V, t, LK).
@@ -27,15 +28,12 @@ export default function MoreHub() {
   };
 
   return (
-    <FocusableScrollRegion
+    <ScreenContainer
+      as={FocusableScrollRegion}
       ariaLabel="More screens directory"
+      padding={pad}
+      gap="16px"
       style={{
-        flex: 1,
-        minHeight: 0,
-        display: "flex",
-        flexDirection: "column",
-        gap: "16px",
-        padding: pad,
         background: V.bg,
       }}
     >
@@ -45,7 +43,8 @@ export default function MoreHub() {
         const headingId =
           "more-cat-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
         return (
-          <section
+          <SurfacePanel
+            as="section"
             key={category}
             aria-labelledby={headingId}
             style={{
@@ -93,7 +92,7 @@ export default function MoreHub() {
               }}
             >
               {entries.map((entry) => (
-                <KInteractive
+                <ActionButton
                   as="button"
                   key={entry.id}
                   label={entry.label}
@@ -101,19 +100,15 @@ export default function MoreHub() {
                   style={{
                     display: "flex",
                     alignItems: "center",
+                    justifyContent: "flex-start",
                     gap: "10px",
                     minHeight: "56px",
                     padding: "10px 12px",
                     width: "100%",
                     textAlign: "left",
-                    cursor: "pointer",
-                    background: V.surf,
-                    color: V.ink,
-                    border: isRetroOs
-                      ? "2px solid " + V.outv
-                      : "1px solid " + V.outv,
-                    borderRadius: isSharp || isRetroOs ? "0px" : V.rp,
-                    ...(isRetroOs ? retroBevelRaised() : null),
+                    textTransform: "none",
+                    letterSpacing: "normal",
+                    whiteSpace: "normal",
                   }}
                 >
                   <span
@@ -164,12 +159,12 @@ export default function MoreHub() {
                       {entry.description}
                     </span>
                   </span>
-                </KInteractive>
+                </ActionButton>
               ))}
             </div>
-          </section>
+          </SurfacePanel>
         );
       })}
-    </FocusableScrollRegion>
+    </ScreenContainer>
   );
 }
