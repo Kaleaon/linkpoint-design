@@ -1413,6 +1413,33 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </div>
             </sc-if>
+            <sc-if value="{{ invGiveModal }}">
+              <div onKeyDown="{{ invGiveKeyDown }}" role="region" aria-label="Give selected items to a resident" style="margin:8px 12px 12px;padding:12px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span style="font:700 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);letter-spacing:.12em">GIVE TO…</span>
+                  <span onClick="{{ invCloseGiveModalBtn }}" onKeyDown="{{ invCloseGiveModalBtnKeyDown }}" style="font:600 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 8px" role="button" tabindex="0">CANCEL</span>
+                </div>
+                <span style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ invGiveCountLabel }} · no-copy items leave your inventory when the offer is accepted; a declined or expired offer returns them.</span>
+                <div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)"><i data-lucide="search" style="width:15px;height:15px;opacity:.55"></i><input value="{{ invGiveQuery }}" onChange="{{ invGiveQueryChange }}" placeholder="Directory search — resident name" aria-label="Search the Directory for a recipient" style="flex:1;min-width:0;border:none;background:transparent;font:400 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)" /></div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <sc-for list="{{ invGiveOptions }}" as="go" hint-placeholder-count="4">
+                    <div onClick="{{ go.pick }}" onKeyDown="{{ go.pickKeyDown }}" style="height:44px;padding:0 12px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);display:flex;align-items:center;gap:8px;cursor:pointer" role="button" tabindex="0">
+                      <i data-lucide="user-round" style="width:16px;height:16px;color:var(--sec2,#C5678D)"></i>
+                      <span style="font:600 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)">{{ go.name }}</span>
+                      <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ go.meta }}</span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ invGiveEmpty }}">
+                    <span style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">No resident matches that search — try the UUID below.</span>
+                  </sc-if>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <div style="flex:1;height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C)"><input value="{{ invGiveUuid }}" onChange="{{ invGiveUuidChange }}" placeholder="recipient UUID" aria-label="Recipient UUID" style="flex:1;min-width:0;border:none;background:transparent;font:400 12px/1 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6)" /></div>
+                  <div onClick="{{ invGiveByUuidBtn }}" onKeyDown="{{ invGiveByUuidBtnKeyDown }}" style="height:44px;padding:0 14px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf,#101A1C);color:var(--ink,#D7F5E6);display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;cursor:pointer" role="button" tabindex="0">GIVE BY UUID</div>
+                </div>
+                <span style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Properties › Copy item UUID confirms as “Item UUID copied”.</span>
+              </div>
+            </sc-if>
           </sc-if>
 
           <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
@@ -5251,7 +5278,7 @@ class Component extends DCLogic {
     cDock: ["fly", "sit", "snap", "mini", "inv", "home", "ao", "sun"],
     flOpen: { Chat: true, Radar: true, Friends: true, Inventory: true, Map: true }, flMin: {}, flRect: {},
     flZ: ["Map", "Inventory", "Friends", "Radar", "Chat"], menu: null, flQuickMsg: "", showCamHud: true,
-    toast: "", composeText: "", chatSent: {}, chatTyping: false, invFilter: "", invSelectMode: false, invSelected: [], invMoveModal: false, invItems: null,
+    toast: "", composeText: "", chatSent: {}, chatTyping: false, invFilter: "", invSelectMode: false, invSelected: [], invMoveModal: false, invGiveModal: false, invGiveQuery: "", invGiveUuid: "", invItems: null,
     loginMode: "grid", loginGrid: "agni", loginBusy: false, loginError: null, logoAnim: true,
     loginTos: {},
     customGrids: [], addGrid: false, addGridName: "", addGridHost: "",
@@ -6881,10 +6908,29 @@ class Component extends DCLogic {
     this.setState({ invSelected: [], invSelectMode: false });
   }
   invShareSelected() {
-    const count = (this.state.invSelected || []).length;
-    if (count > 0) {
-      this.notify("Share " + count + " item" + (count > 1 ? "s" : "") + " — choose a recipient");
+    // D639 (Android PR #508 intake): SHARE is the single give entry; it
+    // opens the recipient picker sheet instead of toast-only copy.
+    if ((this.state.invSelected || []).length > 0) {
+      this.setState({ invGiveModal: true, invMoveModal: false });
     }
+  }
+  invCloseGiveModal() {
+    // Cancel/Escape keeps the selection — nothing was offered yet.
+    this.setState({ invGiveModal: false });
+  }
+  invGiveTo(name) {
+    const count = (this.state.invSelected || []).length;
+    if (count === 0) { this.setState({ invGiveModal: false }); return; }
+    this.setState({ invSelected: [], invSelectMode: false, invGiveModal: false, invGiveQuery: "", invGiveUuid: "" });
+    this.notify("Offer sent to " + name + " — " + count + " item" + (count > 1 ? "s" : "") + " pending; no-copy items leave on accept, a declined offer returns them");
+  }
+  invGiveByUuid() {
+    const uuid = (this.state.invGiveUuid || "").trim();
+    if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(uuid)) {
+      this.notify("That UUID is not complete — check it and try again");
+      return;
+    }
+    this.invGiveTo(uuid);
   }
   invOpenMoveModal() {
     this.setState({ invMoveModal: true });
@@ -11439,6 +11485,26 @@ toggleLogoAnimKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.prev
       invSelectedCount: (s.invSelected || []).length,
       hasInvSelected: (s.invSelected || []).length > 0,
       invMoveModal: !!s.invMoveModal,
+      invGiveModal: !!s.invGiveModal,
+      invGiveQuery: s.invGiveQuery || "",
+      invGiveQueryChange: (e) => this.set("invGiveQuery", e.target.value),
+      invGiveUuid: s.invGiveUuid || "",
+      invGiveUuidChange: (e) => this.set("invGiveUuid", e.target.value),
+      invGiveCountLabel: (s.invSelected || []).length + " item" + ((s.invSelected || []).length === 1 ? "" : "s") + " selected",
+      invGiveOptions: [["Nyx Vaher", "friend · online"], ["Kit Sandalwood", "friend · online"], ["Lyra Sunspire", "Directory"], ["Cove Ashworth", "Directory"]]
+        .filter(([name]) => name.toLowerCase().includes((s.invGiveQuery || "").trim().toLowerCase()))
+        .map(([name, meta]) => ({
+          name, meta,
+          pick: () => this.invGiveTo(name),
+          pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invGiveTo(name); } }
+        })),
+      invGiveEmpty: [["Nyx Vaher"], ["Kit Sandalwood"], ["Lyra Sunspire"], ["Cove Ashworth"]]
+        .every(([name]) => !name.toLowerCase().includes((s.invGiveQuery || "").trim().toLowerCase())),
+      invGiveKeyDown: (e) => { if (e.key === "Escape") { e.preventDefault(); this.invCloseGiveModal(); } },
+      invCloseGiveModalBtn: () => this.invCloseGiveModal(),
+      invCloseGiveModalBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invCloseGiveModal(); } },
+      invGiveByUuidBtn: () => this.invGiveByUuid(),
+      invGiveByUuidBtnKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.invGiveByUuid(); } },
       invSelectToggle: () => this.toggleInvSelectMode(),
       invSelectToggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.toggleInvSelectMode(); } },
       invSelectToggleStyle: { width: "44px", height: "44px", border: "1px solid " + (s.invSelectMode ? V.pri : V.outv),

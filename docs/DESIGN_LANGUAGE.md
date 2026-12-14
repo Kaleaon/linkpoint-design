@@ -5599,3 +5599,67 @@ unshipped, other shells mirrored at contract level (Windows
 local-only, macOS blocked), live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+### C.14 Inventory give — one entry, a real recipient picker (D639)
+
+Source: Linkpoint-Android PR #508 "Consolidate inventory sheet
+actions and ViewerSession give paths" (merge `e00c5c5b`, on Android
+main, **not yet in a shipped release** at intake), mirrored in mirror
+cycle 562 (Windows local, iOS/macOS/Linux pushed, live wiring owed).
+The PR body claimed a Directory-search / UUID-fallback share UI that
+is absent at Android head — an origin gap, so the picker below is
+designed here properly rather than copied. Before D639 the design's
+bulk SHARE button only toasted "choose a recipient"; no picker
+existed in either renderer. The modal-accessibility skill is the
+lens, adapted to this sheet's shape: it is an inline region, not a
+focus-trapping modal, so it carries `role="region"` with an
+accessible name (the D230 precedent — `aria-modal` stays off),
+Escape and CANCEL both close it, and closing without choosing keeps
+the selection intact.
+
+What the design now specifies, identical in both renderers:
+
+- **ONE GIVE ENTRY.** SHARE on the selection bar is the only way in;
+  it opens the "GIVE TO…" recipient sheet. No second give path may
+  grow beside it — the app consolidated to one canonical sender
+  (`shareInventoryItem`, fresh transaction UUID per offer, never the
+  item id) and the design mirrors that singularity.
+- **DIRECTORY FIRST, UUID AS FALLBACK.** A Directory search field
+  filters resident rows (friends first, labelled as such; Directory
+  results labelled Directory). A search with no match says so and
+  points at the UUID field below — never a silent empty sheet. The
+  UUID fallback validates the full 8-4-4-4-12 form before sending;
+  an incomplete UUID is refused in place, sheet and selection
+  untouched, with copy that says what to fix.
+- **PENDING-OFFER SEMANTICS, STATED BEFORE SENDING.** The sheet says
+  plainly: no-copy items leave your inventory when the offer is
+  accepted; a declined or expired offer returns them. That answers
+  the removal-on-send vs pending-offer-restore question in favour of
+  restore — the sender is never left guessing whether a refused
+  gift still exists. The sent confirmation repeats the pending
+  state and the return rule.
+- **PROPERTIES UUID-COPY STATES.** Properties › Copy item UUID
+  confirms as "Item UUID copied" (localised, per #508) — a
+  confirmation, not a silent clipboard write; a failed copy says it
+  failed and leaves the UUID selectable. The give sheet carries the
+  reminder line so the two UUID surfaces never read as one.
+- **44px EVERYWHERE.** Search field, resident rows, UUID field and
+  GIVE BY UUID all sit at the house floor; CANCEL keeps its 44px
+  hit area. Keyboard: rows and actions are focusable buttons,
+  Enter/Space picks, Escape closes.
+
+Defects not copied: the absent Directory/UUID share UI (designed
+here instead), and any label drift between sheet and picker — the
+sheet owns the labels ("GIVE TO…", "GIVE BY UUID"), the picker rows
+carry only name + source meta.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show the single give entry opening this picker, Directory search
+with friends-first labelling and an honest no-match state, UUID
+fallback refusing incomplete input in place, pending-offer copy
+(no-copy leaves on accept, declined/expired returns), and the
+localised "Item UUID copied" confirmation; re-queue any drift.
+Status at D639: Android on main unshipped, other shells mirrored at
+contract level (Windows local-only), live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

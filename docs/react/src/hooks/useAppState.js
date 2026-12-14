@@ -189,6 +189,9 @@ export function useAppState() {
   const [invSelectMode, setInvSelectMode] = useState(false);
   const [invSelected, setInvSelected] = useState([]);
   const [invMoveModal, setInvMoveModal] = useState(false);
+  const [invGiveModal, setInvGiveModal] = useState(false);
+  const [invGiveQuery, setInvGiveQuery] = useState("");
+  const [invGiveUuid, setInvGiveUuid] = useState("");
   const [invItems, setInvItems] = useState(() =>
     INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({
       name,
@@ -2654,11 +2657,48 @@ export function useAppState() {
     setInvSelectMode(false);
   }, [notify, invSelected, invItems]);
 
+  // D639 (Android PR #508 intake): SHARE is the single give entry; it
+  // opens the recipient picker sheet instead of toast-only copy.
   const invShareSelected = useCallback(() => {
     if (invSelected.length > 0) {
-      notify("Share " + invSelected.length + " item" + (invSelected.length > 1 ? "s" : "") + " — choose a recipient");
+      setInvGiveModal(true);
+      setInvMoveModal(false);
     }
-  }, [notify, invSelected]);
+  }, [invSelected]);
+
+  const invCloseGiveModal = useCallback(() => {
+    // Cancel/Escape keeps the selection — nothing was offered yet.
+    setInvGiveModal(false);
+  }, []);
+
+  const invGiveTo = useCallback(
+    (name) => {
+      const count = invSelected.length;
+      if (count === 0) {
+        setInvGiveModal(false);
+        return;
+      }
+      setInvSelected([]);
+      setInvSelectMode(false);
+      setInvGiveModal(false);
+      setInvGiveQuery("");
+      setInvGiveUuid("");
+      notify(
+        "Offer sent to " + name + " — " + count + " item" + (count > 1 ? "s" : "") +
+          " pending; no-copy items leave on accept, a declined offer returns them"
+      );
+    },
+    [notify, invSelected]
+  );
+
+  const invGiveByUuid = useCallback(() => {
+    const uuid = invGiveUuid.trim();
+    if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(uuid)) {
+      notify("That UUID is not complete — check it and try again");
+      return;
+    }
+    invGiveTo(uuid);
+  }, [notify, invGiveUuid, invGiveTo]);
 
   const invOpenMoveModal = useCallback(() => {
     setInvMoveModal(true);
@@ -4122,6 +4162,9 @@ export function useAppState() {
       invSelectMode,
       invSelected,
       invMoveModal,
+      invGiveModal,
+      invGiveQuery,
+      invGiveUuid,
       invItems,
       dismissed,
       pinned,
@@ -4367,6 +4410,11 @@ export function useAppState() {
       invLongPressItem,
       invWearSelected,
       invShareSelected,
+      invCloseGiveModal,
+      invGiveTo,
+      invGiveByUuid,
+      setInvGiveQuery,
+      setInvGiveUuid,
       invOpenMoveModal,
       invCloseMoveModal,
       invMoveSelected,

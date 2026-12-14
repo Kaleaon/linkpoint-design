@@ -716,6 +716,203 @@ export default function Inventory() {
           </div>
         </div>
       )}
+
+      {state.invGiveModal && (
+        <div
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              actions.invCloseGiveModal();
+            }
+          }}
+          role="region"
+          aria-label="Give selected items to a resident"
+          style={{
+            margin: bleed ? "8px 10px 10px" : "8px 16px 12px",
+            padding: "12px",
+            border: "1px solid " + V.pri,
+            borderRadius: V.rs,
+            background: V.surf2,
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ font: "700 11px/1 " + t.font, color: V.pri, letterSpacing: ".12em" }}>
+              GIVE TO…
+            </span>
+            <span
+              onClick={actions.invCloseGiveModal}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  actions.invCloseGiveModal();
+                }
+              }}
+              style={{
+                font: "600 10px/1 " + t.font,
+                color: V.ink2,
+                cursor: "pointer",
+                minHeight: "44px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 8px",
+              }}
+              role="button"
+              tabIndex={0}
+            >
+              CANCEL
+            </span>
+          </div>
+          <span style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+            {(state.invSelected || []).length} item
+            {(state.invSelected || []).length === 1 ? "" : "s"} selected · no-copy items
+            leave your inventory when the offer is accepted; a declined or expired offer
+            returns them.
+          </span>
+          <div
+            style={{
+              height: "44px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "0 10px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.surf,
+            }}
+          >
+            <Icon name="search" size={15} style={{ opacity: 0.55 }} />
+            <input
+              value={state.invGiveQuery || ""}
+              onChange={(e) => actions.setInvGiveQuery(e.target.value)}
+              placeholder="Directory search — resident name"
+              aria-label="Search the Directory for a recipient"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                border: "none",
+                background: "transparent",
+                font: "400 12px/1 " + t.font,
+                color: V.ink,
+              }}
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            {[
+              ["Nyx Vaher", "friend · online"],
+              ["Kit Sandalwood", "friend · online"],
+              ["Lyra Sunspire", "Directory"],
+              ["Cove Ashworth", "Directory"],
+            ]
+              .filter(([name]) =>
+                name.toLowerCase().includes((state.invGiveQuery || "").trim().toLowerCase())
+              )
+              .map(([name, meta]) => (
+                <div
+                  key={name}
+                  onClick={() => actions.invGiveTo(name)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      actions.invGiveTo(name);
+                    }
+                  }}
+                  style={{
+                    height: "44px",
+                    padding: "0 12px",
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: V.surf,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    cursor: "pointer",
+                  }}
+                  role="button"
+                  tabIndex={0}
+                >
+                  <Icon name="user-round" size={16} style={{ color: V.sec2 }} />
+                  <span style={{ font: "600 12px/1 " + t.font, color: V.ink }}>{name}</span>
+                  <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>{meta}</span>
+                </div>
+              ))}
+            {[
+              "Nyx Vaher",
+              "Kit Sandalwood",
+              "Lyra Sunspire",
+              "Cove Ashworth",
+            ].every(
+              (name) =>
+                !name.toLowerCase().includes((state.invGiveQuery || "").trim().toLowerCase())
+            ) && (
+              <span style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+                No resident matches that search — try the UUID below.
+              </span>
+            )}
+          </div>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <div
+              style={{
+                flex: 1,
+                height: "44px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 10px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.surf,
+              }}
+            >
+              <input
+                value={state.invGiveUuid || ""}
+                onChange={(e) => actions.setInvGiveUuid(e.target.value)}
+                placeholder="recipient UUID"
+                aria-label="Recipient UUID"
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  border: "none",
+                  background: "transparent",
+                  font: "400 12px/1 " + t.font,
+                  color: V.ink,
+                }}
+              />
+            </div>
+            <div
+              onClick={actions.invGiveByUuid}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  actions.invGiveByUuid();
+                }
+              }}
+              style={{
+                height: "44px",
+                padding: "0 14px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.surf,
+                color: V.ink,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                font: "700 11px/1 " + t.font,
+                letterSpacing: ".1em",
+                cursor: "pointer",
+              }}
+              role="button"
+              tabIndex={0}
+            >
+              GIVE BY UUID
+            </div>
+          </div>
+          <span style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+            Properties › Copy item UUID confirms as “Item UUID copied”.
+          </span>
+        </div>
+      )}
     </>
   );
 }
