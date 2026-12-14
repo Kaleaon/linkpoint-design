@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "./FormInput.jsx";
@@ -15,12 +15,10 @@ import {
 } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import { parShift } from "./ConsoleFrame.jsx";
-import ScreenBody from "./ScreenBody.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu from "./RadialPieMenu.jsx";
 import KInteractive from "./KInteractive.jsx";
-import { retroBevelRaised } from "../theme/look.js";
-import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
+import FloaterWindow from "./FloaterWindow.jsx";
 
 // Ported from the `isFloat` block: desktop SL isn't a screen stack, it's N
 // resizable windows over one scene (the `FLOATERS` window model — position,
@@ -199,30 +197,6 @@ export default function FloatersDesktop() {
   const openFloaters = FLOATERS.filter(
     (f) => state.flOpen[f.id] && !state.flMin[f.id]
   );
-  const activeFloaterId =
-    state.flOpen[state.screen] &&
-    !state.flMin[state.screen] &&
-    !state.flShade?.[state.screen]
-      ? state.screen
-      : null;
-  const focusedFloaterRef = useRef(null);
-  const focusedBodyRef = useRef(null);
-
-  useEffect(() => {
-    if (!activeFloaterId || !focusedBodyRef.current) return;
-    const activeEl =
-      typeof document !== "undefined" ? document.activeElement : null;
-    if (
-      focusedFloaterRef.current &&
-      activeEl &&
-      focusedFloaterRef.current.contains(activeEl)
-    ) {
-      return;
-    }
-    if (typeof focusedBodyRef.current.focus === "function") {
-      focusedBodyRef.current.focus({ preventScroll: true });
-    }
-  }, [activeFloaterId]);
 
   const sendQuickChat = (e) => {
     e?.preventDefault();
@@ -485,351 +459,28 @@ export default function FloatersDesktop() {
 
       {openFloaters.map((f) => {
         const r = actions.flR(f.id);
-        const act = f.id === state.screen;
+        const isActive = f.id === state.screen;
+        const isTopZ = state.flZ[state.flZ.length - 1] === f.id;
         const isShaded = !!state.flShade?.[f.id];
-        const rows = act || isShaded ? null : fBody[f.id] || [];
+        const rows = isActive || isShaded ? null : fBody[f.id] || [];
         return (
-          <div
+          <FloaterWindow
             key={f.id}
-            ref={act ? focusedFloaterRef : null}
-            onPointerDown={() => actions.flFocus(f.id)}
-            onKeyDown={(e) => {
-              if (act && (e.key === "Escape" || e.key === "Esc")) {
-                if (pieMenu || state.dialog || state.menu) return;
-                e.preventDefault();
-                e.stopPropagation();
-                actions.dispatchIntent("FLOATER_CLOSE", { id: f.id });
-                return;
-              }
-              actions.flMove(f.id, e);
-            }}
-            tabIndex={0}
-            role="group"
-            aria-label={`Move ${f.title} window — arrow keys move it`}
-            style={{
-              position: "absolute",
-              left: r.x + "px",
-              top: r.y + "px",
-              width: r.w + "px",
-              height: (isShaded ? retroTitleBarH : r.h) + "px",
-              zIndex: `calc(var(--ktheme-z-window, ${
-                V.z?.window ?? 10
-              }) + ${Math.max(0, state.flZ.indexOf(f.id))})`,
-              display: "flex",
-              flexDirection: "column",
-              background: V.surf,
-              ...(isRetroOs
-                ? {
-                    ...retroBevelRaised(),
-                    borderRadius: "0px",
-                    boxShadow: act
-                      ? "3px 3px 0 rgba(0,0,0,.45), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)"
-                      : "2px 2px 0 rgba(0,0,0,.32), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)",
-                  }
-                : {
-                    border:
-                      (isSweepDesk ? "2px solid " : "1px solid ") +
-                      (act ? V.pri : V.outv),
-                    borderRadius: isSweepDesk
-                      ? isShaded
-                        ? "22px"
-                        : "22px 22px 14px 14px"
-                      : isShaded
-                        ? V.rs
-                        : V.rp,
-                    boxShadow:
-                      isSweepDesk || t.nav === "TILES"
-                        ? "none"
-                        : act
-                          ? "0 18px 48px rgba(0,0,0,.65)"
-                          : "0 6px 18px rgba(0,0,0,.34)",
-                  }),
-              overflow: "hidden",
-            }}
-          >
-            <div
-              onPointerDown={(e) => actions.flDrag(f.id, e, "move")}
-              onDoubleClick={() =>
-                actions.dispatchIntent("FLOATER_SHADE", { id: f.id })
-              }
-              style={{
-                flex: "none",
-                height: retroTitleBarH + "px",
-                display: "flex",
-                alignItems: "center",
-                gap: isRetroOs ? "4px" : "7px",
-                padding: isSweepDesk
-                  ? "0 5px 0 0"
-                  : isRetroOs
-                    ? "0 3px 0 8px"
-                    : "0 5px 0 9px",
-                background: act ? V.pri : isRetroOs ? V.sec : V.surf2,
-                color: act
-                  ? ink(V.pri, [V.onpri, V.bg, V.ink])
-                  : isRetroOs
-                    ? ink(V.sec, [V.onsec, V.ink, V.bg])
-                    : V.ink2,
-                font: "700 10.5px/1 " + t.dfont,
-                letterSpacing: isRetroOs ? ".04em" : ".14em",
-                cursor: "move",
-                userSelect: "none",
-                touchAction: "none",
-              }}
-            >
-              {isSweepDesk && (
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    height: "100%",
-                    padding: "0 8px",
-                    background: act ? V.sec : V.sec2,
-                    color: act ? V.onsec : ink(V.sec2, [V.bg, V.onsec, V.ink]),
-                    borderRadius: "20px 0 0 0",
-                    font: "700 9.5px/1 " + t.dfont,
-                    letterSpacing: ".1em",
-                    flex: "none",
-                    marginRight: "4px",
-                  }}
-                >
-                  {act ? "LCARS" : "SYS"}
-                </span>
-              )}
-              <Icon name={f.icon} size={13} />
-              <span
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  font: "inherit",
-                  letterSpacing: "inherit",
-                  overflow: "hidden",
-                  whiteSpace: "nowrap",
-                  textOverflow: "ellipsis",
-                }}
-              >
-                {f.title}
-              </span>
-              <KInteractive
-                as="button"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  actions.dispatchIntent("FLOATER_SHADE", { id: f.id });
-                }}
-                label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
-                aria-label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
-                className={isRetroOs ? "retro-bevel-btn" : undefined}
-                style={{
-                  width:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  flex: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...(isRetroOs
-                    ? {
-                        width: "28px",
-                        height: "28px",
-                        background: V.surf,
-                        color: V.ink,
-                        borderRadius: "0px",
-                        ...retroBevelRaised(),
-                      }
-                    : {
-                        border: "1px solid currentColor",
-                        borderRadius: isSweepDesk ? "999px" : V.rs,
-                        opacity: 0.85,
-                      }),
-                  font: "700 11px/1 " + t.dfont,
-                  cursor: "pointer",
-                }}
-              >
-                <Icon
-                  name={isShaded ? "chevron-down" : "chevron-up"}
-                  size={11}
-                />
-              </KInteractive>
-              <KInteractive
-                as="button"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  actions.dispatchIntent("FLOATER_MINIMIZE", { id: f.id });
-                }}
-                label="Minimize"
-                aria-label="Minimize"
-                className={isRetroOs ? "retro-bevel-btn" : undefined}
-                style={{
-                  width:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  flex: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...(isRetroOs
-                    ? {
-                        width: "28px",
-                        height: "28px",
-                        background: V.surf,
-                        color: V.ink,
-                        borderRadius: "0px",
-                        ...retroBevelRaised(),
-                      }
-                    : {
-                        border: "1px solid currentColor",
-                        borderRadius: isSweepDesk ? "999px" : V.rs,
-                        opacity: 0.85,
-                      }),
-                  font: "700 11px/1 " + t.dfont,
-                  cursor: "pointer",
-                }}
-              >
-                &minus;
-              </KInteractive>
-              <KInteractive
-                as="button"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  actions.dispatchIntent("FLOATER_CLOSE", { id: f.id });
-                }}
-                label="Close"
-                aria-label="Close"
-                className={isRetroOs ? "retro-bevel-btn" : undefined}
-                style={{
-                  width:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  flex: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...(isRetroOs
-                    ? {
-                        width: "28px",
-                        height: "28px",
-                        background: V.surf,
-                        color: V.ink,
-                        borderRadius: "0px",
-                        ...retroBevelRaised(),
-                      }
-                    : {
-                        border: "1px solid currentColor",
-                        borderRadius: isSweepDesk ? "999px" : V.rs,
-                        opacity: 0.85,
-                      }),
-                  font: "700 11px/1 " + t.dfont,
-                  cursor: "pointer",
-                }}
-              >
-                &times;
-              </KInteractive>
-            </div>
-            {!isShaded && (
-              <>
-                {rows ? (
-                  <FocusableScrollRegion
-                    ariaLabel={`${f.title} preview list`}
-                    style={{
-                      flex: 1,
-                      minHeight: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "1px",
-                      background: V.bg,
-                    }}
-                  >
-                    {rows.map((row, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "10px",
-                          minHeight: "26px",
-                          padding: "0 10px",
-                          background: V.surf,
-                        }}
-                      >
-                        <span
-                          style={{
-                            flex: 1,
-                            minWidth: 0,
-                            font: "400 11.5px/1.2 " + t.font,
-                            color: V.ink,
-                            overflow: "hidden",
-                            whiteSpace: "nowrap",
-                            textOverflow: "ellipsis",
-                          }}
-                        >
-                          {row.a}
-                        </span>
-                        <span
-                          style={{
-                            flex: "none",
-                            font: "400 10px/1 " + t.font,
-                            color: V.ink2,
-                          }}
-                        >
-                          {row.b}
-                        </span>
-                      </div>
-                    ))}
-                  </FocusableScrollRegion>
-                ) : (
-                  <div
-                    ref={focusedBodyRef}
-                    role="region"
-                    aria-label={`${f.title} Floater`}
-                    tabIndex={-1}
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      minHeight: 0,
-                      display: "flex",
-                      overflow: "hidden",
-                      background: V.surf,
-                      outline: "none",
-                    }}
-                  >
-                    <ScreenBody />
-                  </div>
-                )}
-                <div
-                  onPointerDown={(e) => actions.flDrag(f.id, e, "size")}
-                  onKeyDown={(e) => actions.flResize(f.id, e)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Resize ${f.title} window — arrow keys resize it`}
-                  style={{
-                    position: "absolute",
-                    right: 0,
-                    bottom: 0,
-                    width: "15px",
-                    height: "15px",
-                    zIndex: 10,
-                    cursor: "nwse-resize",
-                    touchAction: "none",
-                    background:
-                      "linear-gradient(135deg,transparent 0 52%," +
-                      (act ? V.pri : V.outv) +
-                      " 52% 100%)",
-                  }}
-                />
-              </>
-            )}
-          </div>
+            floater={f}
+            rect={r}
+            isActive={isActive}
+            isTopZ={isTopZ}
+            isShaded={isShaded}
+            zIndexOffset={Math.max(0, state.flZ.indexOf(f.id))}
+            rows={rows}
+            titleBarHeight={retroTitleBarH}
+            isRetroOs={isRetroOs}
+            isSweepDesk={isSweepDesk}
+            V={V}
+            t={t}
+            ink={ink}
+            actions={actions}
+          />
         );
       })}
 

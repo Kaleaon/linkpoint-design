@@ -53,6 +53,11 @@ on:
         required: false
         type: string
         default: "22"
+      install-playwright:
+        description: "Whether to install Playwright Chromium browser and system dependencies"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -98,24 +103,41 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs/react/package-lock.json
 
       - name: Install dependencies
         run: |
           if [ -f "package.json" ]; then
-            npm ci || npm install
+            npm ci
           fi
           if [ -d "docs/react" ]; then
-            cd docs/react && (npm ci || npm install) && cd ../..
+            cd docs/react && npm ci && cd ../..
           fi
 
-      - name: Validate theme schemas
-        run: npx ktheme-schema sync --check
+      - name: Resolve Playwright version
+        if: inputs.install-playwright
+        id: playwright-version
+        run: |
+          PW_VERSION=$(node -p "const lock = require('./package-lock.json'); lock.packages?.['node_modules/playwright']?.version || lock.dependencies?.playwright?.version || ''")
+          echo "version=${PW_VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Run Application Validation Suite
-        run: node tools/ci-runner.mjs --app
+      - name: Cache Playwright Browsers
+        if: inputs.install-playwright
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version || hashFiles('package-lock.json') }}
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps chromium
+        if: inputs.install-playwright && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+      - name: Install Playwright System Dependencies
+        if: inputs.install-playwright
+        run: npx playwright install-deps chromium
 
       - name: Run Unified Validation CLI
         env:

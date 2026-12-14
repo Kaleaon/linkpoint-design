@@ -1,9 +1,4 @@
 import React, { useContext, useId, useRef, useState } from "react";
-import {
-  ThemeStudio as UnifiedThemeStudio,
-  KthemeContext,
-} from "@ktheme/react";
-import { lum, ratio } from "../theme/color.js";
 import { AppContext } from "../context/AppContext.jsx";
 import {
   EDITABLE_THEME_TOKENS,
@@ -21,7 +16,7 @@ import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
 const STUDIO_TABS = ["CUSTOMIZE", "PALETTES", "LAYOUTS"];
 
-function StandaloneThemeStudio({ app, open: controlledOpen, onClose } = {}) {
+function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
   const [internalOpen, setInternalOpen] = useState(false);
   const [importError, setImportError] = useState(null);
   const [studioTab, setStudioTab] = useState("CUSTOMIZE");
@@ -367,20 +362,6 @@ function StandaloneThemeStudio({ app, open: controlledOpen, onClose } = {}) {
 
 export default function ThemeStudio(props) {
   const app = useContext(AppContext);
-  const kctx = useContext(KthemeContext);
-  if (kctx && props.open === undefined) {
-    return (
-      <UnifiedThemeStudio
-        embedded={false}
-        contrastAuditFn={ratio}
-        luminanceFn={lum}
-        {...props}
-      />
-    );
-  }
-  if (!app) {
-    if (!kctx) return null;
-    return <UnifiedThemeStudio embedded={false} />;
-  }
-  return <StandaloneThemeStudio app={app} {...props} />;
+  if (!app) return null;
+  return <AppThemeStudio app={app} {...props} />;
 }

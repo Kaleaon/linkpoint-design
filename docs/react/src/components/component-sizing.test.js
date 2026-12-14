@@ -63,10 +63,10 @@ test("ConsoleFrame dock slot remove button size meets target requirements", () =
 });
 
 test("FloatersDesktop control button target sizes meet target requirements", () => {
-  const fileContent = fs.readFileSync(
-    path.join(__dirname, "FloatersDesktop.jsx"),
-    "utf8"
-  );
+  const fileContent =
+    fs.readFileSync(path.join(__dirname, "FloatersDesktop.jsx"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(__dirname, "FloaterWindow.jsx"), "utf8");
 
   // Minimize button width/height 24px
   expect(fileContent).toMatch(/aria-label="Minimize"/);
