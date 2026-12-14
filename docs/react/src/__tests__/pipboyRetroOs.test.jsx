@@ -13,6 +13,7 @@ import FloatersDesktop from "../components/FloatersDesktop.jsx";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
+import { ratio } from "../theme/color.js";
 import { retroBevelRaised, retroBevelInset } from "../theme/look.js";
 
 const DOCS_DIR = path.resolve(__dirname, "../../..");
@@ -47,22 +48,6 @@ const REQUIRED_28_ROLES = [
   "inverseOnSurface",
   "inversePrimary",
 ];
-
-function getLuminance(hex) {
-  const clean = hex.replace("#", "");
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-  const toLin = (v) =>
-    v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
-}
-
-function contrastRatio(a, b) {
-  const l1 = getLuminance(a);
-  const l2 = getLuminance(b);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
 
 function darkenHex(hex, alpha) {
   const clean = hex.replace("#", "");
@@ -103,39 +88,31 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
         }
 
         // Core text pairs >= 4.5:1
-        expect(
-          contrastRatio(cs.onBackground, cs.background)
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onSurface, cs.surface)).toBeGreaterThanOrEqual(
+        expect(ratio(cs.onBackground, cs.background)).toBeGreaterThanOrEqual(
+          4.5
+        );
+        expect(ratio(cs.onSurface, cs.surface)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(cs.onSurfaceVariant, cs.surface)).toBeGreaterThanOrEqual(
           4.5
         );
         expect(
-          contrastRatio(cs.onSurfaceVariant, cs.surface)
+          ratio(cs.onSurfaceVariant, cs.surfaceVariant)
         ).toBeGreaterThanOrEqual(4.5);
         expect(
-          contrastRatio(cs.onSurfaceVariant, cs.surfaceVariant)
+          ratio(cs.onSurfaceVariant, cs.background)
         ).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(cs.onPrimary, cs.primary)).toBeGreaterThanOrEqual(4.5);
         expect(
-          contrastRatio(cs.onSurfaceVariant, cs.background)
+          ratio(cs.onPrimaryContainer, cs.primaryContainer)
         ).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onPrimary, cs.primary)).toBeGreaterThanOrEqual(
-          4.5
-        );
-        expect(
-          contrastRatio(cs.onPrimaryContainer, cs.primaryContainer)
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(
-          contrastRatio(cs.onSecondary, cs.secondary)
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(cs.onError, cs.error)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(cs.onSecondary, cs.secondary)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(cs.onError, cs.error)).toBeGreaterThanOrEqual(4.5);
 
         // UI chrome borders >= 3.0:1 against surface
-        expect(contrastRatio(cs.outline, cs.surface)).toBeGreaterThanOrEqual(
+        expect(ratio(cs.outline, cs.surface)).toBeGreaterThanOrEqual(3.0);
+        expect(ratio(cs.outlineVariant, cs.surface)).toBeGreaterThanOrEqual(
           3.0
         );
-        expect(
-          contrastRatio(cs.outlineVariant, cs.surface)
-        ).toBeGreaterThanOrEqual(3.0);
       }
     );
 
@@ -151,16 +128,16 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
           expect(pal.ok.toLowerCase()).not.toBe(pal.pri.toLowerCase());
         }
         // Status on-* contrast >= 4.5:1
-        expect(contrastRatio(pal.onok, pal.ok)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(pal.onwarn, pal.warn)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(pal.onerr, pal.err)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.onok, pal.ok)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.onwarn, pal.warn)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.onerr, pal.err)).toBeGreaterThanOrEqual(4.5);
         // Secondary and muted (disabled-adjacent) labels >= 4.5:1
-        expect(contrastRatio(pal.ink2, pal.bg)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(pal.ink2, pal.surf)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(pal.muted, pal.bg)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(pal.muted, pal.surf)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.ink2, pal.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.ink2, pal.surf)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.muted, pal.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(pal.muted, pal.surf)).toBeGreaterThanOrEqual(4.5);
         // UI chrome outlineVariant >= 3.0:1
-        expect(contrastRatio(pal.outv, pal.surf)).toBeGreaterThanOrEqual(3.0);
+        expect(ratio(pal.outv, pal.surf)).toBeGreaterThanOrEqual(3.0);
       }
     });
   });
@@ -193,13 +170,13 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       for (const key of ["pipboy", "pipboy_amber"]) {
         const pal = PALETTES[key].c;
         expect(
-          contrastRatio(
+          ratio(
             darkenHex(pal.ink, worstCaseDarken),
             darkenHex(pal.bg, worstCaseDarken)
           )
         ).toBeGreaterThanOrEqual(4.5);
         expect(
-          contrastRatio(
+          ratio(
             darkenHex(pal.ink2, worstCaseDarken),
             darkenHex(pal.surf2, worstCaseDarken)
           )

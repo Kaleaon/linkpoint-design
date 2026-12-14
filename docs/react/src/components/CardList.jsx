@@ -3,19 +3,18 @@ import { useThemeTokens } from "../context/ThemeContext.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import Card from "./Card.jsx";
 import Icon from "./Icon.jsx";
+import ScreenContainer from "./ScreenContainer.jsx";
 import { SkeletonCardList } from "./Skeletons.jsx";
 
 // Ported from `cardListStyle` in renderVals() — the scrollable column that
 // Friends/Groups/Notices/Teleport/Settings/Diagnostics all share.
 // Enhanced with pull-to-refresh swipe gesture detection for balance sync.
 export default function CardList({ cards }) {
-  let LK = {},
-    V = {},
+  let V = {},
     t = {};
   try {
     const themeCtx = useThemeTokens();
     if (themeCtx) {
-      LK = themeCtx.LK || {};
       V = themeCtx.V || {};
       t = themeCtx.t || {};
     }
@@ -80,26 +79,13 @@ export default function CardList({ cards }) {
     return <SkeletonCardList style={{ minHeight: "320px" }} />;
   }
 
-  const style = {
-    flex: 1,
-    minHeight: "320px",
-    overflowY: "auto",
-    padding: LK?.card === "flat" ? "0 12px 18px 0" : "2px 16px 18px",
-    display: "flex",
-    flexDirection: "column",
-    gap: LK?.gap || "8px",
-    maxWidth: LK?.measure || "none",
-    boxSizing: "border-box",
-    position: "relative",
-  };
-
   const showIndicator = pullDistance > 0 || refreshing;
   const indicatorHeight = refreshing ? 44 : Math.min(pullDistance, 48);
 
   return (
-    <div
+    <ScreenContainer
       ref={containerRef}
-      style={style}
+      style={{ minHeight: "320px" }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -147,6 +133,6 @@ export default function CardList({ cards }) {
       {cards.map((c, i) => (
         <Card key={i} c={c} />
       ))}
-    </div>
+    </ScreenContainer>
   );
 }

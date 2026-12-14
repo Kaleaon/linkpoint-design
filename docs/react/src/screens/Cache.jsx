@@ -1,75 +1,35 @@
-import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { panelLook } from "../theme/look.js";
+import { CACHE_ROWS, cacheRows, cacheUsed } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Cache() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
+  const { V, t, LK } = useTheme();
 
-  const [cacheUsage, setCacheUsage] = useState({
-    textures: 112,
-    inventory: 42,
-    audio: 18,
-    vfs: 12,
-  });
-
-  const totalUsed = Object.values(cacheUsage).reduce((a, b) => a + b, 0);
+  const rows = cacheRows(state.cacheCleared);
+  const totalUsed = cacheUsed(state.cacheCleared);
   const cacheLimit = state.prefs?.cacheLimit || 512;
+  const freeSpace = Math.max(0, cacheLimit - totalUsed);
 
-  const clearSection = (sec, name) => {
-    setCacheUsage((prev) => ({ ...prev, [sec]: 0 }));
-    actions.notify(`Cleared ${name} (${cacheUsage[sec]} MB freed)`);
+  const clearSection = (key, name) => {
+    actions.clearCache(key, name);
   };
 
   const purgeAll = () => {
-    setCacheUsage({ textures: 0, inventory: 0, audio: 0, vfs: 0 });
-    actions.purgeDiskCache();
-    actions.notify("Entire disk cache purged. Will rebuild on relog.");
+    actions.clearAllCache();
   };
 
-  const actBtn = (primary = false, danger = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : danger ? V.err || "#dc2626" : V.surf2,
-    color: primary
-      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-      : danger
-        ? V.onerr || "var(--onerr, #fff)"
-        : V.ink,
-    border:
-      "1px solid " + (primary ? V.pri : danger ? V.err || "#dc2626" : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Cache Usage Hero Card */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          ...cardStyle(V.pri),
           display: "flex",
           flexDirection: "column",
           gap: "12px",
@@ -133,15 +93,14 @@ export default function Cache() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
+            danger
             onClick={purgeAll}
-            style={actBtn(false, true)}
             aria-label="Purge entire disk cache"
           >
             <Icon name="trash-2" size={13} />
             <span>PURGE ENTIRE CACHE</span>
-          </KInteractive>
+          </ActionButton>
         </div>
 
         {/* Capacity Meter Bar — Discrete Segmented Chunky Ticks */}
@@ -154,9 +113,7 @@ export default function Cache() {
             }}
           >
             <span style={{ color: V.ink }}>{totalUsed} MB used</span>
-            <span style={{ color: V.ink2 }}>
-              {cacheLimit - totalUsed} MB free
-            </span>
+            <span style={{ color: V.ink2 }}>{freeSpace} MB free</span>
           </div>
           <SegmentedMeter
             value={totalUsed}
@@ -168,152 +125,125 @@ export default function Cache() {
             showReadout={false}
           />
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Itemized Cache Sections */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: bleed ? "4px" : "8px",
+          gap: LK.gap ?? "8px",
         }}
       >
-        {[
-          {
-            key: "textures",
-            code: "SYS-04-TXTR",
-            name: "Texture & Mesh Asset Cache",
-            desc: "Cached diffuse, normal, and specular maps for in-world 3D rendering",
-            icon: "image",
-          },
-          {
-            key: "inventory",
-            code: "SYS-04-INVT",
-            name: "Inventory Hierarchy & Skeleton",
-            desc: "Local cache of personal inventory folder hierarchy and item metadata",
-            icon: "folder",
-          },
-          {
-            key: "audio",
-            code: "SYS-04-AUD0",
-            name: "Sound Effects & Audio Cache",
-            desc: "Cached spatial sound loops, gesture audio clips, and UI chimes",
-            icon: "volume-2",
-          },
-          {
-            key: "vfs",
-            code: "SYS-04-VFST",
-            name: "Virtual File System (VFS) Temp Data",
-            desc: "Temporary client buffers, region terrain tiles, and object geometry indices",
-            icon: "layers",
-          },
-        ].map(({ key, code, name, desc, icon }) => (
-          <div
-            key={key}
-            style={{
-              ...cardStyle(),
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "10px",
-              flexWrap: "wrap",
-            }}
-          >
-            <div
+        {rows.map(({ key, name, note, icon, mb }) => {
+          const baseRow = CACHE_ROWS.find((r) => r.key === key);
+          const rowMax = Math.max(baseRow?.mb || 100, mb, 1);
+          const code = "SYS-04-" + key.toUpperCase();
+          return (
+            <SurfacePanel
+              key={key}
               style={{
                 display: "flex",
                 alignItems: "center",
+                justifyContent: "space-between",
                 gap: "10px",
-                minWidth: 0,
-                flex: 1,
+                flexWrap: "wrap",
               }}
             >
               <div
                 style={{
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: V.rs,
-                  background: V.surf2,
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                  color: V.pri,
-                  border: "1px solid " + V.outv,
+                  gap: "10px",
+                  minWidth: 0,
+                  flex: 1,
                 }}
               >
-                <Icon name={icon} size={18} />
-              </div>
-              <div style={{ minWidth: 0 }}>
                 <div
                   style={{
-                    font: "700 8.5px/1 " + t.dfont,
-                    letterSpacing: ".14em",
-                    color: V.sec2 || V.pri,
-                  }}
-                >
-                  [{code}]
-                </div>
-                <div
-                  style={{
-                    font: "700 13px/1.2 " + t.dfont,
-                    color: V.ink,
-                    marginTop: "2px",
-                  }}
-                >
-                  {name}
-                </div>
-                <div
-                  style={{
-                    font: "400 11px/1.3 " + t.font,
-                    color: V.ink2,
-                    marginTop: "2px",
-                  }}
-                >
-                  {desc}
-                </div>
-                <div
-                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: V.rs,
+                    background: V.surf2,
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
-                    marginTop: "4px",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    color: V.pri,
+                    border: "1px solid " + V.outv,
                   }}
                 >
-                  <span
+                  <Icon name={icon} size={18} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div
                     style={{
-                      font: "600 11px/1 " + (t.mfont || t.font),
-                      color: V.pri,
+                      font: "700 8.5px/1 " + t.dfont,
+                      letterSpacing: ".14em",
+                      color: V.sec2 || V.pri,
                     }}
                   >
-                    {cacheUsage[key]} MB occupied
-                  </span>
-                  <SegmentedMeter
-                    value={cacheUsage[key]}
-                    max={200}
-                    segments={10}
-                    height={6}
-                    gap={2}
-                    label={`${name} usage`}
-                    showReadout={false}
-                    style={{ width: "90px" }}
-                  />
+                    [{code}]
+                  </div>
+                  <div
+                    style={{
+                      font: "700 13px/1.2 " + t.dfont,
+                      color: V.ink,
+                      marginTop: "2px",
+                    }}
+                  >
+                    {name}
+                  </div>
+                  <div
+                    style={{
+                      font: "400 11px/1.3 " + t.font,
+                      color: V.ink2,
+                      marginTop: "2px",
+                    }}
+                  >
+                    {note}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      marginTop: "4px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        font: "600 11px/1 " + (t.mfont || t.font),
+                        color: V.pri,
+                      }}
+                    >
+                      {mb} MB occupied
+                    </span>
+                    <SegmentedMeter
+                      value={mb}
+                      max={rowMax}
+                      segments={10}
+                      height={6}
+                      gap={2}
+                      label={`${name} usage`}
+                      showReadout={false}
+                      style={{ width: "90px" }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <KInteractive
-              as="button"
-              onClick={() => clearSection(key, name)}
-              style={actBtn(false)}
-              aria-label={`Clear ${name}`}
-            >
-              <Icon name="refresh-cw" size={13} />
-              <span>CLEAR</span>
-            </KInteractive>
-          </div>
-        ))}
+              <ActionButton
+                onClick={() => clearSection(key, name)}
+                aria-label={`Clear ${name}`}
+              >
+                <Icon name="refresh-cw" size={13} />
+                <span>CLEAR</span>
+              </ActionButton>
+            </SurfacePanel>
+          );
+        })}
       </div>
-    </div>
+    </ScreenContainer>
   );
 }

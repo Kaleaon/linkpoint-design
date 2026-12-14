@@ -2,16 +2,16 @@ import { useState, useEffect } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
-import { panelLook } from "../theme/look.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Diagnostics() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed, pad, ink } = useTheme();
+  const { V, t, LK } = useTheme();
   const curSub = subView(state, "Diagnostics") || "AGNI";
-  const cardStyle = (accent) => panelLook(V, LK, pad, accent);
 
   const [simFps, setSimFps] = useState(44.8);
   const [timeDilation, setTimeDilation] = useState(0.998);
@@ -29,39 +29,12 @@ export default function Diagnostics() {
     return () => clearInterval(timer);
   }, []);
 
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
-
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Header Banner */}
-      <div
+      <SurfacePanel
+        accent={V.ok}
         style={{
-          ...cardStyle(V.ok || "#22c55e"),
           display: "flex",
           flexDirection: "column",
           gap: "10px",
@@ -132,32 +105,29 @@ export default function Diagnostics() {
             </div>
           </div>
 
-          <KInteractive
-            as="button"
+          <ActionButton
             onClick={() =>
               actions.notify("Diagnostics snapshot dumped to log file")
             }
-            style={actBtn(false)}
             aria-label="Dump logs"
           >
             <Icon name="file-text" size={13} />
             <span>COPY TELEMETRY</span>
-          </KInteractive>
+          </ActionButton>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Real-time KPI Cards Grid */}
       <div
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: bleed ? "6px" : "10px",
+          gap: LK.gap ?? "10px",
         }}
       >
         {/* Simulator FPS */}
-        <div
+        <SurfacePanel
           style={{
-            ...cardStyle(),
             display: "flex",
             flexDirection: "column",
             gap: "6px",
@@ -209,12 +179,11 @@ export default function Diagnostics() {
           <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
             Target 45 Hz physics loop
           </span>
-        </div>
+        </SurfacePanel>
 
         {/* Time Dilation */}
-        <div
+        <SurfacePanel
           style={{
-            ...cardStyle(),
             display: "flex",
             flexDirection: "column",
             gap: "6px",
@@ -266,12 +235,11 @@ export default function Diagnostics() {
           <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
             1.000 = Real-time sync
           </span>
-        </div>
+        </SurfacePanel>
 
         {/* Ping / Latency */}
-        <div
+        <SurfacePanel
           style={{
-            ...cardStyle(),
             display: "flex",
             flexDirection: "column",
             gap: "6px",
@@ -322,12 +290,11 @@ export default function Diagnostics() {
           <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
             Linden Lab Dallas Host
           </span>
-        </div>
+        </SurfacePanel>
 
         {/* Packet Loss */}
-        <div
+        <SurfacePanel
           style={{
-            ...cardStyle(),
             display: "flex",
             flexDirection: "column",
             gap: "6px",
@@ -378,7 +345,7 @@ export default function Diagnostics() {
           <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
             UDP reliability channel
           </span>
-        </div>
+        </SurfacePanel>
       </div>
 
       {/* Detailed Diagnostics Breakdown */}
@@ -386,13 +353,12 @@ export default function Diagnostics() {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: bleed ? "6px" : "10px",
+          gap: LK.gap ?? "10px",
         }}
       >
         {/* Simulator & Physics Metrics */}
-        <div
+        <SurfacePanel
           style={{
-            ...cardStyle(),
             display: "flex",
             flexDirection: "column",
             gap: "8px",
@@ -464,12 +430,11 @@ export default function Diagnostics() {
               </span>
             </div>
           </div>
-        </div>
+        </SurfacePanel>
 
         {/* Network & Protocol Telemetry */}
-        <div
+        <SurfacePanel
           style={{
-            ...cardStyle(),
             display: "flex",
             flexDirection: "column",
             gap: "8px",
@@ -529,8 +494,8 @@ export default function Diagnostics() {
               </span>
             </div>
           </div>
-        </div>
+        </SurfacePanel>
       </div>
-    </div>
+    </ScreenContainer>
   );
 }

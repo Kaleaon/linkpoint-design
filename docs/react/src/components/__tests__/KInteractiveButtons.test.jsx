@@ -167,3 +167,188 @@ describe("KInteractive & Standard Button Controls Accessibility", () => {
     expect(orbitUp.tagName).toBe("BUTTON");
   });
 });
+
+describe("KInteractive press-and-hold support", () => {
+  it("triggers onPressStart and onPressEnd for Enter, Space, and Spacebar keys", () => {
+    const onPressStart = vi.fn();
+    const onPressEnd = vi.fn();
+
+    render(
+      <KInteractive
+        label="Hold Control"
+        onPressStart={onPressStart}
+        onPressEnd={onPressEnd}
+      >
+        Hold
+      </KInteractive>
+    );
+
+    const btn = screen.getByRole("button", { name: "Hold Control" });
+
+    ["Enter", " ", "Spacebar"].forEach((key, index) => {
+      fireEvent.keyDown(btn, { key });
+      expect(onPressStart).toHaveBeenCalledTimes(index + 1);
+      expect(onPressEnd).toHaveBeenCalledTimes(index);
+
+      fireEvent.keyUp(btn, { key });
+      expect(onPressEnd).toHaveBeenCalledTimes(index + 1);
+    });
+  });
+
+  it("ignores repeated keydown events while key is held", () => {
+    const onPressStart = vi.fn();
+    const onPressEnd = vi.fn();
+
+    render(
+      <KInteractive
+        label="Hold Repeat"
+        onPressStart={onPressStart}
+        onPressEnd={onPressEnd}
+      >
+        Hold
+      </KInteractive>
+    );
+
+    const btn = screen.getByRole("button", { name: "Hold Repeat" });
+
+    fireEvent.keyDown(btn, { key: " ", repeat: false });
+    fireEvent.keyDown(btn, { key: " ", repeat: true });
+    fireEvent.keyDown(btn, { key: " ", repeat: true });
+    expect(onPressStart).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyUp(btn, { key: " " });
+    expect(onPressEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onPressEnd on blur only when currently pressed", () => {
+    const onPressStart = vi.fn();
+    const onPressEnd = vi.fn();
+
+    render(
+      <KInteractive
+        label="Hold Blur"
+        onPressStart={onPressStart}
+        onPressEnd={onPressEnd}
+      >
+        Hold
+      </KInteractive>
+    );
+
+    const btn = screen.getByRole("button", { name: "Hold Blur" });
+
+    fireEvent.blur(btn);
+    expect(onPressEnd).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(btn, { key: "Enter" });
+    expect(onPressStart).toHaveBeenCalledTimes(1);
+
+    fireEvent.blur(btn);
+    expect(onPressEnd).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyUp(btn, { key: "Enter" });
+    expect(onPressEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("handles mouse and touch press/release including mouseLeave and touchCancel", () => {
+    const onPressStart = vi.fn();
+    const onPressEnd = vi.fn();
+
+    render(
+      <KInteractive
+        label="Hold Pointer"
+        onPressStart={onPressStart}
+        onPressEnd={onPressEnd}
+      >
+        Hold
+      </KInteractive>
+    );
+
+    const btn = screen.getByRole("button", { name: "Hold Pointer" });
+
+    // Hover leave without pressing should not fire onPressEnd
+    fireEvent.mouseLeave(btn);
+    expect(onPressEnd).not.toHaveBeenCalled();
+
+    // Mouse down -> up
+    fireEvent.mouseDown(btn);
+    expect(onPressStart).toHaveBeenCalledTimes(1);
+    fireEvent.mouseUp(btn);
+    expect(onPressEnd).toHaveBeenCalledTimes(1);
+
+    // Mouse down -> leave
+    fireEvent.mouseDown(btn);
+    expect(onPressStart).toHaveBeenCalledTimes(2);
+    fireEvent.mouseLeave(btn);
+    expect(onPressEnd).toHaveBeenCalledTimes(2);
+
+    // Touch start -> end
+    fireEvent.touchStart(btn);
+    expect(onPressStart).toHaveBeenCalledTimes(3);
+    fireEvent.touchEnd(btn);
+    expect(onPressEnd).toHaveBeenCalledTimes(3);
+
+    // Touch start -> cancel
+    fireEvent.touchStart(btn);
+    expect(onPressStart).toHaveBeenCalledTimes(4);
+    fireEvent.touchCancel(btn);
+    expect(onPressEnd).toHaveBeenCalledTimes(4);
+  });
+
+  it("pulses synthetic assistive technology click and suppresses duplicate click after pointer press", () => {
+    const onPressStart = vi.fn();
+    const onPressEnd = vi.fn();
+
+    render(
+      <KInteractive
+        label="Hold Click"
+        onPressStart={onPressStart}
+        onPressEnd={onPressEnd}
+      >
+        Hold
+      </KInteractive>
+    );
+
+    const btn = screen.getByRole("button", { name: "Hold Click" });
+
+    // Standalone synthetic AT click triggers a press/release pulse
+    fireEvent.click(btn);
+    expect(onPressStart).toHaveBeenCalledTimes(1);
+    expect(onPressEnd).toHaveBeenCalledTimes(1);
+
+    // Mouse press/release followed immediately by browser click must not double-fire
+    fireEvent.mouseDown(btn);
+    fireEvent.mouseUp(btn);
+    fireEvent.click(btn);
+    expect(onPressStart).toHaveBeenCalledTimes(2);
+    expect(onPressEnd).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not invoke hold callbacks when disabled", () => {
+    const onPressStart = vi.fn();
+    const onPressEnd = vi.fn();
+
+    render(
+      <KInteractive
+        label="Disabled Hold"
+        disabled
+        onPressStart={onPressStart}
+        onPressEnd={onPressEnd}
+      >
+        Disabled
+      </KInteractive>
+    );
+
+    const btn = screen.getByRole("button", { name: "Disabled Hold" });
+
+    fireEvent.keyDown(btn, { key: "Enter" });
+    fireEvent.keyUp(btn, { key: "Enter" });
+    fireEvent.mouseDown(btn);
+    fireEvent.mouseUp(btn);
+    fireEvent.touchStart(btn);
+    fireEvent.touchEnd(btn);
+    fireEvent.click(btn);
+
+    expect(onPressStart).not.toHaveBeenCalled();
+    expect(onPressEnd).not.toHaveBeenCalled();
+  });
+});

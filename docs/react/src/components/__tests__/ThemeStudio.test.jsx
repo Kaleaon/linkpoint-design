@@ -11,6 +11,11 @@ import userEvent from "@testing-library/user-event";
 import ThemeStudio from "../ThemeStudio.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
 import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
+import {
+  LAYOUTS,
+  PRIMARY_LAYOUT_KEYS,
+  LAYOUT_ALIASES,
+} from "../../theme/layouts.js";
 import "@testing-library/jest-dom";
 
 const mockTheme = {
@@ -301,4 +306,81 @@ describe("ThemeStudio AccessibleDialogPortal integration", () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect(document.activeElement.textContent).toBe("RESET");
   });
+});
+
+describe("ThemeStudio LAYOUTS tab", () => {
+  function renderStudioOnLayoutsTab({ layout = "terminal", open } = {}) {
+    const setLayout = vi.fn();
+    const contextValue = {
+      state: { customTheme: mockTheme, layout },
+      actions: {
+        importTheme: vi.fn().mockResolvedValue(true),
+        resetTheme: vi.fn(),
+        saveTheme: vi.fn(),
+        shareTheme: vi.fn(),
+        downloadTheme: vi.fn(),
+        renameTheme: vi.fn(),
+        setThemeColor: vi.fn(),
+        setLayout,
+      },
+    };
+
+    const result = render(
+      <AppContext.Provider value={contextValue}>
+        <ThemeStudio open={open} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+
+    if (open === undefined) {
+      fireEvent.click(screen.getByRole("button", { name: /THEME STUDIO/i }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: "LAYOUTS" }));
+
+    return { ...result, setLayout };
+  }
+
+  it("renders only the canonical PRIMARY_LAYOUT_KEYS buttons with no duplicate labels", () => {
+    renderStudioOnLayoutsTab({ open: true });
+
+    const grid = document.querySelector(".theme-layout-grid");
+    expect(grid).not.toBeNull();
+    const buttons = Array.from(grid.querySelectorAll("button"));
+    expect(buttons).toHaveLength(PRIMARY_LAYOUT_KEYS.length);
+
+    const labels = buttons.map(
+      (btn) => btn.querySelector("strong")?.textContent
+    );
+    const expectedLabels = PRIMARY_LAYOUT_KEYS.map((k) => LAYOUTS[k].name);
+    expect(labels).toEqual(expectedLabels);
+    expect(new Set(labels).size).toBe(PRIMARY_LAYOUT_KEYS.length);
+  });
+
+  it("calls actions.setLayout with the canonical key when a layout button is clicked", () => {
+    const { setLayout } = renderStudioOnLayoutsTab({
+      layout: "terminal",
+      open: true,
+    });
+
+    const metroBtn = screen.getByText(LAYOUTS.metro.name).closest("button");
+    fireEvent.click(metroBtn);
+
+    expect(setLayout).toHaveBeenCalledWith("metro");
+  });
+
+  it.each(Object.entries(LAYOUT_ALIASES))(
+    "marks canonical layout active when state.layout is legacy alias %s -> %s",
+    (aliasKey, canonicalKey) => {
+      renderStudioOnLayoutsTab({ layout: aliasKey, open: true });
+
+      const grid = document.querySelector(".theme-layout-grid");
+      const activeButtons = Array.from(
+        grid.querySelectorAll('button[aria-pressed="true"]')
+      );
+      expect(activeButtons).toHaveLength(1);
+      expect(activeButtons[0]).toHaveClass("theme-layout-active");
+      expect(activeButtons[0].querySelector("strong")?.textContent).toBe(
+        LAYOUTS[canonicalKey].name
+      );
+    }
+  );
 });

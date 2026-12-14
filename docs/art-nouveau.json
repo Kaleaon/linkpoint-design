@@ -75,9 +75,9 @@
   "adaptation": {
     "layout": {
       "density": "comfortable",
-      "cornerStyle": "pill",
+      "cornerStyle": "rounded",
       "spacingScale": 1.08,
-      "panelStyle": "glass",
+      "panelStyle": "soft",
       "navigationStyle": "tabs",
       "accessibility": {
         "landmarks": {

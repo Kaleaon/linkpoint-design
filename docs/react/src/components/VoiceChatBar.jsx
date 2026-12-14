@@ -34,6 +34,17 @@ export default function VoiceChatBar({
     }
   };
 
+  const toggleMute = () => {
+    if (voiceMode === "muted") {
+      setVoiceMode("active");
+      actions.notify("Microphone active (Open Mic)");
+    } else {
+      setIsPttHeld(false);
+      setVoiceMode("muted");
+      actions.notify("Microphone muted");
+    }
+  };
+
   const modeColor = isSpeaking
     ? V.ok || "var(--ok, #22c55e)"
     : voiceMode === "ptt"
@@ -186,10 +197,13 @@ export default function VoiceChatBar({
         </KInteractive>
       ) : (
         <KInteractive
-          onClick={cycleMode}
-          label="Quick mute switch"
+          onClick={toggleMute}
+          label={
+            voiceMode === "muted" ? "Unmute microphone" : "Mute microphone"
+          }
           style={{
-            minHeight: "40px",
+            minHeight: "44px",
+            minWidth: "44px",
             padding: "0 10px",
             background: "transparent",
             color: V.ink2,
@@ -200,6 +214,7 @@ export default function VoiceChatBar({
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
+            justifyContent: "center",
           }}
         >
           {voiceMode === "muted" ? "UNMUTE" : "MUTE"}

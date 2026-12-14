@@ -41,6 +41,8 @@ import React, { useEffect, useMemo, useRef } from "react";
 // same context shape is provided by @ktheme/react. Only the import is loose.
 // @ts-expect-error ThemeContext is untyped JS in the mockup app
 import { ThemeTokensContext } from "../context/ThemeContext.jsx";
+// @ts-expect-error color.js is untyped JS in the mockup app
+import { ratio } from "../theme/color.js";
 
 // === LOGO CORE START ===
 // Pure, framework-free drawing core. Everything between the LOGO CORE
@@ -129,16 +131,7 @@ export function lerpColor(c1: Rgb, c2: Rgb, t: number): string {
 
 /** WCAG contrast ratio between two hex colours (theme-adaptation checks). */
 export function contrastRatio(a: string, b: string): number {
-  const lum = (hex: string): number => {
-    const { r, g, b } = hexToRgb(hex);
-    const f = (v: number): number => {
-      const s = v / 255;
-      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-    };
-    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-  };
-  const [x, y] = [lum(a), lum(b)];
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  return ratio(a, b);
 }
 
 /** Mix a colour toward white (t=1) or black (negative t) for highlight/shade stops. */
