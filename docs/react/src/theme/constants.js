@@ -757,6 +757,43 @@ export const MATERIAL_DEFAULTS = {
   doubleSided: false,
 };
 
+// D623 (app-to-design intake, Android PR #545 sculpt seam / invert winding /
+// linear taper-shear, merge dbd057fc, mirrored cycle 551): the PRIM GEOMETRY
+// panel — no geometry surface existed in either renderer. Seam is a derived
+// read-only state (pre-duplicated iff every opposite-edge pair is within
+// 0.02, else a duplicated closing column/row with monotonic expanded UVs);
+// winding is derived (mirror 0x80 XOR invert 0x40 reverses winding only,
+// sampling stays forward) and never stored; taper / shear / path scale are
+// stepped selects so non-finite or out-of-range input cannot be entered.
+// Shear is centred (shear*(t-0.5)); scale is the linear taperScale path.
+export const GEOMETRY_PANEL = {
+  id: "geometryPanel",
+  name: "PRIM GEOMETRY",
+  set: "Sculpt · prim volume",
+  w: 200,
+  h: 232,
+  x: 192,
+  y: 340,
+  flipX: 120,
+  flipY: 156,
+};
+export const GEOMETRY_STEPS = {
+  taper: ["-1.00", "-0.50", "0.00", "0.50", "1.00"],
+  shear: ["-1.00", "-0.50", "0.00", "0.50", "1.00"],
+  pathScale: ["0.00", "0.25", "0.50", "0.75", "1.00"],
+};
+export const GEOMETRY_ROWS = [
+  { id: "seam", kind: "display", name: "SCULPT SEAM", summary: "monotonic expanded UVs", value: "sealed" },
+  { id: "mirror", kind: "switch", name: "MIRROR", summary: "0x80 · sampling forward" },
+  { id: "invert", kind: "switch", name: "INVERT", summary: "0x40 · sampling forward" },
+  { id: "winding", kind: "display", name: "WINDING", summary: "mirror XOR invert" },
+  { id: "taper", kind: "select", name: "TAPER", summary: "taperScale(taper, t)" },
+  { id: "shear", kind: "select", name: "SHEAR", summary: "centred shear×(t−0.5)" },
+  { id: "pathScale", kind: "select", name: "PATH SCALE", summary: "taperScale(1−path, t)" },
+];
+export const GEOMETRY_SAMPLE = { mirror: true, invert: false, taper: "0.50", shear: "0.00", pathScale: "0.50" };
+export const GEOMETRY_DEFAULTS = { mirror: false, invert: false, taper: "0.00", shear: "0.00", pathScale: "0.00" };
+
 // D266 (A-list item 11, piece 6): the O1 registry's area_search panel
 // (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
 // the five worn HUDs. It searches the region around the avatar: the

@@ -14,6 +14,9 @@ import {
   MATERIAL_EDITOR_PANEL,
   MATERIAL_EDITOR,
   MATERIAL_FACTOR_STEPS,
+  GEOMETRY_PANEL,
+  GEOMETRY_ROWS,
+  GEOMETRY_STEPS,
   AREA_SEARCH_PANEL,
   AREA_SEARCH_RESULTS,
   filterAreaSearch,
@@ -2027,6 +2030,313 @@ export default function World3D() {
                               />
                             ) : null}
                             {row.value}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })()
+      ) : null}
+
+      {/* D623: the PRIM GEOMETRY panel (app-to-design intake, Android PR #545) —
+          same chrome contract as the material panel; seam + winding are
+          derived display rows, MIRROR / INVERT switches, TAPER / SHEAR /
+          PATH SCALE stepped selects. Opens from picker LAYOUT PANELS. */}
+      {state.geometryPanelOpen ? (
+        (() => {
+          const geometryDef = DEVICES[state.device]?.keypad
+            ? { x: GEOMETRY_PANEL.flipX, y: GEOMETRY_PANEL.flipY }
+            : { x: GEOMETRY_PANEL.x, y: GEOMETRY_PANEL.y };
+          const geometryPos = state.hudPos[GEOMETRY_PANEL.id] || geometryDef;
+          const panelSelectStyle = {
+            marginLeft: "10px",
+            background: V.surf2,
+            color: V.ink,
+            border: "1px solid " + V.outv,
+            borderRadius: "4px",
+            padding: "4px 8px",
+            font: "400 12px/1 " + t.font,
+            maxWidth: "84px",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+          };
+          return (
+            <div
+              data-geometry-panel="true"
+              onPointerDown={(e) => actions.hudDrag(GEOMETRY_PANEL.id, e, geometryDef)}
+              onKeyDown={(e) => actions.hudNudge(GEOMETRY_PANEL.id, e, geometryDef)}
+              tabIndex={0}
+              role="group"
+              aria-label={GEOMETRY_PANEL.name + " panel — arrow keys move it"}
+              style={{
+                position: "absolute",
+                boxSizing: "border-box",
+                left: geometryPos.x + "px",
+                top: geometryPos.y + "px",
+                width: GEOMETRY_PANEL.w + "px",
+                height: state.geometryMinimised ? "auto" : GEOMETRY_PANEL.h + "px",
+                display: "flex",
+                flexDirection: "column",
+                zIndex: 7,
+                background: "rgba(0,0,0,.34)",
+                border: "1px solid " + V.pri,
+                borderRadius: V.rs,
+                boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+                cursor: "grab",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 5px",
+                  background: V.pri,
+                  color: V.onpri,
+                  flex: "none",
+                }}
+              >
+                <Icon name="grip-horizontal" size={12} />
+                <span
+                  style={{
+                    flex: 1,
+                    font: "700 8.5px/1 " + t.font,
+                    letterSpacing: ".08em",
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {GEOMETRY_PANEL.name}
+                </span>
+                <KInteractive
+                  as="span"
+                  label="Minimise panel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleGeometryMinimise();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleGeometryMinimise();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Minimise panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="minus" size={12} />
+                </KInteractive>
+                <KInteractive
+                  as="span"
+                  label={`Close ${GEOMETRY_PANEL.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.toggleGeometryPanel(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.toggleGeometryPanel(false);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Close panel"
+                  style={{
+                    cursor: "pointer",
+                    display: "flex",
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    flex: "none",
+                  }}
+                >
+                  <Icon name="x" size={12} />
+                </KInteractive>
+              </div>
+              {!state.geometryMinimised ? (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      flex: "none",
+                      minHeight: "44px",
+                      padding: "6px 8px",
+                      borderBottom: "1px solid " + V.outv,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        font: "600 11px/1.3 " + t.font,
+                        color: V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {GEOMETRY_PANEL.set}
+                    </span>
+                    <KInteractive
+                      as="span"
+                      label="Reset geometry to neutral"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        actions.resetGeometry();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          actions.resetGeometry();
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Reset geometry to neutral"
+                      style={{
+                        flex: "none",
+                        display: "flex",
+                        position: "relative",
+                        alignItems: "center",
+                        height: "44px",
+                        padding: "0 8px",
+                        font: "600 11px/1 " + t.font,
+                        color: V.pri,
+                        cursor: "pointer",
+                      }}
+                    >
+                      RESET
+                    </KInteractive>
+                  </div>
+                  <div
+                    style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+                  >
+                    {GEOMETRY_ROWS.map((row) => {
+                      const rowStyle = {
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        minHeight: "44px",
+                        padding: "0 8px",
+                        borderBottom: "1px solid " + V.outv,
+                      };
+                      const nameCol = (
+                        <span
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "2px",
+                          }}
+                        >
+                          <span
+                            style={{
+                              font: "600 11px/1.3 " + t.font,
+                              color: row.kind === "switch" && state.geometry[row.id] ? V.pri : V.ink,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {row.name}
+                          </span>
+                          <span
+                            style={{
+                              font: "400 10px/1.3 " + t.font,
+                              color: V.ink2,
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {row.summary}
+                          </span>
+                        </span>
+                      );
+                      if (row.kind === "select") {
+                        const cur = state.geometry[row.id];
+                        const options = GEOMETRY_STEPS[row.id];
+                        return (
+                          <div key={row.id} style={rowStyle}>
+                            {nameCol}
+                            <select
+                              value={cur}
+                              onChange={(e) => actions.setGeometryFactor(row.id, e.target.value)}
+                              style={panelSelectStyle}
+                              aria-label={row.name}
+                            >
+                              {options.map((v) => (
+                                <option key={v} value={v}>{v}</option>
+                              ))}
+                            </select>
+                          </div>
+                        );
+                      }
+                      if (row.kind === "switch") {
+                        const on = !!state.geometry[row.id];
+                        return (
+                          <div key={row.id} style={rowStyle}>
+                            {nameCol}
+                            <FormSwitch
+                              checked={on}
+                              onChange={(v) => actions.setGeometryFlag(row.id, v)}
+                              aria-label={row.name + " enabled"}
+                            />
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={row.id} style={rowStyle}>
+                          {nameCol}
+                          <span
+                            style={{
+                              flex: "none",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              font: "600 11px/1.3 " + t.font,
+                              color: V.ink2,
+                            }}
+                          >
+                            {row.swatch ? (
+                              <span
+                                style={{
+                                  width: "16px",
+                                  height: "16px",
+                                  flex: "none",
+                                  border: "1px solid " + V.outv,
+                                  background: row.swatch,
+                                }}
+                              />
+                            ) : null}
+                            {row.id === "winding" ? (state.geometry.mirror !== state.geometry.invert ? "reversed" : "forward") : row.value}
                           </span>
                         </div>
                       );
@@ -4743,6 +5053,39 @@ export default function World3D() {
               </span>
               <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
                 {state.materialPanelOpen ? "OPEN" : "FLOATING · closed"}
+              </span>
+            </KInteractive>
+            <KInteractive
+              onClick={() => {
+                actions.setHudPicker(false);
+                actions.toggleGeometryPanel();
+              }}
+              label={
+                state.geometryPanelOpen
+                  ? "Close prim geometry panel"
+                  : "Open prim geometry panel"
+              }
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                minHeight: "48px",
+                padding: "0 2px",
+                cursor: "pointer",
+                borderBottom: "1px solid " + V.outv,
+                color: state.geometryPanelOpen ? V.ink : V.ink2,
+              }}
+            >
+              <Icon
+                name="box"
+                size={17}
+                style={{ color: V.pri, flex: "none" }}
+              />
+              <span style={{ flex: 1, font: "500 13px/1.25 " + t.font }}>
+                PRIM GEOMETRY
+              </span>
+              <span style={{ font: "400 10px/1 " + t.font, color: V.ink2 }}>
+                {state.geometryPanelOpen ? "OPEN" : "FLOATING · closed"}
               </span>
             </KInteractive>
             <KInteractive

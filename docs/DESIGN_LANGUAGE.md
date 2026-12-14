@@ -5170,3 +5170,54 @@ unshipped, other shells mirrored at contract level (Windows local,
 iOS/macOS/Linux remote), live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.6 Prim geometry — sculpt seam, winding, taper/shear (D623)
+
+Source: Linkpoint-Android PR #545 (sculpt seam duplication with
+monotonic UVs, mirror/invert winding, centred linear shear + taperScale
+path math; merge `dbd057fc`, on Android main, **not yet in a shipped
+release** at intake), mirrored at contract level to the other shells in
+mirror cycle 551. Before D623 no geometry surface existed in either
+renderer — sculpt/prim state could neither be shown nor edited in the
+design.
+
+What the design now specifies, in both renderers' new PRIM GEOMETRY
+panel (picker LAYOUT PANELS, same floating-panel chrome as MATERIAL
+EDITOR: drag, keyboard nudge, whole-panel clamp, 24px close, 44px
+rows, minimise, RESET):
+
+- **The sculpt seam is a derived, read-only state**, shown as
+  `SCULPT SEAM · sealed`: pre-duplicated iff every opposite-edge pair
+  is within 0.02, otherwise a duplicated closing column/row with
+  monotonic expanded UVs. It is never a user toggle — a seam switch
+  could desync from the mesh it describes (build-game-map-editor:
+  the inspector exposes only settings with a clear contract, and
+  source-owned state stays read-only without a validated write-back).
+- **Winding is derived, never stored:** `MIRROR` (sculpt flag 0x80)
+  and `INVERT` (0x40) are switches; the `WINDING` row reads
+  forward/reversed from mirror XOR invert, and both switch summaries
+  state that sampling stays forward — reversing winding does not
+  reverse sampling.
+- **Taper, shear and path scale are stepped, validated selects:**
+  only finite values on the row's step list can be entered, enforced
+  in the setter in both renderers. The mirror legs recorded
+  non-finite/unvalidated inputs (and all-or-nothing seam handling,
+  unknown-type wrap) as app defects; none are copied. Shear is
+  centred — `shear × (t − 0.5)` — and scale follows the linear
+  `taperScale` path; both formulas are named in the row summaries so
+  the panel teaches the math it applies.
+- **Reversible draft:** RESET restores neutral geometry (flags off,
+  taper/shear/path 0) and notifies; edits touch only the five
+  editable fields, never the derived seam/winding rows.
+- **Form factors:** the standard 44px panel grammar, so packs,
+  densities and the flip keypad focus walk inherit it; default seat
+  (192,340), flip seat (120,156), closed by default.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show seam as derived state (not a toggle), winding as mirror-XOR-invert
+with forward sampling, centred shear and the linear taperScale path,
+and reject non-finite/out-of-range geometry input at the boundary;
+re-queue any drift. Status at D623: Android on main unshipped, other
+shells mirrored at contract level (Windows local, iOS/macOS/Linux
+remote), live wiring still owed — adoption is **unverified in-app**,
+and the live HUD/AO session remains queued for Joe's PC/Android run.

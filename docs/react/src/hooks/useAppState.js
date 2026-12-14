@@ -14,6 +14,9 @@ import { DEVICES,
   VIEWER_VERSION,
   MATERIAL_BRASS,
   MATERIAL_DEFAULTS,
+  GEOMETRY_SAMPLE,
+  GEOMETRY_DEFAULTS,
+  GEOMETRY_STEPS,
   TEXT_MODE_OBJECTS,
   TEXT_MODE_LANDMARKS,
   textModeObjectVerb,
@@ -327,6 +330,11 @@ export function useAppState() {
   const [materialPanelOpen, setMaterialPanelOpen] = useState(false);
   const [material, setMaterial] = useState({ ...MATERIAL_BRASS });
   const [materialMinimised, setMaterialMinimised] = useState(false);
+  // D623: the PRIM GEOMETRY panel — closed by default; sample sculpt starts
+  // mirrored (winding reversed); seam + winding are derived, never stored.
+  const [geometryPanelOpen, setGeometryPanelOpen] = useState(false);
+  const [geometry, setGeometry] = useState({ ...GEOMETRY_SAMPLE });
+  const [geometryMinimised, setGeometryMinimised] = useState(false);
   // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per
   // the registry); its position lives in hudPos under
   // AREA_SEARCH_PANEL.id; the query starts empty and the filter on "all",
@@ -2177,6 +2185,26 @@ export function useAppState() {
     setMaterial({ ...MATERIAL_DEFAULTS });
     notify("Material reset to defaults");
   }, [notify]);
+
+  // D623: the PRIM GEOMETRY panel — open/close, flag switches, stepped
+  // factors validated at the boundary (finite + on the step list only),
+  // reset to neutral. Seam + winding have no setter: derived in render.
+  const toggleGeometryPanel = useCallback(
+    (force) => setGeometryPanelOpen((s) => (force !== undefined ? force : !s)),
+    []
+  );
+  const toggleGeometryMinimise = useCallback(() => setGeometryMinimised((s) => !s), []);
+  const setGeometryFactor = useCallback((id, v) => {
+    if (!GEOMETRY_STEPS[id] || !Number.isFinite(Number(v)) || !GEOMETRY_STEPS[id].includes(v)) return;
+    setGeometry((s) => ({ ...s, [id]: v }));
+  }, []);
+  const setGeometryFlag = useCallback((id, on) => {
+    if (id !== "mirror" && id !== "invert") return;
+    setGeometry((s) => ({ ...s, [id]: !!on }));
+  }, []);
+  const resetGeometry = useCallback(() => {
+    setGeometry({ ...GEOMETRY_DEFAULTS });
+  }, []);
 
   // D266: the AREA SEARCH panel — open/close (explicit value or flip),
   // minimise, query, filter, select and teleport. Selecting only marks
@@ -4062,6 +4090,9 @@ export function useAppState() {
       materialPanelOpen,
       material,
       materialMinimised,
+      geometryPanelOpen,
+      geometry,
+      geometryMinimised,
       areaSearchPanelOpen,
       areaSearchQuery,
       areaSearchFilter,
@@ -4318,6 +4349,11 @@ export function useAppState() {
       setMaterialFactor,
       setMaterialDoubleSided,
       resetMaterial,
+      toggleGeometryPanel,
+      toggleGeometryMinimise,
+      setGeometryFactor,
+      setGeometryFlag,
+      resetGeometry,
       toggleMaterialMinimise,
       toggleAreaSearchPanel,
       setAreaSearchQuery,

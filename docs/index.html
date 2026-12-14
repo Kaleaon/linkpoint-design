@@ -968,6 +968,53 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 </div>
               </sc-if>
 
+              <!-- D623: the PRIM GEOMETRY panel (app-to-design intake, Android PR #545) —
+                   a floating docked-model panel beside the worn HUDs, under the
+                   same chrome contract. Seam + winding are derived display rows
+                   (never stored, never toggled out of sync); MIRROR / INVERT are
+                   switches; TAPER / SHEAR / PATH SCALE are stepped selects so
+                   only finite, in-range values can be entered. -->
+              <sc-if value="{{ geometryPanel }}" hint-placeholder-val="{{ false }}">
+                <div data-geometry-panel="true" style="{{ geometryPanel.style }}" onPointerDown="{{ geometryPanel.down }}" onKeyDown="{{ geometryPanel.keyDown }}" tabindex="0" role="group" aria-label="{{ geometryPanel.label }}">
+                  <div style="{{ geometryPanel.barStyle }}">
+                    <i data-lucide="grip-horizontal" style="width:12px;height:12px"></i>
+                    <span style="flex:1;font:700 8.5px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ geometryPanel.name }}</span>
+                    <span onClick="{{ geometryPanel.minimise }}" onKeyDown="{{ geometryPanel.minimiseKeyDown }}" style="{{ geometryPanel.btnStyle }}" role="button" aria-label="Minimise panel" tabindex="0"><i data-lucide="minus" style="width:12px;height:12px"></i></span>
+                    <span onClick="{{ geometryPanel.hide }}" onKeyDown="{{ geometryPanel.hideKeyDown }}" style="{{ geometryPanel.btnStyle }}" role="button" aria-label="Close panel" tabindex="0"><i data-lucide="x" style="width:12px;height:12px"></i></span>
+                  </div>
+                  <sc-if value="{{ ! geometryPanel.minimised }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 8px;border-bottom:1px solid var(--outv,#365047)">
+                    <span style="flex:1;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink,#D7F5E6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ geometryPanel.setName }}</span>
+                    <span onClick="{{ geometryPanel.reset }}" onKeyDown="{{ geometryPanel.resetKeyDown }}" role="button" aria-label="Reset geometry to neutral" tabindex="0" style="flex:none;display:flex;position:relative;align-items:center;height:44px;padding:0 8px;font:600 11px/1 var(--font,'JetBrains Mono');color:var(--pri,#6CFF9A);cursor:pointer">RESET</span>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-for list="{{ geometryPanel.rows }}" as="mt" hint-placeholder-count="7">
+                      <div style="{{ mt.rowStyle }}">
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 11px/1.3 var(--font,'JetBrains Mono');color:{{ mt.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ mt.name }}</span>
+                          <span style="font:400 10px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ mt.summary }}</span>
+                        </span>
+                        <sc-if value="{{ mt.sel }}" hint-placeholder-val="{{ false }}">
+                          <select onChange="{{ mt.selectChange }}" aria-label="{{ mt.name }}" style="{{ mt.selectStyle }}">
+                            <sc-for list="{{ mt.options }}" as="opt" hint-placeholder-count="2">
+                              <option value="{{ opt.value }}" selected="{{ opt.selected }}">{{ opt.label }}</option>
+                            </sc-for>
+                          </select>
+                        </sc-if>
+                        <sc-if value="{{ mt.toggle }}" hint-placeholder-val="{{ false }}"><span onClick="{{ mt.toggle }}" onKeyDown="{{ mt.toggleKeyDown }}" role="switch" aria-checked="{{ mt.on }}" aria-label="{{ mt.name }} enabled" tabindex="0" style="{{ mt.toggleStyle }}"><span style="{{ mt.knobStyle }}"></span></span></sc-if>
+                        <sc-if value="{{ mt.display }}" hint-placeholder-val="{{ false }}">
+                          <span style="flex:none;display:flex;align-items:center;gap:6px;font:600 11px/1.3 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">
+                            <sc-if value="{{ mt.swatch }}" hint-placeholder-val="{{ false }}"><span style="width:16px;height:16px;flex:none;border:1px solid var(--outv,#365047);background:{{ mt.swatch }}"></span></sc-if>
+                            {{ mt.value }}
+                          </span>
+                        </sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
               <!-- D266: the AREA SEARCH panel (registry area_search) — a floating
                    docked-model panel beside the worn HUDs, under the same
                    chrome contract. The search row + filter row stay visible;
@@ -2468,6 +2515,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               <i data-lucide="palette" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
               <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ materialPickerRow.name }}</span>
               <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ materialPickerRow.meta }}</span>
+            </div>
+            <div onClick="{{ geometryPickerRow.pick }}" onKeyDown="{{ geometryPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ geometryPickerRow.label }}" style="{{ geometryPickerRow.rowStyle }}">
+              <i data-lucide="box" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
+              <span style="flex:1;font:500 13px/1.25 var(--font,'JetBrains Mono')">{{ geometryPickerRow.name }}</span>
+              <span style="font:400 10px/1 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ geometryPickerRow.meta }}</span>
             </div>
             <div onClick="{{ areaSearchPickerRow.pick }}" onKeyDown="{{ areaSearchPickerRow.pickKeyDown }}" role="button" tabindex="0" aria-label="{{ areaSearchPickerRow.label }}" style="{{ areaSearchPickerRow.rowStyle }}">
               <i data-lucide="search" style="width:17px;height:17px;color:var(--pri,#6CFF9A);flex:none"></i>
@@ -4231,6 +4283,41 @@ const MATERIAL_EDITOR = [
 const MATERIAL_BRASS = { metallic:"1.00", roughness:"0.35", alphaMode:"OPAQUE", alphaCutoff:"0.50", doubleSided:false };
 const MATERIAL_DEFAULTS = { metallic:"1.00", roughness:"1.00", alphaMode:"OPAQUE", alphaCutoff:"0.50", doubleSided:false };
 
+// D623 (app-to-design intake, Android PR #545 sculpt seam / invert winding /
+// linear taper-shear, merge dbd057fc, mirrored cycle 551): the PRIM GEOMETRY
+// panel — no geometry surface existed in either renderer. Design improves on
+// the app contract (build-game-map-editor: inspector exposes only settings
+// with a clear contract, validated at the boundary, drafts reversible):
+// the sculpt seam is a derived read-only state (pre-duplicated iff every
+// opposite-edge pair is within 0.02, else a duplicated closing column/row
+// with monotonic expanded UVs — shown as "sealed", never a user toggle that
+// can desync from the mesh); winding is derived (mirror 0x80 XOR invert 0x40
+// reverses winding only, sampling stays forward) and never stored; taper /
+// shear / path scale are stepped selects, so non-finite or out-of-range
+// input (a defect the mirror legs recorded in the app) cannot be entered.
+// Shear is centred (shear*(t-0.5)); scale is the linear taperScale path.
+// Default seat (192,340) / flip (120,156): closed by default, opens from the
+// picker like MATERIAL; body overlap with neighbouring panels is the
+// accepted phone-scene cost, closes stay reachable by drag/nudge/clamp.
+const GEOMETRY_PANEL = { id:"geometryPanel", name:"PRIM GEOMETRY", set:"Sculpt \u00b7 prim volume",
+  w:200, h:232, x:192, y:340, flipX:120, flipY:156 };
+const GEOMETRY_STEPS = {
+  taper: ["-1.00", "-0.50", "0.00", "0.50", "1.00"],
+  shear: ["-1.00", "-0.50", "0.00", "0.50", "1.00"],
+  pathScale: ["0.00", "0.25", "0.50", "0.75", "1.00"],
+};
+const GEOMETRY_ROWS = [
+  { id:"seam", kind:"display", name:"SCULPT SEAM", summary:"monotonic expanded UVs", value:"sealed" },
+  { id:"mirror", kind:"switch", name:"MIRROR", summary:"0x80 \u00b7 sampling forward" },
+  { id:"invert", kind:"switch", name:"INVERT", summary:"0x40 \u00b7 sampling forward" },
+  { id:"winding", kind:"display", name:"WINDING", summary:"mirror XOR invert" },
+  { id:"taper", kind:"select", name:"TAPER", summary:"taperScale(taper, t)" },
+  { id:"shear", kind:"select", name:"SHEAR", summary:"centred shear\u00d7(t\u22120.5)" },
+  { id:"pathScale", kind:"select", name:"PATH SCALE", summary:"taperScale(1\u2212path, t)" },
+];
+const GEOMETRY_SAMPLE = { mirror:true, invert:false, taper:"0.50", shear:"0.00", pathScale:"0.50" };
+const GEOMETRY_DEFAULTS = { mirror:false, invert:false, taper:"0.00", shear:"0.00", pathScale:"0.00" };
+
 // D266 (A-list item 11, piece 6): the O1 registry's area_search panel
 // (DESIGN_LANGUAGE §4.10) — a floating docked-model panel, NOT one of
 // the five worn HUDs. It searches the region around the avatar: the
@@ -4902,6 +4989,9 @@ class Component extends DCLogic {
     // the factors start at the Brass sample (metallic 1.00, roughness 0.35,
     // OPAQUE, cutoff 0.50, single-sided).
     materialPanelOpen: false, material: { ...MATERIAL_BRASS }, materialMinimised: false,
+    // D623: the PRIM GEOMETRY panel — closed by default; position in hudPos
+    // under GEOMETRY_PANEL.id; sample sculpt starts mirrored (winding reversed).
+    geometryPanelOpen: false, geometry: { ...GEOMETRY_SAMPLE }, geometryMinimised: false,
     // D266: the AREA SEARCH panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under AREA_SEARCH_PANEL.id; the
     // query starts empty and the filter on "all", so all 8 sample results show.
@@ -5267,6 +5357,16 @@ class Component extends DCLogic {
   setMaterialFactor(id, v) { this.setState(s => ({ material: { ...s.material, [id]: v } })); }
   setMaterialDoubleSided(on) { this.setState(s => ({ material: { ...s.material, doubleSided: on } })); }
   resetMaterial() { this.setState({ material: { ...MATERIAL_DEFAULTS } }); this.notify("Material reset to defaults"); }
+
+  // D623: the PRIM GEOMETRY panel — open/close, flag switches, stepped
+  // factors, reset to neutral. Factor setters validate at the boundary:
+  // only a finite value on the row's step list is accepted (the app's
+  // unvalidated-input defect is not copied); seam + winding are derived
+  // in render and have no setter at all.
+  toggleGeometryPanel(force) { this.setState(s => ({ geometryPanelOpen: force !== undefined ? force : !s.geometryPanelOpen })); }
+  setGeometryFactor(id, val) { if (!GEOMETRY_STEPS[id] || !Number.isFinite(Number(val)) || !GEOMETRY_STEPS[id].includes(val)) return; this.setState(s => ({ geometry: { ...s.geometry, [id]: val } })); }
+  setGeometryFlag(id, on) { if (id !== "mirror" && id !== "invert") return; this.setState(s => ({ geometry: { ...s.geometry, [id]: !!on } })); }
+  resetGeometry() { this.setState({ geometry: { ...GEOMETRY_DEFAULTS } }); this.notify("Geometry reset to neutral"); }
 
   // D266: the AREA SEARCH panel — open/close (explicit value or flip), query,
   // filter, select and teleport. Selecting only marks the row (its name turns
@@ -9567,6 +9667,66 @@ class Component extends DCLogic {
       rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
         borderBottom: "1px solid " + V.outv, color: s.materialPanelOpen ? V.ink : V.ink2 },
     };
+    // D623: the PRIM GEOMETRY panel render — same chrome contract as
+    // MATERIAL (drag, nudge, clamp, 24x24 close, 44px rows); seam +
+    // winding rows are derived display, switches are the sculpt flags,
+    // selects are stepped/validated. Picker row opens it explicitly.
+    const geometryDef = this.D().keypad ? { x: GEOMETRY_PANEL.flipX, y: GEOMETRY_PANEL.flipY } : { x: GEOMETRY_PANEL.x, y: GEOMETRY_PANEL.y };
+    const geometryPos = s.hudPos[GEOMETRY_PANEL.id] || geometryDef;
+    const geometryPanel = s.geometryPanelOpen ? {
+      name: GEOMETRY_PANEL.name,
+      down: (e) => this.hudDrag(GEOMETRY_PANEL.id, e, geometryDef),
+      keyDown: (e) => this.hudNudge(GEOMETRY_PANEL.id, e, geometryDef),
+      label: GEOMETRY_PANEL.name + " panel — arrow keys move it",
+      hide: (e) => { e.stopPropagation(); this.toggleGeometryPanel(false); },
+      hideKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.toggleGeometryPanel(false); } },
+      minimise: (e) => { e.stopPropagation(); this.setState(st => ({ geometryMinimised: !st.geometryMinimised })); },
+      minimiseKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ geometryMinimised: !st.geometryMinimised })); } },
+      minimised: s.geometryMinimised,
+      style: { position: "absolute", boxSizing: "border-box", left: geometryPos.x + "px", top: geometryPos.y + "px", width: GEOMETRY_PANEL.w + "px",
+        height: s.geometryMinimised ? "auto" : GEOMETRY_PANEL.h + "px", display: "flex", flexDirection: "column", zIndex: 7,
+        background: "rgba(0,0,0,.34)", border: "1px solid " + V.pri, borderRadius: V.rs,
+        boxShadow: "0 6px 20px rgba(0,0,0,.5)", cursor: "grab", touchAction: "none", userSelect: "none" },
+      barStyle: { display: "flex", alignItems: "center", gap: "5px", padding: "4px 5px", background: V.pri, color: V.onpri, flex: "none" },
+      btnStyle: { cursor: "pointer", display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", flex: "none" },
+      setName: GEOMETRY_PANEL.set,
+      reset: () => this.resetGeometry(),
+      resetKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.resetGeometry(); } },
+      rows: GEOMETRY_ROWS.map(t => {
+        const base = { id: t.id, kind: t.kind, name: t.name, summary: t.summary,
+          rowStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "0 8px",
+            borderBottom: "1px solid " + V.outv } };
+        if (t.kind === "select") {
+          const cur = s.geometry[t.id];
+          const options = GEOMETRY_STEPS[t.id].map(v => ({ value: v, label: v, selected: v === cur }));
+          return { ...base, sel: true, options, value: cur, nameColor: V.ink,
+            selectChange: (e) => this.setGeometryFactor(t.id, e.target.value),
+            selectStyle: { marginLeft: "10px", background: V.surf2, color: V.ink, border: "1px solid " + V.outv, borderRadius: "4px", padding: "4px 8px", font: "400 12px/1 var(--font, 'JetBrains Mono')", maxWidth: "84px", textOverflow: "ellipsis", whiteSpace: "nowrap", overflow: "hidden" } };
+        }
+        if (t.kind === "switch") {
+          const on = !!s.geometry[t.id];
+          return { ...base, on, nameColor: on ? V.pri : V.ink,
+            toggle: () => this.setGeometryFlag(t.id, !on),
+            toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setGeometryFlag(t.id, !on); } },
+            toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: on ? V.priC : V.surf2 },
+            knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: on ? "translateX(18px)" : "translateX(0)", background: on ? V.onpriC : V.ink2, transition: "transform .18s ease" } };
+        }
+        return { ...base, display: true, swatch: null, value: t.id === "winding" ? ((s.geometry.mirror !== s.geometry.invert) ? "reversed" : "forward") : t.value, nameColor: V.ink };
+      }),
+    } : null;
+    // D623: the picker's LAYOUT PANELS row — a navigation, not a toggle:
+    // it opens the PRIM GEOMETRY panel and closes the picker explicitly in both
+    // renderers (so the row does not depend on the vanilla picker's
+    // bubble-close, the D217 queued bug, or on React's stopPropagation).
+    const geometryPickerRow = {
+      name: "PRIM GEOMETRY",
+      meta: s.geometryPanelOpen ? "OPEN" : "FLOATING \u00b7 closed",
+      label: s.geometryPanelOpen ? "Close prim geometry panel" : "Open prim geometry panel",
+      pick: () => { this.setState({ hudPicker: false }); this.toggleGeometryPanel(); },
+      pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: false }); this.toggleGeometryPanel(); } },
+      rowStyle: { display: "flex", alignItems: "center", gap: "11px", minHeight: "48px", padding: "0 2px", cursor: "pointer",
+        borderBottom: "1px solid " + V.outv, color: s.geometryPanelOpen ? V.ink : V.ink2 },
+    };
     // D266: the AREA SEARCH panel — a floating docked-model panel (registry
     // area_search), rendered beside the worn HUDs under the same chrome
     // contract: drag-by-title-bar, keyboard nudge, whole-panel clamp,
@@ -10867,7 +11027,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
 openHudPickerKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ hudPicker: true, targetPicker: false }); } },
