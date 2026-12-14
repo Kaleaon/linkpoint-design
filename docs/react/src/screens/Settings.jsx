@@ -3,34 +3,19 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 import ThemeStudio from "../components/ThemeStudio.jsx";
+import ScreenContainer from "../components/ScreenContainer.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import ActionButton from "../components/ActionButton.jsx";
 
 export default function Settings() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, ink } = useTheme();
+  const { V, t, LK, ink } = useTheme();
   const curSub = subView(state, "Settings") || "PREFS";
 
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("GRAPHICS");
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
-
-  const actBtn = (primary = false) => ({
-    minHeight: "44px",
-    padding: "0 14px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    cursor: "pointer",
-    background: primary ? V.pri : V.surf2,
-    color: primary ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-    border: "1px solid " + (primary ? V.pri : V.outv),
-    borderRadius: V.rs,
-    font: "700 10.5px/1 " + t.dfont,
-    letterSpacing: ".1em",
-    whiteSpace: "nowrap",
-  });
 
   const selectStyle = {
     minHeight: "44px",
@@ -53,25 +38,11 @@ export default function Settings() {
   ];
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: bleed ? "6px" : "10px",
-        padding: bleed ? "8px 0 16px" : "8px 16px 16px",
-      }}
-    >
+    <ScreenContainer>
       {/* Header Banner */}
-      <div
+      <SurfacePanel
+        accent={V.pri}
         style={{
-          padding: pad,
-          background: V.surf,
-          border: bleed ? "none" : "1px solid " + V.outv,
-          borderLeft: bleed ? "4px solid " + V.pri : undefined,
-          borderRadius: bleed ? 0 : V.rp,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -113,16 +84,15 @@ export default function Settings() {
           </div>
         </div>
 
-        <KInteractive
-          as="button"
+        <ActionButton
+          primary
           onClick={() => actions.notify("Preferences saved to local storage")}
-          style={actBtn(true)}
           aria-label="Save preferences"
         >
           <Icon name="save" size={13} />
           <span>SAVE CHANGES</span>
-        </KInteractive>
-      </div>
+        </ActionButton>
+      </SurfacePanel>
 
       {/* Category Pills */}
       <div
@@ -164,15 +134,11 @@ export default function Settings() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
-          <div
+          <SurfacePanel
             style={{
-              padding: pad,
-              background: V.surf,
-              border: bleed ? "none" : "1px solid " + V.outv,
-              borderRadius: bleed ? 0 : V.rp,
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -336,7 +302,7 @@ export default function Settings() {
                 <span>Battery & Thermal Throttle Protection</span>
               </label>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
 
@@ -346,15 +312,11 @@ export default function Settings() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
-          <div
+          <SurfacePanel
             style={{
-              padding: pad,
-              background: V.surf,
-              border: bleed ? "none" : "1px solid " + V.outv,
-              borderRadius: bleed ? 0 : V.rp,
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -466,7 +428,7 @@ export default function Settings() {
                 <span>Autoplay Parcel Music & Shared Media (MOAP)</span>
               </label>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
 
@@ -476,15 +438,11 @@ export default function Settings() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
-          <div
+          <SurfacePanel
             style={{
-              padding: pad,
-              background: V.surf,
-              border: bleed ? "none" : "1px solid " + V.outv,
-              borderRadius: bleed ? 0 : V.rp,
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -568,16 +526,12 @@ export default function Settings() {
                 paddingTop: "10px",
               }}
             >
-              <KInteractive
-                as="button"
-                onClick={() => actions.setScreen("Cache")}
-                style={actBtn(false)}
-              >
+              <ActionButton onClick={() => actions.setScreen("Cache")}>
                 <Icon name="hard-drive" size={13} />
                 <span>OPEN ADVANCED CACHE MANAGER...</span>
-              </KInteractive>
+              </ActionButton>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
 
@@ -587,15 +541,11 @@ export default function Settings() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
-          <div
+          <SurfacePanel
             style={{
-              padding: pad,
-              background: V.surf,
-              border: bleed ? "none" : "1px solid " + V.outv,
-              borderRadius: bleed ? 0 : V.rp,
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -678,7 +628,7 @@ export default function Settings() {
                 </div>
               </div>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
 
@@ -688,15 +638,11 @@ export default function Settings() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: bleed ? "4px" : "8px",
+            gap: LK.gap ?? "8px",
           }}
         >
-          <div
+          <SurfacePanel
             style={{
-              padding: pad,
-              background: V.surf,
-              border: bleed ? "none" : "1px solid " + V.outv,
-              borderRadius: bleed ? 0 : V.rp,
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -793,16 +739,12 @@ export default function Settings() {
                 </div>
               </div>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       )}
       {activeCategory === "THEMES" && (
-        <div
+        <SurfacePanel
           style={{
-            padding: pad,
-            background: V.surf,
-            border: bleed ? "none" : "1px solid " + V.outv,
-            borderRadius: bleed ? 0 : V.rp,
             display: "flex",
             flexDirection: "column",
             gap: "12px",
@@ -830,24 +772,22 @@ export default function Settings() {
                 {state.customTheme?.name || "Current theme"}
               </div>
             </div>
-            <button
+            <ActionButton
+              primary
               type="button"
               onClick={() => setThemeStudioOpen(true)}
-              style={{
-                ...actBtn(true),
-                minWidth: "164px",
-              }}
+              style={{ minWidth: "164px" }}
             >
               <Icon name="settings" size={18} />
               Open Theme Studio
-            </button>
+            </ActionButton>
           </div>
-        </div>
+        </SurfacePanel>
       )}
       <ThemeStudio
         open={themeStudioOpen}
         onClose={() => setThemeStudioOpen(false)}
       />
-    </div>
+    </ScreenContainer>
   );
 }
