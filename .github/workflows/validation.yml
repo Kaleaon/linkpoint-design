@@ -19,5 +19,8 @@ jobs:
     uses: ./.github/workflows/reusable-validation.yml
     with:
       node-version: "22"
-      target-flags: "--app --catalog --schema --palette"
+      run-app: true
+      run-catalog: true
+      run-schema: true
+      run-palette: true
       install-playwright: false

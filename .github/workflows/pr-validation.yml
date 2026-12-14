@@ -19,5 +19,7 @@ jobs:
     uses: ./.github/workflows/reusable-validation.yml
     with:
       node-version: "22"
-      target-flags: "--a11y --visual --dialog"
+      run-a11y: true
+      run-visual: true
+      run-dialog: true
       install-playwright: true
