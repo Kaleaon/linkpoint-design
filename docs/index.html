@@ -515,6 +515,38 @@
               transform: rotate(1.1deg);
             }
           }
+          [data-large-type="true"] .skeleton-shimmer {
+            animation: none !important;
+            opacity: 0.65;
+          }
+          [data-large-type="true"] .lpld-top,
+          [data-large-type="true"] .lpld-bot,
+          [data-large-type="true"] .lpld-core,
+          [data-large-type="true"] .lpld-ring,
+          [data-large-type="true"] .r-ping,
+          [data-large-type="true"] .lp-top-crystal,
+          [data-large-type="true"] .lp-bot-crystal,
+          [data-large-type="true"] .lp-core-anim {
+            animation: none !important;
+          }
+          [data-large-type="true"] [data-layout] {
+            font-size: var(--ktheme-font-size-body, 18px);
+            line-height: var(--ktheme-line-height, 1.6);
+          }
+          [data-large-type="true"] [data-layout] div,
+          [data-large-type="true"] [data-layout] span,
+          [data-large-type="true"] [data-layout] p {
+            font-size: var(--ktheme-font-size-body, 18px) !important;
+            line-height: var(--ktheme-line-height, 1.6) !important;
+          }
+          [data-large-type="true"] [data-layout] button,
+          [data-large-type="true"] [data-layout] input,
+          [data-large-type="true"] [data-layout] select,
+          [data-large-type="true"] [data-layout] label,
+          [data-large-type="true"] [data-layout] [role="tab"] {
+            font-size: var(--ktheme-font-size-small, 15px) !important;
+            line-height: 1.3 !important;
+          }
         </style></helmet
       >
 
@@ -9471,7 +9503,54 @@
           // match React's exactly: parallax + rail transitions, edit-mode wig.
           const reducedMotion = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
           const M = (base, extra) => Object.assign({}, base, extra || {});
-          const V = t.v, pad = s.dense ? "8px" : V.pad;
+          const isLargeType = Boolean(s.toggles && s.toggles.largeType);
+          const V = { ...t.v };
+          const pad = s.dense ? "8px" : V.pad;
+          const typeScale = isLargeType
+            ? { micro: "14px", small: "15px", body: "18px", medium: "18px", base: "18px", large: "22px", xlarge: "28px", h1: "32px", display: "36px", lineHeight: "1.6" }
+            : { micro: "10px", small: "12px", body: "13px", medium: "14px", base: "15px", large: "18px", xlarge: "24px", h1: "28px", display: "32px", lineHeight: "1.5" };
+          const typeVars = {
+            "--ktheme-font-family": t.font || t.dfont || '"JetBrains Mono", monospace',
+            "--ktheme-font-size-micro": typeScale.micro,
+            "--ktheme-font-size-small": typeScale.small,
+            "--ktheme-font-size-body": typeScale.body,
+            "--ktheme-font-size-medium": typeScale.medium,
+            "--ktheme-font-size-base": typeScale.base,
+            "--ktheme-font-size-large": typeScale.large,
+            "--ktheme-font-size-xlarge": typeScale.xlarge,
+            "--ktheme-font-size-h1": typeScale.h1,
+            "--ktheme-font-size-display": typeScale.display,
+            "--ktheme-line-height": typeScale.lineHeight,
+          };
+          if (isLargeType) {
+            const pickAcross = (surfaces, candidates) => {
+              const valid = surfaces.filter(Boolean);
+              let best = candidates[0] || "#FFFFFF", bestMin = -1;
+              for (const c of candidates) {
+                const minR = Math.min(...valid.map((sf) => Component.ratio(c, sf)));
+                if (minR > bestMin) { bestMin = minR; best = c; }
+              }
+              return best;
+            };
+            const ensureAcross = (surfaces, current, threshold, candidates) => {
+              const valid = surfaces.filter(Boolean);
+              if (current && valid.length && valid.every((sf) => Component.ratio(current, sf) >= threshold)) return current;
+              return pickAcross(valid, candidates);
+            };
+            const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
+            V.ink = ensureAcross(primarySurfaces, V.ink, 4.5, [V.ink, "#FFFFFF", "#000000"].filter(Boolean));
+            V.ink2 = ensureAcross(primarySurfaces, V.ink2, 4.5, [V.ink, "#FFFFFF", "#000000"].filter(Boolean));
+            V.sec = ensureAcross(primarySurfaces, V.sec, 4.5, [V.sec, V.ink, "#FFFFFF", "#000000"].filter(Boolean));
+            V.sec2 = ensureAcross(primarySurfaces, V.sec2, 4.5, [V.sec2, V.ink, "#FFFFFF", "#000000"].filter(Boolean));
+            const borderSurfaces = [V.bg, V.surf].filter(Boolean);
+            V.outv = ensureAcross(borderSurfaces, V.outv, 3.0, [V.ink2, V.ink, "#FFFFFF", "#000000"].filter(Boolean));
+          }
+          if (typeof document !== "undefined" && document.documentElement) {
+            const rootEl = document.documentElement;
+            Object.entries(typeVars).forEach(([k, v]) => rootEl.style.setProperty(k, v));
+            if (isLargeType) rootEl.setAttribute("data-large-type", "true");
+            else rootEl.removeAttribute("data-large-type");
+          }
           const C = this.cf(), tick = s.tick || 0;
           // The console frame owns every Sweep screen and every state: dialogs and loading
           // states scrim OVER the frame rather than replacing it with the legacy shell.
@@ -9496,7 +9575,7 @@
           const bleed = isConsole || isFloat;
           const lObj = LAYOUTS[s.layout] || (LAYOUT_ALIASES[s.layout] && LAYOUTS[LAYOUT_ALIASES[s.layout]]) || LAYOUTS.terminal;
           const LK = lObj.look;
-          const themeVars = { ...Object.fromEntries(Object.entries(V).map(([k, x]) => ["--" + k, x])), "--font": t.font, "--dfont": t.dfont, "--pad": pad };
+          const themeVars = { ...Object.fromEntries(Object.entries(V).map(([k, x]) => ["--" + k, x])), ...typeVars, "--font": t.font, "--dfont": t.dfont, "--pad": pad };
           const on = { background: V.priC, color: V.onpriC, borderBottom: "2px solid " + V.pri };
           const scr = s.screen;
           const sel = (n) => scr === n || (n === "Settings" && scr === "Cache");

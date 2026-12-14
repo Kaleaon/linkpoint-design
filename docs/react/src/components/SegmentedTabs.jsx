@@ -3,6 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { segLooks, retroBevelRaised, retroBevelInset } from "../theme/look.js";
 import { CSUB, subView, setSub } from "../theme/constants.js";
 import { TabGroup, TabList, Tab, useTabContext } from "./TabGroup.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from `segTabs`/`segWrap`/`hasSeg`. The labels come from CSUB — the one
 // sub-view table the LCARS rail also renders — so a screen gains a tab strip by
@@ -116,7 +117,12 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
                 padding: "0 12px",
                 flex: "none",
                 borderRadius: 0,
-                font: "600 9.5px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".1em",
               }
             : null),
@@ -138,7 +144,12 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  font: "700 10px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                 }}
               >
                 {x.badge}

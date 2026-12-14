@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import Icon from "./Icon.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const PIE_SLICES = [
   { id: "touch", label: "TOUCH", angle: -90, icon: "hand" },
@@ -225,7 +226,12 @@ export default function RadialPieMenu({
           <Icon name="crosshair" size={14} style={{ color: V.pri }} />
           <span
             style={{
-              font: "700 8.5px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               color: V.ink,
               maxWidth: "60px",
               overflow: "hidden",
@@ -235,7 +241,17 @@ export default function RadialPieMenu({
           >
             {target.name}
           </span>
-          <span style={{ font: "500 7px/1 " + t.font, color: V.ink2 }}>
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
             CANCEL
           </span>
         </div>

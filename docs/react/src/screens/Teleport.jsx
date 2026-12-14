@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -195,7 +196,12 @@ export default function Teleport() {
             <div>
               <div
                 style={{
-                  font: "700 9px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".18em",
                   color: V.sec2 || V.pri,
                 }}
@@ -204,7 +210,12 @@ export default function Teleport() {
               </div>
               <div
                 style={{
-                  font: "700 15px/1.2 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
                   color: V.ink,
                   marginTop: "2px",
                 }}
@@ -213,7 +224,12 @@ export default function Teleport() {
               </div>
               <div
                 style={{
-                  font: "400 11px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -287,7 +303,12 @@ export default function Teleport() {
                 background: "transparent",
                 border: "none",
                 color: V.ink,
-                font: "400 12px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
               }}
               aria-label="SLURL input"
             />
@@ -349,7 +370,12 @@ export default function Teleport() {
                     background: active ? V.pri : V.surf2,
                     color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                     border: "1px solid " + (active ? V.pri : V.outv),
-                    font: "700 10.5px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".08em",
                     cursor: "pointer",
                     whiteSpace: "nowrap",
@@ -413,7 +439,12 @@ export default function Teleport() {
                     <div>
                       <div
                         style={{
-                          font: "700 8.5px/1 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1",
+                            family: t.dfont,
+                          }),
                           letterSpacing: ".14em",
                           color: V.sec2 || V.pri,
                         }}
@@ -422,7 +453,12 @@ export default function Teleport() {
                       </div>
                       <div
                         style={{
-                          font: "700 14px/1.2 " + t.dfont,
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-medium, 14px)",
+                            lineHeight: "1.2",
+                            family: t.dfont,
+                          }),
                           color: V.ink,
                           marginTop: "1px",
                         }}
@@ -431,7 +467,12 @@ export default function Teleport() {
                       </div>
                       <div
                         style={{
-                          font: "400 11.5px/1.3 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
                           color: V.ink2,
                           marginTop: "2px",
                         }}
@@ -448,7 +489,12 @@ export default function Teleport() {
                       >
                         <span
                           style={{
-                            font: "600 10px/1 " + (t.mfont || t.font),
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont || t.font,
+                            }),
                             padding: "2px 6px",
                             borderRadius: V.rs,
                             background: V.surf2,
@@ -460,7 +506,12 @@ export default function Teleport() {
                         </span>
                         <span
                           style={{
-                            font: "600 10px/1 " + (t.mfont || t.font),
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont || t.font,
+                            }),
                             padding: "2px 6px",
                             borderRadius: V.rs,
                             background: V.surf2,
@@ -552,7 +603,12 @@ export default function Teleport() {
           >
             <span
               style={{
-                font: "600 11px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 color: V.ink2,
                 letterSpacing: ".08em",
               }}
@@ -577,7 +633,12 @@ export default function Teleport() {
                 padding: "32px",
                 textAlign: "center",
                 color: V.ink2,
-                font: "400 13px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
               }}
             >
               Teleport history is empty.
@@ -616,7 +677,12 @@ export default function Teleport() {
                   <div>
                     <div
                       style={{
-                        font: "700 8.5px/1 " + t.dfont,
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.dfont,
+                        }),
                         letterSpacing: ".14em",
                         color: V.sec2 || V.pri,
                       }}
@@ -625,7 +691,12 @@ export default function Teleport() {
                     </div>
                     <div
                       style={{
-                        font: "700 13.5px/1.2 " + t.dfont,
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.dfont,
+                        }),
                         color: V.ink,
                         marginTop: "1px",
                       }}
@@ -634,7 +705,12 @@ export default function Teleport() {
                     </div>
                     <div
                       style={{
-                        font: "400 11px/1.3 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
                         color: V.ink2,
                         marginTop: "2px",
                       }}

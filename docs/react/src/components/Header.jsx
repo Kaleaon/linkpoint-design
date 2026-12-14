@@ -9,6 +9,7 @@ import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
 import { retroBevelRaised } from "../theme/look.js";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the five header <sc-if> blocks (hasHeader/isSweepHead/
 // isPivotHead/isRuleHead/isPressHead) plus the shared title/subtitle lookup.
@@ -109,7 +110,12 @@ function StackHead({ title, subtitle, scr }) {
             style={{
               flex: 1,
               minWidth: 0,
-              font: "700 15px/1.15 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-base, 15px)",
+                lineHeight: "1.15",
+                family: t.dfont,
+              }),
               letterSpacing: V.tls,
               color: V.onpri,
               overflow: "hidden",
@@ -141,7 +147,12 @@ function StackHead({ title, subtitle, scr }) {
               />
               <span
                 style={{
-                  font: "700 10px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".1em",
                   color: V.ok,
                 }}
@@ -195,7 +206,7 @@ function StackHead({ title, subtitle, scr }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "18px",
+              fontSize: "var(--ktheme-font-size-large, 18px)",
               cursor: "pointer",
               ...retroBevelRaised(),
             }}
@@ -207,7 +218,12 @@ function StackHead({ title, subtitle, scr }) {
           <div
             style={{
               padding: "5px 10px",
-              font: "400 11px/1.35 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.35",
+                family: t.font,
+              }),
               color: V.ink2,
               background: V.surf2,
               borderTop: "1px solid " + V.outv,
@@ -234,7 +250,12 @@ function StackHead({ title, subtitle, scr }) {
         <Heading
           level={1}
           style={{
-            font: "700 21px/1.05 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-xlarge, 24px)",
+              lineHeight: "1.05",
+              family: t.dfont,
+            }),
             letterSpacing: V.tls,
             color: V.pri,
           }}
@@ -243,7 +264,12 @@ function StackHead({ title, subtitle, scr }) {
         </Heading>
         <div
           style={{
-            font: "400 11px/1.4 " + t.font,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.4",
+              family: t.font,
+            }),
             color: V.ink2,
             marginTop: "4px",
           }}
@@ -282,7 +308,12 @@ function StackHead({ title, subtitle, scr }) {
             />
             <span
               style={{
-                font: "600 10px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".2em",
                 color: V.ok,
               }}
@@ -336,7 +367,7 @@ function StackHead({ title, subtitle, scr }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "18px",
+            fontSize: "var(--ktheme-font-size-large, 18px)",
             cursor: "pointer",
           }}
         >
@@ -397,7 +428,12 @@ function SweepHead({ title, subtitle, scr }) {
             background: V.sec2,
             borderRadius: "999px 0 0 999px",
             flex: "none",
-            font: "700 9px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             color: V.bg,
             letterSpacing: ".12em",
             textTransform: "uppercase",
@@ -411,7 +447,12 @@ function SweepHead({ title, subtitle, scr }) {
         <Heading
           level={1}
           style={{
-            font: "700 20px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-large, 18px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".12em",
             color: V.pri,
             flex: "0 1 auto",
@@ -435,7 +476,12 @@ function SweepHead({ title, subtitle, scr }) {
               background: V.ok,
               color: V.onok || V.bg,
               borderRadius: "999px",
-              font: "700 9px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".12em",
               textTransform: "uppercase",
             }}
@@ -494,7 +540,7 @@ function SweepHead({ title, subtitle, scr }) {
               background: V.pri,
               color: V.onpri || V.bg,
               borderRadius: "999px",
-              fontSize: "18px",
+              fontSize: "var(--ktheme-font-size-large, 18px)",
               cursor: "pointer",
             }}
           >
@@ -515,7 +561,12 @@ function SweepHead({ title, subtitle, scr }) {
         style={{
           flex: "none",
           padding: "0 12px 8px",
-          font: "400 11px/1.4 " + t.font,
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1.4",
+            family: t.font,
+          }),
           letterSpacing: ".06em",
           color: V.ink2,
         }}
@@ -575,7 +626,12 @@ function RuleHead({ title, subtitle, scr }) {
             flex: 1,
             minWidth: 0,
             textAlign: "left",
-            font: "600 15px/1.1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-base, 15px)",
+              lineHeight: "1.1",
+              family: t.dfont,
+            }),
             letterSpacing: V.tls,
             color: V.pri,
           }}
@@ -606,7 +662,12 @@ function RuleHead({ title, subtitle, scr }) {
               <span style={{ width: "5px", height: "5px", background: V.ok }} />
               <span
                 style={{
-                  font: "600 9px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".15em",
                   color: V.ok,
                 }}
@@ -659,7 +720,7 @@ function RuleHead({ title, subtitle, scr }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "18px",
+              fontSize: "var(--ktheme-font-size-large, 18px)",
               cursor: "pointer",
             }}
           >
@@ -670,7 +731,12 @@ function RuleHead({ title, subtitle, scr }) {
       <div
         style={{
           textAlign: "center",
-          font: "400 10px/1.4 " + t.font,
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1.4",
+            family: t.font,
+          }),
           letterSpacing: ".16em",
           color: V.ink2,
         }}
@@ -733,7 +799,12 @@ function EditorialHead({ title, subtitle, scr }) {
           style={{
             flex: 1,
             minWidth: 0,
-            font: "600 27px/1.12 " + t.font,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-h1, 28px)",
+              lineHeight: "1.12",
+              family: t.font,
+            }),
             letterSpacing: "-.01em",
             color: V.ink,
             textTransform: "capitalize",
@@ -771,7 +842,12 @@ function EditorialHead({ title, subtitle, scr }) {
               />
               <span
                 style={{
-                  font: "600 9px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".1em",
                   color: V.ok,
                 }}
@@ -824,7 +900,7 @@ function EditorialHead({ title, subtitle, scr }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "18px",
+              fontSize: "var(--ktheme-font-size-large, 18px)",
               cursor: "pointer",
             }}
           >
@@ -834,7 +910,12 @@ function EditorialHead({ title, subtitle, scr }) {
       </div>
       <div
         style={{
-          font: "400 12px/1.5 " + t.font,
+          ...createTypographyStyle({
+            weight: "400",
+            size: "var(--ktheme-font-size-small, 12px)",
+            lineHeight: "1.5",
+            family: t.font,
+          }),
           color: V.ink2,
           marginTop: "6px",
           maxWidth: "46ch",

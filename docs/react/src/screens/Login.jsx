@@ -7,6 +7,7 @@ import KInteractive from "../components/KInteractive.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -89,7 +90,7 @@ export default function Login() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "18px",
+                fontSize: "var(--ktheme-font-size-large, 18px)",
                 cursor: "pointer",
               }}
             >
@@ -126,7 +127,12 @@ export default function Login() {
               display: "flex",
               alignItems: "center",
               gap: "4px",
-              font: "600 9px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               color: V.ink2,
               cursor: "pointer",
               background: V.surf,
@@ -190,7 +196,12 @@ export default function Login() {
                     textAlign: "center",
                     padding: "8px 0",
                     cursor: "pointer",
-                    font: "600 11.5px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     letterSpacing: ".18em",
                     ...(active
                       ? {
@@ -211,7 +222,12 @@ export default function Login() {
             <div>
               <div
                 style={{
-                  font: "400 10px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   letterSpacing: ".2em",
                   color: V.pri,
                   margin: "6px 0 4px",
@@ -245,7 +261,12 @@ export default function Login() {
                         padding: "7px 4px",
                         border: "1px solid " + (active ? V.pri : V.outv),
                         borderRadius: V.rs,
-                        font: "600 10px/1 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
                         letterSpacing: ".04em",
                         color: active ? V.onpriC : V.ink2,
                         background: active ? V.priC : "transparent",
@@ -277,7 +298,12 @@ export default function Login() {
                     padding: "7px 4px",
                     border: "1px dashed " + V.outv,
                     borderRadius: V.rs,
-                    font: "600 10px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     letterSpacing: ".04em",
                     color: V.ink2,
                     background: "transparent",
@@ -299,7 +325,12 @@ export default function Login() {
                 >
                   <div
                     style={{
-                      font: "400 9.5px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                       letterSpacing: ".16em",
                       color: V.ink2,
                       marginBottom: "4px",
@@ -326,7 +357,12 @@ export default function Login() {
                         border: "1px solid " + V.outv,
                         borderRadius: V.rs,
                         background: V.bg,
-                        font: "400 12px/1 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-small, 12px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
                         color: V.ink,
                       }}
                     />
@@ -350,7 +386,12 @@ export default function Login() {
                         border: "1px solid " + V.outv,
                         borderRadius: V.rs,
                         background: V.bg,
-                        font: "400 12px/1 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-small, 12px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
                         color: V.ink,
                       }}
                     />
@@ -404,7 +445,12 @@ export default function Login() {
                     border: "1px solid " + V.outv,
                     borderRadius: V.rs,
                     background: V.bg,
-                    font: "400 12px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     color: V.ink,
                     cursor: "pointer",
                   }}
@@ -456,7 +502,12 @@ export default function Login() {
                 border: "1px solid " + V.outv,
                 borderRadius: V.rs,
                 background: V.bg,
-                font: "400 12px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.ink,
               }}
             />
@@ -481,7 +532,12 @@ export default function Login() {
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   background: V.bg,
-                  font: "400 12px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink,
                 }}
               />
@@ -501,7 +557,17 @@ export default function Login() {
           </div>
 
           {!isGrid ? (
-            <div style={{ font: "400 10px/1.4 " + t.font, color: V.ink2 }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
+                color: V.ink2,
+              }}
+            >
               &gt; Offline mode: no grid connection, chat stays local.
             </div>
           ) : null}
@@ -520,7 +586,12 @@ export default function Login() {
             style={{
               marginTop: "10px",
               gap: "8px",
-              font: "700 12px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".22em",
             }}
           >
@@ -539,7 +610,12 @@ export default function Login() {
             style={{
               marginTop: "6px",
               gap: "6px",
-              font: "700 12px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".22em",
             }}
           >
@@ -550,7 +626,12 @@ export default function Login() {
           {state.loginError ? (
             <div
               style={{
-                font: "400 10px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
                 color: V.err,
                 marginTop: "6px",
                 border: "1px solid " + V.err,
@@ -563,7 +644,12 @@ export default function Login() {
           ) : (
             <div
               style={{
-                font: "400 10px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 marginTop: "6px",
               }}

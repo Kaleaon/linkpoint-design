@@ -106,7 +106,7 @@ export default function CardList({ cards }) {
             overflow: "hidden",
             transition: refreshing ? "height 0.2s ease" : "none",
             color: V.pri || "#6CFF9A",
-            fontSize: "12px",
+            fontSize: "var(--ktheme-font-size-small, 12px)",
             fontWeight: "600",
             fontFamily: t.font || "sans-serif",
             borderBottom: "1px dashed " + (V.outv || "#365047"),

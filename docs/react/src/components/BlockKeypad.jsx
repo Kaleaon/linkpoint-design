@@ -393,7 +393,7 @@ export default function BlockKeypad({
                 onClick={handleClear}
                 style={{
                   ...keyStyle,
-                  fontSize: "12px",
+                  fontSize: "var(--ktheme-font-size-small, 12px)",
                   letterSpacing: ".1em",
                   color: V.err || "#dc2626",
                 }}
@@ -411,7 +411,11 @@ export default function BlockKeypad({
             <KInteractive
               as="button"
               onClick={handleBackspace}
-              style={{ ...keyStyle, fontSize: "14px", color: V.ink2 }}
+              style={{
+                ...keyStyle,
+                fontSize: "var(--ktheme-font-size-medium, 14px)",
+                color: V.ink2,
+              }}
               aria-label="Backspace"
             >
               <Icon name="delete" size={18} />

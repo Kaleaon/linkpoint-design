@@ -2,6 +2,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { IM_CHIPS, GROUP_CHIPS, FRIEND_ROWS } from "../data/content.js";
 import { TabGroup, TabList, Tab } from "./TabGroup.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from `chips`/`chipList`/`activeChip` — Chat's IM/GROUP thread picker.
 // Local has no chip row (it's the single always-on nearby feed). The trailing
@@ -88,14 +89,17 @@ export default function ChipRow({ style }) {
                     borderRadius: "4px",
                     flex: "none",
                     background: n === "Nyx Vaher" ? V.ok : V.ink2,
-                    ...(active
-                      ? { boxShadow: "0 0 0 1px " + V.onpriC }
-                      : null),
+                    ...(active ? { boxShadow: "0 0 0 1px " + V.onpriC } : null),
                   }}
                 />
                 <span
                   style={{
-                    font: "400 12px/1 " + t.font,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -113,7 +117,12 @@ export default function ChipRow({ style }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      font: "700 10px/1 " + t.font,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
                     }}
                   >
                     {badge}
@@ -147,7 +156,17 @@ export default function ChipRow({ style }) {
             background: V.pri,
           }}
         />
-        <span style={{ font: "400 12px/1 " + t.font, whiteSpace: "nowrap" }}>
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            whiteSpace: "nowrap",
+          }}
+        >
           {"ALL (" + allContacts + ")"}
         </span>
       </div>

@@ -3,6 +3,7 @@ import { useThemeTokens } from "../context/ThemeContext.jsx";
 import { DIALOGS } from "../theme/dialogs.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `dialog` computation + its <sc-if> block — the 6 SL
 // "system moment" sheets (llDialog, Permissions, Inventory offer, Teleport
@@ -24,7 +25,12 @@ export default function SystemDialog() {
     justifyContent: "center",
     border: "1px solid " + V.outv,
     borderRadius: V.rs,
-    font: "700 11px/1 " + t.font,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.font,
+    }),
     letterSpacing: ".14em",
     color: V.ink,
     textAlign: "center",
@@ -72,7 +78,12 @@ export default function SystemDialog() {
             <span
               style={{
                 flex: 1,
-                font: "600 12px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 letterSpacing: ".2em",
                 color: V.pri,
               }}
@@ -98,7 +109,12 @@ export default function SystemDialog() {
               }}
               style={{
                 position: "relative",
-                font: "400 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
                 color: V.ink2,
                 cursor: "pointer",
               }}
@@ -108,14 +124,27 @@ export default function SystemDialog() {
           </div>
           <div
             id="dialog-title"
-            style={{ font: "600 15px/1.35 " + t.font, color: V.ink }}
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-base, 15px)",
+                lineHeight: "1.35",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
           >
             {dlg.title}
           </div>
           <div
             id="dialog-desc"
             style={{
-              font: "400 12.5px/1.65 " + t.font,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.65",
+                family: t.font,
+              }),
               color: V.ink2,
               marginTop: "8px",
             }}
@@ -129,7 +158,12 @@ export default function SystemDialog() {
                 border: "1px dashed " + V.outv,
                 borderRadius: V.rs,
                 padding: "9px",
-                font: "400 11px/1.6 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.6",
+                  family: t.font,
+                }),
                 color: V.ink2,
               }}
             >

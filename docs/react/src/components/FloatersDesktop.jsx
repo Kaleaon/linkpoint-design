@@ -18,6 +18,7 @@ import { parShift } from "./ConsoleFrame.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu from "./RadialPieMenu.jsx";
 import KInteractive from "./KInteractive.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
@@ -254,7 +255,12 @@ export default function FloatersDesktop() {
             padding: "0 11px",
             background: V.surf,
             color: V.ink2,
-            font: "500 10px/1 " + t.font,
+            ...createTypographyStyle({
+              weight: "500",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
             letterSpacing: ".08em",
             borderLeft: "5px solid " + V.sec2,
           }}
@@ -299,7 +305,12 @@ export default function FloatersDesktop() {
             >
               <span
                 style={{
-                  font: "600 9px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                   color: V.ink2,
                   letterSpacing: ".08em",
                 }}
@@ -323,7 +334,7 @@ export default function FloatersDesktop() {
                   justifyContent: "center",
                   cursor: "pointer",
                   color: V.ink2,
-                  fontSize: "12px",
+                  fontSize: "var(--ktheme-font-size-small, 12px)",
                   lineHeight: 1,
                 }}
               >
@@ -378,7 +389,12 @@ export default function FloatersDesktop() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  font: "600 8px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                 }}
                 aria-label="Toggle Mode"
               >
@@ -548,7 +564,12 @@ export default function FloatersDesktop() {
               >
                 <span
                   style={{
-                    font: "700 11px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".14em",
                     textTransform: "uppercase",
                     color: V.pri,
@@ -570,7 +591,12 @@ export default function FloatersDesktop() {
                     color: V.ink,
                     border: "1px solid " + V.outv,
                     borderRadius: isSweepDesk ? "999px" : V.rs,
-                    font: "600 10px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".1em",
                     cursor: "pointer",
                   }}
@@ -638,7 +664,12 @@ export default function FloatersDesktop() {
                 color: V.ink,
                 border: "1px solid " + V.outv,
                 borderRadius: isSweepDesk ? "999px" : V.rs,
-                font: "400 11px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
               }}
             />
           </div>
@@ -651,7 +682,12 @@ export default function FloatersDesktop() {
               color: ink(V.pri, [V.bg, V.onpri, V.ink]),
               border: "none",
               borderRadius: isSweepDesk ? "999px" : V.rs,
-              font: "700 9.5px/1 " + t.dfont,
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
               letterSpacing: ".12em",
               cursor: "pointer",
               flex: "none",
@@ -701,9 +737,12 @@ export default function FloatersDesktop() {
                 color: act ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                 border: "1px solid " + (min ? V.outv : "transparent"),
                 borderRadius: isSweepDesk ? "999px" : V.rs,
-                font: isSweepDesk
-                  ? "700 10px/1 " + t.dfont
-                  : "500 10px/1 " + t.font,
+                ...createTypographyStyle({
+                  weight: isSweepDesk ? "700" : "500",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: isSweepDesk ? t.dfont : t.font,
+                }),
                 letterSpacing: isSweepDesk ? ".12em" : ".08em",
                 whiteSpace: "nowrap",
               }}
@@ -731,7 +770,12 @@ export default function FloatersDesktop() {
             border: "1px solid " + (showCamHud ? V.pri : V.outv),
             borderRadius: isSweepDesk ? "999px" : V.rs,
             cursor: "pointer",
-            font: "600 9.5px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".08em",
           }}
           title="Toggle Camera HUD"
@@ -766,7 +810,12 @@ export default function FloatersDesktop() {
                 border: "1px solid " + (dis ? V.outv : "transparent"),
                 borderRadius: V.rs,
                 cursor: dis ? "not-allowed" : "pointer",
-                font: "600 9.5px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".1em",
                 whiteSpace: "nowrap",
               }}

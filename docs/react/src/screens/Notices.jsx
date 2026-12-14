@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
@@ -136,12 +137,27 @@ export default function Notices() {
               <Icon name="bell" size={22} />
             </div>
             <div>
-              <div style={{ font: "700 15px/1.2 " + t.dfont, color: V.ink }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-base, 15px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                }}
+              >
                 Notifications Hub
               </div>
               <div
                 style={{
-                  font: "400 11px/1.3 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                   marginTop: "2px",
                 }}
@@ -177,7 +193,12 @@ export default function Notices() {
                 padding: "32px",
                 textAlign: "center",
                 color: V.ink2,
-                font: "400 13px/1.4 " + t.font,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
               }}
             >
               No incoming messages or group notices.
@@ -243,7 +264,12 @@ export default function Notices() {
                       >
                         <span
                           style={{
-                            font: "700 14px/1.2 " + t.dfont,
+                            ...createTypographyStyle({
+                              weight: "700",
+                              size: "var(--ktheme-font-size-medium, 14px)",
+                              lineHeight: "1.2",
+                              family: t.dfont,
+                            }),
                             color: V.ink,
                           }}
                         >
@@ -252,7 +278,12 @@ export default function Notices() {
                         {n.unread && (
                           <span
                             style={{
-                              font: "700 9px/1 " + t.mfont,
+                              ...createTypographyStyle({
+                                weight: "700",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont,
+                              }),
                               padding: "2px 5px",
                               borderRadius: V.rs,
                               background: V.pri,
@@ -265,7 +296,12 @@ export default function Notices() {
                       </div>
                       <div
                         style={{
-                          font: "600 11px/1.3 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
                           color: V.ink2,
                           marginTop: "2px",
                         }}
@@ -275,7 +311,12 @@ export default function Notices() {
                       </div>
                       <div
                         style={{
-                          font: "400 12px/1.4 " + t.font,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.4",
+                            family: t.font,
+                          }),
                           color: V.ink,
                           marginTop: "4px",
                         }}
@@ -308,7 +349,12 @@ export default function Notices() {
                           />
                           <span
                             style={{
-                              font: "600 11.5px/1 " + t.font,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-small, 12px)",
+                                lineHeight: "1",
+                                family: t.font,
+                              }),
                               color: V.ink,
                             }}
                           >
@@ -465,13 +511,26 @@ export default function Notices() {
                   </div>
                   <div>
                     <div
-                      style={{ font: "700 14px/1.2 " + t.dfont, color: V.ink }}
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-medium, 14px)",
+                          lineHeight: "1.2",
+                          family: t.dfont,
+                        }),
+                        color: V.ink,
+                      }}
                     >
                       {sn.title}
                     </div>
                     <div
                       style={{
-                        font: "600 11px/1.3 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
                         color: V.ink2,
                         marginTop: "2px",
                       }}
@@ -480,7 +539,12 @@ export default function Notices() {
                     </div>
                     <div
                       style={{
-                        font: "400 12px/1.4 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-small, 12px)",
+                          lineHeight: "1.4",
+                          family: t.font,
+                        }),
                         color: V.ink,
                         marginTop: "4px",
                       }}

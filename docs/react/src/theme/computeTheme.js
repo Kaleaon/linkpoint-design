@@ -22,10 +22,81 @@ function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   };
 }
 
+export const TYPOGRAPHY_SCALES = {
+  default: {
+    micro: "10px",
+    small: "12px",
+    body: "13px",
+    medium: "14px",
+    base: "15px",
+    large: "18px",
+    xlarge: "24px",
+    h1: "28px",
+    display: "32px",
+    lineHeight: "1.5",
+  },
+  large: {
+    micro: "14px",
+    small: "15px",
+    body: "18px",
+    medium: "18px",
+    base: "18px",
+    large: "22px",
+    xlarge: "28px",
+    h1: "32px",
+    display: "36px",
+    lineHeight: "1.6",
+  },
+};
+
+export function buildTypographyTokens(fontFamilyValue, largeType = false) {
+  const scale = largeType ? TYPOGRAPHY_SCALES.large : TYPOGRAPHY_SCALES.default;
+  const resolvedFamily = fontFamilyValue || '"JetBrains Mono", monospace';
+  const cssVars = {
+    "--ktheme-font-family": resolvedFamily,
+    "--ktheme-font-size-micro": scale.micro,
+    "--ktheme-font-size-small": scale.small,
+    "--ktheme-font-size-body": scale.body,
+    "--ktheme-font-size-medium": scale.medium,
+    "--ktheme-font-size-base": scale.base,
+    "--ktheme-font-size-large": scale.large,
+    "--ktheme-font-size-xlarge": scale.xlarge,
+    "--ktheme-font-size-h1": scale.h1,
+    "--ktheme-font-size-display": scale.display,
+    "--ktheme-line-height": scale.lineHeight,
+  };
+  return {
+    fontFamily: `var(--ktheme-font-family, ${resolvedFamily})`,
+    fontSizeMicro: `var(--ktheme-font-size-micro, ${scale.micro})`,
+    fontSizeSmall: `var(--ktheme-font-size-small, ${scale.small})`,
+    fontSizeBody: `var(--ktheme-font-size-body, ${scale.body})`,
+    fontSizeMedium: `var(--ktheme-font-size-medium, ${scale.medium})`,
+    fontSizeBase: `var(--ktheme-font-size-base, ${scale.base})`,
+    fontSizeLarge: `var(--ktheme-font-size-large, ${scale.large})`,
+    fontSizeXLarge: `var(--ktheme-font-size-xlarge, ${scale.xlarge})`,
+    fontSizeH1: `var(--ktheme-font-size-h1, ${scale.h1})`,
+    fontSizeDisplay: `var(--ktheme-font-size-display, ${scale.display})`,
+    fontWeightLight: "var(--ktheme-font-weight-light, 300)",
+    fontWeightRegular: "var(--ktheme-font-weight-regular, 400)",
+    fontWeightMedium: "var(--ktheme-font-weight-medium, 500)",
+    fontWeightBold: "var(--ktheme-font-weight-bold, 700)",
+    lineHeight: `var(--ktheme-line-height, ${scale.lineHeight})`,
+    letterSpacing: "var(--ktheme-letter-spacing, 0em)",
+    scale,
+    cssVars,
+  };
+}
+
+export const DEFAULT_TYPOGRAPHY = buildTypographyTokens(
+  '"JetBrains Mono", monospace',
+  false
+);
+
 // Resolves static visual design tokens (V, t, pad, LK, ink, typography, contrastAudit)
 export function computeThemeTokens(state) {
   const L = resolveLayout(state.layout);
   const base = PALETTES[state.palette] || PALETTES.ink;
+  const isLargeType = Boolean(state?.toggles?.largeType);
   const P = state.customTheme?.active
     ? {
         ...base,
@@ -54,26 +125,10 @@ export function computeThemeTokens(state) {
     note: L.note + "   Colour pack: " + P.note + ".",
     v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
   };
-  const typography = {
-    fontFamily: `var(--ktheme-font-family, ${
-      t.dfont || '"JetBrains Mono", monospace'
-    })`,
-    fontSizeSmall: "var(--ktheme-font-size-small, 12px)",
-    fontSizeMedium: "var(--ktheme-font-size-medium, 14px)",
-    fontSizeLarge: "var(--ktheme-font-size-large, 18px)",
-    fontSizeXLarge: "var(--ktheme-font-size-xlarge, 24px)",
-    // Downstream-minted rungs (D63): base is the Liquid Glass body size,
-    // h1 the Apple title size. Both were already live as BlockKeypad
-    // fallbacks; minting them here registers the names, it changes no size.
-    fontSizeBase: "var(--ktheme-font-size-base, 15px)",
-    fontSizeH1: "var(--ktheme-font-size-h1, 28px)",
-    fontWeightLight: "var(--ktheme-font-weight-light, 300)",
-    fontWeightRegular: "var(--ktheme-font-weight-regular, 400)",
-    fontWeightMedium: "var(--ktheme-font-weight-medium, 500)",
-    fontWeightBold: "var(--ktheme-font-weight-bold, 700)",
-    lineHeight: "var(--ktheme-line-height, 1.5)",
-    letterSpacing: "var(--ktheme-letter-spacing, 0em)",
-  };
+  const typography = buildTypographyTokens(
+    t.font || t.dfont || '"JetBrains Mono", monospace',
+    isLargeType
+  );
   t.typography = typography;
   const V = t.v;
   V.z = z;
@@ -87,10 +142,90 @@ export function computeThemeTokens(state) {
     if (ratio(current || "", surface) >= threshold) return current;
     return pickInk(surface, textCandidates);
   };
-  V.ink = ensureTextContrast(V.bg, V.ink);
-  V.ink2 = ensureTextContrast(V.bg, V.ink2);
-  V.sec = ensureTextContrast(V.bg, V.sec);
-  V.sec2 = ensureTextContrast(V.bg, V.sec2);
+  const pickAcrossSurfaces = (surfaces, candidates) => {
+    const validSurfaces = surfaces.filter(Boolean);
+    if (!validSurfaces.length) return candidates[0] || "#FFFFFF";
+    let best = candidates[0] || "#FFFFFF";
+    let bestMin = -1;
+    for (const c of candidates) {
+      const minR = Math.min(...validSurfaces.map((s) => ratio(c, s)));
+      if (minR > bestMin) {
+        bestMin = minR;
+        best = c;
+      }
+    }
+    return best;
+  };
+  const ensureContrastAcrossSurfaces = (
+    surfaces,
+    current,
+    threshold = 4.5,
+    candidates = textCandidates
+  ) => {
+    const validSurfaces = surfaces.filter(Boolean);
+    if (
+      current &&
+      validSurfaces.length > 0 &&
+      validSurfaces.every((s) => ratio(current, s) >= threshold)
+    ) {
+      return current;
+    }
+    return pickAcrossSurfaces(validSurfaces, candidates);
+  };
+
+  if (isLargeType) {
+    const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
+    const highContrastCandidates = [V.ink, "#FFFFFF", "#000000"].filter(
+      Boolean
+    );
+    V.ink = ensureContrastAcrossSurfaces(
+      primarySurfaces,
+      V.ink,
+      4.5,
+      highContrastCandidates
+    );
+    V.ink2 = ensureContrastAcrossSurfaces(
+      primarySurfaces,
+      V.ink2,
+      4.5,
+      [V.ink, "#FFFFFF", "#000000"].filter(Boolean)
+    );
+    V.sec = ensureContrastAcrossSurfaces(
+      primarySurfaces,
+      V.sec,
+      4.5,
+      [V.sec, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
+    );
+    V.sec2 = ensureContrastAcrossSurfaces(
+      primarySurfaces,
+      V.sec2,
+      4.5,
+      [V.sec2, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
+    );
+    const borderSurfaces = [V.bg, V.surf].filter(Boolean);
+    const borderCandidates = [V.ink2, V.ink, "#FFFFFF", "#000000"].filter(
+      Boolean
+    );
+    V.outv = ensureContrastAcrossSurfaces(
+      borderSurfaces,
+      V.outv,
+      3.0,
+      borderCandidates
+    );
+    if (V.out) {
+      V.out = ensureContrastAcrossSurfaces(
+        borderSurfaces,
+        V.out,
+        3.0,
+        borderCandidates
+      );
+    }
+  } else {
+    V.ink = ensureTextContrast(V.bg, V.ink);
+    V.ink2 = ensureTextContrast(V.bg, V.ink2);
+    V.sec = ensureTextContrast(V.bg, V.sec);
+    V.sec2 = ensureTextContrast(V.bg, V.sec2);
+  }
   V.onpri = ensureTextContrast(V.pri, V.onpri);
   V.onsec = ensureTextContrast(V.sec, V.onsec);
   V.onpriC = ensureTextContrast(V.priC || V.surf, V.onpriC);
@@ -190,6 +325,7 @@ export function computeThemeTokens(state) {
     motion,
     typography,
     contrastAudit,
+    largeType: isLargeType,
   };
 }
 

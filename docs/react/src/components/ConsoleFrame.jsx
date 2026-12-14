@@ -20,6 +20,7 @@ import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import * as KthemeReact from "@ktheme/react";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const fallbackUseMotionTokens = () => {
   const reducedMotion = usePrefersReducedMotion();
@@ -526,7 +527,12 @@ export default function ConsoleFrame() {
                   {C.wide ? (
                     <span
                       style={{
-                        font: "600 9.5px/1 " + t.dfont,
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.dfont,
+                        }),
                         letterSpacing: ".12em",
                       }}
                     >
@@ -550,7 +556,12 @@ export default function ConsoleFrame() {
                         borderRadius: "12px",
                         background: V.err,
                         color: ink(V.err, [V.bg, V.ink]),
-                        font: "700 13px/24px " + t.dfont,
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.dfont,
+                        }),
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -577,7 +588,12 @@ export default function ConsoleFrame() {
                   color: V.ink2,
                   cursor: "pointer",
                   borderRadius: "0 999px 999px 0",
-                  font: "400 22px/1 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-xlarge, 24px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
                 }}
               >
                 +
@@ -676,7 +692,12 @@ export default function ConsoleFrame() {
               padding: "0 14px",
               background: V.surf,
               color: V.ink2,
-              font: "500 10.5px/1 " + t.font,
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
               letterSpacing: ".12em",
             }}
           >
@@ -693,7 +714,12 @@ export default function ConsoleFrame() {
                 padding: "5px 16px",
                 background: V.pri,
                 color: ink(V.pri, [V.bg, V.onpri, V.ink]),
-                font: "700 11px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".16em",
                 cursor: "pointer",
               }}
@@ -760,7 +786,12 @@ function buildConsoleNav({
         position: "absolute",
         left: "8px",
         top: "5px",
-        font: "500 8px/1 " + t.font,
+        ...createTypographyStyle({
+          weight: "500",
+          size: "var(--ktheme-font-size-micro, 10px)",
+          lineHeight: "1",
+          family: t.font,
+        }),
         color: ink(bg, [V.bg, V.ink]),
       },
       style: {
@@ -796,7 +827,12 @@ function buildConsoleNav({
         position: "absolute",
         left: "7px",
         top: "4px",
-        font: "500 7.5px/1 " + t.font,
+        ...createTypographyStyle({
+          weight: "500",
+          size: "var(--ktheme-font-size-micro, 10px)",
+          lineHeight: "1",
+          family: t.font,
+        }),
         color: ink(sbg, [V.ink2, V.bg]),
       },
       style: {
@@ -813,7 +849,12 @@ function buildConsoleNav({
         justifyContent: "flex-end",
         padding: "0 7px 4px 0",
         cursor: "pointer",
-        font: "700 8.5px/1 " + t.dfont,
+        ...createTypographyStyle({
+          weight: "700",
+          size: "var(--ktheme-font-size-micro, 10px)",
+          lineHeight: "1",
+          family: t.dfont,
+        }),
         letterSpacing: ".08em",
       },
     };
@@ -1095,7 +1136,12 @@ function ConsoleScene() {
                     background: bg,
                     color: ink(bg, [V.bg, V.onpri, V.ink]),
                     borderRadius: CPADR[i] || "0",
-                    font: "700 8px/1 " + t.dfont,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                     letterSpacing: ".08em",
                   }}
                 >
@@ -1118,7 +1164,12 @@ function ConsoleScene() {
                 cursor: "pointer",
                 background: on ? V.pri : bg,
                 color: ink(on ? V.pri : bg, [V.bg, V.onpri, V.ink]),
-                font: "700 12px/1 " + t.dfont,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
                 letterSpacing: ".14em",
               });
               return (
@@ -1185,7 +1236,12 @@ function ConsoleScene() {
                     style={{
                       ...mk(false, V.sec2),
                       borderRadius: "0 0 " + C.rad + "px 0",
-                      font: "700 10px/1 " + t.dfont,
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
                     }}
                   >
                     HIDE
@@ -1211,7 +1267,12 @@ function ConsoleScene() {
             color: ink(V.surf2, [V.ink, V.bg]),
             cursor: "pointer",
             borderLeft: "6px solid " + V.sec2,
-            font: "700 11px/1 " + t.dfont,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
             letterSpacing: ".16em",
           }}
         >

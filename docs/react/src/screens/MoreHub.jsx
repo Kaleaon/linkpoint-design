@@ -7,6 +7,7 @@ import FocusableScrollRegion from "../components/FocusableScrollRegion.jsx";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Categorized More hub exposing all secondary and system workflows under
 // plain-language headings while inheriting active theme tokens (V, t, LK).
@@ -67,7 +68,12 @@ export default function MoreHub() {
                 level={2}
                 style={{
                   margin: 0,
-                  font: "700 11px/1.2 " + t.dfont,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
                   letterSpacing: ".16em",
                   textTransform: "uppercase",
                   color: V.pri,
@@ -77,7 +83,12 @@ export default function MoreHub() {
               </Heading>
               <span
                 style={{
-                  font: "500 10px/1 " + t.font,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
                   color: V.ink2,
                 }}
               >
@@ -138,7 +149,12 @@ export default function MoreHub() {
                   >
                     <span
                       style={{
-                        font: "600 13px/1.2 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
                         color: V.ink,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -149,7 +165,12 @@ export default function MoreHub() {
                     </span>
                     <span
                       style={{
-                        font: "400 10.5px/1.25 " + t.font,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.25",
+                          family: t.font,
+                        }),
                         color: V.ink2,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
