@@ -5477,3 +5477,69 @@ Android on main unshipped, other shells mirrored at contract level
 (Windows local-only), live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+### C.12 Software binaural HRTF for world sounds (D635)
+
+Source: Linkpoint-Android PR #542 (merge `302396f0`, on Android main,
+**not yet in a shipped release** at intake; latest shipped
+v2.0.0.434 predates it), mirrored in mirror cycles 559–560
+(Windows local, iOS/macOS pushed, Linux catch-up in flight, live
+wiring owed). Before D635 the design's only audio-route story was
+C.8's: head-tracked spatial audio or a "STEREO FALLBACK" chip —
+which now misdescribes the app. PR #542 replaces plain stereo
+panning for 3D world sounds with a software binaural HRTF mixer
+that works on all headphones regardless of OS Spatializer support,
+so the fallback is not flat and must never be labelled as if it
+were. The secondlife-voice-webrtc skill's separations are the lens:
+voice, object sounds, parcel media and UI cues are separate gain
+buses, and HUD-attachment sounds play non-spatially for the wearer.
+
+What the design now specifies, in Settings › Sound & voice
+(vanilla) and Audio & Voice (React), identical in both renderers:
+
+- **ROUTE — binaural by default, head tracking is the upgrade.**
+  The route chip reads `BINAURAL HRTF` in every non-active C.8
+  branch and `5.1 SPATIALIZER` only when the six gates pass. The
+  switch therefore promises head-turn following, not 3D itself:
+  turning it off, lacking Android 13+, or waiting for earbuds never
+  drops world sounds to flat stereo, and the summary says so in
+  each branch instead of naming a stereo fallback.
+- **PLACEMENT — direction, distance and height.** Each world
+  source is placed from its listener-relative azimuth and
+  elevation with distance attenuation (near sources blend toward
+  omni inside a metre; distant ones fade at the audible edge), so
+  a sound behind, above or far away reads that way — interaural
+  time and level differences, head shadow, and front/back spectral
+  cues, not a left/right pan knob. Up to 16 sources mix at once;
+  beyond that the quietest non-looping source yields first, so
+  looped ambience is not evicted by a transient.
+- **LIMITS — loud never clips, quiet never pumps.** Per-block gain
+  ramps and a soft limiter keep summed sources from hard-clipping;
+  if the binaural path cannot run, playback falls back to the
+  platform player rather than going silent.
+- **SCOPE — world sounds only.** Voice keeps its own spatial path
+  and gain bus (C.8), parcel music/media keep theirs, and
+  HUD-attachment sounds stay non-spatial for the wearer; muting or
+  rerouting one bus never silences another. Head-tracker rotation,
+  when present, rotates the binaural scene in ear space and resets
+  cleanly; without a tracker the scene is head-locked, not broken.
+
+Defects not copied: the mirror legs recorded NaN gain/pose passing
+clamps into the mixer, negative-distance near-field inversion,
+unbounded render blocks, steal-quietest evicting looped ambience,
+and silent sample-rate retuning — the design records finite-input
+rejection, bounded blocks, non-loop-first stealing, and a surfaced
+route change as the follow-up bar. A mono / single-ear listening
+option is not in the app yet and is recorded here as an open
+accessibility follow-up, not claimed.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+label the non-spatializer route as binaural HRTF (never stereo
+fallback), keep world sounds 3D with the head-tracking switch off,
+place sources by azimuth/elevation/distance with the 16-source and
+non-loop-first rules, soft-limit without clipping, and keep voice,
+media and HUD sounds on their own buses; re-queue any drift.
+Status at D635: Android on main unshipped, other shells mirrored
+at contract level (Windows local-only, Linux catch-up in flight),
+live wiring still owed — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's PC/Android run.

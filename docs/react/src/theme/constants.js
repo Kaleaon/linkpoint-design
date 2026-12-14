@@ -849,18 +849,18 @@ export const SPATIAL_AUDIO_SAMPLE_GATES = {
 export function spatialAudioStatus(prefOn, g) {
   const active = !!(g.supportedByOs && prefOn && g.isAvailable && g.isEnabled &&
     g.isHeadTrackerAvailable && g.canSpatializeMultichannel);
-  if (!g.supportedByOs) return { active, route: "STEREO FALLBACK",
-    summary: "Requires Android 13+ with Spatial Audio support (stereo fallback active)." };
-  if (!prefOn && g.isHeadTrackerAvailable) return { active, route: "STEREO FALLBACK",
-    summary: "Off · Head-tracking earbuds detected; enable for 3D HRTF." };
-  if (!prefOn) return { active, route: "STEREO FALLBACK",
-    summary: "Off · Using constant-power stereo panning." };
+  if (!g.supportedByOs) return { active, route: "BINAURAL HRTF",
+    summary: "Head tracking needs Android 13+ Spatial Audio; world sounds stay 3D via software binaural HRTF on any headphones." };
+  if (!prefOn && g.isHeadTrackerAvailable) return { active, route: "BINAURAL HRTF",
+    summary: "Off · Head-tracking earbuds detected; enable to follow head turns. World sounds are binaural HRTF either way." };
+  if (!prefOn) return { active, route: "BINAURAL HRTF",
+    summary: "Off · World sounds use software binaural HRTF (direction, distance and height) on any headphones." };
   if (active) return { active, route: "5.1 SPATIALIZER",
     summary: "Active · Head-tracking earbuds connected (5.1 OS Spatializer)." };
-  if (g.isAvailable && !g.isEnabled) return { active, route: "STEREO FALLBACK",
-    summary: "Spatial Audio is off in Android system settings (stereo fallback active)." };
-  return { active, route: "STEREO FALLBACK",
-    summary: "Waiting for head-tracking earbuds (stereo fallback active)." };
+  if (g.isAvailable && !g.isEnabled) return { active, route: "BINAURAL HRTF",
+    summary: "Spatial Audio is off in Android system settings; software binaural HRTF keeps world sounds 3D." };
+  return { active, route: "BINAURAL HRTF",
+    summary: "Waiting for head-tracking earbuds; software binaural HRTF keeps world sounds 3D." };
 }
 
 // D266 (A-list item 11, piece 6): the O1 registry's area_search panel
