@@ -5543,3 +5543,59 @@ Status at D635: Android on main unshipped, other shells mirrored
 at contract level (Windows local-only, Linux catch-up in flight),
 live wiring still owed — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.13 Handheld gyro camera — a modifier, never the only way to look (D637)
+
+Source: Linkpoint-Android PR #487 (merge `4d6b86a5`, on Android main,
+**not yet in a shipped release** at intake), mirrored in mirror
+cycle 561 (Windows local, iOS/Linux pushed, macOS flag-blocked, live
+wiring owed). Before D637 the design's camera story was touch, stick
+and keyboard only. The build-game-camera-controls skill's rule is the
+lens: one authoritative base camera, temporary modifiers layered over
+it, clamped pitch/yaw, reduced-motion behaviour, and reset framing
+always reachable.
+
+What the design now specifies, in Settings › Controls, identical in
+both renderers:
+
+- **OPT-IN, OFF BY DEFAULT.** "Gyro camera (tilt to look)" starts off.
+  Motion input is never assumed welcome; turning it on is the user's
+  call, and reduced-motion preferences keep it off.
+- **A MODIFIER, NOT A REPLACEMENT.** Gyro delta layers over the base
+  camera; touch drag, right stick and keyboard look keep working at
+  the same time, and turning gyro off mid-look leaves the camera
+  exactly where it is. One gyro path owns the sensor — no second
+  tracker (photo-tools or otherwise) may also drive the camera.
+- **RECENTER MEANS REFERENCE POSE.** The HUD Recenter chip sets how
+  the device is being held now as straight ahead. It does not snap
+  the camera back to a stored heading, and its label/copy must never
+  promise a snap-back. It stays reachable while gyro is on, at a
+  44px touch target, clear of movement controls.
+- **SENSITIVITY IS THE USER'S.** A stepped Gyro sensitivity select
+  (0.25×–2.50×, 1.00× default, same ladder as look sensitivity).
+  Slow, deliberate pans still register — no deadzone may eat them —
+  and integration is time-normalised so frame rate never changes
+  how far a tilt turns.
+- **ABSENT OR PAUSED SAYS SO.** No gyroscope: the row reads
+  unavailable and nothing else changes — never fake a sensor.
+  Stereo/VR: gyro pauses and says paused, resuming without a jump.
+  Non-finite sensor samples are rejected, never integrated.
+
+Defects not copied: the mirror legs recorded double-tracking against
+the photo-tools gyro (chip hidden only), no sensitivity preference, a
+deadzone that eats slow pans, non-time-normalised integration, NaN
+poisoning, and clearing the sit camera on every gyro delta — the
+design records single-owner tracking, the sensitivity select above,
+finite-input rejection, and sit-camera state surviving gyro look
+(C.6 transitions still clear it) as the follow-up bar.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+ship gyro off by default with the sensitivity select, keep
+touch/stick look live alongside it, label recenter as a
+reference-pose reset (never snap-back) at a reachable 44px HUD chip,
+show unavailable/paused states honestly, and reject non-finite
+samples; re-queue any drift. Status at D637: Android on main
+unshipped, other shells mirrored at contract level (Windows
+local-only, macOS blocked), live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains queued
+for Joe's PC/Android run.

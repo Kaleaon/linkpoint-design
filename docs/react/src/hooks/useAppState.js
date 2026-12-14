@@ -235,6 +235,9 @@ export function useAppState() {
     gamepadEnabled: true,
     invertLookY: false,
     invertLookX: false,
+    // D637 (Android PR #487): handheld gyro camera, off by default —
+    // motion input is opt-in; sensor presence is derived, not stored.
+    gyroCamera: false,
     // D251 (A6): graphics — Android GraphicsSettingsSection (6bb511b5):
     // dynamicResolutionEnabled / predictiveTexturePreloading /
     // gpuSkinningEnabled / dynamicSkyIbl / glowOn, all on by default.
@@ -288,6 +291,7 @@ export function useAppState() {
       stickDeadzone: "15%",
       lookSensitivity: "1.00×",
       turnSpeed: "2.1 rad/s",
+      gyroSensitivity: "1.00×",
       // D251 (A6): graphics — Android GraphicsPreset / Prefs defaults
       // (maxDrawnObjects 1000, lodFactor 1.25, shadowResolutionScale 1.0,
       // vramBudgetMb 256), as stepped selects; quality is now the 7-tier

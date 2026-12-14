@@ -820,6 +820,50 @@ export default function Settings() {
                 />
                 <span>Invert Look X (Yaw) — Flip the right stick&apos;s left/right camera direction</span>
               </label>
+
+              {/* D637 (Android PR #487): gyro look is a modifier over
+                  the base camera, never a replacement — touch/stick
+                  look keep working, recenter resets the reference
+                  pose (no snap-back), no-sensor/stereo states say so. */}
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  minHeight: "44px",
+                  gap: "8px",
+                  cursor: "pointer",
+                  font: "500 12px/1.4 " + t.font,
+                  color: V.ink,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={toggles.gyroCamera}
+                  onChange={() => actions.toggleSetting("gyroCamera")}
+                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                />
+                <span>Gyro Camera (Tilt to Look) — Touch and stick look keep working alongside it. The HUD Recenter chip sets how you&apos;re holding the device now as straight ahead; it does not snap the camera back. Pauses in stereo/VR; unavailable without a gyroscope.</span>
+              </label>
+
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <label htmlFor="pref-gyroSensitivity" style={{ font: "600 12px/1.2 " + t.font, color: V.ink }}>
+                  Gyro Sensitivity — slow, deliberate pans still register
+                </label>
+                <select
+                  id="pref-gyroSensitivity"
+                  value={prefs.gyroSensitivity || "1.00×"}
+                  onChange={(e) => actions.setPref("gyroSensitivity", e.target.value)}
+                  style={selectStyle}
+                >
+                  <option value="0.25×">0.25× (Slow)</option>
+                  <option value="0.50×">0.50×</option>
+                  <option value="1.00×">1.00× (Default)</option>
+                  <option value="1.50×">1.50×</option>
+                  <option value="2.50×">2.50× (Fast)</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>

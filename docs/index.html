@@ -5043,6 +5043,9 @@ class Component extends DCLogic {
       // D246 (A4 piece 1): hardware input — Android ControlsSettingsScreen
       // (InputConfig.keyboardEnabled / gamepadEnabled / invertLookY / invertLookX).
       keyboardEnabled: true, gamepadEnabled: true, invertLookY: false, invertLookX: false,
+      // D637 (Android PR #487): handheld gyro camera, off by default —
+      // motion input is opt-in; sensor presence is derived, not stored.
+      gyroCamera: false,
       // D251 (A6): graphics — Android GraphicsSettingsSection (6bb511b5):
       // dynamicResolutionEnabled / predictiveTexturePreloading /
       // gpuSkinningEnabled / dynamicSkyIbl / glowOn, all on by default.
@@ -5066,7 +5069,7 @@ class Component extends DCLogic {
       // repo has no slider component, so Android's slider ranges become
       // stepped options with the same defaults and endpoints.
       gamepadPreset: "SL Standard", leftStickMode: "Twin-Stick (Move & Strafe)",
-      stickDeadzone: "15%", lookSensitivity: "1.00×", turnSpeed: "2.1 rad/s",
+      stickDeadzone: "15%", lookSensitivity: "1.00×", turnSpeed: "2.1 rad/s", gyroSensitivity: "1.00×",
       // D251 (A6): graphics — Android GraphicsPreset / Prefs defaults
       // (maxDrawnObjects 1000, lodFactor 1.25, shadowResolutionScale 1.0,
       // vramBudgetMb 256), as stepped selects; quality is now the 7-tier
@@ -8305,6 +8308,12 @@ class Component extends DCLogic {
         { icon: "refresh-ccw", title: "Keyboard / stick turn speed", right: s.prefs.turnSpeed, body: "How fast the avatar turns. Android range 0.8–4.0 rad/s.", select: true, options: ["0.8 rad/s", "1.5 rad/s", "2.1 rad/s", "3.0 rad/s", "4.0 rad/s"].map(v => ({ label: v, value: v })), value: s.prefs.turnSpeed, onChange: (v) => this.setPref("turnSpeed", v) },
         { icon: "arrow-up-down", title: "Invert look Y (pitch)", body: "Flip the right stick's up/down camera direction.", toggle: true, on: s.toggles.invertLookY, togglePick: () => this.toggleSetting("invertLookY") },
         { icon: "arrow-up-down", title: "Invert look X (yaw)", body: "Flip the right stick's left/right camera direction.", toggle: true, on: s.toggles.invertLookX, togglePick: () => this.toggleSetting("invertLookX") },
+        // D637 (Android PR #487): gyro look is a modifier over the base
+        // camera, never a replacement — touch/stick look keep working,
+        // recenter resets the reference pose (no snap-back), and the
+        // no-sensor / stereo-paused states say so instead of faking it.
+        { icon: "compass", title: "Gyro camera (tilt to look)", right: s.toggles.gyroCamera ? "ON" : "OFF", body: "Tilt the device to look around; touch and stick look keep working alongside it. The HUD Recenter chip sets how you're holding the device now as straight ahead — it does not snap the camera back. Pauses in stereo/VR; on a device with no gyroscope this stays unavailable and nothing else changes.", toggle: true, on: s.toggles.gyroCamera, togglePick: () => this.toggleSetting("gyroCamera") },
+        { icon: "gauge", title: "Gyro sensitivity", right: s.prefs.gyroSensitivity || "1.00×", body: "How far a tilt turns the camera. Slow, deliberate pans still register.", select: true, options: ["0.25×", "0.50×", "1.00×", "1.50×", "2.50×"].map(v => ({ label: v, value: v })), value: s.prefs.gyroSensitivity || "1.00×", onChange: (v) => this.setPref("gyroSensitivity", v) },
 
         { sect: true, title: "SOUND & VOICE" },
         { icon: "volume-2", title: "Master volume", right: s.prefs.volume, body: "Ambient, gestures, object sounds and UI feedback.", select: true, options: ["Muted", "25%", "50%", "70%", "100%"].map(v => ({ label: v, value: v })), value: s.prefs.volume, onChange: (v) => this.setPref("volume", v) },
