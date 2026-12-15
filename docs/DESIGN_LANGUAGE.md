@@ -7142,3 +7142,53 @@ verified-already, Windows flag-blocked, live wiring
 still owed — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.48 Configured deadlines and orphan reconcile (D706)
+
+Source: mirror cycle 624 — Apple 2883ba3e unpack
+verify deadline from timing config (not hardcoded
+8000) and GridWeb orphan reconcile without a
+pending-delete gate, now mac/Linux landed, Android
+verified-already (startup orphan sweep gap spec'd),
+Windows delta queued flag-blocked; iOS next Appetize
+layer landed. The readout sits in Settings →
+CONTROLS in both renderers, five states, cyclable
+for review. Timeout rule applied (skill:
+create-timeout): deadlines are per-operation config
+with a named fallback state, never one global
+hardcoded wait; its PHP machinery was set aside.
+
+- **The deadline is config, not a constant.** Unpack
+  verification waits against the timing
+  configuration for that operation; a hardcoded 8000
+  in the tracker is a defect, and the working state
+  names what it is waiting on.
+- **Timeout clears by name.** At the deadline the
+  working state ends in an honest timeout naming
+  the operation and its limit — never success-styled,
+  never spinning forever; what verified stays
+  counted, only the wait ended.
+- **Orphans reconcile without a gate.** Known,
+  non-live GridWeb stores are cleared by reconcile
+  without waiting on a pending-delete gate, and
+  cleanup reports what it removed.
+- **Live and foreign stay.** A store a live web
+  view uses is deferred; a store the registry does
+  not know is untouched. Reconcile owns only what
+  it can name and prove non-live.
+- **Defects, not patterns.** Hardcoded waits,
+  deadline-free working states, timeout-as-success,
+  gated sweeps, and deleting live or foreign stores
+  are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells read the unpack deadline from timing
+config, clear working states into a named timeout,
+reconcile known non-live GridWeb orphans without a
+pending-delete gate, and defer live / leave foreign
+stores; re-queue any drift. Status at D706:
+mac/Linux landed at contract level, Android
+verified-already, Windows flag-blocked, live wiring
+still owed — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's
+PC/Android run.

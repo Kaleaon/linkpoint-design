@@ -1931,6 +1931,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-chat-log-export-cycle="true" onClick="{{ c.chatLogExport.cycle }}" onKeyDown="{{ c.chatLogExport.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next chat log export state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D706: deadline/storage readout (mirror 624) -->
+                  <sc-if value="{{ c.deadlineStorage }}" hint-placeholder-val="{{ false }}">
+                    <div data-deadline-storage="{{ c.deadlineStorage.mode }}" role="region" aria-label="{{ c.deadlineStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.deadlineStorage.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.deadlineStorage.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.deadlineStorage.note }}</div>
+                      <div data-deadline-storage-cycle="true" onClick="{{ c.deadlineStorage.cycle }}" onKeyDown="{{ c.deadlineStorage.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next deadline and storage state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5518,6 +5527,9 @@ class Component extends DCLogic {
     // D704: chat-log export sample (mirror 623).
     // Modes: export / empty / hosts / audit / defects.
     chatLogExport: { mode: "export" },
+    // D706: deadline/storage sample (mirror 624).
+    // Modes: deadline / timeout / orphan / live / defects.
+    deadlineStorage: { mode: "deadline" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8838,6 +8850,7 @@ class Component extends DCLogic {
         { icon: "log-out", title: "Session & language", right: "real transitions", body: "Logout ends the session for real and names what cleared versus what the install keeps; switching language retranslates in place without losing typed text, and contacts merge by UUID only.", sessionLanguage: true },
         { icon: "layout-grid", title: "Hosts & hub", right: "honest availability", body: "Docked tool hosts report unavailable, pending-base, or available without fabricating panels; the settings hub labels predict their contents, notifications split private/group/world with legacy migration named, and language coverage carries a hardcoded-string ratchet.", capabilityHub: true },
         { icon: "download", title: "Chat log export", right: "real plain text", body: "Export hands over the actual log as UTF-8 plain text — file, clipboard, or drag — with scope, line count, and filename stated; an empty log says so and exports nothing, and pending commerce/task hosts never read as proven-empty.", chatLogExport: true },
+        { icon: "clock", title: "Deadlines & storage", right: "configured, reconciled", body: "Unpack verification waits against a deadline from the timing config, not a hardcoded 8000, and a timeout clears the working state by name; GridWeb orphan reconcile removes only known non-live stores, deferring live views and leaving foreign stores untouched.", deadlineStorage: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9587,6 +9600,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Scope, count, and filename stated up front; empty and pending are read, not exported or proven.",
           aria: "Chat log export state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D706 (mirror 624): configured unpack deadline + GridWeb orphans.
+      deadlineStorage: !c.deadlineStorage ? null : (() => {
+        const mode = (s.deadlineStorage || {}).mode || "deadline";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ deadlineStorage: { mode:
+          mode === "deadline" ? "timeout" : mode === "timeout" ? "orphan"
+          : mode === "orphan" ? "live" : mode === "live" ? "defects" : "deadline" } });
+        const COPY = {
+          deadline: ["UNPACK VERIFY · DEADLINE FROM TIMING CONFIG",
+            "Unpack verification runs against a deadline read from the timing configuration, per operation — never a hardcoded 8000 buried in the tracker. The working state names what it is waiting on, so a slow grid and a stuck unpack do not look the same."],
+          timeout: ["DEADLINE REACHED · TIMEOUT SAID, WORKING CLEARED",
+            "When the configured deadline passes, the working state clears into an honest timeout that names the operation and its limit. It is not styled as success, it does not spin forever, and what already verified stays counted as verified — only the wait ended."],
+          orphan: ["GRIDWEB ORPHANS · KNOWN, NON-LIVE, RECONCILED",
+            "Web-storage reconcile clears orphaned GridWeb stores that are known to the registry and no longer live, without waiting on a pending-delete gate to let it run. Cleanup is reported by what it removed, not by a spinner that quietly did nothing."],
+          live: ["LIVE VIEWS DEFERRED · FOREIGN STORES UNTOUCHED",
+            "A store a live web view is still using is deferred, never yanked from under it, and stores the registry does not know — foreign stores — are left exactly as found. Reconcile owns only what it can name and prove non-live."],
+          defects: ["DEADLINES & ORPHANS · NO HARDCODED WAIT, NO GATED SWEEP",
+            "A hardcoded 8000 in place of the timing config, a working state with no deadline, a timeout dressed as success, a pending-delete gate blocking orphan reconcile, and deleting a live or foreign store are defects. The deadline is configured, the timeout is named, the sweep touches only known non-live stores."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Configured deadline, named timeout, known non-live orphans only — live and foreign stores stay.",
+          aria: "Deadline and storage state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

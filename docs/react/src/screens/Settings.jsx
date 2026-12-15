@@ -294,6 +294,21 @@ export default function Settings() {
             "An export that throws because only a string proxy was registered, a stale comment claiming the proxy is the data, reformatting the log inside every closure that touches it, and brittle exact-count pins that break on a correct change are defects. The bytes are the export; everything else is a view of them."],
         };
 
+  // D706 (mirror 624): deadline/storage readout — same copy as vanilla.
+  const dsMode = (state.deadlineStorage || {}).mode || "deadline";
+  const DS_COPY = {
+          deadline: ["UNPACK VERIFY · DEADLINE FROM TIMING CONFIG",
+            "Unpack verification runs against a deadline read from the timing configuration, per operation — never a hardcoded 8000 buried in the tracker. The working state names what it is waiting on, so a slow grid and a stuck unpack do not look the same."],
+          timeout: ["DEADLINE REACHED · TIMEOUT SAID, WORKING CLEARED",
+            "When the configured deadline passes, the working state clears into an honest timeout that names the operation and its limit. It is not styled as success, it does not spin forever, and what already verified stays counted as verified — only the wait ended."],
+          orphan: ["GRIDWEB ORPHANS · KNOWN, NON-LIVE, RECONCILED",
+            "Web-storage reconcile clears orphaned GridWeb stores that are known to the registry and no longer live, without waiting on a pending-delete gate to let it run. Cleanup is reported by what it removed, not by a spinner that quietly did nothing."],
+          live: ["LIVE VIEWS DEFERRED · FOREIGN STORES UNTOUCHED",
+            "A store a live web view is still using is deferred, never yanked from under it, and stores the registry does not know — foreign stores — are left exactly as found. Reconcile owns only what it can name and prove non-live."],
+          defects: ["DEADLINES & ORPHANS · NO HARDCODED WAIT, NO GATED SWEEP",
+            "A hardcoded 8000 in place of the timing config, a working state with no deadline, a timeout dressed as success, a pending-delete gate blocking orphan reconcile, and deleting a live or foreign store are defects. The deadline is configured, the timeout is named, the sweep touches only known non-live stores."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1513,6 +1528,42 @@ export default function Settings() {
               data-chat-log-export-cycle="true"
               aria-label="Show next chat log export state"
               onClick={() => actions.cycleChatLogExport()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D706: deadline/storage readout, cyclable states. */}
+          <div
+            data-deadline-storage={dsMode}
+            role="region"
+            aria-label={"Deadline and storage state: " + DS_COPY[dsMode][0] + ". " + DS_COPY[dsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DS_COPY[dsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DS_COPY[dsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Configured deadline, named timeout, known non-live orphans only — live and foreign stores stay.
+            </div>
+            <button
+              type="button"
+              data-deadline-storage-cycle="true"
+              aria-label="Show next deadline and storage state"
+              onClick={() => actions.cycleDeadlineStorage()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

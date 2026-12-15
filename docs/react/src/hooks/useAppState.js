@@ -503,6 +503,14 @@ export function useAppState() {
       ce.mode === "export" ? "empty" : ce.mode === "empty" ? "hosts"
       : ce.mode === "hosts" ? "audit" : ce.mode === "audit" ? "defects" : "export" }));
   }, []);
+  // D706: deadline/storage sample (mirror 624).
+  // deadline / timeout / orphan / live / defects.
+  const [deadlineStorage, setDeadlineStorage] = useState({ mode: "deadline" });
+  const cycleDeadlineStorage = useCallback(() => {
+    setDeadlineStorage((ds) => ({ mode:
+      ds.mode === "deadline" ? "timeout" : ds.mode === "timeout" ? "orphan"
+      : ds.mode === "orphan" ? "live" : ds.mode === "live" ? "defects" : "deadline" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4512,6 +4520,7 @@ export function useAppState() {
       sessionLanguage,
       capabilityHub,
       chatLogExport,
+      deadlineStorage,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4802,6 +4811,7 @@ export function useAppState() {
       cycleSessionLanguage,
       cycleCapabilityHub,
       cycleChatLogExport,
+      cycleDeadlineStorage,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
