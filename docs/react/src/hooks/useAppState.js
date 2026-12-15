@@ -399,6 +399,14 @@ export function useAppState() {
       vh.mode === "single" ? "recreate" : vh.mode === "recreate" ? "cache"
       : vh.mode === "cache" ? "lod" : vh.mode === "lod" ? "degraded" : "single" }));
   }, []);
+  // D681: platform-build sample (mirror 605 / Apple #211).
+  // slices / fallback / immersive / voice / ungated.
+  const [platformBuild, setPlatformBuild] = useState({ mode: "slices" });
+  const cyclePlatformBuild = useCallback(() => {
+    setPlatformBuild((pb2) => ({ mode:
+      pb2.mode === "slices" ? "fallback" : pb2.mode === "fallback" ? "immersive"
+      : pb2.mode === "immersive" ? "voice" : pb2.mode === "voice" ? "ungated" : "slices" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4395,6 +4403,7 @@ export function useAppState() {
       webStorage,
       planetBudget,
       viewportHost,
+      platformBuild,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4672,6 +4681,7 @@ export function useAppState() {
       cycleWebStorage,
       cyclePlanetBudget,
       cycleViewportHost,
+      cyclePlatformBuild,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

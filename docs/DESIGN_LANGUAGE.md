@@ -6572,3 +6572,48 @@ drift. Status at D679: contract-level mirrors only, Android
 LOD histogram flag-blocked and live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+### C.36 Platform build slices (D681)
+
+Source: Apple PR #211 (unified macOS Metal / visionOS), mirrored
+at contract level in mirror cycle 605 (Windows/macOS/Linux +
+iOS origin, Android verified; live wiring owed). The parity
+lens: the same capability on every platform, with each
+platform's slice named explicitly — an absent capability is a
+labelled cell in the matrix, never a silent blank. Before D681
+the design showed the viewport host and its budgets, but never
+which platform slice was running or what a missing slice meant.
+
+What the design now specifies, identical in both renderers
+(readout on the Settings graphics section, five states
+cyclable for review):
+
+- **Per-SDK slices, fail-closed.** macOS Metal, iOS and
+  visionOS each ship as their own named slice from one
+  codebase; no platform rides inside another's build, and a
+  missing slice fails the build closed and is named on this
+  surface instead of being silently skipped.
+- **Live vs fallback viewport, labelled.** When the live
+  Metal viewport is unavailable on a slice, the fallback
+  viewport runs and says so; a fabricated empty scene is
+  never presented as the live view.
+- **Immersive prim binding is per-prim.** Each prim binds its
+  own callback slot in the immersive slice, so selecting one
+  prim never overwrites another's handler; binding state
+  shows per prim, not as one shared slot.
+- **Absence is labelled, access is ungated.** A voice slice
+  that is not in this build is named here with its reason
+  instead of leaving a dead button, and accessibility and
+  movement are never gated behind slice or immersive
+  availability — focus, labels and locomotion stay reachable
+  on whatever slice is running.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show per-SDK slice and CI fail-closed state, live-vs-
+fallback viewport labelled (never a fabricated scene),
+immersive per-prim binding, voice-slice absence labelled with
+reason, and accessibility/movement ungated; re-queue any
+drift. Status at D681: contract-level mirrors only, live
+wiring still owed — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's PC/Android
+run.

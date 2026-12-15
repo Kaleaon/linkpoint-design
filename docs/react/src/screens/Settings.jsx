@@ -85,6 +85,25 @@ export default function Settings() {
       "Two texture uploads were dropped and terrain is one revision stale; both are named here with retry, not hidden. No placeholder identity or eye position is invented while the real data reloads."],
   };
 
+
+  // D681 (mirror 605 / Apple #211): platform-build readout —
+  // same copy as vanilla. Per-SDK slices fail-closed; fallback
+  // labelled; per-prim immersive binding; voice absence named;
+  // a11y/movement ungated.
+  const pfMode = (state.platformBuild || {}).mode || "slices";
+  const PF_COPY = {
+          slices: ["PLATFORM BUILD \u00b7 PER-SDK SLICES",
+            "macOS Metal, iOS and visionOS each ship as their own named slice from one codebase \u2014 no platform rides inside another's build. A missing slice fails the build closed and is named here; it is never silently skipped."],
+          fallback: ["PLATFORM BUILD \u00b7 FALLBACK VIEWPORT",
+            "The live Metal viewport is unavailable on this slice, so the fallback viewport is running and says so. A fabricated empty scene is never presented as the live view."],
+          immersive: ["PLATFORM BUILD \u00b7 IMMERSIVE PRIM BINDING",
+            "In the immersive slice each prim binds its own callback slot, so selecting one prim never overwrites another's handler. Binding state is shown per prim, not as one shared slot."],
+          voice: ["PLATFORM BUILD \u00b7 VOICE SLICE ABSENT",
+            "Voice is not in this platform slice, and that absence is labelled here with its reason instead of a dead button. Text chat, movement and accessibility controls remain fully available."],
+          ungated: ["PLATFORM BUILD \u00b7 ACCESS UNGATED",
+            "Accessibility and movement are never gated behind slice or immersive availability. Whatever slice is running, focus, labels and locomotion stay reachable."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -648,6 +667,43 @@ export default function Settings() {
                   data-viewport-host-cycle="true"
                   aria-label="Show next viewport host state"
                   onClick={() => actions.cycleViewportHost()}
+                  style={{
+                    minHeight: "46px", display: "flex", alignItems: "center",
+                    justifyContent: "center", border: "1px solid " + V.outv,
+                    borderRadius: V.rs, background: "transparent",
+                    font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                    color: V.ink, cursor: "pointer",
+                  }}
+                >
+                  NEXT STATE
+                </button>
+              </div>
+
+              {/* D681: platform-build readout, cyclable states. */}
+              <div
+                data-platform-build={pfMode}
+                role="region"
+                aria-label={"Platform build state: " + PF_COPY[pfMode][0] + ". " + PF_COPY[pfMode][1]}
+                style={{
+                  display: "flex", flexDirection: "column", gap: "8px",
+                  border: "1px solid " + V.outv, borderRadius: V.rs,
+                  background: V.surf2, padding: "10px", margin: "4px 0 8px",
+                }}
+              >
+                <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+                  {PF_COPY[pfMode][0]}
+                </div>
+                <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+                  {PF_COPY[pfMode][1]}
+                </div>
+                <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+                  Same capability on every platform, each slice named; an absent slice is labelled with its reason, never silent.
+                </div>
+                <button
+                  type="button"
+                  data-platform-build-cycle="true"
+                  aria-label="Show next platform build state"
+                  onClick={() => actions.cyclePlatformBuild()}
                   style={{
                     minHeight: "46px", display: "flex", alignItems: "center",
                     justifyContent: "center", border: "1px solid " + V.outv,
