@@ -7192,3 +7192,51 @@ verified-already, Windows flag-blocked, live wiring
 still owed — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.49 Profile open and SLurl confirmation (D708)
+
+Source: mirror cycle 625 — Apple 87da9e78 test-only
+modal expectations (uncached own-profile = loading,
+localized SLurl title), now a Linux contract with a
+Windows delta queued and Android verified-already;
+iOS Appetize tile-fetcher token fix and mac
+@Observable batch 8 landed as fallback legs. The
+readout sits in Settings → CONTROLS in both
+renderers, five states, cyclable for review.
+Modal-accessibility rule applied (skill:
+modal-accessibility): one modal at a time, the
+dialog labelled by its title, Escape closes, focus
+lands inside and returns to the invoker.
+
+- **Loading from the first frame.** Opening an
+  uncached own profile while connected shows
+  loading immediately; pending or unavailable is
+  never flashed for a fetch that is simply still
+  running. (Disconnected is a different state —
+  mirror 626 refines it next.)
+- **The hub steps aside.** The hub dismisses before
+  the profile presents; modal surfaces never stack.
+- **A SLurl asks first.** The confirmation title is
+  localized and names the destination; following a
+  link never teleports without an explicit yes, and
+  cancelling changes nothing.
+- **Cached means ready.** A cached profile opens
+  without spinner theatre; a background refresh is
+  named as refreshing and never blanks the details
+  already in hand.
+- **Defects, not patterns.** A pending/unavailable
+  flash over a running fetch, a hub stacked under
+  its profile, an unlocalized confirm title, and
+  auto-teleport on link follow are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells show loading from the first frame
+for a connected uncached own profile, dismiss the
+hub before presenting, localize the SLurl confirm
+title, and never auto-teleport; re-queue any drift.
+Status at D708: Apple expectations are test-only,
+Linux contract landed, Android verified-already,
+Windows delta queued, live wiring still owed —
+adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android
+run.

@@ -309,6 +309,21 @@ export default function Settings() {
             "A hardcoded 8000 in place of the timing config, a working state with no deadline, a timeout dressed as success, a pending-delete gate blocking orphan reconcile, and deleting a live or foreign store are defects. The deadline is configured, the timeout is named, the sweep touches only known non-live stores."],
         };
 
+  // D708 (mirror 625): profile/SLurl readout — same copy as vanilla.
+  const psMode = (state.profileSlurl || {}).mode || "loading";
+  const PS_COPY = {
+          loading: ["PROFILE OPEN · LOADING FROM THE FIRST FRAME",
+            "Opening your own profile with nothing cached, while connected, shows loading from the first frame — the fetch is already running, so the surface says so. It never flashes pending or unavailable for a profile that is simply still arriving."],
+          hub: ["HUB DISMISSES BEFORE THE PROFILE PRESENTS",
+            "Choosing a profile from the hub dismisses the hub first, then presents the profile — one modal surface at a time, never stacked. The profile dialog is labelled by its title, Escape closes it, and focus lands inside it and returns to the invoking control on close."],
+          slurl: ["SLURL CONFIRM · LOCALIZED TITLE, NEVER AUTO-TELEPORT",
+            "A SLurl opens a confirmation whose title is localized like every other string, naming where the teleport would go. Nothing moves until the person confirms: following a link is not consent to teleport, and cancelling leaves them exactly where they were."],
+          cached: ["CACHED PROFILE · READY AT ONCE, REFRESH NAMED",
+            "A cached profile opens ready, with no spinner theatre over data already in hand. If a refresh runs behind it, that refresh is named as refreshing — the cached details stay readable and are never blanked while newer data loads."],
+          defects: ["PROFILE & SLURL · NO PENDING FLASH, NO AUTO-TELEPORT",
+            "An uncached profile flashing pending or unavailable while its fetch runs, a hub left stacked under the profile it opened, an unlocalized SLurl confirm title, and a SLurl that teleports without confirmation are defects. Loading is said from the first frame, one modal at a time, and teleport waits for a yes."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1564,6 +1579,42 @@ export default function Settings() {
               data-deadline-storage-cycle="true"
               aria-label="Show next deadline and storage state"
               onClick={() => actions.cycleDeadlineStorage()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D708: profile/SLurl readout, cyclable states. */}
+          <div
+            data-profile-slurl={psMode}
+            role="region"
+            aria-label={"Profile and SLurl state: " + PS_COPY[psMode][0] + ". " + PS_COPY[psMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PS_COPY[psMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PS_COPY[psMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Connected and uncached means loading; the hub steps aside; a SLurl asks first, in your language.
+            </div>
+            <button
+              type="button"
+              data-profile-slurl-cycle="true"
+              aria-label="Show next profile and SLurl state"
+              onClick={() => actions.cycleProfileSlurl()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

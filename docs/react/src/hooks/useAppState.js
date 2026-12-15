@@ -511,6 +511,14 @@ export function useAppState() {
       ds.mode === "deadline" ? "timeout" : ds.mode === "timeout" ? "orphan"
       : ds.mode === "orphan" ? "live" : ds.mode === "live" ? "defects" : "deadline" }));
   }, []);
+  // D708: profile/SLurl sample (mirror 625).
+  // loading / hub / slurl / cached / defects.
+  const [profileSlurl, setProfileSlurl] = useState({ mode: "loading" });
+  const cycleProfileSlurl = useCallback(() => {
+    setProfileSlurl((ps) => ({ mode:
+      ps.mode === "loading" ? "hub" : ps.mode === "hub" ? "slurl"
+      : ps.mode === "slurl" ? "cached" : ps.mode === "cached" ? "defects" : "loading" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4521,6 +4529,7 @@ export function useAppState() {
       capabilityHub,
       chatLogExport,
       deadlineStorage,
+      profileSlurl,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4812,6 +4821,7 @@ export function useAppState() {
       cycleCapabilityHub,
       cycleChatLogExport,
       cycleDeadlineStorage,
+      cycleProfileSlurl,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
