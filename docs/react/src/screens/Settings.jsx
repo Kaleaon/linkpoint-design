@@ -279,6 +279,21 @@ export default function Settings() {
             "A pending host shown as empty, an unavailable tool dressed as available, one platform's renderer removal treated as universal, a brittle audit needle standing in for coverage, and rewriting an unchanged set are defects. Availability is reported, never invented."],
         };
 
+  // D704 (mirror 623): chat-log export readout — same copy as vanilla.
+  const ceMode = (state.chatLogExport || {}).mode || "export";
+  const CE_COPY = {
+          export: ["CHAT LOG EXPORT · REAL PLAIN TEXT, UTF-8",
+            "Export hands over the actual log as UTF-8 plain text — a file to save, text to copy, or a drag payload — with its scope, line count, and a suggested filename stated before it leaves. The data representation comes first; a string proxy that throws when only the proxy is registered is never the export path."],
+          empty: ["EMPTY LOG · SAID PLAINLY, NOT EXPORTED BLANK",
+            "A log with nothing in it says so in place and offers no export: no empty file, no blank clipboard, no success toast for zero lines. Empty is a state to read, not a failure to retry — and it is distinct from a log that failed to load, which names the failure instead."],
+          hosts: ["COMMERCE & TASK HOSTS · PENDING IS NOT EMPTY",
+            "Commerce and task hosts report pending or unavailable honestly while their base capability is not ready. A pending host's contents list reading [] means not yet known, never proven empty — no fabricated rows, no zero-count claim, and no purchase or task action offered until the host is available."],
+          audit: ["LOCALIZED HEADERS · AUDITED BY MEANING",
+            "Export and host headers come from the localized catalog, and audits check them by meaning — key, role, and fallback — not by pinning one language's exact string. A header that renders in the wrong language, or a missing string shown blank, fails; a correct retranslation does not."],
+          defects: ["EXPORT · NO PROXY-ONLY FAILURE",
+            "An export that throws because only a string proxy was registered, a stale comment claiming the proxy is the data, reformatting the log inside every closure that touches it, and brittle exact-count pins that break on a correct change are defects. The bytes are the export; everything else is a view of them."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1462,6 +1477,42 @@ export default function Settings() {
               data-capability-hub-cycle="true"
               aria-label="Show next capability and hub state"
               onClick={() => actions.cycleCapabilityHub()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D704: chat-log export readout, cyclable states. */}
+          <div
+            data-chat-log-export={ceMode}
+            role="region"
+            aria-label={"Chat log export state: " + CE_COPY[ceMode][0] + ". " + CE_COPY[ceMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CE_COPY[ceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CE_COPY[ceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Scope, count, and filename stated up front; empty and pending are read, not exported or proven.
+            </div>
+            <button
+              type="button"
+              data-chat-log-export-cycle="true"
+              aria-label="Show next chat log export state"
+              onClick={() => actions.cycleChatLogExport()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

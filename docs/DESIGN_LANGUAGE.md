@@ -7099,3 +7099,46 @@ Linux landed at contract level, Android spec-only,
 Windows flag-blocked, live wiring still owed — adoption
 is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.47 Chat-log export as real plain text (D704)
+
+Source: mirror cycle 623 — Apple 9984e75e ChatLog
+plain-text export (UTF-8 data representation ahead of the
+string proxy; proxy-only throws), now Linux landed,
+Android verified-already, Windows delta queued
+flag-blocked; mac commerce/task gateways and iOS
+localized-header audit needles landed. The readout sits
+in Settings → CONTROLS in both renderers, five states,
+cyclable for review. Data-export rule applied (skill:
+data-export): every export states its scope, record
+count, and suggested filename before it leaves.
+
+- **The bytes are the export.** The log leaves as UTF-8
+  plain text — file, clipboard, or drag payload — from
+  the data representation, never through a string proxy
+  that throws when only the proxy is registered.
+- **Empty is said, not exported.** An empty log states
+  itself in place and offers no export; a load failure
+  is a different state and names itself.
+- **Pending contents are not proven-empty.** Commerce
+  and task hosts report pending/unavailable honestly;
+  a pending [] means unknown, with no fabricated rows
+  and no action offered until available.
+- **Headers audited by meaning.** Localized headers are
+  checked by key, role, and fallback, not by pinning
+  one language's exact string.
+- **Defects, not patterns.** Proxy-only export failure,
+  a stale proxy comment, per-closure reformatting, and
+  brittle exact-count pins are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells export chat logs as real UTF-8 plain
+text with scope/count/filename stated, keep the
+empty-log state distinct from load failure, hold
+commerce/task hosts pending-honest, and audit localized
+headers by meaning; re-queue any drift. Status at D704:
+Apple/Linux landed at contract level, Android
+verified-already, Windows flag-blocked, live wiring
+still owed — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's
+PC/Android run.
