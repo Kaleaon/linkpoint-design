@@ -876,6 +876,17 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <div data-rlva-clear="true" onClick="{{ rlvaLocks.clear }}" onKeyDown="{{ rlvaLocks.clearKeyDown }}" role="button" tabindex="0" aria-disabled="false" aria-label="Emergency clear all RLVa locks" style="{{ rlvaLocks.clearStyle }}">EMERGENCY CLEAR</div>
               </div>
 
+              <!-- D668: touch-surface readout (mirror 592) — raw ST vs
+                   TE-transformed UV kept separate, frame honesty flagged,
+                   degrab only after a grab. -->
+              <div data-touch-surface="{{ touchSurface.phase }}" style="{{ touchSurface.style }}" role="region" aria-label="{{ touchSurface.aria }}">
+                <div role="status" style="min-width:0">
+                  <div style="font:700 9px/1.3 var(--font,'JetBrains Mono');letter-spacing:.06em">{{ touchSurface.title }}</div>
+                  <div style="font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ touchSurface.detail }}</div>
+                </div>
+                <div data-touch-cycle="true" onClick="{{ touchSurface.cycle }}" onKeyDown="{{ touchSurface.cycleKeyDown }}" role="button" tabindex="0" aria-label="{{ touchSurface.actionLabel }}" style="{{ touchSurface.actionStyle }}">{{ touchSurface.action }}</div>
+              </div>
+
               <!-- D651: the AO docked detent host (mirror 569/573) — AO is
                    a docked viewport tool, not a modal sheet: peek /
                    compact / expanded detents, handle + dots + chevron in
@@ -5249,6 +5260,14 @@ class Component extends DCLogic {
     // D666: RLVa run+sit locks (mirror 591 / Android PR #796) — sample
     // lock set for the audit readout; emergency clear empties it.
     rlvaLocks: { alwaysRun: true, tempRun: true, sitGround: true, sitDistanceM: 1.5 },
+    // D668: SurfaceInfo touch sample (mirror 592 / Android PR #815).
+    // ST is the raw surface coordinate; UV is the TE-transformed
+    // mapping (repeat/offset applied, deliberately outside 0-1 here
+    // and never silently clamped). Binormal is unknown in this
+    // sample and says so — a fabricated frame is never shown as
+    // measured. Phase: idle -> grabbed -> updated -> idle (degrab).
+    touchSurface: { face: 3, st: [0.25, 0.75], uv: [1.25, -0.5],
+      normal: "measured", binormal: "unknown", phase: "idle" },
     // D262: the POSER panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under POSER_PANEL.id, the
     // avatar starts frozen in the Stand Neutral pose.
@@ -9994,6 +10013,50 @@ class Component extends DCLogic {
         border: "1px solid " + V.err, color: V.ink, cursor: "pointer",
         font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em", textAlign: "center" },
     };
+    // D668 (mirror 592 / Android PR #815): touch-surface readout.
+    // UV is a transformed mapping, not raw surface coordinates: ST
+    // (raw) and UV (TE repeat/offset/rotation applied) are labelled
+    // separately and neither is clamped into the other. Normal /
+    // binormal carry their provenance (measured vs fallback /
+    // unknown) — never fabricated. The grab frame is stored on
+    // grab; degrab is offered only while grabbed/updated, never
+    // unconditionally. Seat right top:216px, below RLVA LOCKS
+    // (top:144), clear of the AO HUD default (x12 y250) and the
+    // Combat Meter (y96 h40).
+    const ts = s.touchSurface || {};
+    const tsPhase = ts.phase || "idle";
+    const tsAction = tsPhase === "idle" ? "GRAB" : tsPhase === "grabbed" ? "UPDATE" : "DEGRAB";
+    const touchSurface = {
+      phase: tsPhase,
+      title: "TOUCH SURFACE \u00b7 FACE " + ts.face,
+      detail: "ST RAW " + ts.st[0].toFixed(2) + ", " + ts.st[1].toFixed(2)
+        + " \u00b7 UV TE " + ts.uv[0].toFixed(2) + ", " + ts.uv[1].toFixed(2)
+        + " \u00b7 NORMAL " + String(ts.normal).toUpperCase()
+        + " \u00b7 BINORMAL " + String(ts.binormal).toUpperCase() + " \u2014 NOT FABRICATED"
+        + " \u00b7 " + (tsPhase === "idle" ? "IDLE \u2014 NO GRAB FRAME"
+          : tsPhase === "grabbed" ? "GRABBED \u2014 FRAME STORED" : "UPDATED \u2014 FRAME STORED"),
+      aria: "Touch surface, face " + ts.face + ". Raw ST " + ts.st[0] + ", " + ts.st[1]
+        + ". TE-transformed UV " + ts.uv[0] + ", " + ts.uv[1] + ", unclamped. Normal "
+        + ts.normal + ", binormal " + ts.binormal + ", not fabricated. State " + tsPhase + ".",
+      action: tsAction,
+      actionLabel: tsPhase === "idle" ? "Grab touch surface"
+        : tsPhase === "grabbed" ? "Update grabbed touch surface" : "Degrab touch surface",
+      cycle: () => {
+        const next = tsPhase === "idle" ? "grabbed" : tsPhase === "grabbed" ? "updated" : "idle";
+        this.setState({ touchSurface: { ...ts, phase: next } });
+        this.notify(next === "grabbed" ? "Touch surface grabbed \u2014 frame stored"
+          : next === "updated" ? "Touch surface updated" : "Touch surface degrabbed");
+      },
+      cycleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touchSurface.cycle(); } },
+      style: { position: "absolute", boxSizing: "border-box", right: "12px", top: "216px", zIndex: 8,
+        width: "min(200px, calc(100% - 178px))", display: "flex", flexDirection: "column", gap: "8px",
+        padding: "8px", borderRadius: V.rs, background: V.surf,
+        border: "1px solid " + V.pri, color: V.ink },
+      actionStyle: { minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "0 10px", borderRadius: V.rs, background: V.surf2,
+        border: "1px solid " + V.pri, color: V.ink, cursor: "pointer",
+        font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em", textAlign: "center" },
+    };
     // D261: the picker's LAYOUT PANELS row — a navigation, not a toggle:
     // it opens the AO panel and closes the picker explicitly in both
     // renderers (so the row does not depend on the vanilla picker's
@@ -11626,7 +11689,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, touchSurface, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       hudScale: s.hudScale, hudPad: s.hudPad,
       hudScaleLabel: s.hudScale.toFixed(2) + "\u00d7",

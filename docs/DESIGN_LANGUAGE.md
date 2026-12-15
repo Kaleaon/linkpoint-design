@@ -6264,3 +6264,52 @@ unknown-position sit failing closed, and non-finite/malformed
 Status at D666: contract-level mirrors only, live wiring still
 owed — adoption is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+### C.29 SurfaceInfo touch surface (D668)
+
+Source: Android PR #815 (SurfaceInfo Low117/118/119 template order
+UV/ST/FaceIndex/Position/Normal/Binormal, 64B), mirrored at
+contract level in mirror cycle 592 (all five shells, live wiring
+owed; origin unshipped). The uv-mapping lens: UV is a transformed
+mapping — texture-entry repeat/offset/rotation applied to the raw
+surface coordinate — not the raw coordinate itself. Before D668 the
+design had no touch-surface readout at all, so nothing stopped a
+shell from presenting one value as the other.
+
+What the design now specifies, identical in both renderers
+(touch-surface readout on the 3D view, right seat below the RLVa
+lock audit, clear of the AO HUD and Combat Meter defaults,
+`role="status"` detail, sample surface in the mockup):
+
+- **Raw ST and TE-transformed UV are separate, labelled values.**
+  `ST RAW` is the untransformed surface coordinate; `UV TE` is the
+  mapping after the texture entry's repeat/offset/rotation. UV may
+  legitimately sit outside 0–1 and is shown unclamped — neither
+  value is ever silently clamped, rounded into, or presented as
+  the other, and a clamped display copy never replaces the raw
+  barycentric/ST value underneath.
+- **Face index is named.** The readout titles the touched face
+  (`TOUCH SURFACE · FACE 3`); a synthetic centre or slab guess is
+  never presented as a measured hit point.
+- **Normal/binormal provenance is honest.** Each carries its
+  status in text — measured, fallback, or unknown. An unknown or
+  fallback binormal says so (`BINORMAL UNKNOWN — NOT FABRICATED`);
+  a fabricated frame is never dressed as measured, and sign/frame
+  conventions agree between HUD and world surfaces (one frame,
+  named the same way in both).
+- **Grab frame is stored; degrab only after grab.** Grab stores
+  the touch frame, update moves within it, and degrab is offered
+  only while grabbed/updated — never unconditionally, and never
+  against a frame that was not stored. Inverse-scale handling is
+  guarded: a degenerate scale fails closed to unknown rather than
+  producing a plausible-looking coordinate.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+distinguish raw ST from TE-transformed UV in touch/HUD surfaces
+(unclamped, separately labelled), name the face, flag
+normal/binormal fallback/unknown honestly with HUD/world frame
+consistency, store the grab frame, gate degrab on an active grab,
+and guard inverse-scale; re-queue any drift. Status at D668:
+contract-level mirrors only, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains queued
+for Joe's PC/Android run.

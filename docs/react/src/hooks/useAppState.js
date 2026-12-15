@@ -334,6 +334,21 @@ export function useAppState() {
   const clearRlvaLocks = useCallback(() => {
     setRlvaLocks({ alwaysRun: false, tempRun: false, sitGround: false, sitDistanceM: null });
   }, []);
+  // D668: SurfaceInfo touch sample (mirror 592 / Android PR #815).
+  // ST is raw; UV is the TE-transformed mapping (outside 0-1 here,
+  // never silently clamped). Binormal unknown says so — never
+  // fabricated. Phase: idle -> grabbed -> updated -> idle (degrab,
+  // offered only after a grab, never unconditionally).
+  const [touchSurface, setTouchSurface] = useState({
+    face: 3, st: [0.25, 0.75], uv: [1.25, -0.5],
+    normal: "measured", binormal: "unknown", phase: "idle",
+  });
+  const cycleTouchSurface = useCallback(() => {
+    setTouchSurface((ts) => ({
+      ...ts,
+      phase: ts.phase === "idle" ? "grabbed" : ts.phase === "grabbed" ? "updated" : "idle",
+    }));
+  }, []);
   // D262: the POSER panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under POSER_PANEL.id, the
   // avatar starts frozen in the Stand Neutral pose.
@@ -4313,6 +4328,7 @@ export function useAppState() {
       aoMinimised,
       aoDetent,
       rlvaLocks,
+      touchSurface,
       poserPanelOpen,
       poserFrozen,
       poserActivePose,
@@ -4583,6 +4599,7 @@ export function useAppState() {
       stepAoDetent,
       cycleAoDetent,
       clearRlvaLocks,
+      cycleTouchSurface,
       togglePoserPanel,
       setPoserFrozen,
       applyPoserPose,

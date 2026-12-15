@@ -1353,6 +1353,76 @@ export default function World3D() {
         );
       })()}
 
+
+      {/* D668 (mirror 592 / Android PR #815): touch-surface readout.
+          UV is a transformed mapping, not raw surface coordinates:
+          ST (raw) and UV (TE repeat/offset/rotation applied) are
+          labelled separately, neither clamped into the other.
+          Normal/binormal carry provenance (measured vs unknown) —
+          never fabricated. Degrab only while grabbed/updated.
+          Seat right top:216px, below RLVA LOCKS (top:144), clear
+          of the AO HUD default (x12 y250) and Combat Meter. */}
+      {(() => {
+        const ts = state.touchSurface || {};
+        const phase = ts.phase || "idle";
+        const action = phase === "idle" ? "GRAB" : phase === "grabbed" ? "UPDATE" : "DEGRAB";
+        const cycle = () => {
+          actions.cycleTouchSurface();
+          actions.notify(phase === "idle" ? "Touch surface grabbed \u2014 frame stored"
+            : phase === "grabbed" ? "Touch surface updated" : "Touch surface degrabbed");
+        };
+        return (
+          <div
+            data-touch-surface={phase}
+            role="region"
+            aria-label={"Touch surface, face " + ts.face + ". Raw ST " + ts.st[0] + ", " + ts.st[1]
+              + ". TE-transformed UV " + ts.uv[0] + ", " + ts.uv[1] + ", unclamped. Normal "
+              + ts.normal + ", binormal " + ts.binormal + ", not fabricated. State " + phase + "."}
+            style={{
+              position: "absolute", boxSizing: "border-box", right: "12px", top: "216px", zIndex: 8,
+              width: "min(200px, calc(100% - 178px))", display: "flex",
+              flexDirection: "column", gap: "8px", padding: "8px",
+              borderRadius: V.rs, background: V.surf,
+              border: "1px solid " + V.pri, color: V.ink,
+            }}
+          >
+            <div role="status" style={{ minWidth: 0 }}>
+              <div style={{ font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em" }}>
+                {"TOUCH SURFACE \u00b7 FACE " + ts.face}
+              </div>
+              <div style={{ font: "400 10px/1.45 var(--font,'JetBrains Mono')", color: V.ink2 }}>
+                {"ST RAW " + ts.st[0].toFixed(2) + ", " + ts.st[1].toFixed(2)
+                  + " \u00b7 UV TE " + ts.uv[0].toFixed(2) + ", " + ts.uv[1].toFixed(2)
+                  + " \u00b7 NORMAL " + String(ts.normal).toUpperCase()
+                  + " \u00b7 BINORMAL " + String(ts.binormal).toUpperCase() + " \u2014 NOT FABRICATED"
+                  + " \u00b7 " + (phase === "idle" ? "IDLE \u2014 NO GRAB FRAME"
+                    : phase === "grabbed" ? "GRABBED \u2014 FRAME STORED" : "UPDATED \u2014 FRAME STORED")}
+              </div>
+            </div>
+            <div
+              data-touch-cycle="true"
+              onClick={cycle}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycle(); }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={phase === "idle" ? "Grab touch surface"
+                : phase === "grabbed" ? "Update grabbed touch surface" : "Degrab touch surface"}
+              style={{
+                minHeight: "44px", display: "flex", alignItems: "center",
+                justifyContent: "center", padding: "0 10px", borderRadius: V.rs,
+                background: V.surf2, border: "1px solid " + V.pri, color: V.ink,
+                cursor: "pointer", font: "700 9px/1.3 var(--font,'JetBrains Mono')",
+                letterSpacing: ".06em", textAlign: "center",
+              }}
+            >
+              {action}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* D651: the AO docked detent host (mirror 569/573) — AO is a
           docked viewport tool, not a modal sheet: peek / compact /
           expanded detents, handle + dots + chevron in sync, scene
