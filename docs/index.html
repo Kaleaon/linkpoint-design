@@ -1913,6 +1913,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-session-language-cycle="true" onClick="{{ c.sessionLanguage.cycle }}" onKeyDown="{{ c.sessionLanguage.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next session and language state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D702: capability-gated hosts + settings hub readout (mirror 622) -->
+                  <sc-if value="{{ c.capabilityHub }}" hint-placeholder-val="{{ false }}">
+                    <div data-capability-hub="{{ c.capabilityHub.mode }}" role="region" aria-label="{{ c.capabilityHub.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.capabilityHub.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capabilityHub.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capabilityHub.note }}</div>
+                      <div data-capability-hub-cycle="true" onClick="{{ c.capabilityHub.cycle }}" onKeyDown="{{ c.capabilityHub.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next capability and hub state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5494,6 +5503,9 @@ class Component extends DCLogic {
     // D700: session/language sample (mirror 621).
     // Modes: logout / cleared / language / merge / defects.
     sessionLanguage: { mode: "logout" },
+    // D702: capability/hub sample (mirror 622).
+    // Modes: host / hub / notifications / catalog / defects.
+    capabilityHub: { mode: "host" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8812,6 +8824,7 @@ class Component extends DCLogic {
         { icon: "audio-lines", title: "Voice & identity", right: "derived cue", body: "The voice reconnect cue appears only when pressing it can work — connected, no ICE restart running, scene active — and identity refresh follows the agent and session, never the display name alone.", voiceIdentity: true },
         { icon: "box", title: "Unpack & rez", right: "verified summary", body: "Unpacking carries its measured rez distance with the request, shows count-and-status while items land, and finishes with the item name plus a summary counted from what actually rezzed — partials say what missed.", unpackRez: true },
         { icon: "log-out", title: "Session & language", right: "real transitions", body: "Logout ends the session for real and names what cleared versus what the install keeps; switching language retranslates in place without losing typed text, and contacts merge by UUID only.", sessionLanguage: true },
+        { icon: "layout-grid", title: "Hosts & hub", right: "honest availability", body: "Docked tool hosts report unavailable, pending-base, or available without fabricating panels; the settings hub labels predict their contents, notifications split private/group/world with legacy migration named, and language coverage carries a hardcoded-string ratchet.", capabilityHub: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9513,6 +9526,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Logout is a transition with a named split; language change keeps the user's own text.",
           aria: "Session and language state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D702 (mirror 622): capability-gated hosts + settings hub.
+      capabilityHub: !c.capabilityHub ? null : (() => {
+        const mode = (s.capabilityHub || {}).mode || "host";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ capabilityHub: { mode:
+          mode === "host" ? "hub" : mode === "hub" ? "notifications"
+          : mode === "notifications" ? "catalog" : mode === "catalog" ? "defects" : "host" } });
+        const COPY = {
+          host: ["TOOL HOSTS · AVAILABILITY, NOT FABRICATION",
+            "A docked tool host reports one of three states: unavailable, pending-base, or available. Pending means the base capability is not ready yet, so its contents are unknown — never shown as empty, and never filled with a fabricated panel to make the dock look complete."],
+          hub: ["SETTINGS HUB · LABELS PREDICT CONTENTS",
+            "Settings gathers in one shallow hub whose labels say what is inside before it is opened. Category names use the user's words, stay identical in navigation, headings, and empty states, and no setting hides behind an orphaned path or a dead end."],
+          notifications: ["NOTIFICATIONS · PRIVATE / GROUP / WORLD",
+            "Notification categories split by provenance — private, group, and world — each with its own switch. A legacy setting migrates through a named fallback: the surface shows which category inherited it, so an old toggle is never silently reclassified or dropped."],
+          catalog: ["LANGUAGE CATALOG · COVERAGE WITH A RATCHET",
+            "Every user-facing string comes from the typed catalog, and coverage is stated, not implied. The hardcoded-string count is a ratchet that only moves down: new text joins the catalog, missing translations fall back visibly, and 100% means measured, not hoped."],
+          defects: ["HOSTS · NO FABRICATED PANELS",
+            "A pending host shown as empty, an unavailable tool dressed as available, one platform's renderer removal treated as universal, a brittle audit needle standing in for coverage, and rewriting an unchanged set are defects. Availability is reported, never invented."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Pending is unknown, not empty; a label that does not predict its contents is a defect.",
+          aria: "Capability and hub state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

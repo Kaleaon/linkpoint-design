@@ -7051,3 +7051,51 @@ D700: Linux landed, Android spec-only, Windows
 flag-blocked, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.46 Capability-gated hosts and the settings hub (D702)
+
+Source: mirror cycle 622 — Apple capability-gated docked
+hosts (unavailable / pendingBase / available, never
+fabricate), a settings hub, and localization at 100%
+catalog with typed strings plus a hardcoded-string
+ratchet; mac gateway and the Linux notification-category
+split (private / group / world, legacy fallback,
+provenance) landed; Android six-literal delta spec'd;
+Windows flag catch-up. The readout sits in Settings →
+CONTROLS in both renderers, five states, cyclable for
+review. Information-architecture rule applied (skill:
+information-architecture): labels predict their contents,
+category names stay consistent across navigation,
+headings, and empty states, and the hierarchy stays
+shallow with no orphaned paths.
+
+- **Availability is reported, not invented.** A docked
+  tool host is unavailable, pending-base, or available.
+  Pending contents are unknown — never rendered as
+  empty, never backfilled with a fabricated panel.
+- **The hub's labels carry scent.** One shallow settings
+  hub, user-word category names, identical wording in
+  navigation, headings, and empty states; findability
+  in a few steps, no dead ends.
+- **Notifications split by provenance.** Private, group,
+  and world categories each own their switch; a legacy
+  setting migrates through a named fallback that shows
+  which category inherited it.
+- **Coverage is measured, with a ratchet.** Strings come
+  from the typed catalog; the hardcoded count only moves
+  down; missing translations fall back visibly.
+- **Defects, not patterns.** Pending-as-empty, a
+  fabricated available panel, one platform's renderer
+  removal treated as universal, brittle audit needles,
+  and rewriting an unchanged set are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells report host availability in the three
+states without fabricating contents, keep hub labels
+predictive and consistent, split notification categories
+with named legacy migration, and hold the localization
+ratchet; re-queue any drift. Status at D702: Apple/mac/
+Linux landed at contract level, Android spec-only,
+Windows flag-blocked, live wiring still owed — adoption
+is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

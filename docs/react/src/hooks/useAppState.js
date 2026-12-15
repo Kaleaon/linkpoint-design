@@ -487,6 +487,14 @@ export function useAppState() {
       sl.mode === "logout" ? "cleared" : sl.mode === "cleared" ? "language"
       : sl.mode === "language" ? "merge" : sl.mode === "merge" ? "defects" : "logout" }));
   }, []);
+  // D702: capability/hub sample (mirror 622).
+  // host / hub / notifications / catalog / defects.
+  const [capabilityHub, setCapabilityHub] = useState({ mode: "host" });
+  const cycleCapabilityHub = useCallback(() => {
+    setCapabilityHub((ch) => ({ mode:
+      ch.mode === "host" ? "hub" : ch.mode === "hub" ? "notifications"
+      : ch.mode === "notifications" ? "catalog" : ch.mode === "catalog" ? "defects" : "host" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4494,6 +4502,7 @@ export function useAppState() {
       voiceIdentity,
       unpackRez,
       sessionLanguage,
+      capabilityHub,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4782,6 +4791,7 @@ export function useAppState() {
       cycleVoiceIdentity,
       cycleUnpackRez,
       cycleSessionLanguage,
+      cycleCapabilityHub,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

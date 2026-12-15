@@ -264,6 +264,21 @@ export default function Settings() {
             "A logout that does nothing, session data retained behind a disabled dock, typed text lost to a language switch, a name-based contact merge, corrupt-as-empty, and a duplicate add that republishes are defects. Session end and language change are state transitions, not label swaps."],
         };
 
+  // D702 (mirror 622): capability/hub readout — same copy as vanilla.
+  const chMode = (state.capabilityHub || {}).mode || "host";
+  const CH_COPY = {
+          host: ["TOOL HOSTS · AVAILABILITY, NOT FABRICATION",
+            "A docked tool host reports one of three states: unavailable, pending-base, or available. Pending means the base capability is not ready yet, so its contents are unknown — never shown as empty, and never filled with a fabricated panel to make the dock look complete."],
+          hub: ["SETTINGS HUB · LABELS PREDICT CONTENTS",
+            "Settings gathers in one shallow hub whose labels say what is inside before it is opened. Category names use the user's words, stay identical in navigation, headings, and empty states, and no setting hides behind an orphaned path or a dead end."],
+          notifications: ["NOTIFICATIONS · PRIVATE / GROUP / WORLD",
+            "Notification categories split by provenance — private, group, and world — each with its own switch. A legacy setting migrates through a named fallback: the surface shows which category inherited it, so an old toggle is never silently reclassified or dropped."],
+          catalog: ["LANGUAGE CATALOG · COVERAGE WITH A RATCHET",
+            "Every user-facing string comes from the typed catalog, and coverage is stated, not implied. The hardcoded-string count is a ratchet that only moves down: new text joins the catalog, missing translations fall back visibly, and 100% means measured, not hoped."],
+          defects: ["HOSTS · NO FABRICATED PANELS",
+            "A pending host shown as empty, an unavailable tool dressed as available, one platform's renderer removal treated as universal, a brittle audit needle standing in for coverage, and rewriting an unchanged set are defects. Availability is reported, never invented."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1411,6 +1426,42 @@ export default function Settings() {
               data-session-language-cycle="true"
               aria-label="Show next session and language state"
               onClick={() => actions.cycleSessionLanguage()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D702: capability/hub readout, cyclable states. */}
+          <div
+            data-capability-hub={chMode}
+            role="region"
+            aria-label={"Capability and hub state: " + CH_COPY[chMode][0] + ". " + CH_COPY[chMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CH_COPY[chMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CH_COPY[chMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pending is unknown, not empty; a label that does not predict its contents is a defect.
+            </div>
+            <button
+              type="button"
+              data-capability-hub-cycle="true"
+              aria-label="Show next capability and hub state"
+              onClick={() => actions.cycleCapabilityHub()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
