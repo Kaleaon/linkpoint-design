@@ -122,6 +122,38 @@ export default function Settings() {
             "A static check rejects any bare focusable, or a suppressed system focus effect with no custom ring, before it ships. Focus provenance is enforced in CI, not left to each new control remembering the rule."],
         };
 
+  // D685 (mirror 607/608, #187): localization-ratchet readout —
+  // same copy as vanilla.
+  const lzMode = (state.localization || {}).mode || "coverage";
+  const LZ_COPY = {
+          coverage: ["LOCALIZATION · PER-SURFACE COVERAGE",
+            "Coverage is shown per surface across the 13 registered surfaces, not as one app-wide percentage. Each surface names its state — translated, needs review, stale or unmigrated — and plural forms and right-to-left layout count as coverage, not just string count."],
+          offenders: ["LOCALIZATION · HARDCODED OFFENDERS",
+            "Hardcoded strings are listed by surface with a count against the ceiling. A marker inside a string literal or a comment is not a localized string and earns no credit; the scan reads code, not comments."],
+          ratchet: ["LOCALIZATION · RATCHET ONLY MOVES DOWN",
+            "The offender ceiling can only fall. Regenerating the baseline to make a red check green, or re-baselining upward, is rejected — the ratchet records progress, it does not forgive regression."],
+          claimed: ["LOCALIZATION · CLAIMED ≠ MIGRATED",
+            "A surface claimed as localized while its strings are still hardcoded shows as partial, with the unmigrated count named. Claimed coverage never reads as full coverage."],
+          unknown: ["LOCALIZATION · CHECKER ABSENT = UNKNOWN",
+            "If the coverage checker cannot run, the state is unknown and fails closed. A missing checker is never shown as a pass, and a duplicate key is an error, not a silent overwrite."],
+        };
+
+  // D685 (mirror 607/608, #167): world-tools capability readout —
+  // same copy as vanilla.
+  const wtMode = (state.worldTools || {}).mode || "granted";
+  const WT_COPY = {
+          granted: ["WORLD TOOLS · CAPABILITY GRANTED",
+            "A world tool enables only when every capability it needs is granted — all of them, not any one of them. The granted set is named on the tool, so why it is enabled is never a guess."],
+          readonly: ["WORLD TOOLS · READ-ONLY, REASON NAMED",
+            "Missing a write capability, the tool stays visible and read-only with the missing capability named. It is never hidden without explanation and never enabled on partial credit."],
+          pending: ["WORLD TOOLS · REQUEST PENDING",
+            "While a capability request is in flight the tool shows pending and stays disabled. Nothing is granted optimistically, and a denied request returns to read-only with the denial stated."],
+          destructive: ["WORLD TOOLS · DESTRUCTIVE CONFIRMATION",
+            "A destructive world action confirms first, naming its scope and count — what will change, how many objects, and that it cannot be undone — before anything runs."],
+          invalid: ["WORLD TOOLS · INVALID FAILS CLOSED",
+            "Invalid or unknown wire values fail closed: an unrecognised sale type is never shown as for-sale, an unknown area kind stays unknown, and derender defaults off. Bad data never becomes a permissive default."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -945,6 +977,78 @@ export default function Settings() {
               data-focus-provenance-cycle="true"
               aria-label="Show next focus provenance state"
               onClick={() => actions.cycleFocusProvenance()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D685: localization-ratchet readout, cyclable states. */}
+          <div
+            data-localization={lzMode}
+            role="region"
+            aria-label={"Localization state: " + LZ_COPY[lzMode][0] + ". " + LZ_COPY[lzMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LZ_COPY[lzMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LZ_COPY[lzMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Per surface, per state — coverage is measured where the strings live, and the ceiling only ever falls.
+            </div>
+            <button
+              type="button"
+              data-localization-cycle="true"
+              aria-label="Show next localization state"
+              onClick={() => actions.cycleLocalization()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D685: world-tools capability readout, cyclable states. */}
+          <div
+            data-world-tools={wtMode}
+            role="region"
+            aria-label={"World tools state: " + WT_COPY[wtMode][0] + ". " + WT_COPY[wtMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {WT_COPY[wtMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {WT_COPY[wtMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Every capability, or read-only with the reason — a world tool never guesses its way to enabled.
+            </div>
+            <button
+              type="button"
+              data-world-tools-cycle="true"
+              aria-label="Show next world tools state"
+              onClick={() => actions.cycleWorldTools()}
               style={{
                 minHeight: "46px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

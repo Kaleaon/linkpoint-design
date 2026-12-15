@@ -415,6 +415,22 @@ export function useAppState() {
       fp.mode === "wrapper" ? "ring" : fp.mode === "ring" ? "canvas"
       : fp.mode === "canvas" ? "header" : fp.mode === "header" ? "guardrail" : "wrapper" }));
   }, []);
+  // D685: localization-ratchet sample (mirror 607/608, #187).
+  // coverage / offenders / ratchet / claimed / unknown.
+  const [localization, setLocalization] = useState({ mode: "coverage" });
+  const cycleLocalization = useCallback(() => {
+    setLocalization((lz) => ({ mode:
+      lz.mode === "coverage" ? "offenders" : lz.mode === "offenders" ? "ratchet"
+      : lz.mode === "ratchet" ? "claimed" : lz.mode === "claimed" ? "unknown" : "coverage" }));
+  }, []);
+  // D685: world-tools capability sample (mirror 607/608, #167).
+  // granted / readonly / pending / destructive / invalid.
+  const [worldTools, setWorldTools] = useState({ mode: "granted" });
+  const cycleWorldTools = useCallback(() => {
+    setWorldTools((wt) => ({ mode:
+      wt.mode === "granted" ? "readonly" : wt.mode === "readonly" ? "pending"
+      : wt.mode === "pending" ? "destructive" : wt.mode === "destructive" ? "invalid" : "granted" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4413,6 +4429,8 @@ export function useAppState() {
       viewportHost,
       platformBuild,
       focusProvenance,
+      localization,
+      worldTools,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4692,6 +4710,8 @@ export function useAppState() {
       cycleViewportHost,
       cyclePlatformBuild,
       cycleFocusProvenance,
+      cycleLocalization,
+      cycleWorldTools,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

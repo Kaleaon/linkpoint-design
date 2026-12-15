@@ -6664,3 +6664,62 @@ CI; re-queue any drift. Status at D683: contract-level
 mirrors only, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.38 Localization ratchet + capability-gated world tools (D685)
+
+Source: mirror cycles 607–610 — Apple #187 (daily-driver
+localization ratchet) and #167 (capability-gated world
+tools), contract-level on iOS/macOS/Linux/Windows(local),
+Android spec-only with a named delta; the iOS origin defects
+(invalid saleType read as for-sale, area-kind reverse
+substring, derender defaulting on) closed at origin in cycle
+610 and are folded into the world-tools states. Both readouts
+sit in Settings → CONTROLS in both renderers, five states
+each, cyclable for review.
+
+Localization (#187), identical in both renderers:
+
+- **Per-surface coverage.** Coverage is shown per surface
+  across the 13 registered surfaces, never as one app-wide
+  percentage; each surface names its state (translated /
+  needs review / stale / unmigrated), and plural forms and
+  right-to-left layout count as coverage, not just strings.
+- **Offenders named.** Hardcoded strings are listed by
+  surface against the ceiling; a marker inside a literal or
+  comment earns no credit — the scan reads code.
+- **Ratchet only moves down.** The ceiling can only fall;
+  regenerating the baseline to green a red check, or
+  re-baselining upward, is rejected.
+- **Claimed ≠ migrated.** A claimed surface with hardcoded
+  strings shows partial with the unmigrated count named.
+- **Checker absent = unknown.** No checker, no pass: the
+  state fails closed as unknown, and a duplicate key is an
+  error, not a silent overwrite.
+
+World tools (#167), identical in both renderers:
+
+- **All capabilities, not any.** A tool enables only when
+  every capability it needs is granted, and the granted set
+  is named on the tool.
+- **Read-only with reason.** Missing a write capability, the
+  tool stays visible and read-only, missing capability
+  named — never hidden, never partial-credit enabled.
+- **Pending is not granted.** An in-flight request shows
+  pending and stays disabled; denial returns to read-only
+  with the denial stated.
+- **Destructive confirms scope.** Scope and object count are
+  named, with irreversibility, before anything runs.
+- **Invalid fails closed.** An unrecognised sale type is
+  never for-sale, an unknown area kind stays unknown, and
+  derender defaults off.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show per-surface localization state with a down-only
+ceiling and unknown-on-absent-checker, and world tools
+all-capability gated with read-only reasons, pending,
+destructive scope confirmation and fail-closed invalid
+values; Android's #167/#187 clean-tree landing closes the
+split; re-queue any drift. Status at D685: contract-level
+mirrors only, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.
