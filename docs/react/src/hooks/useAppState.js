@@ -439,6 +439,14 @@ export function useAppState() {
       tf.mode === "expected" ? "unexpected" : tf.mode === "unexpected" ? "invalid"
       : tf.mode === "invalid" ? "unknown" : tf.mode === "unknown" ? "provenance" : "expected" }));
   }, []);
+  // D689: profile/contacts sample (mirror 613, Apple #207).
+  // profile / contacts / ambiguous / textbox / verbs.
+  const [profileContacts, setProfileContacts] = useState({ mode: "profile" });
+  const cycleProfileContacts = useCallback(() => {
+    setProfileContacts((pc) => ({ mode:
+      pc.mode === "profile" ? "contacts" : pc.mode === "contacts" ? "ambiguous"
+      : pc.mode === "ambiguous" ? "textbox" : pc.mode === "textbox" ? "verbs" : "profile" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4440,6 +4448,7 @@ export function useAppState() {
       localization,
       worldTools,
       teleportFailure,
+      profileContacts,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4722,6 +4731,7 @@ export function useAppState() {
       cycleLocalization,
       cycleWorldTools,
       cycleTeleportFailure,
+      cycleProfileContacts,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -1859,6 +1859,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-teleport-failure-cycle="true" onClick="{{ c.teleportFailure.cycle }}" onKeyDown="{{ c.teleportFailure.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next teleport failure state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D689: profile/contacts/text-box readout (mirror 613, Apple #207) -->
+                  <sc-if value="{{ c.profileContacts }}" hint-placeholder-val="{{ false }}">
+                    <div data-profile-contacts="{{ c.profileContacts.mode }}" role="region" aria-label="{{ c.profileContacts.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.profileContacts.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.profileContacts.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.profileContacts.note }}</div>
+                      <div data-profile-contacts-cycle="true" onClick="{{ c.profileContacts.cycle }}" onKeyDown="{{ c.profileContacts.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next profile and contacts state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5422,6 +5431,9 @@ class Component extends DCLogic {
     // D687: teleport-failure sample (mirror 612, Android #851).
     // Modes: expected / unexpected / invalid / unknown / provenance.
     teleportFailure: { mode: "expected" },
+    // D689: profile/contacts sample (mirror 613, Apple #207).
+    // Modes: profile / contacts / ambiguous / textbox / verbs.
+    profileContacts: { mode: "profile" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8734,6 +8746,7 @@ class Component extends DCLogic {
         { icon: "languages", title: "Localization coverage", right: "per surface", body: "Coverage is measured per surface against a ceiling that only moves down; claimed-but-unmigrated strings never read as full coverage.", localization: true },
         { icon: "hammer", title: "World tools", right: "capability-gated", body: "A world tool enables only when every capability it needs is granted; otherwise it stays read-only with the missing capability named.", worldTools: true },
         { icon: "zap", title: "Teleport failure", right: "classified", body: "A failed teleport shows a plain, localized reason with what to try next; expected refusals are not auto-reported, unexpected failures are, and a raw server token is never the explanation.", teleportFailure: true },
+        { icon: "users", title: "Profile & contacts", right: "honest states", body: "Profiles and contacts never invent what they do not know: unknown presence is not Offline, names never merge alone, and a text-box reply leaves the queue only when sent.", profileContacts: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9281,6 +9294,33 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Friendly reason first, raw token never — and only unexpected failures report themselves.",
           aria: "Teleport failure state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D689 (mirror 613, Apple #207): unified profile / contacts /
+      // llTextBox. Honest loading states, unknown presence never
+      // Offline, friends-first contacts, ambiguous names never
+      // merged, byte-counted text box, pending verbs not done.
+      profileContacts: !c.profileContacts ? null : (() => {
+        const mode = (s.profileContacts || {}).mode || "profile";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ profileContacts: { mode:
+          mode === "profile" ? "contacts" : mode === "contacts" ? "ambiguous"
+          : mode === "ambiguous" ? "textbox" : mode === "textbox" ? "verbs" : "profile" } });
+        const COPY = {
+          profile: ["PROFILE · HONEST STATES",
+            "A profile reads loading, loaded, unavailable or pending as itself — never a fabricated bio or UUID to fill the gap. Unknown presence stays unknown, not Offline, and groups list only groups that are actually theirs."],
+          contacts: ["CONTACTS · FRIENDS FIRST",
+            "Friends sort before local contacts, online before offline within each. Your local notes ride with the person, and a location link is offered only when it is a real Second Life URL — any web link does not qualify."],
+          ambiguous: ["CONTACTS · AMBIGUOUS NAME",
+            "Two people share a name, so nothing merges on the name alone. The match stays visibly ambiguous until an identity actually confirms it; a corrupt contacts store is named as corrupt, never shown as an empty list."],
+          textbox: ["TEXT BOX · BYTES COUNTED",
+            "A script text box counts UTF-8 bytes against its 254-byte limit as you type, with the count tied to the field for assistive tech. A refused reply stays queued with its text intact; it leaves the queue only when it is actually sent."],
+          verbs: ["PROFILE ACTIONS · PENDING IS NOT DONE",
+            "Friend, teleport and mute actions show pending until the grid confirms — dispatched is not acknowledged, and nothing mutates optimistically as if it had succeeded. Every label is localized, never hardcoded English."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Nothing invented, nothing merged on a name, nothing sent until it is sent.",
+          aria: "Profile and contacts state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

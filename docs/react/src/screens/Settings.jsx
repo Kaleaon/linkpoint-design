@@ -170,6 +170,22 @@ export default function Settings() {
             "Every classification says where it came from: a reason the server actually sent, or a defensive fallback Linkpoint inferred. Prefixed server tokens are normalised before matching, so a known reason is not missed — and a fallback is never presented as server evidence."],
         };
 
+  // D689 (mirror 613, Apple #207): profile/contacts readout —
+  // same copy as vanilla.
+  const pcMode = (state.profileContacts || {}).mode || "profile";
+  const PC_COPY = {
+          profile: ["PROFILE · HONEST STATES",
+            "A profile reads loading, loaded, unavailable or pending as itself — never a fabricated bio or UUID to fill the gap. Unknown presence stays unknown, not Offline, and groups list only groups that are actually theirs."],
+          contacts: ["CONTACTS · FRIENDS FIRST",
+            "Friends sort before local contacts, online before offline within each. Your local notes ride with the person, and a location link is offered only when it is a real Second Life URL — any web link does not qualify."],
+          ambiguous: ["CONTACTS · AMBIGUOUS NAME",
+            "Two people share a name, so nothing merges on the name alone. The match stays visibly ambiguous until an identity actually confirms it; a corrupt contacts store is named as corrupt, never shown as an empty list."],
+          textbox: ["TEXT BOX · BYTES COUNTED",
+            "A script text box counts UTF-8 bytes against its 254-byte limit as you type, with the count tied to the field for assistive tech. A refused reply stays queued with its text intact; it leaves the queue only when it is actually sent."],
+          verbs: ["PROFILE ACTIONS · PENDING IS NOT DONE",
+            "Friend, teleport and mute actions show pending until the grid confirms — dispatched is not acknowledged, and nothing mutates optimistically as if it had succeeded. Every label is localized, never hardcoded English."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1101,6 +1117,42 @@ export default function Settings() {
               data-teleport-failure-cycle="true"
               aria-label="Show next teleport failure state"
               onClick={() => actions.cycleTeleportFailure()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D689: profile/contacts readout, cyclable states. */}
+          <div
+            data-profile-contacts={pcMode}
+            role="region"
+            aria-label={"Profile and contacts state: " + PC_COPY[pcMode][0] + ". " + PC_COPY[pcMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PC_COPY[pcMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PC_COPY[pcMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Nothing invented, nothing merged on a name, nothing sent until it is sent.
+            </div>
+            <button
+              type="button"
+              data-profile-contacts-cycle="true"
+              aria-label="Show next profile and contacts state"
+              onClick={() => actions.cycleProfileContacts()}
               style={{
                 minHeight: "46px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

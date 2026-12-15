@@ -6763,3 +6763,48 @@ TeleportFailed feed + auto-report sink still owed on
 several shells — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.40 Unified profile, contacts and text box (D689)
+
+Source: mirror cycle 613 — Apple #207 social/profile/contacts/
+llTextBox, contract-level on Windows (local), macOS and Linux
+with iOS as origin and Android verified-already except the
+contacts merger; no all-five live parity yet. The readout sits
+in Settings → CONTROLS in both renderers, five states, cyclable
+for review. Form rule applied (skill: building-forms): every
+field labelled, its limit and error state tied to the field for
+assistive tech, never colour or placeholder alone.
+
+- **Honest profile states.** Loading, loaded, unavailable and
+  pending each read as themselves; no fabricated bio or UUID
+  fills a gap. Unknown presence stays unknown, never Offline,
+  and groups list only groups that are actually theirs — never
+  inferred from chat, never a nil identity.
+- **Contacts order.** Friends before local contacts, online
+  before offline within each; local notes ride with the
+  person. A location link is offered only for a real Second
+  Life URL — any http(s) link does not qualify.
+- **Ambiguous names.** Nothing merges on a name alone; an
+  unconfirmed match stays visibly ambiguous, and a corrupt
+  contacts store is named as corrupt, never rendered as an
+  empty list.
+- **Text box bytes.** The reply field counts UTF-8 bytes
+  against the 254-byte limit as the user types, the count
+  programmatically tied to the field. A refused reply stays
+  queued with its text intact and dequeues only when sent.
+- **Pending verbs.** Friend, teleport and mute actions show
+  pending until the grid confirms: dispatched is not
+  acknowledged, and no optimistic mutation presents itself
+  as success. Labels are localized, never hardcoded English.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show honest profile states with unknown presence not
+Offline and only real groups, friends-first/online-first
+contacts with local notes and real-SLurl gating, ambiguous
+names unmerged and corrupt stores named, the byte counter
+with refused-stays-queued, and pending verbs that never read
+as done; re-queue any drift. Status at D689: contract-level
+mirrors only, live profile/friend/mute/teleport feeds and the
+Android contacts merger still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.
