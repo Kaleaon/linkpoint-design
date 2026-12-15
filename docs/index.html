@@ -1904,6 +1904,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-unpack-rez-cycle="true" onClick="{{ c.unpackRez.cycle }}" onKeyDown="{{ c.unpackRez.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next unpack state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D700: session-end + language readout (mirror 621) -->
+                  <sc-if value="{{ c.sessionLanguage }}" hint-placeholder-val="{{ false }}">
+                    <div data-session-language="{{ c.sessionLanguage.mode }}" role="region" aria-label="{{ c.sessionLanguage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.sessionLanguage.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sessionLanguage.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sessionLanguage.note }}</div>
+                      <div data-session-language-cycle="true" onClick="{{ c.sessionLanguage.cycle }}" onKeyDown="{{ c.sessionLanguage.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next session and language state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5482,6 +5491,9 @@ class Component extends DCLogic {
     // D697: unpack sample (mirror 619).
     // Modes: rez / progress / done / partial / defects.
     unpackRez: { mode: "rez" },
+    // D700: session/language sample (mirror 621).
+    // Modes: logout / cleared / language / merge / defects.
+    sessionLanguage: { mode: "logout" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8799,6 +8811,7 @@ class Component extends DCLogic {
         { icon: "refresh-ccw", title: "State observation", right: "one owner", body: "UI state has one writable owner and derived values are projections, not stored copies; ignored means unread, collection is lifecycle-gated, and nothing stale survives logout.", stateObservation: true },
         { icon: "audio-lines", title: "Voice & identity", right: "derived cue", body: "The voice reconnect cue appears only when pressing it can work — connected, no ICE restart running, scene active — and identity refresh follows the agent and session, never the display name alone.", voiceIdentity: true },
         { icon: "box", title: "Unpack & rez", right: "verified summary", body: "Unpacking carries its measured rez distance with the request, shows count-and-status while items land, and finishes with the item name plus a summary counted from what actually rezzed — partials say what missed.", unpackRez: true },
+        { icon: "log-out", title: "Session & language", right: "real transitions", body: "Logout ends the session for real and names what cleared versus what the install keeps; switching language retranslates in place without losing typed text, and contacts merge by UUID only.", sessionLanguage: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9476,6 +9489,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Distance travels with the rez; the done line counts only what verified.",
           aria: "Unpack state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D700 (mirror 621): session end + retranslation.
+      sessionLanguage: !c.sessionLanguage ? null : (() => {
+        const mode = (s.sessionLanguage || {}).mode || "logout";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ sessionLanguage: { mode:
+          mode === "logout" ? "cleared" : mode === "cleared" ? "language"
+          : mode === "language" ? "merge" : mode === "merge" ? "defects" : "logout" } });
+        const COPY = {
+          logout: ["SESSION · LOGOUT ACTUALLY ENDS IT",
+            "The logout control fires the real session-end path: the epoch changes, session state resets, and the surface returns to signed-out. A button that only disables the dock while session data stays live is not logout — it is a dead control wearing the label."],
+          cleared: ["SESSION · CLEARED VS KEPT, NAMED",
+            "Session end clears what belongs to the session — identity, presence, bound UI — and keeps what belongs to the install, like language and device prefs. The split is stated on the surface, so nobody has to guess what survived or what leaked into the next login."],
+          language: ["LANGUAGE · RETRANSLATE, KEEP THE TEXT",
+            "Switching language retranslates labels in place from translation keys — entered text, selection, and cursor stay exactly where they were. Missing strings fall back, never blank; longer translations and right-to-left mirroring are layout inputs, not surprises."],
+          merge: ["CONTACTS · MERGE BY UUID ONLY",
+            "Contacts merge on UUID alone, never on a matching display name. Unknown presence reads as unknown, not offline; a corrupt store is named as corrupt, not shown as an empty list; re-adding a duplicate changes nothing and publishes nothing."],
+          defects: ["SESSION · NO DEAD LOGOUT",
+            "A logout that does nothing, session data retained behind a disabled dock, typed text lost to a language switch, a name-based contact merge, corrupt-as-empty, and a duplicate add that republishes are defects. Session end and language change are state transitions, not label swaps."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Logout is a transition with a named split; language change keeps the user's own text.",
+          aria: "Session and language state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

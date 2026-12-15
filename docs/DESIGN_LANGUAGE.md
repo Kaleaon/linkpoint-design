@@ -7006,3 +7006,48 @@ at D697: contract parity Windows-local / Linux, Android
 summary-policy gap queued, live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+### C.45 Session end and retranslation (D700)
+
+Source: mirror cycle 621 — Linux landed a logout trigger
+plus session-state reset on epoch change and retranslation
+preserving input; iOS duplicate-blacklist no-change means
+no publish; Android contacts-merger spec (UUID-only merge,
+unknown presence distinct from offline, corrupt store
+named not empty); mac @Observable batch 7; Windows
+catch-up flag-blocked. The readout sits in Settings →
+CONTROLS in both renderers, five states, cyclable for
+review. Localization rule applied (skill:
+i18n-localization): strings come from translation keys,
+missing strings fall back rather than blank, and text
+expansion plus RTL mirroring are layout inputs.
+
+- **Logout is a transition.** The control fires the real
+  session-end path — epoch change, session-state reset,
+  signed-out surface. Disabling the dock while session
+  data stays live is a dead logout, not a state.
+- **Cleared vs kept is named.** Session-owned state
+  (identity, presence, bound UI) clears; install-owned
+  state (language, device prefs) survives; the surface
+  states the split instead of leaving it to guesswork.
+- **Retranslate in place.** A language switch relabels
+  from keys and preserves entered text, selection, and
+  cursor; the user's own words are never collateral.
+- **Merge by UUID only.** Contacts never merge on display
+  name; unknown presence is not offline; a corrupt store
+  is named, not emptied; a duplicate add changes and
+  publishes nothing.
+- **Defects, not patterns.** Dead logout, retained
+  session data, input lost to retranslation, name-based
+  merge, corrupt-as-empty, and duplicate republishing
+  are defects to re-queue on sight.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells end the session on the logout trigger with epoch
+reset, state the cleared/kept split, retranslate without
+losing input, and merge contacts by UUID with honest
+unknown/corrupt states; re-queue any drift. Status at
+D700: Linux landed, Android spec-only, Windows
+flag-blocked, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

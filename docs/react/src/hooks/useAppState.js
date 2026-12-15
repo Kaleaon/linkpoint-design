@@ -479,6 +479,14 @@ export function useAppState() {
       ur.mode === "rez" ? "progress" : ur.mode === "progress" ? "done"
       : ur.mode === "done" ? "partial" : ur.mode === "partial" ? "defects" : "rez" }));
   }, []);
+  // D700: session/language sample (mirror 621).
+  // logout / cleared / language / merge / defects.
+  const [sessionLanguage, setSessionLanguage] = useState({ mode: "logout" });
+  const cycleSessionLanguage = useCallback(() => {
+    setSessionLanguage((sl) => ({ mode:
+      sl.mode === "logout" ? "cleared" : sl.mode === "cleared" ? "language"
+      : sl.mode === "language" ? "merge" : sl.mode === "merge" ? "defects" : "logout" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4485,6 +4493,7 @@ export function useAppState() {
       stateObservation,
       voiceIdentity,
       unpackRez,
+      sessionLanguage,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4772,6 +4781,7 @@ export function useAppState() {
       cycleStateObservation,
       cycleVoiceIdentity,
       cycleUnpackRez,
+      cycleSessionLanguage,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

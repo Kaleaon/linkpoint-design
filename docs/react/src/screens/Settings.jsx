@@ -249,6 +249,21 @@ export default function Settings() {
             "A dropped rez distance, an unpack count that does not match the objects in world, a summary copied from the request, and a silent partial are defects. What the done line claims is what was verified — anything else gets re-queued, not explained away."],
         };
 
+  // D700 (mirror 621): session/language readout — same copy as vanilla.
+  const slMode = (state.sessionLanguage || {}).mode || "logout";
+  const SL_COPY = {
+          logout: ["SESSION · LOGOUT ACTUALLY ENDS IT",
+            "The logout control fires the real session-end path: the epoch changes, session state resets, and the surface returns to signed-out. A button that only disables the dock while session data stays live is not logout — it is a dead control wearing the label."],
+          cleared: ["SESSION · CLEARED VS KEPT, NAMED",
+            "Session end clears what belongs to the session — identity, presence, bound UI — and keeps what belongs to the install, like language and device prefs. The split is stated on the surface, so nobody has to guess what survived or what leaked into the next login."],
+          language: ["LANGUAGE · RETRANSLATE, KEEP THE TEXT",
+            "Switching language retranslates labels in place from translation keys — entered text, selection, and cursor stay exactly where they were. Missing strings fall back, never blank; longer translations and right-to-left mirroring are layout inputs, not surprises."],
+          merge: ["CONTACTS · MERGE BY UUID ONLY",
+            "Contacts merge on UUID alone, never on a matching display name. Unknown presence reads as unknown, not offline; a corrupt store is named as corrupt, not shown as an empty list; re-adding a duplicate changes nothing and publishes nothing."],
+          defects: ["SESSION · NO DEAD LOGOUT",
+            "A logout that does nothing, session data retained behind a disabled dock, typed text lost to a language switch, a name-based contact merge, corrupt-as-empty, and a duplicate add that republishes are defects. Session end and language change are state transitions, not label swaps."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1360,6 +1375,42 @@ export default function Settings() {
               data-unpack-rez-cycle="true"
               aria-label="Show next unpack state"
               onClick={() => actions.cycleUnpackRez()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D700: session/language readout, cyclable states. */}
+          <div
+            data-session-language={slMode}
+            role="region"
+            aria-label={"Session and language state: " + SL_COPY[slMode][0] + ". " + SL_COPY[slMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SL_COPY[slMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SL_COPY[slMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Logout is a transition with a named split; language change keeps the user's own text.
+            </div>
+            <button
+              type="button"
+              data-session-language-cycle="true"
+              aria-label="Show next session and language state"
+              onClick={() => actions.cycleSessionLanguage()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
