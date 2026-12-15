@@ -6895,3 +6895,46 @@ contract-level mirrors only, Android lifecycle collection
 and live wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.43 Voice reconnect cue and identity refresh (D695)
+
+Source: mirror cycles 617/618 — queued parity landed on
+iOS/macOS/Linux with Windows local and Android on the
+lifecycle-spec catch-up (Batch A 255/926, Batch B 288/926);
+the Apple commits themselves were test-compile/naming fixes
+with no behaviour. The readout sits in Settings → CONTROLS
+in both renderers, five states, cyclable for review.
+Signifier rule applied (skill: affordance-signifiers):
+signifier strength matches whether the action can work —
+a strong, filled, labelled cue only when pressing it helps,
+and no cue at all when it cannot.
+
+- **Derived cue.** The voice reconnect affordance is a
+  projection — connected, no ICE restart running, scene
+  active — never a stored flag that can disagree with the
+  channel. When shown it is a 48pt/dp target.
+- **Announce narrowly.** A restart is announced only while
+  it runs in the active scene, once, naming the restart.
+  Idle voice is silent: no cue, no chatter, no badge.
+- **Identity by agent and session.** Switching to a
+  same-name different agent refreshes every bound pane even
+  when content matches; session renewal refreshes again,
+  and an A-B-A return is a new session, not a resume.
+- **One owner, honest selection.** Toggles and opt-ins have
+  one writable copy, others reflect; a selection result is
+  never discarded behind invented detail text, and
+  presentation state is observed, not masked by imperative
+  focus (C.42).
+- **Defects, not patterns.** A stale account header from an
+  untracked account field and a silent session replacement
+  leaving bound UI stale are defects to re-queue on sight.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show the reconnect cue only as the derived
+projection above at 48pt/dp, announce restart only in the
+active scene with idle silent, and refresh bound UI on
+same-name agent switch and session renewal without ABA;
+re-queue any drift. Status at D695: contract-level mirrors
+only, Android lifecycle work and live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.

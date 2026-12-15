@@ -463,6 +463,14 @@ export function useAppState() {
       so.mode === "owner" ? "derived" : so.mode === "derived" ? "ignored"
       : so.mode === "ignored" ? "lifecycle" : so.mode === "lifecycle" ? "defects" : "owner" }));
   }, []);
+  // D695: voice/identity sample (mirror 617/618).
+  // ready / restart / idle / identity / defects.
+  const [voiceIdentity, setVoiceIdentity] = useState({ mode: "ready" });
+  const cycleVoiceIdentity = useCallback(() => {
+    setVoiceIdentity((vi) => ({ mode:
+      vi.mode === "ready" ? "restart" : vi.mode === "restart" ? "idle"
+      : vi.mode === "idle" ? "identity" : vi.mode === "identity" ? "defects" : "ready" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4467,6 +4475,7 @@ export function useAppState() {
       profileContacts,
       stagedEngine,
       stateObservation,
+      voiceIdentity,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4752,6 +4761,7 @@ export function useAppState() {
       cycleProfileContacts,
       cycleStagedEngine,
       cycleStateObservation,
+      cycleVoiceIdentity,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -1886,6 +1886,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-state-observation-cycle="true" onClick="{{ c.stateObservation.cycle }}" onKeyDown="{{ c.stateObservation.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next state observation state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D695: voice-reconnect + identity-refresh readout (mirror 617/618) -->
+                  <sc-if value="{{ c.voiceIdentity }}" hint-placeholder-val="{{ false }}">
+                    <div data-voice-identity="{{ c.voiceIdentity.mode }}" role="region" aria-label="{{ c.voiceIdentity.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.voiceIdentity.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.voiceIdentity.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.voiceIdentity.note }}</div>
+                      <div data-voice-identity-cycle="true" onClick="{{ c.voiceIdentity.cycle }}" onKeyDown="{{ c.voiceIdentity.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next voice and identity state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5458,6 +5467,9 @@ class Component extends DCLogic {
     // D693: state-observation sample (mirror 615/616, Apple #192).
     // Modes: owner / derived / ignored / lifecycle / defects.
     stateObservation: { mode: "owner" },
+    // D695: voice/identity sample (mirror 617/618).
+    // Modes: ready / restart / idle / identity / defects.
+    voiceIdentity: { mode: "ready" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8773,6 +8785,7 @@ class Component extends DCLogic {
         { icon: "users", title: "Profile & contacts", right: "honest states", body: "Profiles and contacts never invent what they do not know: unknown presence is not Offline, names never merge alone, and a text-box reply leaves the queue only when sent.", profileContacts: true },
         { icon: "box", title: "Viewport engine", right: "staged opt-in", body: "The stable renderer stays the default and the experimental engine is a persisted opt-in you can actually reach — flipping it names the remount first, and the fallback is always named.", stagedEngine: true },
         { icon: "refresh-ccw", title: "State observation", right: "one owner", body: "UI state has one writable owner and derived values are projections, not stored copies; ignored means unread, collection is lifecycle-gated, and nothing stale survives logout.", stateObservation: true },
+        { icon: "audio-lines", title: "Voice & identity", right: "derived cue", body: "The voice reconnect cue appears only when pressing it can work — connected, no ICE restart running, scene active — and identity refresh follows the agent and session, never the display name alone.", voiceIdentity: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9400,6 +9413,31 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One owner, derived not stored, and nothing stale wearing a fresh label.",
           aria: "State observation state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D695 (mirror 617/618): voice reconnect affordance as a
+      // derived projection + account/session identity refresh.
+      voiceIdentity: !c.voiceIdentity ? null : (() => {
+        const mode = (s.voiceIdentity || {}).mode || "ready";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ voiceIdentity: { mode:
+          mode === "ready" ? "restart" : mode === "restart" ? "idle"
+          : mode === "idle" ? "identity" : mode === "identity" ? "defects" : "ready" } });
+        const COPY = {
+          ready: ["VOICE · RECONNECT WHEN ACTIONABLE",
+            "The reconnect cue is a derived projection, not a stored flag: it appears only while voice is connected, no ICE restart is running, and the scene is active. When it shows, it is a real 48pt/dp target with a filled, labelled signifier — never a dimmed button that does nothing."],
+          restart: ["VOICE · RESTART IN PROGRESS",
+            "While an ICE restart runs in the active scene, the state is announced once and the reconnect cue withdraws — pressing it could not help. The announcement names the restart; it does not repeat on every retry tick."],
+          idle: ["VOICE · IDLE STAYS SILENT",
+            "Idle voice announces nothing. No reconnect cue, no status chatter, no badge for a channel nobody is using — silence is the correct signifier when there is no action to take."],
+          identity: ["IDENTITY · SAME NAME, NEW AGENT",
+            "Account identity is tracked by agent and session, not by display name. Switching to a same-name different agent refreshes every bound pane even when the content looks identical, and a renewed session refreshes again — an A-B-A return is a new session, not the old one resumed."],
+          defects: ["IDENTITY · NO STALE SESSION",
+            "A stale account header from an untracked account field, a silent session replacement leaving bound UI stale, triplicated opt-in copies, and a discarded selection result with invented detail text are defects. One writable owner, others reflect; what the screen shows is what was selected."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The cue appears only when pressing it can work; identity refresh follows the agent and session, not the name.",
+          aria: "Voice and identity state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

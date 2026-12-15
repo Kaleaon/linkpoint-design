@@ -218,6 +218,22 @@ export default function Settings() {
             "A coarse login snapshot must not outlive logout, presentation state is observed rather than masked by imperative focus, and thread isolation is even across stores. Type-keyed lookup traps and unconditional control state are defects, not shortcuts."],
         };
 
+  // D695 (mirror 617/618): voice/identity readout — same copy
+  // as vanilla.
+  const viMode = (state.voiceIdentity || {}).mode || "ready";
+  const VI_COPY = {
+          ready: ["VOICE · RECONNECT WHEN ACTIONABLE",
+            "The reconnect cue is a derived projection, not a stored flag: it appears only while voice is connected, no ICE restart is running, and the scene is active. When it shows, it is a real 48pt/dp target with a filled, labelled signifier — never a dimmed button that does nothing."],
+          restart: ["VOICE · RESTART IN PROGRESS",
+            "While an ICE restart runs in the active scene, the state is announced once and the reconnect cue withdraws — pressing it could not help. The announcement names the restart; it does not repeat on every retry tick."],
+          idle: ["VOICE · IDLE STAYS SILENT",
+            "Idle voice announces nothing. No reconnect cue, no status chatter, no badge for a channel nobody is using — silence is the correct signifier when there is no action to take."],
+          identity: ["IDENTITY · SAME NAME, NEW AGENT",
+            "Account identity is tracked by agent and session, not by display name. Switching to a same-name different agent refreshes every bound pane even when the content looks identical, and a renewed session refreshes again — an A-B-A return is a new session, not the old one resumed."],
+          defects: ["IDENTITY · NO STALE SESSION",
+            "A stale account header from an untracked account field, a silent session replacement leaving bound UI stale, triplicated opt-in copies, and a discarded selection result with invented detail text are defects. One writable owner, others reflect; what the screen shows is what was selected."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1259,6 +1275,42 @@ export default function Settings() {
               onClick={() => actions.cycleStateObservation()}
               style={{
                 minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D695: voice/identity readout, cyclable states. */}
+          <div
+            data-voice-identity={viMode}
+            role="region"
+            aria-label={"Voice and identity state: " + VI_COPY[viMode][0] + ". " + VI_COPY[viMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {VI_COPY[viMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {VI_COPY[viMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The cue appears only when pressing it can work; identity refresh follows the agent and session, not the name.
+            </div>
+            <button
+              type="button"
+              data-voice-identity-cycle="true"
+              aria-label="Show next voice and identity state"
+              onClick={() => actions.cycleVoiceIdentity()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
                 borderRadius: V.rs, background: "transparent",
                 font: "700 10px/1 " + t.font, letterSpacing: ".08em",
