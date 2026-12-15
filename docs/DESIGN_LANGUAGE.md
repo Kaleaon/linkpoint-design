@@ -6617,3 +6617,50 @@ drift. Status at D681: contract-level mirrors only, live
 wiring still owed — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's PC/Android
 run.
+
+### C.37 Focus provenance — one shared wrapper (D683)
+
+Source: Apple PR #195 (shared focus wrappers with CI
+guardrail, merge 9506d7cf), mirrored at contract level in
+mirror cycle 606 (Windows/Linux + macOS a39adc95 closed it
+all-five contract-level in cycle 607; live wiring owed).
+Before D683 the design had a global `:focus-visible` rule
+(D26) and a derived ring token (D240), but never said where
+focus comes from: which component owns it, what a drawn
+surface does, or what stops a new control shipping with no
+visible focus at all. The readout sits in Settings →
+CONTROLS in both renderers, five states cyclable for review.
+
+What the design now specifies, identical in both renderers:
+
+- **One shared wrapper.** Every custom control — chips, rail
+  and tab buttons, panel triggers, filter pills — takes
+  focus through one wrapper that owns the focus state and
+  the ring. No control hand-rolls its own focusable, and the
+  system focus effect is suppressed only where the custom
+  ring replaces it, never bare (WCAG 2.4.7 / F78).
+- **Two-colour ring.** Ring plus halo, contrast-verified
+  against the surface it sits on (1.4.11 / 2.4.13), so focus
+  stays visible on every palette and background.
+- **Canvas surfaces are focusable.** Radar scope, minimap
+  canvas and inventory texture preview take keyboard and
+  accessibility focus through the same wrapper, keeping
+  their labels and gestures; a canvas is never a keyboard
+  dead end.
+- **Header focus + restore.** A tool panel's header takes
+  accessibility focus when the panel appears; closing the
+  panel returns focus to the control that opened it, never
+  to nowhere.
+- **CI guardrail.** A static check rejects a bare focusable,
+  or a suppressed system effect with no custom ring, before
+  it ships — provenance enforced, not remembered.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells route every custom control and canvas surface through
+the shared wrapper, ring+halo clears contrast on every
+palette/surface pair, panel headers take focus on appear and
+restore to the trigger on close, and the guardrail runs in
+CI; re-queue any drift. Status at D683: contract-level
+mirrors only, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

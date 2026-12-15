@@ -407,6 +407,14 @@ export function useAppState() {
       pb2.mode === "slices" ? "fallback" : pb2.mode === "fallback" ? "immersive"
       : pb2.mode === "immersive" ? "voice" : pb2.mode === "voice" ? "ungated" : "slices" }));
   }, []);
+  // D683: focus-provenance sample (mirror 606 / Apple #195).
+  // wrapper / ring / canvas / header / guardrail.
+  const [focusProvenance, setFocusProvenance] = useState({ mode: "wrapper" });
+  const cycleFocusProvenance = useCallback(() => {
+    setFocusProvenance((fp) => ({ mode:
+      fp.mode === "wrapper" ? "ring" : fp.mode === "ring" ? "canvas"
+      : fp.mode === "canvas" ? "header" : fp.mode === "header" ? "guardrail" : "wrapper" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4404,6 +4412,7 @@ export function useAppState() {
       planetBudget,
       viewportHost,
       platformBuild,
+      focusProvenance,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4682,6 +4691,7 @@ export function useAppState() {
       cyclePlanetBudget,
       cycleViewportHost,
       cyclePlatformBuild,
+      cycleFocusProvenance,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

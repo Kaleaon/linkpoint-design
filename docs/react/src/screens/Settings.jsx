@@ -104,6 +104,24 @@ export default function Settings() {
             "Accessibility and movement are never gated behind slice or immersive availability. Whatever slice is running, focus, labels and locomotion stay reachable."],
         };
 
+  // D683 (mirror 606 / Apple #195): focus-provenance readout —
+  // same copy as vanilla. One shared wrapper; two-colour ring;
+  // canvas surfaces focusable; header focus + restore; CI
+  // guardrail against bare focusable.
+  const fpMode = (state.focusProvenance || {}).mode || "wrapper";
+  const FP_COPY = {
+          wrapper: ["FOCUS · ONE SHARED WRAPPER",
+            "Every custom control — chips, rail and tab buttons, panel triggers, filter pills — takes focus through one shared wrapper that owns the focus state and the ring. No control hand-rolls its own focusable, and none suppresses the system focus effect without the custom ring replacing it."],
+          ring: ["FOCUS · TWO-COLOUR RING",
+            "The ring is two colours, ring plus halo, contrast-verified against the surface it sits on, so focus stays visible on every palette and every background — not a single outline that vanishes on a busy scene."],
+          canvas: ["FOCUS · CANVAS SURFACES",
+            "Drawn surfaces are focusable too: the radar scope, the minimap canvas and the inventory texture preview take keyboard and accessibility focus through the same wrapper, keeping their labels and gestures. A canvas is never a keyboard dead end."],
+          header: ["FOCUS · PANEL HEADER + RESTORE",
+            "When a tool panel appears, its header takes accessibility focus so a screen-reader or keyboard user lands on the panel they just opened; closing it returns focus to the control that opened it, never to nowhere."],
+          guardrail: ["FOCUS · CI GUARDRAIL",
+            "A static check rejects any bare focusable, or a suppressed system focus effect with no custom ring, before it ships. Focus provenance is enforced in CI, not left to each new control remembering the rule."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -902,6 +920,42 @@ export default function Settings() {
             gap: bleed ? "4px" : "8px",
           }}
         >
+          {/* D683: focus-provenance readout, cyclable states. */}
+          <div
+            data-focus-provenance={fpMode}
+            role="region"
+            aria-label={"Focus provenance state: " + FP_COPY[fpMode][0] + ". " + FP_COPY[fpMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FP_COPY[fpMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FP_COPY[fpMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One wrapper, one ring, every surface — focus is always visible, always labelled, and always returns to its trigger.
+            </div>
+            <button
+              type="button"
+              data-focus-provenance-cycle="true"
+              aria-label="Show next focus provenance state"
+              onClick={() => actions.cycleFocusProvenance()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
           <div
             style={{
               padding: pad,
