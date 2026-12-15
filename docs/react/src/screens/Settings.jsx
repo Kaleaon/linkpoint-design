@@ -339,6 +339,21 @@ export default function Settings() {
             "A loading flash while disconnected, a spinner over a fetch never attempted, a misleading \u201cgrid did not answer\u201d for a profile never requested, cached details dressed as fresh, and an offline retry loop are defects. Disconnected is unavailable with its reason, said at once."],
         };
 
+  // D712 (mirror 627): bounded-download readout — same copy as vanilla.
+  const bdMode = (state.boundedDownload || {}).mode || "declared";
+  const BD_COPY = {
+          declared: ["DECLARED SIZE · CAP DECIDED FROM HEADERS ALONE",
+            "When the response declares its length, the cap verdict comes from the headers alone, before the body streams: an over-cap download is refused up front and named as too large, never half-fetched and then blamed on the network."],
+          streaming: ["UNKNOWN SIZE · STREAMED BYTES CARRY THE CAP",
+            "No declared length — the -1 case — never hangs waiting for a number that is not coming. Bytes are counted as they stream and the same cap stops the download the moment it is crossed, with progress shown against the cap, not a made-up total."],
+          forwarding: ["FORWARDING · TASK HANDLER FIRST, COMPLETION TO BOTH",
+            "A per-task handler outranks the session handler, and a handler merely being present is not proof it implements a callback — unimplemented events take the default action. Completion reaches both, exactly once, so neither side is left waiting."],
+          cancel: ["CANCEL · WHO STOPPED IT IS SAID PLAINLY",
+            "Cancelling maps to cancelled, in those words. A cap refusal is not dressed as a user cancel, and a user cancel is not dressed as a failure — the surface says who stopped the download and why."],
+          defects: ["BOUNDED DOWNLOAD · NO HANG ON UNKNOWN LENGTH",
+            "Checking only the declared length and hanging on -1, treating handler presence as implementation, completing to one side only or twice, and letting a cap refusal read as a cancel are defects. Declared or streamed, the cap decides and says so."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1666,6 +1681,42 @@ export default function Settings() {
               data-profile-offline-cycle="true"
               aria-label="Show next profile offline state"
               onClick={() => actions.cycleProfileOffline()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D712: bounded-download readout, cyclable states. */}
+          <div
+            data-bounded-download={bdMode}
+            role="region"
+            aria-label={"Bounded download state: " + BD_COPY[bdMode][0] + ". " + BD_COPY[bdMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BD_COPY[bdMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BD_COPY[bdMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Declared or streamed, the cap decides — and who stopped a download is always said plainly.
+            </div>
+            <button
+              type="button"
+              data-bounded-download-cycle="true"
+              aria-label="Show next bounded download state"
+              onClick={() => actions.cycleBoundedDownload()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

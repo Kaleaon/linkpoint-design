@@ -7291,3 +7291,60 @@ gap spec'd, Windows delta queued flag-blocked, live
 wiring still owed — adoption is **unverified in-app**,
 and the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+
+### C.51 Bounded download cap and forwarding (D712)
+
+Source: mirror cycle 627 — Apple 49b22629 was a
+trivial optional-call syntax fix in the bounded-data
+collector; Linux landed the forwarding contract
+(task over session precedence, presence is not
+implementation, completion to both, headers-alone
+declared-length reject, exactly-once), iOS landed
+the declared-length header fallback (identity-only;
+encoded keeps the streaming cap), mac @Observable
+batch 10 landed as fallback, Android's
+disconnected-profile delta was spec'd, and the
+Windows forwarding audit queued flag-blocked. The
+readout sits in Settings → CONTROLS in both
+renderers, five states, cyclable for review.
+State-holder rule applied (skill:
+compose-state-holder-ui-split — plain immutable UI
+state plus callbacks): the surface renders one
+named state at a time; cap, forwarding and cancel
+verdicts arrive as state, never inferred in layout.
+
+- **Declared decides early.** A declared length is
+  judged from the headers alone; over-cap is refused
+  up front and named too large, never half-fetched.
+- **Unknown streams, never hangs.** No declared
+  length (the -1 case) counts streamed bytes against
+  the same cap and stops the moment it is crossed;
+  progress is shown against the cap, not a fabricated
+  total. Encoded bodies keep the streaming cap — a
+  compressed length never governs the decoded cap.
+- **Forwarding is explicit.** A per-task handler
+  outranks the session handler; handler presence is
+  not implementation, so unimplemented callbacks take
+  the default action; completion reaches both sides
+  exactly once.
+- **Cancel is named.** A user cancel reads as
+  cancelled; a cap refusal never borrows that word,
+  and a cancel never reads as a failure.
+- **Defects, not patterns.** Declared-length-only
+  checks hanging on -1, presence-as-implements,
+  one-sided or double completion, and cap-as-cancel
+  are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells refuse over-cap declared lengths from
+headers alone, stream unknown/encoded bodies against
+the cap without hanging, forward task-over-session
+with default action for unimplemented callbacks and
+exactly-once completion to both, and name cancel
+versus cap refusal distinctly; re-queue any drift.
+Status at D712: Linux + iOS landed, mac fallback
+landed, Android delta spec'd, Windows audit queued
+flag-blocked, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

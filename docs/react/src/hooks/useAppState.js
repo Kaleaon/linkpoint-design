@@ -527,6 +527,14 @@ export function useAppState() {
       po.mode === "unavailable" ? "retained" : po.mode === "retained" ? "loading"
       : po.mode === "loading" ? "retry" : po.mode === "retry" ? "defects" : "unavailable" }));
   }, []);
+  // D712: bounded-download sample (mirror 627).
+  // declared / streaming / forwarding / cancel / defects.
+  const [boundedDownload, setBoundedDownload] = useState({ mode: "declared" });
+  const cycleBoundedDownload = useCallback(() => {
+    setBoundedDownload((bd) => ({ mode:
+      bd.mode === "declared" ? "streaming" : bd.mode === "streaming" ? "forwarding"
+      : bd.mode === "forwarding" ? "cancel" : bd.mode === "cancel" ? "defects" : "declared" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4539,6 +4547,7 @@ export function useAppState() {
       deadlineStorage,
       profileSlurl,
       profileOffline,
+      boundedDownload,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4832,6 +4841,7 @@ export function useAppState() {
       cycleDeadlineStorage,
       cycleProfileSlurl,
       cycleProfileOffline,
+      cycleBoundedDownload,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

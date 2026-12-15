@@ -1958,6 +1958,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-profile-offline-cycle="true" onClick="{{ c.profileOffline.cycle }}" onKeyDown="{{ c.profileOffline.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next profile offline state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D712: bounded-download readout (mirror 627) -->
+                  <sc-if value="{{ c.boundedDownload }}" hint-placeholder-val="{{ false }}">
+                    <div data-bounded-download="{{ c.boundedDownload.mode }}" role="region" aria-label="{{ c.boundedDownload.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.boundedDownload.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.boundedDownload.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.boundedDownload.note }}</div>
+                      <div data-bounded-download-cycle="true" onClick="{{ c.boundedDownload.cycle }}" onKeyDown="{{ c.boundedDownload.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next bounded download state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5554,6 +5563,9 @@ class Component extends DCLogic {
     // D710: profile-offline sample (mirror 626).
     // Modes: unavailable / retained / loading / retry / defects.
     profileOffline: { mode: "unavailable" },
+    // D712: bounded-download sample (mirror 627).
+    // Modes: declared / streaming / forwarding / cancel / defects.
+    boundedDownload: { mode: "declared" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8877,6 +8889,7 @@ class Component extends DCLogic {
         { icon: "clock", title: "Deadlines & storage", right: "configured, reconciled", body: "Unpack verification waits against a deadline from the timing config, not a hardcoded 8000, and a timeout clears the working state by name; GridWeb orphan reconcile removes only known non-live stores, deferring live views and leaving foreign stores untouched.", deadlineStorage: true },
         { icon: "user", title: "Profile & SLurl", right: "loading said, teleport asked", body: "An uncached own profile, while connected, shows loading from the first frame — never a pending or unavailable flash; the hub dismisses before the profile presents, and a SLurl confirm carries a localized title and never teleports without a yes.", profileSlurl: true },
         { icon: "user-x", title: "Profile offline", right: "unavailable, with the reason", body: "Opening your own profile while disconnected says unavailable with the localized reason — no spinner, no fetch attempted, never a loading flash ending in a misleading grid-timeout. Cached details stay readable, flagged as retained, and retry waits for reconnect.", profileOffline: true },
+        { icon: "download-cloud", title: "Bounded download", right: "cap said, cancel named", body: "A declared length decides the cap from headers alone; an unknown length streams against the same cap instead of hanging. Task handlers outrank session handlers, completion reaches both exactly once, and a cap refusal never reads as a user cancel.", boundedDownload: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9698,6 +9711,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Disconnected means unavailable with the reason; loading is only for a fetch that is actually running.",
           aria: "Profile offline state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D712 (mirror 627): bounded-download cap + forwarding.
+      boundedDownload: !c.boundedDownload ? null : (() => {
+        const mode = (s.boundedDownload || {}).mode || "declared";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ boundedDownload: { mode:
+          mode === "declared" ? "streaming" : mode === "streaming" ? "forwarding"
+          : mode === "forwarding" ? "cancel" : mode === "cancel" ? "defects" : "declared" } });
+        const COPY = {
+          declared: ["DECLARED SIZE · CAP DECIDED FROM HEADERS ALONE",
+            "When the response declares its length, the cap verdict comes from the headers alone, before the body streams: an over-cap download is refused up front and named as too large, never half-fetched and then blamed on the network."],
+          streaming: ["UNKNOWN SIZE · STREAMED BYTES CARRY THE CAP",
+            "No declared length — the -1 case — never hangs waiting for a number that is not coming. Bytes are counted as they stream and the same cap stops the download the moment it is crossed, with progress shown against the cap, not a made-up total."],
+          forwarding: ["FORWARDING · TASK HANDLER FIRST, COMPLETION TO BOTH",
+            "A per-task handler outranks the session handler, and a handler merely being present is not proof it implements a callback — unimplemented events take the default action. Completion reaches both, exactly once, so neither side is left waiting."],
+          cancel: ["CANCEL · WHO STOPPED IT IS SAID PLAINLY",
+            "Cancelling maps to cancelled, in those words. A cap refusal is not dressed as a user cancel, and a user cancel is not dressed as a failure — the surface says who stopped the download and why."],
+          defects: ["BOUNDED DOWNLOAD · NO HANG ON UNKNOWN LENGTH",
+            "Checking only the declared length and hanging on -1, treating handler presence as implementation, completing to one side only or twice, and letting a cap refusal read as a cancel are defects. Declared or streamed, the cap decides and says so."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Declared or streamed, the cap decides — and who stopped a download is always said plainly.",
+          aria: "Bounded download state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
