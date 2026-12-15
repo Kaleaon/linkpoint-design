@@ -1805,6 +1805,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-planet-budget-cycle="true" onClick="{{ c.planetBudget.cycle }}" onKeyDown="{{ c.planetBudget.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next planet budget state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D679: single viewport-host readout (mirror 604) -->
+                  <sc-if value="{{ c.viewportHost }}" hint-placeholder-val="{{ false }}">
+                    <div data-viewport-host="{{ c.viewportHost.mode }}" role="region" aria-label="{{ c.viewportHost.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.viewportHost.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.viewportHost.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.viewportHost.note }}</div>
+                      <div data-viewport-host-cycle="true" onClick="{{ c.viewportHost.cycle }}" onKeyDown="{{ c.viewportHost.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next viewport host state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5342,6 +5351,12 @@ class Component extends DCLogic {
     // (each cap reason distinct), unsupported (trim/pre-flight
     // notice shown, Leave always enabled).
     planetBudget: { mode: "standard" },
+    // D679: single viewport-host sample (mirror 604 / Apple #208).
+    // Modes: single (one host, backend-keyed, settings in place),
+    // recreate (backend switch, camera/FOV/selection preserved),
+    // cache (texture/cache budgets + eviction named, no flush-all),
+    // lod (histogram readout), degraded (drops/stale named).
+    viewportHost: { mode: "single" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8628,6 +8643,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Max rendered objects", right: s.prefs.maxObjects, body: "Caps simultaneous visible objects closest to the camera to prevent CPU/GPU stalls.", select: true, options: ["300", "500", "1000", "1600", "2500"].map(v => ({ label: v, value: v })), value: s.prefs.maxObjects, onChange: (v) => this.setPref("maxObjects", v) },
         { icon: "scaling", title: "Dynamic resolution scaling", body: "Automatically adjusts GPU render scale under heavy scenes to hold smooth FPS. The applied scale is shown below as measured — 1.00× is native, not scaling.", toggle: true, on: s.toggles.dynamicResolution, togglePick: () => this.toggleSetting("dynamicResolution"), renderScale: true },
         { icon: "globe", title: "Planet render budget", right: "applied", body: "The budget actually applied to the planet renderer \u2014 mesh tier, any 30 FPS cap and its reason, dynamic-resolution scale, AA/dither reductions. Unknown readings stay unknown.", planetBudget: true },
+        { icon: "monitor", title: "Viewport host", right: "one host", body: "One viewport host owns the 3D view, keyed to the active backend. Settings apply in place; recreation preserves camera, FOV and selection.", viewportHost: true },
         { icon: "download", title: "Predictive texture preloading", body: "Preloads low-res mipmaps (32\u2013128px) in the expanded frustum before objects enter view.", toggle: true, on: s.toggles.predictivePreload, togglePick: () => this.toggleSetting("predictivePreload") },
         { icon: "shapes", title: "Object & mesh detail (LOD factor)", right: s.prefs.lodFactor, body: "Matches RenderVolumeLODFactor (0.5x\u20134.0x). Higher keeps distant mesh detail; lower boosts FPS.", select: true, options: ["0.50×", "0.75×", "1.25×", "2.00×", "4.00×"].map(v => ({ label: v, value: v })), value: s.prefs.lodFactor, onChange: (v) => this.setPref("lodFactor", v) },
         { icon: "bone", title: "Hardware bone skinning (GPU)", body: "Rigged avatars & Animesh skin on GPU via mobile-compiled prim_lit_skinned.", toggle: true, on: s.toggles.gpuSkinning, togglePick: () => this.toggleSetting("gpuSkinning") },
@@ -9025,6 +9041,36 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Applied budget, cap reason and scale are reported as measured; unknown stays unknown, and Leave planet is never disabled by a budget state.",
           aria: "Planet budget state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D679 (mirror 604 / Apple #208): single viewport host.
+      // One host keyed to the active backend; settings apply in
+      // place; backend-keyed recreation snapshots and restores
+      // camera/FOV/exposure/selection; texture/cache budgets and
+      // eviction are named (never a silent flush-all); the LOD
+      // histogram is a measured readout; drops and stale terrain
+      // are named with retry, never hidden or invented over.
+      viewportHost: !c.viewportHost ? null : (() => {
+        const mode = (s.viewportHost || {}).mode || "single";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ viewportHost: { mode:
+          mode === "single" ? "recreate" : mode === "recreate" ? "cache"
+          : mode === "cache" ? "lod" : mode === "lod" ? "degraded" : "single" } });
+        const COPY = {
+          single: ["VIEWPORT HOST · ONE HOST · FILAMENT 1.81",
+            "One viewport host owns the 3D view, keyed to the active backend. Graphics settings apply in place — changing quality never spawns a second host or restarts the session."],
+          recreate: ["VIEWPORT HOST · RECREATED IN PLACE",
+            "The backend switched, so the host was recreated in place. Camera, FOV, exposure and selection were snapshotted first and restored after — the view you had is the view you keep, not a reset to defaults."],
+          cache: ["VIEWPORT HOST · TEXTURE CACHE 412 / 512 MB",
+            "Texture and cache budgets are shown as measured, with eviction state named: oldest unused entries evict first. Eviction is never a silent flush-all, and a failed allocation degrades one feature, not the scene."],
+          lod: ["VIEWPORT HOST · LOD HISTOGRAM",
+            "Mesh LOD distribution as measured: 62% high, 27% medium, 11% low. The histogram is a readout, not a target — an unknown bucket shows as unknown, never invented to fill the chart."],
+          degraded: ["VIEWPORT HOST · DEGRADED — DROPS NAMED",
+            "Two texture uploads were dropped and terrain is one revision stale; both are named here with retry, not hidden. No placeholder identity or eye position is invented while the real data reloads."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One host, backend-keyed; recreation preserves camera, FOV and selection, and cache and LOD readings are reported as measured.",
+          aria: "Viewport host state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -6529,3 +6529,46 @@ as unknown; re-queue any drift. Status at D677: contract-level
 mirrors only, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.35 Single viewport host (D679)
+
+Source: Apple PR #208 (single viewport host / Filament 1.81 live
+pipeline), mirrored at contract level in mirror cycle 604
+(Windows/macOS/Linux + iOS origin; Android LOD histogram
+flag-blocked, live wiring owed). The viewport lens: host state
+is a snapshot/restore contract — camera, FOV and exposure
+persist across recreation, so they are read back as preserved,
+never silently reset. Before D679 the design showed graphics
+quality, render scale and planet budgets, but never which host
+owned the 3D view or what a backend switch preserved.
+
+What the design now specifies, identical in both renderers
+(readout on the Settings graphics section, five states
+cyclable for review):
+
+- **One host, backend-keyed, settings in place.** A single
+  viewport host owns the 3D view, keyed to the active backend;
+  graphics settings apply in place — changing quality never
+  spawns a second host or restarts the session.
+- **Recreation preserves the view.** A backend switch recreates
+  the host in place after snapshotting camera, FOV, exposure
+  and selection, and restores them after; the readout names
+  the preservation instead of presenting a reset as normal.
+- **Budgets and LOD as measured.** Texture/cache budgets show
+  used-vs-cap with eviction state named (oldest unused first,
+  never a silent flush-all; a failed allocation degrades one
+  feature, not the scene), and the LOD histogram is a measured
+  distribution whose unknown buckets stay unknown.
+- **Degradation is named.** Dropped uploads and stale terrain
+  appear on this surface with retry; no placeholder identity
+  or eye position is invented while real data reloads.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show one backend-keyed viewport host with in-place
+settings, recreation preserving camera/FOV/selection,
+texture/cache budgets with named eviction, an LOD
+histogram/readout, and named drop/stale states; re-queue any
+drift. Status at D679: contract-level mirrors only, Android
+LOD histogram flag-blocked and live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.

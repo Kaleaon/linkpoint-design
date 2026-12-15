@@ -68,6 +68,23 @@ export default function Settings() {
       "This GPU/driver cannot run planet trim or pre-flight checks, and that notice is shown here rather than claimed elsewhere. Leave planet stays enabled, post-processing controls are disabled with this reason instead of sitting dead, and the trim registry lists every renderer — one slot never hides another."],
   };
 
+  // D679 (mirror 604 / Apple #208): single viewport-host readout —
+  // same copy as vanilla. One host, backend-keyed; recreation
+  // preserves camera/FOV/selection; budgets/LOD as measured.
+  const vhMode = (state.viewportHost || {}).mode || "single";
+  const VH_COPY = {
+    single: ["VIEWPORT HOST · ONE HOST · FILAMENT 1.81",
+      "One viewport host owns the 3D view, keyed to the active backend. Graphics settings apply in place — changing quality never spawns a second host or restarts the session."],
+    recreate: ["VIEWPORT HOST · RECREATED IN PLACE",
+      "The backend switched, so the host was recreated in place. Camera, FOV, exposure and selection were snapshotted first and restored after — the view you had is the view you keep, not a reset to defaults."],
+    cache: ["VIEWPORT HOST · TEXTURE CACHE 412 / 512 MB",
+      "Texture and cache budgets are shown as measured, with eviction state named: oldest unused entries evict first. Eviction is never a silent flush-all, and a failed allocation degrades one feature, not the scene."],
+    lod: ["VIEWPORT HOST · LOD HISTOGRAM",
+      "Mesh LOD distribution as measured: 62% high, 27% medium, 11% low. The histogram is a readout, not a target — an unknown bucket shows as unknown, never invented to fill the chart."],
+    degraded: ["VIEWPORT HOST · DEGRADED — DROPS NAMED",
+      "Two texture uploads were dropped and terrain is one revision stale; both are named here with retry, not hidden. No placeholder identity or eye position is invented while the real data reloads."],
+  };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -594,6 +611,43 @@ export default function Settings() {
                   data-planet-budget-cycle="true"
                   aria-label="Show next planet budget state"
                   onClick={() => actions.cyclePlanetBudget()}
+                  style={{
+                    minHeight: "46px", display: "flex", alignItems: "center",
+                    justifyContent: "center", border: "1px solid " + V.outv,
+                    borderRadius: V.rs, background: "transparent",
+                    font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                    color: V.ink, cursor: "pointer",
+                  }}
+                >
+                  NEXT STATE
+                </button>
+              </div>
+
+              {/* D679: single viewport-host readout, cyclable states. */}
+              <div
+                data-viewport-host={vhMode}
+                role="region"
+                aria-label={"Viewport host state: " + VH_COPY[vhMode][0] + ". " + VH_COPY[vhMode][1]}
+                style={{
+                  display: "flex", flexDirection: "column", gap: "8px",
+                  border: "1px solid " + V.outv, borderRadius: V.rs,
+                  background: V.surf2, padding: "10px", margin: "4px 0 8px",
+                }}
+              >
+                <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+                  {VH_COPY[vhMode][0]}
+                </div>
+                <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+                  {VH_COPY[vhMode][1]}
+                </div>
+                <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+                  One host, backend-keyed; recreation preserves camera, FOV and selection, and cache and LOD readings are reported as measured.
+                </div>
+                <button
+                  type="button"
+                  data-viewport-host-cycle="true"
+                  aria-label="Show next viewport host state"
+                  onClick={() => actions.cycleViewportHost()}
                   style={{
                     minHeight: "46px", display: "flex", alignItems: "center",
                     justifyContent: "center", border: "1px solid " + V.outv,

@@ -390,6 +390,15 @@ export function useAppState() {
       : pb.mode === "battery" ? "thermal" : pb.mode === "thermal" ? "pip"
       : pb.mode === "pip" ? "unsupported" : "standard" }));
   }, []);
+  // D679: single viewport-host sample (mirror 604 / Apple #208).
+  // single / recreate (camera/FOV/selection preserved) / cache
+  // (budgets + eviction named) / lod (histogram) / degraded.
+  const [viewportHost, setViewportHost] = useState({ mode: "single" });
+  const cycleViewportHost = useCallback(() => {
+    setViewportHost((vh) => ({ mode:
+      vh.mode === "single" ? "recreate" : vh.mode === "recreate" ? "cache"
+      : vh.mode === "cache" ? "lod" : vh.mode === "lod" ? "degraded" : "single" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4385,6 +4394,7 @@ export function useAppState() {
       renderScale,
       webStorage,
       planetBudget,
+      viewportHost,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4661,6 +4671,7 @@ export function useAppState() {
       cycleRenderScale,
       cycleWebStorage,
       cyclePlanetBudget,
+      cycleViewportHost,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
