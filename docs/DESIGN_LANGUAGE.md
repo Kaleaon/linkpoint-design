@@ -6447,3 +6447,44 @@ stereo-preview input guard; re-queue any drift. Status at
 D673: contract-level mirrors only, live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+### C.33 Per-grid web-storage isolation (D675)
+
+Source: Android PR #848 (per-grid WebView storage isolation),
+mirrored at contract level in mirror cycle 596 (all five shells,
+live wiring owed). The privacy-by-design lens: isolation is the
+default, erasure is scoped and stated before it happens, and a
+platform that cannot isolate says so instead of failing open.
+Before D675 the design had no web-storage surface at all — the
+Cache screen cleared asset caches but never said whose cookies
+media-on-a-prim and web panels were using.
+
+What the design now specifies, identical in both renderers
+(readout on the Cache screen, four states cyclable for review):
+
+- **The store in use is named, with counts.** `WEB STORAGE ·
+  PER-GRID STORE` names the grid and its cookie/storage size;
+  another grid's sessions never ride along, and switching grids
+  never silently purges either store.
+- **Clear-this-grid is scoped and non-destructive to the grid.**
+  It removes that grid's cookies/storage only; other grids keep
+  theirs and the grid stays in the grid list.
+- **Clear-all ≠ delete-grid.** Clear-all empties every grid's
+  web store (grid/cookie/size counts stated first) and keeps the
+  grids; deleting a grid is a separate named action that also
+  removes its saved login. The two are never one button.
+- **No per-grid store is a visible fallback, not a silent
+  shared profile.** The state reads `SHARED FALLBACK` and warns
+  cookies set on one grid may be visible on another until
+  cleared. A store that cannot be read shows as unknown, never
+  as empty.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells name the active grid's web store with counts, keep
+clear-this / clear-all / delete-grid distinct with scope stated
+before clearing, show the shared-fallback state where no
+per-grid store exists, and never purge silently on a grid
+switch; re-queue any drift. Status at D675: contract-level
+mirrors only, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

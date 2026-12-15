@@ -370,6 +370,16 @@ export function useAppState() {
       rs.mode === "native" ? "scaled" : rs.mode === "scaled" ? "unsupported"
       : rs.mode === "unsupported" ? "degraded" : "native" }));
   }, []);
+  // D675: per-grid web-storage sample (mirror 596 / Android PR
+  // #848). isolated = own store per grid; clear-this = this grid
+  // only, grid stays saved; clear-all = every store, still not
+  // delete-grid; fallback = shared profile, shown openly.
+  const [webStorage, setWebStorage] = useState({ mode: "isolated" });
+  const cycleWebStorage = useCallback(() => {
+    setWebStorage((ws) => ({ mode:
+      ws.mode === "isolated" ? "clear-this" : ws.mode === "clear-this" ? "clear-all"
+      : ws.mode === "clear-all" ? "fallback" : "isolated" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4363,6 +4373,7 @@ export function useAppState() {
       touchSurface,
       notecardEditor,
       renderScale,
+      webStorage,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4637,6 +4648,7 @@ export function useAppState() {
       cycleTouchSurface,
       cycleNotecardEditor,
       cycleRenderScale,
+      cycleWebStorage,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

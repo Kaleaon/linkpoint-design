@@ -19,6 +19,21 @@ export default function Cache() {
     vfs: 12,
   });
 
+  // D675 (mirror 596 / Android PR #848): per-grid web-storage
+  // readout — same copy as vanilla. Clear-this, clear-all and
+  // delete-grid stay distinct; shared fallback is shown openly.
+  const wsMode = (state.webStorage || {}).mode || "isolated";
+  const WS_COPY = {
+    isolated: ["WEB STORAGE · PER-GRID STORE",
+      "Media-on-a-prim and web panels for Agni use Agni's own cookie + local-storage store (14 cookies · 2.1 MB). Another grid's sessions never ride along, and switching grids never silently purges either store."],
+    "clear-this": ["CLEAR THIS GRID ONLY",
+      "Removes Agni's 14 cookies and 2.1 MB of web storage. Other grids keep theirs, and Agni stays in your grid list — clearing storage is not deleting the grid."],
+    "clear-all": ["CLEAR ALL GRIDS ≠ DELETE GRID",
+      "Clear-all empties every grid's web store (3 grids · 41 cookies · 5.8 MB) and keeps the grids themselves. Deleting a grid is a separate, named action that also removes its saved login — the two are never one button."],
+    fallback: ["NO PER-GRID STORE · SHARED FALLBACK",
+      "This platform offers no per-grid web store, so web panels share one profile. That is shown here, not hidden: cookies set on one grid may be visible on another until you clear them."],
+  };
+
   const totalUsed = Object.values(cacheUsage).reduce((a, b) => a + b, 0);
   const cacheLimit = state.prefs?.cacheLimit || 512;
   const ratio = Math.min(1, totalUsed / cacheLimit);
@@ -315,6 +330,43 @@ export default function Cache() {
             </KInteractive>
           </div>
         ))}
+      </div>
+
+      {/* D675: per-grid web-storage readout, cyclable states. */}
+      <div
+        data-web-storage={wsMode}
+        role="region"
+        aria-label={"Web storage state: " + WS_COPY[wsMode][0] + ". " + WS_COPY[wsMode][1]}
+        style={{
+          display: "flex", flexDirection: "column", gap: "8px",
+          border: "1px solid " + V.outv, borderRadius: V.rs,
+          background: V.surf2, padding: "10px",
+        }}
+      >
+        <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+          {WS_COPY[wsMode][0]}
+        </div>
+        <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+          {WS_COPY[wsMode][1]}
+        </div>
+        <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+          Scope and counts are stated before anything is cleared; a store that cannot be read shows as unknown, never as empty.
+        </div>
+        <button
+          type="button"
+          data-web-storage-cycle="true"
+          aria-label="Show next web storage state"
+          onClick={() => actions.cycleWebStorage()}
+          style={{
+            minHeight: "46px", display: "flex", alignItems: "center",
+            justifyContent: "center", border: "1px solid " + V.outv,
+            borderRadius: V.rs, background: "transparent",
+            font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+            color: V.ink, cursor: "pointer",
+          }}
+        >
+          NEXT STATE
+        </button>
       </div>
     </div>
   );
