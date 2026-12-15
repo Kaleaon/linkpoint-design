@@ -1423,6 +1423,73 @@ export default function World3D() {
         );
       })()}
 
+      {/* D673 (mirror 595 / Android PR #842): unified HUD. One
+          transform serves render, pick, a11y and hovertext; the
+          authored seat/scale are kept — never auto-fitted,
+          recentred, or collapsed to origin. Seat right
+          top:384px, below TOUCH SURFACE (top:216). */}
+      {(() => {
+        const mode = (state.unifiedHud || {}).mode || "native";
+        const next = mode === "native" ? "offscreen" : mode === "offscreen" ? "snapshot"
+          : mode === "snapshot" ? "stereo" : "native";
+        const copy = {
+          native: ["UNIFIED HUD \u00b7 NATIVE SCALE",
+            "1m = viewport height \u00b7 authored size/position kept, no auto-fit \u00b7 user scale 1.00\u00d7 (0.05\u201310) \u00b7 animated texture isolated per prim \u00b7 hovertext projected, front-most only"],
+          offscreen: ["UNIFIED HUD \u00b7 OFFSCREEN \u2014 RECOVER",
+            "Authored seat is off-viewport and stays as authored \u2014 pan, edit, or user-scale to recover; nothing recentres it for you."],
+          snapshot: ["UNIFIED HUD \u00b7 SNAPSHOT SUPPRESSED",
+            "Hidden from the snapshot as one atomic state, named here \u2014 never a silent no-op. Restore returns only HUDs that were active; detached ones stay detached."],
+          stereo: ["UNIFIED HUD \u00b7 STEREO INPUT GUARDED",
+            "Stereo preview: HUD tap/grab is guarded so a preview eye cannot steal input \u2014 exit stereo to interact. A non-finite transform is rejected, never collapsed to origin."],
+        }[mode];
+        const cycle = () => {
+          actions.cycleUnifiedHud();
+          actions.notify("Unified HUD: " + next + " state");
+        };
+        return (
+          <div
+            data-unified-hud={mode}
+            role="region"
+            aria-label={copy[0] + ". " + copy[1]}
+            style={{
+              position: "absolute", boxSizing: "border-box", right: "12px", top: "384px", zIndex: 8,
+              width: "min(200px, calc(100% - 178px))", display: "flex",
+              flexDirection: "column", gap: "8px", padding: "8px",
+              borderRadius: V.rs, background: V.surf,
+              border: "1px solid " + (mode === "native" ? V.pri : V.warn), color: V.ink,
+            }}
+          >
+            <div role="status" style={{ minWidth: 0 }}>
+              <div style={{ font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em" }}>
+                {copy[0]}
+              </div>
+              <div style={{ font: "400 10px/1.45 var(--font,'JetBrains Mono')", color: V.ink2 }}>
+                {copy[1]}
+              </div>
+            </div>
+            <div
+              data-unified-hud-cycle="true"
+              onClick={cycle}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycle(); }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={"Show unified HUD " + next + " state"}
+              style={{
+                minHeight: "44px", display: "flex", alignItems: "center",
+                justifyContent: "center", padding: "0 10px", borderRadius: V.rs,
+                background: V.surf2, border: "1px solid " + V.pri, color: V.ink,
+                cursor: "pointer", font: "700 9px/1.3 var(--font,'JetBrains Mono')",
+                letterSpacing: ".06em", textAlign: "center",
+              }}
+            >
+              {"REVIEW " + next.toUpperCase()}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* D651: the AO docked detent host (mirror 569/573) — AO is a
           docked viewport tool, not a modal sheet: peek / compact /
           expanded detents, handle + dots + chevron in sync, scene

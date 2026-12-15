@@ -370,6 +370,17 @@ export function useAppState() {
       rs.mode === "native" ? "scaled" : rs.mode === "scaled" ? "unsupported"
       : rs.mode === "unsupported" ? "degraded" : "native" }));
   }, []);
+  // D673: unified-HUD sample (mirror 595 / Android PR #842).
+  // native = 1m = viewport height, authored seat/scale, no
+  // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
+  // snapshot = suppression named, no resurrection; stereo =
+  // tap/grab guarded in preview.
+  const [unifiedHud, setUnifiedHud] = useState({ mode: "native" });
+  const cycleUnifiedHud = useCallback(() => {
+    setUnifiedHud((uh) => ({ mode:
+      uh.mode === "native" ? "offscreen" : uh.mode === "offscreen" ? "snapshot"
+      : uh.mode === "snapshot" ? "stereo" : "native" }));
+  }, []);
   // D262: the POSER panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under POSER_PANEL.id, the
   // avatar starts frozen in the Stand Neutral pose.
@@ -4352,6 +4363,7 @@ export function useAppState() {
       touchSurface,
       notecardEditor,
       renderScale,
+      unifiedHud,
       poserPanelOpen,
       poserFrozen,
       poserActivePose,
@@ -4625,6 +4637,7 @@ export function useAppState() {
       cycleTouchSurface,
       cycleNotecardEditor,
       cycleRenderScale,
+      cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
       applyPoserPose,

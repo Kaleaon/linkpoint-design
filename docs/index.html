@@ -887,6 +887,17 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                 <div data-touch-cycle="true" onClick="{{ touchSurface.cycle }}" onKeyDown="{{ touchSurface.cycleKeyDown }}" role="button" tabindex="0" aria-label="{{ touchSurface.actionLabel }}" style="{{ touchSurface.actionStyle }}">{{ touchSurface.action }}</div>
               </div>
 
+              <!-- D673: unified-HUD readout (mirror 595) — authored
+                   seat/scale kept, offscreen recovery named, snapshot
+                   suppression and stereo guard stated, never silent. -->
+              <div data-unified-hud="{{ unifiedHud.mode }}" style="{{ unifiedHud.style }}" role="region" aria-label="{{ unifiedHud.aria }}">
+                <div role="status" style="min-width:0">
+                  <div style="font:700 9px/1.3 var(--font,'JetBrains Mono');letter-spacing:.06em">{{ unifiedHud.title }}</div>
+                  <div style="font:400 10px/1.45 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ unifiedHud.detail }}</div>
+                </div>
+                <div data-unified-hud-cycle="true" onClick="{{ unifiedHud.cycle }}" onKeyDown="{{ unifiedHud.cycleKeyDown }}" role="button" tabindex="0" aria-label="{{ unifiedHud.actionLabel }}" style="{{ unifiedHud.actionStyle }}">{{ unifiedHud.action }}</div>
+              </div>
+
               <!-- D651: the AO docked detent host (mirror 569/573) — AO is
                    a docked viewport tool, not a modal sheet: peek /
                    compact / expanded detents, handle + dots + chevron in
@@ -5302,6 +5313,12 @@ class Component extends DCLogic {
     // offscreen target), degraded (bloom target failed, scene
     // keeps rendering, not latched broken).
     renderScale: { mode: "native" },
+    // D673: unified-HUD sample (mirror 595 / Android PR #842).
+    // Modes: native (1m = viewport height, authored seat/scale,
+    // no auto-fit), offscreen (authored seat kept, recover by
+    // pan/edit/user-scale), snapshot (suppression named, restore
+    // never resurrects detached), stereo (tap/grab guarded).
+    unifiedHud: { mode: "native" },
     // D262: the POSER panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under POSER_PANEL.id, the
     // avatar starts frozen in the Stand Neutral pose.
@@ -10120,6 +10137,43 @@ class Component extends DCLogic {
         border: "1px solid " + V.pri, color: V.ink, cursor: "pointer",
         font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em", textAlign: "center" },
     };
+    // D673 (mirror 595 / Android PR #842): unified HUD. One
+    // transform serves render, pick, a11y and hovertext; the
+    // authored seat and scale are the signature — never silently
+    // auto-fitted, recentred, or collapsed to origin. Seat right
+    // top:384px, below TOUCH SURFACE (top:216).
+    const uhMode = (s.unifiedHud || {}).mode || "native";
+    const uhNext = uhMode === "native" ? "offscreen" : uhMode === "offscreen" ? "snapshot"
+      : uhMode === "snapshot" ? "stereo" : "native";
+    const uhCopy = {
+      native: ["UNIFIED HUD \u00b7 NATIVE SCALE",
+        "1m = viewport height \u00b7 authored size/position kept, no auto-fit \u00b7 user scale 1.00\u00d7 (0.05\u201310) \u00b7 animated texture isolated per prim \u00b7 hovertext projected, front-most only"],
+      offscreen: ["UNIFIED HUD \u00b7 OFFSCREEN \u2014 RECOVER",
+        "Authored seat is off-viewport and stays as authored \u2014 pan, edit, or user-scale to recover; nothing recentres it for you."],
+      snapshot: ["UNIFIED HUD \u00b7 SNAPSHOT SUPPRESSED",
+        "Hidden from the snapshot as one atomic state, named here \u2014 never a silent no-op. Restore returns only HUDs that were active; detached ones stay detached."],
+      stereo: ["UNIFIED HUD \u00b7 STEREO INPUT GUARDED",
+        "Stereo preview: HUD tap/grab is guarded so a preview eye cannot steal input \u2014 exit stereo to interact. A non-finite transform is rejected, never collapsed to origin."],
+    }[uhMode];
+    const unifiedHud = {
+      mode: uhMode,
+      title: uhCopy[0],
+      detail: uhCopy[1],
+      aria: uhCopy[0] + ". " + uhCopy[1],
+      action: "REVIEW " + uhNext.toUpperCase(),
+      actionLabel: "Show unified HUD " + uhNext + " state",
+      cycle: () => { this.setState({ unifiedHud: { mode: uhNext } });
+        this.notify("Unified HUD: " + uhNext + " state"); },
+      cycleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); unifiedHud.cycle(); } },
+      style: { position: "absolute", boxSizing: "border-box", right: "12px", top: "384px", zIndex: 8,
+        width: "min(200px, calc(100% - 178px))", display: "flex", flexDirection: "column", gap: "8px",
+        padding: "8px", borderRadius: V.rs, background: V.surf,
+        border: "1px solid " + (uhMode === "native" ? V.pri : V.warn), color: V.ink },
+      actionStyle: { minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "0 10px", borderRadius: V.rs, background: V.surf2,
+        border: "1px solid " + V.pri, color: V.ink, cursor: "pointer",
+        font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em", textAlign: "center" },
+    };
     // D670 (mirror 593 / Android PR #806): notecard embedded-items
     // editor strip on Inventory. The embedded count is always
     // explicit text (never hidden by coercion to 0); edit promises
@@ -11806,7 +11860,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, touchSurface, notecardEditor, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, touchSurface, unifiedHud, notecardEditor, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       hudScale: s.hudScale, hudPad: s.hudPad,
       hudScaleLabel: s.hudScale.toFixed(2) + "\u00d7",

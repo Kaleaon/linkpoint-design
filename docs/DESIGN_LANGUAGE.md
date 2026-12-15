@@ -6398,3 +6398,52 @@ floor; re-queue any drift. Status at D671: contract-level
 mirrors only, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.32 Unified HUD — authored seat, named states (D673)
+
+Source: Android PR #842 (unified HUD presentation, native SL
+root transforms), mirrored at contract level in mirror cycle
+595 (all five shells, live wiring owed; unshipped — the
+v2.0.0.575 build predates it). The interface-design lens: the
+signature of a worn HUD is its authored seat — where its maker
+put it, at the size its maker chose. A viewer that silently
+auto-fits or recentres it has redesigned someone else's
+interface without saying so. Before D673 the design's HUD
+panels had seats and drag, but no stated native-scale rule and
+no named offscreen, snapshot, or stereo states.
+
+What the design now specifies, identical in both renderers
+(readout on the 3D view below TOUCH SURFACE, four states
+cyclable for review):
+
+- **Native scale, authored transform preserved.** 1 m equals
+  the full viewport height; `llSetPos` / `llSetScale` values
+  are honoured without bounds-normalisation, and the only
+  scaling is the user's own (0.05–10, shown as a value). One
+  transform serves render, picking, accessibility and
+  hovertext, so what is announced is what is touched.
+  Animated HUD textures are isolated per prim; hovertext is
+  projected and front-most only.
+- **Offscreen is a recoverable state, not a correction.** A
+  HUD authored partly or wholly off-viewport keeps its seat;
+  the surface names the state and offers pan, edit, and
+  user-scale as the way back. Nothing recentres it silently.
+- **Snapshot suppression is named and atomic.** Hiding HUDs
+  from a snapshot is one stated state, never a silent no-op;
+  restoring returns only HUDs that were active — it never
+  invents an active HUD or resurrects a detached one, and
+  edit mode survives the round trip.
+- **Stereo preview guards input.** In stereo preview, HUD
+  tap/grab is guarded so a preview eye cannot steal input;
+  the state says to exit stereo to interact. A non-finite
+  transform is rejected outright, never collapsed to origin.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells keep native-scale authored size/position with no
+auto-fit, offscreen recovery via pan/edit/user-scale,
+animated HUD textures, projected front-most hovertext,
+named snapshot suppression with faithful restore, and the
+stereo-preview input guard; re-queue any drift. Status at
+D673: contract-level mirrors only, live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.
