@@ -1868,6 +1868,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-profile-contacts-cycle="true" onClick="{{ c.profileContacts.cycle }}" onKeyDown="{{ c.profileContacts.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next profile and contacts state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D691: staged-Filament readout (mirror 614, Apple #216) -->
+                  <sc-if value="{{ c.stagedEngine }}" hint-placeholder-val="{{ false }}">
+                    <div data-staged-engine="{{ c.stagedEngine.mode }}" role="region" aria-label="{{ c.stagedEngine.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.stagedEngine.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.stagedEngine.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.stagedEngine.note }}</div>
+                      <div data-staged-engine-cycle="true" onClick="{{ c.stagedEngine.cycle }}" onKeyDown="{{ c.stagedEngine.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next staged engine state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5434,6 +5443,9 @@ class Component extends DCLogic {
     // D689: profile/contacts sample (mirror 613, Apple #207).
     // Modes: profile / contacts / ambiguous / textbox / verbs.
     profileContacts: { mode: "profile" },
+    // D691: staged-engine sample (mirror 614, Apple #216).
+    // Modes: stable / optin / effects / lod / defects.
+    stagedEngine: { mode: "stable" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8747,6 +8759,7 @@ class Component extends DCLogic {
         { icon: "hammer", title: "World tools", right: "capability-gated", body: "A world tool enables only when every capability it needs is granted; otherwise it stays read-only with the missing capability named.", worldTools: true },
         { icon: "zap", title: "Teleport failure", right: "classified", body: "A failed teleport shows a plain, localized reason with what to try next; expected refusals are not auto-reported, unexpected failures are, and a raw server token is never the explanation.", teleportFailure: true },
         { icon: "users", title: "Profile & contacts", right: "honest states", body: "Profiles and contacts never invent what they do not know: unknown presence is not Offline, names never merge alone, and a text-box reply leaves the queue only when sent.", profileContacts: true },
+        { icon: "box", title: "Viewport engine", right: "staged opt-in", body: "The stable renderer stays the default and the experimental engine is a persisted opt-in you can actually reach — flipping it names the remount first, and the fallback is always named.", stagedEngine: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9321,6 +9334,33 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Nothing invented, nothing merged on a name, nothing sent until it is sent.",
           aria: "Profile and contacts state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D691 (mirror 614, Apple #216): staged Filament migration.
+      // Stable default, reachable persisted opt-in naming its
+      // remount, one typed effects control preserving fine params,
+      // honest LOD buckets, no silent coercion or invented eye.
+      stagedEngine: !c.stagedEngine ? null : (() => {
+        const mode = (s.stagedEngine || {}).mode || "stable";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ stagedEngine: { mode:
+          mode === "stable" ? "optin" : mode === "optin" ? "effects"
+          : mode === "effects" ? "lod" : mode === "lod" ? "defects" : "stable" } });
+        const COPY = {
+          stable: ["ENGINE · STABLE BY DEFAULT",
+            "The shipped renderer stays the default. The experimental Filament engine is an opt-in, persisted across restarts, never silently promoted — and if it cannot start, the fallback renderer is named, not hidden behind a black frame."],
+          optin: ["ENGINE · OPT-IN THAT REACHES",
+            "The experimental toggle is reachable from settings and says what flipping it does before you flip it: the viewport remounts, the scene reloads. A read-only or dead configure path is never presented as a working switch."],
+          effects: ["EFFECTS · ONE TYPED CONTROL",
+            "SSAO, anti-aliasing and screen-space reflections move as one typed control, so a preset cannot half-apply. Changing the combined setting preserves your fine-tuned parameters instead of discarding them in silence."],
+          lod: ["LOD HISTOGRAM · HONEST BUCKETS",
+            "The level-of-detail histogram counts world geometry only — avatars and HUD attachments are excluded and say so. Anything unclassifiable lands in a named invalid/unknown bucket, never quietly folded into a real level."],
+          defects: ["ENGINE · NO INVENTED EYE",
+            "An invalid engine value is rejected or its coercion is named; it never becomes a different setting behind your back. The camera eye is measured, never fabricated to make a frame render."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Stable stays default, experimental stays reachable, and nothing coerces in silence.",
+          aria: "Staged engine state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

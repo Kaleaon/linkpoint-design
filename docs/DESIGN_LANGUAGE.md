@@ -6808,3 +6808,47 @@ mirrors only, live profile/friend/mute/teleport feeds and the
 Android contacts merger still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.41 Staged viewport engine (D691)
+
+Source: mirror cycle 614 — Apple #216 staged Filament
+migration delta, contract-level on Windows (local), macOS and
+Linux with iOS as origin and Android on the LOD-histogram
+catch-up; no all-five live parity yet. The readout sits in
+Settings → CONTROLS in both renderers, five states, cyclable
+for review. Engine-settings rule applied (skill:
+engine-settings): a setting names whether it applies now or
+needs a remount/restart, and read-only or dead configure paths
+are never presented as working switches; its Unreal cvar
+machinery is set aside.
+
+- **Stable by default.** The shipped renderer stays the
+  default; the experimental engine is a persisted opt-in,
+  never silently promoted. If it cannot start, the fallback
+  renderer is named, not hidden behind a black frame.
+- **Opt-in that reaches.** The toggle is reachable from
+  settings and names its effect before it is flipped — the
+  viewport remounts, the scene reloads. An unreachable opt-in
+  or a dead configure API is a defect, not a feature.
+- **One typed effects control.** SSAO, anti-aliasing and
+  screen-space reflections move together as one typed control
+  so a preset cannot half-apply; changing it preserves
+  fine-tuned parameters instead of discarding them silently.
+- **Honest LOD buckets.** The level-of-detail histogram
+  counts world geometry only — avatars and HUD attachments
+  are excluded and say so. Unclassifiable entries land in a
+  named invalid/unknown bucket, never folded into a real
+  level.
+- **No invented eye.** Invalid engine values are rejected or
+  their coercion is named; the camera eye is measured, never
+  fabricated to make a frame render.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show stable-default with a reachable persisted opt-in
+naming its remount and its fallback, the combined
+SSAO/AA/SSR control preserving fine parameters, and the LOD
+histogram excluding avatar+HUD with a named invalid/unknown
+bucket; re-queue any drift. Status at D691: contract-level
+mirrors only, Android LOD catch-up and live engine switching
+still owed — adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android run.

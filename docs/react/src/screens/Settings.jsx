@@ -186,6 +186,22 @@ export default function Settings() {
             "Friend, teleport and mute actions show pending until the grid confirms — dispatched is not acknowledged, and nothing mutates optimistically as if it had succeeded. Every label is localized, never hardcoded English."],
         };
 
+  // D691 (mirror 614, Apple #216): staged-engine readout —
+  // same copy as vanilla.
+  const seMode = (state.stagedEngine || {}).mode || "stable";
+  const SE_COPY = {
+          stable: ["ENGINE · STABLE BY DEFAULT",
+            "The shipped renderer stays the default. The experimental Filament engine is an opt-in, persisted across restarts, never silently promoted — and if it cannot start, the fallback renderer is named, not hidden behind a black frame."],
+          optin: ["ENGINE · OPT-IN THAT REACHES",
+            "The experimental toggle is reachable from settings and says what flipping it does before you flip it: the viewport remounts, the scene reloads. A read-only or dead configure path is never presented as a working switch."],
+          effects: ["EFFECTS · ONE TYPED CONTROL",
+            "SSAO, anti-aliasing and screen-space reflections move as one typed control, so a preset cannot half-apply. Changing the combined setting preserves your fine-tuned parameters instead of discarding them in silence."],
+          lod: ["LOD HISTOGRAM · HONEST BUCKETS",
+            "The level-of-detail histogram counts world geometry only — avatars and HUD attachments are excluded and say so. Anything unclassifiable lands in a named invalid/unknown bucket, never quietly folded into a real level."],
+          defects: ["ENGINE · NO INVENTED EYE",
+            "An invalid engine value is rejected or its coercion is named; it never becomes a different setting behind your back. The camera eye is measured, never fabricated to make a frame render."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1153,6 +1169,42 @@ export default function Settings() {
               data-profile-contacts-cycle="true"
               aria-label="Show next profile and contacts state"
               onClick={() => actions.cycleProfileContacts()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D691: staged-engine readout, cyclable states. */}
+          <div
+            data-staged-engine={seMode}
+            role="region"
+            aria-label={"Staged engine state: " + SE_COPY[seMode][0] + ". " + SE_COPY[seMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SE_COPY[seMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SE_COPY[seMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Stable stays default, experimental stays reachable, and nothing coerces in silence.
+            </div>
+            <button
+              type="button"
+              data-staged-engine-cycle="true"
+              aria-label="Show next staged engine state"
+              onClick={() => actions.cycleStagedEngine()}
               style={{
                 minHeight: "46px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
