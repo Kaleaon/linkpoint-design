@@ -6896,6 +6896,31 @@ and live wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for
 Joe's PC/Android run.
 
+Adoption verified at D699 against mirror cycle 620, which
+took this contract as its target: iOS landed and pushed
+(equal-value guards, logout reset of the auto-reconnect
+triple), macOS landed and pushed (@Observable batch 6,
+account now tracked, ~73 stores remain), Linux landed and
+pushed (controller-owned busy/login-error with an attempt
+generation, so a late completion cannot resurrect state
+after logout), Windows landed locally only (busy/error,
+logout, lifecycle and focus-presentation; not pushed, not
+verified on Windows), and Android is catch-up spec only —
+login busy/error reset and no ignored-but-read field
+verified, but lifecycle collection (926 collectAsState, 0
+lifecycle-aware), 21 unnamed replay=0 one-shot losses, and
+identity held in three stores not cleared on logout remain
+the named gaps. Source-of-truth classification: this
+appendix is the canonical contract, the shells above are
+its adapters at different depths, and Android's three
+identity stores are the competing copies to retire — the
+illegal state is a second writable copy disagreeing with
+the owner, and prose here does not enforce it; each
+shell's guards and tests do. No all-five live parity, no
+build shipped with this verification, adoption remains
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.
+
 ### C.43 Voice reconnect cue and identity refresh (D695)
 
 Source: mirror cycles 617/618 — queued parity landed on
