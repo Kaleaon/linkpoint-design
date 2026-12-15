@@ -6938,3 +6938,46 @@ re-queue any drift. Status at D695: contract-level mirrors
 only, Android lifecycle work and live wiring still owed —
 adoption is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+### C.44 Unpack rez distance and done summary (D697)
+
+Source: mirror cycle 619 — Apple 4c632414 (test-only
+WorldTools unpack) set the contract: rez carries item,
+measured distance, and a completion callback; done carries
+item name and summary, with summary counts verified.
+Windows landed it locally, Linux pushed rez-distance and
+unpack-count fixes, Android verified the done contract with
+a SafeUnpack / summary-policy gap queued. The readout sits
+in Settings → CONTROLS in both renderers, five states,
+cyclable for review. Feedback rule applied (skill:
+feedback-loop-states-and-latency): every state is visible,
+pending past a few seconds carries count and status text,
+success stays put to be read, error is in place and
+actionable.
+
+- **Distance travels.** Item, measured rez distance, and
+  completion travel together; the distance shown is the
+  distance used — never dropped, guessed, or defaulted
+  when the real value is missing.
+- **Pending says how far.** While items rez, count and
+  status text replace a bare spinner, and the trigger
+  stays disabled against a duplicate unpack.
+- **Done is verified.** Completion names the item and a
+  summary counted from what actually rezzed, held in place
+  to be read — not a blink, not copied from the request.
+- **Partial is not success.** Missed items are counted and
+  named in place with a next step; a partial never wears
+  the success state or a generic error.
+- **Defects, not patterns.** A dropped rez distance, a
+  count that disagrees with the objects in world, and a
+  silent partial are defects to re-queue on sight.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells carry rez distance through the request, show
+count-and-status pending with a disabled trigger, and
+finish with item name plus verified-count summary (partial
+named, never success-styled); re-queue any drift. Status
+at D697: contract parity Windows-local / Linux, Android
+summary-policy gap queued, live wiring still owed —
+adoption is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.

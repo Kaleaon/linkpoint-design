@@ -234,6 +234,21 @@ export default function Settings() {
             "A stale account header from an untracked account field, a silent session replacement leaving bound UI stale, triplicated opt-in copies, and a discarded selection result with invented detail text are defects. One writable owner, others reflect; what the screen shows is what was selected."],
         };
 
+  // D697 (mirror 619): unpack readout — same copy as vanilla.
+  const urMode = (state.unpackRez || {}).mode || "rez";
+  const UR_COPY = {
+          rez: ["UNPACK · DISTANCE BEFORE REZ",
+            "Rezzing from a box carries its measured distance with the request — item, distance, and a completion callback travel together. The distance shown is the distance used; it is never dropped, rounded into a guess, or replaced by a default when the real value is missing."],
+          progress: ["UNPACK · PROGRESS, NOT A SPINNER ALONE",
+            "While items rez, the pending state says how far it has got — count and status text, not a bare spinner — and the trigger stays disabled so a second press cannot start a duplicate unpack. Past a few seconds the count is the feedback; silence reads as a hang."],
+          done: ["UNPACK · DONE NAMES ITEM AND COUNT",
+            "Completion arrives as two things together: the item name and a summary whose counts are verified against what actually rezzed. The done state stays put to be read — no blink-and-miss confirmation, and no summary written from what was requested instead of what landed."],
+          partial: ["UNPACK · PARTIAL SAYS WHAT MISSED",
+            "When some items do not rez, the summary says so in place: how many landed, how many missed, and what to do next. A partial unpack never wears the success state, and the failure is named with the item, not buried in a generic error."],
+          defects: ["UNPACK · NO INVENTED SUMMARY",
+            "A dropped rez distance, an unpack count that does not match the objects in world, a summary copied from the request, and a silent partial are defects. What the done line claims is what was verified — anything else gets re-queued, not explained away."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1309,6 +1324,42 @@ export default function Settings() {
               data-voice-identity-cycle="true"
               aria-label="Show next voice and identity state"
               onClick={() => actions.cycleVoiceIdentity()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D697: unpack readout, cyclable states. */}
+          <div
+            data-unpack-rez={urMode}
+            role="region"
+            aria-label={"Unpack state: " + UR_COPY[urMode][0] + ". " + UR_COPY[urMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UR_COPY[urMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UR_COPY[urMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Distance travels with the rez; the done line counts only what verified.
+            </div>
+            <button
+              type="button"
+              data-unpack-rez-cycle="true"
+              aria-label="Show next unpack state"
+              onClick={() => actions.cycleUnpackRez()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
