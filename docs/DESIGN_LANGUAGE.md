@@ -7348,3 +7348,50 @@ landed, Android delta spec'd, Windows audit queued
 flag-blocked, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+
+### C.52 GridWeb startup orphan sweep (D714)
+
+Source: mirror cycle 628 — Android's GridWeb
+startup orphan sweep was spec'd apply-ready
+(ViewerHost init wiring after the custom-grids
+load, alias sanitization, an unsupported backend
+must not purge the default), Windows' disconnected-
+profile delta queued flag-blocked, iOS landed the
+declaredLength identity-only rule, mac @Observable
+batch 11 and the Linux Filament handle lifecycle
+landed as fallback. The readout sits in Settings
+→ CONTROLS in both renderers, five states, cyclable
+for review. Accessibility rule applied (skill:
+ui-a11y — semantics before ARIA, 44px+ targets,
+nothing by colour alone): the state is a named
+status region, the cycle control is a real 48px
+button with a visible label, and every verdict is
+carried in words.
+
+- **Load before sweeping.** The custom-grid list
+  loads first; no store is judged an orphan against
+  an empty or half-read list.
+- **Only known orphans go.** Known non-live stores
+  are removed and named; live views defer and
+  foreign stores stay untouched.
+- **Aliases cleaned first.** Sanitized aliases are
+  what matching sees, so spelling variants neither
+  orphan a live grid nor collide two grids.
+- **Default survives unsupported.** An unsupported
+  backend keeps the default grid, labelled
+  unsupported — capability is not deletion.
+- **Defects, not patterns.** Sweep-before-load,
+  raw-alias matching, purging the default, and
+  silent removal are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells wire the sweep after the custom-grid
+load, sanitize aliases before matching, keep the
+default on unsupported backends, and name removals;
+re-queue any drift. Status at D714: Android spec
+apply-ready, iOS/mac/Linux fallback landed, Windows
+queued flag-blocked, live wiring still owed —
+adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android
+run.

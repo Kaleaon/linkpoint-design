@@ -354,6 +354,21 @@ export default function Settings() {
             "Checking only the declared length and hanging on -1, treating handler presence as implementation, completing to one side only or twice, and letting a cap refusal read as a cancel are defects. Declared or streamed, the cap decides and says so."],
         };
 
+  // D714 (mirror 628): grid-sweep readout — same copy as vanilla.
+  const gsMode = (state.gridSweep || {}).mode || "ordered";
+  const GS_COPY = {
+          ordered: ["STARTUP ORDER · CUSTOM GRIDS LOAD BEFORE ANY SWEEP",
+            "The orphan sweep runs only after the custom-grid list has loaded, so a store is never judged against an empty list. Until that load finishes nothing is removed, and the surface says it is still reading your grids."],
+          orphan: ["ORPHANS · ONLY KNOWN, NON-LIVE STORES GO",
+            "A store is swept only when it is a known GridWeb store and no live grid claims it. Live views are deferred, foreign stores are left untouched, and every removal is counted and named rather than silent."],
+          aliases: ["ALIASES · NAMES ARE CLEANED BEFORE THEY ARE MATCHED",
+            "Grid aliases are sanitized before matching, so a case or punctuation variant of a live grid is recognised as that grid — never orphaned by spelling, and never allowed to collide with a different grid."],
+          default: ["DEFAULT GRID · UNSUPPORTED NEVER MEANS DELETED",
+            "When a backend is unsupported the default grid is kept and named unsupported. Lack of support is a capability verdict, not permission to purge the grid the person falls back to."],
+          defects: ["GRID SWEEP · NOTHING VANISHES WITHOUT A REASON",
+            "Sweeping before the custom grids load, matching raw unsanitized aliases, purging the default on an unsupported backend, and removing stores silently are defects. Load first, then sweep — and say what went."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1717,6 +1732,42 @@ export default function Settings() {
               data-bounded-download-cycle="true"
               aria-label="Show next bounded download state"
               onClick={() => actions.cycleBoundedDownload()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D714: grid-sweep readout, cyclable states. */}
+          <div
+            data-grid-sweep={gsMode}
+            role="region"
+            aria-label={"Grid sweep state: " + GS_COPY[gsMode][0] + ". " + GS_COPY[gsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GS_COPY[gsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GS_COPY[gsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Load first, match cleaned names, keep the default — a sweep explains every removal it makes.
+            </div>
+            <button
+              type="button"
+              data-grid-sweep-cycle="true"
+              aria-label="Show next grid sweep state"
+              onClick={() => actions.cycleGridSweep()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

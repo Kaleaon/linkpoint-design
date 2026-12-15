@@ -535,6 +535,14 @@ export function useAppState() {
       bd.mode === "declared" ? "streaming" : bd.mode === "streaming" ? "forwarding"
       : bd.mode === "forwarding" ? "cancel" : bd.mode === "cancel" ? "defects" : "declared" }));
   }, []);
+  // D714: grid-sweep sample (mirror 628).
+  // ordered / orphan / aliases / default / defects.
+  const [gridSweep, setGridSweep] = useState({ mode: "ordered" });
+  const cycleGridSweep = useCallback(() => {
+    setGridSweep((gs) => ({ mode:
+      gs.mode === "ordered" ? "orphan" : gs.mode === "orphan" ? "aliases"
+      : gs.mode === "aliases" ? "default" : gs.mode === "default" ? "defects" : "ordered" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4548,6 +4556,7 @@ export function useAppState() {
       profileSlurl,
       profileOffline,
       boundedDownload,
+      gridSweep,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4842,6 +4851,7 @@ export function useAppState() {
       cycleProfileSlurl,
       cycleProfileOffline,
       cycleBoundedDownload,
+      cycleGridSweep,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
