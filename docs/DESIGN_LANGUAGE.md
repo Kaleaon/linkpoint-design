@@ -6313,3 +6313,43 @@ and guard inverse-scale; re-queue any drift. Status at D668:
 contract-level mirrors only, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+### C.30 Notecard embedded items (D670)
+
+Source: Android PR #806 (LLEmbeddedItems preservation), mirrored at
+contract level in mirror cycle 593 (all five shells, live wiring
+owed). The form-state lens: an invalid form state must say so in
+place (`role="alert"`, `aria-invalid`, described-by note) and the
+submit control must show its blocked state rather than silently
+doing a different, destructive thing. Before D670 the design had
+no notecard editor surface at all, so nothing stopped a shell
+from stripping embedded items on save without a word.
+
+What the design now specifies, identical in both renderers
+(editor strip at the foot of Inventory, sample notecard in the
+mockup, three states cyclable for review):
+
+- **Embedded count is explicit, before save.** Editing shows
+  `EDIT NOTECARD · N EMBEDDED ITEMS` and states they will be
+  preserved on save. The count is never hidden by coercion to
+  zero, a null asset, or an unparsed block.
+- **Malformed embedded block fails closed.** If the block cannot
+  be read, the strip switches to `EMBEDDED BLOCK UNREADABLE`
+  with `role="alert"` / `aria-invalid`, SAVE stays present but
+  disabled-looking and explains itself when activated ("nothing
+  was stripped"), and the note says save stays blocked until
+  the block reads cleanly or the edit is discarded. A save that
+  would silently strip embedded items is never offered.
+- **Create is distinct from edit.** A new notecard reads
+  `NEW NOTECARD · 0 EMBEDDED ITEMS` with a CREATE action —
+  zero here means none exist yet, not "unknown", and no
+  preservation promise is made or needed.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show the embedded-item count and preserved-on-save
+notice in the notecard editor, fail closed (save blocked,
+explained) on a malformed/null embedded block instead of
+silently stripping, and keep create-vs-edit distinct; re-queue
+any drift. Status at D670: contract-level mirrors only, live
+wiring still owed — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's PC/Android run.

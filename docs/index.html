@@ -1434,6 +1434,20 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
               </sc-for>
             </div>
 
+            <!-- D670: notecard embedded-items editor strip (mirror 593) —
+                 count is explicit, malformed fails closed, create differs. -->
+            <div data-notecard-editor="{{ notecardEditor.mode }}" role="region" aria-label="{{ notecardEditor.aria }}" style="{{ notecardEditor.style }}">
+              <div role="{{ notecardEditor.liveRole }}" aria-invalid="{{ notecardEditor.invalid }}" style="min-width:0">
+                <div style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em">{{ notecardEditor.title }}</div>
+                <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ notecardEditor.detail }}</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <div data-notecard-save="true" onClick="{{ notecardEditor.save }}" onKeyDown="{{ notecardEditor.saveKeyDown }}" role="button" tabindex="0" aria-disabled="{{ notecardEditor.saveDisabled }}" aria-describedby="notecard-embedded-note" style="{{ notecardEditor.saveStyle }}">{{ notecardEditor.saveLabel }}</div>
+                <div data-notecard-cycle="true" onClick="{{ notecardEditor.cycle }}" onKeyDown="{{ notecardEditor.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notecard editor state" style="{{ notecardEditor.cycleStyle }}">NEXT STATE</div>
+              </div>
+              <span id="notecard-embedded-note" style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ notecardEditor.note }}</span>
+            </div>
+
             <sc-if value="{{ hasInvSelected }}">
               <div style="margin:8px 12px 12px;padding:10px;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);box-shadow:0 6px 20px rgba(0,0,0,0.4);display:flex;flex-direction:column;gap:8px">
                 <div style="display:flex;align-items:center;justify-content:space-between">
@@ -5268,6 +5282,11 @@ class Component extends DCLogic {
     // measured. Phase: idle -> grabbed -> updated -> idle (degrab).
     touchSurface: { face: 3, st: [0.25, 0.75], uv: [1.25, -0.5],
       normal: "measured", binormal: "unknown", phase: "idle" },
+    // D670: notecard embedded-items sample (mirror 593 / Android
+    // PR #806). Modes: edit (3 embedded, preserved on save),
+    // malformed (embedded block unreadable — save fails closed,
+    // never silently strips), create (new notecard, 0 embedded).
+    notecardEditor: { mode: "edit", embedded: 3 },
     // D262: the POSER panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under POSER_PANEL.id, the
     // avatar starts frozen in the Stand Neutral pose.
@@ -10057,6 +10076,60 @@ class Component extends DCLogic {
         border: "1px solid " + V.pri, color: V.ink, cursor: "pointer",
         font: "700 9px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".06em", textAlign: "center" },
     };
+    // D670 (mirror 593 / Android PR #806): notecard embedded-items
+    // editor strip on Inventory. The embedded count is always
+    // explicit text (never hidden by coercion to 0); edit promises
+    // preservation on save, a malformed embedded block fails
+    // closed with save present-but-disabled and explained (role=
+    // alert, aria-invalid) instead of silently stripping items,
+    // and create is labelled as new with nothing to preserve.
+    const nc = s.notecardEditor || { mode: "edit", embedded: 3 };
+    const ncMalformed = nc.mode === "malformed";
+    const notecardEditor = {
+      mode: nc.mode,
+      invalid: ncMalformed ? "true" : "false",
+      liveRole: ncMalformed ? "alert" : "status",
+      title: nc.mode === "create" ? "NEW NOTECARD · 0 EMBEDDED ITEMS"
+        : ncMalformed ? "EDIT NOTECARD · EMBEDDED BLOCK UNREADABLE"
+        : "EDIT NOTECARD · " + nc.embedded + " EMBEDDED ITEMS",
+      detail: nc.mode === "create"
+        ? "Creating a new notecard — no embedded items exist yet, so nothing needs preserving."
+        : ncMalformed
+        ? "The embedded-item block could not be read. Saving is blocked so items are not silently stripped."
+        : nc.embedded + " embedded items will be preserved when this notecard is saved.",
+      note: ncMalformed
+        ? "Save stays disabled until the embedded block reads cleanly or you discard this edit."
+        : "Embedded count is shown before save, not discovered after it.",
+      aria: nc.mode === "create" ? "New notecard editor, zero embedded items."
+        : ncMalformed ? "Edit notecard, embedded item block unreadable, save blocked."
+        : "Edit notecard, " + nc.embedded + " embedded items preserved on save.",
+      saveLabel: nc.mode === "create" ? "CREATE" : "SAVE",
+      saveDisabled: ncMalformed ? "true" : "false",
+      save: () => this.notify(ncMalformed
+        ? "Save blocked — embedded block unreadable; nothing was stripped"
+        : nc.mode === "create" ? "Notecard created"
+        : "Notecard saved — " + nc.embedded + " embedded items preserved"),
+      saveKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); notecardEditor.save(); } },
+      cycle: () => {
+        const next = nc.mode === "edit" ? { mode: "malformed", embedded: 3 }
+          : nc.mode === "malformed" ? { mode: "create", embedded: 0 }
+          : { mode: "edit", embedded: 3 };
+        this.setState({ notecardEditor: next });
+      },
+      cycleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); notecardEditor.cycle(); } },
+      style: { margin: "8px 12px 12px", padding: "10px", display: "flex", flexDirection: "column", gap: "8px",
+        border: "1px solid " + (ncMalformed ? V.err : V.pri), borderRadius: V.rs,
+        background: V.surf2, color: V.ink },
+      saveStyle: { flex: 1, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "0 10px", borderRadius: V.rs, cursor: "pointer",
+        background: ncMalformed ? V.surf : V.pri, color: ncMalformed ? V.ink2 : V.onpri,
+        border: "1px solid " + (ncMalformed ? V.err : V.pri),
+        font: "700 10px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".08em" },
+      cycleStyle: { flex: 1, minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "0 10px", borderRadius: V.rs, cursor: "pointer",
+        background: V.surf, color: V.ink, border: "1px solid " + V.outv,
+        font: "700 10px/1.3 var(--font,'JetBrains Mono')", letterSpacing: ".08em" },
+    };
     // D261: the picker's LAYOUT PANELS row — a navigation, not a toggle:
     // it opens the AO panel and closes the picker explicitly in both
     // renderers (so the row does not depend on the vanilla picker's
@@ -11689,7 +11762,7 @@ sendChatKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDef
         name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
         style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
           borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
-      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, touchSurface, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
+      hudPanels, hudList, targetList, aoPanel, aoDock, inputGate, rlvaLocks, touchSurface, notecardEditor, aoPickerRow, poserPanel, poserPickerRow, photoPanel, photoPickerRow, materialPanel, materialPickerRow, geometryPanel, geometryPickerRow, holdPadsPanel, holdPadsPickerRow, areaSearchPanel, areaSearchPickerRow, blacklistPanel, blacklistPickerRow, automationPanel, automationPickerRow, textModePanel, textModePickerRow, cameraPanel, cameraPickerRow, voicePanel, voicePickerRow,
       hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
       hudScale: s.hudScale, hudPad: s.hudPad,
       hudScaleLabel: s.hudScale.toFixed(2) + "\u00d7",

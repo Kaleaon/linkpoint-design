@@ -349,6 +349,17 @@ export function useAppState() {
       phase: ts.phase === "idle" ? "grabbed" : ts.phase === "grabbed" ? "updated" : "idle",
     }));
   }, []);
+  // D670: notecard embedded-items sample (mirror 593 / Android
+  // PR #806). edit = 3 embedded preserved on save; malformed =
+  // embedded block unreadable, save fails closed (never silently
+  // strips); create = new notecard, 0 embedded, nothing to preserve.
+  const [notecardEditor, setNotecardEditor] = useState({ mode: "edit", embedded: 3 });
+  const cycleNotecardEditor = useCallback(() => {
+    setNotecardEditor((nc) =>
+      nc.mode === "edit" ? { mode: "malformed", embedded: 3 }
+      : nc.mode === "malformed" ? { mode: "create", embedded: 0 }
+      : { mode: "edit", embedded: 3 });
+  }, []);
   // D262: the POSER panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under POSER_PANEL.id, the
   // avatar starts frozen in the Stand Neutral pose.
@@ -4329,6 +4340,7 @@ export function useAppState() {
       aoDetent,
       rlvaLocks,
       touchSurface,
+      notecardEditor,
       poserPanelOpen,
       poserFrozen,
       poserActivePose,
@@ -4600,6 +4612,7 @@ export function useAppState() {
       cycleAoDetent,
       clearRlvaLocks,
       cycleTouchSurface,
+      cycleNotecardEditor,
       togglePoserPanel,
       setPoserFrozen,
       applyPoserPose,

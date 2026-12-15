@@ -151,6 +151,19 @@ export default function Inventory() {
     selectedItems.every(
       (n) => n.parent === "Clothing" || n.parent === "Body Parts"
     );
+  // D670 (mirror 593 / Android PR #806): notecard embedded-items
+  // editor strip — count explicit, malformed fails closed with
+  // save present-but-disabled and explained, create labelled new.
+  const nc = state.notecardEditor || { mode: "edit", embedded: 3 };
+  const ncMalformed = nc.mode === "malformed";
+  const ncSave = () =>
+    actions.notify(
+      ncMalformed
+        ? "Save blocked — embedded block unreadable; nothing was stripped"
+        : nc.mode === "create"
+          ? "Notecard created"
+          : "Notecard saved — " + nc.embedded + " embedded items preserved"
+    );
 
   return (
     <>
@@ -474,6 +487,94 @@ export default function Inventory() {
             );
           })
         )}
+      </div>
+
+      <div
+        data-notecard-editor={nc.mode}
+        role="region"
+        aria-label={
+          nc.mode === "create"
+            ? "New notecard editor, zero embedded items."
+            : ncMalformed
+              ? "Edit notecard, embedded item block unreadable, save blocked."
+              : "Edit notecard, " + nc.embedded + " embedded items preserved on save."
+        }
+        style={{
+          margin: bleed ? "8px 10px 10px" : "8px 16px 12px",
+          padding: "10px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          border: "1px solid " + (ncMalformed ? V.err : V.pri),
+          borderRadius: V.rs,
+          background: V.surf2,
+          color: V.ink,
+        }}
+      >
+        <div role={ncMalformed ? "alert" : "status"} aria-invalid={ncMalformed} style={{ minWidth: 0 }}>
+          <div style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em" }}>
+            {nc.mode === "create"
+              ? "NEW NOTECARD · 0 EMBEDDED ITEMS"
+              : ncMalformed
+                ? "EDIT NOTECARD · EMBEDDED BLOCK UNREADABLE"
+                : "EDIT NOTECARD · " + nc.embedded + " EMBEDDED ITEMS"}
+          </div>
+          <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+            {nc.mode === "create"
+              ? "Creating a new notecard — no embedded items exist yet, so nothing needs preserving."
+              : ncMalformed
+                ? "The embedded-item block could not be read. Saving is blocked so items are not silently stripped."
+                : nc.embedded + " embedded items will be preserved when this notecard is saved."}
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <div
+            data-notecard-save="true"
+            onClick={ncSave}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ncSave(); }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-disabled={ncMalformed}
+            aria-describedby="notecard-embedded-note"
+            style={{
+              flex: 1, minHeight: "44px", display: "flex", alignItems: "center",
+              justifyContent: "center", padding: "0 10px", borderRadius: V.rs,
+              cursor: "pointer",
+              background: ncMalformed ? V.surf : V.pri,
+              color: ncMalformed ? V.ink2 : V.onpri,
+              border: "1px solid " + (ncMalformed ? V.err : V.pri),
+              font: "700 10px/1.3 " + t.font, letterSpacing: ".08em",
+            }}
+          >
+            {nc.mode === "create" ? "CREATE" : "SAVE"}
+          </div>
+          <div
+            data-notecard-cycle="true"
+            onClick={actions.cycleNotecardEditor}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); actions.cycleNotecardEditor(); }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Show next notecard editor state"
+            style={{
+              flex: 1, minHeight: "44px", display: "flex", alignItems: "center",
+              justifyContent: "center", padding: "0 10px", borderRadius: V.rs,
+              cursor: "pointer", background: V.surf, color: V.ink,
+              border: "1px solid " + V.outv,
+              font: "700 10px/1.3 " + t.font, letterSpacing: ".08em",
+            }}
+          >
+            NEXT STATE
+          </div>
+        </div>
+        <span id="notecard-embedded-note" style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+          {ncMalformed
+            ? "Save stays disabled until the embedded block reads cleanly or you discard this edit."
+            : "Embedded count is shown before save, not discovered after it."}
+        </span>
       </div>
 
       {hasSelected && (
