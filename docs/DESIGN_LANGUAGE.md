@@ -6852,3 +6852,46 @@ bucket; re-queue any drift. Status at D691: contract-level
 mirrors only, Android LOD catch-up and live engine switching
 still owed — adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.42 State observation (D693)
+
+Source: mirror cycles 615/616 — Apple #192 @Observable
+migration and its follow-through, contract-level on iOS
+(origin), macOS and Linux with Windows local and Android on
+the lifecycle-collection catch-up (926 collectAsState sites,
+0 lifecycle-aware at last count, dependency present); no
+all-five live parity yet. The readout sits in
+Settings → CONTROLS in both renderers, five states, cyclable
+for review. State-management rule applied (skill:
+state-management-patterns): one owner for a piece of state
+with versioned, checked claims about it; its file-locking and
+JSON-persistence machinery is set aside.
+
+- **One owner.** Every piece of UI state has one writable
+  owner; other surfaces reflect it. A duplicated snapshot
+  store is a second truth waiting to disagree, not a cache.
+- **Derived, not stored.** Derived values are projections
+  from their source. Invalidation is per-property, equal
+  values do not rebuild, and claimed migration counts are
+  verified against actual counts, not marker greps.
+- **Ignored means unread.** A field may be ignored only when
+  nothing on screen reads it; ignored-but-UI-read is stale
+  UI by construction.
+- **Lifecycle-gated collection.** Stopped means silent,
+  restart replays the latest value only, and one-shot events
+  fired while stopped can be lost — named, not hidden.
+  Busy/error are observed state, reset on success and logout.
+- **No stale masks.** A coarse login snapshot never outlives
+  logout, presentation state is observed rather than masked
+  by imperative focus, thread isolation is even, and
+  type-keyed lookup traps are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show single-owner state with derived projections,
+ignored fields genuinely unread, lifecycle-gated collection
+with named one-shot loss, and busy/error resetting on
+success/logout; re-queue any drift. Status at D693:
+contract-level mirrors only, Android lifecycle collection
+and live wiring still owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued for
+Joe's PC/Android run.

@@ -202,6 +202,22 @@ export default function Settings() {
             "An invalid engine value is rejected or its coercion is named; it never becomes a different setting behind your back. The camera eye is measured, never fabricated to make a frame render."],
         };
 
+  // D693 (mirror 615/616, Apple #192): state-observation readout —
+  // same copy as vanilla.
+  const soMode = (state.stateObservation || {}).mode || "owner";
+  const SO_COPY = {
+          owner: ["STATE · ONE OWNER",
+            "Every piece of UI state has one writable owner; every other surface reflects it. A duplicated snapshot store is not a cache, it is a second truth waiting to disagree — when two copies differ, the screen is wrong no matter which one it shows."],
+          derived: ["STATE · DERIVED, NOT STORED",
+            "Derived values are projections computed from their source, never stored duplicates. Invalidation is per-property, an equal value does not rebuild the screen, and a claimed migration count is checked against the actual count, not the grep."],
+          ignored: ["STATE · IGNORED MEANS UNREAD",
+            "A field may be ignored only when nothing on screen reads it. Ignored-but-UI-read is stale UI by construction, and completeness proven by searching for a marker is not completeness at all."],
+          lifecycle: ["STATE · LIFECYCLE-GATED",
+            "Collection follows the screen lifecycle: stopped means silent, restarting replays the latest value only, and a one-shot event fired while stopped can be lost — that loss is named, not papered over. Busy and error are observed state, reset on success and on logout."],
+          defects: ["STATE · NO STALE MASKS",
+            "A coarse login snapshot must not outlive logout, presentation state is observed rather than masked by imperative focus, and thread isolation is even across stores. Type-keyed lookup traps and unconditional control state are defects, not shortcuts."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1205,6 +1221,42 @@ export default function Settings() {
               data-staged-engine-cycle="true"
               aria-label="Show next staged engine state"
               onClick={() => actions.cycleStagedEngine()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D693: state-observation readout, cyclable states. */}
+          <div
+            data-state-observation={soMode}
+            role="region"
+            aria-label={"State observation state: " + SO_COPY[soMode][0] + ". " + SO_COPY[soMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SO_COPY[soMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SO_COPY[soMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One owner, derived not stored, and nothing stale wearing a fresh label.
+            </div>
+            <button
+              type="button"
+              data-state-observation-cycle="true"
+              aria-label="Show next state observation state"
+              onClick={() => actions.cycleStateObservation()}
               style={{
                 minHeight: "46px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

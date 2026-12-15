@@ -1877,6 +1877,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-staged-engine-cycle="true" onClick="{{ c.stagedEngine.cycle }}" onKeyDown="{{ c.stagedEngine.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next staged engine state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D693: state-observation readout (mirror 615/616, Apple #192) -->
+                  <sc-if value="{{ c.stateObservation }}" hint-placeholder-val="{{ false }}">
+                    <div data-state-observation="{{ c.stateObservation.mode }}" role="region" aria-label="{{ c.stateObservation.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.stateObservation.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.stateObservation.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.stateObservation.note }}</div>
+                      <div data-state-observation-cycle="true" onClick="{{ c.stateObservation.cycle }}" onKeyDown="{{ c.stateObservation.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next state observation state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5446,6 +5455,9 @@ class Component extends DCLogic {
     // D691: staged-engine sample (mirror 614, Apple #216).
     // Modes: stable / optin / effects / lod / defects.
     stagedEngine: { mode: "stable" },
+    // D693: state-observation sample (mirror 615/616, Apple #192).
+    // Modes: owner / derived / ignored / lifecycle / defects.
+    stateObservation: { mode: "owner" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8760,6 +8772,7 @@ class Component extends DCLogic {
         { icon: "zap", title: "Teleport failure", right: "classified", body: "A failed teleport shows a plain, localized reason with what to try next; expected refusals are not auto-reported, unexpected failures are, and a raw server token is never the explanation.", teleportFailure: true },
         { icon: "users", title: "Profile & contacts", right: "honest states", body: "Profiles and contacts never invent what they do not know: unknown presence is not Offline, names never merge alone, and a text-box reply leaves the queue only when sent.", profileContacts: true },
         { icon: "box", title: "Viewport engine", right: "staged opt-in", body: "The stable renderer stays the default and the experimental engine is a persisted opt-in you can actually reach — flipping it names the remount first, and the fallback is always named.", stagedEngine: true },
+        { icon: "refresh-ccw", title: "State observation", right: "one owner", body: "UI state has one writable owner and derived values are projections, not stored copies; ignored means unread, collection is lifecycle-gated, and nothing stale survives logout.", stateObservation: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9361,6 +9374,32 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Stable stays default, experimental stays reachable, and nothing coerces in silence.",
           aria: "Staged engine state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D693 (mirror 615/616, Apple #192): @Observable migration.
+      // One owner, derived not stored, ignored means unread,
+      // lifecycle-gated collection, no stale masks.
+      stateObservation: !c.stateObservation ? null : (() => {
+        const mode = (s.stateObservation || {}).mode || "owner";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ stateObservation: { mode:
+          mode === "owner" ? "derived" : mode === "derived" ? "ignored"
+          : mode === "ignored" ? "lifecycle" : mode === "lifecycle" ? "defects" : "owner" } });
+        const COPY = {
+          owner: ["STATE · ONE OWNER",
+            "Every piece of UI state has one writable owner; every other surface reflects it. A duplicated snapshot store is not a cache, it is a second truth waiting to disagree — when two copies differ, the screen is wrong no matter which one it shows."],
+          derived: ["STATE · DERIVED, NOT STORED",
+            "Derived values are projections computed from their source, never stored duplicates. Invalidation is per-property, an equal value does not rebuild the screen, and a claimed migration count is checked against the actual count, not the grep."],
+          ignored: ["STATE · IGNORED MEANS UNREAD",
+            "A field may be ignored only when nothing on screen reads it. Ignored-but-UI-read is stale UI by construction, and completeness proven by searching for a marker is not completeness at all."],
+          lifecycle: ["STATE · LIFECYCLE-GATED",
+            "Collection follows the screen lifecycle: stopped means silent, restarting replays the latest value only, and a one-shot event fired while stopped can be lost — that loss is named, not papered over. Busy and error are observed state, reset on success and on logout."],
+          defects: ["STATE · NO STALE MASKS",
+            "A coarse login snapshot must not outlive logout, presentation state is observed rather than masked by imperative focus, and thread isolation is even across stores. Type-keyed lookup traps and unconditional control state are defects, not shortcuts."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One owner, derived not stored, and nothing stale wearing a fresh label.",
+          aria: "State observation state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

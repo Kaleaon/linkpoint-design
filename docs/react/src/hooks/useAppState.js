@@ -455,6 +455,14 @@ export function useAppState() {
       se.mode === "stable" ? "optin" : se.mode === "optin" ? "effects"
       : se.mode === "effects" ? "lod" : se.mode === "lod" ? "defects" : "stable" }));
   }, []);
+  // D693: state-observation sample (mirror 615/616, Apple #192).
+  // owner / derived / ignored / lifecycle / defects.
+  const [stateObservation, setStateObservation] = useState({ mode: "owner" });
+  const cycleStateObservation = useCallback(() => {
+    setStateObservation((so) => ({ mode:
+      so.mode === "owner" ? "derived" : so.mode === "derived" ? "ignored"
+      : so.mode === "ignored" ? "lifecycle" : so.mode === "lifecycle" ? "defects" : "owner" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4458,6 +4466,7 @@ export function useAppState() {
       teleportFailure,
       profileContacts,
       stagedEngine,
+      stateObservation,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4742,6 +4751,7 @@ export function useAppState() {
       cycleTeleportFailure,
       cycleProfileContacts,
       cycleStagedEngine,
+      cycleStateObservation,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
