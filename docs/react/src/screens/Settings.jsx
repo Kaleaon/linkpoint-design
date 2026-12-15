@@ -33,6 +33,21 @@ export default function Settings() {
       (!envQuery.trim() ||
         e.name.toLowerCase().includes(envQuery.trim().toLowerCase())),
   );
+  // D671 (mirror 594 / Android PR #662): scaled-scene render-scale
+  // readout — same copy as vanilla. 1.00x is native, never "active
+  // scaling"; HUD/text stay native; no GLES 3 target explains
+  // itself; bloom failure degrades bloom only, never latches.
+  const rsMode = (state.renderScale || {}).mode || "native";
+  const RS_COPY = {
+    native: ["RENDER SCALE 1.00× · NATIVE",
+      "Scene renders at full resolution. Dynamic scaling is armed but not scaling — telemetry must not call 1.00× active."],
+    scaled: ["RENDER SCALE 0.72× · SCALED",
+      "Ladder 0.50 / 0.65 / 0.72 / 0.80 / 0.90 / 1.00, steps held by 0.03 hysteresis and a 500 ms cooldown. HUD and text stay at native resolution; only the 3D scene scales. Draw distance never drops below its 64 m floor to chase frame rate."],
+    unsupported: ["RENDER SCALE UNAVAILABLE · NEEDS GLES 3",
+      "This GPU/driver reports no GLES 3 offscreen target, so the scene renders direct at native resolution. The setting explains itself instead of silently doing nothing."],
+    degraded: ["RENDER SCALE 0.80× · BLOOM DEGRADED",
+      "Bloom target allocation failed, so bloom is off and the scene keeps rendering — degraded, not broken, and not permanently latched; it retries when conditions change."],
+  };
 
   const actBtn = (primary = false) => ({
     minHeight: "44px",
@@ -498,6 +513,42 @@ export default function Settings() {
                 />
                 <span>Dynamic Resolution Scaling</span>
               </label>
+              {/* D671: applied render-scale readout, cyclable states. */}
+              <div
+                data-render-scale={rsMode}
+                role="region"
+                aria-label={"Render scale state: " + RS_COPY[rsMode][0] + ". " + RS_COPY[rsMode][1]}
+                style={{
+                  display: "flex", flexDirection: "column", gap: "8px",
+                  border: "1px solid " + V.outv, borderRadius: V.rs,
+                  background: V.surf2, padding: "10px", margin: "4px 0 8px",
+                }}
+              >
+                <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+                  {RS_COPY[rsMode][0]}
+                </div>
+                <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+                  {RS_COPY[rsMode][1]}
+                </div>
+                <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+                  Applied scale is reported as measured; a failed or non-finite reading shows as unknown, never as a guessed 0.50×.
+                </div>
+                <button
+                  type="button"
+                  data-render-scale-cycle="true"
+                  aria-label="Show next render scale state"
+                  onClick={() => actions.cycleRenderScale()}
+                  style={{
+                    minHeight: "46px", display: "flex", alignItems: "center",
+                    justifyContent: "center", border: "1px solid " + V.outv,
+                    borderRadius: V.rs, background: "transparent",
+                    font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                    color: V.ink, cursor: "pointer",
+                  }}
+                >
+                  NEXT STATE
+                </button>
+              </div>
 
               <label
                 style={{

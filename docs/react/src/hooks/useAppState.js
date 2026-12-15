@@ -360,6 +360,16 @@ export function useAppState() {
       : nc.mode === "malformed" ? { mode: "create", embedded: 0 }
       : { mode: "edit", embedded: 3 });
   }, []);
+  // D671: scaled-scene render-scale sample (mirror 594 / Android
+  // PR #662). native = 1.00x armed-not-scaling; scaled = 0.72x
+  // ladder step, HUD native; unsupported = no GLES 3 target;
+  // degraded = bloom allocation failed, scene still renders.
+  const [renderScale, setRenderScale] = useState({ mode: "native" });
+  const cycleRenderScale = useCallback(() => {
+    setRenderScale((rs) => ({ mode:
+      rs.mode === "native" ? "scaled" : rs.mode === "scaled" ? "unsupported"
+      : rs.mode === "unsupported" ? "degraded" : "native" }));
+  }, []);
   // D262: the POSER panel — closed by default (FLOATING, closed per the
   // registry); its position lives in hudPos under POSER_PANEL.id, the
   // avatar starts frozen in the Stand Neutral pose.
@@ -4341,6 +4351,7 @@ export function useAppState() {
       rlvaLocks,
       touchSurface,
       notecardEditor,
+      renderScale,
       poserPanelOpen,
       poserFrozen,
       poserActivePose,
@@ -4613,6 +4624,7 @@ export function useAppState() {
       clearRlvaLocks,
       cycleTouchSurface,
       cycleNotecardEditor,
+      cycleRenderScale,
       togglePoserPanel,
       setPoserFrozen,
       applyPoserPose,

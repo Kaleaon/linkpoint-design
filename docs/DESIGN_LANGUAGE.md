@@ -6353,3 +6353,48 @@ silently stripping, and keep create-vs-edit distinct; re-queue
 any drift. Status at D670: contract-level mirrors only, live
 wiring still owed — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.31 Scaled-scene render scale (D671)
+
+Source: Android PR #662 (offscreen scaled-scene FBO), mirrored at
+contract level in mirror cycle 594 (all five shells, live
+scaled-target wiring owed). The game-UI lens: a settings toggle
+that changes image quality must show its applied state where the
+user set it, in stable dimensions that do not shift layout as
+values change. Before D671 the design had only a bare Dynamic
+resolution toggle — nothing showed the applied scale, the
+capability gate, or a degraded path.
+
+What the design now specifies, identical in both renderers
+(readout strip under Dynamic resolution scaling in Settings,
+four states cyclable for review):
+
+- **Applied scale is measured, never overstated.** At 1.00× the
+  readout says `RENDER SCALE 1.00× · NATIVE` and that scaling is
+  armed but not scaling; telemetry and copy never call 1.00×
+  "active". A failed or non-finite reading shows as unknown,
+  never as a guessed 0.50×.
+- **Scaled state names the ladder and its damping.** Steps
+  0.50 / 0.65 / 0.72 / 0.80 / 0.90 / 1.00 held by 0.03
+  hysteresis and a 500 ms cooldown, so the image does not pump;
+  HUD and text composite at native resolution — only the 3D
+  scene scales. The frame-rate governor never drops draw
+  distance below its 64 m floor.
+- **Capability gate explains itself.** With no GLES 3 offscreen
+  target the readout says so (`NEEDS GLES 3`) and that the scene
+  renders direct at native resolution — the setting never
+  silently does nothing.
+- **Bloom failure degrades, never breaks or latches.** If the
+  bloom target cannot allocate, bloom turns off, the scene
+  keeps rendering, the state reads `BLOOM DEGRADED`, and it
+  retries when conditions change — no permanent broken flag.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show applied render scale honestly (not "active" at
+1.00×), ladder/hysteresis/cooldown behaviour, HUD/text at native
+resolution over a scaled scene, the GLES 3 capability state,
+bloom-degraded-not-broken recovery, and the 64 m draw-distance
+floor; re-queue any drift. Status at D671: contract-level
+mirrors only, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

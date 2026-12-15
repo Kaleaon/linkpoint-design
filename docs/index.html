@@ -1776,6 +1776,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div onClick="{{ c.envPicker.sharedPick }}" onKeyDown="{{ c.envPicker.sharedKeyDown }}" role="button" tabindex="0" style="min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--pri,#6CFF9A);border-radius:var(--rs,4px);font:700 11px/1 var(--font,'JetBrains Mono');letter-spacing:.1em;color:var(--pri,#6CFF9A);cursor:pointer">{{ c.envPicker.sharedLabel }}</div>
                     </div>
                   </sc-if>
+                  <!-- D671: scaled-scene render-scale readout (mirror 594) -->
+                  <sc-if value="{{ c.renderScale }}" hint-placeholder-val="{{ false }}">
+                    <div data-render-scale="{{ c.renderScale.mode }}" role="region" aria-label="{{ c.renderScale.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.renderScale.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.renderScale.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.renderScale.note }}</div>
+                      <div data-render-scale-cycle="true" onClick="{{ c.renderScale.cycle }}" onKeyDown="{{ c.renderScale.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next render scale state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                 </div>
               </sc-for>
               <!-- D249: the diagram + bindings ride INSIDE #card-list now —
@@ -5287,6 +5296,12 @@ class Component extends DCLogic {
     // malformed (embedded block unreadable — save fails closed,
     // never silently strips), create (new notecard, 0 embedded).
     notecardEditor: { mode: "edit", embedded: 3 },
+    // D671: scaled-scene render-scale sample (mirror 594 / Android
+    // PR #662). Modes: native (1.00x, armed not scaling), scaled
+    // (0.72x ladder step, HUD native), unsupported (no GLES 3
+    // offscreen target), degraded (bloom target failed, scene
+    // keeps rendering, not latched broken).
+    renderScale: { mode: "native" },
     // D262: the POSER panel — closed by default (FLOATING, closed per the
     // registry); its position lives in hudPos under POSER_PANEL.id, the
     // avatar starts frozen in the Stand Neutral pose.
@@ -8565,7 +8580,7 @@ class Component extends DCLogic {
         // GraphicsSettingsSection (6bb511b5) in the D246 select/toggle idiom,
         // in Android's tab order (General, Mesh & Avatars, Lighting, Hardware).
         { icon: "layers", title: "Max rendered objects", right: s.prefs.maxObjects, body: "Caps simultaneous visible objects closest to the camera to prevent CPU/GPU stalls.", select: true, options: ["300", "500", "1000", "1600", "2500"].map(v => ({ label: v, value: v })), value: s.prefs.maxObjects, onChange: (v) => this.setPref("maxObjects", v) },
-        { icon: "scaling", title: "Dynamic resolution scaling", body: "Automatically adjusts GPU render scale under heavy scenes to hold smooth FPS.", toggle: true, on: s.toggles.dynamicResolution, togglePick: () => this.toggleSetting("dynamicResolution") },
+        { icon: "scaling", title: "Dynamic resolution scaling", body: "Automatically adjusts GPU render scale under heavy scenes to hold smooth FPS. The applied scale is shown below as measured — 1.00× is native, not scaling.", toggle: true, on: s.toggles.dynamicResolution, togglePick: () => this.toggleSetting("dynamicResolution"), renderScale: true },
         { icon: "download", title: "Predictive texture preloading", body: "Preloads low-res mipmaps (32\u2013128px) in the expanded frustum before objects enter view.", toggle: true, on: s.toggles.predictivePreload, togglePick: () => this.toggleSetting("predictivePreload") },
         { icon: "shapes", title: "Object & mesh detail (LOD factor)", right: s.prefs.lodFactor, body: "Matches RenderVolumeLODFactor (0.5x\u20134.0x). Higher keeps distant mesh detail; lower boosts FPS.", select: true, options: ["0.50×", "0.75×", "1.25×", "2.00×", "4.00×"].map(v => ({ label: v, value: v })), value: s.prefs.lodFactor, onChange: (v) => this.setPref("lodFactor", v) },
         { icon: "bone", title: "Hardware bone skinning (GPU)", body: "Rigged avatars & Animesh skin on GPU via mobile-compiled prim_lit_skinned.", toggle: true, on: s.toggles.gpuSkinning, togglePick: () => this.toggleSetting("gpuSkinning") },
@@ -8899,6 +8914,35 @@ class Component extends DCLogic {
           sharedPick: () => { this.set("envActive", "Shared"); this.notify("Using the shared region environment"); },
           sharedKeyDown: kd(() => { this.set("envActive", "Shared"); this.notify("Using the shared region environment"); }),
         };
+      })(),
+      // D671 (mirror 594 / Android PR #662): scaled-scene FBO readout
+      // under Dynamic resolution scaling. Applied scale is reported
+      // as measured (1.00x = native, never "active scaling"); the
+      // ladder steps are held by hysteresis + cooldown so the image
+      // does not pump; HUD/text composite at native resolution; no
+      // GLES 3 target is a capability state that explains itself;
+      // a bloom allocation failure degrades bloom only — the scene
+      // keeps rendering and the failure is not latched permanently.
+      renderScale: !c.renderScale ? null : (() => {
+        const mode = (s.renderScale || {}).mode || "native";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ renderScale: { mode:
+          mode === "native" ? "scaled" : mode === "scaled" ? "unsupported"
+          : mode === "unsupported" ? "degraded" : "native" } });
+        const COPY = {
+          native: ["RENDER SCALE 1.00× · NATIVE",
+            "Scene renders at full resolution. Dynamic scaling is armed but not scaling — telemetry must not call 1.00× active."],
+          scaled: ["RENDER SCALE 0.72× · SCALED",
+            "Ladder 0.50 / 0.65 / 0.72 / 0.80 / 0.90 / 1.00, steps held by 0.03 hysteresis and a 500 ms cooldown. HUD and text stay at native resolution; only the 3D scene scales. Draw distance never drops below its 64 m floor to chase frame rate."],
+          unsupported: ["RENDER SCALE UNAVAILABLE · NEEDS GLES 3",
+            "This GPU/driver reports no GLES 3 offscreen target, so the scene renders direct at native resolution. The setting explains itself instead of silently doing nothing."],
+          degraded: ["RENDER SCALE 0.80× · BLOOM DEGRADED",
+            "Bloom target allocation failed, so bloom is off and the scene keeps rendering — degraded, not broken, and not permanently latched; it retries when conditions change."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Applied scale is reported as measured; a failed or non-finite reading shows as unknown, never as a guessed 0.50×.",
+          aria: "Render scale state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
       })(),
     }));
 
