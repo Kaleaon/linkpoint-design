@@ -431,6 +431,14 @@ export function useAppState() {
       wt.mode === "granted" ? "readonly" : wt.mode === "readonly" ? "pending"
       : wt.mode === "pending" ? "destructive" : wt.mode === "destructive" ? "invalid" : "granted" }));
   }, []);
+  // D687: teleport-failure sample (mirror 612, Android #851).
+  // expected / unexpected / invalid / unknown / provenance.
+  const [teleportFailure, setTeleportFailure] = useState({ mode: "expected" });
+  const cycleTeleportFailure = useCallback(() => {
+    setTeleportFailure((tf) => ({ mode:
+      tf.mode === "expected" ? "unexpected" : tf.mode === "unexpected" ? "invalid"
+      : tf.mode === "invalid" ? "unknown" : tf.mode === "unknown" ? "provenance" : "expected" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4431,6 +4439,7 @@ export function useAppState() {
       focusProvenance,
       localization,
       worldTools,
+      teleportFailure,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4712,6 +4721,7 @@ export function useAppState() {
       cycleFocusProvenance,
       cycleLocalization,
       cycleWorldTools,
+      cycleTeleportFailure,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -6723,3 +6723,43 @@ split; re-queue any drift. Status at D685: contract-level
 mirrors only, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.39 Teleport failure classification (D687)
+
+Source: mirror cycle 612 — Android #851 teleport failure
+classification, contract-level on all five shells (Windows
+local, Android origin), no all-five live parity yet. The
+readout sits in Settings → CONTROLS in both renderers, five
+states, cyclable for review. Error-message rule applied
+(skill: error-messages): clarity first, a fix suggestion with
+every failure, technical detail machine-readable in the
+report rather than in the headline.
+
+- **Expected rejection.** A known refusal (full region, ban,
+  no landing point) shows the friendly localized reason and
+  what to try next, and is not auto-reported as a bug.
+- **Unexpected failure.** Auto-reported with a quotable
+  reference and a retry offered; the report carries the
+  technical detail.
+- **Invalid target.** Retry once, then log out and back in;
+  the raw server token is never the explanation shown.
+- **Unknown prose.** Unrecognised server wording never leaks
+  raw into the headline: a plain teleport-failed message
+  plus retry, original wording kept in diagnostics only.
+- **Provenance named.** Server-evidenced reasons and
+  defensive fallbacks are labelled as what they are;
+  prefixed tokens are normalised before matching so a known
+  reason is not missed, and a fallback is never presented
+  as server evidence.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show the friendly localized reason with next-step
+guidance, expected refusals not auto-reported while
+unexpected failures are, retry/logout guidance on the
+invalid-target state, no raw-token or unknown-prose leak,
+and classification provenance labelled; re-queue any drift.
+Status at D687: contract-level mirrors only, live
+TeleportFailed feed + auto-report sink still owed on
+several shells — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's
+PC/Android run.

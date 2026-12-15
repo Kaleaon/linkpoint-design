@@ -154,6 +154,22 @@ export default function Settings() {
             "Invalid or unknown wire values fail closed: an unrecognised sale type is never shown as for-sale, an unknown area kind stays unknown, and derender defaults off. Bad data never becomes a permissive default."],
         };
 
+  // D687 (mirror 612, Android #851): teleport-failure readout —
+  // same copy as vanilla.
+  const tfMode = (state.teleportFailure || {}).mode || "expected";
+  const TF_COPY = {
+          expected: ["TELEPORT · EXPECTED REJECTION",
+            "The destination refused the teleport for a known reason — a full region, a ban, or no landing point. You see that reason in plain, localized words, with what to try next; an expected refusal is not auto-reported as a bug."],
+          unexpected: ["TELEPORT · UNEXPECTED FAILURE",
+            "Something failed that should not have. The failure is auto-reported with a reference you can quote, and you are offered a retry — the report carries the technical detail so the message you read does not have to."],
+          invalid: ["TELEPORT · DESTINATION NO LONGER VALID",
+            "The teleport target or session is no longer valid. Retry once; if it fails the same way, log out and back in before trying again. The raw server token behind this state is never shown as the explanation."],
+          unknown: ["TELEPORT · UNRECOGNISED REASON",
+            "The server answered with wording Linkpoint does not recognise. You get a plain teleport-failed message and a retry, not the raw server text; the original wording is kept in diagnostics for a report, not pasted into the headline."],
+          provenance: ["TELEPORT · REASON SOURCE NAMED",
+            "Every classification says where it came from: a reason the server actually sent, or a defensive fallback Linkpoint inferred. Prefixed server tokens are normalised before matching, so a known reason is not missed — and a fallback is never presented as server evidence."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1049,6 +1065,42 @@ export default function Settings() {
               data-world-tools-cycle="true"
               aria-label="Show next world tools state"
               onClick={() => actions.cycleWorldTools()}
+              style={{
+                minHeight: "46px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D687: teleport-failure readout, cyclable states. */}
+          <div
+            data-teleport-failure={tfMode}
+            role="region"
+            aria-label={"Teleport failure state: " + TF_COPY[tfMode][0] + ". " + TF_COPY[tfMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TF_COPY[tfMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TF_COPY[tfMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Friendly reason first, raw token never — and only unexpected failures report themselves.
+            </div>
+            <button
+              type="button"
+              data-teleport-failure-cycle="true"
+              aria-label="Show next teleport failure state"
+              onClick={() => actions.cycleTeleportFailure()}
               style={{
                 minHeight: "46px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -1850,6 +1850,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-world-tools-cycle="true" onClick="{{ c.worldTools.cycle }}" onKeyDown="{{ c.worldTools.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next world tools state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D687: teleport-failure readout (mirror 612, Android #851) -->
+                  <sc-if value="{{ c.teleportFailure }}" hint-placeholder-val="{{ false }}">
+                    <div data-teleport-failure="{{ c.teleportFailure.mode }}" role="region" aria-label="{{ c.teleportFailure.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.teleportFailure.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.teleportFailure.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.teleportFailure.note }}</div>
+                      <div data-teleport-failure-cycle="true" onClick="{{ c.teleportFailure.cycle }}" onKeyDown="{{ c.teleportFailure.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next teleport failure state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5410,6 +5419,9 @@ class Component extends DCLogic {
     // D685: world-tools capability sample (mirror 607/608, #167).
     // Modes: granted / readonly / pending / destructive / invalid.
     worldTools: { mode: "granted" },
+    // D687: teleport-failure sample (mirror 612, Android #851).
+    // Modes: expected / unexpected / invalid / unknown / provenance.
+    teleportFailure: { mode: "expected" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8721,6 +8733,7 @@ class Component extends DCLogic {
         { icon: "focus", title: "Focus provenance", right: "one wrapper", body: "Every focusable control goes through one shared wrapper with the contrast-verified two-colour ring; a bare focusable with no ring never ships.", focusProvenance: true },
         { icon: "languages", title: "Localization coverage", right: "per surface", body: "Coverage is measured per surface against a ceiling that only moves down; claimed-but-unmigrated strings never read as full coverage.", localization: true },
         { icon: "hammer", title: "World tools", right: "capability-gated", body: "A world tool enables only when every capability it needs is granted; otherwise it stays read-only with the missing capability named.", worldTools: true },
+        { icon: "zap", title: "Teleport failure", right: "classified", body: "A failed teleport shows a plain, localized reason with what to try next; expected refusals are not auto-reported, unexpected failures are, and a raw server token is never the explanation.", teleportFailure: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9240,6 +9253,34 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Every capability, or read-only with the reason — a world tool never guesses its way to enabled.",
           aria: "World tools state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D687 (mirror 612, Android #851): teleport-failure
+      // classification. Friendly localized reason, expected
+      // refusals not auto-reported, unexpected auto-reported,
+      // invalid target retry/logout guidance, unknown prose
+      // never leaked raw, classification provenance named.
+      teleportFailure: !c.teleportFailure ? null : (() => {
+        const mode = (s.teleportFailure || {}).mode || "expected";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ teleportFailure: { mode:
+          mode === "expected" ? "unexpected" : mode === "unexpected" ? "invalid"
+          : mode === "invalid" ? "unknown" : mode === "unknown" ? "provenance" : "expected" } });
+        const COPY = {
+          expected: ["TELEPORT · EXPECTED REJECTION",
+            "The destination refused the teleport for a known reason — a full region, a ban, or no landing point. You see that reason in plain, localized words, with what to try next; an expected refusal is not auto-reported as a bug."],
+          unexpected: ["TELEPORT · UNEXPECTED FAILURE",
+            "Something failed that should not have. The failure is auto-reported with a reference you can quote, and you are offered a retry — the report carries the technical detail so the message you read does not have to."],
+          invalid: ["TELEPORT · DESTINATION NO LONGER VALID",
+            "The teleport target or session is no longer valid. Retry once; if it fails the same way, log out and back in before trying again. The raw server token behind this state is never shown as the explanation."],
+          unknown: ["TELEPORT · UNRECOGNISED REASON",
+            "The server answered with wording Linkpoint does not recognise. You get a plain teleport-failed message and a retry, not the raw server text; the original wording is kept in diagnostics for a report, not pasted into the headline."],
+          provenance: ["TELEPORT · REASON SOURCE NAMED",
+            "Every classification says where it came from: a reason the server actually sent, or a defensive fallback Linkpoint inferred. Prefixed server tokens are normalised before matching, so a known reason is not missed — and a fallback is never presented as server evidence."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Friendly reason first, raw token never — and only unexpected failures report themselves.",
+          aria: "Teleport failure state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
