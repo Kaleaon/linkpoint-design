@@ -369,6 +369,21 @@ export default function Settings() {
             "Sweeping before the custom grids load, matching raw unsanitized aliases, purging the default on an unsupported backend, and removing stores silently are defects. Load first, then sweep — and say what went."],
         };
 
+  // D716 (mirror 629): cap-verdict readout — same copy as vanilla.
+  const cvMode = (state.capVerdict || {}).mode || "verdict";
+  const CV_COPY = {
+          verdict: ["CAP VERDICT · DECIDED BEFORE THE CANCEL LANDS",
+            "When a download exceeds the cap, the refusal is finished and recorded first; cancelling the transport afterwards is cleanup, never the verdict. The surface says the file was too large — never a cancellation error for a cap rejection."],
+          user: ["YOUR CANCEL · STAYS A CANCEL",
+            "A cancel the person actually asked for reads as cancelled, with no cap language attached. Only the origin of the stop decides which words the surface uses, so the two endings can never swap places."],
+          stall: ["HEADERS ONLY · A STALL IS SAID, NOT WAITED OUT",
+            "If headers arrive and the body never follows, the wait is bounded and the stall is named when the bound is reached. A watchdog is a belt, never the only guard holding the surface honest."],
+          doubles: ["TEST DOUBLES · LIMITS NAMED, NOT PAPERED OVER",
+            "Where a mock or test double cannot reproduce the real transport, that limit is written down beside the check. A green test that never exercised the cancel race proves nothing about the verdict."],
+          defects: ["CAP VERDICT · FIRST WORD WINS, AND IT IS THE TRUE ONE",
+            "Letting the transport cancel race ahead of the cap verdict, reporting a rejection as cancelled, polling the task response as proof, and letting a compressed length govern the decoded cap are defects. Decide first, then clean up."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1768,6 +1783,42 @@ export default function Settings() {
               data-grid-sweep-cycle="true"
               aria-label="Show next grid sweep state"
               onClick={() => actions.cycleGridSweep()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D716: cap-verdict readout, cyclable states. */}
+          <div
+            data-cap-verdict={cvMode}
+            role="region"
+            aria-label={"Cap verdict state: " + CV_COPY[cvMode][0] + ". " + CV_COPY[cvMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CV_COPY[cvMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CV_COPY[cvMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The verdict is recorded before cleanup — a cancel that follows a refusal never rewrites it.
+            </div>
+            <button
+              type="button"
+              data-cap-verdict-cycle="true"
+              aria-label="Show next cap verdict state"
+              onClick={() => actions.cycleCapVerdict()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

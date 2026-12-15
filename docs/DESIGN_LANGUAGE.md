@@ -7395,3 +7395,48 @@ queued flag-blocked, live wiring still owed —
 adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android
 run.
+
+
+### C.53 Cap verdict before transport cancel (D716)
+
+Source: mirror cycle 629 — Apple's cap-error
+finish-before-cancel landed on iOS/mac/Linux,
+Android was verified already (a test-type gap
+spec'd), and Windows' 629-1 delta stayed queued
+flag-blocked. The readout sits in Settings
+→ CONTROLS in both renderers, five states, cyclable
+for review. Error classification applied (skill:
+async-jobs — permanent failures are classified
+apart from transient ones and never retried as
+something they are not): a cap rejection is a
+permanent verdict with its own words, and the
+transport cancel that follows it is cleanup.
+
+- **Verdict first.** The cap refusal finishes and
+  is recorded before the transport is cancelled,
+  so the surface deterministically says too large
+  — never a cancellation error for a rejection.
+- **User cancel stays a cancel.** A stop the
+  person asked for carries no cap language; the
+  origin of the stop picks the words.
+- **Stall said aloud.** Headers without a body
+  hit a named bound; a watchdog is a belt, never
+  the sole guard.
+- **Double limits named.** Where a mock cannot
+  reproduce the real transport, the limit is
+  written beside the check.
+- **Defects, not patterns.** Cancel-first races,
+  rejection-as-cancelled, polling the task
+  response as proof, and compressed length
+  governing the decoded cap are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells finish the cap verdict before any
+transport cancel, keep genuine user cancels
+labelled cancelled, bound and name headers-only
+stalls, and record test-double limits; re-queue
+any drift. Status at D716: iOS/mac/Linux landed,
+Android verified-already, Windows queued
+flag-blocked, live wiring still owed — adoption
+is **unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android run.

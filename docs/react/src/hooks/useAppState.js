@@ -543,6 +543,14 @@ export function useAppState() {
       gs.mode === "ordered" ? "orphan" : gs.mode === "orphan" ? "aliases"
       : gs.mode === "aliases" ? "default" : gs.mode === "default" ? "defects" : "ordered" }));
   }, []);
+  // D716: cap-verdict sample (mirror 629).
+  // verdict / user / stall / doubles / defects.
+  const [capVerdict, setCapVerdict] = useState({ mode: "verdict" });
+  const cycleCapVerdict = useCallback(() => {
+    setCapVerdict((cv) => ({ mode:
+      cv.mode === "verdict" ? "user" : cv.mode === "user" ? "stall"
+      : cv.mode === "stall" ? "doubles" : cv.mode === "doubles" ? "defects" : "verdict" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4557,6 +4565,7 @@ export function useAppState() {
       profileOffline,
       boundedDownload,
       gridSweep,
+      capVerdict,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4852,6 +4861,7 @@ export function useAppState() {
       cycleProfileOffline,
       cycleBoundedDownload,
       cycleGridSweep,
+      cycleCapVerdict,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
