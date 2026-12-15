@@ -7240,3 +7240,54 @@ Windows delta queued, live wiring still owed —
 adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android
 run.
+
+
+### C.50 Disconnected own profile (D710)
+
+Source: mirror cycle 626 — Apple 5afa436e made a
+disconnected own profile unavailable with its reason
+(refining c625's connected-uncached = loading), now a
+Linux contract, an Android gap spec'd (loading flash
+plus a misleading grid-timeout), and a Windows delta
+queued flag-blocked; iOS HttpResponseCap header-time
+cap and mac @Observable batch 9 landed as fallback
+legs. The readout sits in Settings → CONTROLS in both
+renderers, five states, cyclable for review.
+UX-design rule applied (skill: ux-design — interaction
+patterns and accessibility notes): every state names
+what is true and what the person can do next; no state
+borrows another state's costume.
+
+- **Unavailable, with the reason.** Disconnected, the
+  own profile says unavailable and why, localized, at
+  once. No spinner, no fetch attempted — nothing is
+  loading, so nothing claims to be.
+- **Retained, flagged.** Cached details stay readable
+  but flagged as retained; the unavailable verdict
+  beats cached-ready, so old data never poses as
+  current, and honesty is carried by the flag, not by
+  blanking the page.
+- **Loading keeps its meaning.** Connected and
+  uncached still shows loading from the first frame
+  (C.49); the three states — unavailable, retained,
+  loading — are distinct and never flash through each
+  other.
+- **Retry is reconnect.** No retry control spins
+  against a dead connection; reconnecting re-enables
+  the fetch, and only a fetch actually made can end
+  in a grid-timeout message.
+- **Defects, not patterns.** An offline loading flash,
+  a spinner over no fetch, "grid did not answer" for
+  a request never sent, retained details dressed as
+  fresh, and an offline retry loop are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells show disconnected own profile as
+unavailable with the localized reason and no fetch,
+retain cached details flagged, keep connected-uncached
+loading, and gate retry on reconnect; re-queue any
+drift. Status at D710: Apple + Linux landed, Android
+gap spec'd, Windows delta queued flag-blocked, live
+wiring still owed — adoption is **unverified in-app**,
+and the live HUD/AO session remains queued for Joe's
+PC/Android run.

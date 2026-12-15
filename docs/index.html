@@ -1949,6 +1949,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-profile-slurl-cycle="true" onClick="{{ c.profileSlurl.cycle }}" onKeyDown="{{ c.profileSlurl.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next profile and SLurl state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D710: profile-offline readout (mirror 626) -->
+                  <sc-if value="{{ c.profileOffline }}" hint-placeholder-val="{{ false }}">
+                    <div data-profile-offline="{{ c.profileOffline.mode }}" role="region" aria-label="{{ c.profileOffline.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.profileOffline.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.profileOffline.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.profileOffline.note }}</div>
+                      <div data-profile-offline-cycle="true" onClick="{{ c.profileOffline.cycle }}" onKeyDown="{{ c.profileOffline.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next profile offline state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5542,6 +5551,9 @@ class Component extends DCLogic {
     // D708: profile/SLurl sample (mirror 625).
     // Modes: loading / hub / slurl / cached / defects.
     profileSlurl: { mode: "loading" },
+    // D710: profile-offline sample (mirror 626).
+    // Modes: unavailable / retained / loading / retry / defects.
+    profileOffline: { mode: "unavailable" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8864,6 +8876,7 @@ class Component extends DCLogic {
         { icon: "download", title: "Chat log export", right: "real plain text", body: "Export hands over the actual log as UTF-8 plain text — file, clipboard, or drag — with scope, line count, and filename stated; an empty log says so and exports nothing, and pending commerce/task hosts never read as proven-empty.", chatLogExport: true },
         { icon: "clock", title: "Deadlines & storage", right: "configured, reconciled", body: "Unpack verification waits against a deadline from the timing config, not a hardcoded 8000, and a timeout clears the working state by name; GridWeb orphan reconcile removes only known non-live stores, deferring live views and leaving foreign stores untouched.", deadlineStorage: true },
         { icon: "user", title: "Profile & SLurl", right: "loading said, teleport asked", body: "An uncached own profile, while connected, shows loading from the first frame — never a pending or unavailable flash; the hub dismisses before the profile presents, and a SLurl confirm carries a localized title and never teleports without a yes.", profileSlurl: true },
+        { icon: "user-x", title: "Profile offline", right: "unavailable, with the reason", body: "Opening your own profile while disconnected says unavailable with the localized reason — no spinner, no fetch attempted, never a loading flash ending in a misleading grid-timeout. Cached details stay readable, flagged as retained, and retry waits for reconnect.", profileOffline: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9661,6 +9674,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Connected and uncached means loading; the hub steps aside; a SLurl asks first, in your language.",
           aria: "Profile and SLurl state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D710 (mirror 626): disconnected own profile.
+      profileOffline: !c.profileOffline ? null : (() => {
+        const mode = (s.profileOffline || {}).mode || "unavailable";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ profileOffline: { mode:
+          mode === "unavailable" ? "retained" : mode === "retained" ? "loading"
+          : mode === "loading" ? "retry" : mode === "retry" ? "defects" : "unavailable" } });
+        const COPY = {
+          unavailable: ["PROFILE OPEN · UNAVAILABLE, WITH THE REASON",
+            "Opening your own profile while disconnected says unavailable, with the reason in your language — you are not connected to a grid. There is no spinner and no fetch is attempted: nothing is loading, so the surface never pretends it is."],
+          retained: ["CACHED DETAILS · RETAINED, FLAGGED NOT FRESH",
+            "Details already in hand stay readable while disconnected, flagged as retained from before — the unavailable verdict beats cached-ready, so they are never presented as current. Nothing is blanked; the flag, not deletion, carries the honesty."],
+          loading: ["CONNECTED AND UNCACHED · LOADING, AS BEFORE",
+            "Reconnect and the c625 rule returns: connected with nothing cached shows loading from the first frame while the fetch runs. Loading belongs to a fetch that exists — disconnected never borrows it."],
+          retry: ["RETRY WAITS FOR RECONNECT",
+            "There is no retry button spinning against a dead connection. Reconnecting is the retry: once the session is back, opening the profile fetches it, and only then can a grid that truly does not answer say so."],
+          defects: ["PROFILE OFFLINE · NO LOADING FLASH, NO GRID-TIMEOUT LIE",
+            "A loading flash while disconnected, a spinner over a fetch never attempted, a misleading \u201cgrid did not answer\u201d for a profile never requested, cached details dressed as fresh, and an offline retry loop are defects. Disconnected is unavailable with its reason, said at once."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Disconnected means unavailable with the reason; loading is only for a fetch that is actually running.",
+          aria: "Profile offline state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

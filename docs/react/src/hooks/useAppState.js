@@ -519,6 +519,14 @@ export function useAppState() {
       ps.mode === "loading" ? "hub" : ps.mode === "hub" ? "slurl"
       : ps.mode === "slurl" ? "cached" : ps.mode === "cached" ? "defects" : "loading" }));
   }, []);
+  // D710: profile-offline sample (mirror 626).
+  // unavailable / retained / loading / retry / defects.
+  const [profileOffline, setProfileOffline] = useState({ mode: "unavailable" });
+  const cycleProfileOffline = useCallback(() => {
+    setProfileOffline((po) => ({ mode:
+      po.mode === "unavailable" ? "retained" : po.mode === "retained" ? "loading"
+      : po.mode === "loading" ? "retry" : po.mode === "retry" ? "defects" : "unavailable" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4530,6 +4538,7 @@ export function useAppState() {
       chatLogExport,
       deadlineStorage,
       profileSlurl,
+      profileOffline,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4822,6 +4831,7 @@ export function useAppState() {
       cycleChatLogExport,
       cycleDeadlineStorage,
       cycleProfileSlurl,
+      cycleProfileOffline,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

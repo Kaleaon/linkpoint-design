@@ -324,6 +324,21 @@ export default function Settings() {
             "An uncached profile flashing pending or unavailable while its fetch runs, a hub left stacked under the profile it opened, an unlocalized SLurl confirm title, and a SLurl that teleports without confirmation are defects. Loading is said from the first frame, one modal at a time, and teleport waits for a yes."],
         };
 
+  // D710 (mirror 626): profile-offline readout — same copy as vanilla.
+  const poMode = (state.profileOffline || {}).mode || "unavailable";
+  const PO_COPY = {
+          unavailable: ["PROFILE OPEN · UNAVAILABLE, WITH THE REASON",
+            "Opening your own profile while disconnected says unavailable, with the reason in your language — you are not connected to a grid. There is no spinner and no fetch is attempted: nothing is loading, so the surface never pretends it is."],
+          retained: ["CACHED DETAILS · RETAINED, FLAGGED NOT FRESH",
+            "Details already in hand stay readable while disconnected, flagged as retained from before — the unavailable verdict beats cached-ready, so they are never presented as current. Nothing is blanked; the flag, not deletion, carries the honesty."],
+          loading: ["CONNECTED AND UNCACHED · LOADING, AS BEFORE",
+            "Reconnect and the c625 rule returns: connected with nothing cached shows loading from the first frame while the fetch runs. Loading belongs to a fetch that exists — disconnected never borrows it."],
+          retry: ["RETRY WAITS FOR RECONNECT",
+            "There is no retry button spinning against a dead connection. Reconnecting is the retry: once the session is back, opening the profile fetches it, and only then can a grid that truly does not answer say so."],
+          defects: ["PROFILE OFFLINE · NO LOADING FLASH, NO GRID-TIMEOUT LIE",
+            "A loading flash while disconnected, a spinner over a fetch never attempted, a misleading \u201cgrid did not answer\u201d for a profile never requested, cached details dressed as fresh, and an offline retry loop are defects. Disconnected is unavailable with its reason, said at once."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1615,6 +1630,42 @@ export default function Settings() {
               data-profile-slurl-cycle="true"
               aria-label="Show next profile and SLurl state"
               onClick={() => actions.cycleProfileSlurl()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D710: profile-offline readout, cyclable states. */}
+          <div
+            data-profile-offline={poMode}
+            role="region"
+            aria-label={"Profile offline state: " + PO_COPY[poMode][0] + ". " + PO_COPY[poMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PO_COPY[poMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PO_COPY[poMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Disconnected means unavailable with the reason; loading is only for a fetch that is actually running.
+            </div>
+            <button
+              type="button"
+              data-profile-offline-cycle="true"
+              aria-label="Show next profile offline state"
+              onClick={() => actions.cycleProfileOffline()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
