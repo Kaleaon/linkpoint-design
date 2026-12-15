@@ -6488,3 +6488,44 @@ switch; re-queue any drift. Status at D675: contract-level
 mirrors only, live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.34 Planet render budgets (D677)
+
+Source: Android PR #798 (PlanetRenderer budgets), mirrored at
+contract level in mirror cycle 597 (all five shells, live wiring
+owed). The performance-budget lens: a budget is a measurable,
+applied constraint — what tier, what cap, what scale, and why —
+not a preset label. Before D677 the design showed a generic
+graphics-quality preset and the D671 render scale, but never the
+planet renderer's applied budget or why a 30 FPS cap was on.
+
+What the design now specifies, identical in both renderers
+(readout on the Settings graphics section, six states cyclable
+for review):
+
+- **The applied budget is shown as measured.** Mesh tier, any
+  30 FPS cap, dynamic-resolution scale and AA/dither reductions
+  read as one applied state (`PLANET BUDGET · STANDARD APPLIED`
+  and its capped siblings). A missing or non-finite reading
+  shows as unknown — it never fails open to a guessed STANDARD.
+- **Cap reasons stay distinct.** Constrained device, battery,
+  thermal and picture-in-picture occlusion are four named
+  reasons with their own scales; none is folded into a generic
+  low preset, and a thermal/PiP cap lifts when its cause clears
+  rather than becoming a permanent preset change.
+- **Unsupported is shown, not claimed.** Where trim/pre-flight
+  cannot run, the notice appears on this surface. Leave planet
+  stays enabled in every budget state; post-processing controls
+  are disabled with the reason instead of sitting dead; the
+  trim registry lists every renderer, so one slot never hides
+  another.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells show the applied planet budget (mesh tier, 30 FPS cap
+with its distinct reason, dynamic-resolution scale, reduced
+AA/dither), show the trim/pre-flight unsupported notice with
+Leave always enabled, and render unknown/non-finite readings
+as unknown; re-queue any drift. Status at D677: contract-level
+mirrors only, live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

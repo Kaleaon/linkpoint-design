@@ -380,6 +380,16 @@ export function useAppState() {
       ws.mode === "isolated" ? "clear-this" : ws.mode === "clear-this" ? "clear-all"
       : ws.mode === "clear-all" ? "fallback" : "isolated" }));
   }, []);
+  // D677: planet render-budget sample (mirror 597 / Android PR
+  // #798). standard / constrained / battery / thermal / pip (cap
+  // reasons distinct) / unsupported (notice shown, Leave enabled).
+  const [planetBudget, setPlanetBudget] = useState({ mode: "standard" });
+  const cyclePlanetBudget = useCallback(() => {
+    setPlanetBudget((pb) => ({ mode:
+      pb.mode === "standard" ? "constrained" : pb.mode === "constrained" ? "battery"
+      : pb.mode === "battery" ? "thermal" : pb.mode === "thermal" ? "pip"
+      : pb.mode === "pip" ? "unsupported" : "standard" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4374,6 +4384,7 @@ export function useAppState() {
       notecardEditor,
       renderScale,
       webStorage,
+      planetBudget,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4649,6 +4660,7 @@ export function useAppState() {
       cycleNotecardEditor,
       cycleRenderScale,
       cycleWebStorage,
+      cyclePlanetBudget,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

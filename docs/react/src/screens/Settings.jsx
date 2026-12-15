@@ -49,6 +49,25 @@ export default function Settings() {
       "Bloom target allocation failed, so bloom is off and the scene keeps rendering — degraded, not broken, and not permanently latched; it retries when conditions change."],
   };
 
+  // D677 (mirror 597 / Android PR #798): planet render-budget
+  // readout — same copy as vanilla. Cap reasons distinct; unknown
+  // never guesses STANDARD; unsupported notice shown, Leave enabled.
+  const pbMode = (state.planetBudget || {}).mode || "standard";
+  const PB_COPY = {
+    standard: ["PLANET BUDGET · STANDARD APPLIED",
+      "Mesh tier STANDARD, no 30 FPS cap, dynamic resolution 1.00×, AA and dither at full quality. This is the applied budget as measured — a missing or non-finite reading shows as unknown, never a guessed STANDARD."],
+    constrained: ["PLANET BUDGET · CONSTRAINED · 30 FPS CAP",
+      "Mesh tier LOW, frame rate capped at 30 FPS because this device is constrained, dynamic resolution 0.72×, AA reduced and dither off. The cap reason is named, not folded into a generic low preset."],
+    battery: ["PLANET BUDGET · BATTERY · 30 FPS CAP",
+      "Mesh tier LOW, frame rate capped at 30 FPS to protect battery, dynamic resolution 0.80×, AA reduced. Lifting the cap is a battery choice, so the reason stays visible while it applies."],
+    thermal: ["PLANET BUDGET · THERMAL · 30 FPS CAP",
+      "Mesh tier LOW, frame rate capped at 30 FPS while the device is hot, dynamic resolution 0.65×, AA and dither reduced. The cap lifts when temperature recovers — it is not a permanent preset change."],
+    pip: ["PLANET BUDGET · PICTURE-IN-PICTURE · 30 FPS CAP",
+      "Planet is occluded in picture-in-picture, so mesh tier drops to LOW and frame rate caps at 30 FPS at 0.50× dynamic resolution. Returning to full screen restores the previous budget."],
+    unsupported: ["PLANET BUDGET · TRIM / PRE-FLIGHT UNSUPPORTED",
+      "This GPU/driver cannot run planet trim or pre-flight checks, and that notice is shown here rather than claimed elsewhere. Leave planet stays enabled, post-processing controls are disabled with this reason instead of sitting dead, and the trim registry lists every renderer — one slot never hides another."],
+  };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -538,6 +557,43 @@ export default function Settings() {
                   data-render-scale-cycle="true"
                   aria-label="Show next render scale state"
                   onClick={() => actions.cycleRenderScale()}
+                  style={{
+                    minHeight: "46px", display: "flex", alignItems: "center",
+                    justifyContent: "center", border: "1px solid " + V.outv,
+                    borderRadius: V.rs, background: "transparent",
+                    font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                    color: V.ink, cursor: "pointer",
+                  }}
+                >
+                  NEXT STATE
+                </button>
+              </div>
+
+              {/* D677: planet render-budget readout, cyclable states. */}
+              <div
+                data-planet-budget={pbMode}
+                role="region"
+                aria-label={"Planet budget state: " + PB_COPY[pbMode][0] + ". " + PB_COPY[pbMode][1]}
+                style={{
+                  display: "flex", flexDirection: "column", gap: "8px",
+                  border: "1px solid " + V.outv, borderRadius: V.rs,
+                  background: V.surf2, padding: "10px", margin: "4px 0 8px",
+                }}
+              >
+                <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+                  {PB_COPY[pbMode][0]}
+                </div>
+                <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+                  {PB_COPY[pbMode][1]}
+                </div>
+                <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+                  Applied budget, cap reason and scale are reported as measured; unknown stays unknown, and Leave planet is never disabled by a budget state.
+                </div>
+                <button
+                  type="button"
+                  data-planet-budget-cycle="true"
+                  aria-label="Show next planet budget state"
+                  onClick={() => actions.cyclePlanetBudget()}
                   style={{
                     minHeight: "46px", display: "flex", alignItems: "center",
                     justifyContent: "center", border: "1px solid " + V.outv,

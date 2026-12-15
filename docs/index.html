@@ -1796,6 +1796,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-render-scale-cycle="true" onClick="{{ c.renderScale.cycle }}" onKeyDown="{{ c.renderScale.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next render scale state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D677: planet render-budget readout (mirror 597) -->
+                  <sc-if value="{{ c.planetBudget }}" hint-placeholder-val="{{ false }}">
+                    <div data-planet-budget="{{ c.planetBudget.mode }}" role="region" aria-label="{{ c.planetBudget.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.planetBudget.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.planetBudget.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.planetBudget.note }}</div>
+                      <div data-planet-budget-cycle="true" onClick="{{ c.planetBudget.cycle }}" onKeyDown="{{ c.planetBudget.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next planet budget state" style="min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5328,6 +5337,11 @@ class Component extends DCLogic {
     // clear-all (every grid's store, still not delete-grid),
     // fallback (no per-grid store — shared profile, shown openly).
     webStorage: { mode: "isolated" },
+    // D677: planet render-budget sample (mirror 597 / Android PR
+    // #798). Modes: standard, constrained, battery, thermal, pip
+    // (each cap reason distinct), unsupported (trim/pre-flight
+    // notice shown, Leave always enabled).
+    planetBudget: { mode: "standard" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8613,6 +8627,7 @@ class Component extends DCLogic {
         // in Android's tab order (General, Mesh & Avatars, Lighting, Hardware).
         { icon: "layers", title: "Max rendered objects", right: s.prefs.maxObjects, body: "Caps simultaneous visible objects closest to the camera to prevent CPU/GPU stalls.", select: true, options: ["300", "500", "1000", "1600", "2500"].map(v => ({ label: v, value: v })), value: s.prefs.maxObjects, onChange: (v) => this.setPref("maxObjects", v) },
         { icon: "scaling", title: "Dynamic resolution scaling", body: "Automatically adjusts GPU render scale under heavy scenes to hold smooth FPS. The applied scale is shown below as measured — 1.00× is native, not scaling.", toggle: true, on: s.toggles.dynamicResolution, togglePick: () => this.toggleSetting("dynamicResolution"), renderScale: true },
+        { icon: "globe", title: "Planet render budget", right: "applied", body: "The budget actually applied to the planet renderer \u2014 mesh tier, any 30 FPS cap and its reason, dynamic-resolution scale, AA/dither reductions. Unknown readings stay unknown.", planetBudget: true },
         { icon: "download", title: "Predictive texture preloading", body: "Preloads low-res mipmaps (32\u2013128px) in the expanded frustum before objects enter view.", toggle: true, on: s.toggles.predictivePreload, togglePick: () => this.toggleSetting("predictivePreload") },
         { icon: "shapes", title: "Object & mesh detail (LOD factor)", right: s.prefs.lodFactor, body: "Matches RenderVolumeLODFactor (0.5x\u20134.0x). Higher keeps distant mesh detail; lower boosts FPS.", select: true, options: ["0.50×", "0.75×", "1.25×", "2.00×", "4.00×"].map(v => ({ label: v, value: v })), value: s.prefs.lodFactor, onChange: (v) => this.setPref("lodFactor", v) },
         { icon: "bone", title: "Hardware bone skinning (GPU)", body: "Rigged avatars & Animesh skin on GPU via mobile-compiled prim_lit_skinned.", toggle: true, on: s.toggles.gpuSkinning, togglePick: () => this.toggleSetting("gpuSkinning") },
@@ -8977,6 +8992,39 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Applied scale is reported as measured; a failed or non-finite reading shows as unknown, never as a guessed 0.50×.",
           aria: "Render scale state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D677 (mirror 597 / Android PR #798): planet render budgets.
+      // Applied budget shown as measured; 30 FPS cap reasons stay
+      // distinct (constrained / battery / thermal / PiP occlusion);
+      // unknown or non-finite readings never guess STANDARD; the
+      // trim/pre-flight unsupported notice is actually shown, Leave
+      // planet always enabled, no dead post-processing toggle, and
+      // the trim registry never hides another renderer.
+      planetBudget: !c.planetBudget ? null : (() => {
+        const mode = (s.planetBudget || {}).mode || "standard";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ planetBudget: { mode:
+          mode === "standard" ? "constrained" : mode === "constrained" ? "battery"
+          : mode === "battery" ? "thermal" : mode === "thermal" ? "pip"
+          : mode === "pip" ? "unsupported" : "standard" } });
+        const COPY = {
+          standard: ["PLANET BUDGET · STANDARD APPLIED",
+            "Mesh tier STANDARD, no 30 FPS cap, dynamic resolution 1.00×, AA and dither at full quality. This is the applied budget as measured — a missing or non-finite reading shows as unknown, never a guessed STANDARD."],
+          constrained: ["PLANET BUDGET · CONSTRAINED · 30 FPS CAP",
+            "Mesh tier LOW, frame rate capped at 30 FPS because this device is constrained, dynamic resolution 0.72×, AA reduced and dither off. The cap reason is named, not folded into a generic low preset."],
+          battery: ["PLANET BUDGET · BATTERY · 30 FPS CAP",
+            "Mesh tier LOW, frame rate capped at 30 FPS to protect battery, dynamic resolution 0.80×, AA reduced. Lifting the cap is a battery choice, so the reason stays visible while it applies."],
+          thermal: ["PLANET BUDGET · THERMAL · 30 FPS CAP",
+            "Mesh tier LOW, frame rate capped at 30 FPS while the device is hot, dynamic resolution 0.65×, AA and dither reduced. The cap lifts when temperature recovers — it is not a permanent preset change."],
+          pip: ["PLANET BUDGET · PICTURE-IN-PICTURE · 30 FPS CAP",
+            "Planet is occluded in picture-in-picture, so mesh tier drops to LOW and frame rate caps at 30 FPS at 0.50× dynamic resolution. Returning to full screen restores the previous budget."],
+          unsupported: ["PLANET BUDGET · TRIM / PRE-FLIGHT UNSUPPORTED",
+            "This GPU/driver cannot run planet trim or pre-flight checks, and that notice is shown here rather than claimed elsewhere. Leave planet stays enabled, post-processing controls are disabled with this reason instead of sitting dead, and the trim registry lists every renderer — one slot never hides another."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Applied budget, cap reason and scale are reported as measured; unknown stays unknown, and Leave planet is never disabled by a budget state.",
+          aria: "Planet budget state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
