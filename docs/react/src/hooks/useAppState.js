@@ -639,6 +639,14 @@ export function useAppState() {
       rr.mode === "marker" ? "malformed" : rr.mode === "malformed" ? "retry"
       : rr.mode === "retry" ? "optional" : rr.mode === "optional" ? "defects" : "marker" }));
   }, []);
+  // D740: marker-durability sample (mirror 641).
+  // durable / failclosed / clean / clear / defects.
+  const [markerDurability, setMarkerDurability] = useState({ mode: "durable" });
+  const cycleMarkerDurability = useCallback(() => {
+    setMarkerDurability((md) => ({ mode:
+      md.mode === "durable" ? "failclosed" : md.mode === "failclosed" ? "clean"
+      : md.mode === "clean" ? "clear" : md.mode === "clear" ? "defects" : "durable" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4665,6 +4673,7 @@ export function useAppState() {
       narrowPanel,
       panelConsumer,
       rendererRecovery,
+      markerDurability,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4972,6 +4981,7 @@ export function useAppState() {
       cycleNarrowPanel,
       cyclePanelConsumer,
       cycleRendererRecovery,
+      cycleMarkerDurability,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

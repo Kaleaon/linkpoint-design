@@ -8073,3 +8073,65 @@ still owed — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.65 Marker durability (D740)
+
+Source: mirror cycle 641 — Android
+origin lint-only (the synchronous
+crash-marker commit must never become
+async under lint pressure); iOS
+viewport mark-before-engine /
+clear-after-start wiring, macOS
+@Observable batch 21, and the Linux
+render-attempt durability policy
+landed; Windows ra640 durability is
+spec-only behind its flag. The readout
+sits in Settings in both renderers,
+five states, cyclable for review.
+Crash-context discipline applied
+(skill: crash-instrumentation —
+capture the state that explains the
+crash before it happens, bounded and
+deliberate; its SDK/breadcrumb
+machinery set aside).
+
+- **Sync by design.** The marker is
+  committed synchronously and durably
+  before the experimental engine
+  starts, on every shell; a lint rule
+  or tidy refactor never moves it to
+  an async path.
+- **Sync failure fails closed.** If
+  the commit cannot be made durable,
+  the risky start does not happen —
+  the proven profile runs and the
+  notice names why.
+- **Clean writes nothing.** A proven-
+  profile launch writes no marker, so
+  clean history is never mistaken for
+  an interrupted start.
+- **Clear is synced too.** Removing
+  the marker after a successful start
+  carries the same durability as
+  arming it.
+- **Defects, not patterns.** An async
+  marker write, an unmarked
+  experimental start, and a marker
+  resurrecting after an unsynced clear
+  are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells commit the
+marker synchronously before any risky
+start, fail closed to the proven
+profile with a named notice when the
+commit fails, write nothing on a clean
+launch, and clear with equal
+durability; re-queue drift. Status at
+D740: iOS/mac/Linux landed, Android
+origin verified lint-only, Windows
+spec flag-blocked, live wiring still
+owed — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

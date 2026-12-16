@@ -2084,6 +2084,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-renderer-recovery-cycle="true" onClick="{{ c.rendererRecovery.cycle }}" onKeyDown="{{ c.rendererRecovery.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next renderer recovery state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D740: marker-durability readout (mirror 641) -->
+                  <sc-if value="{{ c.markerDurability }}" hint-placeholder-val="{{ false }}">
+                    <div data-marker-durability="{{ c.markerDurability.mode }}" role="region" aria-label="{{ c.markerDurability.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.markerDurability.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.markerDurability.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.markerDurability.note }}</div>
+                      <div data-marker-durability-cycle="true" onClick="{{ c.markerDurability.cycle }}" onKeyDown="{{ c.markerDurability.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next marker durability state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5722,6 +5731,9 @@ class Component extends DCLogic {
     // D738: renderer-recovery sample (mirror 640).
     // Modes: marker / malformed / retry / optional / defects.
     rendererRecovery: { mode: "marker" },
+    // D740: marker-durability sample (mirror 641).
+    // Modes: durable / failclosed / clean / clear / defects.
+    markerDurability: { mode: "durable" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9059,6 +9071,7 @@ class Component extends DCLogic {
         { icon: "layout", title: "Narrow panel", right: "panel width decides", body: "On a narrow panel the Friends header stacks full width, the segmented bar scrolls on panel width under 360dp, and tab labels stay whole instead of truncating.", narrowPanel: true },
         { icon: "plug-zap", title: "Panel consumer", right: "wired, not just written", body: "A panel policy counts only when the segmented bar itself calls it through the container seam; a dead helper, a hardcoded threshold, or a pending probe shown as passed is named as a defect.", panelConsumer: true },
         { icon: "history", title: "Renderer recovery", right: "revert once, named", body: "An interrupted renderer start reverts the persisted risky backend to the proven one exactly once with a named notice; a malformed marker never reverts, and retry is explicit and bounded.", rendererRecovery: true },
+        { icon: "save", title: "Marker durability", right: "sync or proven profile", body: "The crash marker is committed synchronously before a risky start and cleared with the same durability; if it cannot be committed, the proven profile runs instead, named.", markerDurability: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10216,6 +10229,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One revert, named once; retry explicit and bounded.",
           aria: "Renderer recovery state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D740 (mirror 641): marker durability, sync or fail closed.
+      markerDurability: !c.markerDurability ? null : (() => {
+        const mode = (s.markerDurability || {}).mode || "durable";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ markerDurability: { mode:
+          mode === "durable" ? "failclosed" : mode === "failclosed" ? "clean"
+          : mode === "clean" ? "clear" : mode === "clear" ? "defects" : "durable" } });
+        const COPY = {
+          durable: ["MARKER WRITE \u00b7 SYNCHRONOUS AND DURABLE",
+            "The crash marker is committed synchronously, on purpose, before the experimental engine starts. Lint pressure or a tidy async refactor must never move it off the durable path \u2014 an unflushed marker catches nothing."],
+          failclosed: ["SYNC FAILURE \u00b7 PROVEN PROFILE, NAMED",
+            "If the marker cannot be committed durably, the experimental start does not happen: the shell fails closed to the proven profile and the notice names why, instead of starting unmarked and hoping."],
+          clean: ["CLEAN LAUNCH \u00b7 NOTHING WRITTEN",
+            "A launch on the proven profile writes no marker at all. Recovery state exists only around a risky start, so a clean history can never be mistaken for an interrupted one."],
+          clear: ["MARKER CLEAR \u00b7 SYNCED LIKE THE WRITE",
+            "Clearing the marker after a successful start is committed with the same durability as arming it. An unsynced clear that resurrects next launch would revert a backend that started fine."],
+          defects: ["MARKER DURABILITY \u00b7 ASYNC IS A DEFECT",
+            "An asynchronous marker write, an experimental engine started unmarked, and a cleared marker resurrecting after an unsynced clear are defects, not optimisations."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Durable before risky, cleared durably, clean writes nothing.",
+          aria: "Marker durability state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

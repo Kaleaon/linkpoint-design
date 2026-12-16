@@ -549,6 +549,21 @@ export default function Settings() {
             "A persisted experimental backend crash-looping every launch, a garbage marker triggering a revert, a notice that repeats, and a marker armed too late to catch the startup crash are defects, not recovery."],
         };
 
+  // D740 (mirror 641): marker-durability readout — same copy as vanilla.
+  const mdMode = (state.markerDurability || {}).mode || "durable";
+  const MD_COPY = {
+          durable: ["MARKER WRITE \u00b7 SYNCHRONOUS AND DURABLE",
+            "The crash marker is committed synchronously, on purpose, before the experimental engine starts. Lint pressure or a tidy async refactor must never move it off the durable path \u2014 an unflushed marker catches nothing."],
+          failclosed: ["SYNC FAILURE \u00b7 PROVEN PROFILE, NAMED",
+            "If the marker cannot be committed durably, the experimental start does not happen: the shell fails closed to the proven profile and the notice names why, instead of starting unmarked and hoping."],
+          clean: ["CLEAN LAUNCH \u00b7 NOTHING WRITTEN",
+            "A launch on the proven profile writes no marker at all. Recovery state exists only around a risky start, so a clean history can never be mistaken for an interrupted one."],
+          clear: ["MARKER CLEAR \u00b7 SYNCED LIKE THE WRITE",
+            "Clearing the marker after a successful start is committed with the same durability as arming it. An unsynced clear that resurrects next launch would revert a backend that started fine."],
+          defects: ["MARKER DURABILITY \u00b7 ASYNC IS A DEFECT",
+            "An asynchronous marker write, an experimental engine started unmarked, and a cleared marker resurrecting after an unsynced clear are defects, not optimisations."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2548,6 +2563,54 @@ export default function Settings() {
               data-renderer-recovery-cycle="true"
               aria-label="Show next renderer recovery state"
               onClick={() => actions.cycleRendererRecovery()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D740: marker-durability readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              MARKER DURABILITY READOUT
+            </div>
+          </div>
+          <div
+            data-marker-durability={mdMode}
+            role="region"
+            aria-label={"Marker durability state: " + MD_COPY[mdMode][0] + ". " + MD_COPY[mdMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MD_COPY[mdMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MD_COPY[mdMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Durable before risky, cleared durably, clean writes nothing.
+            </div>
+            <button
+              type="button"
+              data-marker-durability-cycle="true"
+              aria-label="Show next marker durability state"
+              onClick={() => actions.cycleMarkerDurability()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
