@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 /**
@@ -293,28 +292,166 @@ export function validateJsonAgainstSchema(
 }
 
 /**
- * Loads all 14 vanilla docs/*.js layout files (excluding support.js) into an
- * isolated VM sandbox and returns the populated window.LAYOUTS map.
+ * Loads the canonical shared layout module (docs/shared/layouts.js) via dynamic
+ * ESM import and returns its LAYOUTS map and PRIMARY_LAYOUT_KEYS list.
  */
-export function loadVanillaLayouts(docsDir) {
-  const jsFiles = fs
-    .readdirSync(docsDir)
-    .filter((f) => f.endsWith(".js") && f !== "support.js")
-    .sort();
-  const sandbox = { window: { LAYOUTS: {} } };
-  for (const file of jsFiles) {
-    const code = fs.readFileSync(path.join(docsDir, file), "utf8");
-    vm.runInNewContext(code, sandbox, { filename: file });
+export async function loadVanillaLayouts(docsDir) {
+  const sharedLayoutsPath = path.join(docsDir, "shared", "layouts.js");
+  if (!fs.existsSync(sharedLayoutsPath)) {
+    return { layouts: {}, primaryKeys: [], files: [] };
   }
-  return { layouts: sandbox.window.LAYOUTS, files: jsFiles };
+  const stat = fs.statSync(sharedLayoutsPath);
+  const mod = await import(
+    `${pathToFileURL(sharedLayoutsPath).href}?t=${stat.mtimeMs}`
+  );
+  return {
+    layouts: mod.LAYOUTS || {},
+    primaryKeys: mod.PRIMARY_LAYOUT_KEYS || [],
+    files: ["shared/layouts.js"],
+  };
+}
+
+const BEVEL_STYLE_TOKENS = [
+  "border-top",
+  "border-left",
+  "border-bottom",
+  "border-right",
+  "inset",
+  "outset",
+  "bevel",
+];
+
+const SIBLING_FAMILIES = [
+  { name: "lcars", anchorSlug: "lcars", tag: "lcars" },
+  { name: "metro", anchorSlug: "windows-phone-metro", tag: "metro" },
+];
+
+/**
+ * Deterministic manifest-coherence checks across all palette manifests:
+ * 1. Glass-tagged manifests must enable effects.blur (radius > 0) and effects.overlays.
+ * 2. Daylight (darkMode: false) non-terminal manifests must not use headerStyle: "terminal-bar".
+ * 3. desktopAdaptation.sweep.showElbowBar must be true iff the manifest is an LCARS theme.
+ * 4. LCARS and Metro sibling manifests must match their anchor on layout, icons,
+ *    componentOverrides, and desktopAdaptation chrome geometry.
+ * 5. retro-os must declare directional 3D bevel adaptation.componentOverrides.
+ */
+export function validateManifestCoherence(palettesBySlug) {
+  const errors = [];
+
+  for (const [slug, palette] of palettesBySlug.entries()) {
+    const fileLabel = `docs/${slug}.json`;
+    const tags = (palette.metadata?.tags || []).map((t) =>
+      String(t).toLowerCase()
+    );
+    const isGlass = tags.some((t) => t.includes("glass"));
+    const isLcars = tags.includes("lcars");
+    const isTerminal = tags.includes("terminal");
+
+    // 1. Glass effects coherence
+    if (isGlass) {
+      const blur = palette.effects?.blur;
+      const overlays = palette.effects?.overlays;
+      if (
+        !blur ||
+        blur.enabled !== true ||
+        typeof blur.radius !== "number" ||
+        blur.radius <= 0
+      ) {
+        errors.push(
+          `${fileLabel}: manifestCoherence[glass-effects]: glass-tagged manifest must declare enabled effects.blur with radius > 0`
+        );
+      }
+      if (!overlays || overlays.enabled !== true) {
+        errors.push(
+          `${fileLabel}: manifestCoherence[glass-effects]: glass-tagged manifest must declare enabled effects.overlays`
+        );
+      }
+    }
+
+    // 2. terminal-bar daylight / tag constraint
+    const headerStyle =
+      palette.adaptation?.desktopAdaptation?.windowChrome?.headerStyle;
+    if (
+      headerStyle === "terminal-bar" &&
+      palette.darkMode === false &&
+      !isTerminal
+    ) {
+      errors.push(
+        `${fileLabel}: manifestCoherence[terminal-bar]: daylight non-terminal manifest must not use headerStyle "terminal-bar"`
+      );
+    }
+
+    // 3. showElbowBar scope (LCARS-only)
+    const showElbowBar =
+      palette.adaptation?.desktopAdaptation?.sweep?.showElbowBar;
+    if (!isLcars && showElbowBar === true) {
+      errors.push(
+        `${fileLabel}: manifestCoherence[showElbowBar]: non-LCARS manifest must set desktopAdaptation.sweep.showElbowBar to false`
+      );
+    }
+    if (isLcars && showElbowBar !== true) {
+      errors.push(
+        `${fileLabel}: manifestCoherence[showElbowBar]: LCARS manifest must set desktopAdaptation.sweep.showElbowBar to true`
+      );
+    }
+
+    // 5. Retro OS directional 3D bevel overrides
+    if (slug === "retro-os") {
+      const overrides = palette.adaptation?.componentOverrides;
+      const hasBevels =
+        Array.isArray(overrides) &&
+        overrides.some((entry) => {
+          const stylesStr = JSON.stringify(entry?.styles || {}).toLowerCase();
+          return BEVEL_STYLE_TOKENS.some((tok) => stylesStr.includes(tok));
+        });
+      if (!hasBevels) {
+        errors.push(
+          `${fileLabel}: manifestCoherence[retro-os-bevels]: retro-os manifest must declare directional 3D bevel adaptation.componentOverrides`
+        );
+      }
+    }
+  }
+
+  // 4. LCARS and Metro sibling parity against anchor manifests
+  const parityFields = [
+    "layout",
+    "icons",
+    "componentOverrides",
+    "desktopAdaptation",
+  ];
+  for (const family of SIBLING_FAMILIES) {
+    const anchor = palettesBySlug.get(family.anchorSlug);
+    if (!anchor) continue;
+
+    for (const [slug, palette] of palettesBySlug.entries()) {
+      if (slug === family.anchorSlug) continue;
+      const tags = (palette.metadata?.tags || []).map((t) =>
+        String(t).toLowerCase()
+      );
+      if (!tags.includes(family.tag)) continue;
+
+      for (const field of parityFields) {
+        const expected = anchor.adaptation?.[field];
+        const actual = palette.adaptation?.[field];
+        if (stableStringify(actual) !== stableStringify(expected)) {
+          errors.push(
+            `docs/${slug}.json: manifestCoherence[sibling-parity:${family.name}]: adaptation.${field} diverges from anchor docs/${family.anchorSlug}.json`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
 }
 
 /**
  * Validates:
  * 1. docs/layout-variations.json against docs/layout-schema.v2.json
  * 2. All 45 palette JSON files in docs/ against docs/palette-schema.v2.json
+ *    and deterministic manifest-coherence rules
  * 3. densityProfile parity and strict monotonicity against docs/react/src/theme/layouts.js
- *    and all 14 vanilla docs/*.js files.
+ *    and docs/shared/layouts.js.
  */
 export async function validateV2Contracts(repoRoot) {
   const docsDir = path.join(repoRoot, "docs");
@@ -353,6 +490,13 @@ export async function validateV2Contracts(repoRoot) {
     "layout-schema.v2.json",
     "layout-schema.v3.json",
     "palette-schema.v2.json",
+    "icon-registry.v1.json",
+    "icon-registry-schema.v1.json",
+    "skin-contracts.v1.json",
+    "skin-contracts-schema.v1.json",
+    "screen-catalog.json",
+    "screen-catalog.schema.json",
+    "navigation-taxonomy.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)
@@ -364,16 +508,18 @@ export async function validateV2Contracts(repoRoot) {
     )
     .sort();
 
-  if (paletteFiles.length !== 45) {
+  if (paletteFiles.length !== 64) {
     errors.push(
-      `docs/: expected 45 palette JSON files, found ${paletteFiles.length}`
+      `docs/: expected 64 palette JSON files, found ${paletteFiles.length}`
     );
   }
 
+  const palettesBySlug = new Map();
   for (const file of paletteFiles) {
     const filePath = path.join(docsDir, file);
     const palette = JSON.parse(fs.readFileSync(filePath, "utf8"));
     const slug = file.replace(/\.json$/, "");
+    palettesBySlug.set(slug, palette);
 
     if (palette.$schema !== paletteSchema.$id) {
       errors.push(
@@ -391,6 +537,8 @@ export async function validateV2Contracts(repoRoot) {
     }
   }
 
+  errors.push(...validateManifestCoherence(palettesBySlug));
+
   // 3. Assert densityProfile parity & strict monotonicity against React & vanilla docs/*.js
   const reactLayoutsPath = path.join(
     docsDir,
@@ -405,12 +553,12 @@ export async function validateV2Contracts(repoRoot) {
     `${pathToFileURL(reactLayoutsPath).href}?t=${stat.mtimeMs}`
   );
   const reactLayouts = reactMod.LAYOUTS || {};
-  const { layouts: vanillaLayouts, files: vanillaFiles } =
-    loadVanillaLayouts(docsDir);
+  const { layouts: vanillaLayouts, primaryKeys: sharedPrimaryKeys } =
+    await loadVanillaLayouts(docsDir);
 
-  if (vanillaFiles.length !== 14) {
+  if (sharedPrimaryKeys.length !== 21) {
     errors.push(
-      `docs/*.js: expected 14 vanilla layout files, found ${vanillaFiles.length}`
+      `docs/shared/layouts.js: expected 21 canonical shared layouts, found ${sharedPrimaryKeys.length}`
     );
   }
 
@@ -432,7 +580,9 @@ export async function validateV2Contracts(repoRoot) {
       continue;
     }
     if (!vanillaEntry) {
-      errors.push(`densityParity[${id}]: missing layout in vanilla docs/*.js`);
+      errors.push(
+        `densityParity[${id}]: missing layout in docs/shared/layouts.js`
+      );
       continue;
     }
 
@@ -507,7 +657,7 @@ export async function validateV2Contracts(repoRoot) {
     counts: {
       layouts: (layoutVariations.layouts || []).length,
       palettes: paletteFiles.length,
-      vanillaFiles: vanillaFiles.length,
+      sharedLayouts: sharedPrimaryKeys.length,
     },
   };
 }

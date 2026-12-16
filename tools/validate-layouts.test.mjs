@@ -304,6 +304,18 @@ describe("WCAG 2.2 contrast and status hue hygiene", () => {
     );
   });
 
+  it("exempts decorative outlineVariant hairlines below 3.0:1 per D211 while keeping interactive outline >= 3.0:1", () => {
+    const scheme = makeValidColorScheme({
+      outlineVariant: "#1A1A1A",
+    });
+    const checks = validateWcagContrast(scheme, "test.json");
+    assert.ok(checks.every((c) => c.status === "PASS"));
+    assert.equal(
+      checks.find((c) => c.id === "wcag.ui-contrast.outlineVariant-on-surface"),
+      undefined
+    );
+  });
+
   it("detects status hue collisions between ok, warn, and err", () => {
     const collidingPalette = {
       c: {
@@ -863,13 +875,13 @@ describe("CLI, report formatters, and repository integration", () => {
     assert.equal(parsed.noColor, true);
   });
 
-  it("audits all 14 layout targets and all 45 catalog themes in the repository and formats human & JSON reports", async () => {
+  it("audits all 21 layout targets and all 64 catalog themes in the repository and formats human & JSON reports", async () => {
     const report = await auditRepository(REPO_ROOT);
     assert.equal(report.schemaVersion, 1);
-    assert.equal(report.layouts.length, 14);
-    assert.equal(report.themes.length, 45);
-    assert.equal(report.summary.totalThemes, 45);
-    assert.equal(report.summary.passedThemes, 45);
+    assert.equal(report.layouts.length, 21);
+    assert.equal(report.themes.length, 64);
+    assert.equal(report.summary.totalThemes, 64);
+    assert.equal(report.summary.passedThemes, 64);
     assert.equal(report.summary.failedThemes, 0);
     assert.equal(report.summary.errorCount, 0);
     assert.equal(report.summary.pass, true);
@@ -891,6 +903,13 @@ describe("CLI, report formatters, and repository integration", () => {
       "swiss",
       "brutalist",
       "skeuomorph",
+      "polished",
+      "orbital",
+      "compact",
+      "stargate",
+      "winamp",
+      "psp_xmb",
+      "mac_aqua",
     ]) {
       assert.ok(ids.includes(expectedId), `Missing target ${expectedId}`);
     }
@@ -920,12 +939,12 @@ describe("CLI, report formatters, and repository integration", () => {
     );
     assert.match(human, /Metro \(metro\)/);
     assert.match(human, /Retro OS \(Win98\) \(retro-os\)/);
-    assert.match(human, /Theme Catalog Coverage \(45\/45 themes passed\)/);
+    assert.match(human, /Theme Catalog Coverage \(64\/64 themes passed\)/);
 
     const json = JSON.parse(formatJsonReport(report));
     assert.equal(json.schemaVersion, 1);
-    assert.equal(json.layouts.length, 14);
-    assert.equal(json.themes.length, 45);
+    assert.equal(json.layouts.length, 21);
+    assert.equal(json.themes.length, 64);
   });
 
   it("automatically discovers and audits newly added Ktheme JSON files in docs/ without editing LAYOUT_PAIRED_THEMES", async () => {

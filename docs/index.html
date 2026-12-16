@@ -35,20 +35,7 @@
           "./vendor/react-dom.production.min.js",
       };
     </script>
-    <script src="./terminal.js"></script>
-    <script src="./sweep.js"></script>
-    <script src="./tiles.js"></script>
-    <script src="./glass.js"></script>
-    <script src="./rules.js"></script>
-    <script src="./press.js"></script>
-    <script src="./modern_glass.js"></script>
-    <script src="./material3.js"></script>
-    <script src="./cyberpunk.js"></script>
-    <script src="./pipboy.js"></script>
-    <script src="./retro_os.js"></script>
-    <script src="./swiss.js"></script>
-    <script src="./brutalist.js"></script>
-    <script src="./skeuomorph.js"></script>
+    <script type="module" src="./shared/layouts.js"></script>
     <script type="module" src="./shared/palettes.js"></script>
     <script type="module" src="./shared/look.js"></script>
     <script type="module" src="./shared/eventBus.js"></script>
@@ -89,7 +76,7 @@
     <x-dc>
       <helmet data-dc-atomics=""
         ><meta name="design_doc_mode" content="canvas" /><link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Share+Tech+Mono&amp;family=Antonio:wght@400;600;700&amp;family=Open+Sans:wght@300;400;600&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Jost:wght@300;400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Share+Tech+Mono&amp;family=Antonio:wght@400;600;700&amp;family=Open+Sans:wght@300;400;600&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Jost:wght@300;400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;family=Roboto:wght@400;500;700&amp;display=swap"
           rel="stylesheet"
         />
         <script src="./vendor/lucide.min.js"></script>
@@ -5387,6 +5374,117 @@
                               </sc-if>
 
                               <sc-if
+                                value="{{ isMore }}"
+                                hint-placeholder-val="{{ false }}"
+                              >
+                                <div
+                                  aria-label="More screens directory"
+                                  style="
+                                    flex: 1;
+                                    min-height: 0;
+                                    overflow-y: auto;
+                                    display: flex;
+                                    flex-direction: column;
+                                    padding: 12px;
+                                    gap: 14px;
+                                  "
+                                >
+                                  <sc-for
+                                    list="{{ moreHubGroups }}"
+                                    as="mg"
+                                    hint-placeholder-count="3"
+                                  >
+                                    <section
+                                      style="
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 8px;
+                                        padding: 10px;
+                                        border: 1px solid var(--outv, #365047);
+                                        border-radius: var(--rp, 4px);
+                                        background: var(--surf, #101a1c);
+                                      "
+                                    >
+                                      <div
+                                        style="
+                                          display: flex;
+                                          align-items: center;
+                                          justify-content: space-between;
+                                          padding-bottom: 4px;
+                                          border-bottom: 1px solid
+                                            var(--outv, #365047);
+                                        "
+                                      >
+                                        <span
+                                          style="
+                                            font: 700 10px/1.2
+                                              var(
+                                                --dfont,
+                                                &quot;JetBrains Mono&quot;
+                                              );
+                                            letter-spacing: 0.16em;
+                                            text-transform: uppercase;
+                                            color: var(--pri, #6cff9a);
+                                          "
+                                          >{{ mg.category }}</span
+                                        >
+                                        <span
+                                          style="
+                                            font: 500 10px/1
+                                              var(
+                                                --font,
+                                                &quot;JetBrains Mono&quot;
+                                              );
+                                            color: var(--muted, #548774);
+                                          "
+                                          >{{ mg.count }}</span
+                                        >
+                                      </div>
+                                      <div
+                                        style="
+                                          display: grid;
+                                          grid-template-columns: repeat(
+                                            auto-fill,
+                                            minmax(148px, 1fr)
+                                          );
+                                          gap: 8px;
+                                        "
+                                      >
+                                        <sc-for
+                                          list="{{ mg.items }}"
+                                          as="mi"
+                                          hint-placeholder-count="5"
+                                        >
+                                          <button
+                                            type="button"
+                                            onClick="{{ mi.pick }}"
+                                            style="{{ mi.style }}"
+                                          >
+                                            <span
+                                              style="
+                                                font-weight: 600;
+                                                font-size: 12px;
+                                                line-height: 1.2;
+                                              "
+                                              >{{ mi.label }}</span
+                                            >
+                                            <span
+                                              style="
+                                                font-size: 10px;
+                                                line-height: 1.25;
+                                                color: var(--muted, #548774);
+                                              "
+                                              >{{ mi.desc }}</span
+                                            >
+                                          </button>
+                                        </sc-for>
+                                      </div>
+                                    </section>
+                                  </sc-for>
+                                </div>
+                              </sc-if>
+
+                              <sc-if
                                 value="{{ isCards }}"
                                 hint-placeholder-val="{{ false }}"
                               >
@@ -8609,7 +8707,7 @@
       data-props='{"$preview":{"width":1240,"height":1180}}'
     >
       // Shared canonical palettes and look helpers loaded from ./shared/palettes.js and ./shared/look.js
-      const { PALETTES, LEGACY_PALETTES, FAMILIES } = globalThis.LinkpointPalettes || window;
+      const { PALETTES, FAMILIES } = globalThis.LinkpointPalettes || window;
       const {
         retroBevelRaised,
         retroBevelInset,
@@ -8620,32 +8718,14 @@
         segOnLooks,
       } = globalThis.LinkpointLook || {};
 
-      // Layout packs: geometry, nav model, type, density. No colour.
-      const LAYOUTS = window.LAYOUTS;
-      const PRIMARY_LAYOUT_KEYS = [
-        "terminal",
-        "pipboy",
-        "retro_os",
-        "swiss",
-        "brutalist",
-        "skeuomorph",
-        "lcars",
-        "metro",
-        "frutiger_aero",
-        "art_deco",
-        "press",
-        "modern_glass",
-        "material3",
-        "cyberpunk",
-      ];
-      const LAYOUT_ALIASES = {
-        sweep: "lcars",
-        tiles: "metro",
-        glass: "frutiger_aero",
-        rules: "art_deco",
-      };
-      window.PRIMARY_LAYOUT_KEYS = PRIMARY_LAYOUT_KEYS;
-      window.LAYOUT_ALIASES = LAYOUT_ALIASES;
+      // Shared canonical layout packs and registries loaded from ./shared/layouts.js
+      const {
+        LAYOUTS,
+        PRIMARY_LAYOUT_KEYS,
+        LAYOUT_ALIASES,
+        resolveLayout,
+        normalizeLayoutKey: normalizeSharedLayoutKey,
+      } = globalThis.LinkpointLayouts || window;
 
       const DEVICES = {
         ios:  { name: "iPhone 15 Pro", dims: "393×852", w: 393, h: 852, split: false, notch: "island" },
@@ -8689,7 +8769,7 @@
         { label:"Help",  items:[["Second Life Help","F1"],["Report Abuse…",""],["Report Bug…",""],["About Linkpoint",""]] },
       ];
 
-      const SCREENS = ["Chat","Friends","Radar","Map","3D View","Inventory","Profile","Groups","Notices","Teleport","Outfits","Objects","Parcel","Transactions","Mute List","Settings","Cache","Diagnostics","Offline Grid","Grid Console","Login","Search"];
+      const SCREENS = ["Chat","Friends","Radar","Map","3D View","Inventory","Profile","Groups","Notices","Teleport","Outfits","Objects","Parcel","Transactions","Mute List","Settings","Cache","Diagnostics","Offline Grid","Grid Console","Login","Search","More"];
       // Grid picker for Login: Second Life's own two (Agni/Aditi) plus a few
       // well-known OpenSim grids, so the login screen isn't LL-only.
       const GRIDS = [
@@ -8889,13 +8969,19 @@
           if (typeof api.normalizeLayoutKey === "function") {
             return api.normalizeLayoutKey(rawKey);
           }
+          if (typeof normalizeSharedLayoutKey === "function") {
+            return normalizeSharedLayoutKey(rawKey);
+          }
           if (typeof rawKey !== "string") return null;
           const cleaned = rawKey.trim().toLowerCase();
-          if (LAYOUTS[cleaned]) return cleaned;
           if (LAYOUT_ALIASES[cleaned] && LAYOUTS[LAYOUT_ALIASES[cleaned]]) {
             return LAYOUT_ALIASES[cleaned];
           }
+          if (LAYOUTS[cleaned]) return cleaned;
           const snake = cleaned.replace(/[-\s]+/g, "_");
+          if (LAYOUT_ALIASES[snake] && LAYOUTS[LAYOUT_ALIASES[snake]]) {
+            return LAYOUT_ALIASES[snake];
+          }
           return LAYOUTS[snake] ? snake : null;
         }
 
@@ -9180,9 +9266,7 @@
         }
 
         T() {
-          const rawKey = this.state.layout;
-          const lKey = LAYOUTS[rawKey] ? rawKey : (LAYOUT_ALIASES[rawKey] && LAYOUTS[LAYOUT_ALIASES[rawKey]]) ? LAYOUT_ALIASES[rawKey] : "terminal";
-          const L = LAYOUTS[lKey] || LAYOUTS.terminal, P = PALETTES[this.state.palette] || PALETTES.ink;
+          const L = resolveLayout(this.state.layout), P = PALETTES[this.state.palette] || PALETTES.ink;
           return { name: L.name + " / " + P.name, nav: L.nav, font: L.font, dfont: L.dfont,
             note: L.note + "   Colour pack: " + P.note + ".", v: { ...P.c, ...L.s } };
         }
@@ -9341,7 +9425,7 @@
           this.notify("All caches cleared \u2014 assets refetch on demand");
         }
         pin(key) { this.setState(s => ({ pinned: { ...s.pinned, [key]: !s.pinned[key] } })); }
-        cycle(map, key) { const ks = Array.isArray(map) ? map : Object.keys(map); this.setState(s => { const cur = key === "layout" ? (LAYOUT_ALIASES[s[key]] || s[key]) : s[key]; return { [key]: ks[(ks.indexOf(cur) + 1) % ks.length] }; }); }
+        cycle(map, key) { const ks = Array.isArray(map) ? map : Object.keys(map); this.setState(s => { const cur = key === "layout" ? (this.normalizeLayoutKey(s[key]) || s[key]) : s[key]; return { [key]: ks[(ks.indexOf(cur) + 1) % ks.length] }; }); }
 
         // ---- resident search (openSearch/searchAdd) ----------------------------
         openSearch(from) { this.setState({ searchFrom: from, searchQuery: "", screen: "Search" }); }
@@ -9726,7 +9810,7 @@
           // Flush console rows: no card border, a 4px state bar on the left edge, gap-separated
           // on the page ground. Radar established it; Chat and Inventory now share it.
           const bleed = isConsole || isFloat;
-          const lObj = LAYOUTS[s.layout] || (LAYOUT_ALIASES[s.layout] && LAYOUTS[LAYOUT_ALIASES[s.layout]]) || LAYOUTS.terminal;
+          const lObj = resolveLayout(s.layout);
           const LK = lObj.look;
           const themeVars = { ...Object.fromEntries(Object.entries(V).map(([k, x]) => ["--" + k, x])), ...typeVars, "--font": t.font, "--dfont": t.dfont, "--pad": pad };
           const on = { background: V.priC, color: V.onpriC, borderBottom: "2px solid " + V.pri };
@@ -11194,7 +11278,7 @@
             skinNote: t.note,
             layoutList: PRIMARY_LAYOUT_KEYS.filter(k => LAYOUTS[k]).map(k => {
               const x = LAYOUTS[k];
-              const active = s.layout === k || (LAYOUT_ALIASES[s.layout] === k);
+              const active = s.layout === k || this.normalizeLayoutKey(s.layout) === k;
               return {
                 name: x.name, nav: x.nav, pick: () => this.selectLayout(k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.selectLayout(k); } },
                 swatch: { width: "22px", height: "22px", flex: "none", borderRadius: x.s.rs === "999px" ? "11px 2px 11px 2px" : x.s.rs, border: "1px solid " + (active ? V.pri : "rgba(255,255,255,.3)"), background: active ? V.pri : "rgba(255,255,255,.08)" }
@@ -11491,6 +11575,66 @@
             loginSettingsKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("screen", "Settings"); } },
             isOfflineGrid: scr === "Offline Grid" && norm,
             isGridConsole: scr === "Grid Console" && norm,
+            isMore: scr === "More" && norm,
+            moreHubGroups: [
+              {
+                category: "World and Assets",
+                items: [
+                  { id: "Inventory", label: "Inventory", desc: "Items, folders, and wearable assets" },
+                  { id: "Teleport", label: "Teleport", desc: "Landmarks, home, and recent destinations" },
+                  { id: "Outfits", label: "Outfits", desc: "Saved looks and worn attachments" },
+                  { id: "Objects", label: "Objects", desc: "Nearby prims and object inspector" },
+                  { id: "Parcel", label: "Parcel", desc: "Land details, media, and access" },
+                ],
+              },
+              {
+                category: "Social and Grid",
+                items: [
+                  { id: "Profile", label: "Profile", desc: "Resident bio, picks, and groups" },
+                  { id: "Groups", label: "Groups", desc: "Group roles, titles, and chat" },
+                  { id: "Notices", label: "Notices", desc: "Group notices and offline alerts" },
+                  { id: "Transactions", label: "Transactions", desc: "L$ balance and transfer ledger" },
+                  { id: "Mute List", label: "Mute List", desc: "Blocked residents and objects" },
+                  { id: "Search", label: "Search", desc: "Find residents, friends, and people" },
+                ],
+              },
+              {
+                category: "System and Account",
+                items: [
+                  { id: "Settings", label: "Settings", desc: "Preferences, themes, and viewer setup" },
+                  { id: "Cache", label: "Cache", desc: "Disk cache storage and cleanup" },
+                  { id: "Diagnostics", label: "Diagnostics", desc: "Grid probes, latency, and telemetry" },
+                  { id: "Offline Grid", label: "Offline Grid", desc: "Local simulator and OAR regions" },
+                  { id: "Grid Console", label: "Grid Console", desc: "Simulator logs and command console" },
+                  { id: "Login", label: "Login", desc: "Switch account or grid connection" },
+                ],
+              },
+            ].map((grp) => ({
+              category: grp.category,
+              count: String(grp.items.length),
+              items: grp.items.map((item) => ({
+                label: item.label,
+                desc: item.desc,
+                pick: () => (item.id === "Search" ? this.openSearch("More", "SEARCH") : this.set("screen", item.id)),
+                style: {
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  justifyContent: "center",
+                  gap: "3px",
+                  minHeight: "52px",
+                  padding: "8px 10px",
+                  width: "100%",
+                  textAlign: "left",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.surf2 || V.bg,
+                  color: V.ink,
+                  font: "500 12px/1.2 " + t.font,
+                  cursor: "pointer",
+                },
+              })),
+            })),
             offlineSub: curSub,
             offlineRunning: s.offlineRunning !== false,
             offlineStopped: s.offlineRunning === false,

@@ -6,7 +6,7 @@
 
 By establishing a single, coherent reference frame, all client implementations share:
 
-- **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
+- **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console, and More — 23 canonical routes, plus 14 registered Android full screens and 22 overlays mapped across 4 reusable overlay archetypes; see `screen-inventory.md`, `screen-catalog.json`, and `navigation-taxonomy.v1.json`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
 - **Interchangeable layout variations** — 14 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (14 × 45 = 630 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
@@ -270,10 +270,10 @@ entry below. Both `docs/react/src/theme/palettes.js` and the `PALETTES`
 block in `docs/index.html` are generated from these 45 canonical
 `docs/*.json` files via `scripts/generate-theme-catalog.mjs`.
 
-1. **TERMINAL & NEON** (11): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `windows-phone-metro` → `metro` (Windows Phone Metro), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark), `aurora-glass-night` → `aurora` (Aurora Glass Night).
-2. **CONSOLE & AMBER** (6): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1), `vault-tec` → `vaulttec` (Vault-Tec).
-3. **METAL & JEWEL** (17): `navy-gold` → `navy` (Navy Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `neo-noir-neon` → `noir` (Neo-Noir Neon), `slate-cyan` → `slatec` (Slate Cyan).
-4. **DAYLIGHT** (11): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `retro-os` → `retro_os` (Retro OS), `cassette-futurism` → `cassette` (Cassette Futurism).
+1. **TERMINAL & NEON** (18): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `windows-phone-metro` → `metro` (Windows Phone Metro), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark), `aurora-glass-night` → `aurora` (Aurora Glass Night), `cyber-violet` → `cyberv` (Cyber Violet), `phosphor-matrix` → `phosphor` (Phosphor Matrix), `pipboy-blue` → `pipboy_blue` (Pip-Boy Vault Blue), `pipboy-white` → `pipboy_white` (Pip-Boy Monochrome), `synthwave` → `synthwave` (Synthwave Arcade), `cyber-ice` → `cyber_ice` (Cyber Ice), `winamp-classic` → `winamp_classic` (Winamp Classic LED).
+2. **CONSOLE & AMBER** (10): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1), `vault-tec` → `vaulttec` (Vault-Tec), `obsidian-copper` → `obsidian_copper` (Obsidian Copper), `lcars-picard` → `lcars_picard` (LCARS — Picard), `stargate-destiny` → `stargate_destiny` (Stargate Destiny), `aero-aurora` → `aero_aurora` (Aero Aurora Glass).
+3. **METAL & JEWEL** (19): `navy-gold` → `navy` (Navy Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `neo-noir-neon` → `noir` (Neo-Noir Neon), `slate-cyan` → `slatec` (Slate Cyan), `celestial-sapphire` → `celestial` (Celestial Sapphire), `xmb-wave` → `xmb_wave` (XMB Midnight Wave).
+4. **DAYLIGHT** (17): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `retro-os` → `retro_os` (Retro OS), `cassette-futurism` → `cassette` (Cassette Futurism), `nordic-frost` → `frost` (Nordic Frost), `parchment-warm` → `parchment` (Parchment Warm), `pipboy-manual` → `pipboy_manual` (Pip-Boy Field Manual), `liquid-sky` → `liquid_sky` (Liquid Sky Daylight), `win95-classic` → `win95_classic` (Windows 95 Classic), `aqua-pinstripe` → `aqua_pinstripe` (Mac OS Aqua Pinstripe).
 
 ### 3.1 The React mockup's live palette set (45 entries)
 
@@ -419,6 +419,13 @@ spacing scales monotonically (`COMPACT` < `STANDARD` < `COMFORTABLE`):
 | **Swiss Grid** (`swiss`)            | RAIL      | SHARP (`0px`)       | COMFORTABLE | STANDARD   | Helvetica Neue / Helvetica Neue                                   | rule / stack / text      |
 | **LCARS** (`lcars`)                 | SWEEP     | PILLED (`999px`)    | COMPACT     | STANDARD   | Nunito Sans / Antonio                                             | cap / sweep / fill       |
 | **Metro** (`metro`)                 | TILES     | SHARP (`0px`)       | COMPACT     | STANDARD   | Segoe UI, Open Sans / Segoe UI, Open Sans                         | flat / pivot / pivot     |
+| **Polished / Glass** (`polished`)   | TABS      | ROUNDED (`10–22px`) | COMFORTABLE | STANDARD   | Inter / Inter                                                     | soft / stack / fill      |
+| **Orbital HUD** (`orbital`)         | TABS      | PILLED (`14–999px`) | STANDARD    | EXPRESSIVE | Inter / Inter                                                     | soft / stack / fill      |
+| **Compact Dock** (`compact`)        | RAIL      | ROUNDED (`6–14px`)  | COMPACT     | STANDARD   | Inter / Inter                                                     | box / stack / fill       |
+| **Stargate Command** (`stargate`)   | SWEEP     | SHARP (`4–10px`)    | COMPACT     | EXPRESSIVE | Inter / Inter                                                     | chamfer / sweep / fill   |
+| **Winamp Classic** (`winamp`)       | TABS      | SHARP (`0–2px`)     | COMPACT     | STANDARD   | JetBrains Mono / JetBrains Mono                                   | box / stack / fill       |
+| **PSP XMB** (`psp_xmb`)             | TILES     | ROUNDED (`8–16px`)  | STANDARD    | EXPRESSIVE | Inter / Inter                                                     | soft / pivot / text      |
+| **Mac OS Aqua** (`mac_aqua`)        | TABS      | ROUNDED (`8–16px`)  | STANDARD    | STANDARD   | Lucida Grande, SF Pro / Lucida Grande, SF Pro                     | soft / stack / fill      |
 
 ### 4.1 TABS variations — Terminal, Pip-Boy, Retro OS, Press, Material3, Frutiger Aero, Modern Glass, Brutalist, Skeuomorph
 
@@ -2634,3 +2641,87 @@ of this section as future-surface rules, marked as such._
   are in the window's toolbar, the results list below — v1 keeps the
   port's order inside the window, with Profile opening as a second
   window beside it.
+
+---
+
+## Overlay Archetypes & Cross-Platform Responsive Rules
+
+To avoid duplicating bespoke modal/drawer shells across 22 Android overlays
+while keeping `docs/index.html` lightweight, Linkpoint standardizes interactive
+overlays into **four reusable archetypes** declared in
+`docs/screen-catalog.json` and demonstrated by interactive reference components
+under `docs/react/src/components/`. Every archetype consumes semantic Ktheme
+tokens (`V.bg`, `V.surf`, `V.surf2`, `V.ink`, `V.ink2`, `V.pri`, `V.onpri`,
+`V.outv`, `V.rl`, `V.rp`, `V.rs`) and preserves `>= 44px` touch targets on
+compact viewports (`>= 48dp` on Android).
+
+### 1. World HUD Drawer (`world-hud-drawer`)
+
+- **Reference component:** `docs/react/src/components/WorldHudDrawer.jsx`
+- **Mapped Android overlays (5):** `PhototoolsDrawer.kt`, `PlacesDrawer.kt`,
+  `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`.
+- **Slots:** `header-title`, `live-viewport-peek`, `control-strip`,
+  `preset-footer`.
+- **Dismissal:** Non-blocking; dismisses on backdrop tap, `Escape` key, close
+  button, or downward swipe on phone. No explicit confirmation required.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Half-height bottom sheet (`maxHeight: 55vh`,
+    `width: 100%`) with top drag handle and `scrim: false` so the live 3D
+    viewport remains visible above the drawer.
+  - **Tablet (`600px – 1024px`):** Docked trailing side drawer (`width: 340px`,
+    `maxHeight: 100%`, `scrim: false`) alongside the 3D scene.
+  - **Desktop (`> 1024px`):** Floating non-modal HUD panel (`width: 360px`,
+    `maxHeight: 78vh`, `scrim: false`) anchored over the viewport corner.
+
+### 2. Creative Studio Sheet (`creative-studio-sheet`)
+
+- **Reference component:** `docs/react/src/components/CreativeStudioSheet.jsx`
+- **Mapped Android overlays (6):** `BuildStudioSheet.kt`, `BodyShapeStudio.kt`,
+  `BomLayerManagerTab.kt`, `LslScriptEditorDialog.kt`, `EepEditorDialog.kt`,
+  `CustomThemeStudioSection.kt`.
+- **Slots:** `studio-header`, `mode-tabs`, `inspector-body`, `preview-canvas`,
+  `commit-toolbar`.
+- **Dismissal:** Explicit close or save/apply action required (`backdropTap: false`,
+  `swipeDownOnPhone: false`) to protect unsaved edits; `Escape` triggers close
+  with dirty-state guard.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Full-height modal sheet (`width: 100%`,
+    `maxHeight: 94vh`, `scrim: true`) with sticky commit toolbar.
+  - **Tablet (`600px – 1024px`):** Wide two-column studio sheet
+    (`width: min(720px, 92vw)`, `maxHeight: 88vh`, `scrim: true`).
+  - **Desktop (`> 1024px`):** Resizable floater studio window
+    (`width: min(860px, 90vw)`, `maxHeight: 84vh`, `scrim: false`).
+
+### 3. Commerce Confirmation Modal (`commerce-confirmation-modal`)
+
+- **Reference component:** `docs/react/src/components/CommerceConfirmationModal.jsx`
+- **Mapped Android overlays (4):** `BuyLandModal.kt`, `SellLandModal.kt`,
+  `LindenPaymentModal.kt`, `ObjectBuySheet.kt`.
+- **Slots:** `risk-header`, `item-summary`, `ledger-breakdown`,
+  `confirmation-actions`.
+- **Dismissal:** Strict explicit action (`Cancel` or `Confirm`, `backdropTap: false`,
+  `swipeDownOnPhone: false`); `Escape` cancels without charging L$.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Bottom-anchored or centered modal dialog
+    (`width: calc(100% - 24px)`, `maxHeight: 85vh`, `scrim: true`).
+  - **Tablet (`600px – 1024px`):** Centered confirmation dialog
+    (`width: 440px`, `maxHeight: 80vh`, `scrim: true`).
+  - **Desktop (`> 1024px`):** Centered modal dialog with focus trap
+    (`width: 460px`, `maxHeight: 76vh`, `scrim: true`).
+
+### 4. Content Reader Sheet (`content-reader-sheet`)
+
+- **Reference component:** `docs/react/src/components/ContentReaderSheet.jsx`
+- **Mapped Android overlays (7):** `NotecardViewerSheet.kt`,
+  `TexturePreviewSheet.kt`, `LandmarkDetailSheet.kt`, `ScriptOutputSheet.kt`,
+  `ObjectInspectSheet.kt`, `GroupNoticeReaderSheet.kt`, `ParcelInfoSheet.kt`.
+- **Slots:** `reader-header`, `metadata-bar`, `scrollable-content`,
+  `utility-actions`.
+- **Dismissal:** Backdrop tap, `Escape` key, close button, or phone swipe-down.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Expandable bottom sheet (`width: 100%`,
+    `maxHeight: 88vh`, `scrim: true`).
+  - **Tablet (`600px – 1024px`):** Trailing detail sheet (`width: 480px`,
+    `maxHeight: 90vh`, `scrim: true`).
+  - **Desktop (`> 1024px`):** Centered reader modal or inspector floater
+    (`width: 560px`, `maxHeight: 82vh`, `scrim: true`).

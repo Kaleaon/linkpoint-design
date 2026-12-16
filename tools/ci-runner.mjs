@@ -2,13 +2,22 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import net from "node:net";
 import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
+import { validateBrandSkinContracts } from "./contracts-validator.mjs";
+
+const NON_PALETTE_CONTRACT_JSONS = new Set([
+  "layout-variations.json",
+  "icon-registry.v1.json",
+  "skin-contracts.v1.json",
+  "screen-catalog.json",
+  "screen-catalog.schema.json",
+  "navigation-taxonomy.v1.json",
+]);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -164,7 +173,7 @@ async function startServerHarness(rootDirectory, requestedPort = 0) {
 
     let safePath = path
       .normalize(decodeURIComponent(reqUrl))
-      .replace(/^(\.\.[\/\\])+/, "");
+      .replace(/^(\.\.[/\\])+/, "");
     let fullPath = path.join(rootDirectory, safePath);
 
     if (fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory()) {
@@ -226,8 +235,7 @@ function parsePNG(buffer) {
   let offset = 8;
   let width = 0,
     height = 0,
-    colorType = 6,
-    bitDepth = 8;
+    colorType = 6;
   const idatChunks = [];
   while (offset < buffer.length) {
     const length = buffer.readUInt32BE(offset);
@@ -235,7 +243,6 @@ function parsePNG(buffer) {
     if (type === "IHDR") {
       width = buffer.readUInt32BE(offset + 8);
       height = buffer.readUInt32BE(offset + 12);
-      bitDepth = buffer[offset + 16];
       colorType = buffer[offset + 17];
     } else if (type === "IDAT") {
       idatChunks.push(buffer.subarray(offset + 8, offset + 8 + length));
@@ -247,9 +254,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -393,7 +403,6 @@ async function getPlaywrightBrowser() {
     }
   }
   if (!playwright) {
-    const err = new Error("playwright not installed");
     log(
       'Playwright dependency preflight check failed: "playwright" module is not installed.',
       "error"
@@ -628,35 +637,12 @@ async function taskUnitTests() {
       }
     }
 
-    const hasPnpmLock = fs.existsSync(path.join(reactDir, "pnpm-lock.yaml"));
-    const hasNpmLock = fs.existsSync(path.join(reactDir, "package-lock.json"));
-    const isPnpmAvailable = () => {
-      try {
-        const check = spawnSync("pnpm", ["--version"], {
-          stdio: "ignore",
-          shell: true,
-        });
-        return check.status === 0;
-      } catch {
-        return false;
-      }
-    };
     ensureDeps(reactDir);
-    const runner =
-      hasPnpmLock && !hasNpmLock && isPnpmAvailable() ? "pnpm" : "npm";
-    let res = spawnSync(runner, ["test"], {
+    const res = spawnSync("npm", ["test"], {
       cwd: reactDir,
       stdio: "inherit",
       shell: true,
     });
-    if (res.status !== 0 && runner === "pnpm") {
-      log("pnpm test execution failed, falling back to npm test...", "warn");
-      res = spawnSync("npm", ["test"], {
-        cwd: reactDir,
-        stdio: "inherit",
-        shell: true,
-      });
-    }
     if (res.status !== 0) success = false;
   }
 
@@ -824,7 +810,7 @@ async function verifyDesignPaletteCatalogParity() {
       (f) =>
         f.endsWith(".json") &&
         !f.includes("schema") &&
-        f !== "layout-variations.json"
+        !NON_PALETTE_CONTRACT_JSONS.has(f)
     )
     .sort();
 
@@ -1201,7 +1187,12 @@ async function taskSchemaValidation() {
         const docsDir = path.join(targetDir, "docs");
         const kthemeTargets = fs
           .readdirSync(docsDir)
-          .filter((f) => f.endsWith(".json") && f !== "layout-variations.json")
+          .filter(
+            (f) =>
+              f.endsWith(".json") &&
+              !f.includes("schema") &&
+              !NON_PALETTE_CONTRACT_JSONS.has(f)
+          )
           .sort()
           .map((f) => path.join("docs", f));
         for (const extraDir of [
@@ -1265,7 +1256,24 @@ async function taskSchemaValidation() {
     ok = false;
   } else {
     log(
-      `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.vanillaFiles} vanilla layout files (monotonic densityProfile parity confirmed).`,
+      `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.sharedLayouts} shared layouts (monotonic densityProfile parity confirmed).`,
+      "success"
+    );
+  }
+
+  log(
+    "Validating canonical icon registry (icon-registry.v1.json) and skin/shader contracts (skin-contracts.v1.json)...",
+    "info"
+  );
+  const contractsResult = validateBrandSkinContracts(targetDir);
+  if (!contractsResult.valid) {
+    for (const err of contractsResult.errors) {
+      log(err, "error");
+    }
+    ok = false;
+  } else {
+    log(
+      `Brand/icon/skin contracts verified: ${contractsResult.icons.counts.totalIcons} icons (${contractsResult.icons.counts.directReactIcons} direct React), ${contractsResult.icons.counts.androidDrawables} Android drawables, ${contractsResult.skins.counts.shaders} AGSL shaders, ${contractsResult.skins.counts.navChrome} NavChrome, ${contractsResult.skins.counts.chromeEnumValues} chrome enums.`,
       "success"
     );
   }
@@ -1285,6 +1293,18 @@ async function taskPaletteCheck() {
 
   const getContrastRatio = (hex1, hex2) =>
     !hex1 || !hex2 ? null : ratio(hex1, hex2);
+
+  function hexToRgb(hex) {
+    hex = hex.replace(/^#/, "");
+    if (hex.length === 3)
+      hex = hex
+        .split("")
+        .map((c) => c + c)
+        .join("");
+    if (hex.length === 8) hex = hex.slice(0, 6);
+    const num = parseInt(hex, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
 
   function rgbToLab(r, g, b) {
     const [R, G, B] = [r, g, b].map((v) => {
@@ -1328,7 +1348,7 @@ async function taskPaletteCheck() {
       for (const [key, p] of Object.entries(PALETTES)) {
         const c = p.c;
         const bgSurfaces = [c.bg, c.surf, c.surf2].filter(Boolean);
-        const textTokens = { ink2: c.ink2, sec2: c.sec2, sec: c.sec };
+        const textTokens = { ink2: c.ink2, sec2: c.sec2 };
 
         for (const [tName, tVal] of Object.entries(textTokens)) {
           if (!tVal) continue;
@@ -1349,23 +1369,25 @@ async function taskPaletteCheck() {
           }
         }
 
-        if (c.outv) {
-          for (const bgVal of bgSurfaces) {
-            totalAudited++;
-            const r = getContrastRatio(c.outv, bgVal);
-            if (r !== null && r < 3.0) {
-              totalErrors++;
-              log(
-                `Palette "${key}" (${p.name}): outline token "outv" (${
-                  c.outv
-                }) vs surface (${bgVal}) contrast is ${r.toFixed(
-                  2
-                )}:1 (required >= 3.0:1)`,
-                "error"
-              );
-            }
+        if (c.onsec && c.sec) {
+          totalAudited++;
+          const r = getContrastRatio(c.onsec, c.sec);
+          if (r !== null && r < 4.5) {
+            totalErrors++;
+            log(
+              `Palette "${key}" (${
+                p.name
+              }): secondary fill text "onsec" (${c.onsec}) vs "sec" (${c.sec}) contrast is ${r.toFixed(
+                2
+              )}:1 (required >= 4.5:1)`,
+              "error"
+            );
           }
         }
+
+        // Per D211 (docs/DESIGN_LANGUAGE.md §2.1), decorative `outv`
+        // (`outlineVariant`) hairlines, 1px borders, and divider rules are
+        // exempt from the 3.0:1 non-text contrast bar.
       }
     } catch (err) {
       log(`Error evaluating palettes.js: ${err.message}`, "error");
@@ -1482,7 +1504,7 @@ async function taskPaletteCheck() {
           (f) =>
             f.endsWith(".json") &&
             !f.includes("schema") &&
-            f !== "layout-variations.json"
+            !NON_PALETTE_CONTRACT_JSONS.has(f)
         )
         .sort();
 
@@ -1797,7 +1819,6 @@ async function taskA11yAudit() {
             if (el.offsetParent === null) continue; // Skip hidden elements
             auditedNodes++;
 
-            const role = el.getAttribute("role") || el.tagName.toLowerCase();
             const ariaLabel = el.getAttribute("aria-label");
             const ariaLabelledby = el.getAttribute("aria-labelledby");
             const textContent = (el.innerText || el.textContent || "").trim();

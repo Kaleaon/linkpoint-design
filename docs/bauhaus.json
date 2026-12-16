@@ -81,37 +81,37 @@
     "desktopAdaptation": {
       "windowChrome": {
         "titleBarHeight": 26,
-        "headerStyle": "terminal-bar",
+        "headerStyle": "rule",
         "cornerStyle": "sharp",
-        "panelRadius": 4,
-        "controlRadius": 4,
+        "panelRadius": 0,
+        "controlRadius": 0,
         "borderWidth": 1,
-        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
+        "shadow": "none"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.1em",
+        "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "dropdownRadius": 4,
-        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
+        "dropdownRadius": 0,
+        "dropdownShadow": "0 4px 12px rgba(20, 20, 20, 0.14)"
       },
       "taskbar": {
         "height": 40,
-        "buttonRadius": 4,
+        "buttonRadius": 0,
         "dockAlignment": "left",
-        "quickChatBorderRadius": 4
+        "quickChatBorderRadius": 0
       },
       "cameraHud": {
-        "panelRadius": 4,
-        "buttonRadius": 4,
-        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
+        "panelRadius": 0,
+        "buttonRadius": 0,
+        "shadow": "none"
       },
       "sweep": {
-        "elbowWidth": 28,
-        "titleCapRadius": "4px",
+        "elbowWidth": 26,
+        "titleCapRadius": "0px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },

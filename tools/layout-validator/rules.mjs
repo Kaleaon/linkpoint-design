@@ -419,6 +419,10 @@ export function validateWcagContrast(colorScheme, source) {
     );
   }
 
+  // Interactive/structural chrome requires >= 3.0:1 (WCAG 2.1 §1.4.11).
+  // Per D211 (docs/DESIGN_LANGUAGE.md §2.1), decorative `outlineVariant`
+  // (`V.outv`) hairlines, 1px borders, and divider rules are exempt from the
+  // 3.0:1 bar and are intentionally excluded from `uiPairs`.
   const uiPairs = [
     ["outline", "surface"],
     ["primary", "surface"],

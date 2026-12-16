@@ -243,6 +243,36 @@ describe("intentReducer Unit Tests", () => {
     expect(nextState.toast).toBe("“Aurora Dance HUD” wants — ALLOW ALWAYS");
   });
 
+  it("handles DIALOG_ACTION with custom payment amount and TOP_UP_LINDEN", () => {
+    const payState = { ...initialState, dialog: "Pay L$", lindenBalance: 4250 };
+    const paidState = intentReducer(payState, {
+      type: "DIALOG_ACTION",
+      payload: {
+        dialogKey: "Pay L$",
+        actionId: "CUSTOM_PAYMENT",
+        label: "L$ 350",
+        title: "Pay Sunset Lamp v3",
+        amount: 350,
+      },
+    });
+    expect(paidState.dialog).toBeNull();
+    expect(paidState.lindenBalance).toBe(3900);
+    expect(paidState.toast).toBe("Pay Sunset Lamp v3 — L$ 350");
+
+    const topUpState = intentReducer(payState, {
+      type: "DIALOG_ACTION",
+      payload: {
+        dialogKey: "Pay L$",
+        actionId: "TOP_UP_LINDEN",
+        label: "TOP UP L$",
+        title: "Pay Sunset Lamp v3",
+      },
+    });
+    expect(topUpState.dialog).toBeNull();
+    expect(topUpState.screen).toBe("Transactions");
+    expect(topUpState.toast).toBe("Transactions — Top up L$");
+  });
+
   it("handles DIALOG_CLOSE and DIALOG_DISMISS", () => {
     const intent = {
       type: "DIALOG_CLOSE",
