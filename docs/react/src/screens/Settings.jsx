@@ -594,6 +594,21 @@ export default function Settings() {
             "An optional-material failure killing the whole engine, a void outcome swallowing the fallback directive, a gate reset that is never called, and a banner naming the wrong engine are defects, not safe mode."],
         };
 
+  // D746 (mirror 644): deferred-staging readout — same copy as vanilla.
+  const dsMode = (state.deferredStaging || {}).mode || "firstframe";
+        const DS_COPY = {
+          firstframe: ["OPTIONAL STAGING \u00b7 AFTER THE FIRST FRAME",
+            "Core materials make the first frame; optional ones stage asynchronously afterwards, so a slow or missing extra never delays the scene the user is already looking at."],
+          budget: ["STAGING BUDGET \u00b7 TWO PER TICK, FAILURES RECORDED",
+            "Staging runs two items per tick and stops cleanly on backgrounding or teardown. A failure is recorded by name and never retried inside the pass, so the budget stays bounded and the record stays honest."],
+          singleowner: ["OBSERVABLE STATE \u00b7 ONE OWNER, 96 OF 96",
+            "Every store is observable through one owner \u2014 the migration is complete, no legacy publisher remains \u2014 and equal values do not re-notify, so surfaces never repaint for a change that did not happen."],
+          atomic: ["SURFACE + SESSION \u00b7 ATOMIC, RETRY EXPLICIT",
+            "The render surface and its session state change together or not at all; clearing the attempt marker reports a typed notice, and trying again is an explicit user action, never a silent side effect."],
+          defects: ["DEFERRED STAGING \u00b7 FOUR DEFECTS NAMED",
+            "A phantom surface while an attempt is armed, a silent marker-clear failure, crash reports that collide on one fingerprint, and next-launch breadcrumbs pinned on historical exits are defects, not staging."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2737,6 +2752,54 @@ export default function Settings() {
               data-safe-mode-cycle="true"
               aria-label="Show next safe mode state"
               onClick={() => actions.cycleSafeMode()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D746: deferred-staging readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              DEFERRED STAGING READOUT
+            </div>
+          </div>
+          <div
+            data-deferred-staging={dsMode}
+            role="region"
+            aria-label={"Deferred staging state: " + DS_COPY[dsMode][0] + ". " + DS_COPY[dsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DS_COPY[dsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DS_COPY[dsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              First frame first; optional work is bounded, recorded, and cancellable.
+            </div>
+            <button
+              type="button"
+              data-deferred-staging-cycle="true"
+              aria-label="Show next deferred staging state"
+              onClick={() => actions.cycleDeferredStaging()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -663,6 +663,14 @@ export function useAppState() {
       sm.mode === "latched" ? "placeholder" : sm.mode === "placeholder" ? "usable"
       : sm.mode === "usable" ? "retryexit" : sm.mode === "retryexit" ? "defects" : "latched" }));
   }, []);
+  // D746: deferred-staging sample (mirror 644).
+  // firstframe / budget / singleowner / atomic / defects.
+  const [deferredStaging, setDeferredStaging] = useState({ mode: "firstframe" });
+  const cycleDeferredStaging = useCallback(() => {
+    setDeferredStaging((ds) => ({ mode:
+      ds.mode === "firstframe" ? "budget" : ds.mode === "budget" ? "singleowner"
+      : ds.mode === "singleowner" ? "atomic" : ds.mode === "atomic" ? "defects" : "firstframe" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4692,6 +4700,7 @@ export function useAppState() {
       markerDurability,
       attemptGate,
       safeMode,
+      deferredStaging,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5002,6 +5011,7 @@ export function useAppState() {
       cycleMarkerDurability,
       cycleAttemptGate,
       cycleSafeMode,
+      cycleDeferredStaging,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

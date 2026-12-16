@@ -8268,3 +8268,82 @@ live wiring still owed — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.68 Deferred staging — first frame first (D746)
+
+Source: mirror cycle 644 — iOS
+optional materials now stage
+asynchronously after the first frame
+(two per tick, failures recorded and
+never retried, backgrounding or
+teardown cancels), the macOS
+@Observable migration is complete
+(96 of 96, no legacy publisher
+remains), and the Linux
+render-attempt surface is atomic with
+a typed marker-clear notice and an
+explicit retry consumer; the Android
+startup-phase crash-attribution work
+is a pinned spec and the Windows
+apply checklist is flag-blocked. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Progressive-enhancement
+discipline applied (skill:
+progressive-enhancement-expert — the
+core shell works first and extras
+enhance it without blocking; its
+service-worker and caching machinery
+set aside).
+
+- **First frame first.** Core
+  materials make the first frame;
+  optional ones stage afterwards, so
+  a slow or missing extra never
+  delays the scene already on screen.
+- **Bounded and recorded.** Staging
+  runs two items per tick, stops
+  cleanly on backgrounding or
+  teardown, records each failure by
+  name, and never retries inside the
+  pass.
+- **One observable owner.** Every
+  store is observable through a
+  single owner with no legacy
+  publisher left, and equal values do
+  not re-notify, so no surface
+  repaints for a change that did not
+  happen.
+- **Surface and session move
+  together.** The render surface and
+  its session state change atomically
+  or not at all; clearing the attempt
+  marker reports a typed notice, and
+  retry is an explicit user action,
+  never a silent side effect.
+- **Defects, not patterns.** A
+  phantom surface while an attempt is
+  armed, a silent marker-clear
+  failure, crash reports colliding on
+  one fingerprint, and next-launch
+  breadcrumbs pinned on historical
+  exits are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells stage
+optional work only after the first
+frame within a named per-tick budget,
+record failures without in-pass
+retry, cancel on backgrounding or
+teardown, keep observable state
+single-owned with equal-value
+suppression, and change surface plus
+session atomically with typed
+marker-clear notices and explicit
+retry; re-queue drift. Status at
+D746: iOS/mac/Linux landed, Android
+spec pinned, Windows checklist
+flag-blocked, live wiring still owed
+— adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.

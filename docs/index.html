@@ -2111,6 +2111,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-safe-mode-cycle="true" onClick="{{ c.safeMode.cycle }}" onKeyDown="{{ c.safeMode.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next safe mode state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D746: deferred-staging readout (mirror 644) -->
+                  <sc-if value="{{ c.deferredStaging }}" hint-placeholder-val="{{ false }}">
+                    <div data-deferred-staging="{{ c.deferredStaging.mode }}" role="region" aria-label="{{ c.deferredStaging.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.deferredStaging.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.deferredStaging.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.deferredStaging.note }}</div>
+                      <div data-deferred-staging-cycle="true" onClick="{{ c.deferredStaging.cycle }}" onKeyDown="{{ c.deferredStaging.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next deferred staging state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5758,6 +5767,9 @@ class Component extends DCLogic {
     // D744: safe-mode sample (mirror 643).
     // Modes: latched / placeholder / usable / retryexit / defects.
     safeMode: { mode: "latched" },
+    // D746: deferred-staging sample (mirror 644).
+    // Modes: firstframe / budget / singleowner / atomic / defects.
+    deferredStaging: { mode: "firstframe" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9098,6 +9110,7 @@ class Component extends DCLogic {
         { icon: "save", title: "Marker durability", right: "sync or proven profile", body: "The crash marker is committed synchronously before a risky start and cleared with the same durability; if it cannot be committed, the proven profile runs instead, named.", markerDurability: true },
         { icon: "layers", title: "Attempt gate", right: "optional skips, one flight", body: "Optional material staging skips a failed item without aborting the pass, cancellation still propagates, and an experimental render attempt is single-flight with its marker armed before native creation.", attemptGate: true },
         { icon: "alert-triangle", title: "Safe mode", right: "engine held, app usable", body: "A latched safe mode holds only the viewport behind a distinct placeholder while chat, friends, inventory and settings stay usable; it exits only on a successful explicit retry.", safeMode: true },
+        { icon: "layers", title: "Deferred staging", right: "first frame, then extras", body: "Optional materials stage after the first frame, two per tick, with failures recorded and never retried in the pass; observable state has one owner and the render surface changes atomically with its session.", deferredStaging: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10327,6 +10340,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Engine held, app usable; the latch exits on a successful retry only.",
           aria: "Safe mode state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D746 (mirror 644): deferred staging after the first frame.
+      deferredStaging: !c.deferredStaging ? null : (() => {
+        const mode = (s.deferredStaging || {}).mode || "firstframe";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ deferredStaging: { mode:
+          mode === "firstframe" ? "budget" : mode === "budget" ? "singleowner"
+          : mode === "singleowner" ? "atomic" : mode === "atomic" ? "defects" : "firstframe" } });
+        const COPY = {
+          firstframe: ["OPTIONAL STAGING \u00b7 AFTER THE FIRST FRAME",
+            "Core materials make the first frame; optional ones stage asynchronously afterwards, so a slow or missing extra never delays the scene the user is already looking at."],
+          budget: ["STAGING BUDGET \u00b7 TWO PER TICK, FAILURES RECORDED",
+            "Staging runs two items per tick and stops cleanly on backgrounding or teardown. A failure is recorded by name and never retried inside the pass, so the budget stays bounded and the record stays honest."],
+          singleowner: ["OBSERVABLE STATE \u00b7 ONE OWNER, 96 OF 96",
+            "Every store is observable through one owner \u2014 the migration is complete, no legacy publisher remains \u2014 and equal values do not re-notify, so surfaces never repaint for a change that did not happen."],
+          atomic: ["SURFACE + SESSION \u00b7 ATOMIC, RETRY EXPLICIT",
+            "The render surface and its session state change together or not at all; clearing the attempt marker reports a typed notice, and trying again is an explicit user action, never a silent side effect."],
+          defects: ["DEFERRED STAGING \u00b7 FOUR DEFECTS NAMED",
+            "A phantom surface while an attempt is armed, a silent marker-clear failure, crash reports that collide on one fingerprint, and next-launch breadcrumbs pinned on historical exits are defects, not staging."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "First frame first; optional work is bounded, recorded, and cancellable.",
+          aria: "Deferred staging state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
