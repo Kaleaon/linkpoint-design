@@ -19,6 +19,7 @@ window.LAYOUTS["terminal"] = {
     chips: true,
     gap: "9px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "Dense terminal grid: mono type, 4px corners, bottom tabs, '>' status lines, 0.26em tracking on titles.",
 };

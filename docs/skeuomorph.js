@@ -19,6 +19,7 @@ window.LAYOUTS["skeuomorph"] = {
     chips: true,
     gap: "8px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, soft physical surfaces — controls that look like things you press, in the early-touchscreen manner.",
 };

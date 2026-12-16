@@ -19,6 +19,7 @@ window.LAYOUTS["sweep"] = {
     chips: true,
     gap: "6px",
     measure: null,
+    shadowPolicy: "none",
   },
   note: "LCARS-rule console: pure-black #000000 void, true elliptical outer elbow with concentric quarter-circle inner curve, flat opaque structural bars, 999px pill rounding on outer end caps only, condensed uppercase Antonio typography with real screen labels.",
 };

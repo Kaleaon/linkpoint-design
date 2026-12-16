@@ -19,6 +19,7 @@ window.LAYOUTS["glass"] = {
     chips: true,
     gap: "11px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "Glossy Aero: 12-18px rounding, comfortable 1.1 spacing, soft panels, rounded duotone icons.",
 };

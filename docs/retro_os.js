@@ -19,6 +19,7 @@ window.LAYOUTS["retro_os"] = {
     chips: true,
     gap: "8px",
     measure: null,
+    shadowPolicy: "bevel",
   },
   note: "Windows 98 / Retro OS desktop layout: authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars with high-contrast labels, sharp 0px corners, modernized ergonomic hit targets, and crisp dotted keyboard focus rings.",
 };

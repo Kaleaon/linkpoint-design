@@ -12,6 +12,7 @@ window.LAYOUTS["press"] = {
     chips: false,
     gap: "0px",
     measure: "58ch",
+    shadowPolicy: "elevated",
   },
   note: "Editorial: serif body, 2px corners, generous leading — the legibility layout for sunlight and large-type mode.",
 };

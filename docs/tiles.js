@@ -12,6 +12,7 @@ window.LAYOUTS["tiles"] = {
     chips: false,
     gap: "2px",
     measure: null,
+    shadowPolicy: "none",
   },
   note: "Metro: pure-black #000000 void, flat zero-shadow surfaces, strict 0px sharp corners, single-accent discipline, light-weight lowercase pivot headers and tile nav.",
 };

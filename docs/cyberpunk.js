@@ -12,6 +12,7 @@ window.LAYOUTS["cyberpunk"] = {
     chips: true,
     gap: "4px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "High-tech dystopian cyberpunk layout with wireframe borders, chamfered cuts, and HUD telemetry rails.",
 };

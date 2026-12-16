@@ -19,6 +19,7 @@ window.LAYOUTS["brutalist"] = {
     chips: false,
     gap: "4px",
     measure: null,
+    shadowPolicy: "none",
   },
   note: "Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type and mono display — the structure is the decoration, everything exposed.",
 };

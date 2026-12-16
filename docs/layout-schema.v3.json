@@ -267,7 +267,12 @@
             "enum": ["TABS", "RAIL", "SWEEP", "TILES"],
             "type": "string"
           },
-          "segLook": { "enum": ["fill", "pivot", "text"], "type": "string" }
+          "segLook": { "enum": ["fill", "pivot", "text"], "type": "string" },
+          "shadowPolicy": {
+            "description": "Desktop floater and structural shadow policy: none (zero drop shadow), bevel (directional 3D bevel), or elevated (layered drop shadow).",
+            "enum": ["none", "bevel", "elevated"],
+            "type": "string"
+          }
         },
         "required": [
           "id",
@@ -281,6 +286,7 @@
           "cardLook",
           "headLook",
           "segLook",
+          "shadowPolicy",
           "description"
         ],
         "type": "object"

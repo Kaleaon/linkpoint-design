@@ -19,6 +19,7 @@ window.LAYOUTS["art_deco"] = {
     chips: false,
     gap: "0px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "Deco discipline: hairline rules instead of fills, sharp corners, 0.35em tracking, compact scale, rail nav.",
 };

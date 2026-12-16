@@ -19,6 +19,7 @@ window.LAYOUTS["modern_glass"] = {
     chips: true,
     gap: "12px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "Modern frosted glass layout with deep squircle curvature, subtle glowing borders, and fluid backdrop blur.",
 };

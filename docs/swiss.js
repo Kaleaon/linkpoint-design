@@ -19,6 +19,7 @@ window.LAYOUTS["swiss"] = {
     chips: false,
     gap: "16px",
     measure: null,
+    shadowPolicy: "elevated",
   },
   note: "International Typographic Style: strict column grid on a left rail, grotesque type, hairline rules, one accent colour, zero rounding — content ordered by the grid, nothing decorative.",
 };
