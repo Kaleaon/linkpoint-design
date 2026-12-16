@@ -7440,3 +7440,53 @@ Android verified-already, Windows queued
 flag-blocked, live wiring still owed — adoption
 is **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android run.
+
+
+### C.54 Typed status notice, single owner (D718)
+
+Source: mirror cycle 630 — Linux's typed
+StatusNotice with a single owner/projection
+landed, iOS finished plain Text literals, mac
+@Observable batch12 landed; Android's typed
+cap-error test spec and Windows' 629-1 items
+stayed queued flag-blocked. The readout sits in
+Settings → CONTROLS in both renderers, five
+states, cyclable for review. Localization
+applied (skill: i18n-localization — kinds/keys,
+not raw text; fallback never blank): the notice
+carries its kind, and words are rendered from it
+in the current language.
+
+- **One owner, typed.** Status is a typed notice
+  with one owner and one projection, never a
+  loose string any writer can overwrite.
+- **Language switch re-translates.** Status and
+  title re-render in the new language from the
+  typed notice; nothing stands in the old
+  language waiting for a fresh event.
+- **Transient survives redundancy.** A passing
+  notice is not clobbered, cleared, or re-clocked
+  by a redundant session update that changes
+  nothing.
+- **Verbatim until typed.** A profile notice with
+  no typed form yet shows word for word as it
+  arrived, never paraphrased into a kind it is
+  not.
+- **Defects, not patterns.** Multi-writer string
+  status, old-language status after a switch, a
+  cancel issued more than once or a throwing
+  finish callback crossing the boundary, and
+  generation wrap reusing a live value are
+  defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells keep status as a typed
+single-owner notice, re-translate status+title on
+language switch, keep transient notices through
+redundant session updates, and show untyped
+profile notices verbatim; re-queue any drift.
+Status at D718: Linux/iOS/mac landed, Android
+spec'd, Windows queued flag-blocked, live wiring
+still owed — adoption is **unverified in-app**,
+and the live HUD/AO session remains queued for
+Joe's PC/Android run.

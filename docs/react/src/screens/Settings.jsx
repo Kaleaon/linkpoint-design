@@ -384,6 +384,21 @@ export default function Settings() {
             "Letting the transport cancel race ahead of the cap verdict, reporting a rejection as cancelled, polling the task response as proof, and letting a compressed length govern the decoded cap are defects. Decide first, then clean up."],
         };
 
+  // D718 (mirror 630): status-notice readout — same copy as vanilla.
+  const snMode = (state.statusNotice || {}).mode || "typed";
+  const SN_COPY = {
+          typed: ["STATUS NOTICE · ONE OWNER, TYPED FROM THE START",
+            "Status is a typed notice held by one owner and shown through one projection — never a loose string that any writer can overwrite. What the surface says is decided by the notice's kind, so two subsystems cannot fight over the same line."],
+          language: ["LANGUAGE SWITCH · STATUS AND TITLE RE-TRANSLATE",
+            "Changing language re-renders the current status and its title in the new language from the typed notice. Nothing is left standing in the old language, and no fresh event has to arrive to make the words current."],
+          transient: ["TRANSIENT NOTICE · REDUNDANT SESSION NEWS CANNOT CLOBBER IT",
+            "A passing notice stays up for its own lifetime. A redundant session update that changes nothing does not clear it, replace it, or restart its clock — only a real change or its own expiry takes it down."],
+          verbatim: ["PROFILE NOTICE · VERBATIM UNTIL IT IS TYPED",
+            "A profile notice that has no typed form yet is shown word for word as it arrived — never paraphrased, never dressed up as a kind it is not. Once it is typed, it joins the same single-owner rule as every other notice."],
+          defects: ["STATUS NOTICE · OLD WORDS NEVER LINGER",
+            "A multi-writer string status, yesterday's language left on screen after a switch, a cancel issued more than once or a throwing finish callback crossing the boundary, and a generation counter wrapping back to a live value are defects. One owner, typed kinds, current words."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1819,6 +1834,42 @@ export default function Settings() {
               data-cap-verdict-cycle="true"
               aria-label="Show next cap verdict state"
               onClick={() => actions.cycleCapVerdict()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D718: status-notice readout, cyclable states. */}
+          <div
+            data-status-notice={snMode}
+            role="region"
+            aria-label={"Status notice state: " + SN_COPY[snMode][0] + ". " + SN_COPY[snMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SN_COPY[snMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SN_COPY[snMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The notice carries its kind, not pre-rendered words — a language change re-renders it; nothing rewrites it behind its owner.
+            </div>
+            <button
+              type="button"
+              data-status-notice-cycle="true"
+              aria-label="Show next status notice state"
+              onClick={() => actions.cycleStatusNotice()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
