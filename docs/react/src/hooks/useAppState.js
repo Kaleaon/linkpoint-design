@@ -695,6 +695,14 @@ export function useAppState() {
       ch.mode === "probe" ? "nosession" : ch.mode === "nosession" ? "verbs"
       : ch.mode === "verbs" ? "consumer" : ch.mode === "consumer" ? "defects" : "probe" }));
   }, []);
+  // D754: presence-verb-gate sample (mirror 648).
+  // bridge / presence / verbgate / verify / defects.
+  const [presenceVerbGate, setPresenceVerbGate] = useState({ mode: "bridge" });
+  const cyclePresenceVerbGate = useCallback(() => {
+    setPresenceVerbGate((pv) => ({ mode:
+      pv.mode === "bridge" ? "presence" : pv.mode === "presence" ? "verbgate"
+      : pv.mode === "verbgate" ? "verify" : pv.mode === "verify" ? "defects" : "bridge" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4728,6 +4736,7 @@ export function useAppState() {
       sessionRecovery,
       liveRecovery,
       capabilityHonesty,
+      presenceVerbGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5042,6 +5051,7 @@ export function useAppState() {
       cycleSessionRecovery,
       cycleLiveRecovery,
       cycleCapabilityHonesty,
+      cyclePresenceVerbGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

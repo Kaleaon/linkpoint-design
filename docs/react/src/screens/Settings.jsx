@@ -654,6 +654,21 @@ export default function Settings() {
             "Stale selector spellings that permanently disable a capability, a hardcoded supports-equals-false, fabricated friends or recovery entries, and a draft discarded because a verb was merely unavailable are defects, not gating."],
         };
 
+  // D754 (mirror 648): presence-verb-gate readout — same copy as vanilla.
+  const pvMode = (state.presenceVerbGate || {}).mode || "bridge";
+        const PV_COPY = {
+          bridge: ["RECOVERY BRIDGE \u00b7 BASE PHASES WIN UNTIL IDLE",
+            "The recoveryState bridge lets base phases govern until the circuit reaches IDLE; when the vendored surface is absent the shell feed stays in place, and no recovery state is fabricated to fill the gap."],
+          presence: ["FRIENDS PRESENCE \u00b7 UNKNOWN IS NOT OFFLINE",
+            "Friends whose names arrive nil are withheld and counted, never shown nameless; a nil online flag renders Unknown \u2014 presence nobody measured is never dressed up as Offline."],
+          verbgate: ["INVENTORY VERB GATE \u00b7 REJECTED VS UNAVAILABLE",
+            "The verb gate separates a terminal rejection from temporary unavailability with its reason named, so the person can tell \u2018this will never work\u2019 from \u2018not right now, because\u2026\u2019 at a glance."],
+          verify: ["AMBIGUOUS TIMEOUT \u00b7 VERIFY BEFORE RETRY",
+            "A non-idempotent verb that times out lands in VerifyBeforeRetry and is never auto-resent: the held action waits for the person to reconfirm, because a timeout is not proof the first attempt failed."],
+          defects: ["PRESENCE & VERB GATE \u00b7 FOUR DEFECTS NAMED",
+            "Unknown presence rendered as Offline, an ambiguous timeout auto-resent, a fabricated recovery or friends entry, and withheld friends dropped without a count are defects, not fallbacks."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2989,6 +3004,54 @@ export default function Settings() {
               data-capability-honesty-cycle="true"
               aria-label="Show next capability honesty state"
               onClick={() => actions.cycleCapabilityHonesty()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D754: presence-verb-gate readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              PRESENCE & VERB GATE READOUT
+            </div>
+          </div>
+          <div
+            data-presence-verb-gate={pvMode}
+            role="region"
+            aria-label={"Presence and verb gate state: " + PV_COPY[pvMode][0] + ". " + PV_COPY[pvMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PV_COPY[pvMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PV_COPY[pvMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A timeout is not a failure verdict — verify before any resend.
+            </div>
+            <button
+              type="button"
+              data-presence-verb-gate-cycle="true"
+              aria-label="Show next presence and verb gate state"
+              onClick={() => actions.cyclePresenceVerbGate()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

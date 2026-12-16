@@ -2147,6 +2147,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-capability-honesty-cycle="true" onClick="{{ c.capabilityHonesty.cycle }}" onKeyDown="{{ c.capabilityHonesty.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next capability honesty state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D754: presence-verb-gate readout (mirror 648) -->
+                  <sc-if value="{{ c.presenceVerbGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-presence-verb-gate="{{ c.presenceVerbGate.mode }}" role="region" aria-label="{{ c.presenceVerbGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.presenceVerbGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.presenceVerbGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.presenceVerbGate.note }}</div>
+                      <div data-presence-verb-gate-cycle="true" onClick="{{ c.presenceVerbGate.cycle }}" onKeyDown="{{ c.presenceVerbGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next presence and verb gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5806,6 +5815,9 @@ class Component extends DCLogic {
     // D752: capability-honesty sample (mirror 647).
     // Modes: probe / nosession / verbs / consumer / defects.
     capabilityHonesty: { mode: "probe" },
+    // D754: presence-verb-gate sample (mirror 648).
+    // Modes: bridge / presence / verbgate / verify / defects.
+    presenceVerbGate: { mode: "bridge" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9150,6 +9162,7 @@ class Component extends DCLogic {
         { icon: "refresh-cw", title: "Session recovery", right: "recovering, bounded, named", body: "A dropped circuit enters a named RECOVERING state, pauses while offline or backgrounded, spends a bounded 3/3/2 attempt budget, and dead-letters what cannot be delivered instead of dropping it.", sessionRecovery: true },
         { icon: "activity", title: "Live recovery", right: "observed, per-window", body: "The recovery banner follows the live circuit and the platform path monitor, defers while backgrounded, and stays scoped to its own window with its own retry.", liveRecovery: true },
         { icon: "badge-check", title: "Capability honesty", right: "derived, not declared", body: "Capabilities are computed from the handlers actually present, feeds say no-session plainly until they attach, and inventory verbs tell rejected from unavailable without losing the draft.", capabilityHonesty: true },
+        { icon: "user-check", title: "Presence & verb gate", right: "unknown, never offline", body: "Presence nobody measured reads Unknown, nameless friends are withheld and counted, and a non-idempotent verb that times out waits for reconfirmation instead of auto-resending.", presenceVerbGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10475,6 +10488,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Unknown is a state of its own \u2014 it is never rendered as unavailable, offline, or empty.",
           aria: "Capability honesty state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D754 (mirror 648): presence & verb gate wiring.
+      presenceVerbGate: !c.presenceVerbGate ? null : (() => {
+        const mode = (s.presenceVerbGate || {}).mode || "bridge";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ presenceVerbGate: { mode:
+          mode === "bridge" ? "presence" : mode === "presence" ? "verbgate"
+          : mode === "verbgate" ? "verify" : mode === "verify" ? "defects" : "bridge" } });
+        const COPY = {
+          bridge: ["RECOVERY BRIDGE \u00b7 BASE PHASES WIN UNTIL IDLE",
+            "The recoveryState bridge lets base phases govern until the circuit reaches IDLE; when the vendored surface is absent the shell feed stays in place, and no recovery state is fabricated to fill the gap."],
+          presence: ["FRIENDS PRESENCE \u00b7 UNKNOWN IS NOT OFFLINE",
+            "Friends whose names arrive nil are withheld and counted, never shown nameless; a nil online flag renders Unknown \u2014 presence nobody measured is never dressed up as Offline."],
+          verbgate: ["INVENTORY VERB GATE \u00b7 REJECTED VS UNAVAILABLE",
+            "The verb gate separates a terminal rejection from temporary unavailability with its reason named, so the person can tell \u2018this will never work\u2019 from \u2018not right now, because\u2026\u2019 at a glance."],
+          verify: ["AMBIGUOUS TIMEOUT \u00b7 VERIFY BEFORE RETRY",
+            "A non-idempotent verb that times out lands in VerifyBeforeRetry and is never auto-resent: the held action waits for the person to reconfirm, because a timeout is not proof the first attempt failed."],
+          defects: ["PRESENCE & VERB GATE \u00b7 FOUR DEFECTS NAMED",
+            "Unknown presence rendered as Offline, an ambiguous timeout auto-resent, a fabricated recovery or friends entry, and withheld friends dropped without a count are defects, not fallbacks."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A timeout is not a failure verdict \u2014 verify before any resend.",
+          aria: "Presence and verb gate state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

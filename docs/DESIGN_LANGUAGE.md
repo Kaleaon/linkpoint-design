@@ -8547,3 +8547,65 @@ flag-blocked — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.72 Presence & verb gate — unknown is not offline (D754)
+
+Source: mirror cycle 648 — iOS landed
+the recoveryState bridge, macOS landed
+the Friends feed adapter, and Linux
+landed the inventory-verb gate; Android
+verbs were verified-already via the
+merge sweep with recovery spec-side,
+and the Windows inventory C ABI spec
+was flag-blocked. The readout sits in
+Settings in both renderers, five
+states, cyclable for review. Retry
+discipline applied (skill:
+retries-idempotency — retry freely only
+where the operation is idempotent or
+keyed; a non-idempotent timeout is
+verified before any resend).
+
+- **Base phases win until IDLE.** The
+  recoveryState bridge lets base phases
+  govern until the circuit reaches
+  IDLE; an absent vendored surface
+  keeps the shell feed, and no recovery
+  state is fabricated.
+- **Unknown is not Offline.** A nil
+  online flag renders Unknown; friends
+  with nil names are withheld and
+  counted, never shown nameless or
+  silently dropped.
+- **Rejected vs unavailable.** The
+  verb gate separates a terminal
+  rejection from temporary
+  unavailability with its reason
+  named.
+- **Verify before retry.** A
+  non-idempotent verb that times out
+  lands in VerifyBeforeRetry, is never
+  auto-resent, and waits for the person
+  to reconfirm the held action.
+- **Defects, not patterns.** Unknown
+  presence as Offline, auto-resend
+  after an ambiguous timeout,
+  fabricated feed entries, and
+  uncounted withheld friends are
+  defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep base
+recovery phases authoritative until
+IDLE, render nil presence as Unknown
+with nameless friends withheld and
+counted, and hold timed-out
+non-idempotent verbs in
+VerifyBeforeRetry for reconfirmation;
+re-queue drift. Status at D754:
+iOS/mac/Linux landed, Android
+verified-already/spec-side, Windows
+flag-blocked — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
