@@ -54,6 +54,15 @@ jobs:
       - name: Run Theme & Layout Parity Check
         run: node tools/ci-runner.mjs --parity
 
+      - name: Run Android Token Exporter Unit & Schema Tests
+        run: npm run test:android-tokens
+
+      - name: Export & Validate Android Schema v4 Token Bundle
+        run: |
+          check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v4.json
+          node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
+          check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v4.json /tmp/canonical-tokens.json
+
       - name: Build React Application
         run: npm run build
 
