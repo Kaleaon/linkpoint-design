@@ -7940,3 +7940,68 @@ wiring still owed — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.63 Panel consumer (D736)
+
+Source: mirror cycle 639 — queued
+parity, no new origin landing. Android
+residue re-verified: the panel-width
+helper was window-only with a hardcoded
+360 and the segmented composable never
+called it; Windows np638 spec added the
+container-width seam with degenerate/NaN
+scroll, bring-into-view and clamp rules;
+iOS landed a drift subset while its
+Appetize legs failed; mac observable
+batch 20 left about 17 stores; Linux
+landed a single-owner Friends panel
+consumer, probe still pending. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Accessibility discipline applied
+(skill: ui-a11y — 48px cycle target,
+role=status title, region labelled by
+state, keyboard Enter/Space in vanilla,
+native button in React, meaning never
+carried by colour alone).
+
+- **Wired, not just written.** A panel
+  policy counts only when the segmented
+  bar itself calls it; an uncalled helper
+  beside a hardcoded threshold is not
+  implementation.
+- **One container seam.** Panel width
+  arrives through a single seam; zero,
+  negative or non-finite width scrolls
+  instead of collapsing, the active tab
+  is brought into view, and scrolling
+  clamps at both ends.
+- **Remainder counted.** Observable
+  batch 20 is recorded with about
+  seventeen stores remaining; the count
+  stays named until it reaches zero.
+- **Verdicts named.** A failed device
+  leg is named with its successor queued,
+  and a pending probe is labelled
+  pending — neither is painted green.
+- **Defects, not patterns.** A dead
+  helper, a hardcoded threshold, a
+  window-width fallback, a silently
+  green failed leg, and a pending probe
+  reported as passed are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells call the
+panel policy from the segmented bar
+through one container seam, scroll on
+degenerate width, bring the active tab
+into view with clamped scrolling, count
+the observable remainder, and name
+failed or pending legs honestly;
+re-queue drift. Status at D736:
+iOS/mac/Linux landed subsets, Android
+residue and Windows spec queued, live
+wiring still owed — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

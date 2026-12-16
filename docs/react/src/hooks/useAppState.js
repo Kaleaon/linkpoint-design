@@ -623,6 +623,14 @@ export function useAppState() {
       np.mode === "stacked" ? "panelwidth" : np.mode === "panelwidth" ? "labels"
       : np.mode === "labels" ? "rowname" : np.mode === "rowname" ? "defects" : "stacked" }));
   }, []);
+  // D736: panel-consumer sample (mirror 639).
+  // wired / seam / batch / verdict / defects.
+  const [panelConsumer, setPanelConsumer] = useState({ mode: "wired" });
+  const cyclePanelConsumer = useCallback(() => {
+    setPanelConsumer((pc) => ({ mode:
+      pc.mode === "wired" ? "seam" : pc.mode === "seam" ? "batch"
+      : pc.mode === "batch" ? "verdict" : pc.mode === "verdict" ? "defects" : "wired" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4647,6 +4655,7 @@ export function useAppState() {
       observableStores,
       fullSuite,
       narrowPanel,
+      panelConsumer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4952,6 +4961,7 @@ export function useAppState() {
       cycleObservableStores,
       cycleFullSuite,
       cycleNarrowPanel,
+      cyclePanelConsumer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

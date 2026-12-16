@@ -519,6 +519,21 @@ export default function Settings() {
             "A weighted name squeezed beside actions, a scroll decision keyed to window width, a hardcoded fallback title, and source-scraping regression tests are defects, not narrow-panel design."],
         };
 
+  // D736 (mirror 639): panel-consumer readout — same copy as vanilla.
+  const pcMode = (state.panelConsumer || {}).mode || "wired";
+  const PC_COPY = {
+          wired: ["PANEL POLICY \u00b7 A LIVE CONSUMER CALLS IT",
+            "The narrow-panel policy is only real when the segmented bar itself calls it. A helper nobody invokes, with the threshold hardcoded beside it, leaves the panel deciding on window width while the contract sits unused."],
+          seam: ["CONTAINER SEAM \u00b7 DEGENERATE WIDTH SCROLLS",
+            "Panel width arrives through one container seam: a zero, negative or non-finite width scrolls instead of collapsing, the active tab is brought into view, and scrolling clamps at both ends."],
+          batch: ["OBSERVABLE BATCH 20 \u00b7 REMAINDER COUNTED",
+            "Batch 20 moved four more stores to observable ownership, fixing stale focus gates, off-main telemetry and equal-value churn. About seventeen stores remain, and the readout says so until the count reaches zero."],
+          verdict: ["CI VERDICT \u00b7 A FAILED LEG IS NAMED",
+            "When a device leg fails, the readout names the failure and queues its successor instead of painting the run green. A probe still pending is labelled pending, never passed."],
+          defects: ["PANEL CONSUMER \u00b7 DEAD HELPERS ARE DEFECTS",
+            "An uncalled helper, a hardcoded threshold, a window-width fallback, a silently green failed leg, and a pending probe reported as passed are defects, not panel design."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2404,6 +2419,63 @@ export default function Settings() {
               data-narrow-panel-cycle="true"
               aria-label="Show next narrow panel state"
               onClick={() => actions.cycleNarrowPanel()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D736: panel-consumer readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PANEL CONSUMER READOUT
+            </div>
+          </div>
+          <div
+            data-panel-consumer={pcMode}
+            role="region"
+            aria-label={"Panel consumer state: " + PC_COPY[pcMode][0] + ". " + PC_COPY[pcMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PC_COPY[pcMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PC_COPY[pcMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Wired, not just written; remainder counted; verdicts named.
+            </div>
+            <button
+              type="button"
+              data-panel-consumer-cycle="true"
+              aria-label="Show next panel consumer state"
+              onClick={() => actions.cyclePanelConsumer()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -2066,6 +2066,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-narrow-panel-cycle="true" onClick="{{ c.narrowPanel.cycle }}" onKeyDown="{{ c.narrowPanel.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next narrow panel state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D736: panel-consumer readout (mirror 639) -->
+                  <sc-if value="{{ c.panelConsumer }}" hint-placeholder-val="{{ false }}">
+                    <div data-panel-consumer="{{ c.panelConsumer.mode }}" role="region" aria-label="{{ c.panelConsumer.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.panelConsumer.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.panelConsumer.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.panelConsumer.note }}</div>
+                      <div data-panel-consumer-cycle="true" onClick="{{ c.panelConsumer.cycle }}" onKeyDown="{{ c.panelConsumer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next panel consumer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5698,6 +5707,9 @@ class Component extends DCLogic {
     // D734: narrow-panel sample (mirror 638).
     // Modes: stacked / panelwidth / labels / rowname / defects.
     narrowPanel: { mode: "stacked" },
+    // D736: panel-consumer sample (mirror 639).
+    // Modes: wired / seam / batch / verdict / defects.
+    panelConsumer: { mode: "wired" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9033,6 +9045,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Observable stores", right: "one owner, no duplicates", body: "Each observable store has one owner and one entry per fact; writing an unchanged value rebuilds nothing, the migration remainder is counted honestly, and every CI architecture leg is named.", observableStores: true },
         { icon: "activity", title: "Full suite", right: "registered equals run", body: "Every registered harness runs on every leg with no silent exclusions, state fans out fresh to each window, and a platform-gated gap is named instead of discovered late.", fullSuite: true },
         { icon: "layout", title: "Narrow panel", right: "panel width decides", body: "On a narrow panel the Friends header stacks full width, the segmented bar scrolls on panel width under 360dp, and tab labels stay whole instead of truncating.", narrowPanel: true },
+        { icon: "plug-zap", title: "Panel consumer", right: "wired, not just written", body: "A panel policy counts only when the segmented bar itself calls it through the container seam; a dead helper, a hardcoded threshold, or a pending probe shown as passed is named as a defect.", panelConsumer: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10142,6 +10155,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Panel width decides; identity stacks; labels stay whole.",
           aria: "Narrow panel state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D736 (mirror 639): panel consumer, wired not just written.
+      panelConsumer: !c.panelConsumer ? null : (() => {
+        const mode = (s.panelConsumer || {}).mode || "wired";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ panelConsumer: { mode:
+          mode === "wired" ? "seam" : mode === "seam" ? "batch"
+          : mode === "batch" ? "verdict" : mode === "verdict" ? "defects" : "wired" } });
+        const COPY = {
+          wired: ["PANEL POLICY \u00b7 A LIVE CONSUMER CALLS IT",
+            "The narrow-panel policy is only real when the segmented bar itself calls it. A helper nobody invokes, with the threshold hardcoded beside it, leaves the panel deciding on window width while the contract sits unused."],
+          seam: ["CONTAINER SEAM \u00b7 DEGENERATE WIDTH SCROLLS",
+            "Panel width arrives through one container seam: a zero, negative or non-finite width scrolls instead of collapsing, the active tab is brought into view, and scrolling clamps at both ends."],
+          batch: ["OBSERVABLE BATCH 20 \u00b7 REMAINDER COUNTED",
+            "Batch 20 moved four more stores to observable ownership, fixing stale focus gates, off-main telemetry and equal-value churn. About seventeen stores remain, and the readout says so until the count reaches zero."],
+          verdict: ["CI VERDICT \u00b7 A FAILED LEG IS NAMED",
+            "When a device leg fails, the readout names the failure and queues its successor instead of painting the run green. A probe still pending is labelled pending, never passed."],
+          defects: ["PANEL CONSUMER \u00b7 DEAD HELPERS ARE DEFECTS",
+            "An uncalled helper, a hardcoded threshold, a window-width fallback, a silently green failed leg, and a pending probe reported as passed are defects, not panel design."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Wired, not just written; remainder counted; verdicts named.",
+          aria: "Panel consumer state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
