@@ -66,6 +66,43 @@ export function pickInk(bg, candidates) {
   return best;
 }
 
+export function parseHexRgb(hex) {
+  if (hex === null || hex === undefined) return null;
+  const str = String(hex).trim();
+  const m = str.match(/^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (!m) return null;
+  let x = m[1];
+  if (x.length === 3) {
+    x = x[0] + x[0] + x[1] + x[1] + x[2] + x[2];
+  }
+  return {
+    r: parseInt(x.slice(0, 2), 16),
+    g: parseInt(x.slice(2, 4), 16),
+    b: parseInt(x.slice(4, 6), 16),
+  };
+}
+
+export function rgbToHex(r, g, b) {
+  const clamp = (v) =>
+    Math.max(0, Math.min(255, Math.round(Number.isFinite(v) ? v : 0)));
+  const toHex = (v) => clamp(v).toString(16).padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+}
+
+export function mixHex(hexA, hexB, weightB = 0.5) {
+  const a = parseHexRgb(hexA);
+  const b = parseHexRgb(hexB);
+  if (!a && !b) return hexA;
+  if (!a) return rgbToHex(b.r, b.g, b.b);
+  if (!b) return rgbToHex(a.r, a.g, a.b);
+  const t = Math.max(0, Math.min(1, Number.isFinite(weightB) ? weightB : 0.5));
+  return rgbToHex(
+    a.r * (1 - t) + b.r * t,
+    a.g * (1 - t) + b.g * t,
+    a.b * (1 - t) + b.b * t
+  );
+}
+
 export function hexToRgba(hex, alpha = 1) {
   if (hex === null || hex === undefined) return hex;
   const str = String(hex).trim();
