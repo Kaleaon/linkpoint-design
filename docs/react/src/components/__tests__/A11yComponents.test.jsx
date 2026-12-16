@@ -152,9 +152,9 @@ describe("Keyboard Accessibility in Refactored Controls", () => {
     expect(actions.setScreen).toHaveBeenCalledWith("Chat");
   });
 
-  // D14: Modern Glass + a Liquid Glass colour pack renders the tab bar as an
-  // inset floating capsule; every other layout/palette pairing keeps the flat
-  // top-ruled bar.
+  // Modern Glass renders an inset floating frosted capsule tab bar across all
+  // palettes (palette-decoupled layout contract), while non-frosted TABS layouts
+  // keep their own tab bar treatment regardless of palette.
   it("BottomTabs renders an inset floating capsule for Modern Glass + Liquid Glass", () => {
     const { container } = renderComponent(
       <BottomTabs />,
@@ -176,15 +176,17 @@ describe("Keyboard Accessibility in Refactored Controls", () => {
     expect(container.querySelector("nav").style.borderRadius).toBe("999px");
   });
 
-  it("BottomTabs keeps the flat bar for Modern Glass with any other palette", () => {
+  it("BottomTabs renders an inset floating frosted capsule for Modern Glass with non-Liquid-Glass palettes", () => {
     const { container } = renderComponent(
       <BottomTabs />,
       { layout: "modern_glass", palette: "ink" },
       { nav: "tabs" }
     );
     const nav = container.querySelector("nav");
-    expect(nav.style.borderRadius).toBe("");
-    expect(nav.style.marginBottom).toBe("");
+    expect(nav.style.borderRadius).toBe("999px");
+    expect(nav.style.marginLeft).toBe("12px");
+    expect(nav.style.marginBottom).toBe("12px");
+    expect(nav.style.backdropFilter).toContain("blur(20px)");
   });
 
   it("BottomTabs keeps the flat bar for Liquid Glass on any other TABS layout", () => {

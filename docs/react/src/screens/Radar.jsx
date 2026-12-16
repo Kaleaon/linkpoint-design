@@ -17,7 +17,7 @@ const bandTone = (V, dm) =>
 // and the sorted list with tap-to-open actions / long-press moderator menu.
 export default function Radar() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad } = useTheme();
+  const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
 
   const objMode = state.rMode === "OBJ";
   const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)
@@ -32,7 +32,9 @@ export default function Radar() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: bleed ? "6px 12px 8px" : "2px 16px 8px",
+          padding: bleed
+            ? `calc(${pad} * 0.5) ${pad} calc(${pad} * 0.65)`
+            : `calc(${pad} * 0.25) calc(${pad} * 1.35) calc(${pad} * 0.65)`,
         }}
       >
         <span
@@ -190,7 +192,7 @@ export default function Radar() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "6px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 padding: open || menu ? "0 0 8px" : "0",
               }}
             >
@@ -203,7 +205,7 @@ export default function Radar() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "12px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   padding: pad,
                   cursor: "pointer",
                 }}
@@ -245,14 +247,14 @@ export default function Radar() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "6px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     flex: "none",
                   }}
                 >
                   <ElevationBadge zDelta={zDelta} />
                   <div
                     style={{
-                      padding: "4px 8px",
+                      padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
                       border: "1px solid " + tone,
                       borderRadius: V.rs,
                       ...createTypographyStyle({
@@ -273,7 +275,7 @@ export default function Radar() {
                   style={{
                     display: "flex",
                     flexWrap: "wrap",
-                    gap: "6px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     padding: "0 " + pad,
                   }}
                 >
@@ -293,7 +295,7 @@ export default function Radar() {
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "6px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
@@ -315,7 +317,7 @@ export default function Radar() {
                     style={{
                       display: "flex",
                       flexWrap: "wrap",
-                      gap: "6px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       padding: "0 " + pad,
                     }}
                   >

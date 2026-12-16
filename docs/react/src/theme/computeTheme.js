@@ -2,6 +2,7 @@ import { resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { resolvePalette } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
 import { ensureHuePreservingContrast, lum, pickInk, ratio } from "./color.js";
+import { resolveCustomThemeColors } from "./customTheme.js";
 
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
@@ -109,12 +110,13 @@ export function computeThemeTokens(state) {
   const L = resolveLayout(state.layout);
   const base = resolvePalette(state.palette);
   const isLargeType = Boolean(state?.toggles?.largeType);
-  const P = state.customTheme?.active
+  const isCustomThemeActive = Boolean(state.customTheme?.active);
+  const P = isCustomThemeActive
     ? {
         ...base,
         name: state.customTheme.name,
         note: "A custom, shareable colour theme.",
-        c: { ...base.c, ...state.customTheme.colors },
+        c: resolveCustomThemeColors(state.customTheme.colors, base.c),
       }
     : base;
   const spatialTokens = {
@@ -300,6 +302,68 @@ export function computeThemeTokens(state) {
   );
 
   const pairs = [priVsBg, surfVsText, outlineVsSurf];
+  let customPairs = {};
+  if (isCustomThemeActive) {
+    const surfContainerLowVsText = auditPair(
+      "surfaceContainerLow vs text",
+      "surfaceContainerLow",
+      "text",
+      V.surfaceContainerLow || surfColor,
+      textColor,
+      4.5
+    );
+    const surfContainerVsText = auditPair(
+      "surfaceContainer vs text",
+      "surfaceContainer",
+      "text",
+      V.surfaceContainer || surfColor,
+      textColor,
+      4.5
+    );
+    const surfContainerVsMutedText = auditPair(
+      "surfaceContainer vs muted text",
+      "surfaceContainer",
+      "mutedText",
+      V.surfaceContainer || surfColor,
+      V.ink2 || textColor,
+      4.5
+    );
+    const surfContainerHighVsText = auditPair(
+      "surfaceContainerHigh vs text",
+      "surfaceContainerHigh",
+      "text",
+      V.surfaceContainerHigh || V.surf2 || surfColor,
+      textColor,
+      4.5
+    );
+    const priContainerVsOnPriContainer = auditPair(
+      "primaryContainer vs onPrimaryContainer",
+      "primaryContainer",
+      "onPrimaryContainer",
+      V.priC || surfColor,
+      V.onpriC || textColor,
+      4.5
+    );
+    pairs.push(
+      surfContainerLowVsText,
+      surfContainerVsText,
+      surfContainerVsMutedText,
+      surfContainerHighVsText,
+      priContainerVsOnPriContainer
+    );
+    customPairs = {
+      "surfaceContainerLow vs text": surfContainerLowVsText,
+      "surfaceContainer vs text": surfContainerVsText,
+      "surfaceContainer vs muted text": surfContainerVsMutedText,
+      "surfaceContainerHigh vs text": surfContainerHighVsText,
+      "primaryContainer vs onPrimaryContainer": priContainerVsOnPriContainer,
+      surfaceContainerLowVsText: surfContainerLowVsText,
+      surfaceContainerVsText: surfContainerVsText,
+      surfaceContainerVsMutedText: surfContainerVsMutedText,
+      surfaceContainerHighVsText: surfContainerHighVsText,
+      primaryContainerVsOnPrimaryContainer: priContainerVsOnPriContainer,
+    };
+  }
   const violations = pairs.filter((p) => !p.pass);
   const contrastAudit = {
     pairs,
@@ -318,6 +382,7 @@ export function computeThemeTokens(state) {
     primaryVsBackground: priVsBg,
     surfaceVsText: surfVsText,
     outlineVsSurface: outlineVsSurf,
+    ...customPairs,
   };
 
   return {

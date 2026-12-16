@@ -11,7 +11,7 @@ import ActionButton from "../components/ActionButton.jsx";
 
 export default function Diagnostics() {
   const { state, actions } = useApp();
-  const { V, t, LK } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Diagnostics") || "AGNI";
 
   const [simFps, setSimFps] = useState(44.8);
@@ -38,7 +38,7 @@ export default function Diagnostics() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -46,11 +46,17 @@ export default function Diagnostics() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <div
               style={{
                 width: "40px",
@@ -146,7 +152,7 @@ export default function Diagnostics() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -234,7 +240,7 @@ export default function Diagnostics() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -315,7 +321,7 @@ export default function Diagnostics() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -395,7 +401,7 @@ export default function Diagnostics() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -484,7 +490,7 @@ export default function Diagnostics() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div>
@@ -522,7 +528,7 @@ export default function Diagnostics() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "6px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               ...createTypographyStyle({
                 weight: "400",
                 size: "var(--ktheme-font-size-small, 12px)",
@@ -538,7 +544,11 @@ export default function Diagnostics() {
               </span>
             </div>
             <div
-              style={{ display: "flex", flexDirection: "column", gap: "3px" }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+              }}
             >
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: V.ink2 }}>Total In-World Prims:</span>
@@ -575,7 +585,7 @@ export default function Diagnostics() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div>
@@ -613,7 +623,7 @@ export default function Diagnostics() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "6px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               ...createTypographyStyle({
                 weight: "400",
                 size: "var(--ktheme-font-size-small, 12px)",

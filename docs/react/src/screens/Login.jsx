@@ -7,6 +7,7 @@ import KInteractive from "../components/KInteractive.jsx";
 import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
+import FormSelect from "../components/FormSelect.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -15,7 +16,15 @@ import ActionButton from "../components/ActionButton.jsx";
 // Refined Login / Splash Page component using LinkpointCanvasLogo
 export default function Login() {
   const { state, actions } = useApp();
-  const { V, t, headLook, isFloat, isConsole } = useTheme();
+  const {
+    V,
+    t,
+    headLook,
+    isFloat,
+    isConsole,
+    LK = {},
+    pad = "var(--ktheme-pad, 12px)",
+  } = useTheme();
   const { openThemeStudio } = useShell();
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
@@ -57,7 +66,7 @@ export default function Login() {
       <div
         style={{
           position: "relative",
-          padding: "16px 16px 12px",
+          padding: `calc(${pad} * 1.35) calc(${pad} * 1.35) ${pad}`,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -126,7 +135,7 @@ export default function Login() {
               top: "-10px",
               display: "flex",
               alignItems: "center",
-              gap: "4px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
               ...createTypographyStyle({
                 weight: "600",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -136,7 +145,7 @@ export default function Login() {
               color: V.ink2,
               cursor: "pointer",
               background: V.surf,
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
               zIndex: 2,
@@ -161,7 +170,7 @@ export default function Login() {
             marginTop: "8px",
             display: "flex",
             flexDirection: "column",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -194,7 +203,7 @@ export default function Login() {
                   style={{
                     flex: 1,
                     textAlign: "center",
-                    padding: "8px 0",
+                    padding: `calc(${pad} * 0.65) 0`,
                     cursor: "pointer",
                     ...createTypographyStyle({
                       weight: "600",
@@ -235,7 +244,13 @@ export default function Login() {
               >
                 GRID
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
                 {actions.allGrids().map((g) => {
                   const active = state.loginGrid === g.key;
                   return (
@@ -258,7 +273,7 @@ export default function Login() {
                         alignItems: "center",
                         justifyContent: "center",
                         textAlign: "center",
-                        padding: "7px 4px",
+                        padding: `calc(${pad} * 0.5) calc(${pad} * 0.35)`,
                         border: "1px solid " + (active ? V.pri : V.outv),
                         borderRadius: V.rs,
                         ...createTypographyStyle({
@@ -295,7 +310,7 @@ export default function Login() {
                     alignItems: "center",
                     justifyContent: "center",
                     textAlign: "center",
-                    padding: "7px 4px",
+                    padding: `calc(${pad} * 0.5) calc(${pad} * 0.35)`,
                     border: "1px dashed " + V.outv,
                     borderRadius: V.rs,
                     ...createTypographyStyle({
@@ -320,7 +335,7 @@ export default function Login() {
                     marginTop: "8px",
                     border: "1px dashed " + V.outv,
                     borderRadius: V.rs,
-                    padding: "8px",
+                    padding: `calc(${pad} * 0.65)`,
                   }}
                 >
                   <div
@@ -353,7 +368,7 @@ export default function Login() {
                         boxSizing: "border-box",
                         display: "flex",
                         alignItems: "center",
-                        padding: "0 10px",
+                        padding: `0 ${pad}`,
                         border: "1px solid " + V.outv,
                         borderRadius: V.rs,
                         background: V.bg,
@@ -382,7 +397,7 @@ export default function Login() {
                         boxSizing: "border-box",
                         display: "flex",
                         alignItems: "center",
-                        padding: "0 10px",
+                        padding: `0 ${pad}`,
                         border: "1px solid " + V.outv,
                         borderRadius: V.rs,
                         background: V.bg,
@@ -397,7 +412,11 @@ export default function Login() {
                     />
                   </FormField>
                   <div
-                    style={{ display: "flex", gap: "6px", marginTop: "8px" }}
+                    style={{
+                      display: "flex",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      marginTop: "8px",
+                    }}
                   >
                     <ActionButton
                       flex={1}
@@ -429,9 +448,13 @@ export default function Login() {
               id="pref-saved-profile"
             >
               <div
-                style={{ display: "flex", gap: "6px", alignItems: "center" }}
+                style={{
+                  display: "flex",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  alignItems: "center",
+                }}
               >
-                <select
+                <FormSelect
                   id="pref-saved-profile"
                   aria-describedby="pref-saved-profile-desc"
                   value={state.selectedAccountId || ""}
@@ -441,7 +464,7 @@ export default function Login() {
                     minHeight: "44px",
                     height: "44px",
                     boxSizing: "border-box",
-                    padding: "0 10px",
+                    padding: `0 ${pad}`,
                     border: "1px solid " + V.outv,
                     borderRadius: V.rs,
                     background: V.bg,
@@ -461,7 +484,7 @@ export default function Login() {
                       {acc.profileLabel || `${acc.avatarName} (${acc.gridKey})`}
                     </option>
                   ))}
-                </select>
+                </FormSelect>
                 {state.selectedAccountId ? (
                   <ActionButton
                     variant="danger"
@@ -471,8 +494,8 @@ export default function Login() {
                       actions.removeAccountProfile(state.selectedAccountId)
                     }
                     style={{
-                      padding: "0 10px",
-                      gap: "4px",
+                      padding: `0 ${pad}`,
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                       letterSpacing: ".1em",
                       whiteSpace: "nowrap",
                     }}
@@ -498,7 +521,7 @@ export default function Login() {
                 boxSizing: "border-box",
                 display: "flex",
                 alignItems: "center",
-                padding: "0 10px",
+                padding: `0 ${pad}`,
                 border: "1px solid " + V.outv,
                 borderRadius: V.rs,
                 background: V.bg,
@@ -528,7 +551,7 @@ export default function Login() {
                   boxSizing: "border-box",
                   display: "flex",
                   alignItems: "center",
-                  padding: "0 10px",
+                  padding: `0 ${pad}`,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   background: V.bg,
@@ -544,12 +567,21 @@ export default function Login() {
             </FormField>
           ) : null}
 
-          <div style={{ display: "flex", gap: "6px", marginTop: "2px" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              marginTop: "2px",
+            }}
+          >
             <ActionButton
               flex={1}
               label="Save Profile"
               onClick={() => actions.saveAccountProfile()}
-              style={{ gap: "6px", letterSpacing: ".14em" }}
+              style={{
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                letterSpacing: ".14em",
+              }}
             >
               <Icon name="bookmark" size={13} />
               SAVE PROFILE
@@ -585,7 +617,7 @@ export default function Login() {
             onClick={actions.connectLogin}
             style={{
               marginTop: "10px",
-              gap: "8px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               ...createTypographyStyle({
                 weight: "700",
                 size: "var(--ktheme-font-size-small, 12px)",
@@ -609,7 +641,7 @@ export default function Login() {
             onClick={() => actions.setScreen("Settings")}
             style={{
               marginTop: "6px",
-              gap: "6px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               ...createTypographyStyle({
                 weight: "700",
                 size: "var(--ktheme-font-size-small, 12px)",
@@ -636,7 +668,7 @@ export default function Login() {
                 marginTop: "6px",
                 border: "1px solid " + V.err,
                 borderRadius: V.rs,
-                padding: "6px",
+                padding: `calc(${pad} * 0.5)`,
               }}
             >
               &gt; {state.loginError}

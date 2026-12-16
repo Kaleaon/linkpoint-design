@@ -441,6 +441,27 @@ export async function auditRepository(repoRoot, options = {}) {
   const impl = loadImplementationSources(repoRoot);
 
   // Global checks: root layout-variations.json colorScheme + global a11y invariants
+  // + catalog-wide status hue hygiene across all 45 palettes
+  const catalogStatusChecks = [];
+  const overlayPath = path.join(repoRoot, "scripts/theme-catalog-overlay.json");
+  const overlay = readJsonIfExists(overlayPath);
+  if (overlay && Array.isArray(overlay.palettes)) {
+    for (const item of overlay.palettes) {
+      const relSource = `docs/${item.id}.json`;
+      const themeData = readJsonIfExists(path.join(repoRoot, relSource));
+      const paletteJsEntry = palettes[item.key] || null;
+      if (themeData?.colorScheme || paletteJsEntry) {
+        catalogStatusChecks.push(
+          ...validateStatusHueHygiene(
+            themeData?.colorScheme || null,
+            paletteJsEntry,
+            relSource
+          )
+        );
+      }
+    }
+  }
+
   const globalChecks = [
     ...validateColorSchemeCoverage(
       layoutVariations.colorScheme,
@@ -456,6 +477,7 @@ export async function auditRepository(repoRoot, options = {}) {
       "docs/layout-variations.json"
     ),
     ...validateAccessibilityInvariants(impl),
+    ...catalogStatusChecks,
   ];
 
   const loadPairedThemes = (targetId) => {

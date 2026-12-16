@@ -170,7 +170,7 @@ const SAVED_OUTFITS = [
 
 export default function Outfits() {
   const { state, actions } = useApp();
-  const { V, t, bleed, LK } = useTheme();
+  const { V, t, bleed, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Outfits") || "WORN";
   const [worn, setWorn] = useState(DEFAULT_WORN);
   const [outfits, setOutfits] = useState(SAVED_OUTFITS);
@@ -212,7 +212,7 @@ export default function Outfits() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -220,10 +220,16 @@ export default function Outfits() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <Icon name="shirt" size={20} style={{ color: V.pri }} />
             <div>
               <div
@@ -257,7 +263,7 @@ export default function Outfits() {
           </div>
           <span
             style={{
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               background: V.priC,
               color: V.onpriC,
               borderRadius: V.rs,
@@ -279,7 +285,7 @@ export default function Outfits() {
           style={{
             display: "flex",
             flexWrap: "wrap",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             marginTop: "4px",
           }}
         >
@@ -289,7 +295,11 @@ export default function Outfits() {
             onClick={() =>
               actions.notify("Saved current appearance as new Outfit")
             }
-            style={{ padding: "0 14px", gap: "6px", whiteSpace: "nowrap" }}
+            style={{
+              padding: `0 ${pad}`,
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              whiteSpace: "nowrap",
+            }}
           >
             <Icon name="save" size={14} />
             SAVE AS NEW
@@ -300,7 +310,11 @@ export default function Outfits() {
               setWorn((w) => ({ ...w, attachments: [] }));
               actions.notify("Detached all accessories & HUDs");
             }}
-            style={{ padding: "0 14px", gap: "6px", whiteSpace: "nowrap" }}
+            style={{
+              padding: `0 ${pad}`,
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              whiteSpace: "nowrap",
+            }}
           >
             <Icon name="trash-2" size={14} />
             DETACH ALL
@@ -310,7 +324,11 @@ export default function Outfits() {
             onClick={() =>
               actions.notify("Avatar skeleton & mesh morphs reset")
             }
-            style={{ padding: "0 14px", gap: "6px", whiteSpace: "nowrap" }}
+            style={{
+              padding: `0 ${pad}`,
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              whiteSpace: "nowrap",
+            }}
           >
             <Icon name="refresh-cw" size={14} />
             RESET SKELETON
@@ -349,7 +367,7 @@ export default function Outfits() {
             >
               <div
                 style={{
-                  padding: "10px 14px",
+                  padding: `${pad} ${pad}`,
                   background: V.surf2,
                   borderBottom: "1px solid " + V.outv,
                   display: "flex",
@@ -392,9 +410,9 @@ export default function Outfits() {
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       minHeight: "46px",
-                      padding: "8px 14px",
+                      padding: `calc(${pad} * 0.65) ${pad}`,
                       borderBottom:
                         idx < sec.list.length - 1
                           ? "1px solid " + V.outv
@@ -414,7 +432,7 @@ export default function Outfits() {
                         style={{
                           display: "flex",
                           alignItems: "center",
-                          gap: "6px",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                         }}
                       >
                         <span
@@ -433,10 +451,10 @@ export default function Outfits() {
                         {item.hud && (
                           <span
                             style={{
-                              padding: "2px 5px",
+                              padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
                               background: V.sec2,
                               color: V.onsec,
-                              borderRadius: "2px",
+                              borderRadius: V.rs,
                               ...createTypographyStyle({
                                 weight: "700",
                                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -468,7 +486,7 @@ export default function Outfits() {
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "4px",
+                        gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                         flex: "none",
                       }}
                     >
@@ -479,7 +497,7 @@ export default function Outfits() {
                             actions.notify(`Touched HUD: ${item.name}`)
                           }
                           style={{
-                            padding: "0 10px",
+                            padding: `0 ${pad}`,
                             ...createTypographyStyle({
                               weight: "600",
                               size: "var(--ktheme-font-size-micro, 10px)",
@@ -497,7 +515,7 @@ export default function Outfits() {
                         label={`Take off ${item.name}`}
                         onClick={() => removeItem(sec.key, item.id, item.name)}
                         style={{
-                          padding: "0 10px",
+                          padding: `0 ${pad}`,
                           ...createTypographyStyle({
                             weight: "600",
                             size: "var(--ktheme-font-size-micro, 10px)",
@@ -534,7 +552,7 @@ export default function Outfits() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div
@@ -542,11 +560,15 @@ export default function Outfits() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "10px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
                 <div
-                  style={{ display: "flex", alignItems: "center", gap: "10px" }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
                 >
                   <Icon
                     name="folder-heart"
@@ -603,7 +625,7 @@ export default function Outfits() {
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   marginTop: "4px",
                 }}
               >
@@ -612,8 +634,8 @@ export default function Outfits() {
                   label={o.active ? "Currently wearing" : `Wear ${o.name}`}
                   onClick={() => wearOutfit(o)}
                   style={{
-                    padding: "0 12px",
-                    gap: "5px",
+                    padding: `0 ${pad}`,
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                     ...(o.active
                       ? { background: V.priC, color: V.onpriC }
                       : null),
@@ -625,7 +647,10 @@ export default function Outfits() {
                 <ActionButton
                   label={`Add ${o.name} to current look`}
                   onClick={() => addOutfit(o)}
-                  style={{ padding: "0 12px", gap: "5px" }}
+                  style={{
+                    padding: `0 ${pad}`,
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                  }}
                 >
                   <Icon name="plus" size={13} />
                   ADD TO LOOK
@@ -635,7 +660,7 @@ export default function Outfits() {
                   onClick={() =>
                     actions.notify(`Rename outfit dialog: ${o.name}`)
                   }
-                  style={{ padding: "0 12px" }}
+                  style={{ padding: `0 ${pad}` }}
                 >
                   RENAME
                 </ActionButton>

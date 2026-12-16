@@ -6,6 +6,9 @@ import {
   pickInk,
   lumCache,
   hexToRgba,
+  parseHexRgb,
+  rgbToHex,
+  mixHex,
 } from "./color.js";
 
 test("lum: returns consistent luminance for hex inputs and caches results", () => {
@@ -202,4 +205,22 @@ test("lum and ratio: parse 8-digit hex inputs using the first six RGB digits", (
 
   assert.equal(ratio("#FFFFFF80", "#000000FF"), 21);
   assert.equal(ratio("#D4AF37CC", "#0A1630FF"), ratio("#D4AF37", "#0A1630"));
+});
+
+test("parseHexRgb, rgbToHex, and mixHex: deterministic pure hex color math", () => {
+  assert.deepEqual(parseHexRgb("#fff"), { r: 255, g: 255, b: 255 });
+  assert.deepEqual(parseHexRgb("#0F172A"), { r: 15, g: 23, b: 42 });
+  assert.deepEqual(parseHexRgb("1d4ed8ff"), { r: 29, g: 78, b: 216 });
+  assert.equal(parseHexRgb("invalid"), null);
+  assert.equal(parseHexRgb(null), null);
+
+  assert.equal(rgbToHex(0, 128, 255), "#0080FF");
+  assert.equal(rgbToHex(-10, 300, 15.6), "#00FF10");
+
+  assert.equal(mixHex("#000000", "#FFFFFF", 0), "#000000");
+  assert.equal(mixHex("#000000", "#FFFFFF", 1), "#FFFFFF");
+  assert.equal(mixHex("#000000", "#FFFFFF", 0.5), "#808080");
+  assert.equal(mixHex("#FFFFFF", "#E2E8F0", 0.5), "#F1F4F8");
+  assert.equal(mixHex("invalid", "#123456", 0.5), "#123456");
+  assert.equal(mixHex("#123456", "invalid", 0.5), "#123456");
 });

@@ -16,6 +16,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { validateStatusHueHygiene } from "../tools/layout-validator/rules.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
@@ -194,6 +196,19 @@ function buildPaletteEntries(themesById, overlay) {
       gnd: extra.gnd,
       gnd2: extra.gnd2,
     };
+
+    const statusChecks = validateStatusHueHygiene(
+      cs,
+      { c: coreAndExtra },
+      `docs/${id}.json`
+    );
+    for (const check of statusChecks) {
+      if (check.status === "FAIL") {
+        errors.push(
+          `Palette "${key}" (docs/${id}.json) [${check.id}]: ${check.message}`
+        );
+      }
+    }
 
     entries.push({
       key,

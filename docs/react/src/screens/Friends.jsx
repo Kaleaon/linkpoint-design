@@ -68,7 +68,7 @@ const INITIAL_FRIENDS = [
 
 export default function Friends() {
   const { state, actions } = useApp();
-  const { V, t, LK } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Friends") || "ALL";
 
   const [friends, setFriends] = useState(INITIAL_FRIENDS);
@@ -113,7 +113,7 @@ export default function Friends() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -121,11 +121,17 @@ export default function Friends() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <div
               style={{
                 width: "40px",
@@ -209,7 +215,7 @@ export default function Friends() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -217,11 +223,15 @@ export default function Friends() {
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "space-between",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
-              style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
             >
               <Icon
                 name="user-plus"
@@ -259,7 +269,12 @@ export default function Friends() {
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: "6px" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
               <ActionButton
                 primary
                 onClick={() => {
@@ -291,7 +306,7 @@ export default function Friends() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           minHeight: "44px",
         }}
       >
@@ -318,19 +333,20 @@ export default function Friends() {
           ariaLabel="Search friends"
         />
         {query && (
-          <button
+          <ActionButton
+            compact
             onClick={() => setQuery("")}
             style={{
               background: "transparent",
               border: "none",
               color: V.ink2,
               cursor: "pointer",
-              padding: "4px",
+              padding: `calc(${pad} * 0.35)`,
             }}
             aria-label="Clear filter"
           >
             <Icon name="x" size={14} />
-          </button>
+          </ActionButton>
         )}
       </SurfacePanel>
 
@@ -346,7 +362,7 @@ export default function Friends() {
         {displayFriends.length === 0 ? (
           <div
             style={{
-              padding: "32px",
+              padding: `calc(${pad} * 2)`,
               textAlign: "center",
               color: V.ink2,
               ...createTypographyStyle({
@@ -367,7 +383,7 @@ export default function Friends() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div
@@ -375,14 +391,14 @@ export default function Friends() {
                   display: "flex",
                   alignItems: "flex-start",
                   justifyContent: "space-between",
-                  gap: "10px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
                 <div
                   style={{
                     display: "flex",
                     alignItems: "flex-start",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
@@ -480,9 +496,14 @@ export default function Friends() {
 
                 {/* Second Life Permissions Matrix Badges */}
                 <div
-                  style={{ display: "flex", gap: "6px", alignItems: "center" }}
+                  style={{
+                    display: "flex",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    alignItems: "center",
+                  }}
                 >
-                  <button
+                  <ActionButton
+                    compact
                     onClick={() => toggleRight(f.id, "seeOnline")}
                     title={
                       f.rights.seeOnline
@@ -490,7 +511,7 @@ export default function Friends() {
                         : "Cannot see when you are online"
                     }
                     style={{
-                      padding: "6px 8px",
+                      padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                       borderRadius: V.rs,
                       background: f.rights.seeOnline ? V.surf2 : "transparent",
                       border:
@@ -499,7 +520,7 @@ export default function Friends() {
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                       ...createTypographyStyle({
                         weight: "600",
                         size: "var(--ktheme-font-size-micro, 10px)",
@@ -511,9 +532,10 @@ export default function Friends() {
                   >
                     <Icon name="eye" size={12} />
                     <span>ONLINE</span>
-                  </button>
+                  </ActionButton>
 
-                  <button
+                  <ActionButton
+                    compact
                     onClick={() => toggleRight(f.id, "seeOnMap")}
                     title={
                       f.rights.seeOnMap
@@ -521,7 +543,7 @@ export default function Friends() {
                         : "Cannot find you on the map"
                     }
                     style={{
-                      padding: "6px 8px",
+                      padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                       borderRadius: V.rs,
                       background: f.rights.seeOnMap ? V.surf2 : "transparent",
                       border:
@@ -530,7 +552,7 @@ export default function Friends() {
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                       ...createTypographyStyle({
                         weight: "600",
                         size: "var(--ktheme-font-size-micro, 10px)",
@@ -542,9 +564,10 @@ export default function Friends() {
                   >
                     <Icon name="map-pin" size={12} />
                     <span>MAP</span>
-                  </button>
+                  </ActionButton>
 
-                  <button
+                  <ActionButton
+                    compact
                     onClick={() => toggleRight(f.id, "modifyObjects")}
                     title={
                       f.rights.modifyObjects
@@ -552,7 +575,7 @@ export default function Friends() {
                         : "Cannot modify your objects"
                     }
                     style={{
-                      padding: "6px 8px",
+                      padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                       borderRadius: V.rs,
                       background: f.rights.modifyObjects
                         ? V.surf2
@@ -566,7 +589,7 @@ export default function Friends() {
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                       ...createTypographyStyle({
                         weight: "600",
                         size: "var(--ktheme-font-size-micro, 10px)",
@@ -578,7 +601,7 @@ export default function Friends() {
                   >
                     <Icon name="edit" size={12} />
                     <span>EDIT</span>
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
 
@@ -586,7 +609,7 @@ export default function Friends() {
               <div
                 style={{
                   display: "flex",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   borderTop: "1px solid " + V.outv,
                   paddingTop: "8px",
                   flexWrap: "wrap",

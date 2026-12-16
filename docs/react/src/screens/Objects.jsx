@@ -8,6 +8,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormInput from "../components/FormInput.jsx";
 
 const NEARBY_OBJECTS = [
   {
@@ -203,7 +204,7 @@ const NEARBY_OBJECTS = [
 
 export default function Objects() {
   const { state, actions } = useApp();
-  const { V, t, LK, ink } = useTheme();
+  const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Objects") || "NEARBY";
 
   const [filter, setFilter] = useState("ALL");
@@ -257,7 +258,7 @@ export default function Objects() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -265,12 +266,16 @@ export default function Objects() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 flexWrap: "wrap",
               }}
             >
               <div
-                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <Icon name="box" size={20} style={{ color: V.pri }} />
                 <div>
@@ -326,16 +331,16 @@ export default function Objects() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   background: V.surf2,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
-                  padding: "0 10px",
+                  padding: `0 ${pad}`,
                   minHeight: "44px",
                 }}
               >
                 <Icon name="search" size={15} style={{ color: V.ink2 }} />
-                <input
+                <FormInput
                   type="text"
                   placeholder="Filter by name or owner..."
                   value={query}
@@ -355,19 +360,20 @@ export default function Objects() {
                   aria-label="Filter objects"
                 />
                 {query && (
-                  <button
+                  <ActionButton
+                    compact
                     onClick={() => setQuery("")}
                     style={{
                       background: "transparent",
                       border: "none",
                       color: V.ink2,
                       cursor: "pointer",
-                      padding: "4px",
+                      padding: `calc(${pad} * 0.35)`,
                     }}
                     aria-label="Clear filter"
                   >
                     <Icon name="x" size={13} />
-                  </button>
+                  </ActionButton>
                 )}
               </div>
             </div>
@@ -376,7 +382,7 @@ export default function Objects() {
             <div
               style={{
                 display: "flex",
-                gap: "6px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 overflowX: "auto",
                 paddingBottom: "2px",
               }}
@@ -385,12 +391,14 @@ export default function Objects() {
                 (f) => {
                   const active = filter === f;
                   return (
-                    <button
+                    <ActionButton
+                      compact
+                      primary={active}
                       key={f}
                       onClick={() => setFilter(f)}
                       style={{
                         minHeight: "36px",
-                        padding: "0 10px",
+                        padding: `0 ${pad}`,
                         borderRadius: V.rs,
                         background: active ? V.pri : V.surf2,
                         color: active
@@ -409,7 +417,7 @@ export default function Objects() {
                       }}
                     >
                       {f}
-                    </button>
+                    </ActionButton>
                   );
                 }
               )}
@@ -427,7 +435,7 @@ export default function Objects() {
             {filteredObjects.length === 0 ? (
               <div
                 style={{
-                  padding: "32px",
+                  padding: `calc(${pad} * 2)`,
                   textAlign: "center",
                   color: V.ink2,
                   ...createTypographyStyle({
@@ -450,7 +458,7 @@ export default function Objects() {
                     style={{
                       display: "flex",
                       flexDirection: "column",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div
@@ -458,14 +466,14 @@ export default function Objects() {
                         display: "flex",
                         alignItems: "flex-start",
                         justifyContent: "space-between",
-                        gap: "10px",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       }}
                     >
                       <div
                         style={{
                           display: "flex",
                           alignItems: "flex-start",
-                          gap: "10px",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                         }}
                       >
                         <div
@@ -537,7 +545,7 @@ export default function Objects() {
                           <div
                             style={{
                               display: "flex",
-                              gap: "6px",
+                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
                               alignItems: "center",
                               marginTop: "4px",
                               flexWrap: "wrap",
@@ -551,7 +559,7 @@ export default function Objects() {
                                   lineHeight: "1",
                                   family: t.mfont,
                                 }),
-                                padding: "2px 6px",
+                                padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                                 borderRadius: V.rs,
                                 background: V.surf2,
                                 color: V.ink2,
@@ -569,7 +577,7 @@ export default function Objects() {
                                     lineHeight: "1",
                                     family: t.mfont,
                                   }),
-                                  padding: "2px 6px",
+                                  padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                                   borderRadius: V.rs,
                                   background: V.surf2,
                                   color: V.pri,
@@ -588,7 +596,7 @@ export default function Objects() {
                                     lineHeight: "1",
                                     family: t.mfont,
                                   }),
-                                  padding: "2px 6px",
+                                  padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                                   borderRadius: V.rs,
                                   background: V.surf2,
                                   color: V.warn || "#f59e0b",
@@ -607,7 +615,7 @@ export default function Objects() {
                                     lineHeight: "1",
                                     family: t.mfont,
                                   }),
-                                  padding: "2px 6px",
+                                  padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                                   borderRadius: V.rs,
                                   background: V.surf2,
                                   color: V.ink2,
@@ -631,7 +639,7 @@ export default function Objects() {
                             family: t.mfont,
                           }),
                           color: V.pri,
-                          padding: "4px 8px",
+                          padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
                           borderRadius: V.rs,
                           background: V.surf2,
                           border: "1px solid " + V.outv,
@@ -646,7 +654,7 @@ export default function Objects() {
                     <div
                       style={{
                         display: "flex",
-                        gap: "6px",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
                         flexWrap: "wrap",
                         borderTop: "1px solid " + V.outv,
                         paddingTop: "8px",
@@ -723,7 +731,7 @@ export default function Objects() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "8px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <ActionButton
@@ -755,10 +763,16 @@ export default function Objects() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
               <div
                 style={{
                   width: "44px",
@@ -825,7 +839,7 @@ export default function Objects() {
             <div
               style={{
                 display: "flex",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 flexWrap: "wrap",
                 borderTop: "1px solid " + V.outv,
                 paddingTop: "8px",
@@ -903,7 +917,7 @@ export default function Objects() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div>
@@ -941,7 +955,7 @@ export default function Objects() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-small, 12px)",
@@ -982,7 +996,7 @@ export default function Objects() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div>
@@ -1020,7 +1034,7 @@ export default function Objects() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-small, 12px)",
@@ -1069,7 +1083,7 @@ export default function Objects() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div>
@@ -1107,7 +1121,7 @@ export default function Objects() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-small, 12px)",
@@ -1127,7 +1141,7 @@ export default function Objects() {
                   <div
                     style={{
                       display: "flex",
-                      gap: "6px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       fontFamily: t.mfont || t.font,
                       fontSize: "var(--ktheme-font-size-micro, 10px)",
                     }}
@@ -1172,7 +1186,7 @@ export default function Objects() {
                   <div
                     style={{
                       display: "flex",
-                      gap: "6px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       fontFamily: t.mfont || t.font,
                       fontSize: "var(--ktheme-font-size-micro, 10px)",
                     }}
@@ -1214,7 +1228,7 @@ export default function Objects() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div>
@@ -1252,7 +1266,7 @@ export default function Objects() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "6px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-small, 12px)",
@@ -1273,7 +1287,7 @@ export default function Objects() {
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "2px",
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                   }}
                 >
                   <div

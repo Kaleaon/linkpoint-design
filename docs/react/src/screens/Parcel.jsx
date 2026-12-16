@@ -9,10 +9,11 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormInput from "../components/FormInput.jsx";
 
 export default function Parcel() {
   const { state, actions } = useApp();
-  const { V, t, LK, ink } = useTheme();
+  const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Parcel") || "GENERAL";
 
   const parcelAudio = state.parcelAudio || {};
@@ -56,7 +57,7 @@ export default function Parcel() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -64,10 +65,16 @@ export default function Parcel() {
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "space-between",
-            gap: "12px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <Icon name="map-pin" size={24} style={{ color: V.pri }} />
             <div>
               <div
@@ -116,7 +123,7 @@ export default function Parcel() {
           </div>
           <span
             style={{
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               background: V.priC,
               color: V.onpriC,
               borderRadius: V.rs,
@@ -149,7 +156,13 @@ export default function Parcel() {
           public events, gatherings, and building exploration.
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
           <ActionButton
             primary
             label="Teleport here"
@@ -194,7 +207,7 @@ export default function Parcel() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "8px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -205,7 +218,11 @@ export default function Parcel() {
               }}
             >
               <div
-                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <Icon name="layers" size={16} style={{ color: V.pri }} />
                 <div>
@@ -282,7 +299,7 @@ export default function Parcel() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 marginTop: "4px",
               }}
             >
@@ -295,7 +312,7 @@ export default function Parcel() {
                 <div
                   key={p.label}
                   style={{
-                    padding: "8px",
+                    padding: `calc(${pad} * 0.65)`,
                     background: V.surf2,
                     borderRadius: V.rs,
                   }}
@@ -356,7 +373,7 @@ export default function Parcel() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div>
@@ -394,7 +411,7 @@ export default function Parcel() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div>
@@ -521,7 +538,7 @@ export default function Parcel() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div>
@@ -559,7 +576,7 @@ export default function Parcel() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               {[
@@ -576,8 +593,8 @@ export default function Parcel() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
-                    padding: "6px 8px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                     background: V.surf2,
                     borderRadius: V.rs,
                   }}
@@ -622,7 +639,7 @@ export default function Parcel() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -633,7 +650,11 @@ export default function Parcel() {
               }}
             >
               <div
-                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <Icon name="radio" size={18} style={{ color: V.pri }} />
                 <div>
@@ -669,7 +690,7 @@ export default function Parcel() {
               </div>
               <span
                 style={{
-                  padding: "3px 7px",
+                  padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                   background: streamPlaying ? V.ok || V.pri : V.surf2,
                   color: streamPlaying ? V.bg : V.ink2,
                   borderRadius: V.rs,
@@ -701,7 +722,7 @@ export default function Parcel() {
               >
                 AUDIO URL
               </div>
-              <input
+              <FormInput
                 type="text"
                 aria-label="Audio URL"
                 value={streamUrl}
@@ -710,7 +731,7 @@ export default function Parcel() {
                   width: "100%",
                   boxSizing: "border-box",
                   height: "36px",
-                  padding: "0 10px",
+                  padding: `0 ${pad}`,
                   background: V.bg,
                   color: V.ink,
                   border: "1px solid " + V.outv,
@@ -725,7 +746,13 @@ export default function Parcel() {
               />
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
               <ActionButton
                 primary={!streamPlaying}
                 label={
@@ -749,7 +776,7 @@ export default function Parcel() {
                   marginLeft: "auto",
                   display: "flex",
                   alignItems: "center",
-                  gap: "5px",
+                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                 }}
               >
                 <span
@@ -773,7 +800,7 @@ export default function Parcel() {
                       label={`Volume ${v}`}
                       onClick={() => actions.setPref("volume", v)}
                       style={{
-                        padding: "4px 8px",
+                        padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
                         background: on ? V.pri : V.surf2,
                         color: on ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                         borderRadius: V.rs,
@@ -799,10 +826,16 @@ export default function Parcel() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
               <Icon name="monitor-play" size={18} style={{ color: V.pri }} />
               <div>
                 <div
@@ -851,7 +884,7 @@ export default function Parcel() {
               >
                 MEDIA URL
               </div>
-              <input
+              <FormInput
                 type="text"
                 aria-label="Media URL"
                 value={mediaUrl}
@@ -860,7 +893,7 @@ export default function Parcel() {
                   width: "100%",
                   boxSizing: "border-box",
                   height: "36px",
-                  padding: "0 10px",
+                  padding: `0 ${pad}`,
                   background: V.bg,
                   color: V.ink,
                   border: "1px solid " + V.outv,
@@ -880,7 +913,7 @@ export default function Parcel() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div
