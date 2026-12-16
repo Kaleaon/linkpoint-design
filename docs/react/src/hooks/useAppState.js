@@ -607,6 +607,14 @@ export function useAppState() {
       os.mode === "migrating" ? "unchanged" : os.mode === "unchanged" ? "deduped"
       : os.mode === "deduped" ? "parity" : os.mode === "parity" ? "defects" : "migrating" }));
   }, []);
+  // D732: full-suite sample (mirror 637).
+  // fullsuite / windows / migrating / gated / defects.
+  const [fullSuite, setFullSuite] = useState({ mode: "fullsuite" });
+  const cycleFullSuite = useCallback(() => {
+    setFullSuite((fs) => ({ mode:
+      fs.mode === "fullsuite" ? "windows" : fs.mode === "windows" ? "migrating"
+      : fs.mode === "migrating" ? "gated" : fs.mode === "gated" ? "defects" : "fullsuite" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4629,6 +4637,7 @@ export function useAppState() {
       releaseSymbols,
       testEnvironment,
       observableStores,
+      fullSuite,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4932,6 +4941,7 @@ export function useAppState() {
       cycleReleaseSymbols,
       cycleTestEnvironment,
       cycleObservableStores,
+      cycleFullSuite,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

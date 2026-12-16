@@ -489,6 +489,21 @@ export default function Settings() {
             "Per-window stale caches, duplicate locale or presence entries, a migration claimed complete while stores remain, and an unrun architecture leg reported green are defects, not shortcuts."],
         };
 
+  // D732 (mirror 637): full-suite readout — same copy as vanilla.
+  const fsMode = (state.fullSuite || {}).mode || "fullsuite";
+  const FS_COPY = {
+          fullsuite: ["FULL SUITE · REGISTERED EQUALS RUN",
+            "All 328 Linux harnesses run under ctest on both legs with no silent exclusions, and the shared stub compiles once. A registered harness that never runs is a gap wearing a green badge."],
+          windows: ["MULTI-WINDOW · EACH WINDOW FRESH",
+            "State fans out to every window, and each window shows its own freshness. A window left on stale state while its sibling updates is a defect, not a cache."],
+          migrating: ["OBSERVABLE BATCH 19 · REMAINDER COUNTED",
+            "Observable batch 19 landed with about 21 stores still remaining, and a latent private-reports defect was fixed on the way. The count stays named until it reaches zero."],
+          gated: ["PLATFORM GATE · INVISIBLE IS NAMED",
+            "A member gated to one platform is invisible to its sibling target, so the gap is named and queued rather than discovered at link time. A monolithic view body that defeats the type-checker is split, not endured."],
+          defects: ["FULL SUITE · SILENT GAPS ARE DEFECTS",
+            "A silently excluded harness, a stale sibling window, publicly writable session truth, and 167 flows crowded into one god-host are defects, not shortcuts."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2260,6 +2275,63 @@ export default function Settings() {
               data-observable-stores-cycle="true"
               aria-label="Show next observable stores state"
               onClick={() => actions.cycleObservableStores()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              FULL SUITE READOUT
+            </div>
+          </div>
+          {/* D732: full-suite readout, cyclable states. */}
+          <div
+            data-full-suite={fsMode}
+            role="region"
+            aria-label={"Full suite state: " + FS_COPY[fsMode][0] + ". " + FS_COPY[fsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FS_COPY[fsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FS_COPY[fsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Registered equals run; every window fresh; gaps named, never silent.
+            </div>
+            <button
+              type="button"
+              data-full-suite-cycle="true"
+              aria-label="Show next full suite state"
+              onClick={() => actions.cycleFullSuite()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

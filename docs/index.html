@@ -2048,6 +2048,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-observable-stores-cycle="true" onClick="{{ c.observableStores.cycle }}" onKeyDown="{{ c.observableStores.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next observable stores state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D732: full-suite readout (mirror 637) -->
+                  <sc-if value="{{ c.fullSuite }}" hint-placeholder-val="{{ false }}">
+                    <div data-full-suite="{{ c.fullSuite.mode }}" role="region" aria-label="{{ c.fullSuite.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.fullSuite.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.fullSuite.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.fullSuite.note }}</div>
+                      <div data-full-suite-cycle="true" onClick="{{ c.fullSuite.cycle }}" onKeyDown="{{ c.fullSuite.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next full suite state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5674,6 +5683,9 @@ class Component extends DCLogic {
     // D730: observable-stores sample (mirror 636).
     // Modes: migrating / unchanged / deduped / parity / defects.
     observableStores: { mode: "migrating" },
+    // D732: full-suite sample (mirror 637).
+    // Modes: fullsuite / windows / migrating / gated / defects.
+    fullSuite: { mode: "fullsuite" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9007,6 +9019,7 @@ class Component extends DCLogic {
         { icon: "file-search", title: "Release symbols", right: "crashes stay readable", body: "A release build keeps its symbol names, so a crash report reads as real functions instead of stripped addresses. Platform patches apply only where their platform applies, and partial coverage is said plainly.", releaseSymbols: true },
         { icon: "flask-conical", title: "Test environment", right: "tested arch is built arch", body: "A test run names the architecture it tested, installs its image fresh instead of restoring a cached one, and carries the number in every plural string. A green run on an unnamed environment proves nothing.", testEnvironment: true },
         { icon: "layers", title: "Observable stores", right: "one owner, no duplicates", body: "Each observable store has one owner and one entry per fact; writing an unchanged value rebuilds nothing, the migration remainder is counted honestly, and every CI architecture leg is named.", observableStores: true },
+        { icon: "activity", title: "Full suite", right: "registered equals run", body: "Every registered harness runs on every leg with no silent exclusions, state fans out fresh to each window, and a platform-gated gap is named instead of discovered late.", fullSuite: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10068,6 +10081,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One owner per store; unchanged invalidates nobody; every CI leg named.",
           aria: "Observable stores state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D732 (mirror 637): full suite, registered equals run.
+      fullSuite: !c.fullSuite ? null : (() => {
+        const mode = (s.fullSuite || {}).mode || "fullsuite";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ fullSuite: { mode:
+          mode === "fullsuite" ? "windows" : mode === "windows" ? "migrating"
+          : mode === "migrating" ? "gated" : mode === "gated" ? "defects" : "fullsuite" } });
+        const COPY = {
+          fullsuite: ["FULL SUITE · REGISTERED EQUALS RUN",
+            "All 328 Linux harnesses run under ctest on both legs with no silent exclusions, and the shared stub compiles once. A registered harness that never runs is a gap wearing a green badge."],
+          windows: ["MULTI-WINDOW · EACH WINDOW FRESH",
+            "State fans out to every window, and each window shows its own freshness. A window left on stale state while its sibling updates is a defect, not a cache."],
+          migrating: ["OBSERVABLE BATCH 19 · REMAINDER COUNTED",
+            "Observable batch 19 landed with about 21 stores still remaining, and a latent private-reports defect was fixed on the way. The count stays named until it reaches zero."],
+          gated: ["PLATFORM GATE · INVISIBLE IS NAMED",
+            "A member gated to one platform is invisible to its sibling target, so the gap is named and queued rather than discovered at link time. A monolithic view body that defeats the type-checker is split, not endured."],
+          defects: ["FULL SUITE · SILENT GAPS ARE DEFECTS",
+            "A silently excluded harness, a stale sibling window, publicly writable session truth, and 167 flows crowded into one god-host are defects, not shortcuts."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Registered equals run; every window fresh; gaps named, never silent.",
+          aria: "Full suite state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

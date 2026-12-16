@@ -7812,3 +7812,66 @@ flag-blocked, live wiring still owed —
 adoption is **unverified in-app**, and
 the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+
+### C.61 Full suite (D732)
+
+Source: mirror cycle 637 — mac
+@Observable batch 19 landed with about
+21 stores remaining and a latent
+private-reports defect fixed, Linux
+full-suite CI landed (328 harnesses
+under ctest on both legs, shared stub
+compiled once, no exclusions); iOS
+Appetize c0c125db verdict queued the
+type-check-timeout and platform-gated
+sendChatLine layers as G-637-1; Android
+flow census corrected to 167 non-private
+flows in one god-host, Windows
+multi-window fan-out spec'd. The readout
+sits in Settings in both renderers, five
+states, cyclable for review. Coverage
+discipline applied (skill:
+test-coverage-analyzer — measure what
+actually runs and name the gaps, never
+report a registered-but-unrun harness
+as covered).
+
+- **Registered equals run.** Every
+  registered harness runs on every leg;
+  a silent exclusion is a gap wearing a
+  green badge, and shared fixtures
+  compile once rather than per harness.
+- **Each window fresh.** State fans out
+  to every window with per-window
+  freshness shown; a stale sibling window
+  is a defect, not a cache.
+- **Remainder counted.** The observable
+  migration remainder stays named until
+  it reaches zero (batch 19, about 21
+  remain).
+- **Invisible is named.** A
+  platform-gated member invisible to its
+  sibling target is named and queued,
+  not discovered at link time; a
+  monolithic view body that defeats the
+  type-checker is split.
+- **Defects, not patterns.** Silent
+  exclusions, stale sibling windows,
+  publicly writable session truth, and
+  a god-host crowding 167 flows are
+  defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells run their full
+registered suite on every leg with no
+silent exclusions, fan state out fresh to
+each window, keep the migration remainder
+counted, and name platform-gated gaps;
+re-queue drift. Status at D732: mac/Linux
+landed, iOS layers queued G-637-1,
+Android census corrected, Windows spec'd,
+live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.
