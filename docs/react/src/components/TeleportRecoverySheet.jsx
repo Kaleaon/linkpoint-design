@@ -31,19 +31,20 @@ export default function TeleportRecoverySheet({ style }) {
     dfont: "var(--ktheme-font, system-ui, sans-serif)",
   };
   const error = state?.teleportError;
+  const errorId = error?.id;
   const titleId = useId();
   const descId = useId();
   const retryBtnRef = useRef(null);
 
   useEffect(() => {
-    if (!error) return;
+    if (!errorId) return;
     if (
       retryBtnRef.current &&
       typeof retryBtnRef.current.focus === "function"
     ) {
       retryBtnRef.current.focus();
     }
-  }, [error?.id]);
+  }, [errorId]);
 
   useEffect(() => {
     if (!error) return;
