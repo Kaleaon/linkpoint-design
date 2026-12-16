@@ -120,8 +120,8 @@ file_map:
     dc: "the top of renderVals(): T()/D()/navMode()/cf() and turning layout+palette into V (colour tokens), t (font tokens), C (console geometry)"
     react: "src/theme/computeTheme.js, src/theme/color.js (ink()/contrast), src/hooks/useAppState.js's T()/D()/navMode()/cf()"
   render_vals_screen_content:
-    dc: "the per-screen branches of renderVals() (isChat/isFriends/isRadar/... blocks, and the CARDS table)"
-    react: "src/screens/*.jsx for the screens with bespoke layouts — every one of the 22 screens is bespoke now (ScreenBody.jsx imports all 22); src/data/content.js's buildCards() + src/components/CardList.jsx survive only as the fallback path (CARD_SCREENS is empty in ScreenBody.jsx, so no screen renders through it — see screens map below)"
+    dc: "the per-screen branches of renderVals() (isChat/isFriends/isRadar/.../isMore blocks, and the CARDS table)"
+    react: "src/screens/*.jsx for the screens with bespoke layouts — every one of the 23 canonical routes (22 screens + MoreHub) is bespoke now (ScreenBody.jsx imports all 23); src/data/content.js's buildCards() + src/components/CardList.jsx survive only as the fallback path (CARD_SCREENS is empty in ScreenBody.jsx, so no screen renders through it — see screens map below)"
   screens:
     Chat: docs/react/src/screens/Chat.jsx
     Radar: docs/react/src/screens/Radar.jsx
@@ -145,6 +145,7 @@ file_map:
     Diagnostics: docs/react/src/screens/Diagnostics.jsx
     "Offline Grid": docs/react/src/screens/OfflineGrid.jsx
     "Grid Console": docs/react/src/screens/GridConsole.jsx
+    More: docs/react/src/screens/MoreHub.jsx
   shell_chrome:
     sweep_console_frame: docs/react/src/components/ConsoleFrame.jsx
     desktop_floaters: docs/react/src/components/FloatersDesktop.jsx

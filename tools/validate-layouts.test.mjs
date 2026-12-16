@@ -866,10 +866,10 @@ describe("CLI, report formatters, and repository integration", () => {
     assert.equal(parsed.noColor, true);
   });
 
-  it("audits all 14 layout targets in the repository and formats human & JSON reports", async () => {
+  it("audits all 21 layout targets in the repository and formats human & JSON reports", async () => {
     const report = await auditRepository(REPO_ROOT);
     assert.equal(report.schemaVersion, 1);
-    assert.equal(report.layouts.length, 14);
+    assert.equal(report.layouts.length, 21);
     assert.ok(report.summary.totalChecks > 500);
 
     const ids = report.layouts.map((l) => l.id);
@@ -888,6 +888,13 @@ describe("CLI, report formatters, and repository integration", () => {
       "swiss",
       "brutalist",
       "skeuomorph",
+      "polished",
+      "orbital",
+      "compact",
+      "stargate",
+      "winamp",
+      "psp_xmb",
+      "mac_aqua",
     ]) {
       assert.ok(ids.includes(expectedId), `Missing target ${expectedId}`);
     }
@@ -902,9 +909,9 @@ describe("CLI, report formatters, and repository integration", () => {
 
     const json = JSON.parse(formatJsonReport(report));
     assert.equal(json.schemaVersion, 1);
-    assert.equal(json.layouts.length, 14);
+    assert.equal(json.layouts.length, 21);
 
-    // All 45 catalog palettes must be audited for status hue hygiene with zero failures
+    // All 64 catalog palettes must be audited for status hue hygiene with zero failures
     const catalogStatusChecks = report.global.checks.filter(
       (c) =>
         c.category === "status-hue" &&
@@ -913,7 +920,7 @@ describe("CLI, report formatters, and repository integration", () => {
     const auditedPaletteSources = new Set(
       catalogStatusChecks.map((c) => c.source)
     );
-    assert.equal(auditedPaletteSources.size, 45);
+    assert.equal(auditedPaletteSources.size, 64);
     assert.deepEqual(
       catalogStatusChecks.filter((c) => c.status === "FAIL"),
       []
