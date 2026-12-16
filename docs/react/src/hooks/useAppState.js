@@ -655,6 +655,14 @@ export function useAppState() {
       ag.mode === "optional" ? "cancel" : ag.mode === "cancel" ? "singleflight"
       : ag.mode === "singleflight" ? "bothfail" : ag.mode === "bothfail" ? "defects" : "optional" }));
   }, []);
+  // D744: safe-mode sample (mirror 643).
+  // latched / placeholder / usable / retryexit / defects.
+  const [safeMode, setSafeMode] = useState({ mode: "latched" });
+  const cycleSafeMode = useCallback(() => {
+    setSafeMode((sm) => ({ mode:
+      sm.mode === "latched" ? "placeholder" : sm.mode === "placeholder" ? "usable"
+      : sm.mode === "usable" ? "retryexit" : sm.mode === "retryexit" ? "defects" : "latched" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4683,6 +4691,7 @@ export function useAppState() {
       rendererRecovery,
       markerDurability,
       attemptGate,
+      safeMode,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4992,6 +5001,7 @@ export function useAppState() {
       cycleRendererRecovery,
       cycleMarkerDurability,
       cycleAttemptGate,
+      cycleSafeMode,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -579,6 +579,21 @@ export default function Settings() {
             "Aborting all staging on one optional failure, a duplicate begin clearing another attempt\u2019s marker, and switching the opt-in off mid-flight unmarking native creation already under way are defects."],
         };
 
+  // D744 (mirror 643): safe-mode readout — same copy as vanilla.
+  const smMode = (state.safeMode || {}).mode || "latched";
+        const SM_COPY = {
+          latched: ["SAFE MODE LATCHED \u00b7 ENGINE HELD, APP STAYS UP",
+            "When the render engine cannot start safely, safe mode latches: the viewport is held back, the reason is named in redacted diagnostics, and the rest of the app keeps running instead of the whole client dying with the engine."],
+          placeholder: ["VIEWPORT PLACEHOLDER \u00b7 NOT LOADING, NOT EMPTY",
+            "The held viewport shows a distinct placeholder that says the engine is in safe mode. It never borrows the loading spinner, the empty-scene state, or an unavailable-grid message, so nobody waits on a load that is not happening."],
+          usable: ["NON-ENGINE FEATURES \u00b7 STILL USABLE",
+            "Chat, friends, inventory and settings stay usable while safe mode is latched. Only surfaces that truly need the engine are held; everything else degrades to reduced function, never to a dead screen."],
+          retryexit: ["LATCH EXIT \u00b7 ONLY A SUCCESSFUL EXPLICIT RETRY",
+            "Safe mode does not clear itself on a timer, a reconnect, or a screen change. It exits only when the user explicitly retries the engine and that retry succeeds; a failed retry keeps the latch and says why."],
+          defects: ["SAFE MODE \u00b7 FOUR DEFECTS NAMED",
+            "An optional-material failure killing the whole engine, a void outcome swallowing the fallback directive, a gate reset that is never called, and a banner naming the wrong engine are defects, not safe mode."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2684,7 +2699,56 @@ export default function Settings() {
             >
               NEXT STATE
             </button>
-          </div>          <div
+          </div>
+          {/* D744: safe-mode readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              SAFE MODE READOUT
+            </div>
+          </div>
+          <div
+            data-safe-mode={smMode}
+            role="region"
+            aria-label={"Safe mode state: " + SM_COPY[smMode][0] + ". " + SM_COPY[smMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SM_COPY[smMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SM_COPY[smMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Engine held, app usable; the latch exits on a successful retry only.
+            </div>
+            <button
+              type="button"
+              data-safe-mode-cycle="true"
+              aria-label="Show next safe mode state"
+              onClick={() => actions.cycleSafeMode()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
             style={{
               padding: pad,
               background: V.surf,

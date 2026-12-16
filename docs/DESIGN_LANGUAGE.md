@@ -8198,3 +8198,73 @@ owed — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.67 Safe mode — latched degraded capability (D744)
+
+Source: mirror cycle 643 — iOS
+optional Filament materials are now
+non-fatal at engine init (13 core
+fatal, 7 optional staged, failures
+recorded), macOS @Observable batch
+23 (5 stores remain, dead Combine
+publisher fixed), and the Linux
+render-attempt Qt consumer with typed
+directives/notices landed; Android
+nav-residue is a pinned spec and the
+Windows latched safe-mode
+degraded-capability work is spec-only
+behind its flag. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Graceful-degradation discipline
+applied (skill:
+factor-of-safety-failure-margin —
+reduced function rather than no
+function, a placeholder that names
+the degradation; its capacity/retry
+machinery set aside).
+
+- **Latched, not dead.** When the
+  render engine cannot start safely,
+  safe mode latches: the viewport is
+  held back, the reason is named in
+  redacted diagnostics, and the rest
+  of the app keeps running.
+- **Placeholder is its own state.**
+  The held viewport says the engine
+  is in safe mode; it never borrows
+  the loading spinner, the
+  empty-scene state, or an
+  unavailable-grid message.
+- **Non-engine features stay usable.**
+  Chat, friends, inventory and
+  settings keep working while latched;
+  only surfaces that truly need the
+  engine are held.
+- **Exit is earned.** The latch does
+  not clear on a timer, a reconnect,
+  or a screen change — only a
+  successful explicit retry exits it,
+  and a failed retry keeps the latch
+  and says why.
+- **Defects, not patterns.** An
+  optional-material failure killing
+  the whole engine, a void outcome
+  swallowing the fallback directive,
+  a gate reset that is never called,
+  and a banner naming the wrong
+  engine are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells latch
+safe mode with a distinct viewport
+placeholder, keep non-engine features
+usable, redact diagnostics, and exit
+only via a successful explicit retry;
+re-queue drift. Status at D744:
+iOS/mac/Linux landed, Android spec
+pinned, Windows spec flag-blocked,
+live wiring still owed — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.
