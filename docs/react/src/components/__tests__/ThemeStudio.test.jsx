@@ -409,15 +409,15 @@ describe("ThemeStudio refactored shell, tablist, contrast audit, layouts, and ho
     expect(customizeTab).toHaveAttribute("aria-selected", "true");
   });
 
-  it("renders exactly 14 canonical layout cards and highlights canonical card for legacy aliases", () => {
+  it("renders exactly 21 canonical layout cards and highlights canonical card for legacy aliases", () => {
     renderStudioWithState({ layout: "sweep" });
 
     fireEvent.click(screen.getByRole("tab", { name: "LAYOUTS" }));
 
     const layoutGrid = document.querySelector(".theme-layout-grid");
     const layoutButtons = layoutGrid.querySelectorAll("button");
-    expect(layoutButtons).toHaveLength(14);
-    expect(PRIMARY_LAYOUT_KEYS).toHaveLength(14);
+    expect(layoutButtons).toHaveLength(21);
+    expect(PRIMARY_LAYOUT_KEYS).toHaveLength(21);
 
     const activeButtons = layoutGrid.querySelectorAll(
       "button.theme-layout-active"
@@ -605,7 +605,7 @@ describe("ThemeStudio grouped palette families", () => {
       .getByRole("heading", { level: 3, name: "DAYLIGHT" })
       .closest(".theme-palette-family");
     expect(daylightGroup).not.toBeNull();
-    expect(daylightGroup.querySelectorAll("button")).toHaveLength(11);
+    expect(daylightGroup.querySelectorAll("button")).toHaveLength(17);
     expect(daylightGroup.textContent).toContain("Retro OS");
     expect(daylightGroup.textContent).toContain("Cassette Futurism");
 
@@ -613,7 +613,7 @@ describe("ThemeStudio grouped palette families", () => {
       .getByRole("heading", { level: 3, name: "METAL & JEWEL" })
       .closest(".theme-palette-family");
     expect(metalGroup).not.toBeNull();
-    expect(metalGroup.querySelectorAll("button")).toHaveLength(17);
+    expect(metalGroup.querySelectorAll("button")).toHaveLength(19);
     for (const expectedName of [
       "Linkpoint Cobalt",
       "Linkpoint Gold",
