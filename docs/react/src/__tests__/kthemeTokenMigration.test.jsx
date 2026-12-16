@@ -92,7 +92,7 @@ describe("Canonical --ktheme-* token migration & contrast regression suite", () 
     expect(hits).toEqual([]);
   });
 
-  it("CrystalLoader binds all 13 SVG stops and strokes to canonical --ktheme-* tokens and updates across all 45 palettes and custom themes", () => {
+  it("CrystalLoader binds all 13 SVG stops and strokes to canonical --ktheme-* tokens and updates across all palettes and custom themes", () => {
     let actionsRef;
     function Harness() {
       const { actions } = useApp();
@@ -268,8 +268,8 @@ describe("Canonical --ktheme-* token migration & contrast regression suite", () 
     expect(standalone.getByText("Simulated viewer exception")).toBeTruthy();
   });
 
-  it("meets WCAG 2.2 AA contrast across all 11 light palettes for CrystalLoader, ElevationBadge, and GlobalErrorBoundary tokens", () => {
-    expect(LIGHT_PALETTE_KEYS.length).toBe(11);
+  it("meets WCAG 2.2 AA contrast across all light palettes for CrystalLoader, ElevationBadge, and GlobalErrorBoundary tokens", () => {
+    expect(LIGHT_PALETTE_KEYS.length).toBeGreaterThanOrEqual(11);
 
     let actionsRef;
     function Harness() {

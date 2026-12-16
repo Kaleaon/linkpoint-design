@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
@@ -18,6 +18,22 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormInput from "../components/FormInput.jsx";
+
+export function parseChannelPrefix(rawText) {
+  const trimmed = (rawText || "").trim();
+  if (!trimmed) {
+    return { channel: null, text: "" };
+  }
+  const match = trimmed.match(/^\/(\d+)(?:\s+(.*))?$/s);
+  if (!match) {
+    return { channel: null, text: trimmed };
+  }
+  return {
+    channel: Number.parseInt(match[1], 10),
+    text: (match[2] || "").trim(),
+  };
+}
 
 function LandmarkCard({ slurlData, state, actions, V, t }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -408,13 +424,27 @@ export default function Chat() {
       : curTab === "GROUP"
         ? (source.find((m) => !m.me && !m.sys) || {}).sender || "Marlowe Quill"
         : "Nyx Vaher";
-  const messages = source.concat(state.chatSent?.[channelKey] || []);
+  const sentMessages = state.chatSent?.[channelKey];
+  const parsedMessages = useMemo(() => {
+    const allMessages = sentMessages ? source.concat(sentMessages) : source;
+    return allMessages.map((m) => ({
+      msg: m,
+      slurlData: m.isLure ? null : parseSlurl(m.text, m.linkUrl, m.linkTitle),
+    }));
+  }, [source, sentMessages]);
 
   // Plain Enter sends, like the mockup's composeKeyDown (index.html:3583);
-  // whitespace-only stays in the box, as the mockup's sendChat does.
+  // whitespace-only or bare channel prefixes stay in the box.
+  const parsedCompose = parseChannelPrefix(composeText);
+  const activeChannelBadge =
+    parsedCompose.channel !== null ? `/${parsedCompose.channel}` : "/1";
+
   const sendCompose = () => {
-    if (!composeText.trim()) return;
-    actions.sendChat(channelKey, chatReplier, composeText);
+    const { channel, text } = parseChannelPrefix(composeText);
+    if (!text) return;
+    const outboundText =
+      channel !== null && channel !== 0 ? `[/${channel}] ${text}` : text;
+    actions.sendChat(channelKey, chatReplier, outboundText);
     setComposeText("");
   };
 
@@ -614,7 +644,7 @@ export default function Chat() {
             gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
             style={{ background: bleed ? V.bg : undefined }}
           >
-            {messages.map((m, i) => {
+            {parsedMessages.map(({ msg: m, slurlData }, i) => {
               const acc = m.sys ? V.info : m.me ? V.pri : V.sec2;
               const align = bleed
                 ? { display: "flex", width: "100%" }
@@ -669,8 +699,6 @@ export default function Chat() {
                         ? { color: V.onpriC }
                         : null),
                   };
-
-              const slurlData = parseSlurl(m.text, m.linkUrl, m.linkTitle);
 
               return (
                 <div key={i} style={align}>
@@ -1251,11 +1279,12 @@ export default function Chat() {
       <div style={composerStyle}>
         <div style={composerFieldStyle}>
           <Icon name="smile" size={16} style={{ opacity: 0.55 }} />
-          <input
+          <FormInput
+            type="text"
             value={composeText}
             onChange={(e) => setComposeText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 sendCompose();
               }
@@ -1281,6 +1310,7 @@ export default function Chat() {
             }}
           />
           <span
+            data-testid="chat-channel-indicator"
             style={{
               marginLeft: "auto",
               ...createTypographyStyle({
@@ -1293,7 +1323,7 @@ export default function Chat() {
               letterSpacing: ".1em",
             }}
           >
-            /1
+            {activeChannelBadge}
           </span>
         </div>
         <ActionButton

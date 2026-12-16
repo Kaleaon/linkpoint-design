@@ -1,6 +1,7 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { MORE_CATEGORIES, SCREEN_REGISTRY } from "../theme/constants.js";
+import { DESIGN_MORE_HUB_IDS } from "../../../shared/navigationTaxonomy.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
 import FocusableScrollRegion from "../components/FocusableScrollRegion.jsx";
@@ -8,6 +9,8 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+
+const DESIGN_MORE_HUB_SET = new Set(DESIGN_MORE_HUB_IDS);
 
 // Categorized More hub exposing all secondary and system workflows under
 // plain-language headings while inheriting active theme tokens (V, t, LK).
@@ -18,7 +21,9 @@ export default function MoreHub() {
   const isSharp = V.rs === "0px";
   const gap = LK?.gap || "12px";
 
-  const hubScreens = SCREEN_REGISTRY.filter((s) => s.inMoreHub);
+  const hubScreens = SCREEN_REGISTRY.filter(
+    (s) => s.inMoreHub && DESIGN_MORE_HUB_SET.has(s.id)
+  );
 
   const handleOpen = (entry) => {
     if (entry.id === "Search") {

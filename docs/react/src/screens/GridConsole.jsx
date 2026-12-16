@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "../components/FormInput.jsx";
@@ -7,28 +8,131 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 
+const DEFAULT_ACTIVE_LEVELS = {
+  INFO: true,
+  WARN: true,
+  ERROR: true,
+};
+
+function normalizeLevel(level) {
+  return level === "FATAL" ? "ERROR" : level;
+}
+
 export default function GridConsole() {
   const { state, actions } = useApp();
   const { V } = useTheme();
+  const [activeLevels, setActiveLevels] = useState(DEFAULT_ACTIVE_LEVELS);
+  const [isPaused, setIsPaused] = useState(false);
+  const logContainerRef = useRef(null);
 
-  const logs = (state.consoleLogs || []).filter((entry) => {
+  const allLogs = state.consoleLogs || [];
+  const anyLevelActive = Object.values(activeLevels).some(Boolean);
+
+  const logs = allLogs.filter((entry) => {
+    const levelKey = normalizeLevel(entry.level);
+    const levelMatches =
+      levelKey in activeLevels ? activeLevels[levelKey] : anyLevelActive;
+    if (!levelMatches) {
+      return false;
+    }
     if (state.consoleQuery) {
       const q = state.consoleQuery.toLowerCase();
       return (
-        entry.msg.toLowerCase().includes(q) ||
-        entry.tag.toLowerCase().includes(q)
+        (entry.msg || "").toLowerCase().includes(q) ||
+        (entry.tag || "").toLowerCase().includes(q)
       );
     }
     return true;
   });
 
-  const totalCount = (state.consoleLogs || []).length;
-  const warnCount = (state.consoleLogs || []).filter(
-    (e) => e.level === "WARN"
-  ).length;
-  const errorCount = (state.consoleLogs || []).filter(
+  useEffect(() => {
+    if (isPaused) return;
+    const container = logContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [allLogs, logs.length, isPaused]);
+
+  const totalCount = allLogs.length;
+  const infoCount = allLogs.filter((e) => e.level === "INFO").length;
+  const warnCount = allLogs.filter((e) => e.level === "WARN").length;
+  const errorCount = allLogs.filter(
     (e) => e.level === "ERROR" || e.level === "FATAL"
   ).length;
+
+  const toggleLevel = (level) => {
+    setActiveLevels((prev) => ({
+      ...prev,
+      [level]: !prev[level],
+    }));
+  };
+
+  const resetFilters = () => {
+    setActiveLevels({ ...DEFAULT_ACTIVE_LEVELS });
+    actions.setConsoleQuery?.("");
+  };
+
+  const handleRestoreLogs = () => {
+    setActiveLevels({ ...DEFAULT_ACTIVE_LEVELS });
+    actions.restoreConsoleLogs?.();
+  };
+
+  const allLevelsActive =
+    activeLevels.INFO && activeLevels.WARN && activeLevels.ERROR;
+
+  const getEmptyMessage = () => {
+    if (totalCount === 0) {
+      return "No grid console logs are currently buffered. Restore the initial session logs to inspect simulator activity.";
+    }
+    if (!anyLevelActive && !state.consoleQuery) {
+      return `All severity filters (INFO, WARN, ERROR) are turned off. Clear the active filter to inspect all ${totalCount} buffered entries.`;
+    }
+    if (state.consoleQuery && !allLevelsActive) {
+      return `No log entries match "${state.consoleQuery}" with the active severity filters. Clear the active filter to inspect all ${totalCount} buffered entries.`;
+    }
+    if (state.consoleQuery) {
+      return `No log entries match "${state.consoleQuery}". Clear the active filter to inspect all ${totalCount} buffered entries.`;
+    }
+    return `No log entries match the active severity filters. Clear the active filter to inspect all ${totalCount} buffered entries.`;
+  };
+
+  const inactiveToggleStyle = {
+    background: "var(--ktheme-surf2)",
+    color: "var(--ktheme-ink2)",
+    borderColor: "var(--ktheme-outv)",
+  };
+
+  const severityButtons = [
+    {
+      level: "INFO",
+      text: `INFO: ${infoCount}`,
+      label: `Filter INFO logs (${infoCount})`,
+      primary: activeLevels.INFO,
+      activeStyle: undefined,
+    },
+    {
+      level: "WARN",
+      text: `WARN: ${warnCount}`,
+      label: `Filter WARN logs (${warnCount})`,
+      primary: false,
+      activeStyle: {
+        background: V.warn,
+        color: V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
+        borderColor: V.warn,
+      },
+    },
+    {
+      level: "ERROR",
+      text: `ERROR: ${errorCount}`,
+      label: `Filter ERROR logs (${errorCount})`,
+      primary: false,
+      activeStyle: {
+        background: V.err,
+        color: V.onerr || "var(--ktheme-onerr, #fff)",
+        borderColor: V.err,
+      },
+    },
+  ];
 
   return (
     <ScreenContainer style={{ overflowY: "hidden" }}>
@@ -41,7 +145,16 @@ export default function GridConsole() {
           gap: "8px",
         }}
       >
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <div
+          role="group"
+          aria-label="Log severity filters"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            alignItems: "center",
+          }}
+        >
           <span
             style={{
               padding: "4px 8px",
@@ -58,46 +171,38 @@ export default function GridConsole() {
           >
             ENTRIES: {totalCount}
           </span>
-          <span
-            style={{
-              padding: "4px 8px",
-              borderRadius: "var(--ktheme-rs)",
-              background: V.warn,
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: "var(--ktheme-font, system-ui, sans-serif)",
-              }),
-              color: V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
-            }}
-          >
-            WARN: {warnCount}
-          </span>
-          <span
-            style={{
-              padding: "4px 8px",
-              borderRadius: "var(--ktheme-rs)",
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: "var(--ktheme-font, system-ui, sans-serif)",
-              }),
-              background: errorCount > 0 ? V.err : "var(--ktheme-surf2)",
-              color:
-                errorCount > 0
-                  ? V.onerr || "var(--ktheme-onerr, #fff)"
-                  : "var(--ktheme-ink2)",
-            }}
-          >
-            ERRORS: {errorCount}
-          </span>
+          {severityButtons.map(
+            ({ level, text, label, primary, activeStyle }) => {
+              const isActive = activeLevels[level];
+              return (
+                <ActionButton
+                  key={level}
+                  primary={primary}
+                  aria-pressed={isActive}
+                  onClick={() => toggleLevel(level)}
+                  label={label}
+                  style={{
+                    padding: "0 10px",
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: "var(--ktheme-font, system-ui, sans-serif)",
+                    }),
+                    ...(isActive ? activeStyle : inactiveToggleStyle),
+                  }}
+                >
+                  {text}
+                </ActionButton>
+              );
+            }
+          )}
         </div>
         <div
           style={{
             marginLeft: "auto",
             display: "flex",
+            flexWrap: "wrap",
             alignItems: "center",
             gap: "6px",
             maxWidth: "100%",
@@ -124,6 +229,14 @@ export default function GridConsole() {
               }),
             }}
           />
+          <ActionButton
+            primary={isPaused}
+            aria-pressed={isPaused}
+            onClick={() => setIsPaused((prev) => !prev)}
+            label={isPaused ? "Resume log stream" : "Pause log stream"}
+          >
+            {isPaused ? "RESUME" : "PAUSE"}
+          </ActionButton>
           <ActionButton onClick={actions.copyConsoleLogs} label="Copy logs">
             COPY
           </ActionButton>
@@ -144,6 +257,9 @@ export default function GridConsole() {
       </SurfacePanel>
 
       <SurfacePanel
+        ref={logContainerRef}
+        data-testid="console-log-stream"
+        data-scroll-paused={isPaused ? "true" : "false"}
         pad="10px"
         style={{
           flex: 1,
@@ -211,13 +327,11 @@ export default function GridConsole() {
                 color: "var(--ktheme-ink2)",
               }}
             >
-              {totalCount > 0
-                ? `No log entries match "${state.consoleQuery}". Clear the active filter to inspect all ${totalCount} buffered entries.`
-                : "No grid console logs are currently buffered. Restore the initial session logs to inspect simulator activity."}
+              {getEmptyMessage()}
             </div>
             {totalCount > 0 ? (
               <ActionButton
-                onClick={() => actions.setConsoleQuery?.("")}
+                onClick={resetFilters}
                 style={{ padding: "0 18px" }}
                 label="Clear filter"
               >
@@ -225,7 +339,7 @@ export default function GridConsole() {
               </ActionButton>
             ) : (
               <ActionButton
-                onClick={() => actions.restoreConsoleLogs?.()}
+                onClick={handleRestoreLogs}
                 style={{ padding: "0 18px" }}
                 label="Restore console logs"
               >

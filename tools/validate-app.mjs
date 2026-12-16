@@ -603,7 +603,11 @@ async function runTestSuite() {
     const nonPaletteJsonFiles = new Set([
       "layout-variations.json",
       "layout-schema.v2.json",
+      "layout-schema.v3.json",
       "palette-schema.v2.json",
+      "screen-catalog.json",
+      "screen-catalog.schema.json",
+      "navigation-taxonomy.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)
