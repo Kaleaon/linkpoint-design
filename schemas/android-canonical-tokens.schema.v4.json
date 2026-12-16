@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v4.json",
   "title": "Linkpoint Android Canonical Design Tokens Schema v4",
-  "description": "Deterministic schema v4 bundle exported from Kaleaon/linkpoint-design for Kaleaon/Linkpoint-Android, containing all 45 palettes (34 color tokens each including muted, onok, onerr, and onwarn), 14 canonical layouts with explicit four-corner navigation indicator radii, backward-compatible aliases, and upstream provenance metadata.",
+  "description": "Deterministic schema v4 bundle exported from Kaleaon/linkpoint-design for Kaleaon/Linkpoint-Android, containing all 64 palettes (34 color tokens each including muted, onok, onerr, and onwarn), 21 canonical layouts with explicit four-corner navigation indicator radii, backward-compatible aliases, and upstream provenance metadata.",
   "type": "object",
   "required": [
     "$schema",
@@ -55,7 +55,8 @@
             "QUIET",
             "FROSTED",
             "TONAL",
-            "CHAMFER"
+            "CHAMFER",
+            "SOFT"
           ]
         },
         "seg": {
@@ -286,14 +287,14 @@
     },
     "layouts": {
       "type": "array",
-      "minItems": 14,
-      "maxItems": 14,
+      "minItems": 21,
+      "maxItems": 21,
       "items": { "$ref": "#/$defs/layoutEntry" }
     },
     "palettes": {
       "type": "array",
-      "minItems": 45,
-      "maxItems": 45,
+      "minItems": 64,
+      "maxItems": 64,
       "items": { "$ref": "#/$defs/paletteEntry" }
     }
   }

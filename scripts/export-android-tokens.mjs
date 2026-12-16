@@ -3,9 +3,9 @@
  * Deterministic Schema v4 Android Design Token Exporter
  *
  * Reads canonical design sources in Kaleaon/linkpoint-design:
- *   - docs/shared/palettes.js       (45 palettes × 34 color keys + families)
+ *   - docs/shared/palettes.js       (64 palettes × 34 color keys + families)
  *   - docs/shared/themeRegistry.js  (canonical palette & layout aliases)
- *   - docs/react/src/theme/layouts.js (14 canonical layouts + geometry + navr)
+ *   - docs/react/src/theme/layouts.js (21 canonical layouts + geometry + navr)
  *   - docs/layout-variations.json   (corner/density/motion profiles)
  *   - docs/*.json                   (per-palette Ktheme effects metadata)
  *
@@ -97,7 +97,7 @@ const ANDROID_PALETTE_KEY_OVERRIDES = {
 };
 
 /**
- * Android-specific presentation metadata for the 14 canonical layouts.
+ * Android-specific presentation metadata for the 21 canonical layouts.
  * Geometry (corners, nav indicator radii, spacing, gap, look) and profiles
  * are always read dynamically from docs/react/src/theme/layouts.js and
  * docs/layout-variations.json.
@@ -289,6 +289,103 @@ const ANDROID_LAYOUT_METADATA = {
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
     headerLetterSpacing: 0,
+  },
+  polished: {
+    androidKey: "polished",
+    constName: "POLISHED",
+    name: "Polished / Glass",
+    subtitle: "Rounded glass dock, soft surfaces, and airy comfortable spacing",
+    navChrome: "POLISHED",
+    borderWidthDp: 1,
+    useVoidBackground: false,
+    uppercaseHeaders: false,
+    displayFontFamily: "SansSerif",
+    bodyFontFamily: "SansSerif",
+    headerLetterSpacing: 0.2,
+  },
+  orbital: {
+    androidKey: "orbital",
+    constName: "ORBITAL",
+    name: "Orbital HUD",
+    subtitle:
+      "Floating translucent canopy, capsule chips, and wide 3D viewport",
+    navChrome: "ORBITAL",
+    borderWidthDp: 1,
+    useVoidBackground: false,
+    uppercaseHeaders: true,
+    displayFontFamily: "SansSerif",
+    bodyFontFamily: "SansSerif",
+    headerLetterSpacing: 0.8,
+  },
+  compact: {
+    androidKey: "compact",
+    constName: "COMPACT",
+    name: "Compact Dock",
+    subtitle:
+      "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
+    navChrome: "COMPACT_DOCK",
+    borderWidthDp: 1,
+    useVoidBackground: false,
+    uppercaseHeaders: false,
+    displayFontFamily: "SansSerif",
+    bodyFontFamily: "SansSerif",
+    headerLetterSpacing: 0.2,
+  },
+  stargate: {
+    androidKey: "stargate",
+    constName: "STARGATE",
+    name: "Stargate Command",
+    subtitle:
+      "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
+    navChrome: "STARGATE",
+    borderWidthDp: 1,
+    useVoidBackground: false,
+    uppercaseHeaders: true,
+    displayFontFamily: "SansSerif",
+    bodyFontFamily: "SansSerif",
+    headerLetterSpacing: 1.2,
+  },
+  winamp: {
+    androidKey: "winamp",
+    constName: "WINAMP",
+    name: "Winamp Classic",
+    subtitle:
+      "3D beveled audio chassis with compact monospaced readout and transport dock",
+    navChrome: "WINAMP",
+    borderWidthDp: 1.5,
+    useVoidBackground: false,
+    uppercaseHeaders: true,
+    displayFontFamily: "Monospace",
+    bodyFontFamily: "Monospace",
+    headerLetterSpacing: 0.9,
+  },
+  psp_xmb: {
+    androidKey: "psp_xmb",
+    constName: "PSP_XMB",
+    name: "PSP XMB",
+    subtitle:
+      "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
+    navChrome: "PSP_XMB",
+    borderWidthDp: 0,
+    useVoidBackground: false,
+    uppercaseHeaders: false,
+    displayFontFamily: "SansSerif",
+    bodyFontFamily: "SansSerif",
+    headerLetterSpacing: 0.4,
+  },
+  mac_aqua: {
+    androidKey: "mac_aqua",
+    constName: "MAC_AQUA",
+    name: "Mac OS Aqua",
+    subtitle:
+      "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
+    navChrome: "MAC_AQUA",
+    borderWidthDp: 1,
+    useVoidBackground: false,
+    uppercaseHeaders: false,
+    displayFontFamily: "SansSerif",
+    bodyFontFamily: "SansSerif",
+    headerLetterSpacing: 0.1,
   },
 };
 
@@ -502,7 +599,7 @@ export async function exportAndroidTokens({
     }
   }
 
-  // Export 14 canonical layouts in deterministic PRIMARY_LAYOUT_KEYS order
+  // Export 21 canonical layouts in deterministic PRIMARY_LAYOUT_KEYS order
   const layouts = PRIMARY_LAYOUT_KEYS.map((canonicalId) => {
     const layoutDef = LAYOUTS[canonicalId];
     if (!layoutDef) {
@@ -566,7 +663,7 @@ export async function exportAndroidTokens({
     };
   });
 
-  // Export 45 canonical palettes in deterministic PALETTES order
+  // Export 64 canonical palettes in deterministic PALETTES order
   const keyToJsonId = buildPaletteJsonMap(docsDir, registry.PALETTE_ALIASES);
   const palettes = Object.entries(PALETTES).map(([canonicalId, pal]) => {
     const family = familyByPaletteKey.get(canonicalId);

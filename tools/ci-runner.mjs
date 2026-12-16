@@ -824,7 +824,9 @@ async function verifyDesignPaletteCatalogParity() {
       (f) =>
         f.endsWith(".json") &&
         !f.includes("schema") &&
-        f !== "layout-variations.json"
+        f !== "layout-variations.json" &&
+        f !== "screen-catalog.json" &&
+        f !== "navigation-taxonomy.v1.json"
     )
     .sort();
 
@@ -1201,7 +1203,14 @@ async function taskSchemaValidation() {
         const docsDir = path.join(targetDir, "docs");
         const kthemeTargets = fs
           .readdirSync(docsDir)
-          .filter((f) => f.endsWith(".json") && f !== "layout-variations.json")
+          .filter(
+            (f) =>
+              f.endsWith(".json") &&
+              f !== "layout-variations.json" &&
+              f !== "screen-catalog.json" &&
+              f !== "screen-catalog.schema.json" &&
+              f !== "navigation-taxonomy.v1.json"
+          )
           .sort()
           .map((f) => path.join("docs", f));
         for (const extraDir of [
@@ -1482,7 +1491,9 @@ async function taskPaletteCheck() {
           (f) =>
             f.endsWith(".json") &&
             !f.includes("schema") &&
-            f !== "layout-variations.json"
+            f !== "layout-variations.json" &&
+            f !== "screen-catalog.json" &&
+            f !== "navigation-taxonomy.v1.json"
         )
         .sort();
 

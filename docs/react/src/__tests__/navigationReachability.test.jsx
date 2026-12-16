@@ -1,10 +1,14 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import "@testing-library/jest-dom";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import {
   SCREENS,
+  CANONICAL_ROUTES,
   SCREEN_REGISTRY,
   MORE_CATEGORIES,
   MORE_HUB_ID,
@@ -12,6 +16,8 @@ import {
   getScreenMeta,
 } from "../theme/constants.js";
 import { NAV_ALL, NAV_ALL_IDS, TABS_NAV_IDS } from "../data/content.js";
+import { PIVOT_SECTIONS } from "../components/PivotHeader.jsx";
+import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
 import { navActive } from "../theme/look.js";
 import { fitRailHeights } from "../components/ConsoleFrame.jsx";
 import { AppProvider } from "../context/AppContext.jsx";
@@ -306,5 +312,64 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
         `Expected View menu to include floater "${floater.title}"`
       ).toBe(true);
     }
+  });
+
+  it("enforces parity with docs/navigation-taxonomy.v1.json and docs/screen-catalog.json", () => {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const docsDir = path.resolve(here, "../../..");
+    const taxonomyJson = JSON.parse(
+      fs.readFileSync(
+        path.join(docsDir, "navigation-taxonomy.v1.json"),
+        "utf8"
+      )
+    );
+    const catalogJson = JSON.parse(
+      fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
+    );
+
+    // 12 wide-rail IDs, 6 compact tabs, 5 Metro pivots, 3 More hub categories
+    expect(taxonomyJson.wideRailIds).toHaveLength(12);
+    expect(taxonomyJson.compactTabIds).toHaveLength(6);
+    expect(taxonomyJson.compactPivotSections).toHaveLength(5);
+    expect(taxonomyJson.moreCategories).toEqual([
+      "World and Assets",
+      "Social and Grid",
+      "System and Account",
+    ]);
+
+    // All 28 combined More hub destinations with platform visibility flags
+    expect(taxonomyJson.moreHubDestinations).toHaveLength(28);
+    const shared = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") && d.platforms.includes("design")
+    );
+    const androidOnly = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") && !d.platforms.includes("design")
+    );
+    const designOnly = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        !d.platforms.includes("android") && d.platforms.includes("design")
+    );
+    expect(shared).toHaveLength(16);
+    expect(androidOnly).toHaveLength(11);
+    expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
+
+    // Runtime arrays match navigation-taxonomy.v1.json exactly
+    expect(NAV_ALL_IDS).toEqual(taxonomyJson.wideRailIds);
+    expect(TABS_NAV_IDS).toEqual(taxonomyJson.compactTabIds);
+    expect(PIVOT_SECTIONS).toEqual(taxonomyJson.compactPivotSections);
+    expect(MORE_CATEGORIES).toEqual(taxonomyJson.moreCategories);
+    expect(NAVIGATION_TAXONOMY.moreHubDestinations).toEqual(
+      taxonomyJson.moreHubDestinations
+    );
+
+    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) match screen-catalog.json
+    expect(CANONICAL_ROUTES).toHaveLength(23);
+    expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
+    expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
+    expect(catalogJson.androidUnmodeledScreens).toHaveLength(14);
+    expect(catalogJson.overlayArchetypes).toHaveLength(4);
+    expect(catalogJson.androidOverlays).toHaveLength(22);
   });
 });

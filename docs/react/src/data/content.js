@@ -11,28 +11,29 @@ import {
   MORE_HUB_ID,
   MORE_HUB_ENTRY,
 } from "../theme/constants.js";
+import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
 
-// Primary 12-item navigation model derived from the canonical SCREEN_REGISTRY
+const SCREEN_BY_ID = new Map(SCREEN_REGISTRY.map((s) => [s.id, s]));
+
+// Primary 12-item navigation model derived from docs/navigation-taxonomy.v1.json
 // (11 direct rail/tile/console screens + the categorized More hub).
-export const NAV_ALL = [
-  ...SCREEN_REGISTRY.filter((s) => s.inRail).map((s) => ({
+export const NAV_ALL = NAVIGATION_TAXONOMY.wideRailIds.map((id) => {
+  if (id === MORE_HUB_ID) return MORE_HUB_ENTRY;
+  const s = SCREEN_BY_ID.get(id);
+  return {
     id: s.id,
     label: s.navLabel,
     tile: s.tile,
     icon: s.icon,
     ...(s.badge ? { badge: s.badge } : null),
-  })),
-  MORE_HUB_ENTRY,
-];
+  };
+});
 
 export const NAV_ALL_IDS = NAV_ALL.map((n) => n.id);
 
-// Mobile bottom tabs keep 6 items (5 core screens + MORE hub) to preserve
-// >=44px touch targets without label clipping.
-export const TABS_NAV_IDS = [
-  ...SCREEN_REGISTRY.filter((s) => s.inTabs).map((s) => s.id),
-  MORE_HUB_ID,
-];
+// Mobile bottom tabs keep 6 items (5 core screens + MORE hub) from
+// docs/navigation-taxonomy.v1.json to preserve >=44px touch targets.
+export const TABS_NAV_IDS = [...NAVIGATION_TAXONOMY.compactTabIds];
 
 export const IM_CHIPS = ["Nyx Vaher", "Kit Sandalwood", "Sable Ashgrove"];
 export const GROUP_CHIPS = ["Bay City Builders", "Ruthless Roofers"];

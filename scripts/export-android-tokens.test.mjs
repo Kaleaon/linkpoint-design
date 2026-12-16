@@ -111,9 +111,9 @@ describe("Android schema v4 token exporter", () => {
     );
   });
 
-  it("exports all 45 palettes with all 34 color keys matching docs/shared/palettes.js with zero drift", async () => {
+  it("exports all 64 palettes with all 34 color keys matching docs/shared/palettes.js with zero drift", async () => {
     const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
-    assert.equal(bundle.palettes.length, 45);
+    assert.equal(bundle.palettes.length, 64);
     assert.equal(PALETTE_COLOR_KEYS.length, 27);
     assert.equal(SURFACE_TOKEN_KEYS.length, 7);
 
@@ -163,9 +163,9 @@ describe("Android schema v4 token exporter", () => {
     }
   });
 
-  it("exports all 14 layouts with four-corner navIndicatorRadiusDp and preserves asymmetric lcars radii", async () => {
+  it("exports all 21 layouts with four-corner navIndicatorRadiusDp and preserves asymmetric lcars radii", async () => {
     const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
-    assert.equal(bundle.layouts.length, 14);
+    assert.equal(bundle.layouts.length, 21);
     assert.deepEqual(
       bundle.layouts.map((l) => l.canonicalId),
       PRIMARY_LAYOUT_KEYS
@@ -300,8 +300,8 @@ describe("Android schema v4 token exporter", () => {
 
       const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
       assert.equal(parsed.schemaVersion, 4);
-      assert.equal(parsed.palettes.length, 45);
-      assert.equal(parsed.layouts.length, 14);
+      assert.equal(parsed.palettes.length, 64);
+      assert.equal(parsed.layouts.length, 21);
 
       const {
         sourceCommit: _ignoredCommit,
