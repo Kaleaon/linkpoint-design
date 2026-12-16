@@ -681,7 +681,7 @@ Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `do
 
 Mirror into: `docs/index.html` — `PALETTES` / `LAYOUTS` · `docs/react/src/theme/` · the `docs/*.json` colour packs
 
-- [ ] **`15cf3f8`** refactor(theme): remove unused LEGACY_PALETTES export from theme module
+- [x] **`15cf3f8`** refactor(theme): remove unused LEGACY_PALETTES export from theme module
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/15cf3f843201e2d6bfca2d8c6f1e1feaf2e08055)
   - 2 files: `src/theme/__tests__/contrast.test.ts`, `src/theme/palettes.js`
 - [ ] **`11945fd`** refactor(theme): delegate color contrast helpers to design system tokens
