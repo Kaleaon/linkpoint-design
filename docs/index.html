@@ -2057,6 +2057,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-full-suite-cycle="true" onClick="{{ c.fullSuite.cycle }}" onKeyDown="{{ c.fullSuite.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next full suite state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D734: narrow-panel readout (mirror 638) -->
+                  <sc-if value="{{ c.narrowPanel }}" hint-placeholder-val="{{ false }}">
+                    <div data-narrow-panel="{{ c.narrowPanel.mode }}" role="region" aria-label="{{ c.narrowPanel.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.narrowPanel.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.narrowPanel.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.narrowPanel.note }}</div>
+                      <div data-narrow-panel-cycle="true" onClick="{{ c.narrowPanel.cycle }}" onKeyDown="{{ c.narrowPanel.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next narrow panel state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5686,6 +5695,9 @@ class Component extends DCLogic {
     // D732: full-suite sample (mirror 637).
     // Modes: fullsuite / windows / migrating / gated / defects.
     fullSuite: { mode: "fullsuite" },
+    // D734: narrow-panel sample (mirror 638).
+    // Modes: stacked / panelwidth / labels / rowname / defects.
+    narrowPanel: { mode: "stacked" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9020,6 +9032,7 @@ class Component extends DCLogic {
         { icon: "flask-conical", title: "Test environment", right: "tested arch is built arch", body: "A test run names the architecture it tested, installs its image fresh instead of restoring a cached one, and carries the number in every plural string. A green run on an unnamed environment proves nothing.", testEnvironment: true },
         { icon: "layers", title: "Observable stores", right: "one owner, no duplicates", body: "Each observable store has one owner and one entry per fact; writing an unchanged value rebuilds nothing, the migration remainder is counted honestly, and every CI architecture leg is named.", observableStores: true },
         { icon: "activity", title: "Full suite", right: "registered equals run", body: "Every registered harness runs on every leg with no silent exclusions, state fans out fresh to each window, and a platform-gated gap is named instead of discovered late.", fullSuite: true },
+        { icon: "layout", title: "Narrow panel", right: "panel width decides", body: "On a narrow panel the Friends header stacks full width, the segmented bar scrolls on panel width under 360dp, and tab labels stay whole instead of truncating.", narrowPanel: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10105,6 +10118,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Registered equals run; every window fresh; gaps named, never silent.",
           aria: "Full suite state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D734 (mirror 638): narrow panel, panel width decides.
+      narrowPanel: !c.narrowPanel ? null : (() => {
+        const mode = (s.narrowPanel || {}).mode || "stacked";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ narrowPanel: { mode:
+          mode === "stacked" ? "panelwidth" : mode === "panelwidth" ? "labels"
+          : mode === "labels" ? "rowname" : mode === "rowname" ? "defects" : "stacked" } });
+        const COPY = {
+          stacked: ["FRIENDS HEADER · IDENTITY STACKS FULL WIDTH",
+            "On a narrow panel the Friends identity header takes the full panel width and its actions flow underneath, so the name is never starved beside buttons competing for the same row."],
+          panelwidth: ["SEGMENTED BAR · PANEL WIDTH DECIDES",
+            "The segmented bar scrolls when the panel itself is under 360dp, judged on panel width rather than window width. A wide window holding a narrow panel still scrolls; the container, not the viewport, is the measure."],
+          labels: ["TAB LABELS · WHOLE OR SCROLLED",
+            "Tab labels stay whole: when they cannot fit, the bar scrolls on the panel-width decision instead of truncating labels into guesses, and a degenerate width scrolls rather than collapsing."],
+          rowname: ["ROW NAME · PRIORITY, TAIL ONLY",
+            "In each Friends row the name keeps priority and truncates at the tail only when space truly runs out, with the full name reachable by tooltip and accessibility label instead of a hardcoded fallback title."],
+          defects: ["NARROW PANEL · STARVED NAMES ARE DEFECTS",
+            "A weighted name squeezed beside actions, a scroll decision keyed to window width, a hardcoded fallback title, and source-scraping regression tests are defects, not narrow-panel design."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Panel width decides; identity stacks; labels stay whole.",
+          aria: "Narrow panel state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

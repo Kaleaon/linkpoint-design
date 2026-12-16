@@ -7875,3 +7875,68 @@ live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+
+### C.62 Narrow panel (D734)
+
+Source: mirror cycle 638 — Android
+#853 stacked the Friends header full
+panel width with the segmented bar
+scrolling on panel width under 360dp
+(unshipped at c638 close); iOS, mac
+and Linux landed the same policy
+(ViewThatFits picker, 28pt header
+with tooltip/a11y, degenerate width
+scrolls); Android residue (helper and
+AdaptiveCompactNavBar still window-only)
+and the Windows np638 spec stayed
+queued. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Container
+discipline applied (skill:
+designing-layouts — a component adapts
+to its container, not the viewport;
+min-width: 0 prevents overflow
+starvation).
+
+- **Identity stacks.** On a narrow
+  panel the Friends identity header
+  takes the full panel width and its
+  actions flow underneath; the name is
+  never weighted against buttons in
+  the same row.
+- **Panel width decides.** The
+  segmented bar scrolls when the
+  panel itself is under 360dp, judged
+  on panel width, never window width;
+  a degenerate width scrolls rather
+  than collapsing.
+- **Labels whole or scrolled.** Tab
+  labels are never truncated into
+  guesses to fit; when they cannot
+  fit, the bar scrolls.
+- **Row name priority.** Each row
+  name truncates at the tail only when
+  space truly runs out, full name
+  reachable by tooltip and
+  accessibility label.
+- **Defects, not patterns.** A
+  starved weighted name, a
+  window-width scroll key, a
+  hardcoded fallback title, and
+  source-scraping regression tests are
+  defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells stack the Friends
+header full panel width, scroll the
+segmented bar on panel width under
+360dp, keep tab labels whole, and give
+row names priority with tail-only
+truncation; re-queue drift. Status at
+D734: iOS/mac/Linux landed, Android
+residue and Windows spec queued, live
+wiring still owed — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

@@ -504,6 +504,21 @@ export default function Settings() {
             "A silently excluded harness, a stale sibling window, publicly writable session truth, and 167 flows crowded into one god-host are defects, not shortcuts."],
         };
 
+  // D734 (mirror 638): narrow-panel readout — same copy as vanilla.
+  const npMode = (state.narrowPanel || {}).mode || "stacked";
+  const NP_COPY = {
+          stacked: ["FRIENDS HEADER · IDENTITY STACKS FULL WIDTH",
+            "On a narrow panel the Friends identity header takes the full panel width and its actions flow underneath, so the name is never starved beside buttons competing for the same row."],
+          panelwidth: ["SEGMENTED BAR · PANEL WIDTH DECIDES",
+            "The segmented bar scrolls when the panel itself is under 360dp, judged on panel width rather than window width. A wide window holding a narrow panel still scrolls; the container, not the viewport, is the measure."],
+          labels: ["TAB LABELS · WHOLE OR SCROLLED",
+            "Tab labels stay whole: when they cannot fit, the bar scrolls on the panel-width decision instead of truncating labels into guesses, and a degenerate width scrolls rather than collapsing."],
+          rowname: ["ROW NAME · PRIORITY, TAIL ONLY",
+            "In each Friends row the name keeps priority and truncates at the tail only when space truly runs out, with the full name reachable by tooltip and accessibility label instead of a hardcoded fallback title."],
+          defects: ["NARROW PANEL · STARVED NAMES ARE DEFECTS",
+            "A weighted name squeezed beside actions, a scroll decision keyed to window width, a hardcoded fallback title, and source-scraping regression tests are defects, not narrow-panel design."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2332,6 +2347,63 @@ export default function Settings() {
               data-full-suite-cycle="true"
               aria-label="Show next full suite state"
               onClick={() => actions.cycleFullSuite()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              NARROW PANEL READOUT
+            </div>
+          </div>
+          {/* D734: narrow-panel readout, cyclable states. */}
+          <div
+            data-narrow-panel={npMode}
+            role="region"
+            aria-label={"Narrow panel state: " + NP_COPY[npMode][0] + ". " + NP_COPY[npMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NP_COPY[npMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NP_COPY[npMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Panel width decides; identity stacks; labels stay whole.
+            </div>
+            <button
+              type="button"
+              data-narrow-panel-cycle="true"
+              aria-label="Show next narrow panel state"
+              onClick={() => actions.cycleNarrowPanel()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
