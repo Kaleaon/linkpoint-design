@@ -1,7 +1,7 @@
 import { resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { resolvePalette } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
-import { lum, pickInk, ratio } from "./color.js";
+import { ensureHuePreservingContrast, lum, pickInk, ratio } from "./color.js";
 
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
@@ -187,8 +187,8 @@ export function computeThemeTokens(state) {
     return pickAcrossSurfaces(validSurfaces, candidates);
   };
 
+  const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
   if (isLargeType) {
-    const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
     const highContrastCandidates = [V.ink, "#FFFFFF", "#000000"].filter(
       Boolean
     );
@@ -204,18 +204,7 @@ export function computeThemeTokens(state) {
       4.5,
       [V.ink, "#FFFFFF", "#000000"].filter(Boolean)
     );
-    V.sec = ensureContrastAcrossSurfaces(
-      primarySurfaces,
-      V.sec,
-      4.5,
-      [V.sec, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
-    );
-    V.sec2 = ensureContrastAcrossSurfaces(
-      primarySurfaces,
-      V.sec2,
-      4.5,
-      [V.sec2, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
-    );
+    V.sec2 = ensureHuePreservingContrast(V.sec2, primarySurfaces, 4.5);
     const borderSurfaces = [V.bg, V.surf].filter(Boolean);
     const borderCandidates = [V.ink2, V.ink, "#FFFFFF", "#000000"].filter(
       Boolean
@@ -237,9 +226,11 @@ export function computeThemeTokens(state) {
   } else {
     V.ink = ensureTextContrast(V.bg, V.ink);
     V.ink2 = ensureTextContrast(V.bg, V.ink2);
-    V.sec = ensureTextContrast(V.bg, V.sec);
-    V.sec2 = ensureTextContrast(V.bg, V.sec2);
+    V.sec2 = ensureHuePreservingContrast(V.sec2, [V.bg, V.surf], 4.5);
   }
+  // Keep V.sec as the authored secondary container fill; derive V.secText for
+  // foreground text/icon sites using hue-preserving luminance adjustment.
+  V.secText = ensureHuePreservingContrast(V.sec, primarySurfaces, 4.5);
   V.onpri = ensureTextContrast(V.pri, V.onpri);
   V.onsec = ensureTextContrast(V.sec, V.onsec);
   V.onpriC = ensureTextContrast(V.priC || V.surf, V.onpriC);
