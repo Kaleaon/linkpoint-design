@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
@@ -97,8 +97,11 @@ export default function World3D() {
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
+  const [pendingHudFocusId, setPendingHudFocusId] = useState(null);
+  const hudRefs = useRef({});
+  const detachedHuds = state.hudDetached || {};
+  const isRlvRestricted = Boolean(state.toggles?.rlv && state.rlvRestricted);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
   const overlayBtn = {
@@ -128,6 +131,15 @@ export default function World3D() {
     (h) => state.hudOn[h.id] && !detachedHuds[h.id]
   );
 
+  useEffect(() => {
+    if (!pendingHudFocusId || state.hudPicker) return;
+    const el = hudRefs.current[pendingHudFocusId];
+    if (el && typeof el.focus === "function") {
+      el.focus();
+      setPendingHudFocusId(null);
+    }
+  }, [pendingHudFocusId, state.hudPicker, state.hudOn, detachedHuds]);
+
   const openPieMenu = (target, e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -143,12 +155,18 @@ export default function World3D() {
     const x = px - parentRect.left;
     const y = py - parentRect.top;
     const margin = RADIAL_PIE_GEOMETRY.safeMargin;
+    const hasBounds = parentRect.width > 0 && parentRect.height > 0;
     setActionSheetTarget(null);
     setToolsMenuOpen(false);
     setPieMenu({
       target,
-      x: Math.max(margin, Math.min(parentRect.width - margin, x)),
-      y: Math.max(margin, Math.min(parentRect.height - margin, y)),
+      x: hasBounds
+        ? Math.max(margin, Math.min(parentRect.width - margin, x))
+        : Math.max(margin, x),
+      y: hasBounds ? y : Math.max(margin, y),
+      bounds: hasBounds
+        ? { width: parentRect.width, height: parentRect.height }
+        : null,
     });
   };
 
@@ -903,6 +921,11 @@ export default function World3D() {
         return (
           <div
             key={h.id}
+            ref={(el) => {
+              if (el) hudRefs.current[h.id] = el;
+              else delete hudRefs.current[h.id];
+            }}
+            data-testid={`hud-overlay-${h.id}`}
             onPointerDown={(e) => actions.hudDrag(h.id, e)}
             onKeyDown={(e) => actions.hudNudge(h.id, e)}
             tabIndex={0}
@@ -1063,6 +1086,7 @@ export default function World3D() {
         onClick={() => {
           actions.setHudPicker(false);
           setActionSheetTarget(null);
+          setActiveDrawer(null);
           setToolsMenuOpen(true);
         }}
         style={{
@@ -1072,7 +1096,11 @@ export default function World3D() {
           bottom: "14px",
           zIndex: 7,
           ...(activeDrawer
-            ? { background: V.pri, color: V.onpri, borderColor: V.pri }
+            ? {
+                background: V.pri,
+                color: V.onpri,
+                border: "1px solid " + V.pri,
+              }
             : null),
         }}
       >
@@ -1171,21 +1199,18 @@ export default function World3D() {
           onToggleVisibility={(id) => actions.toggleHud(id)}
           onAdjust={(hud) => {
             if (!state.hudOn[hud.id]) actions.toggleHud(hud.id);
-            setAdjustingHudId((cur) => (cur === hud.id ? null : hud.id));
+            setAdjustingHudId(hud.id);
+            setPendingHudFocusId(hud.id);
             actions.setHudPicker(false);
             actions.notify(`Adjusting ${hud.name} — drag or use arrow keys`);
           }}
           onDetach={(hud) => {
-            setDetachedHuds((prev) => ({ ...prev, [hud.id]: true }));
+            actions.detachHud?.(hud.id);
             if (adjustingHudId === hud.id) setAdjustingHudId(null);
             actions.notify(`Detached ${hud.name}`);
           }}
           onReattach={(hud) => {
-            setDetachedHuds((prev) => {
-              const next = { ...prev };
-              delete next[hud.id];
-              return next;
-            });
+            actions.reattachHud?.(hud.id);
             actions.notify(`Re-attached ${hud.name}`);
           }}
           onClose={() => actions.setHudPicker(false)}
@@ -1324,7 +1349,7 @@ export default function World3D() {
           onSelectTool={handleToolSelect}
           onTeleport={(entry) => {
             setToolsMenuOpen(false);
-            actions.notify(`Teleporting to ${entry.region} <${entry.coords}>`);
+            actions.teleportToRegion(entry.region, entry.coords);
           }}
           onClose={() => setToolsMenuOpen(false)}
         />
@@ -1346,7 +1371,7 @@ export default function World3D() {
         <PlacesDrawer
           onTeleport={(loc) => {
             setActiveDrawer(null);
-            actions.notify(`Teleporting to ${loc.region}`);
+            actions.teleportToRegion(loc.region, loc.coords);
           }}
           onClose={() => setActiveDrawer(null)}
         />
@@ -1373,7 +1398,7 @@ export default function World3D() {
       {actionSheetTarget ? (
         <WorldActionSheet
           target={actionSheetTarget}
-          rlvRestricted={!!state.toggles?.rlv}
+          rlvRestricted={isRlvRestricted}
           onAction={handleActionSheetAction}
           onClose={() => setActionSheetTarget(null)}
         />
@@ -1384,7 +1409,8 @@ export default function World3D() {
           target={pieMenu.target}
           x={pieMenu.x}
           y={pieMenu.y}
-          rlvRestricted={!!state.toggles?.rlv}
+          bounds={pieMenu.bounds}
+          rlvRestricted={isRlvRestricted}
           onSelect={handlePieSelect}
           onMoreActions={(target) => {
             setPieMenu(null);

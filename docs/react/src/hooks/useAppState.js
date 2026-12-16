@@ -287,8 +287,10 @@ export function useAppState() {
   const [camPreset, setCamPreset] = useState("ORBIT");
   const [cond, setCond] = useState("normal");
   const [hudOn, setHudOn] = useState({ ...HUD_DEFAULT });
+  const [hudDetached, setHudDetached] = useState({});
   const [hudPos, setHudPos] = useState({});
   const [hudPicker, setHudPicker] = useState(false);
+  const [rlvRestricted, setRlvRestricted] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
   const [navPeek, setNavPeek] = useState(false);
@@ -1504,6 +1506,17 @@ export function useAppState() {
     (id) => setHudOn((s) => ({ ...s, [id]: !s[id] })),
     []
   );
+  const detachHud = useCallback((id) => {
+    setHudDetached((s) => ({ ...s, [id]: true }));
+  }, []);
+  const reattachHud = useCallback((id) => {
+    setHudDetached((s) => {
+      if (!s[id]) return s;
+      const next = { ...s };
+      delete next[id];
+      return next;
+    });
+  }, []);
 
   // Keyboard move for a floater (D105): the panel div is mouse-only
   // otherwise (WCAG 2.1.1), so arrows move 10px, Shift+arrows 1px,
@@ -2275,7 +2288,10 @@ export function useAppState() {
       hudDrag,
       hudNudge,
       toggleHud,
+      detachHud,
+      reattachHud,
       setHudPicker,
+      setRlvRestricted,
       setTarget,
       setTargetPicker,
       setNavPeek,
@@ -2411,6 +2427,8 @@ export function useAppState() {
       hudDrag,
       hudNudge,
       toggleHud,
+      detachHud,
+      reattachHud,
       cf,
       cTap,
       cHold,
@@ -2500,8 +2518,10 @@ export function useAppState() {
       toggles,
       cond,
       hudOn,
+      hudDetached,
       hudPos,
       hudPicker,
+      rlvRestricted,
       target,
       targetPicker,
       navPeek,

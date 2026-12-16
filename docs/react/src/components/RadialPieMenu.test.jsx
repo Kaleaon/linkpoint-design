@@ -102,4 +102,39 @@ describe("RadialPieMenu", () => {
     fireEvent.click(pill);
     expect(onMoreActions).toHaveBeenCalledWith(target);
   });
+
+  it("clamps vertical bounds so neither the circle nor More Actions pill clips at top or bottom edges", () => {
+    const { rerender } = renderWithTheme(
+      <RadialPieMenu
+        target={{ name: "Sunset Lamp v3", type: "object" }}
+        x={10}
+        y={10}
+        bounds={{ width: 400, height: 600 }}
+      />
+    );
+
+    const menu = screen.getByTestId("radial-pie-menu");
+    const pill = screen.getByTestId("radial-pie-more-actions");
+    // Circle height is fixed to 230px so translate(-50%, -50%) centers the circle only
+    expect(menu.style.height).toBe("230px");
+    expect(menu.style.top).toBe("115px");
+    // Pill is anchored below the circle (230 + 8 = 238px)
+    expect(pill.style.position).toBe("absolute");
+    expect(pill.style.top).toBe("238px");
+
+    // Near bottom edge: y=590 must leave room for circle radius (115) + pill gap/height (52) = 167px
+    rerender(
+      <ThemeContext.Provider value={mockTheme}>
+        <RadialPieMenu
+          target={{ name: "Sunset Lamp v3", type: "object" }}
+          x={390}
+          y={590}
+          bounds={{ width: 400, height: 600 }}
+        />
+      </ThemeContext.Provider>
+    );
+
+    expect(menu.style.left).toBe("285px");
+    expect(menu.style.top).toBe("433px");
+  });
 });

@@ -170,7 +170,7 @@ export default function WorldToolsMenu({
         position: "absolute",
         inset: 0,
         background: "rgba(0,0,0,.55)",
-        zIndex: 10,
+        zIndex: 11,
       }}
     >
       <SurfacePanel

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import World3D from "./World3D.jsx";
@@ -256,5 +257,221 @@ describe("World3D - Progressive Disclosure HUD Integration", () => {
     expect(screen.getByTestId("worn-hud-visibility-ao")).toBeTruthy();
     expect(screen.getByTestId("worn-hud-adjust-ao")).toBeTruthy();
     expect(screen.getByTestId("worn-hud-detach-ao")).toBeTruthy();
+  });
+
+  it("persists detached HUDs across screen unmount/remount until re-attached", () => {
+    let toggleMount;
+
+    function NavHarness() {
+      const { state, actions } = useAppState();
+      const [showWorld, setShowWorld] = useState(true);
+      toggleMount = setShowWorld;
+      const mockThemeContext = {
+        V: {
+          pri: "#00f0ff",
+          onpri: "#000",
+          surf: "#111",
+          surf2: "#222",
+          outv: "#333",
+          ink: "#fff",
+          ink2: "#aaa",
+          rs: "4px",
+          rl: "8px",
+        },
+        t: { font: "sans-serif", dfont: "monospace" },
+        ink: (bg, candidates) => (candidates && candidates[0]) || "#000000",
+      };
+      return (
+        <AppContext.Provider value={{ state, actions }}>
+          <ThemeContext.Provider value={mockThemeContext}>
+            {showWorld ? <World3D /> : <div data-testid="other-screen" />}
+          </ThemeContext.Provider>
+        </AppContext.Provider>
+      );
+    }
+
+    render(<NavHarness />);
+
+    expect(screen.getByTestId("hud-overlay-ao")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Open HUD picker"));
+    fireEvent.click(screen.getByTestId("worn-hud-detach-ao"));
+    expect(screen.queryByTestId("hud-overlay-ao")).toBeNull();
+
+    // Navigate away and back to World3D
+    act(() => toggleMount(false));
+    expect(screen.getByTestId("other-screen")).toBeTruthy();
+    act(() => toggleMount(true));
+
+    // Detached HUD remains detached after returning
+    expect(screen.queryByTestId("hud-overlay-ao")).toBeNull();
+    expect(screen.getByTestId("worn-hud-reattach-ao")).toBeTruthy();
+
+    // Re-attaching restores the HUD
+    fireEvent.click(screen.getByTestId("worn-hud-reattach-ao"));
+    expect(screen.getByTestId("hud-overlay-ao")).toBeTruthy();
+  });
+
+  it("only disables RLV-restricted actions when both RLV support and an active restriction are enabled", () => {
+    let actionsRef;
+
+    function RlvHarness() {
+      const { state, actions } = useAppState();
+      actionsRef = actions;
+      const mockThemeContext = {
+        V: {
+          pri: "#00f0ff",
+          onpri: "#000",
+          surf: "#111",
+          surf2: "#222",
+          outv: "#333",
+          ink: "#fff",
+          ink2: "#aaa",
+          rs: "4px",
+          rl: "8px",
+        },
+        t: { font: "sans-serif", dfont: "monospace" },
+        ink: (bg, candidates) => (candidates && candidates[0]) || "#000000",
+      };
+      return (
+        <AppContext.Provider value={{ state, actions }}>
+          <ThemeContext.Provider value={mockThemeContext}>
+            <World3D />
+          </ThemeContext.Provider>
+        </AppContext.Provider>
+      );
+    }
+
+    render(<RlvHarness />);
+
+    // Enable RLV protocol support only (no active restriction)
+    act(() => actionsRef.toggleSetting("rlv"));
+
+    fireEvent.click(screen.getByLabelText("Open pie menu for Sunset Lamp v3"));
+    expect(
+      screen.getByTestId("radial-slice-touch").getAttribute("aria-disabled")
+    ).toBeNull();
+    expect(
+      screen.getByTestId("radial-slice-sit").getAttribute("aria-disabled")
+    ).toBeNull();
+    expect(
+      screen.getByTestId("radial-slice-take").getAttribute("aria-disabled")
+    ).toBeNull();
+
+    // Activate an RLV restriction while RLV is enabled
+    act(() => actionsRef.setRlvRestricted(true));
+    expect(
+      screen.getByTestId("radial-slice-touch").getAttribute("aria-disabled")
+    ).toBe("true");
+    expect(
+      screen.getByTestId("radial-slice-sit").getAttribute("aria-disabled")
+    ).toBe("true");
+    expect(
+      screen.getByTestId("radial-slice-take").getAttribute("aria-disabled")
+    ).toBe("true");
+  });
+
+  it("routes WorldToolsMenu teleport history and Places drawer teleports through actions.teleportToRegion", () => {
+    let stateRef;
+    let actionsRef;
+
+    function TeleportHarness() {
+      const { state, actions } = useAppState();
+      stateRef = state;
+      actionsRef = actions;
+      const mockThemeContext = {
+        V: {
+          pri: "#00f0ff",
+          onpri: "#000",
+          surf: "#111",
+          surf2: "#222",
+          outv: "#333",
+          ink: "#fff",
+          ink2: "#aaa",
+          rs: "4px",
+          rl: "8px",
+        },
+        t: { font: "sans-serif", dfont: "monospace" },
+        ink: (bg, candidates) => (candidates && candidates[0]) || "#000000",
+      };
+      return (
+        <AppContext.Provider value={{ state, actions }}>
+          <ThemeContext.Provider value={mockThemeContext}>
+            <World3D />
+          </ThemeContext.Provider>
+        </AppContext.Provider>
+      );
+    }
+
+    render(<TeleportHarness />);
+
+    // Offline mode should reject teleport from Teleport History
+    act(() => actionsRef.setLoginMode("offline"));
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-teleport-history"));
+    fireEvent.click(screen.getByLabelText("Teleport to Heliotrope"));
+    expect(stateRef.toast).toBe("Cannot teleport while offline");
+    expect(stateRef.screen).not.toBe("Map");
+
+    // Offline mode should also reject teleport from Places drawer
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-places"));
+    fireEvent.click(screen.getByLabelText("Teleport to Heliotrope Plaza"));
+    expect(stateRef.toast).toBe("Cannot teleport while offline");
+    expect(stateRef.screen).not.toBe("Map");
+
+    // Online mode should navigate to Map via teleportToRegion from Places drawer
+    act(() => actionsRef.setLoginMode("grid"));
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-places"));
+    fireEvent.click(screen.getByLabelText("Teleport to Heliotrope Plaza"));
+    expect(stateRef.screen).toBe("Map");
+    expect(stateRef.toast).toContain("Teleporting to Heliotrope Plaza");
+
+    // Online mode should also navigate to Map via teleportToRegion from Teleport History
+    act(() => actionsRef.setScreen("3D View"));
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-teleport-history"));
+    fireEvent.click(screen.getByLabelText("Teleport to Heliotrope"));
+    expect(stateRef.screen).toBe("Map");
+    expect(stateRef.toast).toContain("Teleporting to Heliotrope");
+  });
+
+  it("closes active HUD drawer when reopening WorldToolsMenu so drawer does not cover tools", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-phototools"));
+    expect(screen.getByTestId("hud-drawer-Phototools")).toBeTruthy();
+
+    // Reopen WorldToolsMenu while Phototools drawer is active
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    expect(screen.queryByTestId("hud-drawer-Phototools")).toBeNull();
+    expect(screen.getByTestId("world-tools-menu")).toBeTruthy();
+    expect(screen.getByTestId("world-tools-menu-backdrop").style.zIndex).toBe(
+      "11"
+    );
+  });
+
+  it("focuses the chosen HUD element after clicking Adjust in WornHudPanel so arrow keys work immediately", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    fireEvent.click(screen.getByLabelText("Open HUD picker"));
+    fireEvent.click(screen.getByTestId("worn-hud-adjust-ao"));
+
+    expect(screen.queryByTestId("worn-hud-panel")).toBeNull();
+    const hudEl = screen.getByTestId("hud-overlay-ao");
+    expect(document.activeElement).toBe(hudEl);
+
+    const initialLeft = parseInt(hudEl.style.left, 10);
+    fireEvent.keyDown(hudEl, { key: "ArrowRight" });
+    expect(parseInt(hudEl.style.left, 10)).toBe(initialLeft + 10);
   });
 });

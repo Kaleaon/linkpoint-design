@@ -11,6 +11,11 @@ export const RADIAL_PIE_GEOMETRY = {
   safeMargin: 115,
 };
 
+const MORE_ACTIONS_PILL_GAP = 8;
+const MORE_ACTIONS_PILL_HEIGHT = 44;
+const MORE_ACTIONS_EXTRA_HEIGHT =
+  MORE_ACTIONS_PILL_GAP + MORE_ACTIONS_PILL_HEIGHT;
+
 export const PIE_SLICES = [
   { id: "touch", label: "TOUCH", angle: -90, icon: "hand" },
   { id: "pay", label: "PAY", angle: -45, icon: "banknote" },
@@ -109,14 +114,17 @@ export default function RadialPieMenu({
   const size = (outerR + 7) * 2;
   const center = size / 2;
 
+  const bottomSafeMargin = safeMargin + MORE_ACTIONS_EXTRA_HEIGHT;
   const clampedX =
     bounds && bounds.width >= safeMargin * 2
       ? Math.max(safeMargin, Math.min(bounds.width - safeMargin, x))
       : x;
   const clampedY =
-    bounds && bounds.height >= safeMargin * 2
-      ? Math.max(safeMargin, Math.min(bounds.height - safeMargin, y))
-      : y;
+    bounds && bounds.height >= safeMargin + bottomSafeMargin
+      ? Math.max(safeMargin, Math.min(bounds.height - bottomSafeMargin, y))
+      : bounds && bounds.height >= safeMargin * 2
+        ? Math.max(safeMargin, Math.min(bounds.height - safeMargin, y))
+        : y;
 
   // Compute SVG wedge path for 45-degree slice
   const getSlicePath = (midAngle) => {
@@ -164,9 +172,7 @@ export default function RadialPieMenu({
           top: `${clampedY}px`,
           transform: "translate(-50%, -50%)",
           width: `${size}px`,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
+          height: `${size}px`,
           userSelect: "none",
         }}
       >
@@ -366,8 +372,12 @@ export default function RadialPieMenu({
             }
           }}
           style={{
-            marginTop: "8px",
-            minHeight: "44px",
+            position: "absolute",
+            left: "50%",
+            top: `${size + MORE_ACTIONS_PILL_GAP}px`,
+            transform: "translateX(-50%)",
+            whiteSpace: "nowrap",
+            minHeight: `${MORE_ACTIONS_PILL_HEIGHT}px`,
             padding: "0 16px",
             borderRadius: "999px",
             background: V.surf,
