@@ -1,4 +1,4 @@
-import { ratio } from "./color.js";
+import { lum, mixHex, pickInk, ratio } from "./color.js";
 import { validateThemeJson } from "./themeValidator.js";
 
 export const THEME_STORAGE_KEY = "linkpoint.custom-theme.v1";
@@ -8,9 +8,16 @@ const CUSTOM_THEME_CONTRAST_PAIRS = [
   ["Text on background", "ink", "bg"],
   ["Text on surface", "ink", "surf"],
   ["Text on raised surface", "ink", "surf2"],
+  ["Text on low surface container", "ink", "surfaceContainerLow"],
+  ["Text on surface container", "ink", "surfaceContainer"],
+  ["Text on high surface container", "ink", "surfaceContainerHigh"],
+  ["Text on primary container", "ink", "priC"],
   ["Muted text on background", "ink2", "bg"],
   ["Muted text on surface", "ink2", "surf"],
   ["Muted text on raised surface", "ink2", "surf2"],
+  ["Muted text on low surface container", "ink2", "surfaceContainerLow"],
+  ["Muted text on surface container", "ink2", "surfaceContainer"],
+  ["Muted text on high surface container", "ink2", "surfaceContainerHigh"],
   ["Timestamp text on background", "muted", "bg"],
   ["Timestamp text on surface", "muted", "surf"],
   ["Timestamp text on raised surface", "muted", "surf2"],
@@ -71,6 +78,107 @@ export const OPTIONAL_THEME_TOKENS = new Set([
   "muted",
 ]);
 
+export function deriveCustomSurfaceTokens(colors = {}) {
+  const bg = colors.bg || colors.surf;
+  const surf = colors.surf || bg;
+  const surf2 = colors.surf2 || surf;
+  const pri = colors.pri;
+  const ink = colors.ink;
+  const ink2 = colors.ink2 || ink;
+
+  if (!bg || !surf) return {};
+
+  const isLight = lum(bg) >= 0.5;
+  const surfLum = lum(surf);
+  const surf2Lum = lum(surf2);
+  const sameSurface =
+    String(surf).trim().toUpperCase() === String(surf2).trim().toUpperCase();
+
+  let surfaceDim;
+  let surfaceBright;
+  let surfaceContainerLowest;
+  let surfaceContainerLow;
+  let surfaceContainer;
+  let surfaceContainerHigh;
+  let surfaceContainerHighest;
+
+  if (isLight) {
+    const lightAnchor = surfLum >= surf2Lum ? surf : surf2;
+    const darkAnchor = surfLum >= surf2Lum ? surf2 : surf;
+    surfaceBright = mixHex(lightAnchor, "#FFFFFF", 0.35);
+    surfaceContainerLowest = mixHex(lightAnchor, "#FFFFFF", 0.5);
+    if (sameSurface) {
+      surfaceContainerLow = mixHex(lightAnchor, "#000000", 0.02);
+      surfaceContainer = mixHex(lightAnchor, "#000000", 0.04);
+      surfaceContainerHigh = mixHex(lightAnchor, "#000000", 0.07);
+      surfaceContainerHighest = mixHex(darkAnchor, "#000000", 0.1);
+      surfaceDim = mixHex(darkAnchor, "#000000", 0.12);
+    } else {
+      surfaceContainerLow = mixHex(lightAnchor, darkAnchor, 0.18);
+      surfaceContainer = mixHex(lightAnchor, darkAnchor, 0.45);
+      surfaceContainerHigh = mixHex(lightAnchor, darkAnchor, 0.78);
+      surfaceContainerHighest = mixHex(darkAnchor, "#000000", 0.04);
+      surfaceDim = mixHex(darkAnchor, "#000000", 0.08);
+    }
+  } else {
+    const lowAnchor = surfLum <= surf2Lum ? surf : surf2;
+    const highAnchor = surfLum <= surf2Lum ? surf2 : surf;
+    surfaceDim = mixHex(bg, "#000000", 0.15);
+    surfaceContainerLowest = mixHex(bg, "#000000", 0.2);
+    if (sameSurface) {
+      surfaceContainerLow = mixHex(lowAnchor, "#FFFFFF", 0.02);
+      surfaceContainer = mixHex(lowAnchor, "#FFFFFF", 0.05);
+      surfaceContainerHigh = mixHex(lowAnchor, "#FFFFFF", 0.09);
+      surfaceContainerHighest = mixHex(highAnchor, "#FFFFFF", 0.12);
+      surfaceBright = mixHex(highAnchor, "#FFFFFF", 0.16);
+    } else {
+      surfaceContainerLow = mixHex(lowAnchor, highAnchor, 0.12);
+      surfaceContainer = mixHex(lowAnchor, highAnchor, 0.45);
+      surfaceContainerHigh = mixHex(lowAnchor, highAnchor, 0.82);
+      surfaceContainerHighest = mixHex(highAnchor, "#FFFFFF", 0.06);
+      surfaceBright = mixHex(highAnchor, "#FFFFFF", 0.12);
+    }
+  }
+
+  const derived = {
+    surfaceDim,
+    surfaceBright,
+    surfaceContainerLowest,
+    surfaceContainerLow,
+    surfaceContainer,
+    surfaceContainerHigh,
+    surfaceContainerHighest,
+  };
+
+  if (pri) {
+    const priC = mixHex(surf, pri, isLight ? 0.16 : 0.22);
+    derived.priC = priC;
+    derived.onpriC = pickInk(
+      priC,
+      [ink, ink2, "#FFFFFF", "#000000"].filter(Boolean)
+    );
+  }
+
+  if (ink2) {
+    derived.outv = mixHex(surf, ink2, isLight ? 0.35 : 0.32);
+  }
+
+  return derived;
+}
+
+export function resolveCustomThemeColors(customColors, baseColors = {}) {
+  const merged = { ...(baseColors || {}) };
+  if (customColors && typeof customColors === "object") {
+    for (const [key, value] of Object.entries(customColors)) {
+      if (value !== undefined && value !== null) {
+        merged[key] = value;
+      }
+    }
+  }
+  const derived = deriveCustomSurfaceTokens(merged);
+  return { ...merged, ...derived };
+}
+
 export function auditCustomThemeContrast(
   colors,
   fallbackColors = {},
@@ -78,7 +186,15 @@ export function auditCustomThemeContrast(
 ) {
   if (!colors) return [];
 
-  const resolveToken = (key) => colors[key] ?? fallbackColors?.[key];
+  const merged = { ...(fallbackColors || {}) };
+  for (const [key, value] of Object.entries(colors)) {
+    if (value !== undefined && value !== null) {
+      merged[key] = value;
+    }
+  }
+  const derived = deriveCustomSurfaceTokens(merged);
+  const resolveToken = (key) =>
+    colors[key] ?? derived[key] ?? fallbackColors?.[key];
 
   return CUSTOM_THEME_CONTRAST_PAIRS.reduce(
     (warnings, [label, foregroundKey, backgroundKey]) => {

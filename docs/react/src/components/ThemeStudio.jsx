@@ -3,6 +3,7 @@ import { AppContext } from "../context/AppContext.jsx";
 import {
   EDITABLE_THEME_TOKENS,
   auditCustomThemeContrast,
+  resolveCustomThemeColors,
 } from "../theme/customTheme.js";
 import { FAMILIES, PALETTES } from "../theme/palettes.js";
 import { validateThemeJson } from "../theme/themeValidator.js";
@@ -33,8 +34,11 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
   };
   const theme = state?.customTheme;
   const basePaletteColors = PALETTES[state.palette]?.c;
+  const resolvedCustomColors = theme?.colors
+    ? resolveCustomThemeColors(theme.colors, basePaletteColors)
+    : null;
   const contrastWarnings = auditCustomThemeContrast(
-    theme?.colors,
+    resolvedCustomColors,
     basePaletteColors
   );
 
