@@ -671,6 +671,14 @@ export function useAppState() {
       ds.mode === "firstframe" ? "budget" : ds.mode === "budget" ? "singleowner"
       : ds.mode === "singleowner" ? "atomic" : ds.mode === "atomic" ? "defects" : "firstframe" }));
   }, []);
+  // D748: session-recovery sample (mirror 645).
+  // recovering / paused / budget / deadletter / defects.
+  const [sessionRecovery, setSessionRecovery] = useState({ mode: "recovering" });
+  const cycleSessionRecovery = useCallback(() => {
+    setSessionRecovery((sr) => ({ mode:
+      sr.mode === "recovering" ? "paused" : sr.mode === "paused" ? "budget"
+      : sr.mode === "budget" ? "deadletter" : sr.mode === "deadletter" ? "defects" : "recovering" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4701,6 +4709,7 @@ export function useAppState() {
       attemptGate,
       safeMode,
       deferredStaging,
+      sessionRecovery,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5012,6 +5021,7 @@ export function useAppState() {
       cycleAttemptGate,
       cycleSafeMode,
       cycleDeferredStaging,
+      cycleSessionRecovery,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

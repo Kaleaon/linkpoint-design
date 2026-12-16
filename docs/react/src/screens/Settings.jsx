@@ -609,6 +609,21 @@ export default function Settings() {
             "A phantom surface while an attempt is armed, a silent marker-clear failure, crash reports that collide on one fingerprint, and next-launch breadcrumbs pinned on historical exits are defects, not staging."],
         };
 
+  // D748 (mirror 645): session-recovery readout — same copy as vanilla.
+  const srMode = (state.sessionRecovery || {}).mode || "recovering";
+        const SR_COPY = {
+          recovering: ["SESSION RECOVERY \u00b7 RECOVERING, NOT DISCONNECTED",
+            "A dropped circuit enters a named RECOVERING state with its attempt count shown, instead of flashing straight to a disconnected screen; the session the user was in stays visible behind the banner."],
+          paused: ["RECOVERY PAUSED \u00b7 OFFLINE OR BACKGROUNDED",
+            "While the device is offline or the app is backgrounded, recovery defers exactly as it does offline \u2014 no attempts burn against a network that is not there, and the pause reason is named."],
+          budget: ["RECOVERY BUDGET \u00b7 3 / 3 / 2, THEN STOP",
+            "Automatic recovery spends a bounded budget \u2014 three, three, then two attempts across its phases \u2014 and stops when it is spent. A 44pt retry control stays reachable, and on desktop the retry also lives in the Session menu."],
+          deadletter: ["DEAD LETTER \u00b7 WHAT COULD NOT BE DELIVERED",
+            "Messages that cannot be delivered after the budget is spent land in a named dead-letter state the user can inspect, never silently dropped and never resent without being asked."],
+          defects: ["SESSION RECOVERY \u00b7 FOUR DEFECTS NAMED",
+            "A modal that blocks chat while recovery runs, attempts burning while offline, an unbounded retry loop, and undelivered messages vanishing without a dead-letter record are defects, not recovery."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2800,6 +2815,54 @@ export default function Settings() {
               data-deferred-staging-cycle="true"
               aria-label="Show next deferred staging state"
               onClick={() => actions.cycleDeferredStaging()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D748: session-recovery readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              SESSION RECOVERY READOUT
+            </div>
+          </div>
+          <div
+            data-session-recovery={srMode}
+            role="region"
+            aria-label={"Session recovery state: " + SR_COPY[srMode][0] + ". " + SR_COPY[srMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SR_COPY[srMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SR_COPY[srMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Recovery is a named, bounded state — never a silent spinner or an endless loop.
+            </div>
+            <button
+              type="button"
+              data-session-recovery-cycle="true"
+              aria-label="Show next session recovery state"
+              onClick={() => actions.cycleSessionRecovery()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

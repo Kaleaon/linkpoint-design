@@ -8347,3 +8347,71 @@ flag-blocked, live wiring still owed
 — adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.69 Session recovery — recovering is a state, not a spinner (D748)
+
+Source: mirror cycle 645 — the base
+session-recovery coordination contract
+(PR #33) landed on iOS, macOS and
+Linux, with Android and Windows as
+catch-up specs: a RECOVERING state with
+budgets 3/3/2, offline pause,
+dead-letter handling and six localized
+strings; backgrounding defers like
+offline on iOS with a 44pt retry, the
+macOS banner is per-window with a
+Session-menu retry, and the Windows
+form is a non-modal InfoBar. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Offline-first discipline
+applied (skill: offline-first — show
+what is already there, expose retry
+controls, bound the retries; its
+cache/sync machinery set aside).
+
+- **Recovering is named.** A dropped
+  circuit enters RECOVERING with its
+  attempt count shown; the session
+  stays visible behind a non-modal
+  banner instead of being replaced by
+  a disconnected screen.
+- **Pause burns nothing.** Offline and
+  backgrounded defer recovery the same
+  way, with the pause reason named, so
+  no attempt is spent against a
+  network that is not there.
+- **The budget is bounded.** Automatic
+  recovery spends 3, then 3, then 2
+  attempts and stops; retry after that
+  is an explicit, reachable control
+  (44pt, plus the desktop Session
+  menu), never an endless loop.
+- **Undelivered is inspectable.** What
+  cannot be delivered after the budget
+  lands in a named dead-letter state;
+  it is never silently dropped and
+  never resent unasked.
+- **Defects, not patterns.** A modal
+  blocking chat during recovery,
+  attempts burning while offline, an
+  unbounded retry loop, and messages
+  vanishing without a dead-letter
+  record are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells show a
+named RECOVERING state with attempt
+count behind a non-modal banner, pause
+without burning attempts while offline
+or backgrounded, stop at the 3/3/2
+budget with a reachable explicit
+retry, and dead-letter undelivered
+messages inspectably with localized
+copy; re-queue drift. Status at D748:
+iOS/mac/Linux landed, Android/Windows
+catch-up spec-only, live wiring still
+owed — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android
+run.
