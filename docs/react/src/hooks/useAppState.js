@@ -583,6 +583,14 @@ export function useAppState() {
       le.mode === "typed" ? "retranslate" : le.mode === "retranslate" ? "unknown"
       : le.mode === "unknown" ? "critical" : le.mode === "critical" ? "defects" : "typed" }));
   }, []);
+  // D726: release-symbols sample (mirror 634).
+  // readable / gated / noted / partial / defects.
+  const [releaseSymbols, setReleaseSymbols] = useState({ mode: "readable" });
+  const cycleReleaseSymbols = useCallback(() => {
+    setReleaseSymbols((rs) => ({ mode:
+      rs.mode === "readable" ? "gated" : rs.mode === "gated" ? "noted"
+      : rs.mode === "noted" ? "partial" : rs.mode === "partial" ? "defects" : "readable" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4602,6 +4610,7 @@ export function useAppState() {
       profileNotice,
       teleportNotice,
       loginErrorNotice,
+      releaseSymbols,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4902,6 +4911,7 @@ export function useAppState() {
       cycleProfileNotice,
       cycleTeleportNotice,
       cycleLoginErrorNotice,
+      cycleReleaseSymbols,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

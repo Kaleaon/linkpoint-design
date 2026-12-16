@@ -2021,6 +2021,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-login-error-cycle="true" onClick="{{ c.loginErrorNotice.cycle }}" onKeyDown="{{ c.loginErrorNotice.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next login error state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D726: release-symbols readout (mirror 634) -->
+                  <sc-if value="{{ c.releaseSymbols }}" hint-placeholder-val="{{ false }}">
+                    <div data-release-symbols="{{ c.releaseSymbols.mode }}" role="region" aria-label="{{ c.releaseSymbols.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.releaseSymbols.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.releaseSymbols.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.releaseSymbols.note }}</div>
+                      <div data-release-symbols-cycle="true" onClick="{{ c.releaseSymbols.cycle }}" onKeyDown="{{ c.releaseSymbols.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next release symbols state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5638,6 +5647,9 @@ class Component extends DCLogic {
     // D724: login-error sample (mirror 633).
     // Modes: typed / retranslate / unknown / critical / defects.
     loginErrorNotice: { mode: "typed" },
+    // D726: release-symbols sample (mirror 634).
+    // Modes: readable / gated / noted / partial / defects.
+    releaseSymbols: { mode: "readable" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8968,6 +8980,7 @@ class Component extends DCLogic {
         { icon: "id-card", title: "Profile notice", right: "identity-keyed, typed", body: "A profile notice is keyed by the resident's identity, not their display name — two residents who share a name stay distinct, and an empty name reads as Resident, never a bare colon. Formatted strings are templates whose placeholders match in every language.", profileNotice: true },
         { icon: "send", title: "Teleport notice", right: "typed reason, retranslates", body: "A teleport notice carries its reason as typed data, so a language switch re-renders inner reason and wrapper together. Unknown prose shows verbatim; a known code never shows as a raw token.", teleportNotice: true },
         { icon: "lock", title: "Login error", right: "typed code, canonical words", body: "A failed login keeps its error code as typed identity. Known codes render canonical words in the current language — never blank, never the raw token — while unknown detail and any critical suffix show verbatim.", loginErrorNotice: true },
+        { icon: "file-search", title: "Release symbols", right: "crashes stay readable", body: "A release build keeps its symbol names, so a crash report reads as real functions instead of stripped addresses. Platform patches apply only where their platform applies, and partial coverage is said plainly.", releaseSymbols: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -9957,6 +9970,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The code is identity; canonical words render from it, unknown and critical detail stay verbatim.",
           aria: "Login error state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D726 (mirror 634): release symbols, crashes stay readable.
+      releaseSymbols: !c.releaseSymbols ? null : (() => {
+        const mode = (s.releaseSymbols || {}).mode || "readable";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ releaseSymbols: { mode:
+          mode === "readable" ? "gated" : mode === "gated" ? "noted"
+          : mode === "noted" ? "partial" : mode === "partial" ? "defects" : "readable" } });
+        const COPY = {
+          readable: ["RELEASE SYMBOLS · CRASHES STAY READABLE",
+            "A release build keeps its names: no minifying, shrinking, or stripping that turns a crash report into bare addresses. What ships can still be read when it breaks."],
+          gated: ["PLATFORM GATE · ONLY WHERE IT APPLIES",
+            "A platform-specific patch applies only to that platform's slices. An ungated patch that breaks another platform's bundle is not a fix — the gate is part of the change."],
+          noted: ["SYMBOLS NOTE · THE POLICY TRAVELS",
+            "The release carries a plain note of its symbol policy — mapping note, symbols note, rooted registrars — so whoever reads a crash knows what names to expect."],
+          partial: ["PARTIAL COVERAGE · SAID PLAINLY",
+            "When some shells have the policy and others are still spec'd, the readout says which is which. Partial coverage stated honestly beats a blanket claim nobody verified."],
+          defects: ["RELEASE SYMBOLS · STRIPPED NAMES ARE DEFECTS",
+            "Blanket minify or strip opt-offs, dead-code removal eating needed sections, an ungated platform patch, and silently missing symbols are defects. Readability is the release contract."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Names survive the release; gates scope platform patches; partial coverage is named, never implied.",
+          aria: "Release symbols state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

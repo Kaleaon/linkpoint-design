@@ -444,6 +444,21 @@ export default function Settings() {
             "A discarded error code, a known code rendering blank or as its raw token, a trimmed critical suffix, and a hardcoded-text ratchet ceiling left above the actual count are defects. Identity is data; words render from it."],
         };
 
+  // D726 (mirror 634): release-symbols readout — same copy as vanilla.
+  const rsMode = (state.releaseSymbols || {}).mode || "readable";
+  const RS_COPY = {
+          readable: ["RELEASE SYMBOLS · CRASHES STAY READABLE",
+            "A release build keeps its names: no minifying, shrinking, or stripping that turns a crash report into bare addresses. What ships can still be read when it breaks."],
+          gated: ["PLATFORM GATE · ONLY WHERE IT APPLIES",
+            "A platform-specific patch applies only to that platform's slices. An ungated patch that breaks another platform's bundle is not a fix — the gate is part of the change."],
+          noted: ["SYMBOLS NOTE · THE POLICY TRAVELS",
+            "The release carries a plain note of its symbol policy — mapping note, symbols note, rooted registrars — so whoever reads a crash knows what names to expect."],
+          partial: ["PARTIAL COVERAGE · SAID PLAINLY",
+            "When some shells have the policy and others are still spec'd, the readout says which is which. Partial coverage stated honestly beats a blanket claim nobody verified."],
+          defects: ["RELEASE SYMBOLS · STRIPPED NAMES ARE DEFECTS",
+            "Blanket minify or strip opt-offs, dead-code removal eating needed sections, an ungated platform patch, and silently missing symbols are defects. Readability is the release contract."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2044,6 +2059,63 @@ export default function Settings() {
               data-login-error-cycle="true"
               aria-label="Show next login error state"
               onClick={() => actions.cycleLoginErrorNotice()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              RELEASE SYMBOLS READOUT
+            </div>
+          </div>
+          {/* D726: release-symbols readout, cyclable states. */}
+          <div
+            data-release-symbols={rsMode}
+            role="region"
+            aria-label={"Release symbols state: " + RS_COPY[rsMode][0] + ". " + RS_COPY[rsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RS_COPY[rsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RS_COPY[rsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Names survive the release; gates scope platform patches; partial coverage is named, never implied.
+            </div>
+            <button
+              type="button"
+              data-release-symbols-cycle="true"
+              aria-label="Show next release symbols state"
+              onClick={() => actions.cycleReleaseSymbols()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

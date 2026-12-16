@@ -7650,3 +7650,57 @@ live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android
 run.
+
+
+### C.58 Release symbols (D726)
+
+Source: mirror cycle 634 — Android
+no-minify origin (release minify/shrink
+off, publish mapping-note), Linux
+ReleaseSymbolPolicy (no-strip,
+gc-sections bounded, SYMBOLS-NOTE),
+iOS visionOS patch gated on xros slices
+(root-caused XCFramework break) plus
+SwiftLint fix, mac @Observable batch16
+(~33 stores remain) landed; Windows
+release-integrity (no blanket opt-off,
+PDB/rooted registrars) stayed spec'd
+flag-blocked. The readout sits in
+Settings → CONTROLS in both renderers,
+five states, cyclable for review.
+Error-recovery patterns applied (skill:
+error-recovery — graceful degradation
+and partial success stated plainly,
+never hidden behind a blanket claim).
+
+- **Crashes stay readable.** A release
+  build keeps its symbol names; no
+  minify, shrink, or strip turns a crash
+  report into bare addresses.
+- **Gate is part of the change.** A
+  platform patch applies only to that
+  platform's slices; ungated, it breaks
+  another platform's bundle.
+- **Policy travels.** The release carries
+  a plain symbols/mapping note so crash
+  readers know what names to expect.
+- **Partial said plainly.** Shells with
+  the policy and shells still spec'd are
+  named as such, never implied complete.
+- **Defects, not patterns.** Blanket
+  minify/strip opt-offs, dead-code
+  removal eating needed sections, an
+  ungated platform patch, and silently
+  missing symbols are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells keep release names
+readable with gated platform patches and
+a travelling symbols note, partial
+coverage named per shell; re-queue drift.
+Status at D726: Android/Linux/iOS/mac
+landed, Windows spec'd flag-blocked,
+live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android
+run.
