@@ -3,6 +3,8 @@
 // buttons, per-screen sub-segments, the movement pad, worn HUDs, world-view
 // targets and the loading/empty/error copy bank.
 
+import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
+
 export const DEVICES = {
   ios: {
     name: "iPhone 15 Pro",
@@ -293,17 +295,19 @@ export const FMENU = [
 
 export const MORE_HUB_ID = "More";
 
-export const MORE_CATEGORIES = [
-  "World and Assets",
-  "Social and Grid",
-  "System and Account",
-];
+export const MORE_CATEGORIES = [...NAVIGATION_TAXONOMY.moreCategories];
 
 export const MORE_HUB_ENTRY = {
   id: MORE_HUB_ID,
   label: "MORE",
+  navLabel: "MORE",
   tile: "more",
   icon: "layout-grid",
+  description: "Categorized directory of secondary and system workflows",
+  category: "System and Account",
+  tier: "core",
+  desktopMode: "hub",
+  reactComponent: "docs/react/src/screens/MoreHub.jsx",
 };
 
 // Canonical screen registry for all 22 Second Life viewer workflows.
@@ -600,6 +604,9 @@ export const SCREEN_REGISTRY = [
 ];
 
 export const SCREENS = SCREEN_REGISTRY.map((s) => s.id);
+
+// Canonical 23 routes rendered by ScreenBody.jsx (22 SCREEN_REGISTRY screens + MoreHub).
+export const CANONICAL_ROUTES = [...SCREENS, MORE_HUB_ID];
 
 export const MORE_HUB_SCREEN_IDS = SCREEN_REGISTRY.filter(
   (s) => s.inMoreHub

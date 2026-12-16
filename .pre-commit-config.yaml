@@ -41,14 +41,19 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/.*-schema\.v\d+\.json$
+        exclude: ^docs/(.*-schema\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
         name: check-jsonschema (meta-schemas)
-        files: ^docs/.*-schema\.v\d+\.json$
+        files: ^docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)$
         types: [json]
         args: ["--check-metaschema"]
+      - id: check-jsonschema
+        name: check-jsonschema (screen catalog)
+        files: ^docs/screen-catalog\.json$
+        types: [json]
+        args: ["--schemafile", "docs/screen-catalog.schema.json"]
 
   - repo: local
     hooks:

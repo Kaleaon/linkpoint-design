@@ -6,7 +6,7 @@
 
 By establishing a single, coherent reference frame, all client implementations share:
 
-- **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console — 22 screens; see `screen-inventory.md`).
+- **Identical Information Architecture (IA)** and screen hierarchies (Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices, Teleport, Settings, Diagnostics, Login, Outfits, Objects, Parcel, Transactions, Mute List, Search, Cache, Offline Grid, Grid Console, and More — 23 canonical routes, plus 14 registered Android full screens and 22 overlays mapped across 4 reusable overlay archetypes; see `screen-inventory.md`, `screen-catalog.json`, and `navigation-taxonomy.v1.json`).
 - **A semantic token framework** (§2) mapped to Material Design 3 and app-neutral **Ktheme** schemas: colour tokens (§2.1) and geometry/shape tokens (§2.2). Typography and motion are drafted as design tokens in the K19 standard, settled through K23 — the type-scale and motion token tables in the Ktheme contract (`typeScale` / `motion` in `layouts.v1.json`, Ktheme main `0046c2d48`); the per-layout values still live in `layout-variations.json` (`font` / `displayFont` / `motionProfile`); see §2.3.
 - **Interchangeable layout variations** — 14 named variations (§4) over 4 navigation models (TABS, RAIL, SWEEP, TILES) — allowing decoupled navigation paradigms without altering the application state tree or component contract. Colour is orthogonal: any of the 45 palettes (§3–§3.1) applies over any variation (14 × 45 = 630 combinations).
 - **Dynamic Device Scale & Window Chrome Adaptation** across phones, tablets, foldables, and desktop window managers.
@@ -2634,3 +2634,87 @@ of this section as future-surface rules, marked as such._
   are in the window's toolbar, the results list below — v1 keeps the
   port's order inside the window, with Profile opening as a second
   window beside it.
+
+---
+
+## Overlay Archetypes & Cross-Platform Responsive Rules
+
+To avoid duplicating bespoke modal/drawer shells across 22 Android overlays
+while keeping `docs/index.html` lightweight, Linkpoint standardizes interactive
+overlays into **four reusable archetypes** declared in
+`docs/screen-catalog.json` and demonstrated by interactive reference components
+under `docs/react/src/components/`. Every archetype consumes semantic Ktheme
+tokens (`V.bg`, `V.surf`, `V.surf2`, `V.ink`, `V.ink2`, `V.pri`, `V.onpri`,
+`V.outv`, `V.rl`, `V.rp`, `V.rs`) and preserves `>= 44px` touch targets on
+compact viewports (`>= 48dp` on Android).
+
+### 1. World HUD Drawer (`world-hud-drawer`)
+
+- **Reference component:** `docs/react/src/components/WorldHudDrawer.jsx`
+- **Mapped Android overlays (5):** `PhototoolsDrawer.kt`, `PlacesDrawer.kt`,
+  `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`.
+- **Slots:** `header-title`, `live-viewport-peek`, `control-strip`,
+  `preset-footer`.
+- **Dismissal:** Non-blocking; dismisses on backdrop tap, `Escape` key, close
+  button, or downward swipe on phone. No explicit confirmation required.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Half-height bottom sheet (`maxHeight: 55vh`,
+    `width: 100%`) with top drag handle and `scrim: false` so the live 3D
+    viewport remains visible above the drawer.
+  - **Tablet (`600px – 1024px`):** Docked trailing side drawer (`width: 340px`,
+    `maxHeight: 100%`, `scrim: false`) alongside the 3D scene.
+  - **Desktop (`> 1024px`):** Floating non-modal HUD panel (`width: 360px`,
+    `maxHeight: 78vh`, `scrim: false`) anchored over the viewport corner.
+
+### 2. Creative Studio Sheet (`creative-studio-sheet`)
+
+- **Reference component:** `docs/react/src/components/CreativeStudioSheet.jsx`
+- **Mapped Android overlays (6):** `BuildStudioSheet.kt`, `BodyShapeStudio.kt`,
+  `BomLayerManagerTab.kt`, `LslScriptEditorDialog.kt`, `EepEditorDialog.kt`,
+  `CustomThemeStudioSection.kt`.
+- **Slots:** `studio-header`, `mode-tabs`, `inspector-body`, `preview-canvas`,
+  `commit-toolbar`.
+- **Dismissal:** Explicit close or save/apply action required (`backdropTap: false`,
+  `swipeDownOnPhone: false`) to protect unsaved edits; `Escape` triggers close
+  with dirty-state guard.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Full-height modal sheet (`width: 100%`,
+    `maxHeight: 94vh`, `scrim: true`) with sticky commit toolbar.
+  - **Tablet (`600px – 1024px`):** Wide two-column studio sheet
+    (`width: min(720px, 92vw)`, `maxHeight: 88vh`, `scrim: true`).
+  - **Desktop (`> 1024px`):** Resizable floater studio window
+    (`width: min(860px, 90vw)`, `maxHeight: 84vh`, `scrim: false`).
+
+### 3. Commerce Confirmation Modal (`commerce-confirmation-modal`)
+
+- **Reference component:** `docs/react/src/components/CommerceConfirmationModal.jsx`
+- **Mapped Android overlays (4):** `BuyLandModal.kt`, `SellLandModal.kt`,
+  `LindenPaymentModal.kt`, `ObjectBuySheet.kt`.
+- **Slots:** `risk-header`, `item-summary`, `ledger-breakdown`,
+  `confirmation-actions`.
+- **Dismissal:** Strict explicit action (`Cancel` or `Confirm`, `backdropTap: false`,
+  `swipeDownOnPhone: false`); `Escape` cancels without charging L$.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Bottom-anchored or centered modal dialog
+    (`width: calc(100% - 24px)`, `maxHeight: 85vh`, `scrim: true`).
+  - **Tablet (`600px – 1024px`):** Centered confirmation dialog
+    (`width: 440px`, `maxHeight: 80vh`, `scrim: true`).
+  - **Desktop (`> 1024px`):** Centered modal dialog with focus trap
+    (`width: 460px`, `maxHeight: 76vh`, `scrim: true`).
+
+### 4. Content Reader Sheet (`content-reader-sheet`)
+
+- **Reference component:** `docs/react/src/components/ContentReaderSheet.jsx`
+- **Mapped Android overlays (7):** `NotecardViewerSheet.kt`,
+  `TexturePreviewSheet.kt`, `LandmarkDetailSheet.kt`, `ScriptOutputSheet.kt`,
+  `ObjectInspectSheet.kt`, `GroupNoticeReaderSheet.kt`, `ParcelInfoSheet.kt`.
+- **Slots:** `reader-header`, `metadata-bar`, `scrollable-content`,
+  `utility-actions`.
+- **Dismissal:** Backdrop tap, `Escape` key, close button, or phone swipe-down.
+- **Responsive breakpoints:**
+  - **Phone (`< 600px`):** Expandable bottom sheet (`width: 100%`,
+    `maxHeight: 88vh`, `scrim: true`).
+  - **Tablet (`600px – 1024px`):** Trailing detail sheet (`width: 480px`,
+    `maxHeight: 90vh`, `scrim: true`).
+  - **Desktop (`> 1024px`):** Centered reader modal or inspector floater
+    (`width: 560px`, `maxHeight: 82vh`, `scrim: true`).
