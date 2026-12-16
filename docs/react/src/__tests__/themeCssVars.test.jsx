@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import React from "react";
 import { render, act, cleanup } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";

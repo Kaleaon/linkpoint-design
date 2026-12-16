@@ -18,7 +18,7 @@ function ProfileIntegrationHarness({
     actions.setScreen("Profile");
     if (residentName) actions.setChip(residentName);
     if (offlineMode) actions.setLoginMode("offline");
-  }, []);
+  }, [actions, offlineMode, residentName]);
 
   return (
     <div>
