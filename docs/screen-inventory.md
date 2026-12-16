@@ -5,15 +5,19 @@ Written by the Linkpoint-Apple continual loop, Session 8. Resolves the
 and the React port agree exactly; the "20 screens" figure in the README
 and the new-version design doc is stale.
 
-## Canonical list: 22 screens
+## Canonical list: 23 routes (22 screens + More hub)
 
-Source of truth: the mockup's `SCREENS` table, `docs/index.html:1827`:
+Source of truth: `docs/screen-catalog.json` (validated against
+`docs/screen-catalog.schema.json`), the mockup's `SCREENS` table in
+`docs/index.html`, and `docs/react/src/theme/constants.js`
+(`SCREEN_REGISTRY` + `MORE_HUB_ENTRY` / `CANONICAL_ROUTES`):
 
 Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices,
 Teleport, Outfits, Objects, Parcel, Transactions, Mute List, Settings,
-Cache, Diagnostics, Offline Grid, Grid Console, Login, Search.
+Cache, Diagnostics, Offline Grid, Grid Console, Login, Search, **More**
+(`MoreHub.jsx`).
 
-## Mockup ↔ React port: 1:1 (22 ↔ 22)
+## Mockup ↔ React port: 1:1 (23 ↔ 23)
 
 | Mockup screen | React component (`docs/react/src/screens/`) |
 | ------------- | ------------------------------------------- |
@@ -26,6 +30,7 @@ Cache, Diagnostics, Offline Grid, Grid Console, Login, Search.
 | Inventory     | `Inventory.jsx`                             |
 | Login         | `Login.jsx`                                 |
 | Map           | `Map.jsx`                                   |
+| More          | `MoreHub.jsx`                               |
 | Mute List     | `MuteList.jsx`                              |
 | Notices       | `Notices.jsx`                               |
 | Objects       | `Objects.jsx`                               |
@@ -39,6 +44,28 @@ Cache, Diagnostics, Offline Grid, Grid Console, Login, Search.
 | Teleport      | `Teleport.jsx`                              |
 | Transactions  | `Transactions.jsx`                          |
 | 3D View       | `World3D.jsx`                               |
+
+## Android unmodeled full screens & overlay archetypes (`docs/screen-catalog.json`)
+
+To keep `docs/index.html` lightweight while maintaining a single cross-platform
+source of truth, `docs/screen-catalog.json` also registers:
+
+- **14 unmodeled Android full screens**: 11 Android-only `MoreScreen` routes
+  (`GESTURES`, `ASSET_UPLOAD`, `CONTROLS`, `DESTINATIONS`, `SOUND`,
+  `ASSET_BLACKLIST`, `CALENDAR`, `MCP_AGENT`, `HELP_GRID_STATUS`,
+  `REPORT_ABUSE`, `DEVELOPER_SETTINGS`) and 3 standalone screens
+  (`PlanetScreen`, `ContactsScreen`, `RoutinesAndRulesScreen`).
+- **4 reusable overlay archetypes** documented in `docs/DESIGN_LANGUAGE.md`
+  with interactive reference components under `docs/react/src/components/`:
+  - **World HUD Drawer** (`WorldHudDrawer.jsx`) — 5 drawers (`PhototoolsDrawer.kt`, `PlacesDrawer.kt`, `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`)
+  - **Creative Studio Sheet** (`CreativeStudioSheet.jsx`) — 6 studios (`BuildStudioSheet.kt`, `BodyShapeStudio.kt`, `BomLayerManagerTab.kt`, `LslScriptEditorDialog.kt`, `EepEditorDialog.kt`, `CustomThemeStudioSection.kt`)
+  - **Commerce Confirmation Modal** (`CommerceConfirmationModal.jsx`) — 4 modals (`BuyLandModal.kt`, `SellLandModal.kt`, `LindenPaymentModal.kt`, `ObjectBuySheet.kt`)
+  - **Content Reader Sheet** (`ContentReaderSheet.jsx`) — 7 content sheets (`NotecardViewerSheet.kt`, `TexturePreviewSheet.kt`, `LandmarkDetailSheet.kt`, `ScriptOutputSheet.kt`, `ObjectInspectSheet.kt`, `GroupNoticeReaderSheet.kt`, `ParcelInfoSheet.kt`)
+- **Shared navigation taxonomy** (`docs/navigation-taxonomy.v1.json`): governs
+  the 12 wide-rail IDs, 6 compact bottom tabs, 5 compact Metro pivot sections,
+  3 More hub categories (`World and Assets`, `Social and Grid`,
+  `System and Account`), and all 28 combined More hub destinations with
+  explicit platform visibility flags.
 
 ## Where "20" came from
 
