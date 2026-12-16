@@ -1,13 +1,14 @@
 import { useState, useRef, useMemo } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { subView } from "../theme/constants.js";
-import { REGIONS, REGION_META } from "../data/content.js";
+import { REGIONS, REGION_META, checkRegionHealth } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
 
 export default function Map() {
   const { state, actions } = useApp();
@@ -404,6 +405,19 @@ export default function Map() {
               const isSelected = selectedRegion
                 ? selectedRegion === name || selectedRegion.includes(name)
                 : i === 0;
+              const health = checkRegionHealth(name);
+              const statusColor =
+                health.status === "offline"
+                  ? "var(--ktheme-err)"
+                  : health.status === "full"
+                    ? "var(--ktheme-warn, var(--ktheme-err))"
+                    : "var(--ktheme-ok, var(--ktheme-pri))";
+              const statusLabel =
+                health.status === "offline"
+                  ? "OFFLINE"
+                  : health.status === "full"
+                    ? "FULL"
+                    : "ONLINE";
               return (
                 <KInteractive
                   key={name}
@@ -433,20 +447,44 @@ export default function Map() {
                     textAlign: "left",
                   }}
                 >
-                  <span
+                  <div
                     style={{
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.25",
-                        family: "var(--ktheme-font, system-ui, sans-serif)",
-                      }),
-                      color: "var(--ktheme-ink)",
-                      display: "block",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "6px",
                     }}
                   >
-                    {name}
-                  </span>
+                    <span
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.25",
+                          family: "var(--ktheme-font, system-ui, sans-serif)",
+                        }),
+                        color: "var(--ktheme-ink)",
+                        display: "block",
+                      }}
+                    >
+                      {name}
+                    </span>
+                    <span
+                      data-testid={`map-region-status-${name}`}
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: "var(--ktheme-font, system-ui, sans-serif)",
+                        }),
+                        color: statusColor,
+                        letterSpacing: ".08em",
+                      }}
+                    >
+                      {statusLabel}
+                    </span>
+                  </div>
                   <span
                     style={{
                       ...createTypographyStyle({
@@ -637,12 +675,19 @@ export default function Map() {
         </SurfacePanel>
       </SurfacePanel>
 
+      {/* Teleport Error Recovery Sheet */}
+      <TeleportRecoverySheet style={{ margin: "8px 16px 0", flexShrink: 0 }} />
+
       {/* Map Action Footer */}
       <div style={mapFootStyle}>
         <ActionButton
           variant="primary"
           flex={1}
-          onClick={() => actions.teleportToRegion(selectedRegion)}
+          onClick={() =>
+            targetCoords
+              ? actions.teleportToRegion(selectedRegion, targetCoords)
+              : actions.teleportToRegion(selectedRegion)
+          }
           label="Teleport to region"
           style={{
             flexShrink: 0,

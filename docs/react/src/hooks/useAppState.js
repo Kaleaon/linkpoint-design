@@ -21,7 +21,13 @@ import {
   GRIDS,
   getScreenMeta,
 } from "../theme/constants.js";
-import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
+import {
+  CACHE_ROWS,
+  CHAT_REPLIES,
+  DEFAULT_HOME_REGION,
+  INVENTORY_SOURCE,
+  checkRegionHealth,
+} from "../data/content.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -423,6 +429,11 @@ export function useAppState() {
   const [exchangeRate, setExchangeRate] = useState(248.5);
   const [lastSyncedAt, setLastSyncedAt] = useState(() => new Date());
   const [joystickVector, setJoystickVector] = useState({ x: 0, y: 0 });
+  const [currentRegion, setCurrentRegion] = useState(DEFAULT_HOME_REGION);
+  const [homeRegion, setHomeRegionState] = useState(DEFAULT_HOME_REGION);
+  const [teleportError, setTeleportError] = useState(null);
+  const teleportErrorRef = useRef(null);
+  teleportErrorRef.current = teleportError;
 
   // ---- Centralized Recovery State Machine & Async Queries ----------------
   const [recoveryState, setRecoveryState] = useState("idle"); // "idle" | "detecting" | "reconnecting" | "recovered" | "failed"
@@ -918,17 +929,118 @@ export function useAppState() {
     },
     [loginMode, notify]
   );
-  const teleportToRegion = useCallback(
-    (regionName, coords) => {
-      if (loginMode === "offline") {
-        notify("Cannot teleport while offline");
-        return;
-      }
-      notify(`Teleporting to ${regionName || "region"} ${coords || ""}…`);
-      setScreen("Map");
+  const dismissTeleportError = useCallback(() => {
+    setTeleportError(null);
+  }, []);
+
+  const setHomeRegion = useCallback(
+    (name, coords) => {
+      const nextHome = {
+        name: name || currentRegion.name || DEFAULT_HOME_REGION.name,
+        coords: coords || currentRegion.coords || DEFAULT_HOME_REGION.coords,
+      };
+      setHomeRegionState(nextHome);
+      notify(`Home location set to ${nextHome.name} ${nextHome.coords}`);
+      announce(`Home location updated to ${nextHome.name}`);
     },
-    [loginMode, notify]
+    [currentRegion, notify, announce]
   );
+
+  const teleportToRegion = useCallback(
+    (regionName, coords, options = {}) => {
+      const targetName = String(regionName || "region").trim();
+      const attempt = options.retryAttempt || 1;
+
+      if (loginMode === "offline" && !options.isHomeFallback) {
+        const errPayload = {
+          id: Date.now(),
+          code: "CLIENT_OFFLINE",
+          title: "Grid Disconnected",
+          reason:
+            "Cannot teleport while offline. Reconnect to the grid or teleport home.",
+          region: targetName,
+          coords: coords || "<128, 128, 26>",
+          status: "offline",
+          attempt,
+          timestamp: new Date().toISOString(),
+        };
+        setTeleportError(errPayload);
+        addDiagnosticLog(
+          "WARN",
+          "[TELEPORT]",
+          `Teleport to ${targetName} blocked: client offline.`
+        );
+        notify("Cannot teleport while offline");
+        announce(
+          `Teleport failed: cannot teleport to ${targetName} while offline`
+        );
+        return { ok: false, error: errPayload };
+      }
+
+      const health = checkRegionHealth(targetName, coords, options);
+      if (!health.healthy) {
+        const errPayload = {
+          id: Date.now(),
+          code: health.code,
+          title: health.title,
+          reason: health.reason,
+          region: health.region,
+          coords: health.coords,
+          status: health.status,
+          attempt,
+          timestamp: new Date().toISOString(),
+        };
+        setTeleportError(errPayload);
+        addDiagnosticLog(
+          "WARN",
+          "[TELEPORT]",
+          `Pre-check failed for ${health.region} (${health.code}): ${health.reason}`
+        );
+        notify(`Teleport failed: ${health.title} (${health.region})`);
+        announce(`Teleport failed to ${health.region}: ${health.reason}`);
+        return { ok: false, error: errPayload };
+      }
+
+      setTeleportError(null);
+      setCurrentRegion({
+        name: health.region,
+        coords: health.coords,
+      });
+      addDiagnosticLog(
+        "INFO",
+        "[TELEPORT]",
+        `Region pre-check passed for ${health.region} ${health.coords}. Initiating transfer.`
+      );
+      notify(`Teleporting to ${regionName || "region"} ${coords || ""}…`);
+      announce(`Teleporting to ${health.region} ${health.coords}`);
+      setScreen("Map");
+      return { ok: true, region: health.region, coords: health.coords };
+    },
+    [loginMode, addDiagnosticLog, notify, announce]
+  );
+
+  const retryTeleport = useCallback(() => {
+    const err = teleportErrorRef.current;
+    if (!err) return { ok: false };
+    return teleportToRegion(err.region, err.coords, {
+      retryAttempt: (err.attempt || 1) + 1,
+    });
+  }, [teleportToRegion]);
+
+  const teleportHome = useCallback(() => {
+    const home = homeRegion || DEFAULT_HOME_REGION;
+    setTeleportError(null);
+    setCurrentRegion({ name: home.name, coords: home.coords });
+    addDiagnosticLog(
+      "INFO",
+      "[TELEPORT]",
+      `Teleport Home fallback dispatched to ${home.name} ${home.coords}.`
+    );
+    notify(`Teleporting Home to ${home.name} ${home.coords}…`);
+    announce(`Teleporting home to ${home.name}`);
+    setScreen("Map");
+    return { ok: true, region: home.name, coords: home.coords };
+  }, [homeRegion, addDiagnosticLog, notify, announce]);
   const teleportToAvatar = useCallback(
     (avatarName) => {
       if (loginMode === "offline") {
@@ -2257,6 +2369,10 @@ export function useAppState() {
       respondLure,
       sendChat,
       teleportToRegion,
+      retryTeleport,
+      teleportHome,
+      dismissTeleportError,
+      setHomeRegion,
       teleportToAvatar,
       savePreferences,
       saveLandmark,
@@ -2395,6 +2511,10 @@ export function useAppState() {
       respondLure,
       sendChat,
       teleportToRegion,
+      retryTeleport,
+      teleportHome,
+      dismissTeleportError,
+      setHomeRegion,
       teleportToAvatar,
       savePreferences,
       saveLandmark,
@@ -2576,6 +2696,9 @@ export function useAppState() {
       reconnectAttempts,
       nextRetryDelay,
       asyncQueryState,
+      currentRegion,
+      homeRegion,
+      teleportError,
       title,
       screenTitle,
     },
