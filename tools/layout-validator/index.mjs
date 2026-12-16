@@ -82,6 +82,34 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     themeIds: ["cassette-futurism"],
     paletteKeys: ["cassette"],
   },
+  polished: {
+    themeIds: ["liquid-sky", "celestial-sapphire"],
+    paletteKeys: ["liquid_sky", "celestial"],
+  },
+  orbital: {
+    themeIds: ["cyber-ice", "aero-aurora"],
+    paletteKeys: ["cyber_ice", "aero_aurora"],
+  },
+  compact: {
+    themeIds: ["obsidian-copper", "nordic-frost"],
+    paletteKeys: ["obsidian_copper", "frost"],
+  },
+  stargate: {
+    themeIds: ["stargate-destiny"],
+    paletteKeys: ["stargate_destiny"],
+  },
+  winamp: {
+    themeIds: ["winamp-classic"],
+    paletteKeys: ["winamp_classic"],
+  },
+  psp_xmb: {
+    themeIds: ["xmb-wave"],
+    paletteKeys: ["xmb_wave"],
+  },
+  mac_aqua: {
+    themeIds: ["aqua-pinstripe"],
+    paletteKeys: ["aqua_pinstripe"],
+  },
 });
 
 function readTextIfExists(filePath) {
