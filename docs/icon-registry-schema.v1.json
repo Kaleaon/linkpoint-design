@@ -1,0 +1,228 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/icon-registry-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical semantic icon registry schema (v1)",
+  "description": "Schema for docs/icon-registry.v1.json: maps web Lucide icon names used via docs/react/src/components/Icon.jsx to canonical semantic keys, stroke guidance, Android Material ImageVector equivalents, and Android system vector drawables.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "metadata",
+    "defaults",
+    "icons",
+    "androidSystemDrawables"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "Must match this schema's $id."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "version", "source"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["webIconComponent", "androidDrawablesDir"],
+          "properties": {
+            "webIconComponent": { "type": "string", "minLength": 1 },
+            "androidDrawablesDir": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "webSizePx",
+        "androidSizeDp",
+        "minTouchTargetDp",
+        "strokeWidth",
+        "strokeLineCap",
+        "strokeLineJoin"
+      ],
+      "properties": {
+        "webSizePx": { "type": "number", "minimum": 12, "maximum": 48 },
+        "androidSizeDp": { "type": "number", "minimum": 12, "maximum": 48 },
+        "minTouchTargetDp": { "type": "number", "minimum": 48 },
+        "strokeWidth": { "type": "number", "minimum": 1, "maximum": 3 },
+        "strokeLineCap": {
+          "type": "string",
+          "enum": ["round", "butt", "square"]
+        },
+        "strokeLineJoin": {
+          "type": "string",
+          "enum": ["round", "miter", "bevel"]
+        }
+      }
+    },
+    "icons": {
+      "type": "array",
+      "minItems": 84,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "lucide",
+          "lucideComponent",
+          "semanticRole",
+          "usage",
+          "description",
+          "strokeGuidance",
+          "androidMaterial",
+          "androidDrawable"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "description": "Dot-separated canonical semantic icon key (e.g. nav.home, comms.message)."
+          },
+          "lucide": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Kebab-case Lucide icon name passed to Icon.jsx."
+          },
+          "lucideComponent": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "description": "PascalCase lucide-react component name resolved by Icon.jsx."
+          },
+          "semanticRole": {
+            "type": "string",
+            "enum": [
+              "navigation",
+              "action",
+              "communication",
+              "status",
+              "inventory",
+              "world",
+              "avatar",
+              "media",
+              "system",
+              "layout"
+            ]
+          },
+          "usage": {
+            "type": "string",
+            "enum": ["direct", "data"],
+            "description": "'direct' for icons referenced directly via <Icon name=\"...\"> in React components/screens; 'data' for icons referenced dynamically via content/model definitions."
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "strokeGuidance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["defaultStrokeWidth", "opticalSizeDp", "mirrorInRtl"],
+            "properties": {
+              "defaultStrokeWidth": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "opticalSizeDp": {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 48
+              },
+              "mirrorInRtl": { "type": "boolean" }
+            }
+          },
+          "androidMaterial": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "name", "autoMirrored"],
+            "properties": {
+              "family": {
+                "type": "string",
+                "enum": [
+                  "Filled",
+                  "AutoMirrored.Filled",
+                  "Outlined",
+                  "AutoMirrored.Outlined",
+                  "Rounded",
+                  "Sharp"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Za-z0-9]*$"
+              },
+              "autoMirrored": { "type": "boolean" }
+            }
+          },
+          "androidDrawable": {
+            "type": ["string", "null"],
+            "pattern": "^ic_[a-z0-9_]+$"
+          }
+        }
+      }
+    },
+    "androidSystemDrawables": {
+      "type": "array",
+      "minItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resourceName",
+          "fileName",
+          "semanticRole",
+          "viewportDp",
+          "tintRole",
+          "specReference",
+          "description"
+        ],
+        "properties": {
+          "resourceName": {
+            "type": "string",
+            "pattern": "^ic_[a-z0-9_]+$"
+          },
+          "fileName": {
+            "type": "string",
+            "pattern": "^ic_[a-z0-9_]+\\.xml$"
+          },
+          "semanticRole": {
+            "type": "string",
+            "enum": ["brand", "pip", "quick_settings", "shortcut"]
+          },
+          "viewportDp": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          },
+          "tintRole": {
+            "type": "string",
+            "enum": ["palette_roles", "primary", "onSurface", "fixed_white"]
+          },
+          "specReference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

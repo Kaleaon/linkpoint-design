@@ -258,6 +258,18 @@ describe("WCAG 2.2 contrast and status hue hygiene", () => {
     );
   });
 
+  it("exempts decorative outlineVariant hairlines below 3.0:1 per D211 while keeping interactive outline >= 3.0:1", () => {
+    const scheme = makeValidColorScheme({
+      outlineVariant: "#1A1A1A",
+    });
+    const checks = validateWcagContrast(scheme, "test.json");
+    assert.ok(checks.every((c) => c.status === "PASS"));
+    assert.equal(
+      checks.find((c) => c.id === "wcag.ui-contrast.outlineVariant-on-surface"),
+      undefined
+    );
+  });
+
   it("detects status hue collisions between ok, warn, and err", () => {
     const collidingPalette = {
       c: {
@@ -274,6 +286,55 @@ describe("WCAG 2.2 contrast and status hue hygiene", () => {
     );
     assert.equal(
       checks.find((c) => c.id === "status-hue.semantic-triad-distinct").status,
+      "FAIL"
+    );
+  });
+
+  it("enforces >= 4.5:1 status contrast against background, surface, and on* fills", () => {
+    const lowContrastPalette = {
+      c: {
+        bg: "#5FA8A0",
+        surf: "#C3C7CB",
+        ok: "#006400",
+        onok: "#555555",
+        warn: "#7A4D00",
+        onwarn: "#FFFFFF",
+        err: "#A80000",
+        onerr: "#FFFFFF",
+      },
+    };
+    const checks = validateStatusHueHygiene(
+      makeValidColorScheme({
+        background: "#5FA8A0",
+        surface: "#C3C7CB",
+        error: "#A80000",
+        onError: "#FFFFFF",
+      }),
+      lowContrastPalette,
+      "retro-os.json"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.ok-contrast").status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.ok-background-contrast").status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.warn-contrast").status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.warn-background-contrast").status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.err-background-contrast").status,
+      "FAIL"
+    );
+    assert.equal(
+      checks.find((c) => c.id === "status-hue.onok-contrast").status,
       "FAIL"
     );
   });
@@ -839,13 +900,13 @@ describe("CLI, report formatters, and repository integration", () => {
       "swiss",
       "brutalist",
       "skeuomorph",
-      "compact",
-      "mac_aqua",
-      "orbital",
       "polished",
-      "psp_xmb",
+      "orbital",
+      "compact",
       "stargate",
       "winamp",
+      "psp_xmb",
+      "mac_aqua",
     ]) {
       assert.ok(ids.includes(expectedId), `Missing target ${expectedId}`);
     }
@@ -861,6 +922,93 @@ describe("CLI, report formatters, and repository integration", () => {
     const json = JSON.parse(formatJsonReport(report));
     assert.equal(json.schemaVersion, 1);
     assert.equal(json.layouts.length, 21);
+
+    // All 64 catalog palettes must be audited for status hue hygiene with zero failures
+    const catalogStatusChecks = report.global.checks.filter(
+      (c) =>
+        c.category === "status-hue" &&
+        c.source !== "docs/layout-variations.json"
+    );
+    const auditedPaletteSources = new Set(
+      catalogStatusChecks.map((c) => c.source)
+    );
+    assert.equal(auditedPaletteSources.size, 64);
+    assert.deepEqual(
+      catalogStatusChecks.filter((c) => c.status === "FAIL"),
+      []
+    );
+  });
+
+  it("gates generate-theme-catalog.mjs --check on clean and mutated catalogs", () => {
+    const cleanRes = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts/generate-theme-catalog.mjs"), "--check"],
+      { encoding: "utf8" }
+    );
+    assert.equal(cleanRes.status, 0, cleanRes.stderr);
+
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "catalog-gate-"));
+    try {
+      fs.cpSync(path.join(REPO_ROOT, "docs"), path.join(tmpRoot, "docs"), {
+        recursive: true,
+        filter: (src) =>
+          !src.includes("node_modules") && !src.includes("screenshots"),
+      });
+      fs.cpSync(
+        path.join(REPO_ROOT, "scripts"),
+        path.join(tmpRoot, "scripts"),
+        { recursive: true }
+      );
+      fs.cpSync(
+        path.join(REPO_ROOT, "tools/layout-validator"),
+        path.join(tmpRoot, "tools/layout-validator"),
+        { recursive: true }
+      );
+
+      const overlayPath = path.join(
+        tmpRoot,
+        "scripts/theme-catalog-overlay.json"
+      );
+      const originalOverlay = fs.readFileSync(overlayPath, "utf8");
+
+      // Case 1: Inject identical ok/warn hex
+      const collidingOverlay = JSON.parse(originalOverlay);
+      collidingOverlay.palettes[0].extra.warn =
+        collidingOverlay.palettes[0].extra.ok;
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(collidingOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const collisionRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(collisionRes.status, 1);
+      assert.match(collisionRes.stderr, /status-hue\.semantic-triad-distinct/);
+
+      // Case 2: Inject low-contrast status token
+      const lowContrastOverlay = JSON.parse(originalOverlay);
+      lowContrastOverlay.palettes[0].extra.ok = "#777777";
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(lowContrastOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const lowContrastRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(lowContrastRes.status, 1);
+      assert.match(
+        lowContrastRes.stderr,
+        /status-hue\.ok-(background-)?contrast/
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   it("supports --report-only, --json-out, and --layout via CLI subprocess", () => {

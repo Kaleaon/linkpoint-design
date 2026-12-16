@@ -15,6 +15,9 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
+import FormInput from "../components/FormInput.jsx";
+import { getTrashDescendantNames } from "../hooks/useAppState.js";
 
 // Ported from the `isTree` <sc-if> block: search/grid toolbar, recent-items
 // strip, and the folder tree with multi-selection batch action bar support.
@@ -32,6 +35,8 @@ export default function Inventory() {
   const timerRef = useRef(null);
   const isLongPressRef = useRef(false);
   const [viewMode, setViewMode] = useState("list");
+  const [newFolderName, setNewFolderName] = useState("");
+  const [newFolderError, setNewFolderError] = useState("");
   const isGrid = viewMode === "grid";
 
   const isLoading = state?.cond === "loading";
@@ -39,6 +44,8 @@ export default function Inventory() {
   const invToolStyle = {
     flex: "none",
     display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: LK?.gap || "var(--ktheme-gap, 8px)",
     padding: bleed
       ? `0 0 calc(${pad} * 0.65) ${pad}`
@@ -55,6 +62,7 @@ export default function Inventory() {
   };
 
   const curSub = subView(state, "Inventory");
+  const invOpen = state.invOpen || {};
   const rawItems =
     state.invItems ||
     INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({
@@ -64,12 +72,13 @@ export default function Inventory() {
       parent,
       ver,
       tags: tags || [],
+      isFolder: INVENTORY_FOLDERS.includes(name),
     }));
 
   const all = rawItems.map((item) => {
     const { name, icon, depth, parent, ver, tags } = item;
-    const isFolder = INVENTORY_FOLDERS.includes(name);
-    const open = state.invOpen[name] !== false;
+    const isFolder = Boolean(item.isFolder) || INVENTORY_FOLDERS.includes(name);
+    const open = invOpen[name] !== false;
     const isSelected = (state.invSelected || []).includes(name);
     return {
       name,
@@ -85,15 +94,25 @@ export default function Inventory() {
     };
   });
 
+  const nodesByName = new Map(all.map((n) => [n.name, n]));
+  const isNodeVisible = (node) => {
+    if (node.depth === 0) return true;
+    let curParent = node.parent;
+    const visited = new Set([node.name]);
+    while (curParent && !visited.has(curParent)) {
+      if (invOpen[curParent] === false) return false;
+      visited.add(curParent);
+      curParent = nodesByName.get(curParent)?.parent;
+    }
+    return Boolean(node.parent);
+  };
+
   const q = (state.invFilterQuery || "").trim().toLowerCase();
   const baseNodes =
     curSub === "ALL"
       ? q
         ? all
-        : all.filter(
-            (n) =>
-              n.depth === 0 || (n.parent && state.invOpen[n.parent] !== false)
-          )
+        : all.filter(isNodeVisible)
       : all
           .filter((n) => n.tags.includes(curSub.toLowerCase()))
           .map((n) => ({ ...n, depth: 0, isFolder: false, chev: "dot" }));
@@ -138,7 +157,7 @@ export default function Inventory() {
     const normalized = recentLabel.toLowerCase();
     const match = rawItems.find(
       (item) =>
-        !INVENTORY_FOLDERS.includes(item.name) &&
+        !(item.isFolder || INVENTORY_FOLDERS.includes(item.name)) &&
         (item.name.toLowerCase().includes(normalized) ||
           normalized
             .split(/\s+/)
@@ -153,7 +172,42 @@ export default function Inventory() {
   };
 
   const hasSelected = (state.invSelected || []).length > 0;
-  const targetFolders = INVENTORY_FOLDERS.filter((f) => f !== "Inventory");
+  const targetFolders = all
+    .filter((item) => item.isFolder && item.name !== "Inventory")
+    .map((item) => item.name);
+  const trashCount = getTrashDescendantNames(rawItems).size;
+  const showEmptyTrash =
+    curSub === "ALL" &&
+    !isLoading &&
+    (state.invActiveFolder === "Trash" ||
+      (invOpen.Trash !== false && trashCount > 0));
+  const newFolderParent =
+    state.invActiveFolder && state.invActiveFolder !== "Trash"
+      ? state.invActiveFolder
+      : "Inventory";
+
+  const handleOpenNewFolder = () => {
+    setNewFolderName("");
+    setNewFolderError("");
+    actions.invOpenNewFolderModal();
+  };
+
+  const handleCloseNewFolder = () => {
+    setNewFolderName("");
+    setNewFolderError("");
+    actions.invCloseNewFolderModal();
+  };
+
+  const handleCreateFolderSubmit = (e) => {
+    if (e) e.preventDefault();
+    const result = actions.invCreateFolder(newFolderName, newFolderParent);
+    if (result && !result.ok) {
+      setNewFolderError(result.error);
+    } else {
+      setNewFolderName("");
+      setNewFolderError("");
+    }
+  };
 
   return (
     <>
@@ -161,6 +215,7 @@ export default function Inventory() {
         <div
           style={{
             flex: 1,
+            minWidth: 0,
             height: "44px",
             display: "flex",
             alignItems: "center",
@@ -224,6 +279,18 @@ export default function Inventory() {
             </div>
           )}
         </div>
+        <ActionButton
+          label="New folder"
+          onClick={handleOpenNewFolder}
+          style={{
+            padding: `0 calc(${pad} * 0.85)`,
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            letterSpacing: ".08em",
+          }}
+        >
+          <Icon name="folder-plus" size={16} />
+          NEW FOLDER
+        </ActionButton>
         <div
           onClick={actions.toggleInvSelectMode}
           onKeyDown={(e) => {
@@ -675,6 +742,64 @@ export default function Inventory() {
         )}
       </ScreenContainer>
 
+      {showEmptyTrash && (
+        <SurfacePanel
+          accent={V.err || "#FF6C6C"}
+          pad="10px 12px"
+          style={{
+            margin: bleed ? "8px 10px 4px" : "8px 16px 4px",
+            background: V.surf2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              minWidth: 0,
+            }}
+          >
+            <Icon
+              name="trash-2"
+              size={16}
+              style={{ color: V.err || "#FF6C6C", flexShrink: 0 }}
+            />
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.2",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              {trashCount > 0
+                ? `${trashCount} item${trashCount === 1 ? "" : "s"} in Trash`
+                : "Trash is empty"}
+            </span>
+          </div>
+          <ActionButton
+            variant="danger"
+            label="Empty Trash"
+            disabled={trashCount === 0}
+            onClick={actions.invOpenPurgeModal}
+            style={{
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              letterSpacing: ".1em",
+              padding: `0 ${pad}`,
+            }}
+          >
+            <Icon name="trash-2" size={15} /> EMPTY TRASH
+          </ActionButton>
+        </SurfacePanel>
+      )}
+
       {hasSelected && (
         <SurfacePanel
           accent={V.pri}
@@ -873,6 +998,272 @@ export default function Inventory() {
           </div>
         </SurfacePanel>
       )}
+
+      <AccessibleDialogPortal
+        isOpen={Boolean(state.invPurgeModal)}
+        onClose={actions.invClosePurgeModal}
+        role="alertdialog"
+        ariaLabelledby="inv-purge-trash-title"
+        ariaDescribedby="inv-purge-trash-desc"
+      >
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            background: "rgba(0,0,0,0.62)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: pad,
+          }}
+        >
+          <SurfacePanel
+            accent={V.err || "#FF6C6C"}
+            pad="18px 16px"
+            style={{
+              width: "100%",
+              maxWidth: "360px",
+              background: V.surf,
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <Icon
+                name="trash-2"
+                size={18}
+                style={{ color: V.err || "#FF6C6C" }}
+              />
+              <span
+                id="inv-purge-trash-title"
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-medium, 14px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                  letterSpacing: ".1em",
+                }}
+              >
+                EMPTY TRASH?
+              </span>
+            </div>
+            <p
+              id="inv-purge-trash-desc"
+              style={{
+                margin: 0,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.5",
+                  family: t.font,
+                }),
+                color: V.ink2,
+              }}
+            >
+              Permanently delete {trashCount} item{trashCount === 1 ? "" : "s"}{" "}
+              in Trash? System folders will not be affected. This action cannot
+              be undone.
+            </p>
+            <div
+              style={{
+                display: "flex",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                marginTop: "4px",
+              }}
+            >
+              <ActionButton
+                flex={1}
+                label="Cancel purge trash"
+                onClick={actions.invClosePurgeModal}
+                style={{ letterSpacing: ".1em" }}
+              >
+                CANCEL
+              </ActionButton>
+              <ActionButton
+                variant="danger"
+                flex={1}
+                data-primary="true"
+                label="Confirm purge trash"
+                onClick={actions.invPurgeTrash}
+                style={{
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  letterSpacing: ".1em",
+                }}
+              >
+                <Icon name="trash-2" size={15} /> PURGE TRASH
+              </ActionButton>
+            </div>
+          </SurfacePanel>
+        </div>
+      </AccessibleDialogPortal>
+
+      <AccessibleDialogPortal
+        isOpen={Boolean(state.invNewFolderModal)}
+        onClose={handleCloseNewFolder}
+        role="dialog"
+        ariaLabelledby="inv-new-folder-title"
+        ariaDescribedby="inv-new-folder-desc"
+      >
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            background: "rgba(0,0,0,0.62)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: pad,
+          }}
+        >
+          <SurfacePanel
+            accent={V.pri}
+            pad="18px 16px"
+            style={{
+              width: "100%",
+              maxWidth: "360px",
+              background: V.surf,
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <Icon name="folder-plus" size={18} style={{ color: V.pri }} />
+              <span
+                id="inv-new-folder-title"
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-medium, 14px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  color: V.ink,
+                  letterSpacing: ".1em",
+                }}
+              >
+                NEW FOLDER
+              </span>
+            </div>
+            <p
+              id="inv-new-folder-desc"
+              style={{
+                margin: 0,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
+                color: V.ink2,
+              }}
+            >
+              Create a custom folder in <strong>{newFolderParent}</strong>.
+            </p>
+            <form
+              onSubmit={handleCreateFolderSubmit}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <FormInput
+                aria-label="Folder name"
+                placeholder="Enter folder name…"
+                value={newFolderName}
+                data-primary="true"
+                aria-invalid={newFolderError ? "true" : undefined}
+                onChange={(e) => {
+                  setNewFolderName(e.target.value);
+                  if (newFolderError) setNewFolderError("");
+                }}
+                style={{
+                  width: "100%",
+                  boxSizing: "border-box",
+                  height: "44px",
+                  padding: `0 ${pad}`,
+                  border:
+                    "1px solid " +
+                    (newFolderError ? V.err || "#FF6C6C" : V.outv),
+                  borderRadius: V.rs,
+                  background: V.surf2,
+                  color: V.ink,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              />
+              {newFolderError && (
+                <div
+                  role="alert"
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
+                    color: V.err || "#FF6C6C",
+                  }}
+                >
+                  {newFolderError}
+                </div>
+              )}
+              <div
+                style={{
+                  display: "flex",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  marginTop: "2px",
+                }}
+              >
+                <ActionButton
+                  flex={1}
+                  label="Cancel new folder"
+                  onClick={handleCloseNewFolder}
+                  style={{ letterSpacing: ".1em" }}
+                >
+                  CANCEL
+                </ActionButton>
+                <ActionButton
+                  as="button"
+                  type="submit"
+                  variant="primary"
+                  flex={1}
+                  label="Create folder"
+                  style={{
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    letterSpacing: ".1em",
+                  }}
+                >
+                  <Icon name="folder-plus" size={15} /> CREATE FOLDER
+                </ActionButton>
+              </div>
+            </form>
+          </SurfacePanel>
+        </div>
+      </AccessibleDialogPortal>
     </>
   );
 }

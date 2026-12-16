@@ -9,69 +9,7 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
-
-const LANDMARKS_DATA = [
-  {
-    id: "lm-home",
-    name: "Home — Da Boom Loft",
-    region: "Da Boom",
-    coords: "<128, 128, 26>",
-    maturity: "General",
-    category: "Favorites",
-    avatars: 34,
-    notes: "Primary build workshop and parcel landing point",
-    slurl: "secondlife://Da%20Boom/128/128/26",
-    pinned: true,
-  },
-  {
-    id: "lm-hollywood",
-    name: "Bay City — Hollywood Boardwalk",
-    region: "Bay City — Hollywood",
-    coords: "<112, 44, 51>",
-    maturity: "Moderate",
-    category: "Build Sites",
-    avatars: 18,
-    notes: "Urban architectural build jam and coastal tram line",
-    slurl: "secondlife://Bay%20City%20—%20Hollywood/112/44/51",
-    pinned: true,
-  },
-  {
-    id: "lm-ahern",
-    name: "Ahern Historic Welcome Hub",
-    region: "Ahern",
-    coords: "<128, 128, 28>",
-    maturity: "General",
-    category: "Social",
-    avatars: 6,
-    notes: "Historic mainland gateway and social gathering hub",
-    slurl: "secondlife://Ahern/128/128/28",
-    pinned: false,
-  },
-  {
-    id: "lm-sansara",
-    name: "Sansara Alpine Ridge Lookout",
-    region: "Sansara Ridge",
-    coords: "<64, 180, 42>",
-    maturity: "General",
-    category: "Nature",
-    avatars: 0,
-    notes: "Mountain trails, flight testing, and high vista overlook",
-    slurl: "secondlife://Sansara%20Ridge/64/180/42",
-    pinned: false,
-  },
-  {
-    id: "lm-aqua",
-    name: "Aqua Marina Coral Reef",
-    region: "Aqua Marina",
-    coords: "<200, 210, 15>",
-    maturity: "Moderate",
-    category: "Clubs",
-    avatars: 12,
-    notes: "Underwater dance club, live DJs, and ambient marine life",
-    slurl: "secondlife://Aqua%20Marina/200/210/15",
-    pinned: false,
-  },
-];
+import { LANDMARKS_DATA } from "../data/content.js";
 
 const TELEPORT_HISTORY = [
   {
@@ -116,7 +54,10 @@ export default function Teleport() {
   const [slurlInput, setSlurlInput] = useState("");
   const [category, setCategory] = useState("ALL");
   const [history, setHistory] = useState(TELEPORT_HISTORY);
-  const [landmarks, setLandmarks] = useState(LANDMARKS_DATA);
+  const [localLandmarks, setLocalLandmarks] = useState(LANDMARKS_DATA);
+  const landmarks = Array.isArray(state?.landmarks)
+    ? state.landmarks
+    : localLandmarks;
   const [keypadConfig, setKeypadConfig] = useState(null);
 
   const handleSlurlTeleport = (e) => {
@@ -154,9 +95,13 @@ export default function Teleport() {
   };
 
   const togglePin = (lmId) => {
-    setLandmarks((prev) =>
-      prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
-    );
+    if (actions?.toggleLandmarkPin) {
+      actions.toggleLandmarkPin(lmId);
+    } else {
+      setLocalLandmarks((prev) =>
+        prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
+      );
+    }
   };
 
   const categories = [

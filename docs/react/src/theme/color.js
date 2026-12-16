@@ -80,3 +80,148 @@ export function hexToRgba(hex, alpha = 1) {
   const b = parseInt(x.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
+
+export function hexToRgb(hex) {
+  if (typeof hex !== "string") return null;
+  const m = hex.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return null;
+  let x = m[1];
+  if (x.length === 3) {
+    x = x[0] + x[0] + x[1] + x[1] + x[2] + x[2];
+  }
+  return {
+    r: parseInt(x.slice(0, 2), 16),
+    g: parseInt(x.slice(2, 4), 16),
+    b: parseInt(x.slice(4, 6), 16),
+  };
+}
+
+export function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const delta = max - min;
+  const l = (max + min) / 2;
+
+  if (delta === 0) {
+    return { h: 0, s: 0, l };
+  }
+
+  const s = delta / (1 - Math.abs(2 * l - 1));
+  let h;
+  if (max === rn) {
+    h = ((gn - bn) / delta) % 6;
+  } else if (max === gn) {
+    h = (bn - rn) / delta + 2;
+  } else {
+    h = (rn - gn) / delta + 4;
+  }
+  h *= 60;
+  if (h < 0) h += 360;
+  return { h, s, l };
+}
+
+export function hslToHex(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r1 = 0,
+    g1 = 0,
+    b1 = 0;
+  if (h < 60) {
+    r1 = c;
+    g1 = x;
+  } else if (h < 120) {
+    r1 = x;
+    g1 = c;
+  } else if (h < 180) {
+    g1 = c;
+    b1 = x;
+  } else if (h < 240) {
+    g1 = x;
+    b1 = c;
+  } else if (h < 300) {
+    r1 = x;
+    b1 = c;
+  } else {
+    r1 = c;
+    b1 = x;
+  }
+  const toHex = (v) =>
+    Math.max(0, Math.min(255, Math.round((v + m) * 255)))
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+  return `#${toHex(r1)}${toHex(g1)}${toHex(b1)}`;
+}
+
+/**
+ * Adjusts a hex color's HSL lightness (preserving its authored hue and saturation)
+ * until it meets `threshold` WCAG contrast against all provided surfaces, without
+ * collapsing to pure `#FFFFFF` or `#000000`.
+ */
+export function ensureHuePreservingContrast(color, surfaces, threshold = 4.5) {
+  const validSurfaces = (
+    Array.isArray(surfaces) ? surfaces : [surfaces]
+  ).filter(Boolean);
+  if (!color || validSurfaces.length === 0) return color;
+
+  const minRatioFor = (hex) =>
+    Math.min(...validSurfaces.map((s) => ratio(hex, s)));
+
+  if (minRatioFor(color) >= threshold) return color;
+
+  const rgb = hexToRgb(color);
+  if (!rgb) return color;
+  const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+  const MIN_L = 0.04;
+  const MAX_L = 0.96;
+
+  // Search lighter direction [l, MAX_L] for minimal lightness increase
+  let lighterCandidate = null;
+  const maxHex = hslToHex(h, s, MAX_L);
+  if (minRatioFor(maxHex) >= threshold) {
+    let lo = Math.min(l, MAX_L);
+    let hi = MAX_L;
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      if (minRatioFor(hslToHex(h, s, mid)) >= threshold) {
+        hi = mid;
+      } else {
+        lo = mid;
+      }
+    }
+    lighterCandidate = { hex: hslToHex(h, s, hi), dist: Math.abs(hi - l) };
+  }
+
+  // Search darker direction [MIN_L, l] for minimal lightness decrease
+  let darkerCandidate = null;
+  const minHex = hslToHex(h, s, MIN_L);
+  if (minRatioFor(minHex) >= threshold) {
+    let lo = MIN_L;
+    let hi = Math.max(l, MIN_L);
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      if (minRatioFor(hslToHex(h, s, mid)) >= threshold) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    darkerCandidate = { hex: hslToHex(h, s, lo), dist: Math.abs(lo - l) };
+  }
+
+  if (lighterCandidate && darkerCandidate) {
+    return lighterCandidate.dist <= darkerCandidate.dist
+      ? lighterCandidate.hex
+      : darkerCandidate.hex;
+  }
+  if (lighterCandidate) return lighterCandidate.hex;
+  if (darkerCandidate) return darkerCandidate.hex;
+
+  // Fallback if neither extreme reaches threshold (still preserves hue, never pure #FFF/#000)
+  return minRatioFor(maxHex) >= minRatioFor(minHex) ? maxHex : minHex;
+}

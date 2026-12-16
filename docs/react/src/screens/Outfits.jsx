@@ -422,7 +422,10 @@ export default function Outfits() {
                     <Icon
                       name={item.icon}
                       size={18}
-                      style={{ color: item.hud ? V.sec : V.pri, flex: "none" }}
+                      style={{
+                        color: item.hud ? V.secText : V.pri,
+                        flex: "none",
+                      }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div

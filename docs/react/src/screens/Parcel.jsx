@@ -16,10 +16,31 @@ export default function Parcel() {
   const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Parcel") || "GENERAL";
 
-  const [streamPlaying, setStreamPlaying] = useState(false);
-  const [streamUrl, setStreamUrl] = useState(
+  const parcelAudio = state.parcelAudio || {};
+  const [localStreamPlaying, setLocalStreamPlaying] = useState(false);
+  const [localStreamUrl, setLocalStreamUrl] = useState(
     "http://stream.sl-radio.net:8000/live"
   );
+  const streamUrl =
+    parcelAudio.url !== undefined ? parcelAudio.url : localStreamUrl;
+  const streamPlaying =
+    parcelAudio.status !== undefined
+      ? parcelAudio.status === "playing" || parcelAudio.status === "loading"
+      : localStreamPlaying;
+  const setStreamUrl = (nextUrl) => {
+    if (typeof actions.setParcelAudioUrl === "function") {
+      actions.setParcelAudioUrl(nextUrl);
+    } else {
+      setLocalStreamUrl(nextUrl);
+    }
+  };
+  const setStreamPlaying = (nextPlaying) => {
+    if (typeof actions.setParcelAudioStatus === "function") {
+      actions.setParcelAudioStatus(nextPlaying ? "playing" : "stopped", null);
+    } else {
+      setLocalStreamPlaying(nextPlaying);
+    }
+  };
   const [mediaUrl, setMediaUrl] = useState(
     "https://bay-city-builds.example/board"
   );
