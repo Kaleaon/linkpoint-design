@@ -459,6 +459,21 @@ export default function Settings() {
             "Blanket minify or strip opt-offs, dead-code removal eating needed sections, an ungated platform patch, and silently missing symbols are defects. Readability is the release contract."],
         };
 
+  // D728 (mirror 635): test-environment readout — same copy as vanilla.
+  const teMode = (state.testEnvironment || {}).mode || "named";
+  const TE_COPY = {
+          named: ["TEST ENVIRONMENT · TESTED ARCH IS BUILT ARCH",
+            "The architecture under test is named explicitly and matches what was built — never an unset provider silently testing something else. What passed is what ships."],
+          fresh: ["FRESH INSTALL · NO CACHED IMAGE",
+            "Test images install fresh each run. Only hash-verified immutable downloads may be cached — never an install directory or a restored system image — and fresh-install metadata is verified before the run counts."],
+          plural: ["PLURAL STRINGS · THE NUMBER CARRIES ITS SPECIFIER",
+            "A plural string carries its numerical specifier (%lld), so the count renders in every language. A bare {count} group that drops the number is not a translation, it is a defect."],
+          partial: ["PARTIAL COVERAGE · SAID PLAINLY",
+            "Linux landed the environment policy and its first workflow, Android is the verified origin, Windows is still spec'd, and the Apple shells took their own fixes. Which shell has what is named, never implied."],
+          defects: ["TEST ENVIRONMENT · UNVERIFIED RUNS ARE DEFECTS",
+            "An unset architecture provider, a cache-restored system image, a swallowed stale-removal failure, and a {count} plural group are defects. A green run on an unnamed environment proves nothing."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2116,6 +2131,63 @@ export default function Settings() {
               data-release-symbols-cycle="true"
               aria-label="Show next release symbols state"
               onClick={() => actions.cycleReleaseSymbols()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              TEST ENVIRONMENT READOUT
+            </div>
+          </div>
+          {/* D728: test-environment readout, cyclable states. */}
+          <div
+            data-test-environment={teMode}
+            role="region"
+            aria-label={"Test environment state: " + TE_COPY[teMode][0] + ". " + TE_COPY[teMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TE_COPY[teMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TE_COPY[teMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Tested arch equals built arch; cache holds only verified downloads; plurals carry their number.
+            </div>
+            <button
+              type="button"
+              data-test-environment-cycle="true"
+              aria-label="Show next test environment state"
+              onClick={() => actions.cycleTestEnvironment()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

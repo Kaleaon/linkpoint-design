@@ -7704,3 +7704,59 @@ live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android
 run.
+
+
+### C.59 Test environment (D728)
+
+Source: mirror cycle 635 — Android
+CI-only origin (explicit testedAbi,
+fresh GMD install, no cached image),
+Linux CiTestEnvironmentPolicy plus its
+first CI workflow landed, iOS plural
+{count}→%lld catalog fix and mac
+@Observable batch17 landed; Windows
+ci635 explicit-arch/no-install-cache
+stayed spec'd flag-blocked. The readout
+sits in Settings → CONTROLS in both
+renderers, five states, cyclable for
+review. Cache discipline applied
+(skill: gitlab-ci-artifacts-caching —
+cache is best-effort speed, never a
+guaranteed input; key it on verified
+content, not on install state).
+
+- **Tested arch is built arch.** The
+  architecture under test is named
+  explicitly; an unset provider silently
+  testing something else voids the run.
+- **Fresh install, no cached image.**
+  Only hash-verified immutable downloads
+  may be cached — never an install
+  directory or restored system image —
+  and fresh-install metadata is verified.
+- **Plurals carry their number.** A
+  plural string carries its numerical
+  specifier (%lld); a bare {count} group
+  that drops the count is a defect.
+- **Partial said plainly.** Shells with
+  the policy and shells still spec'd are
+  named as such, never implied complete.
+- **Defects, not patterns.** An unset
+  arch provider, a cache-restored system
+  image, a swallowed stale-removal
+  failure, and a {count} plural group
+  are defects; a green run on an unnamed
+  environment proves nothing.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells name tested arch ==
+built arch, cache only hash-verified
+immutable downloads, verify fresh-install
+metadata, and carry plural specifiers;
+re-queue drift. Status at D728:
+Android origin verified, Linux/iOS/mac
+landed, Windows spec'd flag-blocked,
+live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android
+run.

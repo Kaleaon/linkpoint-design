@@ -591,6 +591,14 @@ export function useAppState() {
       rs.mode === "readable" ? "gated" : rs.mode === "gated" ? "noted"
       : rs.mode === "noted" ? "partial" : rs.mode === "partial" ? "defects" : "readable" }));
   }, []);
+  // D728: test-environment sample (mirror 635).
+  // named / fresh / plural / partial / defects.
+  const [testEnvironment, setTestEnvironment] = useState({ mode: "named" });
+  const cycleTestEnvironment = useCallback(() => {
+    setTestEnvironment((te) => ({ mode:
+      te.mode === "named" ? "fresh" : te.mode === "fresh" ? "plural"
+      : te.mode === "plural" ? "partial" : te.mode === "partial" ? "defects" : "named" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4611,6 +4619,7 @@ export function useAppState() {
       teleportNotice,
       loginErrorNotice,
       releaseSymbols,
+      testEnvironment,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4912,6 +4921,7 @@ export function useAppState() {
       cycleTeleportNotice,
       cycleLoginErrorNotice,
       cycleReleaseSymbols,
+      cycleTestEnvironment,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
