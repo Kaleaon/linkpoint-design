@@ -551,8 +551,8 @@ async function runTestSuite() {
     const retroSurfaceChecks = [
       [
         "BottomTabs",
-        indexHtml.includes("const retroTabKey = isRetroOs") &&
-          indexHtml.includes("const retroTabOn ="),
+        indexHtml.includes("bottomTabBarStyle(V, LK, s.layout)") &&
+          indexHtml.includes("bottomTabItemStyle(V, LK,"),
       ],
       [
         "Header",
@@ -624,6 +624,8 @@ async function runTestSuite() {
       "screen-catalog.json",
       "screen-catalog.schema.json",
       "navigation-taxonomy.v1.json",
+      "icon-registry.v1.json",
+      "skin-contracts.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)

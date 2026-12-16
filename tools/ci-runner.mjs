@@ -6,8 +6,18 @@ import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
+import { hexToRgb, lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
+import { validateBrandSkinContracts } from "./contracts-validator.mjs";
+
+const NON_PALETTE_CONTRACT_JSONS = new Set([
+  "layout-variations.json",
+  "icon-registry.v1.json",
+  "skin-contracts.v1.json",
+  "screen-catalog.json",
+  "screen-catalog.schema.json",
+  "navigation-taxonomy.v1.json",
+]);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -244,9 +254,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -797,9 +810,7 @@ async function verifyDesignPaletteCatalogParity() {
       (f) =>
         f.endsWith(".json") &&
         !f.includes("schema") &&
-        f !== "layout-variations.json" &&
-        f !== "screen-catalog.json" &&
-        f !== "navigation-taxonomy.v1.json"
+        !NON_PALETTE_CONTRACT_JSONS.has(f)
     )
     .sort();
 
@@ -1179,10 +1190,8 @@ async function taskSchemaValidation() {
           .filter(
             (f) =>
               f.endsWith(".json") &&
-              f !== "layout-variations.json" &&
-              f !== "screen-catalog.json" &&
-              f !== "screen-catalog.schema.json" &&
-              f !== "navigation-taxonomy.v1.json"
+              !f.includes("schema") &&
+              !NON_PALETTE_CONTRACT_JSONS.has(f)
           )
           .sort()
           .map((f) => path.join("docs", f));
@@ -1248,6 +1257,23 @@ async function taskSchemaValidation() {
   } else {
     log(
       `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.sharedLayouts} shared layouts (monotonic densityProfile parity confirmed).`,
+      "success"
+    );
+  }
+
+  log(
+    "Validating canonical icon registry (icon-registry.v1.json) and skin/shader contracts (skin-contracts.v1.json)...",
+    "info"
+  );
+  const contractsResult = validateBrandSkinContracts(targetDir);
+  if (!contractsResult.valid) {
+    for (const err of contractsResult.errors) {
+      log(err, "error");
+    }
+    ok = false;
+  } else {
+    log(
+      `Brand/icon/skin contracts verified: ${contractsResult.icons.counts.totalIcons} icons (${contractsResult.icons.counts.directReactIcons} direct React), ${contractsResult.icons.counts.androidDrawables} Android drawables, ${contractsResult.skins.counts.shaders} AGSL shaders, ${contractsResult.skins.counts.navChrome} NavChrome, ${contractsResult.skins.counts.chromeEnumValues} chrome enums.`,
       "success"
     );
   }
@@ -1322,7 +1348,7 @@ async function taskPaletteCheck() {
       for (const [key, p] of Object.entries(PALETTES)) {
         const c = p.c;
         const bgSurfaces = [c.bg, c.surf, c.surf2].filter(Boolean);
-        const textTokens = { ink2: c.ink2, sec2: c.sec2, sec: c.sec };
+        const textTokens = { ink2: c.ink2, sec2: c.sec2 };
 
         for (const [tName, tVal] of Object.entries(textTokens)) {
           if (!tVal) continue;
@@ -1343,23 +1369,25 @@ async function taskPaletteCheck() {
           }
         }
 
-        if (c.outv) {
-          for (const bgVal of bgSurfaces) {
-            totalAudited++;
-            const r = getContrastRatio(c.outv, bgVal);
-            if (r !== null && r < 3.0) {
-              totalErrors++;
-              log(
-                `Palette "${key}" (${p.name}): outline token "outv" (${
-                  c.outv
-                }) vs surface (${bgVal}) contrast is ${r.toFixed(
-                  2
-                )}:1 (required >= 3.0:1)`,
-                "error"
-              );
-            }
+        if (c.onsec && c.sec) {
+          totalAudited++;
+          const r = getContrastRatio(c.onsec, c.sec);
+          if (r !== null && r < 4.5) {
+            totalErrors++;
+            log(
+              `Palette "${key}" (${
+                p.name
+              }): secondary fill text "onsec" (${c.onsec}) vs "sec" (${c.sec}) contrast is ${r.toFixed(
+                2
+              )}:1 (required >= 4.5:1)`,
+              "error"
+            );
           }
         }
+
+        // Per D211 (docs/DESIGN_LANGUAGE.md §2.1), decorative `outv`
+        // (`outlineVariant`) hairlines, 1px borders, and divider rules are
+        // exempt from the 3.0:1 non-text contrast bar.
       }
     } catch (err) {
       log(`Error evaluating palettes.js: ${err.message}`, "error");
@@ -1476,9 +1504,7 @@ async function taskPaletteCheck() {
           (f) =>
             f.endsWith(".json") &&
             !f.includes("schema") &&
-            f !== "layout-variations.json" &&
-            f !== "screen-catalog.json" &&
-            f !== "navigation-taxonomy.v1.json"
+            !NON_PALETTE_CONTRACT_JSONS.has(f)
         )
         .sort();
 

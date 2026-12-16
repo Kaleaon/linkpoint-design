@@ -764,11 +764,6 @@ export const setSub = (actions, scr, label) => {
     return actions.setScreen(label === "CACHE" ? "Cache" : "Settings");
   return actions.setTab(scr, label);
 };
-// A card tagged `sub` belongs to those sub-views only; an untagged card shows
-// under all of them. Section headings carry the tag too, so a heading never
-// outlives the rows beneath it.
-export const inSub = (c, curSub) =>
-  !c.sub || (Array.isArray(c.sub) ? c.sub.includes(curSub) : c.sub === curSub);
 
 // Movement pad: turning is drag-to-look, so the pad is a cross with a camera-mode centre.
 export const CPAD = [

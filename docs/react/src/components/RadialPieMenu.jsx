@@ -1,10 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import Icon from "./Icon.jsx";
+import KInteractive from "./KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
-const PIE_SLICES = [
+export const RADIAL_PIE_GEOMETRY = {
+  outerRadius: 108,
+  innerRadius: 46,
+  safeMargin: 115,
+};
+
+export const PIE_SLICES = [
   { id: "touch", label: "TOUCH", angle: -90, icon: "hand" },
   { id: "pay", label: "PAY", angle: -45, icon: "banknote" },
   { id: "profile", label: "PROFILE", angle: 0, icon: "user" },
@@ -15,16 +22,52 @@ const PIE_SLICES = [
   { id: "sit", label: "SIT", angle: -135, icon: "armchair" },
 ];
 
+function resolveDisabledMap(target, disabledSlices, rlvRestricted) {
+  const map = {};
+  if (target?.type === "avatar") {
+    map.take = "Unavailable for avatars";
+    map.sit = "Unavailable for avatars";
+  }
+  if (rlvRestricted) {
+    map.touch = "Restricted by RLVa";
+    map.sit = "Restricted by RLVa";
+    map.take = "Restricted by RLVa";
+  }
+  if (Array.isArray(disabledSlices)) {
+    for (const id of disabledSlices) {
+      map[id] = "Disabled";
+    }
+  } else if (disabledSlices instanceof Set) {
+    for (const id of disabledSlices) {
+      map[id] = "Disabled";
+    }
+  } else if (disabledSlices && typeof disabledSlices === "object") {
+    for (const [id, reason] of Object.entries(disabledSlices)) {
+      if (reason) map[id] = typeof reason === "string" ? reason : "Disabled";
+    }
+  }
+  return map;
+}
+
 export default function RadialPieMenu({
   target = { name: "Sunset Lamp v3", type: "object" },
   x = 200,
   y = 200,
+  bounds = null,
+  disabledSlices = null,
+  rlvRestricted = false,
   onSelect = () => {},
+  onMoreActions = null,
   onClose = () => {},
 }) {
   const { V, t, ink } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  const disabledMap = useMemo(
+    () => resolveDisabledMap(target, disabledSlices, rlvRestricted),
+    [target, disabledSlices, rlvRestricted]
+  );
 
   // Keyboard navigation
   useEffect(() => {
@@ -47,7 +90,10 @@ export default function RadialPieMenu({
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (hoveredIdx !== null) {
-          onSelect(PIE_SLICES[hoveredIdx].id, target);
+          const slice = PIE_SLICES[hoveredIdx];
+          if (!disabledMap[slice.id]) {
+            onSelect(slice.id, target);
+          }
         } else {
           onClose();
         }
@@ -55,12 +101,22 @@ export default function RadialPieMenu({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [hoveredIdx, onSelect, onClose, target]);
+  }, [hoveredIdx, disabledMap, onSelect, onClose, target]);
 
-  const outerR = 105;
-  const innerR = 38;
-  const size = (outerR + 10) * 2;
+  const outerR = RADIAL_PIE_GEOMETRY.outerRadius;
+  const innerR = RADIAL_PIE_GEOMETRY.innerRadius;
+  const safeMargin = RADIAL_PIE_GEOMETRY.safeMargin;
+  const size = (outerR + 7) * 2;
   const center = size / 2;
+
+  const clampedX =
+    bounds && bounds.width >= safeMargin * 2
+      ? Math.max(safeMargin, Math.min(bounds.width - safeMargin, x))
+      : x;
+  const clampedY =
+    bounds && bounds.height >= safeMargin * 2
+      ? Math.max(safeMargin, Math.min(bounds.height - safeMargin, y))
+      : y;
 
   // Compute SVG wedge path for 45-degree slice
   const getSlicePath = (midAngle) => {
@@ -83,6 +139,7 @@ export default function RadialPieMenu({
 
   return (
     <div
+      data-testid="radial-pie-backdrop"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
@@ -96,165 +153,244 @@ export default function RadialPieMenu({
       }}
     >
       <div
+        data-testid="radial-pie-menu"
+        data-outer-radius={outerR}
+        data-inner-radius={innerR}
+        data-safe-margin={safeMargin}
         onClick={(e) => e.stopPropagation()}
         style={{
           position: "absolute",
-          left: `${x}px`,
-          top: `${y}px`,
+          left: `${clampedX}px`,
+          top: `${clampedY}px`,
           transform: "translate(-50%, -50%)",
           width: `${size}px`,
-          height: `${size}px`,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
           userSelect: "none",
         }}
       >
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
+        <div
           style={{
-            overflow: "visible",
-            filter: "drop-shadow(0 12px 32px rgba(0,0,0,0.6))",
+            position: "relative",
+            width: `${size}px`,
+            height: `${size}px`,
           }}
         >
-          {PIE_SLICES.map((slice, i) => {
-            const isHovered = hoveredIdx === i;
-            const midRad = (slice.angle * Math.PI) / 180;
-            const labelR = (innerR + outerR) / 2;
-            const lx = center + labelR * Math.cos(midRad);
-            const ly = center + labelR * Math.sin(midRad);
-            const path = getSlicePath(slice.angle);
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            style={{
+              overflow: "visible",
+              filter: "drop-shadow(0 12px 32px rgba(0,0,0,0.6))",
+            }}
+          >
+            {PIE_SLICES.map((slice, i) => {
+              const disabledReason = disabledMap[slice.id];
+              const isDisabled = Boolean(disabledReason);
+              const isHovered = !isDisabled && hoveredIdx === i;
+              const midRad = (slice.angle * Math.PI) / 180;
+              const labelR = (innerR + outerR) / 2;
+              const lx = center + labelR * Math.cos(midRad);
+              const ly = center + labelR * Math.sin(midRad);
+              const path = getSlicePath(slice.angle);
 
-            return (
-              <g
-                key={slice.id}
-                onMouseEnter={() => setHoveredIdx(i)}
-                onMouseLeave={() =>
-                  setHoveredIdx((cur) => (cur === i ? null : cur))
-                }
-                onClick={() => onSelect(slice.id, target)}
-                role="button"
-                tabIndex={0}
-                aria-label={slice.label}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelect(slice.id, target);
-                  }
-                }}
-                style={{ cursor: "pointer" }}
-              >
-                <path
-                  d={path}
-                  fill={isHovered ? V.pri : V.surf}
-                  stroke={isHovered ? V.pri : V.outv}
-                  strokeWidth="1.5"
-                  style={{
-                    transition: reducedMotion
-                      ? "none"
-                      : "fill .12s ease, stroke .12s ease",
+              return (
+                <g
+                  key={slice.id}
+                  data-testid={`radial-slice-${slice.id}`}
+                  data-disabled={isDisabled ? "true" : "false"}
+                  onMouseEnter={() => {
+                    if (!isDisabled) setHoveredIdx(i);
                   }}
-                />
-                <text
-                  x={lx}
-                  y={ly + 3}
-                  textAnchor="middle"
-                  fontFamily={t.dfont}
-                  fontSize="9px"
-                  fontWeight="700"
-                  letterSpacing="0.1em"
-                  fill={isHovered ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink}
-                  style={{ pointerEvents: "none" }}
+                  onMouseLeave={() =>
+                    setHoveredIdx((cur) => (cur === i ? null : cur))
+                  }
+                  onClick={() => {
+                    if (!isDisabled) onSelect(slice.id, target);
+                  }}
+                  role="button"
+                  tabIndex={isDisabled ? -1 : 0}
+                  aria-label={slice.label}
+                  aria-disabled={isDisabled ? "true" : undefined}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (!isDisabled) onSelect(slice.id, target);
+                    }
+                  }}
+                  style={{
+                    cursor: isDisabled ? "not-allowed" : "pointer",
+                    opacity: isDisabled ? 0.42 : 1,
+                  }}
                 >
-                  {slice.label}
-                </text>
-              </g>
-            );
-          })}
+                  <path
+                    d={path}
+                    fill={
+                      isDisabled
+                        ? V.surf2 || V.surf
+                        : isHovered
+                          ? V.pri
+                          : V.surf
+                    }
+                    stroke={isHovered ? V.pri : V.outv}
+                    strokeWidth="1.5"
+                    style={{
+                      transition: reducedMotion
+                        ? "none"
+                        : "fill .12s ease, stroke .12s ease",
+                    }}
+                  />
+                  <text
+                    x={lx}
+                    y={ly + 3}
+                    textAnchor="middle"
+                    fontFamily={t.dfont}
+                    fontSize="9px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    fill={
+                      isDisabled
+                        ? V.ink2
+                        : isHovered
+                          ? ink(V.pri, [V.bg, V.onpri, V.ink])
+                          : V.ink
+                    }
+                    style={{ pointerEvents: "none" }}
+                  >
+                    {slice.label}
+                  </text>
+                </g>
+              );
+            })}
 
-          {/* Center Hub */}
-          <circle
-            cx={center}
-            cy={center}
-            r={innerR}
-            fill={V.surf2}
-            stroke={V.outv}
-            strokeWidth="2"
+            {/* Center Hub */}
+            <circle
+              cx={center}
+              cy={center}
+              r={innerR}
+              fill={V.surf2 || V.surf}
+              stroke={V.outv}
+              strokeWidth="2"
+              onClick={onClose}
+              role="button"
+              tabIndex={0}
+              aria-label="Close Radial Menu"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onClose();
+                }
+              }}
+              style={{ cursor: "pointer" }}
+            />
+          </svg>
+
+          {/* Center Target Info */}
+          <div
             onClick={onClose}
             role="button"
             tabIndex={0}
-            aria-label="Close Radial Menu"
+            aria-label="Cancel"
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 onClose();
               }
             }}
-            style={{ cursor: "pointer" }}
-          />
-        </svg>
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%)",
+              width: `${innerR * 2 - 4}px`,
+              height: `${innerR * 2 - 4}px`,
+              borderRadius: "50%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "2px",
+              textAlign: "center",
+              cursor: "pointer",
+              pointerEvents: "none",
+            }}
+          >
+            <Icon name="crosshair" size={14} style={{ color: V.pri }} />
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                color: V.ink,
+                maxWidth: "74px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {target.name}
+            </span>
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "500",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                color: V.ink2,
+              }}
+            >
+              CANCEL
+            </span>
+          </div>
+        </div>
 
-        {/* Center Target Info */}
-        <div
-          onClick={onClose}
-          role="button"
-          tabIndex={0}
-          aria-label="Cancel"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onClose();
+        {/* More Actions Escalation Pill -> WorldActionSheet */}
+        <KInteractive
+          as="button"
+          data-testid="radial-pie-more-actions"
+          label={`More Actions for ${target.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (onMoreActions) {
+              onMoreActions(target);
+            } else {
+              onSelect("more_actions", target);
             }
           }}
           style={{
-            position: "absolute",
-            left: "50%",
-            top: "50%",
-            transform: "translate(-50%, -50%)",
-            width: `${innerR * 2 - 4}px`,
-            height: `${innerR * 2 - 4}px`,
-            borderRadius: "50%",
-            display: "flex",
-            flexDirection: "column",
+            marginTop: "8px",
+            minHeight: "44px",
+            padding: "0 16px",
+            borderRadius: "999px",
+            background: V.surf,
+            border: "1px solid " + V.pri,
+            color: V.pri,
+            display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: "2px",
-            textAlign: "center",
+            gap: "6px",
             cursor: "pointer",
-            pointerEvents: "none",
+            boxShadow: "0 6px 18px rgba(0,0,0,0.5)",
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".12em",
           }}
         >
-          <Icon name="crosshair" size={14} style={{ color: V.pri }} />
-          <span
-            style={{
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.dfont,
-              }),
-              color: V.ink,
-              maxWidth: "60px",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {target.name}
-          </span>
-          <span
-            style={{
-              ...createTypographyStyle({
-                weight: "500",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-              color: V.ink2,
-            }}
-          >
-            CANCEL
-          </span>
-        </div>
+          <Icon name="sliders-horizontal" size={14} />
+          <span>MORE ACTIONS</span>
+        </KInteractive>
       </div>
     </div>
   );

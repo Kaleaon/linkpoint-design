@@ -15,6 +15,9 @@ export {
   actionButtonStyle,
   segLooks,
   segOnLooks,
+  bottomTabBarStyle,
+  bottomTabItemStyle,
+  floaterWindowChromeStyle,
 } from "../../../shared/look.js";
 
 // Keep MORE highlighted whenever the active screen is reached via the More hub

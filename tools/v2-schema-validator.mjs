@@ -226,6 +226,14 @@ export function validateJsonAgainstSchema(
         `${instancePath}: array length ${data.length} < minItems ${activeSchema.minItems}`
       );
     }
+    if (
+      typeof activeSchema.maxItems === "number" &&
+      data.length > activeSchema.maxItems
+    ) {
+      errors.push(
+        `${instancePath}: array length ${data.length} > maxItems ${activeSchema.maxItems}`
+      );
+    }
     if (activeSchema.uniqueItems === true) {
       const seen = new Set();
       for (let i = 0; i < data.length; i++) {
@@ -490,6 +498,10 @@ export async function validateV2Contracts(repoRoot) {
     "layout-schema.v2.json",
     "layout-schema.v3.json",
     "palette-schema.v2.json",
+    "icon-registry.v1.json",
+    "icon-registry-schema.v1.json",
+    "skin-contracts.v1.json",
+    "skin-contracts-schema.v1.json",
     "screen-catalog.json",
     "screen-catalog.schema.json",
     "navigation-taxonomy.v1.json",

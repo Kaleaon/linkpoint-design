@@ -49,7 +49,7 @@ export default function VoiceChatBar({
   const modeColor = isSpeaking
     ? V.ok || "var(--ok, #22c55e)"
     : voiceMode === "ptt"
-      ? V.warn || V.sec || "var(--warn, #f59e0b)"
+      ? V.warn || V.secText || "var(--warn, #f59e0b)"
       : V.err || "var(--err, #ef4444)";
   const modeLabel = isSpeaking
     ? "SPEAKING"

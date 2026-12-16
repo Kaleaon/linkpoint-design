@@ -236,3 +236,58 @@ mark legible on the extremes without touching theme values:
   roles every frame; never cache a palette into the animation state.
 - DPR-aware backing store (Compose: draw in `Canvas` with density-scaled
   size; the logical coordinate system above is density-independent).
+
+## Teleport Hero Contract
+
+The teleport progress hero (`TeleportCrystalHero` in `Linkpoint-Android`)
+renders a progress-driven variant of the Linkpoint twin-pyramid crystal in
+the same **512 × 512** logical coordinate space (centred at `(256, 256)`),
+scaled uniformly into the host container (default `120 dp` on Android).
+This section is the single cross-platform contract authority — no separate
+`TeleportCrystalHero.jsx` file exists in `linkpoint-design`.
+
+- **Progress input:** `stepPercent` clamped to `[0, 100]` (`p = stepPercent / 100`).
+- **Pyramid separation gap:** `maxGap = 256 / 3` (`85.333` logical units);
+  `gap(p) = maxGap × (1 − p)`. Top pyramid translates `(0, −gap / 2)` and
+  bottom pyramid translates `(0, +gap / 2)` so the two halves close into a
+  unified octahedron at `100%`.
+- **Core glow radius:**
+  - Normal phases: `(8 + 8 × p) × (512 / 120)` (`34.13` → `68.27` logical units).
+  - `FAILED` phase: `14 × (512 / 120)` (`59.73` logical units).
+- **Core opacity:** `0.40 + 0.55 × p` (`0.40` → `0.95`) during normal
+  phases; `0.95` on `FAILED`.
+- **Overall crystal scale:** `1.00 + 0.05 × p` (`1.00` → `1.05`) during
+  normal phases; `1.00` on `FAILED`.
+- **Ambient ring & ridges:** dashed ambient ring (`dash [4, 8]`, width `1`)
+  at `0.25` alpha normal / `0.35` alpha `FAILED`; pyramid ridge stroke at
+  `0.45` alpha normal / `0.60` alpha `FAILED`.
+- **Colour roles:** normal phases use the canonical roles (`pri`, `priC`,
+  `sec`, `sec2`, `outv`). On `FAILED`, face gradients and core glow shift to
+  the Ktheme error roles (`error`, `errorContainer`, `onErrorContainer`)
+  with `error` strokes.
+- **Motion & accessibility:** state transitions interpolate over `300 ms`
+  (`FastOutSlowInEasing`), snapping instantaneously (`snap()`) when
+  `prefers-reduced-motion` / system animator-off is active. Default
+  accessibility description: `"Teleport transition progress"`.
+
+## Android Adaptive Launcher Icon Export
+
+`update_linkpoint_logo.py` exports a canonical Android adaptive icon
+foreground (`ic_launcher_foreground.xml`, `108 dp × 108 dp` viewport) from
+the static (`t = 0`) geometry and nine colour roles above:
+
+```bash
+python3 update_linkpoint_logo.py \
+  --android-launcher /path/to/ic_launcher_foreground.xml \
+  --theme docs/linkpoint-cobalt.json
+```
+
+The `512 × 512` logical mark is uniformly scaled into the `66 dp` circular
+adaptive safe zone centred at `(54, 54)` (`scale = 64 / 440`), preserving
+the canonical z-order: far motes → far ground-plane chevrons, dashed axes,
+and far orbital rings (`rx 190/76` and `rx 210/84`) → bottom pyramid → top
+pyramid → core glow and diamond → near motes → near orbital rings and
+near ground-plane chevrons. All colours are read from the selected Ktheme
+JSON `colorScheme` (defaulting to `docs/linkpoint-cobalt.json`) rather than
+hardcoded palette overrides, and dashed rings/axes are emitted as explicit
+VectorDrawable subpaths for `aapt2` compatibility.
