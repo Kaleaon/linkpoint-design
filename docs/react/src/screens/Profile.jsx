@@ -282,7 +282,7 @@ export default function Profile() {
                         : "none",
                     background: "transparent",
                     color: item.danger
-                      ? "var(--ktheme-err, var(--err))"
+                      ? "var(--ktheme-err)"
                       : "var(--ktheme-ink)",
                     display: "flex",
                     alignItems: "center",

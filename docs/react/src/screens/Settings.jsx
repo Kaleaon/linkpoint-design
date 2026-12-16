@@ -126,8 +126,8 @@ export default function Settings() {
             padding: "10px 12px",
             borderRadius: bleed ? 0 : V.rs,
             background: V.surf2,
-            border: "1px solid " + (V.err || "var(--err)"),
-            color: V.err || "var(--err)",
+            border: "1px solid " + (V.err || "var(--ktheme-err)"),
+            color: V.err || "var(--ktheme-err)",
             ...createTypographyStyle(
               600,
               "var(--ktheme-font-size-xs)",

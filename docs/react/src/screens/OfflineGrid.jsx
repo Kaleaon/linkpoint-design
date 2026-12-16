@@ -229,8 +229,8 @@ export default function OfflineGrid() {
                   state.recoveryState === "recovered"
                     ? V.onpriC
                     : state.recoveryState === "failed"
-                      ? V.onerr || "var(--onerr, #fff)"
-                      : V.onwarn || "var(--onwarn, #1F1F1F)",
+                      ? V.onerr || "var(--ktheme-onerr, #fff)"
+                      : V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
               }}
             >
               {state.recoveryState === "reconnecting"

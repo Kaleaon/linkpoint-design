@@ -10,20 +10,20 @@ export default function ElevationBadge({
   const label = isUp ? `+${delta}m` : `${delta}m`;
 
   const color = isUp
-    ? "var(--sec2, #38bdf8)"
+    ? "var(--ktheme-sec2, #38bdf8)"
     : isDown
-      ? "var(--warn, #fb923c)"
-      : "var(--ink2, #94a3b8)";
+      ? "var(--ktheme-warn, #fb923c)"
+      : "var(--ktheme-ink2, #94a3b8)";
   const bg = isUp
-    ? "rgba(56, 189, 248, 0.15)"
+    ? "color-mix(in srgb, var(--ktheme-sec2, #38bdf8) 15%, transparent)"
     : isDown
-      ? "rgba(251, 146, 60, 0.15)"
-      : "rgba(148, 163, 184, 0.15)";
+      ? "color-mix(in srgb, var(--ktheme-warn, #fb923c) 15%, transparent)"
+      : "color-mix(in srgb, var(--ktheme-ink2, #94a3b8) 15%, transparent)";
   const border = isUp
-    ? "rgba(56, 189, 248, 0.35)"
+    ? "color-mix(in srgb, var(--ktheme-sec2, #38bdf8) 35%, transparent)"
     : isDown
-      ? "rgba(251, 146, 60, 0.35)"
-      : "rgba(148, 163, 184, 0.25)";
+      ? "color-mix(in srgb, var(--ktheme-warn, #fb923c) 35%, transparent)"
+      : "color-mix(in srgb, var(--ktheme-ink2, #94a3b8) 25%, transparent)";
 
   const badgeStyle = compact
     ? {

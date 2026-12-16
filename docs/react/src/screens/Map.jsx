@@ -421,7 +421,7 @@ export default function Map() {
                     justifyContent: "flex-end",
                     padding: "8px",
                     background: isSelected
-                      ? "rgba(212,175,55,0.15)"
+                      ? "color-mix(in srgb, var(--ktheme-pri) 15%, transparent)"
                       : "var(--ktheme-surf2)",
                     borderColor: isSelected
                       ? "var(--ktheme-pri)"

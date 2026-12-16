@@ -69,7 +69,7 @@ export default function GridConsole() {
                 lineHeight: "1",
                 family: "var(--ktheme-font, system-ui, sans-serif)",
               }),
-              color: V.onwarn || "var(--onwarn, #1F1F1F)",
+              color: V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
             }}
           >
             WARN: {warnCount}
@@ -87,7 +87,7 @@ export default function GridConsole() {
               background: errorCount > 0 ? V.err : "var(--ktheme-surf2)",
               color:
                 errorCount > 0
-                  ? V.onerr || "var(--onerr, #fff)"
+                  ? V.onerr || "var(--ktheme-onerr, #fff)"
                   : "var(--ktheme-ink2)",
             }}
           >
