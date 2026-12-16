@@ -7597,3 +7597,56 @@ flag-blocked, live wiring still owed —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.57 Typed login error (D724)
+
+Source: mirror cycle 633 — no new origin
+landing; iOS teleport-observation test
+timing (deadline wait, single-loop
+stability, no fixed-sleep exact counts),
+mac @Observable batch15 (~37 stores,
+account-tracked panes), Linux typed
+loginError (code identity, re-localizes,
+unknown verbatim, critical suffix
+preserved) landed; Android Batch C ratchet
+slack 143 and Windows own-profile
+precedence stayed spec'd dirty/flag-blocked.
+The readout sits in Settings → CONTROLS in
+both renderers, five states, cyclable for
+review. Error-message patterns applied
+(skill: error-messages — clear, actionable
+words with machine-readable identity kept
+separate from the human text).
+
+- **Code is identity.** A failed login
+  keeps its error code as typed data; the
+  code decides what renders and is never
+  discarded.
+- **Canonical words, never blank.** A known
+  code re-renders in the current language
+  from its identity; it never shows blank
+  and never as the raw token.
+- **Unknown verbatim.** Unrecognised detail
+  shows exactly as received under the
+  canonical words.
+- **Critical suffix preserved.** The part
+  that says what must happen next survives
+  localization whole, never trimmed.
+- **Defects, not patterns.** A discarded
+  error code, a blank or raw-token known
+  code, a trimmed critical suffix, and a
+  hardcoded-text ratchet ceiling left above
+  the actual count are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells carry login errors as
+typed code identity with localized canonical
+words, verbatim unknown/critical detail, and
+ratchet ceilings at the actual count;
+re-queue drift. Status at D724: iOS/mac/Linux
+landed, Android/Windows spec'd flag-blocked,
+live wiring still owed — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android
+run.

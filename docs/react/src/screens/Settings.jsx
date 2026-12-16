@@ -429,6 +429,21 @@ export default function Settings() {
             "A localized inner string frozen at creation, a discarded reason code, English interpolation branches, and manual plurals or concatenated literals slipping past the audit are defects. Identity is data; words render from it."],
         };
 
+  // D724 (mirror 633): login-error readout — same copy as vanilla.
+  const leMode = (state.loginErrorNotice || {}).mode || "typed";
+  const LE_COPY = {
+          typed: ["LOGIN ERROR · THE CODE IS THE IDENTITY",
+            "A failed login keeps its error code as typed data alongside the words. The code decides what renders, so two failures that read alike but mean different things stay distinct — and the code is never thrown away."],
+          retranslate: ["LANGUAGE SWITCH · CANONICAL WORDS, NEVER BLANK",
+            "Switching language re-renders a known login error from its code in the new language. A known code always has canonical words to show — it never renders blank, and never as the raw token."],
+          unknown: ["UNKNOWN DETAIL · SHOWN VERBATIM",
+            "Detail the app does not recognise is shown exactly as received, under the canonical words — never swallowed, summarised, or rewritten into something it did not say."],
+          critical: ["CRITICAL SUFFIX · PRESERVED, NOT TRIMMED",
+            "When a login failure carries a critical suffix — the part that says what must happen next — it survives rendering whole. Localizing the headline never trims the instruction that matters."],
+          defects: ["LOGIN ERROR · DISCARDED CODES ARE DEFECTS",
+            "A discarded error code, a known code rendering blank or as its raw token, a trimmed critical suffix, and a hardcoded-text ratchet ceiling left above the actual count are defects. Identity is data; words render from it."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1972,6 +1987,63 @@ export default function Settings() {
               data-teleport-notice-cycle="true"
               aria-label="Show next teleport notice state"
               onClick={() => actions.cycleTeleportNotice()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              LOGIN ERROR READOUT
+            </div>
+          </div>
+          {/* D724: login-error readout, cyclable states. */}
+          <div
+            data-login-error={leMode}
+            role="region"
+            aria-label={"Login error state: " + LE_COPY[leMode][0] + ". " + LE_COPY[leMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LE_COPY[leMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LE_COPY[leMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The code is identity; canonical words render from it, unknown and critical detail stay verbatim.
+            </div>
+            <button
+              type="button"
+              data-login-error-cycle="true"
+              aria-label="Show next login error state"
+              onClick={() => actions.cycleLoginErrorNotice()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

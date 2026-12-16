@@ -575,6 +575,14 @@ export function useAppState() {
       tn.mode === "typed" ? "retranslate" : tn.mode === "retranslate" ? "unknown"
       : tn.mode === "unknown" ? "ratchet" : tn.mode === "ratchet" ? "defects" : "typed" }));
   }, []);
+  // D724: login-error sample (mirror 633).
+  // typed / retranslate / unknown / critical / defects.
+  const [loginErrorNotice, setLoginErrorNotice] = useState({ mode: "typed" });
+  const cycleLoginErrorNotice = useCallback(() => {
+    setLoginErrorNotice((le) => ({ mode:
+      le.mode === "typed" ? "retranslate" : le.mode === "retranslate" ? "unknown"
+      : le.mode === "unknown" ? "critical" : le.mode === "critical" ? "defects" : "typed" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4593,6 +4601,7 @@ export function useAppState() {
       statusNotice,
       profileNotice,
       teleportNotice,
+      loginErrorNotice,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4892,6 +4901,7 @@ export function useAppState() {
       cycleStatusNotice,
       cycleProfileNotice,
       cycleTeleportNotice,
+      cycleLoginErrorNotice,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
