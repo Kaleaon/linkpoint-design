@@ -18,7 +18,7 @@
       "sweep": {
         "accentBand": "primary",
         "elbowWidth": 28,
-        "showElbowBar": true,
+        "showElbowBar": false,
         "titleCapRadius": "2px"
       },
       "taskbar": {

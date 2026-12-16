@@ -28,11 +28,21 @@ export const TYPOGRAPHY_SCALES = {
   },
 };
 
-export function buildTypographyCssVars(fontFamilyValue, largeType = false) {
+export function buildTypographyCssVars(
+  fontFamilyValue,
+  largeType = false,
+  displayFontFamilyValue,
+  monoFontFamilyValue
+) {
   const scale = largeType ? TYPOGRAPHY_SCALES.large : TYPOGRAPHY_SCALES.default;
   const resolvedFamily = fontFamilyValue || '"JetBrains Mono", monospace';
+  const resolvedDisplayFamily = displayFontFamilyValue || resolvedFamily;
+  const resolvedMonoFamily =
+    monoFontFamilyValue || '"JetBrains Mono", monospace';
   return {
     "--ktheme-font-family": resolvedFamily,
+    "--ktheme-display-font": resolvedDisplayFamily,
+    "--ktheme-mono-font": resolvedMonoFamily,
     "--ktheme-font-size-micro": scale.micro,
     "--ktheme-font-size-small": scale.small,
     "--ktheme-font-size-body": scale.body,

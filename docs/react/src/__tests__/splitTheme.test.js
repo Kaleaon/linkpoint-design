@@ -417,6 +417,15 @@ describe("Split Theme Context Architecture", () => {
     const tokens = computeThemeTokens(mockState);
     expect(tokens.typography).toBeDefined();
     expect(tokens.typography.fontFamily).toContain("--ktheme-font-family");
+    expect(tokens.typography.fontFamily).toContain(tokens.t.font);
+    expect(tokens.typography.displayFontFamily).toContain(
+      "--ktheme-display-font"
+    );
+    expect(tokens.typography.displayFontFamily).toContain(tokens.t.dfont);
+    expect(tokens.typography.monoFontFamily).toContain("--ktheme-mono-font");
+    expect(tokens.typography.monoFontFamily).toContain(
+      '"JetBrains Mono", monospace'
+    );
     expect(tokens.typography.fontSizeSmall).toContain(
       "--ktheme-font-size-small"
     );
@@ -427,21 +436,49 @@ describe("Split Theme Context Architecture", () => {
       "--ktheme-font-weight-bold"
     );
 
+    // Display-paired layout keeps distinct body, display, and mono font tokens
+    const pressTokens = computeThemeTokens({
+      ...mockState,
+      layout: "press",
+    });
+    expect(pressTokens.typography.fontFamily).toBe(
+      `var(--ktheme-font-family, ${pressTokens.t.font})`
+    );
+    expect(pressTokens.typography.displayFontFamily).toBe(
+      `var(--ktheme-display-font, ${pressTokens.t.dfont})`
+    );
+    expect(pressTokens.typography.monoFontFamily).toBe(
+      'var(--ktheme-mono-font, "JetBrains Mono", monospace)'
+    );
+
     expect(typeof createTypographyStyle).toBe("function");
     expect(contextCreateTypographyStyle).toBe(createTypographyStyle);
 
-    const style = createTypographyStyle({
-      family: "var(--ktheme-font-family, monospace)",
+    const defaultStyle = createTypographyStyle({
       size: "var(--ktheme-font-size-small, 11px)",
       weight: "var(--ktheme-font-weight-medium, 600)",
       lineHeight: "1",
     });
 
-    expect(style.fontFamily).toContain("--ktheme-font-family");
-    expect(style.fontSize).toContain("--ktheme-font-size-small");
-    expect(style.fontWeight).toContain("--ktheme-font-weight-medium");
-    expect(style.lineHeight).toBe("1");
-    expect(style.font).toBeDefined();
+    expect(defaultStyle.fontFamily).toContain("--ktheme-font-family");
+    expect(defaultStyle.fontSize).toContain("--ktheme-font-size-small");
+    expect(defaultStyle.fontWeight).toContain("--ktheme-font-weight-medium");
+    expect(defaultStyle.lineHeight).toBe("1");
+    expect(defaultStyle.font).toBeDefined();
+
+    const displayStyle = createTypographyStyle({
+      family: pressTokens.typography.displayFontFamily,
+      size: "var(--ktheme-font-size-large, 18px)",
+      weight: "var(--ktheme-font-weight-bold, 700)",
+    });
+    expect(displayStyle.fontFamily).toContain("--ktheme-display-font");
+
+    const monoStyle = createTypographyStyle({
+      family: pressTokens.typography.monoFontFamily,
+      size: "var(--ktheme-font-size-small, 12px)",
+      weight: "var(--ktheme-font-weight-medium, 600)",
+    });
+    expect(monoStyle.fontFamily).toContain("--ktheme-mono-font");
   });
 
   it("attaches structured contrastAudit results to computed tokens", () => {

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "xmb-wave",
+    "name": "XMB Midnight Wave",
+    "description": "serene PlayStation obsidian-indigo silk waves with ice-cyan and violet luminance",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": ["metallic", "dark", "xmb", "console", "jewel"],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF7A8C",
+    "onError": "#000000",
+    "errorContainer": "#592B31",
+    "onErrorContainer": "#FFDAD6",
+    "primary": "#7FD4FF",
+    "onPrimary": "#081426",
+    "primaryContainer": "#1D4D7A",
+    "onPrimaryContainer": "#F0F5FF",
+    "secondary": "#C0B0FF",
+    "onSecondary": "#110D26",
+    "secondaryContainer": "#3E3E5F",
+    "onSecondaryContainer": "#F0F5FF",
+    "tertiary": "#6CE6B8",
+    "onTertiary": "#0B1121",
+    "tertiaryContainer": "#264D4B",
+    "onTertiaryContainer": "#F0F5FF",
+    "background": "#0B1121",
+    "onBackground": "#F0F5FF",
+    "surface": "#131D36",
+    "onSurface": "#F0F5FF",
+    "surfaceVariant": "#1F2E52",
+    "onSurfaceVariant": "#B3C3E6",
+    "outline": "#8C9CBC",
+    "outlineVariant": "#49608F",
+    "scrim": "#000000",
+    "inverseSurface": "#F3F7FF",
+    "inverseOnSurface": "#0B1121",
+    "inversePrimary": "#1D4D7A"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": true,
+      "elevation": 6,
+      "blur": 14,
+      "color": "#00000066"
+    },
+    "metallic": {
+      "enabled": true,
+      "variant": "TITANIUM",
+      "gradient": {
+        "base": "#7FD4FF",
+        "highlight": "#ACE3FF",
+        "shadow": "#4C7F99",
+        "shimmer": "#DCD4FF"
+      },
+      "intensity": 0.65
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 28,
+        "headerStyle": "standard",
+        "cornerStyle": "rounded",
+        "panelRadius": 10,
+        "controlRadius": 8,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.35)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.06em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 10,
+        "dropdownShadow": "0 10px 24px rgba(0, 0, 0, 0.3)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 8,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 8
+      },
+      "cameraHud": {
+        "panelRadius": 10,
+        "buttonRadius": 8,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.25)"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "10px",
+        "accentBand": "primary",
+        "showElbowBar": false
+      }
+    }
+  },
+  "schemaVersion": 2
+}

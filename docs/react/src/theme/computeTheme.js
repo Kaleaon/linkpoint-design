@@ -28,12 +28,27 @@ function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   };
 }
 
-export function buildTypographyTokens(fontFamilyValue, largeType = false) {
+export function buildTypographyTokens(
+  fontFamilyValue,
+  largeType = false,
+  displayFontFamilyValue,
+  monoFontFamilyValue
+) {
   const scale = largeType ? TYPOGRAPHY_SCALES.large : TYPOGRAPHY_SCALES.default;
   const resolvedFamily = fontFamilyValue || '"JetBrains Mono", monospace';
-  const cssVars = buildTypographyCssVars(resolvedFamily, largeType);
+  const resolvedDisplayFamily = displayFontFamilyValue || resolvedFamily;
+  const resolvedMonoFamily =
+    monoFontFamilyValue || '"JetBrains Mono", monospace';
+  const cssVars = buildTypographyCssVars(
+    resolvedFamily,
+    largeType,
+    resolvedDisplayFamily,
+    resolvedMonoFamily
+  );
   return {
     fontFamily: `var(--ktheme-font-family, ${resolvedFamily})`,
+    displayFontFamily: `var(--ktheme-display-font, ${resolvedDisplayFamily})`,
+    monoFontFamily: `var(--ktheme-mono-font, ${resolvedMonoFamily})`,
     fontSizeMicro: `var(--ktheme-font-size-micro, ${scale.micro})`,
     fontSizeSmall: `var(--ktheme-font-size-small, ${scale.small})`,
     fontSizeBody: `var(--ktheme-font-size-body, ${scale.body})`,
@@ -93,8 +108,10 @@ export function computeThemeTokens(state) {
     v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
   };
   const typography = buildTypographyTokens(
-    t.font || t.dfont || '"JetBrains Mono", monospace',
-    isLargeType
+    t.font || '"JetBrains Mono", monospace',
+    isLargeType,
+    t.dfont || t.font || '"JetBrains Mono", monospace',
+    t.mfont || '"JetBrains Mono", monospace'
   );
   t.typography = typography;
   const V = t.v;

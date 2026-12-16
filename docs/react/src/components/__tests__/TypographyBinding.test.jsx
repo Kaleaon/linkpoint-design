@@ -32,7 +32,12 @@ describe("Typography Token Binding in React UI Components", () => {
   it("renders BlockKeypad with CSS custom property font bindings", () => {
     render(
       <ThemeContext.Provider value={mockThemeContext}>
-        <BlockKeypad title="SECURITY CODE" systemCode="SEC-01-CODE" />
+        <BlockKeypad
+          title="SECURITY CODE"
+          subtitle="ENTER PIN"
+          systemCode="SEC-01-CODE"
+          initialValue="42"
+        />
       </ThemeContext.Provider>
     );
 
@@ -40,11 +45,17 @@ describe("Typography Token Binding in React UI Components", () => {
     expect(dialog).toBeTruthy();
 
     const titleEl = screen.getByText("SECURITY CODE");
-    expect(titleEl.style.fontFamily).toContain("--ktheme-font-family");
+    expect(titleEl.style.fontFamily).toContain("--ktheme-display-font");
     expect(titleEl.style.fontSize).toContain("--ktheme-font-size-base");
 
     const codeEl = screen.getByText("[SEC-01-CODE]");
-    expect(codeEl.style.fontFamily).toContain("--ktheme-font-family");
+    expect(codeEl.style.fontFamily).toContain("--ktheme-display-font");
+
+    const subtitleEl = screen.getByText("ENTER PIN");
+    expect(subtitleEl.style.fontFamily).toContain("--ktheme-font-family");
+
+    const readoutEl = screen.getByText("42");
+    expect(readoutEl.style.fontFamily).toContain("--ktheme-mono-font");
   });
 
   it("renders SegmentedMeter with CSS custom property font bindings", () => {
@@ -60,9 +71,9 @@ describe("Typography Token Binding in React UI Components", () => {
     );
 
     const codeEl = screen.getByText("SYS-01-PWR");
-    expect(codeEl.style.fontFamily).toContain("--ktheme-font-family");
+    expect(codeEl.style.fontFamily).toContain("--ktheme-display-font");
 
     const readoutEl = screen.getByText(/50 \/ 100/);
-    expect(readoutEl.style.fontFamily).toContain("--ktheme-font-family");
+    expect(readoutEl.style.fontFamily).toContain("--ktheme-mono-font");
   });
 });

@@ -78,6 +78,37 @@
     "letterSpacing": 0
   },
   "adaptation": {
+    "componentOverrides": [
+      {
+        "selector": ".card, .panel, .window",
+        "styles": {
+          "border-radius": 0,
+          "border-top": "2px solid #FFFFFF",
+          "border-left": "2px solid #FFFFFF",
+          "border-right": "2px solid #4A4A4A",
+          "border-bottom": "2px solid #4A4A4A"
+        }
+      },
+      {
+        "selector": ".button, .tab",
+        "styles": {
+          "border-radius": 0,
+          "border-top": "2px solid #FFFFFF",
+          "border-left": "2px solid #FFFFFF",
+          "border-right": "2px solid #4A4A4A",
+          "border-bottom": "2px solid #4A4A4A"
+        }
+      },
+      {
+        "selector": ".button:active, .tab[aria-selected=\"true\"], .input",
+        "styles": {
+          "border-top": "2px solid #4A4A4A",
+          "border-left": "2px solid #4A4A4A",
+          "border-right": "2px solid #FFFFFF",
+          "border-bottom": "2px solid #FFFFFF"
+        }
+      }
+    ],
     "desktopAdaptation": {
       "windowChrome": {
         "titleBarHeight": 32,
