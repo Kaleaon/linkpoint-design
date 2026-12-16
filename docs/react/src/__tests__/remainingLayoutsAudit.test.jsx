@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import { LAYOUTS } from "../theme/layouts.js";
+import { LAYOUTS as SHARED_LAYOUTS } from "../../../shared/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { actionButtonStyle, segLooks } from "../theme/look.js";
 import { ratio } from "../theme/color.js";
@@ -84,45 +84,29 @@ const REQUIRED_28_ROLES = [
 ];
 
 describe("Remaining Layout Variations & Cross-Cutting Standards Audit", () => {
-  it("keeps 3-way structural parity across layout-variations.json, React layouts.js, and vanilla docs/*.js", () => {
+  it("keeps 3-way structural parity across layout-variations.json, React layouts.js, and shared docs/shared/layouts.js", () => {
     const lv = JSON.parse(
       fs.readFileSync(path.join(DOCS_DIR, "layout-variations.json"), "utf8")
     );
-    const sandbox = { window: {} };
-    for (const file of [
-      "terminal.js",
-      "glass.js",
-      "rules.js",
-      "press.js",
-      "modern_glass.js",
-      "material3.js",
-      "cyberpunk.js",
-      "swiss.js",
-      "brutalist.js",
-      "skeuomorph.js",
-    ]) {
-      vm.runInNewContext(
-        fs.readFileSync(path.join(DOCS_DIR, file), "utf8"),
-        sandbox
-      );
-    }
 
     for (const id of REMAINING_LAYOUTS) {
       const jsonDef = lv.layouts.find((item) => item.id === id);
       const reactDef = LAYOUTS[id];
-      const vanillaDef = sandbox.window.LAYOUTS[id];
+      const sharedDef = SHARED_LAYOUTS[id];
 
       expect(jsonDef, `Missing ${id} in layout-variations.json`).toBeDefined();
       expect(reactDef, `Missing ${id} in React LAYOUTS`).toBeDefined();
-      expect(vanillaDef, `Missing ${id} in vanilla LAYOUTS`).toBeDefined();
+      expect(sharedDef, `Missing ${id} in shared LAYOUTS`).toBeDefined();
 
       expect(jsonDef.name).toBe(reactDef.name);
       expect(jsonDef.navModel).toBe(reactDef.nav);
       expect(jsonDef.cardLook).toBe(reactDef.look.card);
       expect(jsonDef.headLook).toBe(reactDef.look.head);
       expect(jsonDef.segLook).toBe(reactDef.look.seg);
-      expect(vanillaDef.s).toEqual(reactDef.s);
-      expect(vanillaDef.look).toEqual(reactDef.look);
+      expect(sharedDef.s).toEqual(reactDef.s);
+      expect(sharedDef.look).toEqual(reactDef.look);
+      expect(sharedDef.note).toBe(reactDef.note);
+      expect(sharedDef.id).toBe(id);
     }
   });
 

@@ -1265,7 +1265,7 @@ async function taskSchemaValidation() {
     ok = false;
   } else {
     log(
-      `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.vanillaFiles} vanilla layout files (monotonic densityProfile parity confirmed).`,
+      `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.sharedLayouts} shared layouts (monotonic densityProfile parity confirmed).`,
       "success"
     );
   }

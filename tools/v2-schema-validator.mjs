@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 /**
@@ -293,20 +292,23 @@ export function validateJsonAgainstSchema(
 }
 
 /**
- * Loads all 14 vanilla docs/*.js layout files (excluding support.js) into an
- * isolated VM sandbox and returns the populated window.LAYOUTS map.
+ * Loads the canonical shared layout module (docs/shared/layouts.js) via dynamic
+ * ESM import and returns its LAYOUTS map and PRIMARY_LAYOUT_KEYS list.
  */
-export function loadVanillaLayouts(docsDir) {
-  const jsFiles = fs
-    .readdirSync(docsDir)
-    .filter((f) => f.endsWith(".js") && f !== "support.js")
-    .sort();
-  const sandbox = { window: { LAYOUTS: {} } };
-  for (const file of jsFiles) {
-    const code = fs.readFileSync(path.join(docsDir, file), "utf8");
-    vm.runInNewContext(code, sandbox, { filename: file });
+export async function loadVanillaLayouts(docsDir) {
+  const sharedLayoutsPath = path.join(docsDir, "shared", "layouts.js");
+  if (!fs.existsSync(sharedLayoutsPath)) {
+    return { layouts: {}, primaryKeys: [], files: [] };
   }
-  return { layouts: sandbox.window.LAYOUTS, files: jsFiles };
+  const stat = fs.statSync(sharedLayoutsPath);
+  const mod = await import(
+    `${pathToFileURL(sharedLayoutsPath).href}?t=${stat.mtimeMs}`
+  );
+  return {
+    layouts: mod.LAYOUTS || {},
+    primaryKeys: mod.PRIMARY_LAYOUT_KEYS || [],
+    files: ["shared/layouts.js"],
+  };
 }
 
 /**
@@ -314,7 +316,7 @@ export function loadVanillaLayouts(docsDir) {
  * 1. docs/layout-variations.json against docs/layout-schema.v2.json
  * 2. All 45 palette JSON files in docs/ against docs/palette-schema.v2.json
  * 3. densityProfile parity and strict monotonicity against docs/react/src/theme/layouts.js
- *    and all 14 vanilla docs/*.js files.
+ *    and docs/shared/layouts.js.
  */
 export async function validateV2Contracts(repoRoot) {
   const docsDir = path.join(repoRoot, "docs");
@@ -405,12 +407,12 @@ export async function validateV2Contracts(repoRoot) {
     `${pathToFileURL(reactLayoutsPath).href}?t=${stat.mtimeMs}`
   );
   const reactLayouts = reactMod.LAYOUTS || {};
-  const { layouts: vanillaLayouts, files: vanillaFiles } =
-    loadVanillaLayouts(docsDir);
+  const { layouts: vanillaLayouts, primaryKeys: sharedPrimaryKeys } =
+    await loadVanillaLayouts(docsDir);
 
-  if (vanillaFiles.length !== 14) {
+  if (sharedPrimaryKeys.length !== 14) {
     errors.push(
-      `docs/*.js: expected 14 vanilla layout files, found ${vanillaFiles.length}`
+      `docs/shared/layouts.js: expected 14 canonical shared layouts, found ${sharedPrimaryKeys.length}`
     );
   }
 
@@ -432,7 +434,9 @@ export async function validateV2Contracts(repoRoot) {
       continue;
     }
     if (!vanillaEntry) {
-      errors.push(`densityParity[${id}]: missing layout in vanilla docs/*.js`);
+      errors.push(
+        `densityParity[${id}]: missing layout in docs/shared/layouts.js`
+      );
       continue;
     }
 
@@ -507,7 +511,7 @@ export async function validateV2Contracts(repoRoot) {
     counts: {
       layouts: (layoutVariations.layouts || []).length,
       palettes: paletteFiles.length,
-      vanillaFiles: vanillaFiles.length,
+      sharedLayouts: sharedPrimaryKeys.length,
     },
   };
 }
