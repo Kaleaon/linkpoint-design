@@ -77,6 +77,63 @@ describe("Header & HEAD Balance Formatting", () => {
       )
     ).toBeTruthy();
   });
+
+  it("renders SweepHead action buttons with at least 24x24px targets on desktop", () => {
+    const mockState = {
+      layout: "lcars",
+      palette: "lcars",
+      device: "desk",
+      cacheCleared: {},
+      prefs: { cacheLimit: 512, cacheLoc: "Internal" },
+    };
+
+    const mockThemeContext = {
+      V: {
+        pri: "#ff9900",
+        onpri: "#000000",
+        sec: "#cc99cc",
+        onsec: "#000000",
+        sec2: "#9999ff",
+        bg: "#000000",
+        surf2: "#222222",
+        ink: "#ffffff",
+        ink2: "#cccccc",
+        outv: "#444444",
+        tls: "0.1em",
+      },
+      t: { font: "sans-serif", dfont: "monospace" },
+      headLook: "sweep",
+      condPack: null,
+      scr: "Friends",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{ state: mockState, actions: { openSearch: () => {} } }}
+      >
+        <ThemeContext.Provider value={mockThemeContext}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const buttons = [
+      screen.getByRole("button", { name: "ADD FRIEND" }),
+      screen.getByRole("button", { name: "SEARCH" }),
+      screen.getByRole("button", { name: "Open Theme Studio" }),
+    ];
+
+    for (const btn of buttons) {
+      expect(btn.style.width).toBe("24px");
+      expect(btn.style.height).toBe("24px");
+      expect(btn.style.minWidth).toBe("24px");
+      expect(btn.style.minHeight).toBe("24px");
+      expect(btn.style.display).toBe("flex");
+      expect(btn.style.alignItems).toBe("center");
+      expect(btn.style.justifyContent).toBe("center");
+    }
+  });
 });
 
 describe("Header unified action slot contract and sub-screen back affordance", () => {

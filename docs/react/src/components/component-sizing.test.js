@@ -126,12 +126,81 @@ test("FloaterWindow resize handles use 24px KInteractive with 15px corner indica
   );
 
   // Resize handle uses KInteractive rather than a raw 15x15px div
-  expect(fileContent).toMatch(
-    /<KInteractive[\s\S]*?onPointerDown=\{\(e\) => actions\.flDrag\(floater\.id, e, "size"\)\}[\s\S]*?onKeyDown=\{\(e\) => actions\.flResize\(floater\.id, e\)\}[\s\S]*?aria-label=\{`Resize \$\{floater\.title\} window — arrow keys resize it`\}/
+  const resizeHandleMatch = fileContent.match(
+    /<KInteractive[\s\S]*?onPointerDown=\{\(e\) => actions\.flDrag\(floater\.id, e, "size"\)\}[\s\S]*?\/>/
+  );
+  expect(resizeHandleMatch).not.toBeNull();
+  const resizeHandleBlock = resizeHandleMatch[0];
+
+  expect(resizeHandleBlock).toMatch(
+    /onKeyDown=\{\(e\) => actions\.flResize\(floater\.id, e\)\}/
+  );
+  expect(resizeHandleBlock).toMatch(
+    /aria-label=\{`Resize \$\{floater\.title\} window — arrow keys resize it`\}/
+  );
+  expect(resizeHandleBlock).toMatch(
+    /width:\s*(?:V\.touchTargetMinDesktop\s*\|\|\s*"var\(--ktheme-touch-target-min-desktop,\s*24px\)"|"24px")/
+  );
+  expect(resizeHandleBlock).toMatch(
+    /height:\s*(?:V\.touchTargetMinDesktop\s*\|\|\s*"var\(--ktheme-touch-target-min-desktop,\s*24px\)"|"24px")/
   );
   expect(fileContent).not.toMatch(/width:\s*"15px",\s*height:\s*"15px"/);
-  expect(fileContent).toMatch(/backgroundSize:\s*"15px 15px"/);
-  expect(fileContent).toMatch(/backgroundPosition:\s*"right bottom"/);
+  expect(resizeHandleBlock).toMatch(/backgroundSize:\s*"15px 15px"/);
+  expect(resizeHandleBlock).toMatch(/backgroundPosition:\s*"right bottom"/);
+});
+
+test("Header SweepHead action buttons maintain 24px minimum target dimensions", () => {
+  const fileContent = fs.readFileSync(
+    path.join(__dirname, "Header.jsx"),
+    "utf8"
+  );
+
+  const sweepStart = fileContent.indexOf("function SweepHead");
+  const ruleStart = fileContent.indexOf("function RuleHead");
+  expect(sweepStart).toBeGreaterThan(-1);
+  expect(ruleStart).toBeGreaterThan(sweepStart);
+  const sweepSection = fileContent.slice(sweepStart, ruleStart);
+
+  // SweepHead enforces 24px desktop / 44px mobile minimum targets
+  expect(sweepSection).toMatch(
+    /const targetMin = state\?\.device === "desk" \? "24px" : "44px";/
+  );
+  expect(sweepSection).not.toMatch(/width:\s*"26px",\s*height:\s*"18px"/);
+
+  // SweepHead delegates action buttons to HeaderActionSlots with targetMin and variant="sweep"
+  expect(sweepSection).toMatch(
+    /<HeaderActionSlots[\s\S]*?targetMin=\{targetMin\}[\s\S]*?variant="sweep"/
+  );
+
+  // HeaderActionSlots enforces flex centering and targetMin dimensions for sweep icon buttons
+  const actionSlotsStart = fileContent.indexOf("function HeaderActionSlots");
+  const defaultExportStart = fileContent.indexOf(
+    "export default function Header"
+  );
+  expect(actionSlotsStart).toBeGreaterThan(-1);
+  expect(defaultExportStart).toBeGreaterThan(actionSlotsStart);
+  const actionSlotsSection = fileContent.slice(
+    actionSlotsStart,
+    defaultExportStart
+  );
+
+  const sweepStyleStart = actionSlotsSection.indexOf("if (isSweep)");
+  expect(sweepStyleStart).toBeGreaterThan(-1);
+  const sweepStyleBlock = actionSlotsSection.slice(
+    sweepStyleStart,
+    sweepStyleStart + 450
+  );
+  expect(sweepStyleBlock).toMatch(/display:\s*"flex"/);
+  expect(sweepStyleBlock).toMatch(/alignItems:\s*"center"/);
+  expect(sweepStyleBlock).toMatch(/justifyContent:\s*"center"/);
+  expect(sweepStyleBlock).toMatch(/minWidth:\s*targetMin/);
+  expect(sweepStyleBlock).toMatch(/minHeight:\s*targetMin/);
+  expect(sweepStyleBlock).toMatch(/width:\s*targetMin/);
+  expect(sweepStyleBlock).toMatch(/height:\s*targetMin/);
+
+  const interactiveButtons =
+    actionSlotsSection.match(/<KInteractive[\s\S]*?<\/KInteractive>/g) || [];
+  expect(interactiveButtons.length).toBeGreaterThanOrEqual(2);
 });
 
 test("Chat LandmarkCard and LureCard actions use ActionButton with 24px minimum height", () => {

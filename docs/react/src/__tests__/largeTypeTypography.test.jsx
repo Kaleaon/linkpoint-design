@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import React from "react";
 import fs from "fs";
 import path from "path";
 import { render, screen, fireEvent } from "@testing-library/react";

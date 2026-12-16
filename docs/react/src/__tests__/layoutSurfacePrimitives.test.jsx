@@ -413,17 +413,28 @@ describe("Shared layout surface primitives contract", () => {
         .readdirSync(componentsDir)
         .filter((f) => f.endsWith(".jsx") && !f.endsWith(".test.jsx"));
 
+      const screenCatalogPath = path.resolve(
+        __dirname,
+        "../../../screen-catalog.json"
+      );
+      const screenCatalogSrc = fs.existsSync(screenCatalogPath)
+        ? fs.readFileSync(screenCatalogPath, "utf8")
+        : "";
+
       const unreferenced = [];
       for (const compFile of componentFiles) {
         const compPath = path.join(componentsDir, compFile);
         const baseName = compFile.replace(/\.jsx$/, "");
         const refRe = new RegExp(`["'][^"']*\\b${baseName}(?:\\.jsx)?["']`);
-        const isReferenced = nonTestFiles.some((file) => {
+        const isReferencedInSrc = nonTestFiles.some((file) => {
           if (file === compPath) return false;
           const content = fs.readFileSync(file, "utf8");
           return refRe.test(content);
         });
-        if (!isReferenced) {
+        const isCatalogedArchetype = screenCatalogSrc.includes(
+          `"referenceComponent": "docs/react/src/components/${compFile}"`
+        );
+        if (!isReferencedInSrc && !isCatalogedArchetype) {
           unreferenced.push(compFile);
         }
       }
