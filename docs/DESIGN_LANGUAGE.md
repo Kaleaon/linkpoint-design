@@ -8480,3 +8480,70 @@ spec-side — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android
 run.
+
+### C.71 Capability honesty — derived, not declared (D752)
+
+Source: mirror cycle 647 — base
+landed inventory verbs (task-inventory,
+notecard, give), iOS corrected its
+capability-probe selectors and computes
+supportsQuickUnpack from real handlers,
+macOS landed a Friends live window with
+an honest no-session state, and Linux
+landed the recovery consumer; Android
+recovery/Friends remained spec-side and
+the Windows live-feed spec was
+flag-blocked. The readout sits in
+Settings in both renderers, five
+states, cyclable for review. Typed-flag
+discipline applied (skill:
+feature-flags — typed definitions with
+explicit defaults; its remote-config
+machinery set aside, and the default
+here is unknown, never false).
+
+- **Derived from handlers.** A
+  capability reads available only when
+  its handler actually exists; probe
+  selectors are spelled to match the
+  handlers they probe. A hardcoded
+  supports-equals-false is a lie the
+  UI then repeats.
+- **No session, said plainly.** A feed
+  that has not attached shows a named
+  no-session state; it invents no
+  friends, presence, or recovery
+  entries to fill the space.
+- **Rejected is not unavailable.**
+  Inventory verbs classify their
+  outcome while recovering — rejection
+  is terminal and named, unavailability
+  is temporary with its reason — and
+  the draft survives either answer.
+- **Failed-only retry.** The recovery
+  consumer freezes attempt counts
+  while offline and offers retry only
+  from Failed; no fabricated feed
+  stands in for a live signal.
+- **Defects, not patterns.** Stale
+  selector spellings permanently
+  disabling a capability, hardcoded
+  false capabilities, fabricated feed
+  entries, and drafts discarded on
+  mere unavailability are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells derive
+capabilities from real handlers with
+matching selectors, show no-session
+honestly until feeds attach, classify
+inventory-verb outcomes rejected-vs-
+unavailable with drafts retained, and
+freeze recovery attempts offline with
+Failed-only retry; re-queue drift.
+Status at D752: base/iOS/mac/Linux
+landed, Android spec-side, Windows
+flag-blocked — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

@@ -2138,6 +2138,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-live-recovery-cycle="true" onClick="{{ c.liveRecovery.cycle }}" onKeyDown="{{ c.liveRecovery.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next live recovery state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D752: capability-honesty readout (mirror 647) -->
+                  <sc-if value="{{ c.capabilityHonesty }}" hint-placeholder-val="{{ false }}">
+                    <div data-capability-honesty="{{ c.capabilityHonesty.mode }}" role="region" aria-label="{{ c.capabilityHonesty.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.capabilityHonesty.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capabilityHonesty.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capabilityHonesty.note }}</div>
+                      <div data-capability-honesty-cycle="true" onClick="{{ c.capabilityHonesty.cycle }}" onKeyDown="{{ c.capabilityHonesty.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next capability honesty state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5794,6 +5803,9 @@ class Component extends DCLogic {
     // D750: live-recovery sample (mirror 646).
     // Modes: live / path / scene / window / defects.
     liveRecovery: { mode: "live" },
+    // D752: capability-honesty sample (mirror 647).
+    // Modes: probe / nosession / verbs / consumer / defects.
+    capabilityHonesty: { mode: "probe" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9137,6 +9149,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Deferred staging", right: "first frame, then extras", body: "Optional materials stage after the first frame, two per tick, with failures recorded and never retried in the pass; observable state has one owner and the render surface changes atomically with its session.", deferredStaging: true },
         { icon: "refresh-cw", title: "Session recovery", right: "recovering, bounded, named", body: "A dropped circuit enters a named RECOVERING state, pauses while offline or backgrounded, spends a bounded 3/3/2 attempt budget, and dead-letters what cannot be delivered instead of dropping it.", sessionRecovery: true },
         { icon: "activity", title: "Live recovery", right: "observed, per-window", body: "The recovery banner follows the live circuit and the platform path monitor, defers while backgrounded, and stays scoped to its own window with its own retry.", liveRecovery: true },
+        { icon: "badge-check", title: "Capability honesty", right: "derived, not declared", body: "Capabilities are computed from the handlers actually present, feeds say no-session plainly until they attach, and inventory verbs tell rejected from unavailable without losing the draft.", capabilityHonesty: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10438,6 +10451,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Recovery copy follows observed connectivity and window state \u2014 never a timer or a guess.",
           aria: "Live recovery state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D752 (mirror 647): capability honesty wiring.
+      capabilityHonesty: !c.capabilityHonesty ? null : (() => {
+        const mode = (s.capabilityHonesty || {}).mode || "probe";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ capabilityHonesty: { mode:
+          mode === "probe" ? "nosession" : mode === "nosession" ? "verbs"
+          : mode === "verbs" ? "consumer" : mode === "consumer" ? "defects" : "probe" } });
+        const COPY = {
+          probe: ["CAPABILITY PROBE \u00b7 DERIVED FROM REAL HANDLERS",
+            "A capability reads available only when its handler actually exists: supportsQuickUnpack and its peers are computed from the handlers present, and probe selectors are spelled to match them \u2014 never a hardcoded false."],
+          nosession: ["FRIENDS FEED \u00b7 NO SESSION, SAID PLAINLY",
+            "Until the base feed attaches, the Friends window shows an honest no-session state under its stacked panel-width header; it invents no friends, no presence, and no recovery entries to fill the space."],
+          verbs: ["INVENTORY VERBS \u00b7 REJECTED IS NOT UNAVAILABLE",
+            "Task-inventory, notecard and give verbs classify their outcome while recovering: a rejection is terminal and named, unavailability is temporary with its reason, and the draft is retained either way."],
+          consumer: ["RECOVERY CONSUMER \u00b7 FAILED-ONLY RETRY",
+            "The recovery consumer freezes attempt counts while offline and offers retry only from the Failed state; it renders no fabricated recovering feed when no live signal stands behind it."],
+          defects: ["CAPABILITY HONESTY \u00b7 FOUR DEFECTS NAMED",
+            "Stale selector spellings that permanently disable a capability, a hardcoded supports-equals-false, fabricated friends or recovery entries, and a draft discarded because a verb was merely unavailable are defects, not gating."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Unknown is a state of its own \u2014 it is never rendered as unavailable, offline, or empty.",
+          aria: "Capability honesty state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

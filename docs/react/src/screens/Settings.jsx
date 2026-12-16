@@ -639,6 +639,21 @@ export default function Settings() {
             "A timer-driven banner that drifts from the circuit, a global banner bleeding across windows, a retry shortcut acting on the wrong session, and a fabricated recovering feed with no live signal behind it are defects, not wiring."],
         };
 
+  // D752 (mirror 647): capability-honesty readout — same copy as vanilla.
+  const chMode = (state.capabilityHonesty || {}).mode || "probe";
+        const CH_COPY = {
+          probe: ["CAPABILITY PROBE \u00b7 DERIVED FROM REAL HANDLERS",
+            "A capability reads available only when its handler actually exists: supportsQuickUnpack and its peers are computed from the handlers present, and probe selectors are spelled to match them \u2014 never a hardcoded false."],
+          nosession: ["FRIENDS FEED \u00b7 NO SESSION, SAID PLAINLY",
+            "Until the base feed attaches, the Friends window shows an honest no-session state under its stacked panel-width header; it invents no friends, no presence, and no recovery entries to fill the space."],
+          verbs: ["INVENTORY VERBS \u00b7 REJECTED IS NOT UNAVAILABLE",
+            "Task-inventory, notecard and give verbs classify their outcome while recovering: a rejection is terminal and named, unavailability is temporary with its reason, and the draft is retained either way."],
+          consumer: ["RECOVERY CONSUMER \u00b7 FAILED-ONLY RETRY",
+            "The recovery consumer freezes attempt counts while offline and offers retry only from the Failed state; it renders no fabricated recovering feed when no live signal stands behind it."],
+          defects: ["CAPABILITY HONESTY \u00b7 FOUR DEFECTS NAMED",
+            "Stale selector spellings that permanently disable a capability, a hardcoded supports-equals-false, fabricated friends or recovery entries, and a draft discarded because a verb was merely unavailable are defects, not gating."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2926,6 +2941,54 @@ export default function Settings() {
               data-live-recovery-cycle="true"
               aria-label="Show next live recovery state"
               onClick={() => actions.cycleLiveRecovery()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D752: capability-honesty readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              CAPABILITY HONESTY READOUT
+            </div>
+          </div>
+          <div
+            data-capability-honesty={chMode}
+            role="region"
+            aria-label={"Capability honesty state: " + CH_COPY[chMode][0] + ". " + CH_COPY[chMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CH_COPY[chMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CH_COPY[chMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Unknown is a state of its own — it is never rendered as unavailable, offline, or empty.
+            </div>
+            <button
+              type="button"
+              data-capability-honesty-cycle="true"
+              aria-label="Show next capability honesty state"
+              onClick={() => actions.cycleCapabilityHonesty()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
