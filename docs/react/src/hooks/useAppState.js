@@ -84,6 +84,32 @@ const DEFAULT_PREFS = {
   telemetryVerbosity: "simple",
 };
 
+export const DEFAULT_PARCEL_AUDIO_URL = "http://stream.sl-radio.net:8000/live";
+export const DEFAULT_PARCEL_AUDIO_TITLE = "SL Radio Live · Linden Public Park";
+
+export function parseVolumePref(volumePref) {
+  if (typeof volumePref === "number" && Number.isFinite(volumePref)) {
+    return Math.max(0, Math.min(100, Math.round(volumePref)));
+  }
+  const str = String(volumePref ?? "").trim();
+  if (!str || str.toLowerCase() === "muted") return 0;
+  const parsed = parseInt(str.replace(/%/g, ""), 10);
+  return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 70;
+}
+
+export function deriveStreamTitle(url) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed) return "No Parcel Stream";
+  if (trimmed === DEFAULT_PARCEL_AUDIO_URL) return DEFAULT_PARCEL_AUDIO_TITLE;
+  try {
+    const parsed = new URL(trimmed);
+    const path = parsed.pathname.replace(/\/+$/, "");
+    return path && path !== "/" ? `${parsed.hostname}${path}` : parsed.hostname;
+  } catch {
+    return trimmed;
+  }
+}
+
 function readSavedPreferences() {
   try {
     const raw = localStorage.getItem(LINKPOINT_PREFS_KEY);
@@ -281,6 +307,18 @@ export function useAppState() {
       ...DEFAULT_PREFS,
       ...(savedPrefs || {}),
       telemetryVerbosity: savedVerbosity,
+    };
+  });
+  const [parcelAudio, setParcelAudio] = useState(() => {
+    const initialVol = parseVolumePref(prefs.volume);
+    return {
+      url: DEFAULT_PARCEL_AUDIO_URL,
+      title: DEFAULT_PARCEL_AUDIO_TITLE,
+      status: "stopped",
+      error: null,
+      volume: initialVol,
+      muted: initialVol === 0,
+      lastNonZeroVolume: initialVol > 0 ? initialVol : 70,
     };
   });
   const [cacheCleared, setCacheCleared] = useState({});
@@ -892,10 +930,76 @@ export function useAppState() {
         setTelemetryVerbosity(v);
       } else {
         setPrefs((s) => ({ ...s, [key]: v }));
+        if (key === "volume") {
+          const parsedVol = parseVolumePref(v);
+          setParcelAudio((prev) => ({
+            ...prev,
+            volume: parsedVol,
+            muted: parsedVol === 0,
+            lastNonZeroVolume:
+              parsedVol > 0 ? parsedVol : prev.lastNonZeroVolume,
+          }));
+        }
       }
     },
     [setTelemetryVerbosity]
   );
+  const setParcelAudioUrl = useCallback((url) => {
+    const nextUrl = String(url ?? "");
+    const trimmed = nextUrl.trim();
+    setParcelAudio((prev) => ({
+      ...prev,
+      url: nextUrl,
+      title: deriveStreamTitle(trimmed),
+      error: null,
+      status: !trimmed
+        ? "stopped"
+        : prev.status === "error"
+          ? "stopped"
+          : prev.status,
+    }));
+  }, []);
+  const setParcelAudioStatus = useCallback((status, error = null) => {
+    setParcelAudio((prev) => ({
+      ...prev,
+      status,
+      error: error || null,
+    }));
+  }, []);
+  const setParcelAudioVolume = useCallback((volume) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+    setParcelAudio((prev) => ({
+      ...prev,
+      volume: clamped,
+      muted: clamped === 0,
+      lastNonZeroVolume: clamped > 0 ? clamped : prev.lastNonZeroVolume,
+    }));
+    setPrefs((s) => ({
+      ...s,
+      volume: clamped === 0 ? "Muted" : `${clamped}%`,
+    }));
+  }, []);
+  const toggleParcelAudioMute = useCallback(() => {
+    setParcelAudio((prev) => {
+      const nextMuted = !prev.muted;
+      const nextVolume = nextMuted
+        ? 0
+        : prev.volume > 0
+          ? prev.volume
+          : prev.lastNonZeroVolume || 70;
+      setPrefs((s) => ({
+        ...s,
+        volume: nextMuted || nextVolume === 0 ? "Muted" : `${nextVolume}%`,
+      }));
+      return {
+        ...prev,
+        muted: nextMuted,
+        volume: nextMuted ? prev.volume : nextVolume,
+        lastNonZeroVolume:
+          prev.volume > 0 ? prev.volume : prev.lastNonZeroVolume,
+      };
+    });
+  }, []);
   const pin = useCallback(
     (key) => setPinned((s) => ({ ...s, [key]: !s[key] })),
     []
@@ -2323,6 +2427,10 @@ export function useAppState() {
       saveAccountProfile,
       removeAccountProfile,
       setPref,
+      setParcelAudioUrl,
+      setParcelAudioStatus,
+      setParcelAudioVolume,
+      toggleParcelAudioMute,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2447,6 +2555,10 @@ export function useAppState() {
       saveAccountProfile,
       removeAccountProfile,
       setPref,
+      setParcelAudioUrl,
+      setParcelAudioStatus,
+      setParcelAudioVolume,
+      toggleParcelAudioMute,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2567,6 +2679,7 @@ export function useAppState() {
       consoleAutoscroll,
       consoleLogs,
       prefs,
+      parcelAudio,
       cacheCleared,
       camPreset,
       lindenBalance,
