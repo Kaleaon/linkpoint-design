@@ -74,7 +74,7 @@ describe("v2 schema and density parity validator", () => {
     );
     assert.equal(result.counts.layouts, 21);
     assert.equal(result.counts.palettes, 64);
-    assert.equal(result.counts.vanillaFiles, 21);
+    assert.equal(result.counts.sharedLayouts, 21);
   });
 
   it("fails when a deliberate density inversion is introduced", async () => {

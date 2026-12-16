@@ -817,10 +817,10 @@ describe("CLI, report formatters, and repository integration", () => {
     assert.equal(parsed.noColor, true);
   });
 
-  it("audits all 14 layout targets in the repository and formats human & JSON reports", async () => {
+  it("audits all 21 layout targets in the repository and formats human & JSON reports", async () => {
     const report = await auditRepository(REPO_ROOT);
     assert.equal(report.schemaVersion, 1);
-    assert.equal(report.layouts.length, 14);
+    assert.equal(report.layouts.length, 21);
     assert.ok(report.summary.totalChecks > 500);
 
     const ids = report.layouts.map((l) => l.id);
@@ -839,6 +839,13 @@ describe("CLI, report formatters, and repository integration", () => {
       "swiss",
       "brutalist",
       "skeuomorph",
+      "polished",
+      "orbital",
+      "compact",
+      "stargate",
+      "winamp",
+      "psp_xmb",
+      "mac_aqua",
     ]) {
       assert.ok(ids.includes(expectedId), `Missing target ${expectedId}`);
     }
@@ -853,7 +860,7 @@ describe("CLI, report formatters, and repository integration", () => {
 
     const json = JSON.parse(formatJsonReport(report));
     assert.equal(json.schemaVersion, 1);
-    assert.equal(json.layouts.length, 14);
+    assert.equal(json.layouts.length, 21);
   });
 
   it("supports --report-only, --json-out, and --layout via CLI subprocess", () => {
