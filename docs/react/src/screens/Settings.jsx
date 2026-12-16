@@ -399,6 +399,21 @@ export default function Settings() {
             "A multi-writer string status, yesterday's language left on screen after a switch, a cancel issued more than once or a throwing finish callback crossing the boundary, and a generation counter wrapping back to a live value are defects. One owner, typed kinds, current words."],
         };
 
+  // D720 (mirror 631): profile-notice readout — same copy as vanilla.
+  const pnMode = (state.profileNotice || {}).mode || "identity";
+  const PN_COPY = {
+          identity: ["PROFILE NOTICE · KEYED BY WHO, NOT BY NAME",
+            "The notice carries the resident's identity as data, so two residents who share a display name stay two distinct notices. Dedupe and suppression key on that identity — never on the name string, which anyone can duplicate or change."],
+          fallback: ["EMPTY NAME · READS AS RESIDENT, NEVER A BARE COLON",
+            "When no name is known, the notice falls back to a plain Resident label in the current language. The separator only appears when a name stands before it — an empty name never renders as a dangling colon before the reason."],
+          template: ["FORMATTED STRINGS · TEMPLATES, NOT GLUED SENTENCES",
+            "A formatted string is one template with named placeholders, and the same placeholders appear in every language's version. Word order and plurals belong to the locale — never to fragments of preformatted English joined in code."],
+          capdouble: ["CAP TEST DOUBLE · FINISH THE STUB, VERDICT AT HEADERS",
+            "A download-cap test double finishes the stub it declared, and the verdict is asserted when the headers arrive — not after the body trickles in. A negative control proves the refusal can actually fail, so a passing cap test means something."],
+          defects: ["PROFILE NOTICE · NAMES ARE NOT KEYS",
+            "Preformatted English status text, suppression keyed on a display name, a cap test with no negative control that passes vacuously, and wall-clock timing asserted as correctness are defects. Identity is data; words are rendered from it."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1870,6 +1885,42 @@ export default function Settings() {
               data-status-notice-cycle="true"
               aria-label="Show next status notice state"
               onClick={() => actions.cycleStatusNotice()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D720: profile-notice readout, cyclable states. */}
+          <div
+            data-profile-notice={pnMode}
+            role="region"
+            aria-label={"Profile notice state: " + PN_COPY[pnMode][0] + ". " + PN_COPY[pnMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PN_COPY[pnMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PN_COPY[pnMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Identity and kind are data; the words render from them in the current language, placeholders intact.
+            </div>
+            <button
+              type="button"
+              data-profile-notice-cycle="true"
+              aria-label="Show next profile notice state"
+              onClick={() => actions.cycleProfileNotice()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

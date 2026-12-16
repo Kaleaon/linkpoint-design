@@ -7490,3 +7490,51 @@ spec'd, Windows queued flag-blocked, live wiring
 still owed — adoption is **unverified in-app**,
 and the live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.55 Identity-keyed profile notice (D720)
+
+Source: mirror cycle 631 — Linux's typed,
+identity-keyed profile notice (retranslates,
+Resident fallback) landed, iOS interpolated
+Text batch1 landed (10 formatted templates,
+catalog 2680, ratchet 20→10), mac @Observable
+batch13 landed, Apple cap-stub finish past;
+Android literals Batch A and Windows 631-1
+stayed spec'd dirty/flag-blocked. The readout
+sits in Settings → CONTROLS in both renderers,
+five states, cyclable for review. Localization
+patterns applied (skill: i18n-date-patterns —
+ICU-style templates with named placeholders,
+locale owns word order and plurals, never
+concatenated fragments).
+
+- **Keyed by identity.** Same-name residents
+  stay distinct; dedupe/suppression key on
+  resident identity, never the display name.
+- **Empty name falls back.** Unknown name
+  reads as a localized Resident label; the
+  separator appears only with a name before
+  it, never a bare ": reason".
+- **Templates, not glue.** Formatted strings
+  are single templates whose placeholders
+  match across locales.
+- **Cap doubles finish.** Declared stubs are
+  finished, the verdict asserts at headers,
+  and a negative control proves refusal.
+- **Defects, not patterns.** Preformatted
+  English status, name-keyed suppression,
+  vacuous cap tests, and wall-clock timing
+  asserted as correctness are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells key profile notices by
+identity with the Resident fallback, keep
+formatted-string placeholders matching across
+locales, and keep cap test doubles finishing
+stubs with negative controls; re-queue drift.
+Status at D720: Linux/iOS/mac/Apple landed,
+Android/Windows spec'd flag-blocked, live
+wiring still owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

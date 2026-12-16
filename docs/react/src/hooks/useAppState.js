@@ -559,6 +559,14 @@ export function useAppState() {
       sn.mode === "typed" ? "language" : sn.mode === "language" ? "transient"
       : sn.mode === "transient" ? "verbatim" : sn.mode === "verbatim" ? "defects" : "typed" }));
   }, []);
+  // D720: profile-notice sample (mirror 631).
+  // identity / fallback / template / capdouble / defects.
+  const [profileNotice, setProfileNotice] = useState({ mode: "identity" });
+  const cycleProfileNotice = useCallback(() => {
+    setProfileNotice((pn) => ({ mode:
+      pn.mode === "identity" ? "fallback" : pn.mode === "fallback" ? "template"
+      : pn.mode === "template" ? "capdouble" : pn.mode === "capdouble" ? "defects" : "identity" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4575,6 +4583,7 @@ export function useAppState() {
       gridSweep,
       capVerdict,
       statusNotice,
+      profileNotice,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4872,6 +4881,7 @@ export function useAppState() {
       cycleGridSweep,
       cycleCapVerdict,
       cycleStatusNotice,
+      cycleProfileNotice,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
