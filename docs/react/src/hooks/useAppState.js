@@ -19,6 +19,7 @@ import {
   HUDS,
   CBTN,
   GRIDS,
+  MORE_HUB_SCREEN_IDS,
   getScreenMeta,
 } from "../theme/constants.js";
 import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
@@ -68,6 +69,7 @@ const DEFAULT_TOGGLES = {
   showOnline: true,
   typingSent: true,
   cacheOnExit: false,
+  audioMuted: false,
 };
 
 const DEFAULT_PREFS = {
@@ -196,6 +198,7 @@ export function useAppState() {
   });
   const [device, setDevice] = useState(() => deviceForViewport());
   const [screen, setScreen] = useState("Chat");
+  const [lastPrimaryTab, setLastPrimaryTab] = useState("Chat");
   const lastWorkspaceScreenRef = useRef("Chat");
   const [dialog, setDialog] = useState(null);
   const [dense, setDense] = useState(() => {
@@ -1882,6 +1885,9 @@ export function useAppState() {
       if (getScreenMeta(id)?.desktopMode !== "overlay") {
         lastWorkspaceScreenRef.current = id;
       }
+      if (!MORE_HUB_SCREEN_IDS.includes(id) && id !== "More") {
+        setLastPrimaryTab(id);
+      }
       if (navMode() === "floaters" && FLOATERS.some((f) => f.id === id)) {
         flFocus(id);
         setDialog(null);
@@ -2481,6 +2487,7 @@ export function useAppState() {
       customTheme,
       device,
       screen,
+      lastPrimaryTab,
       dialog,
       dense,
       tabs,

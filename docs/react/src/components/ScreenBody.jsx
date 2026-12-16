@@ -1,6 +1,11 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
-import { CSUB, subView, setSub } from "../theme/constants.js";
+import {
+  CSUB,
+  MORE_HUB_SCREEN_IDS,
+  subView,
+  setSub,
+} from "../theme/constants.js";
 import Header from "./Header.jsx";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChipRow from "./ChipRow.jsx";
@@ -54,6 +59,20 @@ export default function ScreenBody() {
     }
   };
 
+  const isMoreSubScreen = MORE_HUB_SCREEN_IDS.includes(scr);
+  const returnTab =
+    state?.lastPrimaryTab && state.lastPrimaryTab !== scr
+      ? state.lastPrimaryTab
+      : null;
+  const subScreenBack = isMoreSubScreen
+    ? {
+        label: "Back to More",
+        onBack: () => actions?.setScreen?.("More"),
+        returnTab,
+        onReturnTab: returnTab ? () => actions?.setScreen?.(returnTab) : null,
+      }
+    : null;
+
   return (
     <div
       style={{
@@ -87,7 +106,7 @@ export default function ScreenBody() {
             flexDirection: "column",
           }}
         >
-          <Header />
+          <Header subScreenBack={subScreenBack} />
           <SegmentedTabs />
           <ChipRow />
           <TabPanel

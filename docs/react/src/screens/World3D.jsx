@@ -23,18 +23,19 @@ const GFX_STRIP = [
 ];
 
 function Readout({ V, t, label, value, onClick }) {
+  const { LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   return (
     <KInteractive
       onClick={onClick}
       label={`${label}: ${value}`}
       style={{
-        padding: "6px 10px",
+        padding: `calc(${pad} * 0.5) ${pad}`,
         borderRadius: V.rs,
         cursor: "pointer",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: "3px",
+        gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
         background: "rgba(0,0,0,.42)",
         border: "1px solid " + V.outv,
       }}
@@ -78,7 +79,15 @@ const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {
   const { state, actions } = useApp();
-  const { V, t, headLook, isFloat, isConsole } = useTheme();
+  const {
+    V,
+    t,
+    headLook,
+    isFloat,
+    isConsole,
+    LK = {},
+    pad = "var(--ktheme-pad, 12px)",
+  } = useTheme();
   const { openThemeStudio } = useShell();
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const [pieMenu, setPieMenu] = useState(null);
@@ -116,8 +125,7 @@ export default function World3D() {
     const parentRect = container
       ? container.getBoundingClientRect()
       : e.currentTarget.getBoundingClientRect();
-    // D42: keyboard activation carries no pointer position (clientX/Y are 0),
-    // so centre the menu on the figure itself instead of clamping to (115,115).
+    // D42: keyboard activation carries no pointer position (clientX/Y are 0), // so centre the menu on the figure itself instead of clamping to (115, 115).
     const rect = e.currentTarget.getBoundingClientRect();
     const px = e.clientX || rect.left + rect.width / 2;
     const py = e.clientY || rect.top + rect.height / 2;
@@ -139,7 +147,7 @@ export default function World3D() {
         kind: "PAY L$",
         title: `Pay ${target.name}`,
         body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4,250",
+        meta: "Current Balance: L$ 4, 250",
         buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
       });
     else if (actionId === "profile") {
@@ -185,7 +193,7 @@ export default function World3D() {
           top: "46%",
           bottom: 0,
           backgroundImage:
-            "linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px)",
+            "linear-gradient(90deg, rgba(255, 255, 255, .1) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .1) 1px, transparent 1px)",
           backgroundSize: "58px 36px",
           transform: "perspective(300px) rotateX(64deg)",
           transformOrigin: "top center",
@@ -402,7 +410,7 @@ export default function World3D() {
             style={{
               position: "absolute",
               inset: 0,
-              background: "rgba(0,0,0,.5)",
+              background: "rgba(0, 0, 0, .5)",
               zIndex: 9,
             }}
           />
@@ -416,10 +424,10 @@ export default function World3D() {
               zIndex: 10,
               background: V.surf,
               borderRight: "1px solid " + V.pri,
-              padding: "14px 10px",
+              padding: `${pad} ${pad}`,
               display: "flex",
               flexDirection: "column",
-              gap: "5px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
               overflowY: "auto",
             }}
           >
@@ -427,8 +435,8 @@ export default function World3D() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
-                padding: "0 8px 12px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                padding: `0 calc(${pad} * 0.65) ${pad}`,
               }}
             >
               <span
@@ -468,9 +476,9 @@ export default function World3D() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "44px",
-                    padding: "0 10px",
+                    padding: `0 ${pad}`,
                     cursor: "pointer",
                     borderRadius: V.rs,
                     background: active ? V.pri : "transparent",
@@ -500,7 +508,7 @@ export default function World3D() {
           top: "12px",
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           zIndex: 7,
         }}
       >
@@ -558,11 +566,11 @@ export default function World3D() {
             position: "absolute",
             left: "50%",
             top: "26%",
-            transform: "translate(-50%,-50%)",
+            transform: "translate(-50%, -50%)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             zIndex: 8,
           }}
         >
@@ -572,12 +580,12 @@ export default function World3D() {
               height: "54px",
               border: "2px solid " + V.pri,
               borderRadius: "50%",
-              boxShadow: "0 0 0 1px rgba(0,0,0,.5)",
+              boxShadow: "0 0 0 1px rgba(0, 0, 0, .5)",
             }}
           />
           <div
             style={{
-              padding: "3px 8px",
+              padding: `calc(${pad} * 0.25) calc(${pad} * 0.65)`,
               background: V.pri,
               color: V.onpri,
               ...createTypographyStyle({
@@ -604,7 +612,7 @@ export default function World3D() {
             tabIndex={0}
             aria-label="Clear target"
             style={{
-              padding: "3px 7px",
+              padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
               background: V.bg,
               border: "1px solid " + V.outv,
               ...createTypographyStyle({
@@ -642,9 +650,9 @@ export default function World3D() {
             backgroundImage:
               "linear-gradient(" +
               V.outv +
-              " 1px,transparent 1px),linear-gradient(90deg," +
+              " 1px, transparent 1px), linear-gradient(90deg, " +
               V.outv +
-              " 1px,transparent 1px)",
+              " 1px, transparent 1px)",
             backgroundSize: "22px 22px",
             opacity: 0.55,
           }}
@@ -657,7 +665,7 @@ export default function World3D() {
             width: "6px",
             height: "6px",
             margin: "-3px 0 0 -3px",
-            borderRadius: "3px",
+            borderRadius: V.rs,
             background: V.pri,
           }}
         />
@@ -674,10 +682,15 @@ export default function World3D() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: "6px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
-        <div style={{ display: "flex", gap: "5px" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+          }}
+        >
           {(CSUB["3D View"] || []).map(([label]) => (
             <KInteractive
               key={label}
@@ -688,7 +701,7 @@ export default function World3D() {
                 alignItems: "center",
                 justifyContent: "center",
                 minHeight: V.touchTargetMinDesktop,
-                padding: "6px 12px",
+                padding: `calc(${pad} * 0.5) ${pad}`,
                 borderRadius: V.rs,
                 cursor: "pointer",
                 ...createTypographyStyle({
@@ -698,7 +711,7 @@ export default function World3D() {
                   family: t.font,
                 }),
                 letterSpacing: ".18em",
-                background: curSub === label ? V.pri : "rgba(0,0,0,.42)",
+                background: curSub === label ? V.pri : "rgba(0, 0, 0, .42)",
                 color: curSub === label ? V.onpri : V.ink,
                 border: "1px solid " + (curSub === label ? V.pri : V.outv),
               }}
@@ -712,7 +725,7 @@ export default function World3D() {
             style={{
               display: "flex",
               justifyContent: "center",
-              gap: "6px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               flexWrap: "wrap",
               maxWidth: "88%",
             }}
@@ -776,7 +789,11 @@ export default function World3D() {
           </div>
         ) : (
           <div
-            style={{ display: "flex", justifyContent: "center", gap: "6px" }}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
           >
             {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
               const on = state.camPreset === cp;
@@ -793,7 +810,7 @@ export default function World3D() {
                     alignItems: "center",
                     justifyContent: "center",
                     minHeight: V.touchTargetMinDesktop,
-                    padding: "6px 10px",
+                    padding: `calc(${pad} * 0.5) ${pad}`,
                     background: on ? V.priC : V.surf,
                     border: "1px solid " + (on ? V.pri : V.outv),
                     borderRadius: V.rs,
@@ -833,10 +850,10 @@ export default function World3D() {
               top: p.y + "px",
               width: h.w + "px",
               zIndex: 6,
-              background: "rgba(0,0,0,.34)",
+              background: "rgba(0, 0, 0, .34)",
               border: "1px solid " + V.pri,
               borderRadius: V.rs,
-              boxShadow: "0 6px 20px rgba(0,0,0,.5)",
+              boxShadow: "0 6px 20px rgba(0, 0, 0, .5)",
               cursor: "grab",
               touchAction: "none",
               userSelect: "none",
@@ -846,8 +863,8 @@ export default function World3D() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "5px",
-                padding: "2px 4px",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
                 background: V.pri,
                 color: V.onpri,
               }}
@@ -907,15 +924,13 @@ export default function World3D() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(" + HUD_COLS[h.kind] + ",1fr)",
-                gap: "3px",
-                padding: "5px",
-                height: h.h - 26 + "px",
-                // D115: the mockup renders this body content-box (no global
+                gridTemplateColumns: "repeat(" + HUD_COLS[h.kind] + ", 1fr)",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                padding: `calc(${pad} * 0.35)`,
+                height: h.h - 26 + "px", // D115: the mockup renders this body content-box (no global
                 // box-sizing rule), so its box is h-16 and the panel h+6;
                 // the app's global `* { box-sizing: border-box; }` made it
-                // h-26 / h-4 here — every panel 10px shorter than vanilla,
-                // and the D76 close-x halo spilled 8px past the meter panel.
+                // h-26 / h-4 here — every panel 10px shorter than vanilla, // and the D76 close-x halo spilled 8px past the meter panel.
                 boxSizing: "content-box",
               }}
             >
@@ -954,8 +969,8 @@ export default function World3D() {
               right: "-6px",
               minWidth: "18px",
               height: "18px",
-              padding: "0 5px",
-              borderRadius: "9px",
+              padding: `0 calc(${pad} * 0.35)`,
+              borderRadius: V.rs,
               background: V.bdg,
               color: V.onbdg,
               ...createTypographyStyle({
@@ -980,7 +995,7 @@ export default function World3D() {
           bottom: "14px",
           display: "flex",
           flexDirection: "column",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <KInteractive
@@ -1061,7 +1076,7 @@ export default function World3D() {
           style={{
             position: "absolute",
             inset: 0,
-            background: "rgba(0,0,0,.55)",
+            background: "rgba(0, 0, 0, .55)",
             zIndex: 9,
           }}
         >
@@ -1075,7 +1090,7 @@ export default function World3D() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "9px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 marginBottom: "6px",
               }}
             >
@@ -1139,9 +1154,9 @@ export default function World3D() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "11px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "48px",
-                    padding: "0 2px",
+                    padding: `0 calc(${pad} * 0.25)`,
                     cursor: "pointer",
                     borderBottom: "1px solid " + V.outv,
                     color: on ? V.ink : V.ink2,
@@ -1152,7 +1167,7 @@ export default function World3D() {
                       width: "22px",
                       height: "22px",
                       flex: "none",
-                      borderRadius: "3px",
+                      borderRadius: V.rs,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -1202,7 +1217,7 @@ export default function World3D() {
           style={{
             position: "absolute",
             inset: 0,
-            background: "rgba(0,0,0,.55)",
+            background: "rgba(0, 0, 0, .55)",
             zIndex: 9,
           }}
         >
@@ -1216,7 +1231,7 @@ export default function World3D() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "9px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 marginBottom: "6px",
               }}
             >
@@ -1281,9 +1296,9 @@ export default function World3D() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "11px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   minHeight: "48px",
-                  padding: "0 2px",
+                  padding: `0 calc(${pad} * 0.25)`,
                   cursor: "pointer",
                   borderBottom: "1px solid " + V.outv,
                   color: state.target === x.id ? V.pri : V.ink,
@@ -1337,7 +1352,7 @@ export default function World3D() {
 
 export function VirtualJoystick() {
   const { actions, state = {} } = useApp();
-  const { V } = useTheme();
+  const { V, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef(null);
@@ -1719,7 +1734,7 @@ export function VirtualJoystick() {
 // Ported from the `actionBar` footer strip shown below the 3D view.
 export function World3DActionBar() {
   const { actions } = useApp();
-  const { V, t } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [voiceOn, setVoiceOn] = useState(false);
 
   const toggleVoice = () => {
@@ -1751,8 +1766,8 @@ export function World3DActionBar() {
       style={{
         flex: "none",
         display: "flex",
-        gap: "6px",
-        padding: "10px 12px",
+        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+        padding: `${pad} ${pad}`,
         borderTop: "1px solid " + V.outv,
         background: V.surf,
       }}
@@ -1767,8 +1782,8 @@ export function World3DActionBar() {
           style={{
             height: "46px",
             flexDirection: "column",
-            gap: "3px",
-            padding: "4px 6px",
+            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            padding: `calc(${pad} * 0.35) calc(${pad} * 0.5)`,
             ...(a.active ? { background: V.priC, color: V.onpriC } : null),
           }}
         >

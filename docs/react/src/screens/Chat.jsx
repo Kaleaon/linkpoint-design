@@ -18,8 +18,10 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormInput from "../components/FormInput.jsx";
 
 function LandmarkCard({ slurlData, state, actions, V, t }) {
+  const { LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [imgFailed, setImgFailed] = useState(false);
   const regionKey = slurlData.regionName
     .toLowerCase()
@@ -70,7 +72,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: "4px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
               color: V.pri,
             }}
           >
@@ -97,7 +99,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
         style={{
           flex: 1,
           minWidth: 0,
-          padding: "8px 10px",
+          padding: `calc(${pad} * 0.65) ${pad}`,
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -140,7 +142,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
         <div
           style={{
             display: "flex",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
             marginTop: "8px",
           }}
@@ -156,7 +158,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             style={{
               flex: "none",
               minHeight: V.touchTargetMinDesktop,
-              padding: "6px 8px",
+              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
               ...createTypographyStyle({
                 weight: "600",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -166,7 +168,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
               letterSpacing: ".06em",
               cursor: isOffline ? "not-allowed" : "pointer",
               opacity: isOffline ? 0.7 : 1,
-              gap: "4px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
             }}
           >
             <Icon name="zap" size={11} />
@@ -184,14 +186,14 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             style={{
               flex: "none",
               minHeight: V.touchTargetMinDesktop,
-              padding: "6px 8px",
+              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
               ...createTypographyStyle({
                 weight: "500",
                 size: "var(--ktheme-font-size-micro, 10px)",
                 lineHeight: "1",
                 family: t.font,
               }),
-              gap: "4px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
             }}
           >
             <Icon name="map" size={11} />
@@ -211,14 +213,14 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
             style={{
               flex: "none",
               minHeight: V.touchTargetMinDesktop,
-              padding: "6px 8px",
+              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
               ...createTypographyStyle({
                 weight: "500",
                 size: "var(--ktheme-font-size-micro, 10px)",
                 lineHeight: "1",
                 family: t.font,
               }),
-              gap: "4px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
             }}
           >
             <Icon name={isSaved ? "check" : "bookmark"} size={11} />
@@ -231,6 +233,7 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
 }
 
 function LureCard({ msg, state, actions, V, t }) {
+  const { LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const response = state.lureState[msg.id || msg.ts];
   const isOffline = state.loginMode === "offline";
 
@@ -250,10 +253,16 @@ function LureCard({ msg, state, actions, V, t }) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        gap: "6px",
+        gap: LK?.gap || "var(--ktheme-gap, 8px)",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+        }}
+      >
         <Icon name="zap" size={14} style={{ color: V.sec2 }} />
         <span
           style={{
@@ -279,7 +288,7 @@ function LureCard({ msg, state, actions, V, t }) {
                 lineHeight: "1",
                 family: t.dfont,
               }),
-              padding: "2px 6px",
+              padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
               borderRadius: V.rs,
               background: response === "accepted" ? V.pri : V.surf2,
               color: response === "accepted" ? V.onpri : V.ink2,
@@ -319,7 +328,13 @@ function LureCard({ msg, state, actions, V, t }) {
       </div>
 
       {!response ? (
-        <div style={{ display: "flex", gap: "8px", marginTop: "2px" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            marginTop: "2px",
+          }}
+        >
           <ActionButton
             as="button"
             compact
@@ -335,7 +350,7 @@ function LureCard({ msg, state, actions, V, t }) {
             }
             style={{
               minHeight: V.touchTargetMinDesktop,
-              padding: "6px 10px",
+              padding: `calc(${pad} * 0.5) ${pad}`,
               ...createTypographyStyle({
                 weight: "600",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -363,7 +378,7 @@ function LureCard({ msg, state, actions, V, t }) {
             }
             style={{
               minHeight: V.touchTargetMinDesktop,
-              padding: "6px 10px",
+              padding: `calc(${pad} * 0.5) ${pad}`,
               ...createTypographyStyle({
                 weight: "500",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -382,7 +397,16 @@ function LureCard({ msg, state, actions, V, t }) {
 
 export default function Chat() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, C, nav, d, LK } = useTheme();
+  const {
+    V,
+    t,
+    bleed,
+    pad = "var(--ktheme-pad, 12px)",
+    C,
+    nav,
+    d,
+    LK = {},
+  } = useTheme();
 
   const [rosterOpen, setRosterOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
@@ -493,10 +517,10 @@ export default function Chat() {
   const composerStyle = {
     flex: "none",
     display: "flex",
-    gap: "8px",
+    gap: LK?.gap || "var(--ktheme-gap, 8px)",
     borderTop: "1px solid " + V.outv,
     background: V.surf,
-    padding: nav === "sweep" ? "12px 12px 12px 0" : "12px",
+    padding: nav === "sweep" ? `${pad} ${pad} ${pad} 0` : pad,
     borderTopLeftRadius: nav === "sweep" ? V.rl : "0",
     borderTopRightRadius: nav === "sweep" ? V.rl : "0",
   };
@@ -506,8 +530,8 @@ export default function Chat() {
     minHeight: "44px",
     display: "flex",
     alignItems: "center",
-    gap: "8px",
-    padding: "0 12px",
+    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+    padding: `0 ${pad}`,
     border: "1px solid " + V.outv,
     background: V.bg,
     borderRadius: nav === "sweep" ? "0 " + V.rs + " " + V.rs + " 0" : V.rs,
@@ -525,17 +549,20 @@ export default function Chat() {
       <div
         style={{
           flex: "none",
-          padding: bleed ? "4px 10px 4px" : "4px 12px 6px",
+          padding: bleed
+            ? `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.35)`
+            : `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.5)`,
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
           <VoiceChatBar channelName={voiceChannel} />
         </div>
         {curTab === "GROUP" && (
-          <button
+          <ActionButton
+            compact
             type="button"
             data-testid="toggle-roster-btn"
             onClick={() => setRosterOpen((prev) => !prev)}
@@ -548,10 +575,10 @@ export default function Chat() {
             style={{
               flex: "none",
               height: "36px",
-              padding: "0 10px",
+              padding: `0 ${pad}`,
               display: "flex",
               alignItems: "center",
-              gap: "6px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               borderRadius: V.rs,
               border: "1px solid " + (rosterOpen ? V.pri : V.outv),
               background: rosterOpen ? V.priC : V.surf,
@@ -576,15 +603,15 @@ export default function Chat() {
                   lineHeight: "1",
                   family: t.mfont,
                 }),
-                padding: "2px 5px",
-                borderRadius: "999px",
+                padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
+                borderRadius: V.rs,
                 background: rosterOpen ? V.pri : V.surf2,
                 color: rosterOpen ? V.onpri : V.ink2,
               }}
             >
               {onlineCount}
             </span>
-          </button>
+          </ActionButton>
         )}
       </div>
 
@@ -611,7 +638,7 @@ export default function Chat() {
         >
           <ScreenContainer
             padding={bleed ? 0 : "8px 12px"}
-            gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
+            gap={bleed ? C.gap + "px" : (LK?.gap ?? "6px")}
             style={{ background: bleed ? V.bg : undefined }}
           >
             {messages.map((m, i) => {
@@ -717,7 +744,9 @@ export default function Chat() {
                     family: t.font,
                   }),
                   color: V.ink2,
-                  padding: bleed ? "6px 10px" : "4px 2px",
+                  padding: bleed
+                    ? `calc(${pad} * 0.5) ${pad}`
+                    : `calc(${pad} * 0.35) calc(${pad} * 0.25)`,
                 }}
               >
                 &gt; {state.chatTypingWho} is typing
@@ -781,12 +810,12 @@ export default function Chat() {
               <div
                 style={{
                   flex: "none",
-                  padding: "10px 12px",
+                  padding: `${pad} ${pad}`,
                   borderBottom: "1px solid " + V.outv,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   background: V.bg,
                 }}
               >
@@ -821,7 +850,8 @@ export default function Chat() {
                   </div>
                 </div>
 
-                <button
+                <ActionButton
+                  compact
                   type="button"
                   data-testid="close-roster-btn"
                   onClick={() => {
@@ -834,7 +864,7 @@ export default function Chat() {
                     border: "none",
                     color: V.ink2,
                     cursor: "pointer",
-                    padding: "4px",
+                    padding: `calc(${pad} * 0.35)`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -842,7 +872,7 @@ export default function Chat() {
                   }}
                 >
                   <Icon name="x" size={15} />
-                </button>
+                </ActionButton>
               </div>
 
               {/* Participant List */}
@@ -853,8 +883,8 @@ export default function Chat() {
                   overflowY: "auto",
                   display: "flex",
                   flexDirection: "column",
-                  gap: "2px",
-                  padding: "6px",
+                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                  padding: `calc(${pad} * 0.5)`,
                 }}
               >
                 {participants.map((member) => {
@@ -870,7 +900,8 @@ export default function Chat() {
                           "1px solid " + (isSelected ? V.pri : "transparent"),
                       }}
                     >
-                      <button
+                      <ActionButton
+                        compact
                         type="button"
                         data-testid={`member-row-${member.name.replace(
                           /\s+/g,
@@ -885,14 +916,17 @@ export default function Chat() {
                         }${member.voice ? ", Voice active" : ""}`}
                         style={{
                           width: "100%",
-                          padding: "8px 10px",
+                          padding: `calc(${pad} * 0.65) ${pad}`,
                           display: "flex",
                           alignItems: "center",
-                          gap: "8px",
+                          justifyContent: "flex-start",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                           background: "transparent",
                           border: "none",
                           cursor: "pointer",
                           textAlign: "left",
+                          textTransform: "none",
+                          letterSpacing: "normal",
                           color: V.ink,
                         }}
                       >
@@ -926,7 +960,7 @@ export default function Chat() {
                               textOverflow: "ellipsis",
                               display: "flex",
                               alignItems: "center",
-                              gap: "4px",
+                              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                             }}
                           >
                             <span>{member.name}</span>
@@ -950,7 +984,7 @@ export default function Chat() {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: "4px",
+                              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                               marginTop: "3px",
                             }}
                           >
@@ -963,7 +997,7 @@ export default function Chat() {
                                   family: t.dfont,
                                 }),
                                 letterSpacing: ".06em",
-                                padding: "2px 5px",
+                                padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
                                 borderRadius: V.rs,
                                 background:
                                   member.role === "Founder / Owner"
@@ -994,7 +1028,7 @@ export default function Chat() {
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              padding: "3px",
+                              padding: `calc(${pad} * 0.25)`,
                               borderRadius: "50%",
                               background: "rgba(34, 197, 94, 0.15)",
                             }}
@@ -1008,7 +1042,7 @@ export default function Chat() {
                           size={13}
                           style={{ color: V.ink2, flex: "none" }}
                         />
-                      </button>
+                      </ActionButton>
 
                       {/* Inline Moderation Actions Menu */}
                       {isSelected && (
@@ -1017,13 +1051,13 @@ export default function Chat() {
                           data-testid="moderation-menu"
                           style={{
                             margin: "4px 8px 8px",
-                            padding: "6px",
+                            padding: `calc(${pad} * 0.5)`,
                             borderRadius: V.rs,
                             background: V.bg,
                             border: "1px solid " + V.outv,
                             display: "flex",
                             flexDirection: "column",
-                            gap: "4px",
+                            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                             boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
                           }}
                         >
@@ -1037,7 +1071,7 @@ export default function Chat() {
                               }),
                               color: V.ink2,
                               letterSpacing: ".08em",
-                              padding: "4px 6px",
+                              padding: `calc(${pad} * 0.35) calc(${pad} * 0.5)`,
                               borderBottom: "1px solid " + V.outv,
                               marginBottom: "2px",
                             }}
@@ -1046,7 +1080,8 @@ export default function Chat() {
                           </div>
 
                           {/* Mute action */}
-                          <button
+                          <ActionButton
+                            compact
                             type="button"
                             role="menuitem"
                             data-testid="moderation-mute-btn"
@@ -1067,11 +1102,11 @@ export default function Chat() {
                             }}
                             aria-label={`Mute ${member.name}`}
                             style={{
-                              padding: "6px 8px",
+                              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "space-between",
-                              gap: "6px",
+                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
                               borderRadius: V.rs,
                               border: "none",
                               background:
@@ -1092,13 +1127,15 @@ export default function Chat() {
                                 family: t.font,
                               }),
                               textAlign: "left",
+                              textTransform: "none",
+                              letterSpacing: "normal",
                             }}
                           >
                             <span
                               style={{
                                 display: "flex",
                                 alignItems: "center",
-                                gap: "6px",
+                                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                               }}
                             >
                               <Icon name="volume-x" size={13} />
@@ -1119,10 +1156,12 @@ export default function Chat() {
                                 OFFICER ONLY
                               </span>
                             )}
-                          </button>
+                          </ActionButton>
 
                           {/* Kick / Eject action */}
-                          <button
+                          <ActionButton
+                            compact
+                            variant="danger"
                             type="button"
                             role="menuitem"
                             data-testid="moderation-kick-btn"
@@ -1143,11 +1182,11 @@ export default function Chat() {
                             }}
                             aria-label={`Kick ${member.name}`}
                             style={{
-                              padding: "6px 8px",
+                              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "space-between",
-                              gap: "6px",
+                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
                               borderRadius: V.rs,
                               border: "none",
                               background:
@@ -1170,13 +1209,15 @@ export default function Chat() {
                                 family: t.font,
                               }),
                               textAlign: "left",
+                              textTransform: "none",
+                              letterSpacing: "normal",
                             }}
                           >
                             <span
                               style={{
                                 display: "flex",
                                 alignItems: "center",
-                                gap: "6px",
+                                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                               }}
                             >
                               <Icon name="user-x" size={13} />
@@ -1197,10 +1238,11 @@ export default function Chat() {
                                 OFFICER ONLY
                               </span>
                             )}
-                          </button>
+                          </ActionButton>
 
                           {/* View Profile action */}
-                          <button
+                          <ActionButton
+                            compact
                             type="button"
                             role="menuitem"
                             data-testid="moderation-profile-btn"
@@ -1215,10 +1257,11 @@ export default function Chat() {
                             }}
                             aria-label={`View profile for ${member.name}`}
                             style={{
-                              padding: "6px 8px",
+                              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
                               display: "flex",
                               alignItems: "center",
-                              gap: "6px",
+                              justifyContent: "flex-start",
+                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
                               borderRadius: V.rs,
                               border: "none",
                               background: V.surf2,
@@ -1231,11 +1274,13 @@ export default function Chat() {
                                 family: t.font,
                               }),
                               textAlign: "left",
+                              textTransform: "none",
+                              letterSpacing: "normal",
                             }}
                           >
                             <Icon name="user" size={13} />
                             <span>View Profile</span>
-                          </button>
+                          </ActionButton>
                         </div>
                       )}
                     </div>
@@ -1250,7 +1295,7 @@ export default function Chat() {
       <div style={composerStyle}>
         <div style={composerFieldStyle}>
           <Icon name="smile" size={16} style={{ opacity: 0.55 }} />
-          <input
+          <FormInput
             value={composeText}
             onChange={(e) => setComposeText(e.target.value)}
             onKeyDown={(e) => {

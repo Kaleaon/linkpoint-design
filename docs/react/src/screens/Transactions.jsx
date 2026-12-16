@@ -8,6 +8,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormInput from "../components/FormInput.jsx";
 
 const TRANSACTIONS_DATA = [
   {
@@ -92,7 +93,7 @@ const TRANSACTIONS_DATA = [
 
 export default function Transactions() {
   const { state, actions } = useApp();
-  const { V, t, LK } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Transactions") || "ALL";
 
   const [query, setQuery] = useState("");
@@ -263,7 +264,7 @@ export default function Transactions() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "12px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -271,11 +272,17 @@ export default function Transactions() {
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "space-between",
-            gap: "12px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <div
               style={{
                 width: "44px",
@@ -340,7 +347,13 @@ export default function Transactions() {
           </div>
 
           {/* Quick Action Buttons */}
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              flexWrap: "wrap",
+            }}
+          >
             <ActionButton
               primary
               onClick={buyLindenDollars}
@@ -375,12 +388,18 @@ export default function Transactions() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             borderTop: "1px solid " + V.outv,
             paddingTop: "10px",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
             <div
               style={{
                 ...createTypographyStyle({
@@ -424,7 +443,13 @@ export default function Transactions() {
             </span>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
             <div
               style={{
                 ...createTypographyStyle({
@@ -468,7 +493,13 @@ export default function Transactions() {
             </span>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
             <div
               style={{
                 ...createTypographyStyle({
@@ -516,7 +547,13 @@ export default function Transactions() {
             </span>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
             <div
               style={{
                 ...createTypographyStyle({
@@ -568,12 +605,12 @@ export default function Transactions() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           minHeight: "44px",
         }}
       >
         <Icon name="search" size={16} style={{ color: V.ink2 }} />
-        <input
+        <FormInput
           type="text"
           placeholder="Search by counterpart, description, or TX ID..."
           value={query}
@@ -593,19 +630,20 @@ export default function Transactions() {
           aria-label="Search transactions"
         />
         {query && (
-          <button
+          <ActionButton
+            compact
             onClick={() => setQuery("")}
             style={{
               background: "transparent",
               border: "none",
               color: V.ink2,
               cursor: "pointer",
-              padding: "4px",
+              padding: `calc(${pad} * 0.35)`,
             }}
             aria-label="Clear search"
           >
             <Icon name="x" size={14} />
-          </button>
+          </ActionButton>
         )}
       </SurfacePanel>
 
@@ -620,7 +658,7 @@ export default function Transactions() {
         {filteredTx.length === 0 ? (
           <div
             style={{
-              padding: "32px",
+              padding: `calc(${pad} * 2)`,
               textAlign: "center",
               color: V.ink2,
               ...createTypographyStyle({
@@ -643,7 +681,7 @@ export default function Transactions() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
                 <div
@@ -651,14 +689,14 @@ export default function Transactions() {
                     display: "flex",
                     alignItems: "flex-start",
                     justifyContent: "space-between",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
                     style={{
                       display: "flex",
                       alignItems: "flex-start",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div
@@ -733,7 +771,7 @@ export default function Transactions() {
                       <div
                         style={{
                           display: "flex",
-                          gap: "6px",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                           alignItems: "center",
                           marginTop: "4px",
                         }}
@@ -746,7 +784,7 @@ export default function Transactions() {
                               lineHeight: "1",
                               family: t.mfont || t.font,
                             }),
-                            padding: "2px 6px",
+                            padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                             borderRadius: V.rs,
                             background: V.surf2,
                             color: V.ink2,
@@ -763,7 +801,7 @@ export default function Transactions() {
                               lineHeight: "1",
                               family: t.mfont || t.font,
                             }),
-                            padding: "2px 6px",
+                            padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                             borderRadius: V.rs,
                             background: V.surf2,
                             color: V.ink2,
@@ -814,7 +852,7 @@ export default function Transactions() {
                 <div
                   style={{
                     display: "flex",
-                    gap: "6px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     borderTop: "1px solid " + V.outv,
                     paddingTop: "8px",
                     justifyContent: "flex-end",

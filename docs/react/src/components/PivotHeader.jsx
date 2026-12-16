@@ -41,6 +41,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import KInteractive from "./KInteractive.jsx";
+import Icon from "./Icon.jsx";
 
 // The pivot's peer sections, in order. Screens are the mockup's own names;
 // ids are the Ktheme PIVOT_SECTIONS ids (lowercase, one or two words).
@@ -79,7 +80,7 @@ const PIVOT_GEOMETRY = {
 
 const FONT_STACK = '"Segoe UI", "Segoe WP", "Open Sans", sans-serif';
 
-export default function PivotHeader({ subtitle = "" }) {
+export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
   const { state, actions } = useApp();
   const { V } = useTheme();
   const { openThemeStudio } = useShell();
@@ -261,18 +262,78 @@ export default function PivotHeader({ subtitle = "" }) {
           margin: `0 0 ${s.appTitleGap}px`,
         }}
       >
-        <p
+        <div
           style={{
-            fontSize: s.appTitle,
-            letterSpacing: ".32em",
-            textTransform: "uppercase",
-            color: V.ink,
-            margin: 0,
-            fontWeight: 400,
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            minWidth: 0,
           }}
         >
-          Linkpoint
-        </p>
+          {subScreenBack ? (
+            <>
+              <KInteractive
+                as="button"
+                data-testid="more_back_button"
+                onClick={subScreenBack.onBack}
+                label={subScreenBack.label || "Back to More"}
+                title={subScreenBack.label || "Back to More"}
+                style={{
+                  flex: "none",
+                  minWidth: targetMin,
+                  minHeight: targetMin,
+                  width: targetMin,
+                  height: targetMin,
+                  border: "1px solid " + (V.outv || V.ink),
+                  borderRadius: "0px",
+                  background: V.surf || V.bg,
+                  color: V.ink,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <Icon name="arrow-left" size={16} />
+              </KInteractive>
+              {subScreenBack.returnTab && subScreenBack.onReturnTab ? (
+                <KInteractive
+                  as="button"
+                  data-testid="more_return_tab_chip"
+                  onClick={subScreenBack.onReturnTab}
+                  label={`Return to ${subScreenBack.returnTab}`}
+                  style={{
+                    flex: "none",
+                    minHeight: targetMin,
+                    padding: "0 8px",
+                    border: "1px solid " + (V.outv || V.ink),
+                    borderRadius: "0px",
+                    background: V.surf || V.bg,
+                    color: V.ink,
+                    fontSize: "var(--ktheme-font-size-micro, 10px)",
+                    letterSpacing: ".08em",
+                    textTransform: "uppercase",
+                    cursor: "pointer",
+                  }}
+                >
+                  {subScreenBack.returnTab}
+                </KInteractive>
+              ) : null}
+            </>
+          ) : null}
+          <p
+            style={{
+              fontSize: s.appTitle,
+              letterSpacing: ".32em",
+              textTransform: "uppercase",
+              color: V.ink,
+              margin: 0,
+              fontWeight: 400,
+            }}
+          >
+            Linkpoint
+          </p>
+        </div>
         <KInteractive
           as="button"
           onClick={openThemeStudio}

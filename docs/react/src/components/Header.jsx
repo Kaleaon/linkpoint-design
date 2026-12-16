@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { resolveLayout } from "../theme/layouts.js";
 import { resolvePalette } from "../theme/palettes.js";
+import { DEVICES } from "../theme/constants.js";
 import { HEAD } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
@@ -11,9 +13,663 @@ import PivotHeader from "./PivotHeader.jsx";
 import { retroBevelRaised } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
+export const HEADER_COLLAPSE_WIDTH_PX = 420;
+export const HEADER_COLLAPSE_FONT_SCALE = 1.3;
+
+export function shouldCollapseHeaderActions(
+  viewportWidth = 393,
+  fontScale = 1
+) {
+  return (
+    viewportWidth < HEADER_COLLAPSE_WIDTH_PX ||
+    fontScale > HEADER_COLLAPSE_FONT_SCALE
+  );
+}
+
+function getHeaderIcons(scr, actions) {
+  if (scr === "Friends") {
+    return [
+      {
+        icon: "user-plus",
+        label: "ADD FRIEND",
+        pick: () => actions?.openSearch?.("Friends", "SEARCH"),
+      },
+      {
+        icon: "search",
+        label: "SEARCH",
+        pick: () => actions?.openSearch?.("Friends", "SEARCH"),
+      },
+    ];
+  }
+  if (scr === "Diagnostics") {
+    return [
+      {
+        icon: "refresh-cw",
+        label: "RE-RUN PROBE",
+        pick: () => actions?.notify?.("RE-RUN PROBE — 48ms"),
+      },
+    ];
+  }
+  return null;
+}
+
+function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
+  if (!subScreenBack) return null;
+  const isRetro = variant === "retro";
+  const isSweep = variant === "sweep";
+  const isRule = variant === "rule";
+  const isEditorial = variant === "editorial";
+
+  const radius =
+    isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
+
+  const backStyle = isRetro
+    ? {
+        flex: "none",
+        width: targetMin,
+        height: targetMin,
+        minWidth: targetMin,
+        minHeight: targetMin,
+        borderRadius: "0px",
+        background: V.surf,
+        color: V.ink,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        ...retroBevelRaised(),
+      }
+    : isSweep
+      ? {
+          flex: "none",
+          width: targetMin,
+          height: targetMin,
+          minWidth: targetMin,
+          minHeight: targetMin,
+          borderRadius: "999px",
+          background: V.sec,
+          color: V.onsec || V.bg,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+        }
+      : {
+          flex: "none",
+          width: targetMin,
+          height: targetMin,
+          minWidth: targetMin,
+          minHeight: targetMin,
+          border: "1px solid " + V.outv,
+          borderRadius: radius,
+          background: V.surf,
+          color: V.pri,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+        };
+
+  return (
+    <div
+      style={{
+        flex: "none",
+        display: "flex",
+        alignItems: "center",
+        gap: "6px",
+      }}
+    >
+      <KInteractive
+        as="button"
+        data-testid="more_back_button"
+        onClick={subScreenBack.onBack}
+        label={subScreenBack.label || "Back to More"}
+        title={subScreenBack.label || "Back to More"}
+        className={isRetro ? "retro-bevel-btn" : undefined}
+        style={backStyle}
+      >
+        <Icon name="arrow-left" size={16} />
+      </KInteractive>
+      {subScreenBack.returnTab && subScreenBack.onReturnTab ? (
+        <KInteractive
+          as="button"
+          data-testid="more_return_tab_chip"
+          onClick={subScreenBack.onReturnTab}
+          label={`Return to ${subScreenBack.returnTab}`}
+          title={`Return to ${subScreenBack.returnTab}`}
+          className={isRetro ? "retro-bevel-btn" : undefined}
+          style={{
+            flex: "none",
+            minHeight: targetMin,
+            padding: "0 8px",
+            borderRadius: radius,
+            border: isRetro ? undefined : "1px solid " + V.outv,
+            background: isRetro ? V.surf : V.surf2 || V.surf,
+            color: isRetro ? V.ink : V.ink,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "4px",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".06em",
+            textTransform: "uppercase",
+            ...(isRetro ? retroBevelRaised() : {}),
+          }}
+        >
+          <span>{subScreenBack.returnTab}</span>
+        </KInteractive>
+      ) : null}
+    </div>
+  );
+}
+
+function HeaderActionSlots({
+  scr,
+  state,
+  actions,
+  V,
+  t,
+  targetMin,
+  openThemeStudio,
+  collapseSecondary,
+  variant = "stack",
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    const handlePointerDown = (event) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [menuOpen]);
+
+  const isRetro = variant === "retro";
+  const isSweep = variant === "sweep";
+  const isRule = variant === "rule";
+  const isEditorial = variant === "editorial";
+
+  const showLink = scr === "Chat";
+  const headerIcons = getHeaderIcons(scr, actions);
+  const audioMuted = Boolean(state?.toggles?.audioMuted);
+  const voiceOn = state?.toggles?.voice !== false;
+  const balanceText = `L$ ${Number(state?.lindenBalance ?? 0).toLocaleString()}`;
+
+  const radius =
+    isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
+
+  const secondaryActions = [
+    {
+      id: "audio-mute",
+      icon: audioMuted ? "volume-x" : "volume-2",
+      label: audioMuted ? "Unmute master audio" : "Mute master audio",
+      shortText: audioMuted ? "Audio muted" : "Master audio",
+      onClick: () => actions?.toggleSetting?.("audioMuted"),
+    },
+    {
+      id: "voice-status",
+      icon: voiceOn ? "mic" : "mic-off",
+      label: voiceOn ? "Mute voice" : "Unmute voice",
+      shortText: voiceOn ? "Voice active" : "Voice muted",
+      onClick: () => actions?.toggleSetting?.("voice"),
+    },
+    {
+      id: "linden-balance",
+      icon: "wallet",
+      label: `Open L$ Transactions (${balanceText})`,
+      shortText: balanceText,
+      isBalance: true,
+      onClick: () => actions?.setScreen?.("Transactions"),
+    },
+    {
+      id: "notifications",
+      icon: "bell",
+      label: "Open Notifications",
+      shortText: "Notifications",
+      onClick: () => actions?.setScreen?.("Notices"),
+    },
+    {
+      id: "account-hub",
+      icon: "user",
+      label: "Open Account Hub",
+      shortText: "Account Hub",
+      onClick: () => actions?.setScreen?.("Profile"),
+    },
+  ];
+
+  const iconBtnStyle = (isPrimary = false) => {
+    if (isRetro) {
+      return {
+        flex: "none",
+        width: targetMin,
+        height: targetMin,
+        minWidth: targetMin,
+        minHeight: targetMin,
+        borderRadius: "0px",
+        background: V.surf,
+        color: V.ink,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        ...retroBevelRaised(),
+      };
+    }
+    if (isSweep) {
+      return {
+        flex: "none",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minWidth: targetMin,
+        minHeight: targetMin,
+        width: targetMin,
+        height: targetMin,
+        background: isPrimary ? V.pri : V.sec,
+        color: isPrimary ? V.onpri || V.bg : V.onsec || V.bg,
+        borderRadius: "999px",
+        cursor: "pointer",
+      };
+    }
+    return {
+      flex: "none",
+      minWidth: targetMin,
+      minHeight: targetMin,
+      width: targetMin,
+      height: targetMin,
+      border: "1px solid " + V.outv,
+      borderRadius: radius,
+      background: isPrimary ? V.pri : V.surf,
+      color: isPrimary ? V.onpri || V.bg : V.pri,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+    };
+  };
+
+  const renderLinkPill = () => {
+    if (!showLink) return null;
+    if (isRetro) {
+      return (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            height: "28px",
+            padding: "0 8px",
+            background: V.surf,
+            ...retroBevelRaised(),
+          }}
+        >
+          <span
+            style={{
+              width: "6px",
+              height: "6px",
+              borderRadius: "0px",
+              background: V.ok,
+            }}
+          />
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".1em",
+              color: V.ok,
+            }}
+          >
+            LINK
+          </span>
+        </div>
+      );
+    }
+    if (isSweep) {
+      return (
+        <span
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flex: "none",
+            height: "18px",
+            padding: "0 8px",
+            background: V.ok,
+            color: V.onok || V.bg,
+            borderRadius: "999px",
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".12em",
+            textTransform: "uppercase",
+          }}
+        >
+          LINK
+        </span>
+      );
+    }
+    if (isRule) {
+      return (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            height: "26px",
+            padding: "0 8px",
+            border: "1px solid " + V.ok,
+            borderRadius: "0px",
+            background: V.surf,
+          }}
+        >
+          <span style={{ width: "5px", height: "5px", background: V.ok }} />
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".15em",
+              color: V.ok,
+            }}
+          >
+            LINK
+          </span>
+        </div>
+      );
+    }
+    if (isEditorial) {
+      return (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            height: "24px",
+            padding: "0 8px",
+            border: "1px solid " + V.ok,
+            borderRadius: "2px",
+          }}
+        >
+          <span
+            style={{
+              width: "5px",
+              height: "5px",
+              borderRadius: "2px",
+              background: V.ok,
+            }}
+          />
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".1em",
+              color: V.ok,
+            }}
+          >
+            LINK
+          </span>
+        </div>
+      );
+    }
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          height: "32px",
+          padding: "0 12px",
+          border: "1px solid " + V.ok,
+          borderRadius: V.rs,
+          background: V.surf,
+        }}
+      >
+        <span
+          style={{
+            width: "6px",
+            height: "6px",
+            borderRadius: V.rs,
+            background: V.ok,
+          }}
+        />
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".2em",
+            color: V.ok,
+          }}
+        >
+          LINK
+        </span>
+      </div>
+    );
+  };
+
+  const iconSize = isSweep || isRule || isEditorial ? 16 : 18;
+
+  return (
+    <div
+      ref={menuContainerRef}
+      style={{
+        flex: "none",
+        display: "flex",
+        alignItems: "center",
+        gap: !collapseSecondary
+          ? "4px"
+          : isSweep || isRule || isEditorial
+            ? "6px"
+            : "8px",
+        position: "relative",
+      }}
+    >
+      {renderLinkPill()}
+      {headerIcons
+        ? headerIcons.map((hi) => (
+            <KInteractive
+              as="button"
+              key={hi.icon}
+              onClick={hi.pick}
+              label={hi.label}
+              className={isRetro ? "retro-bevel-btn" : undefined}
+              style={iconBtnStyle(false)}
+            >
+              <Icon name={hi.icon} size={iconSize} />
+            </KInteractive>
+          ))
+        : null}
+      {!collapseSecondary
+        ? secondaryActions.map((item) =>
+            item.isBalance ? (
+              <KInteractive
+                as="button"
+                key={item.id}
+                data-testid={`topbar_action_${item.id}`}
+                onClick={item.onClick}
+                label={item.label}
+                title={item.label}
+                className={isRetro ? "retro-bevel-btn" : undefined}
+                style={{
+                  flex: "none",
+                  minHeight: targetMin,
+                  padding: "0 8px",
+                  borderRadius: radius,
+                  border: isRetro ? undefined : "1px solid " + V.outv,
+                  background: isRetro ? V.surf : V.surf,
+                  color: isRetro ? V.ink : V.pri,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                  ...(isRetro ? retroBevelRaised() : {}),
+                }}
+              >
+                <span>{item.shortText}</span>
+              </KInteractive>
+            ) : (
+              <KInteractive
+                as="button"
+                key={item.id}
+                data-testid={`topbar_action_${item.id}`}
+                onClick={item.onClick}
+                label={item.label}
+                title={item.label}
+                className={isRetro ? "retro-bevel-btn" : undefined}
+                style={iconBtnStyle(false)}
+              >
+                <Icon name={item.icon} size={16} />
+              </KInteractive>
+            )
+          )
+        : null}
+      <KInteractive
+        as="button"
+        onClick={openThemeStudio}
+        label="Open Theme Studio"
+        title="Theme Studio"
+        className={isRetro ? "retro-bevel-btn" : undefined}
+        style={{
+          ...iconBtnStyle(true),
+          fontSize: "var(--ktheme-font-size-large, 18px)",
+        }}
+      >
+        <span aria-hidden="true">◈</span>
+      </KInteractive>
+      {collapseSecondary ? (
+        <>
+          <KInteractive
+            as="button"
+            data-testid="topbar_more_actions_button"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            label="More actions"
+            title="More actions"
+            className={isRetro ? "retro-bevel-btn" : undefined}
+            style={iconBtnStyle(false)}
+          >
+            <Icon name="more-vertical" size={16} />
+          </KInteractive>
+          {menuOpen ? (
+            <div
+              role="menu"
+              data-testid="topbar_overflow_menu"
+              aria-label="Global header actions"
+              style={{
+                position: "absolute",
+                top: "calc(100% + 4px)",
+                right: 0,
+                zIndex: 40,
+                minWidth: "184px",
+                padding: "4px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                background: V.surf,
+                color: V.ink,
+                border: isRetro ? undefined : "1px solid " + V.outv,
+                borderRadius: isRetro || isRule ? "0px" : V.rs,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
+                ...(isRetro ? retroBevelRaised() : {}),
+              }}
+            >
+              {secondaryActions.map((item) => (
+                <KInteractive
+                  as="button"
+                  key={item.id}
+                  role="menuitem"
+                  data-testid={`topbar_overflow_${item.id}`}
+                  label={item.label}
+                  onClick={() => {
+                    item.onClick();
+                    setMenuOpen(false);
+                  }}
+                  style={{
+                    width: "100%",
+                    minHeight: targetMin,
+                    padding: "6px 10px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "transparent",
+                    color: V.ink,
+                    border: "none",
+                    borderRadius: isRetro || isRule ? "0px" : V.rs,
+                    textAlign: "left",
+                    cursor: "pointer",
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  <Icon name={item.icon} size={15} />
+                  <span>{item.shortText}</span>
+                </KInteractive>
+              ))}
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 // Ported from the five header <sc-if> blocks (hasHeader/isSweepHead/
 // isPivotHead/isRuleHead/isPressHead) plus the shared title/subtitle lookup.
-export default function Header() {
+export default function Header({
+  subScreenBack = null,
+  viewportWidth,
+  fontScale,
+} = {}) {
   const { state } = useApp();
   const { headLook, condPack, scr, isConsole } = useTheme();
 
@@ -24,8 +680,8 @@ export default function Header() {
     P.name,
     {
       cleared: state.cacheCleared,
-      limit: state.prefs.cacheLimit,
-      loc: state.prefs.cacheLoc,
+      limit: state.prefs?.cacheLimit,
+      loc: state.prefs?.cacheLoc,
     },
     {
       lindenBalance: state.lindenBalance,
@@ -37,51 +693,77 @@ export default function Header() {
   const title = rawTitle;
   const subtitle = condPack ? condPack.sub || null : rawSubtitle;
 
+  const effectiveViewportWidth =
+    typeof viewportWidth === "number"
+      ? viewportWidth
+      : state?.device && DEVICES[state.device]?.w
+        ? DEVICES[state.device].w
+        : 393;
+  const effectiveFontScale =
+    typeof fontScale === "number"
+      ? fontScale
+      : state?.toggles?.largeType
+        ? 1.38
+        : 1.0;
+  const collapseSecondary = shouldCollapseHeaderActions(
+    effectiveViewportWidth,
+    effectiveFontScale
+  );
+
   if (headLook === "none" || headLook === "sweep") {
     // "sweep" head only renders outside the console frame (isSweepHead requires
     // !isConsole); when isConsole is true the console chrome draws its own title.
     if (headLook === "sweep" && !isConsole)
-      return <SweepHead title={title} subtitle={subtitle} scr={scr} />;
+      return (
+        <SweepHead
+          title={title}
+          subtitle={subtitle}
+          scr={scr}
+          subScreenBack={subScreenBack}
+          collapseSecondary={collapseSecondary}
+        />
+      );
     return null;
   }
-  if (headLook === "pivot") return <PivotHeader subtitle={subtitle} />;
+  if (headLook === "pivot")
+    return <PivotHeader subtitle={subtitle} subScreenBack={subScreenBack} />;
   if (headLook === "rule")
-    return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
+    return (
+      <RuleHead
+        title={title}
+        subtitle={subtitle}
+        scr={scr}
+        subScreenBack={subScreenBack}
+        collapseSecondary={collapseSecondary}
+      />
+    );
   if (headLook === "editorial")
-    return <EditorialHead title={title} subtitle={subtitle} scr={scr} />;
-  return <StackHead title={title} subtitle={subtitle} scr={scr} />;
+    return (
+      <EditorialHead
+        title={title}
+        subtitle={subtitle}
+        scr={scr}
+        subScreenBack={subScreenBack}
+        collapseSecondary={collapseSecondary}
+      />
+    );
+  return (
+    <StackHead
+      title={title}
+      subtitle={subtitle}
+      scr={scr}
+      subScreenBack={subScreenBack}
+      collapseSecondary={collapseSecondary}
+    />
+  );
 }
 
-function StackHead({ title, subtitle, scr }) {
+function StackHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
   const { state, actions } = useApp();
   const isRetroOs = state.layout === "retro_os";
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
-  const showLink = scr === "Chat";
-  const headerIcons =
-    scr === "Friends"
-      ? [
-          {
-            icon: "user-plus",
-            label: "ADD FRIEND",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-          {
-            icon: "search",
-            label: "SEARCH",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-        ]
-      : scr === "Diagnostics"
-        ? [
-            {
-              icon: "refresh-cw",
-              label: "RE-RUN PROBE",
-              pick: () => actions.notify("RE-RUN PROBE — 48ms"),
-            },
-          ]
-        : null;
 
   if (isRetroOs) {
     return (
@@ -105,6 +787,13 @@ function StackHead({ title, subtitle, scr }) {
             color: V.onpri,
           }}
         >
+          <SubScreenBackLeading
+            subScreenBack={subScreenBack}
+            V={V}
+            t={t}
+            targetMin={targetMin}
+            variant="retro"
+          />
           <Heading
             level={1}
             style={{
@@ -125,94 +814,17 @@ function StackHead({ title, subtitle, scr }) {
           >
             {title}
           </Heading>
-          {showLink ? (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                height: "28px",
-                padding: "0 8px",
-                background: V.surf,
-                ...retroBevelRaised(),
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "0px",
-                  background: V.ok,
-                }}
-              />
-              <span
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".1em",
-                  color: V.ok,
-                }}
-              >
-                LINK
-              </span>
-            </div>
-          ) : null}
-          {headerIcons
-            ? headerIcons.map((hi) => (
-                <KInteractive
-                  as="button"
-                  key={hi.icon}
-                  onClick={hi.pick}
-                  label={hi.label}
-                  className="retro-bevel-btn"
-                  style={{
-                    width: targetMin,
-                    height: targetMin,
-                    minWidth: targetMin,
-                    minHeight: targetMin,
-                    borderRadius: "0px",
-                    background: V.surf,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: V.ink,
-                    cursor: "pointer",
-                    ...retroBevelRaised(),
-                  }}
-                >
-                  <Icon name={hi.icon} size={18} />
-                </KInteractive>
-              ))
-            : null}
-          <KInteractive
-            as="button"
-            onClick={openThemeStudio}
-            label="Open Theme Studio"
-            title="Theme Studio"
-            className="retro-bevel-btn"
-            style={{
-              flex: "none",
-              width: targetMin,
-              height: targetMin,
-              minWidth: targetMin,
-              minHeight: targetMin,
-              borderRadius: "0px",
-              background: V.surf,
-              color: V.ink,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "var(--ktheme-font-size-large, 18px)",
-              cursor: "pointer",
-              ...retroBevelRaised(),
-            }}
-          >
-            <span aria-hidden="true">◈</span>
-          </KInteractive>
+          <HeaderActionSlots
+            scr={scr}
+            state={state}
+            actions={actions}
+            V={V}
+            t={t}
+            targetMin={targetMin}
+            openThemeStudio={openThemeStudio}
+            collapseSecondary={collapseSecondary}
+            variant="retro"
+          />
         </div>
         {subtitle ? (
           <div
@@ -241,15 +853,34 @@ function StackHead({ title, subtitle, scr }) {
       style={{
         flex: "none",
         display: "flex",
-        alignItems: "center",
-        gap: "8px",
+        flexDirection: "column",
+        gap: "4px",
         padding: "12px 16px 8px",
       }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          minWidth: 0,
+        }}
+      >
+        <SubScreenBackLeading
+          subScreenBack={subScreenBack}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          variant="stack"
+        />
         <Heading
           level={1}
           style={{
+            flex: 1,
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-xlarge, 24px)",
@@ -262,6 +893,19 @@ function StackHead({ title, subtitle, scr }) {
         >
           {title}
         </Heading>
+        <HeaderActionSlots
+          scr={scr}
+          state={state}
+          actions={actions}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          openThemeStudio={openThemeStudio}
+          collapseSecondary={collapseSecondary}
+          variant="stack"
+        />
+      </div>
+      {subtitle ? (
         <div
           style={{
             ...createTypographyStyle({
@@ -271,142 +915,23 @@ function StackHead({ title, subtitle, scr }) {
               family: t.font,
             }),
             color: V.ink2,
-            marginTop: "4px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
           {subtitle}
         </div>
-      </div>
-      <div
-        style={{
-          flex: "none",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-        }}
-      >
-        {showLink ? (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              height: "32px",
-              padding: "0 12px",
-              border: "1px solid " + V.ok,
-              borderRadius: V.rs,
-              background: V.surf,
-            }}
-          >
-            <span
-              style={{
-                width: "6px",
-                height: "6px",
-                borderRadius: "3px",
-                background: V.ok,
-              }}
-            />
-            <span
-              style={{
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".2em",
-                color: V.ok,
-              }}
-            >
-              LINK
-            </span>
-          </div>
-        ) : null}
-        {headerIcons
-          ? headerIcons.map((hi) => (
-              <KInteractive
-                as="button"
-                key={hi.icon}
-                onClick={hi.pick}
-                label={hi.label}
-                style={{
-                  flex: "none",
-                  minWidth: targetMin,
-                  minHeight: targetMin,
-                  width: targetMin,
-                  height: targetMin,
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
-                  background: V.surf,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: V.pri,
-                  cursor: "pointer",
-                }}
-              >
-                <Icon name={hi.icon} size={18} />
-              </KInteractive>
-            ))
-          : null}
-        <KInteractive
-          as="button"
-          onClick={openThemeStudio}
-          label="Open Theme Studio"
-          title="Theme Studio"
-          style={{
-            flex: "none",
-            minWidth: targetMin,
-            minHeight: targetMin,
-            width: targetMin,
-            height: targetMin,
-            border: "1px solid " + V.outv,
-            borderRadius: V.rs,
-            background: V.pri,
-            color: V.onpri || V.bg,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "var(--ktheme-font-size-large, 18px)",
-            cursor: "pointer",
-          }}
-        >
-          <span aria-hidden="true">◈</span>
-        </KInteractive>
-      </div>
+      ) : null}
     </div>
   );
 }
 
-function SweepHead({ title, subtitle, scr }) {
+function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
   const { state, actions } = useApp();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
-  const showLink = scr === "Chat";
-  const headerIcons =
-    scr === "Friends"
-      ? [
-          {
-            icon: "user-plus",
-            label: "ADD FRIEND",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-          {
-            icon: "search",
-            label: "SEARCH",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-        ]
-      : scr === "Diagnostics"
-        ? [
-            {
-              icon: "refresh-cw",
-              label: "RE-RUN PROBE",
-              pick: () => actions.notify("RE-RUN PROBE — 48ms"),
-            },
-          ]
-        : null;
 
   return (
     <>
@@ -441,6 +966,13 @@ function SweepHead({ title, subtitle, scr }) {
         >
           LINKPOINT
         </span>
+        <SubScreenBackLeading
+          subScreenBack={subScreenBack}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          variant="sweep"
+        />
         <span
           style={{ flex: 1, minWidth: 0, height: "6px", background: V.surf2 }}
         />
@@ -465,88 +997,17 @@ function SweepHead({ title, subtitle, scr }) {
         >
           {title}
         </Heading>
-        {showLink ? (
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              flex: "none",
-              height: "18px",
-              padding: "0 8px",
-              background: V.ok,
-              color: V.onok || V.bg,
-              borderRadius: "999px",
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.dfont,
-              }),
-              letterSpacing: ".12em",
-              textTransform: "uppercase",
-            }}
-          >
-            LINK
-          </span>
-        ) : null}
-        <div
-          style={{
-            flex: "none",
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-          }}
-        >
-          {headerIcons
-            ? headerIcons.map((hi) => (
-                <KInteractive
-                  as="button"
-                  key={hi.icon}
-                  onClick={hi.pick}
-                  label={hi.label}
-                  style={{
-                    flex: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minWidth: targetMin,
-                    minHeight: targetMin,
-                    width: targetMin,
-                    height: targetMin,
-                    background: V.sec,
-                    color: V.onsec || V.bg,
-                    borderRadius: "999px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Icon name={hi.icon} size={16} />
-                </KInteractive>
-              ))
-            : null}
-          <KInteractive
-            as="button"
-            onClick={openThemeStudio}
-            label="Open Theme Studio"
-            title="Theme Studio"
-            style={{
-              flex: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              minWidth: targetMin,
-              minHeight: targetMin,
-              width: targetMin,
-              height: targetMin,
-              background: V.pri,
-              color: V.onpri || V.bg,
-              borderRadius: "999px",
-              fontSize: "var(--ktheme-font-size-large, 18px)",
-              cursor: "pointer",
-            }}
-          >
-            <span aria-hidden="true">◈</span>
-          </KInteractive>
-        </div>
+        <HeaderActionSlots
+          scr={scr}
+          state={state}
+          actions={actions}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          openThemeStudio={openThemeStudio}
+          collapseSecondary={collapseSecondary}
+          variant="sweep"
+        />
         <span
           style={{
             width: "36px",
@@ -577,35 +1038,11 @@ function SweepHead({ title, subtitle, scr }) {
   );
 }
 
-function RuleHead({ title, subtitle, scr }) {
+function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
   const { state, actions } = useApp();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
-  const showLink = scr === "Chat";
-  const headerIcons =
-    scr === "Friends"
-      ? [
-          {
-            icon: "user-plus",
-            label: "ADD FRIEND",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-          {
-            icon: "search",
-            label: "SEARCH",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-        ]
-      : scr === "Diagnostics"
-        ? [
-            {
-              icon: "refresh-cw",
-              label: "RE-RUN PROBE",
-              pick: () => actions.notify("RE-RUN PROBE — 48ms"),
-            },
-          ]
-        : null;
 
   return (
     <div style={{ flex: "none", padding: "16px 16px 4px" }}>
@@ -620,6 +1057,13 @@ function RuleHead({ title, subtitle, scr }) {
           padding: "8px 0 8px",
         }}
       >
+        <SubScreenBackLeading
+          subScreenBack={subScreenBack}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          variant="rule"
+        />
         <Heading
           level={1}
           style={{
@@ -638,95 +1082,17 @@ function RuleHead({ title, subtitle, scr }) {
         >
           {title}
         </Heading>
-        <div
-          style={{
-            flex: "none",
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-          }}
-        >
-          {showLink && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                height: "26px",
-                padding: "0 8px",
-                border: "1px solid " + V.ok,
-                borderRadius: "0px",
-                background: V.surf,
-              }}
-            >
-              <span style={{ width: "5px", height: "5px", background: V.ok }} />
-              <span
-                style={{
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".15em",
-                  color: V.ok,
-                }}
-              >
-                LINK
-              </span>
-            </div>
-          )}
-          {headerIcons &&
-            headerIcons.map((hi) => (
-              <KInteractive
-                as="button"
-                key={hi.icon}
-                onClick={hi.pick}
-                label={hi.label}
-                style={{
-                  flex: "none",
-                  minWidth: targetMin,
-                  minHeight: targetMin,
-                  width: targetMin,
-                  height: targetMin,
-                  border: "1px solid " + V.outv,
-                  borderRadius: "0px",
-                  background: V.surf,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: V.pri,
-                  cursor: "pointer",
-                }}
-              >
-                <Icon name={hi.icon} size={16} />
-              </KInteractive>
-            ))}
-          <KInteractive
-            as="button"
-            onClick={openThemeStudio}
-            label="Open Theme Studio"
-            title="Theme Studio"
-            style={{
-              flex: "none",
-              minWidth: targetMin,
-              minHeight: targetMin,
-              width: targetMin,
-              height: targetMin,
-              border: "1px solid " + V.outv,
-              borderRadius: "0px",
-              background: V.pri,
-              color: V.onpri || V.bg,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "var(--ktheme-font-size-large, 18px)",
-              cursor: "pointer",
-            }}
-          >
-            <span aria-hidden="true">◈</span>
-          </KInteractive>
-        </div>
+        <HeaderActionSlots
+          scr={scr}
+          state={state}
+          actions={actions}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          openThemeStudio={openThemeStudio}
+          collapseSecondary={collapseSecondary}
+          variant="rule"
+        />
       </div>
       <div
         style={{
@@ -748,35 +1114,17 @@ function RuleHead({ title, subtitle, scr }) {
   );
 }
 
-function EditorialHead({ title, subtitle, scr }) {
+function EditorialHead({
+  title,
+  subtitle,
+  scr,
+  subScreenBack,
+  collapseSecondary,
+}) {
   const { V, t } = useTheme();
   const { state, actions } = useApp();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
-  const showLink = scr === "Chat";
-  const headerIcons =
-    scr === "Friends"
-      ? [
-          {
-            icon: "user-plus",
-            label: "ADD FRIEND",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-          {
-            icon: "search",
-            label: "SEARCH",
-            pick: () => actions.openSearch("Friends", "SEARCH"),
-          },
-        ]
-      : scr === "Diagnostics"
-        ? [
-            {
-              icon: "refresh-cw",
-              label: "RE-RUN PROBE",
-              pick: () => actions.notify("RE-RUN PROBE — 48ms"),
-            },
-          ]
-        : null;
 
   return (
     <div
@@ -794,6 +1142,13 @@ function EditorialHead({ title, subtitle, scr }) {
           gap: "12px",
         }}
       >
+        <SubScreenBackLeading
+          subScreenBack={subScreenBack}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          variant="editorial"
+        />
         <Heading
           level={1}
           style={{
@@ -812,101 +1167,17 @@ function EditorialHead({ title, subtitle, scr }) {
         >
           {title}
         </Heading>
-        <div
-          style={{
-            flex: "none",
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-          }}
-        >
-          {showLink && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                height: "24px",
-                padding: "0 8px",
-                border: "1px solid " + V.ok,
-                borderRadius: "2px",
-              }}
-            >
-              <span
-                style={{
-                  width: "5px",
-                  height: "5px",
-                  borderRadius: "2px",
-                  background: V.ok,
-                }}
-              />
-              <span
-                style={{
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".1em",
-                  color: V.ok,
-                }}
-              >
-                LINK
-              </span>
-            </div>
-          )}
-          {headerIcons &&
-            headerIcons.map((hi) => (
-              <KInteractive
-                as="button"
-                key={hi.icon}
-                onClick={hi.pick}
-                label={hi.label}
-                style={{
-                  flex: "none",
-                  minWidth: targetMin,
-                  minHeight: targetMin,
-                  width: targetMin,
-                  height: targetMin,
-                  border: "1px solid " + V.outv,
-                  borderRadius: "2px",
-                  background: V.surf,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: V.pri,
-                  cursor: "pointer",
-                }}
-              >
-                <Icon name={hi.icon} size={16} />
-              </KInteractive>
-            ))}
-          <KInteractive
-            as="button"
-            onClick={openThemeStudio}
-            label="Open Theme Studio"
-            title="Theme Studio"
-            style={{
-              flex: "none",
-              minWidth: targetMin,
-              minHeight: targetMin,
-              width: targetMin,
-              height: targetMin,
-              border: "1px solid " + V.outv,
-              borderRadius: "2px",
-              background: V.pri,
-              color: V.onpri || V.bg,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "var(--ktheme-font-size-large, 18px)",
-              cursor: "pointer",
-            }}
-          >
-            <span aria-hidden="true">◈</span>
-          </KInteractive>
-        </div>
+        <HeaderActionSlots
+          scr={scr}
+          state={state}
+          actions={actions}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          openThemeStudio={openThemeStudio}
+          collapseSecondary={collapseSecondary}
+          variant="editorial"
+        />
       </div>
       <div
         style={{

@@ -9,7 +9,7 @@ import ActionButton from "../components/ActionButton.jsx";
 
 export default function GridConsole() {
   const { state, actions } = useApp();
-  const { V } = useTheme();
+  const { V, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
 
   const logs = (state.consoleLogs || []).filter((entry) => {
     if (state.consoleQuery) {
@@ -38,13 +38,19 @@ export default function GridConsole() {
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            alignItems: "center",
+          }}
+        >
           <span
             style={{
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-surf2)",
               ...createTypographyStyle({
@@ -60,7 +66,7 @@ export default function GridConsole() {
           </span>
           <span
             style={{
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               borderRadius: "var(--ktheme-rs)",
               background: V.warn,
               ...createTypographyStyle({
@@ -76,7 +82,7 @@ export default function GridConsole() {
           </span>
           <span
             style={{
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               borderRadius: "var(--ktheme-rs)",
               ...createTypographyStyle({
                 weight: "700",
@@ -99,7 +105,7 @@ export default function GridConsole() {
             marginLeft: "auto",
             display: "flex",
             alignItems: "center",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             maxWidth: "100%",
           }}
         >
@@ -111,7 +117,7 @@ export default function GridConsole() {
             style={{
               height: "44px",
               minWidth: 0,
-              padding: "0 8px",
+              padding: `0 calc(${pad} * 0.65)`,
               border: "1px solid var(--ktheme-outv)",
               borderRadius: "var(--ktheme-rs)",
               background: "var(--ktheme-bg)",
@@ -164,8 +170,8 @@ export default function GridConsole() {
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: "12px",
-              padding: "24px 16px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              padding: `calc(${pad} * 2) calc(${pad} * 1.35)`,
               textAlign: "center",
               boxSizing: "border-box",
             }}
@@ -218,7 +224,7 @@ export default function GridConsole() {
             {totalCount > 0 ? (
               <ActionButton
                 onClick={() => actions.setConsoleQuery?.("")}
-                style={{ padding: "0 18px" }}
+                style={{ padding: `0 calc(${pad} * 1.35)` }}
                 label="Clear filter"
               >
                 CLEAR FILTER
@@ -226,7 +232,7 @@ export default function GridConsole() {
             ) : (
               <ActionButton
                 onClick={() => actions.restoreConsoleLogs?.()}
-                style={{ padding: "0 18px" }}
+                style={{ padding: `0 calc(${pad} * 1.35)` }}
                 label="Restore console logs"
               >
                 RESTORE LOGS
@@ -253,8 +259,8 @@ export default function GridConsole() {
                   color: col,
                   display: "flex",
                   flexWrap: "wrap",
-                  gap: "8px",
-                  padding: "2px 0",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  padding: `calc(${pad} * 0.25) 0`,
                   borderBottom: "1px solid var(--ktheme-surf2)",
                 }}
               >
