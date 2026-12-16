@@ -12,7 +12,7 @@
   },
   "darkMode": false,
   "colorScheme": {
-    "error": "#A80000",
+    "error": "#8B0000",
     "onError": "#FFFFFF",
     "errorContainer": "#7A0000",
     "onErrorContainer": "#FFDAD2",
@@ -78,6 +78,25 @@
     "letterSpacing": 0
   },
   "adaptation": {
+    "componentOverrides": [
+      {
+        "selector": ".panel, .dialog",
+        "styles": {
+          "border-radius": 0,
+          "border-top": "2px solid #FFFFFF",
+          "border-left": "2px solid #FFFFFF",
+          "border-right": "2px solid #4A4A4A",
+          "border-bottom": "2px solid #4A4A4A"
+        }
+      },
+      {
+        "selector": ".button, .control",
+        "styles": {
+          "border-radius": 0,
+          "box-shadow": "inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #4A4A4A"
+        }
+      }
+    ],
     "desktopAdaptation": {
       "windowChrome": {
         "titleBarHeight": 32,

@@ -100,7 +100,9 @@ function normalizeFontStack(font) {
     .toLowerCase();
 }
 
-function hasHardcodedColor(obj, pathPrefix = "") {
+const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+
+export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
   if (obj === null || obj === undefined) return findings;
   if (typeof obj === "string") {
@@ -117,6 +119,7 @@ function hasHardcodedColor(obj, pathPrefix = "") {
   }
   if (typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
+      if (PROSE_METADATA_KEYS.has(k)) continue;
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
       findings.push(...hasHardcodedColor(v, next));
     }

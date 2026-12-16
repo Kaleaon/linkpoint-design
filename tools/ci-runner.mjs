@@ -2355,14 +2355,10 @@ async function taskLayoutValidation() {
     if (testRes.status !== 0) ok = false;
   }
 
-  const auditRes = spawnSync(
-    process.execPath || "node",
-    [scriptPath, "--report-only"],
-    {
-      cwd,
-      stdio: "inherit",
-    }
-  );
+  const auditRes = spawnSync(process.execPath || "node", [scriptPath], {
+    cwd,
+    stdio: "inherit",
+  });
   if (auditRes.status !== 0) ok = false;
 
   if (ok) {

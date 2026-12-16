@@ -19,6 +19,7 @@ import {
 } from "./layout-validator/color-math.mjs";
 import {
   REQUIRED_COLOR_SCHEME_ROLES,
+  hasHardcodedColor,
   validateAccessibilityInvariants,
   validateArchetypeInvariants,
   validateColorSchemeCoverage,
@@ -32,6 +33,7 @@ import {
 } from "./layout-validator/rules.mjs";
 import {
   auditRepository,
+  discoverCatalogThemes,
   formatHumanReport,
   formatJsonReport,
 } from "./layout-validator/index.mjs";
@@ -200,7 +202,7 @@ describe("structure-vs-palette decoupling and parity", () => {
     assert.ok(checks.every((c) => c.status === "PASS"));
   });
 
-  it("fails when layout definitions embed hardcoded colors or drift from React", () => {
+  it("fails when layout definitions embed hardcoded colors in structural keys or drift from React", () => {
     const layoutDef = {
       id: "metro",
       navModel: "TILES",
@@ -209,7 +211,7 @@ describe("structure-vs-palette decoupling and parity", () => {
       segLook: "pivot",
       font: '"Segoe UI", sans-serif',
       displayFont: '"Segoe UI", sans-serif',
-      description: "Uses #00AEEF accent",
+      accentColor: "#00AEEF",
     };
     const reactLayout = {
       id: "metro",
@@ -217,6 +219,7 @@ describe("structure-vs-palette decoupling and parity", () => {
       font: '"Segoe UI", sans-serif',
       dfont: '"Segoe UI", sans-serif',
       look: { card: "box", head: "pivot", seg: "pivot" },
+      s: { bg: "rgba(0, 174, 239, 0.2)" },
     };
     const checks = validateStructurePaletteDecoupling({
       layoutDef,
@@ -228,9 +231,52 @@ describe("structure-vs-palette decoupling and parity", () => {
       "FAIL"
     );
     assert.equal(
+      checks.find((c) => c.id === "decoupling.react-layout-no-colors").status,
+      "FAIL"
+    );
+    assert.equal(
       checks.find((c) => c.id === "decoupling.react-parity").status,
       "FAIL"
     );
+  });
+
+  it("ignores prose metadata keys (description, note) while strictly scanning structural and style keys", () => {
+    const proseOnly = {
+      id: "lcars",
+      navModel: "SWEEP",
+      cardLook: "flat",
+      headLook: "sweep",
+      segLook: "pill",
+      font: '"Antonio", sans-serif',
+      displayFont: '"Antonio", sans-serif',
+      description: "Pure-black #000000 void with rgba(255, 153, 0, 0.5) prose.",
+      note: "Mentions #FF9900 and hsl(30, 100%, 50%) in documentation text.",
+    };
+    assert.deepEqual(hasHardcodedColor(proseOnly, "lcars"), []);
+
+    const reactProseOnly = {
+      id: "lcars",
+      nav: "SWEEP",
+      font: '"Antonio", sans-serif',
+      dfont: '"Antonio", sans-serif',
+      look: { card: "flat", head: "sweep", seg: "pill" },
+      note: "Authentic LCARS on #000000 void.",
+      s: { rs: "0px", rl: "24px" },
+    };
+    const checks = validateStructurePaletteDecoupling({
+      layoutDef: proseOnly,
+      reactLayout: reactProseOnly,
+      source: "docs/layout-variations.json",
+    });
+    assert.ok(checks.every((c) => c.status === "PASS"));
+
+    const structuralColor = {
+      ...reactProseOnly,
+      s: { ...reactProseOnly.s, borderColor: "#000000" },
+    };
+    const findings = hasHardcodedColor(structuralColor, "LAYOUTS.lcars");
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].path, "LAYOUTS.lcars.s.borderColor");
   });
 });
 
@@ -817,11 +863,17 @@ describe("CLI, report formatters, and repository integration", () => {
     assert.equal(parsed.noColor, true);
   });
 
-  it("audits all 14 layout targets in the repository and formats human & JSON reports", async () => {
+  it("audits all 14 layout targets and all 45 catalog themes in the repository and formats human & JSON reports", async () => {
     const report = await auditRepository(REPO_ROOT);
     assert.equal(report.schemaVersion, 1);
     assert.equal(report.layouts.length, 14);
-    assert.ok(report.summary.totalChecks > 500);
+    assert.equal(report.themes.length, 45);
+    assert.equal(report.summary.totalThemes, 45);
+    assert.equal(report.summary.passedThemes, 45);
+    assert.equal(report.summary.failedThemes, 0);
+    assert.equal(report.summary.errorCount, 0);
+    assert.equal(report.summary.pass, true);
+    assert.ok(report.summary.totalChecks > 1000);
 
     const ids = report.layouts.map((l) => l.id);
     for (const expectedId of [
@@ -843,6 +895,24 @@ describe("CLI, report formatters, and repository integration", () => {
       assert.ok(ids.includes(expectedId), `Missing target ${expectedId}`);
     }
 
+    const themeIds = report.themes.map((t) => t.id);
+    for (const expectedThemeId of [
+      "emerald-silver",
+      "obsidian-crimson",
+      "rose-gold",
+      "royal-silver",
+      "retro-os",
+      "bauhaus",
+      "art-deco",
+      "stargate-atlantis",
+      "stargate-sg1",
+    ]) {
+      assert.ok(
+        themeIds.includes(expectedThemeId),
+        `Missing catalog theme ${expectedThemeId}`
+      );
+    }
+
     const human = formatHumanReport(report, { color: false });
     assert.match(
       human,
@@ -850,10 +920,63 @@ describe("CLI, report formatters, and repository integration", () => {
     );
     assert.match(human, /Metro \(metro\)/);
     assert.match(human, /Retro OS \(Win98\) \(retro-os\)/);
+    assert.match(human, /Theme Catalog Coverage \(45\/45 themes passed\)/);
 
     const json = JSON.parse(formatJsonReport(report));
     assert.equal(json.schemaVersion, 1);
     assert.equal(json.layouts.length, 14);
+    assert.equal(json.themes.length, 45);
+  });
+
+  it("automatically discovers and audits newly added Ktheme JSON files in docs/ without editing LAYOUT_PAIRED_THEMES", async () => {
+    const tmpRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-catalog-test-")
+    );
+    try {
+      const tmpDocs = path.join(tmpRoot, "docs");
+      fs.mkdirSync(tmpDocs, { recursive: true });
+      fs.copyFileSync(
+        path.join(REPO_ROOT, "docs/layout-variations.json"),
+        path.join(tmpDocs, "layout-variations.json")
+      );
+      fs.cpSync(
+        path.join(REPO_ROOT, "docs/shared"),
+        path.join(tmpDocs, "shared"),
+        { recursive: true }
+      );
+
+      // Add a brand-new Ktheme JSON file not present in LAYOUT_PAIRED_THEMES or themeRegistry.js
+      const customTheme = {
+        metadata: { id: "custom-new-theme", name: "Custom New Theme" },
+        darkMode: true,
+        colorScheme: makeValidColorScheme({
+          onSurface: "#141414", // Intentional contrast failure on #121212 surface
+        }),
+      };
+      fs.writeFileSync(
+        path.join(tmpDocs, "custom-new-theme.json"),
+        JSON.stringify(customTheme, null, 2),
+        "utf8"
+      );
+
+      const discovered = discoverCatalogThemes(tmpRoot, {}, null);
+      assert.ok(discovered.some((t) => t.id === "custom-new-theme"));
+
+      const report = await auditRepository(tmpRoot);
+      const customReport = report.themes.find(
+        (t) => t.id === "custom-new-theme"
+      );
+      assert.ok(customReport, "Expected custom-new-theme to be audited");
+      assert.equal(customReport.status, "FAIL");
+      assert.ok(
+        customReport.violations.some(
+          (v) => v.id === "wcag.text-contrast.onSurface-on-surface"
+        )
+      );
+      assert.equal(report.summary.pass, false);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   it("supports --report-only, --json-out, and --layout via CLI subprocess", () => {
