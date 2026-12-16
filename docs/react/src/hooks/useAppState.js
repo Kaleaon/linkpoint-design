@@ -711,6 +711,14 @@ export function useAppState() {
       hi.mode === "pending" ? "accepted" : hi.mode === "accepted" ? "drain"
       : hi.mode === "drain" ? "terminal" : hi.mode === "terminal" ? "defects" : "pending" }));
   }, []);
+  // D758: supersede-confirm sample (mirror 650).
+  // supersede / outcomes / attach / named / defects.
+  const [supersedeConfirm, setSupersedeConfirm] = useState({ mode: "supersede" });
+  const cycleSupersedeConfirm = useCallback(() => {
+    setSupersedeConfirm((sc) => ({ mode:
+      sc.mode === "supersede" ? "outcomes" : sc.mode === "outcomes" ? "attach"
+      : sc.mode === "attach" ? "named" : sc.mode === "named" ? "defects" : "supersede" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4746,6 +4754,7 @@ export function useAppState() {
       capabilityHonesty,
       presenceVerbGate,
       heldIntent,
+      supersedeConfirm,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5062,6 +5071,7 @@ export function useAppState() {
       cycleCapabilityHonesty,
       cyclePresenceVerbGate,
       cycleHeldIntent,
+      cycleSupersedeConfirm,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -2165,6 +2165,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-held-intent-cycle="true" onClick="{{ c.heldIntent.cycle }}" onKeyDown="{{ c.heldIntent.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next held intent state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D758: supersede-confirm readout (mirror 650) -->
+                  <sc-if value="{{ c.supersedeConfirm }}" hint-placeholder-val="{{ false }}">
+                    <div data-supersede-confirm="{{ c.supersedeConfirm.mode }}" role="region" aria-label="{{ c.supersedeConfirm.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.supersedeConfirm.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.supersedeConfirm.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.supersedeConfirm.note }}</div>
+                      <div data-supersede-confirm-cycle="true" onClick="{{ c.supersedeConfirm.cycle }}" onKeyDown="{{ c.supersedeConfirm.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next supersede and confirm state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5830,6 +5839,9 @@ class Component extends DCLogic {
     // D756: held-intent sample (mirror 649).
     // Modes: pending / accepted / drain / terminal / defects.
     heldIntent: { mode: "pending" },
+    // D758: supersede-confirm sample (mirror 650).
+    // Modes: supersede / outcomes / attach / named / defects.
+    supersedeConfirm: { mode: "supersede" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9176,6 +9188,7 @@ class Component extends DCLogic {
         { icon: "badge-check", title: "Capability honesty", right: "derived, not declared", body: "Capabilities are computed from the handlers actually present, feeds say no-session plainly until they attach, and inventory verbs tell rejected from unavailable without losing the draft.", capabilityHonesty: true },
         { icon: "user-check", title: "Presence & verb gate", right: "unknown, never offline", body: "Presence nobody measured reads Unknown, nameless friends are withheld and counted, and a non-idempotent verb that times out waits for reconfirmation instead of auto-resending.", presenceVerbGate: true },
         { icon: "hourglass", title: "Held intent", right: "pending, not done", body: "An action taken while the circuit recovers is held as pending intent, accepted is never shown as completed, and mutations wait for reconfirmation when the queue drains.", heldIntent: true },
+        { icon: "layers", title: "Supersede & confirm", right: "newest intent wins", body: "A newer held action replaces its stale twin for the same verb and target, confirm outcomes are typed \u2014 dispatched, kept, dropped, not-found \u2014 and a disconnected attach invents no session.", supersedeConfirm: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10549,6 +10562,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Pending is a promise to ask again \u2014 not a result.",
           aria: "Held intent state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D758 (mirror 650): supersede-confirm wiring.
+      supersedeConfirm: !c.supersedeConfirm ? null : (() => {
+        const mode = (s.supersedeConfirm || {}).mode || "supersede";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ supersedeConfirm: { mode:
+          mode === "supersede" ? "outcomes" : mode === "outcomes" ? "attach"
+          : mode === "attach" ? "named" : mode === "named" ? "defects" : "supersede" } });
+        const COPY = {
+          supersede: ["SUPERSEDE \u00b7 ONE HELD ACTION PER VERB + TARGET",
+            "A newer held action for the same verb and target replaces the older one outright \u2014 only the newest intent can dispatch, so a stale twin never fires alongside it."],
+          outcomes: ["CONFIRM OUTCOMES \u00b7 TYPED, NOT GUESSED",
+            "Confirming held work ends in a named outcome \u2014 dispatched, kept, dropped, or not-found \u2014 and the surface shows that word, never a generic success the evidence does not support."],
+          attach: ["SESSION ATTACH \u00b7 NO SESSION, NOTHING INVENTED",
+            "Attaching to friends and recovery adapters while disconnected fabricates nothing: no session reads as no session, with no invented friends, presence, or recovery state."],
+          named: ["CONFIRM \u00b7 VERB AND TARGET NAMED",
+            "The confirm step names the verb and its target before anything dispatches, and if the capability is gone the held action ends as dropped with that reason \u2014 it never loops held forever."],
+          defects: ["SUPERSEDE & CONFIRM \u00b7 THREE DEFECTS NAMED",
+            "A stale held twin dispatching twice, a capability-lost confirm looping held forever, and a blind confirm that names neither verb nor target are defects, not lifecycle."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Newest intent wins \u2014 and it says what it is.",
+          aria: "Supersede and confirm state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

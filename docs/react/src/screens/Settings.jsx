@@ -684,6 +684,21 @@ export default function Settings() {
             "An optimistic row change before confirmation, accepted shown as done, a create merged by name alone, and a shell-invented timeout are defects, not recovery."],
         };
 
+  // D758 (mirror 650): supersede-confirm readout — same copy as vanilla.
+  const scMode = (state.supersedeConfirm || {}).mode || "supersede";
+        const SC_COPY = {
+          supersede: ["SUPERSEDE \u00b7 ONE HELD ACTION PER VERB + TARGET",
+            "A newer held action for the same verb and target replaces the older one outright \u2014 only the newest intent can dispatch, so a stale twin never fires alongside it."],
+          outcomes: ["CONFIRM OUTCOMES \u00b7 TYPED, NOT GUESSED",
+            "Confirming held work ends in a named outcome \u2014 dispatched, kept, dropped, or not-found \u2014 and the surface shows that word, never a generic success the evidence does not support."],
+          attach: ["SESSION ATTACH \u00b7 NO SESSION, NOTHING INVENTED",
+            "Attaching to friends and recovery adapters while disconnected fabricates nothing: no session reads as no session, with no invented friends, presence, or recovery state."],
+          named: ["CONFIRM \u00b7 VERB AND TARGET NAMED",
+            "The confirm step names the verb and its target before anything dispatches, and if the capability is gone the held action ends as dropped with that reason \u2014 it never loops held forever."],
+          defects: ["SUPERSEDE & CONFIRM \u00b7 THREE DEFECTS NAMED",
+            "A stale held twin dispatching twice, a capability-lost confirm looping held forever, and a blind confirm that names neither verb nor target are defects, not lifecycle."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3115,6 +3130,54 @@ export default function Settings() {
               data-held-intent-cycle="true"
               aria-label="Show next held intent state"
               onClick={() => actions.cycleHeldIntent()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D758: supersede-confirm readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              SUPERSEDE & CONFIRM READOUT
+            </div>
+          </div>
+          <div
+            data-supersede-confirm={scMode}
+            role="region"
+            aria-label={"Supersede and confirm state: " + SC_COPY[scMode][0] + ". " + SC_COPY[scMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SC_COPY[scMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SC_COPY[scMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Newest intent wins — and it says what it is.
+            </div>
+            <button
+              type="button"
+              data-supersede-confirm-cycle="true"
+              aria-label="Show next supersede and confirm state"
+              onClick={() => actions.cycleSupersedeConfirm()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

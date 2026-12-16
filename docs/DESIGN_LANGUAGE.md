@@ -8678,3 +8678,64 @@ flag-blocked — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.74 Supersede & confirm — newest intent, typed outcome (D758)
+
+Source: mirror cycle 650 — iOS bumped
+its base pin to current base
+(recoveryState and inventory verbs now
+in the XCFramework builds, patches
+rebased both-sides), macOS landed the
+session-attach hand-off to friends and
+recovery adapters (a disconnected
+attach fabricates nothing), and Linux
+landed the inventory lifecycle
+supersede and confirm-honesty work;
+Android's Friends term was a re-anchored
+spec and the Windows pendings-x-recovery
+spec was flag-blocked. The readout sits
+in Settings in both renderers, five
+states, cyclable for review. Honesty
+discipline applied (skill: honesty —
+name the outcome the evidence supports,
+never dress a guess as a result).
+
+- **Supersede per verb + target.** A
+  newer held action for the same verb
+  and target replaces the older one
+  outright; only the newest intent can
+  dispatch, so a stale twin never fires
+  alongside it.
+- **Typed confirm outcomes.** Confirming
+  held work ends dispatched, kept,
+  dropped, or not-found, and the surface
+  shows that word — never a generic
+  success the evidence does not support.
+- **Attach invents nothing.** Attaching
+  while disconnected fabricates no
+  session, friends, presence, or
+  recovery state; no session reads as
+  no session.
+- **Verb and target named.** The confirm
+  step names both before dispatch; if
+  the capability is gone the held action
+  ends dropped with that reason, never
+  looping held forever.
+- **Defects, not patterns.** A stale twin
+  dispatching twice, a capability-lost
+  confirm looping held, and a blind
+  confirm naming neither verb nor target
+  are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells supersede
+held actions per verb+target, type every
+confirm outcome, keep disconnected
+attach free of fabricated state, and
+name verb+target at confirm; re-queue
+drift. Status at D758: iOS/mac/Linux
+landed, Android spec-side, Windows
+flag-blocked — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
