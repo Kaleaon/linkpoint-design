@@ -1,0 +1,174 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import WorldToolsMenu, { TOOLS_MENU_CATEGORIES } from "./WorldToolsMenu.jsx";
+import WornHudPanel from "./WornHudPanel.jsx";
+import {
+  WORLD_HUD_DRAWER_CONTRACT,
+  WORLD_HUD_DRAWERS,
+  QuickPrefsDrawer,
+  PlacesDrawer,
+  PhototoolsDrawer,
+  PoserDrawer,
+  WorldAoDrawer,
+} from "./WorldHudDrawerShell.jsx";
+import { ThemeContext } from "../context/ThemeContext.jsx";
+
+const mockTheme = {
+  V: {
+    pri: "#00f0ff",
+    onpri: "#000000",
+    surf: "#111111",
+    surf2: "#222222",
+    outv: "#333333",
+    ink: "#ffffff",
+    ink2: "#aaaaaa",
+    bg: "#000000",
+    err: "#ff5566",
+    rs: "4px",
+    rl: "8px",
+  },
+  t: { font: "sans-serif", dfont: "monospace" },
+};
+
+function renderWithTheme(ui) {
+  return render(
+    <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+  );
+}
+
+describe("WorldToolsMenu", () => {
+  it("groups all 12 tools into 4 workflow categories and opens dedicated Teleport History sub-panel", () => {
+    expect(TOOLS_MENU_CATEGORIES).toHaveLength(4);
+    expect(TOOLS_MENU_CATEGORIES.map((c) => c.label)).toEqual([
+      "Camera & Photo",
+      "Avatar & Appearance",
+      "Navigation & World",
+      "Diagnostics",
+    ]);
+    const totalTools = TOOLS_MENU_CATEGORIES.reduce(
+      (sum, c) => sum + c.tools.length,
+      0
+    );
+    expect(totalTools).toBe(12);
+
+    const onSelectTool = vi.fn();
+    const onTeleport = vi.fn();
+    renderWithTheme(
+      <WorldToolsMenu onSelectTool={onSelectTool} onTeleport={onTeleport} />
+    );
+
+    expect(screen.getByTestId("tools-category-camera_photo")).toBeTruthy();
+    expect(screen.getByTestId("tools-category-avatar_appearance")).toBeTruthy();
+    expect(screen.getByTestId("tools-category-navigation_world")).toBeTruthy();
+    expect(screen.getByTestId("tools-category-diagnostics")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("tool-phototools"));
+    expect(onSelectTool).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "phototools", drawerId: "Phototools" })
+    );
+
+    fireEvent.click(screen.getByTestId("tool-teleport-history"));
+    expect(screen.getByTestId("tools-teleport-history-panel")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Teleport to Heliotrope"));
+    expect(onTeleport).toHaveBeenCalledWith(
+      expect.objectContaining({ region: "Heliotrope" })
+    );
+  });
+});
+
+describe("WornHudPanel", () => {
+  const sampleHuds = [
+    { id: "ao", name: "Vista AO", attach: "top left", w: 120, h: 40 },
+    { id: "meter", name: "Combat Meter", attach: "top right", w: 124, h: 40 },
+  ];
+
+  it("renders structured HUD rows with visibility switch, Adjust, and Detach actions >= 44px", () => {
+    const onToggleVisibility = vi.fn();
+    const onAdjust = vi.fn();
+    const onDetach = vi.fn();
+
+    renderWithTheme(
+      <WornHudPanel
+        huds={sampleHuds}
+        hudOn={{ ao: true, meter: false }}
+        onToggleVisibility={onToggleVisibility}
+        onAdjust={onAdjust}
+        onDetach={onDetach}
+      />
+    );
+
+    const visToggle = screen.getByTestId("worn-hud-visibility-ao");
+    const adjustBtn = screen.getByTestId("worn-hud-adjust-ao");
+    const detachBtn = screen.getByTestId("worn-hud-detach-ao");
+
+    expect(visToggle.getAttribute("role")).toBe("switch");
+    expect(visToggle.getAttribute("aria-checked")).toBe("true");
+    expect(visToggle.style.minHeight).toBe("44px");
+    expect(adjustBtn.style.minHeight).toBe("44px");
+    expect(detachBtn.style.minHeight).toBe("44px");
+
+    fireEvent.click(visToggle);
+    expect(onToggleVisibility).toHaveBeenCalledWith("ao");
+
+    fireEvent.click(adjustBtn);
+    expect(onAdjust).toHaveBeenCalledWith(sampleHuds[0]);
+
+    fireEvent.click(detachBtn);
+    expect(onDetach).toHaveBeenCalledWith(sampleHuds[0]);
+  });
+});
+
+describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
+  const drawerCases = [
+    ["QuickPrefs", QuickPrefsDrawer],
+    ["Places", PlacesDrawer],
+    ["Phototools", PhototoolsDrawer],
+    ["Poser", PoserDrawer],
+    ["WorldAo", WorldAoDrawer],
+  ];
+
+  it("registers all 5 canonical World HUD drawers", () => {
+    expect(Object.keys(WORLD_HUD_DRAWERS)).toEqual([
+      "QuickPrefs",
+      "Places",
+      "Phototools",
+      "Poser",
+      "WorldAo",
+    ]);
+  });
+
+  it.each(drawerCases)(
+    "%s drawer adopts shared header height, viewport height cap, and collapse toggle",
+    (drawerId, DrawerComponent) => {
+      const onClose = vi.fn();
+      renderWithTheme(<DrawerComponent onClose={onClose} />);
+
+      const shell = screen.getByTestId(`hud-drawer-${drawerId}`);
+      const header = screen.getByTestId(`hud-drawer-header-${drawerId}`);
+      const collapseBtn = screen.getByTestId(`hud-drawer-collapse-${drawerId}`);
+      const closeBtn = screen.getByTestId(`hud-drawer-close-${drawerId}`);
+
+      expect(shell.getAttribute("data-drawer-shell")).toBe("true");
+      expect(shell.style.maxHeight).toBe(
+        WORLD_HUD_DRAWER_CONTRACT.viewportHeightCap
+      );
+      expect(header.style.minHeight).toBe(
+        WORLD_HUD_DRAWER_CONTRACT.headerHeight
+      );
+      expect(collapseBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(collapseBtn.style.minHeight).toBe("44px");
+      expect(closeBtn.style.minHeight).toBe("44px");
+      expect(screen.getByTestId(`hud-drawer-body-${drawerId}`)).toBeTruthy();
+
+      fireEvent.click(collapseBtn);
+      expect(collapseBtn.getAttribute("aria-expanded")).toBe("false");
+      expect(shell.style.maxHeight).toBe(
+        WORLD_HUD_DRAWER_CONTRACT.headerHeight
+      );
+      expect(screen.queryByTestId(`hud-drawer-body-${drawerId}`)).toBeNull();
+
+      fireEvent.click(closeBtn);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    }
+  );
+});
