@@ -2183,6 +2183,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-retained-gate-cycle="true" onClick="{{ c.retainedGate.cycle }}" onKeyDown="{{ c.retainedGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next retained result and archive gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D763: terminal-state & retained-outcome readout (mirror 652) -->
+                  <sc-if value="{{ c.terminalOutcome }}" hint-placeholder-val="{{ false }}">
+                    <div data-terminal-outcome="{{ c.terminalOutcome.mode }}" role="region" aria-label="{{ c.terminalOutcome.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.terminalOutcome.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.terminalOutcome.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.terminalOutcome.note }}</div>
+                      <div data-terminal-outcome-cycle="true" onClick="{{ c.terminalOutcome.cycle }}" onKeyDown="{{ c.terminalOutcome.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next terminal state and retained outcome state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5854,6 +5863,9 @@ class Component extends DCLogic {
     // D760: retained-gate sample (mirror 651).
     // Modes: retained / handoff / gate / absent / defects.
     retainedGate: { mode: "retained" },
+    // D763: terminal-outcome sample (mirror 652).
+    // Modes: exhausted / retained / latch / verdict / defects.
+    terminalOutcome: { mode: "exhausted" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9202,6 +9214,7 @@ class Component extends DCLogic {
         { icon: "hourglass", title: "Held intent", right: "pending, not done", body: "An action taken while the circuit recovers is held as pending intent, accepted is never shown as completed, and mutations wait for reconfirmation when the queue drains.", heldIntent: true },
         { icon: "layers", title: "Supersede & confirm", right: "newest intent wins", body: "A newer held action replaces its stale twin for the same verb and target, confirm outcomes are typed \u2014 dispatched, kept, dropped, not-found \u2014 and a disconnected attach invents no session.", supersedeConfirm: true },
         { icon: "folder-archive", title: "Retained result & archive gate", right: "kept once, judged first", body: "A connect success is retained once for its own account and claims no live session, an untrusted archive is judged before a byte reaches disk, and an absent capability never reads healthy.", retainedGate: true },
+        { icon: "octagon-alert", title: "Terminal state & retained outcome", right: "exhausted still renders", body: "A spent retry budget renders its exhausted state with a Retry that re-arms, a retained outcome is attempt-scoped and sanitised, and no connected state is fabricated while a result is held.", terminalOutcome: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10623,6 +10636,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Kept once, judged first, absent stays absent.",
           aria: "Retained result and archive gate state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D763 (mirror 652): terminal-outcome wiring.
+      terminalOutcome: !c.terminalOutcome ? null : (() => {
+        const mode = (s.terminalOutcome || {}).mode || "exhausted";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ terminalOutcome: { mode:
+          mode === "exhausted" ? "retained" : mode === "retained" ? "latch"
+          : mode === "latch" ? "verdict" : mode === "verdict" ? "defects" : "exhausted" } });
+        const COPY = {
+          exhausted: ["EXHAUSTED \u00b7 TERMINAL STATE ALWAYS RENDERS",
+            "When the retry budget is spent the exhausted state renders where the user actually is, with a Retry that genuinely re-arms \u2014 a terminal state nobody can see, or a Retry that does nothing, is a dead end dressed as recovery."],
+          retained: ["RETAINED OUTCOME \u00b7 ATTEMPT-SCOPED, SANITISED",
+            "A connect outcome is retained for its own attempt only: a superseded attempt's result is dropped, a late-opening window claims it exactly once, and only a sanitised code is ever shown \u2014 never the raw message."],
+          latch: ["CONNECT LATCH \u00b7 EXACTLY ONCE, NOTHING FABRICATED",
+            "The connect result is latched exactly once; while it is held the surface stays DISCONNECTED, and no CONNECTED state is fabricated to fill the gap."],
+          verdict: ["BUILD VERDICT \u00b7 READ BEFORE CLAIMING GREEN",
+            "A build is green only when its verdict has been read: typed keys instead of bare strings, identifiers parsers can see, and a root cause named before the fix is claimed."],
+          defects: ["TERMINAL STATE & RETAINED OUTCOME \u00b7 FOUR DEFECTS NAMED",
+            "An invisible exhausted state, a bare untyped string, an identifier invisible to parsers, and a fabricated connected state are defects, not lifecycle."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Terminal renders, outcome sanitised, nothing fabricated.",
+          aria: "Terminal state and retained outcome state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

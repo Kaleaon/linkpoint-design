@@ -714,6 +714,21 @@ export default function Settings() {
             "A failure overwriting a retained success, a result handed across accounts, extracting before validating, and absent rendered as IDLE are defects, not lifecycle."],
         };
 
+  // D763 (mirror 652): terminal-outcome readout — same copy as vanilla.
+  const toMode = (state.terminalOutcome || {}).mode || "exhausted";
+        const TO_COPY = {
+          exhausted: ["EXHAUSTED \u00b7 TERMINAL STATE ALWAYS RENDERS",
+            "When the retry budget is spent the exhausted state renders where the user actually is, with a Retry that genuinely re-arms \u2014 a terminal state nobody can see, or a Retry that does nothing, is a dead end dressed as recovery."],
+          retained: ["RETAINED OUTCOME \u00b7 ATTEMPT-SCOPED, SANITISED",
+            "A connect outcome is retained for its own attempt only: a superseded attempt's result is dropped, a late-opening window claims it exactly once, and only a sanitised code is ever shown \u2014 never the raw message."],
+          latch: ["CONNECT LATCH \u00b7 EXACTLY ONCE, NOTHING FABRICATED",
+            "The connect result is latched exactly once; while it is held the surface stays DISCONNECTED, and no CONNECTED state is fabricated to fill the gap."],
+          verdict: ["BUILD VERDICT \u00b7 READ BEFORE CLAIMING GREEN",
+            "A build is green only when its verdict has been read: typed keys instead of bare strings, identifiers parsers can see, and a root cause named before the fix is claimed."],
+          defects: ["TERMINAL STATE & RETAINED OUTCOME \u00b7 FOUR DEFECTS NAMED",
+            "An invisible exhausted state, a bare untyped string, an identifier invisible to parsers, and a fabricated connected state are defects, not lifecycle."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3241,6 +3256,54 @@ export default function Settings() {
               data-retained-gate-cycle="true"
               aria-label="Show next retained result and archive gate state"
               onClick={() => actions.cycleRetainedGate()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D763: terminal-outcome readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              TERMINAL STATE & RETAINED OUTCOME READOUT
+            </div>
+          </div>
+          <div
+            data-terminal-outcome={toMode}
+            role="region"
+            aria-label={"Terminal state and retained outcome state: " + TO_COPY[toMode][0] + ". " + TO_COPY[toMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TO_COPY[toMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TO_COPY[toMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Terminal renders, outcome sanitised, nothing fabricated.
+            </div>
+            <button
+              type="button"
+              data-terminal-outcome-cycle="true"
+              aria-label="Show next terminal state and retained outcome state"
+              onClick={() => actions.cycleTerminalOutcome()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

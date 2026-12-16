@@ -8802,3 +8802,73 @@ flag-blocked — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.76 Terminal state & retained outcome — exhausted still renders (D763)
+
+Source: mirror cycle 652 — iOS landed
+the Appetize failure root-cause fix
+(guarded upstream brace patch, typed
+localization keys, parser-visible
+project IDs), macOS landed the
+connect(result:) live call with an
+exactly-once latch (holds stay
+DISCONNECTED, no fabricated
+CONNECTED), Linux landed connect-
+result retention (superseded dropped,
+late window exactly-once, sanitised
+code only); Android's recovery delta
+was spec-only with the Exhausted
+state currently invisible, and the
+Windows connect-retention spec was
+flag-blocked. The readout sits in
+Settings in both renderers, five
+states, cyclable for review. Retry
+discipline applied (skill:
+create-retry-pattern — a bounded
+budget, only retryable failures
+retried, exhaustion a named terminal
+outcome; its PHP machinery set
+aside).
+
+- **Exhausted renders.** A spent
+  retry budget is a terminal state
+  that renders on the surface the
+  user is actually on, with a Retry
+  that genuinely re-arms; an
+  invisible exhausted state or a
+  dead Retry is a defect.
+- **Attempt-scoped, sanitised
+  retention.** A retained outcome
+  belongs to its attempt: superseded
+  results are dropped, a late window
+  claims it exactly once, and only a
+  sanitised code is shown.
+- **Exactly-once latch, nothing
+  fabricated.** While a connect
+  result is held the surface stays
+  DISCONNECTED; CONNECTED is never
+  invented to fill the gap.
+- **Verdict before green.** A build
+  claim follows its read verdict:
+  typed keys, parser-visible
+  identifiers, root cause named.
+- **Defects, not patterns.** An
+  invisible exhausted state, a bare
+  untyped string, a parser-invisible
+  identifier, and a fabricated
+  connected state are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells render
+exhausted/failed terminal states with
+a re-arming Retry, retain outcomes
+attempt-scoped and sanitised, latch
+connect exactly once without
+fabricating CONNECTED, and read CI
+verdicts before claiming green;
+re-queue drift. Status at D763:
+iOS/mac/Linux landed, Android
+spec-only, Windows flag-blocked —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.

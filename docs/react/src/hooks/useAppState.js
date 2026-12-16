@@ -727,6 +727,14 @@ export function useAppState() {
       rg.mode === "retained" ? "handoff" : rg.mode === "handoff" ? "gate"
       : rg.mode === "gate" ? "absent" : rg.mode === "absent" ? "defects" : "retained" }));
   }, []);
+  // D763: terminal-outcome sample (mirror 652).
+  // exhausted / retained / latch / verdict / defects.
+  const [terminalOutcome, setTerminalOutcome] = useState({ mode: "exhausted" });
+  const cycleTerminalOutcome = useCallback(() => {
+    setTerminalOutcome((to) => ({ mode:
+      to.mode === "exhausted" ? "retained" : to.mode === "retained" ? "latch"
+      : to.mode === "latch" ? "verdict" : to.mode === "verdict" ? "defects" : "exhausted" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4764,6 +4772,7 @@ export function useAppState() {
       heldIntent,
       supersedeConfirm,
       retainedGate,
+      terminalOutcome,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5082,6 +5091,7 @@ export function useAppState() {
       cycleHeldIntent,
       cycleSupersedeConfirm,
       cycleRetainedGate,
+      cycleTerminalOutcome,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
