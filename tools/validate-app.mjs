@@ -603,7 +603,11 @@ async function runTestSuite() {
     const nonPaletteJsonFiles = new Set([
       "layout-variations.json",
       "layout-schema.v2.json",
+      "layout-schema.v3.json",
       "palette-schema.v2.json",
+      "screen-catalog.json",
+      "screen-catalog.schema.json",
+      "navigation-taxonomy.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)
@@ -804,7 +808,7 @@ async function runTestSuite() {
     const server = http.createServer((req, res) => {
       let reqPath = req.url.split("?")[0];
       if (reqPath === "/") reqPath = "/docs/index.html";
-      const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, "");
+      const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
       const fullPath = path.join(cwd, safePath);
 
       if (fs.existsSync(fullPath) && !fs.statSync(fullPath).isDirectory()) {

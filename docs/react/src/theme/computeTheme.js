@@ -1,7 +1,7 @@
 import { resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { resolvePalette } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
-import { lum, pickInk, ratio } from "./color.js";
+import { ensureHuePreservingContrast, lum, pickInk, ratio } from "./color.js";
 import { resolveCustomThemeColors } from "./customTheme.js";
 
 // Helper to audit contrast between two theme token colors
@@ -50,11 +50,21 @@ export const TYPOGRAPHY_SCALES = {
   },
 };
 
-export function buildTypographyTokens(fontFamilyValue, largeType = false) {
+export function buildTypographyTokens(
+  fontFamilyValue,
+  largeType = false,
+  displayFontFamilyValue,
+  monoFontFamilyValue
+) {
   const scale = largeType ? TYPOGRAPHY_SCALES.large : TYPOGRAPHY_SCALES.default;
   const resolvedFamily = fontFamilyValue || '"JetBrains Mono", monospace';
+  const resolvedDisplayFamily = displayFontFamilyValue || resolvedFamily;
+  const resolvedMonoFamily =
+    monoFontFamilyValue || '"JetBrains Mono", monospace';
   const cssVars = {
     "--ktheme-font-family": resolvedFamily,
+    "--ktheme-display-font": resolvedDisplayFamily,
+    "--ktheme-mono-font": resolvedMonoFamily,
     "--ktheme-font-size-micro": scale.micro,
     "--ktheme-font-size-small": scale.small,
     "--ktheme-font-size-body": scale.body,
@@ -68,6 +78,8 @@ export function buildTypographyTokens(fontFamilyValue, largeType = false) {
   };
   return {
     fontFamily: `var(--ktheme-font-family, ${resolvedFamily})`,
+    displayFontFamily: `var(--ktheme-display-font, ${resolvedDisplayFamily})`,
+    monoFontFamily: `var(--ktheme-mono-font, ${resolvedMonoFamily})`,
     fontSizeMicro: `var(--ktheme-font-size-micro, ${scale.micro})`,
     fontSizeSmall: `var(--ktheme-font-size-small, ${scale.small})`,
     fontSizeBody: `var(--ktheme-font-size-body, ${scale.body})`,
@@ -128,8 +140,10 @@ export function computeThemeTokens(state) {
     v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
   };
   const typography = buildTypographyTokens(
-    t.font || t.dfont || '"JetBrains Mono", monospace',
-    isLargeType
+    t.font || '"JetBrains Mono", monospace',
+    isLargeType,
+    t.dfont || t.font || '"JetBrains Mono", monospace',
+    t.mfont || '"JetBrains Mono", monospace'
   );
   t.typography = typography;
   const V = t.v;
@@ -175,8 +189,8 @@ export function computeThemeTokens(state) {
     return pickAcrossSurfaces(validSurfaces, candidates);
   };
 
+  const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
   if (isLargeType) {
-    const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
     const highContrastCandidates = [V.ink, "#FFFFFF", "#000000"].filter(
       Boolean
     );
@@ -192,18 +206,7 @@ export function computeThemeTokens(state) {
       4.5,
       [V.ink, "#FFFFFF", "#000000"].filter(Boolean)
     );
-    V.sec = ensureContrastAcrossSurfaces(
-      primarySurfaces,
-      V.sec,
-      4.5,
-      [V.sec, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
-    );
-    V.sec2 = ensureContrastAcrossSurfaces(
-      primarySurfaces,
-      V.sec2,
-      4.5,
-      [V.sec2, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
-    );
+    V.sec2 = ensureHuePreservingContrast(V.sec2, primarySurfaces, 4.5);
     const borderSurfaces = [V.bg, V.surf].filter(Boolean);
     const borderCandidates = [V.ink2, V.ink, "#FFFFFF", "#000000"].filter(
       Boolean
@@ -225,9 +228,11 @@ export function computeThemeTokens(state) {
   } else {
     V.ink = ensureTextContrast(V.bg, V.ink);
     V.ink2 = ensureTextContrast(V.bg, V.ink2);
-    V.sec = ensureTextContrast(V.bg, V.sec);
-    V.sec2 = ensureTextContrast(V.bg, V.sec2);
+    V.sec2 = ensureHuePreservingContrast(V.sec2, [V.bg, V.surf], 4.5);
   }
+  // Keep V.sec as the authored secondary container fill; derive V.secText for
+  // foreground text/icon sites using hue-preserving luminance adjustment.
+  V.secText = ensureHuePreservingContrast(V.sec, primarySurfaces, 4.5);
   V.onpri = ensureTextContrast(V.pri, V.onpri);
   V.onsec = ensureTextContrast(V.sec, V.onsec);
   V.onpriC = ensureTextContrast(V.priC || V.surf, V.onpriC);

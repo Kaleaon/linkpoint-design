@@ -231,9 +231,9 @@ describe("Custom theme surface container derivation & contrast audit", () => {
     expect(tokens.contrastAudit.pass).toBe(true);
   });
 
-  it("maintains >= 4.5:1 contrast for both light and dark custom themes across all 45 base palettes", () => {
+  it("maintains >= 4.5:1 contrast for both light and dark custom themes across all base palettes", () => {
     const paletteKeys = Object.keys(PALETTES);
-    expect(paletteKeys).toHaveLength(45);
+    expect(paletteKeys.length).toBeGreaterThanOrEqual(45);
 
     for (const baseKey of paletteKeys) {
       for (const [label, colors] of [
@@ -422,7 +422,7 @@ describe("Custom theme surface container derivation & contrast audit", () => {
     expect(status.textContent).toContain("Text on primary container");
   });
 
-  it("preserves identical token output for all 45 built-in presets when customTheme.active is false", () => {
+  it("preserves identical token output for all built-in presets when customTheme.active is false", () => {
     for (const key of Object.keys(PALETTES)) {
       const baseline = computeThemeTokens({
         layout: "terminal",

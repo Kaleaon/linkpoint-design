@@ -639,7 +639,7 @@ export default function Transactions() {
             return (
               <SurfacePanel
                 key={tx.id}
-                accent={isCredit ? V.ok : V.sec}
+                accent={isCredit ? V.ok : V.secText}
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -673,7 +673,7 @@ export default function Transactions() {
                         flexShrink: 0,
                         color: isCredit
                           ? V.ok || "#22c55e"
-                          : V.sec || "#f59e0b",
+                          : V.secText || "#f59e0b",
                         border: "1px solid " + V.outv,
                       }}
                     >
@@ -788,7 +788,7 @@ export default function Transactions() {
                         }),
                         color: isCredit
                           ? V.ok || "#22c55e"
-                          : V.sec || "#f59e0b",
+                          : V.secText || "#f59e0b",
                       }}
                     >
                       {isCredit ? "+" : "-"}L$ {tx.amount.toLocaleString()}
