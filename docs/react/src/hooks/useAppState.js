@@ -599,6 +599,14 @@ export function useAppState() {
       te.mode === "named" ? "fresh" : te.mode === "fresh" ? "plural"
       : te.mode === "plural" ? "partial" : te.mode === "partial" ? "defects" : "named" }));
   }, []);
+  // D730: observable-stores sample (mirror 636).
+  // migrating / unchanged / deduped / parity / defects.
+  const [observableStores, setObservableStores] = useState({ mode: "migrating" });
+  const cycleObservableStores = useCallback(() => {
+    setObservableStores((os) => ({ mode:
+      os.mode === "migrating" ? "unchanged" : os.mode === "unchanged" ? "deduped"
+      : os.mode === "deduped" ? "parity" : os.mode === "parity" ? "defects" : "migrating" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4620,6 +4628,7 @@ export function useAppState() {
       loginErrorNotice,
       releaseSymbols,
       testEnvironment,
+      observableStores,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4922,6 +4931,7 @@ export function useAppState() {
       cycleLoginErrorNotice,
       cycleReleaseSymbols,
       cycleTestEnvironment,
+      cycleObservableStores,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

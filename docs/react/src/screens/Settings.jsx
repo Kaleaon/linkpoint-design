@@ -474,6 +474,21 @@ export default function Settings() {
             "An unset architecture provider, a cache-restored system image, a swallowed stale-removal failure, and a {count} plural group are defects. A green run on an unnamed environment proves nothing."],
         };
 
+  // D730 (mirror 636): observable-stores readout — same copy as vanilla.
+  const osMode = (state.observableStores || {}).mode || "migrating";
+  const OS_COPY = {
+          migrating: ["OBSERVABLE STORES · MIGRATION COUNTED HONESTLY",
+            "Observable batch 18 landed and about 25 stores still remain. The remainder is named as a count, so the migration is never claimed finished while stores are still on the old model."],
+          unchanged: ["UNCHANGED VALUE · NOBODY INVALIDATED",
+            "Writing the value a store already holds invalidates nobody: no window rebuilds, no list re-renders. Only a real change wakes the surfaces that read it."],
+          deduped: ["DUPLICATES REMOVED · ONE ENTRY EACH",
+            "Duplicate locale and presence entries were cleaned up so each fact has exactly one canonical entry. Two entries for one fact are a second truth waiting to disagree."],
+          parity: ["ARM64 PARITY · EVERY LEG NAMED",
+            "The Linux CI arm64 parity leg is named alongside the existing legs. A leg that did not run is never reported green, and parity means the same suite, not a smaller one."],
+          defects: ["OBSERVABLE STORES · DUPLICATES ARE DEFECTS",
+            "Per-window stale caches, duplicate locale or presence entries, a migration claimed complete while stores remain, and an unrun architecture leg reported green are defects, not shortcuts."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2188,6 +2203,63 @@ export default function Settings() {
               data-test-environment-cycle="true"
               aria-label="Show next test environment state"
               onClick={() => actions.cycleTestEnvironment()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              OBSERVABLE STORES READOUT
+            </div>
+          </div>
+          {/* D730: observable-stores readout, cyclable states. */}
+          <div
+            data-observable-stores={osMode}
+            role="region"
+            aria-label={"Observable stores state: " + OS_COPY[osMode][0] + ". " + OS_COPY[osMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {OS_COPY[osMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {OS_COPY[osMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One owner per store; unchanged invalidates nobody; every CI leg named.
+            </div>
+            <button
+              type="button"
+              data-observable-stores-cycle="true"
+              aria-label="Show next observable stores state"
+              onClick={() => actions.cycleObservableStores()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

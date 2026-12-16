@@ -7760,3 +7760,55 @@ live wiring still owed — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android
 run.
+
+
+### C.60 Observable stores (D730)
+
+Source: mirror cycle 636 — mac
+@Observable batch 18 landed with about
+25 stores remaining, Linux CI arm64
+parity landed, iOS Appetize duplicate
+cleanup c0c125db landed; Android and
+Windows observable spec deltas stayed
+dirty / flag-blocked. The readout sits
+in Settings in both renderers, five
+states, cyclable for review. Source of
+truth discipline applied (skill:
+source-of-truth-preflight — one
+canonical owner per surface; duplicate
+models are illegal states, not caches).
+
+- **Migration counted honestly.** The
+  remaining store count is named; the
+  migration is never claimed finished
+  while stores remain on the old model.
+- **Unchanged invalidates nobody.**
+  Writing the value a store already
+  holds rebuilds no window and
+  re-renders no list.
+- **One entry per fact.** Duplicate
+  locale and presence entries are
+  removed; each fact keeps exactly one
+  canonical entry.
+- **Every leg named.** CI architecture
+  legs (including arm64 parity) are
+  named; an unrun leg is never green,
+  and parity means the same suite.
+- **Defects, not patterns.**
+  Per-window stale caches, duplicate
+  entries, a completion claim ahead of
+  the count, and an unrun leg reported
+  green are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells keep one owner per
+observable store, unchanged writes
+invalidate nobody, locale/presence facts
+have single entries, and CI legs are
+named with parity suites; re-queue drift.
+Status at D730: mac/Linux/iOS landed,
+Android/Windows spec'd dirty or
+flag-blocked, live wiring still owed —
+adoption is **unverified in-app**, and
+the live HUD/AO session remains queued
+for Joe's PC/Android run.

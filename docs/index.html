@@ -2039,6 +2039,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-test-environment-cycle="true" onClick="{{ c.testEnvironment.cycle }}" onKeyDown="{{ c.testEnvironment.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next test environment state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D730: observable-stores readout (mirror 636) -->
+                  <sc-if value="{{ c.observableStores }}" hint-placeholder-val="{{ false }}">
+                    <div data-observable-stores="{{ c.observableStores.mode }}" role="region" aria-label="{{ c.observableStores.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.observableStores.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.observableStores.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.observableStores.note }}</div>
+                      <div data-observable-stores-cycle="true" onClick="{{ c.observableStores.cycle }}" onKeyDown="{{ c.observableStores.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next observable stores state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5662,6 +5671,9 @@ class Component extends DCLogic {
     // D728: test-environment sample (mirror 635).
     // Modes: named / fresh / plural / partial / defects.
     testEnvironment: { mode: "named" },
+    // D730: observable-stores sample (mirror 636).
+    // Modes: migrating / unchanged / deduped / parity / defects.
+    observableStores: { mode: "migrating" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -8994,6 +9006,7 @@ class Component extends DCLogic {
         { icon: "lock", title: "Login error", right: "typed code, canonical words", body: "A failed login keeps its error code as typed identity. Known codes render canonical words in the current language — never blank, never the raw token — while unknown detail and any critical suffix show verbatim.", loginErrorNotice: true },
         { icon: "file-search", title: "Release symbols", right: "crashes stay readable", body: "A release build keeps its symbol names, so a crash report reads as real functions instead of stripped addresses. Platform patches apply only where their platform applies, and partial coverage is said plainly.", releaseSymbols: true },
         { icon: "flask-conical", title: "Test environment", right: "tested arch is built arch", body: "A test run names the architecture it tested, installs its image fresh instead of restoring a cached one, and carries the number in every plural string. A green run on an unnamed environment proves nothing.", testEnvironment: true },
+        { icon: "layers", title: "Observable stores", right: "one owner, no duplicates", body: "Each observable store has one owner and one entry per fact; writing an unchanged value rebuilds nothing, the migration remainder is counted honestly, and every CI architecture leg is named.", observableStores: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10031,6 +10044,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Tested arch equals built arch; cache holds only verified downloads; plurals carry their number.",
           aria: "Test environment state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D730 (mirror 636): observable stores, one owner.
+      observableStores: !c.observableStores ? null : (() => {
+        const mode = (s.observableStores || {}).mode || "migrating";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ observableStores: { mode:
+          mode === "migrating" ? "unchanged" : mode === "unchanged" ? "deduped"
+          : mode === "deduped" ? "parity" : mode === "parity" ? "defects" : "migrating" } });
+        const COPY = {
+          migrating: ["OBSERVABLE STORES · MIGRATION COUNTED HONESTLY",
+            "Observable batch 18 landed and about 25 stores still remain. The remainder is named as a count, so the migration is never claimed finished while stores are still on the old model."],
+          unchanged: ["UNCHANGED VALUE · NOBODY INVALIDATED",
+            "Writing the value a store already holds invalidates nobody: no window rebuilds, no list re-renders. Only a real change wakes the surfaces that read it."],
+          deduped: ["DUPLICATES REMOVED · ONE ENTRY EACH",
+            "Duplicate locale and presence entries were cleaned up so each fact has exactly one canonical entry. Two entries for one fact are a second truth waiting to disagree."],
+          parity: ["ARM64 PARITY · EVERY LEG NAMED",
+            "The Linux CI arm64 parity leg is named alongside the existing legs. A leg that did not run is never reported green, and parity means the same suite, not a smaller one."],
+          defects: ["OBSERVABLE STORES · DUPLICATES ARE DEFECTS",
+            "Per-window stale caches, duplicate locale or presence entries, a migration claimed complete while stores remain, and an unrun architecture leg reported green are defects, not shortcuts."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One owner per store; unchanged invalidates nobody; every CI leg named.",
+          aria: "Observable stores state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
