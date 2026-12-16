@@ -9,7 +9,6 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
-import KInteractive from "../components/KInteractive.jsx";
 
 // Ported from the `isProfile` <sc-if> block.
 export default function Profile() {
@@ -17,7 +16,7 @@ export default function Profile() {
     state,
     actions: { startIm, notify },
   } = useApp();
-  const { LK } = useTheme();
+  const { LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mutedByResident, setMutedByResident] = useState({});
   const [friendRequestedByResident, setFriendRequestedByResident] = useState(
@@ -220,7 +219,7 @@ export default function Profile() {
             "repeating-linear-gradient(135deg, var(--ktheme-surf2) 0 10px, var(--ktheme-surf) 10px 20px)",
           display: "flex",
           alignItems: "flex-end",
-          padding: "12px",
+          padding: pad,
         }}
       >
         <span
@@ -239,11 +238,11 @@ export default function Profile() {
       </div>
       <div
         style={{
-          padding: "0 16px",
+          padding: `0 calc(${pad} * 1.35)`,
           marginTop: "-36px",
           display: "flex",
           alignItems: "flex-end",
-          gap: "12px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -285,7 +284,13 @@ export default function Profile() {
           </div>
         </div>
       </div>
-      <div style={{ display: "flex", gap: "8px", padding: "14px 16px" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          padding: `${pad} calc(${pad} * 1.35)`,
+        }}
+      >
         <ActionButton primary flex={1} aria-label="Send IM" onClick={handleIm}>
           <Icon name="message-square" size={16} />
           IM
@@ -301,7 +306,7 @@ export default function Profile() {
           OFFER TP
         </ActionButton>
         <div ref={menuContainerRef} style={{ position: "relative" }}>
-          <KInteractive
+          <ActionButton
             ref={triggerRef}
             as="button"
             type="button"
@@ -326,7 +331,7 @@ export default function Profile() {
             }}
           >
             <Icon name="more-horizontal" size={18} />
-          </KInteractive>
+          </ActionButton>
           {menuOpen && (
             <div
               role="menu"
@@ -347,30 +352,33 @@ export default function Profile() {
               }}
             >
               {menuItems.map((item, idx) => (
-                <button
+                <ActionButton
                   key={item.id}
                   ref={(el) => {
                     itemRefs.current[idx] = el;
                   }}
                   type="button"
                   role="menuitem"
+                  variant={item.danger ? "danger" : "default"}
                   onClick={item.onSelect}
                   onKeyDown={(e) => handleMenuKeyDown(e, idx)}
                   style={{
                     minHeight: "44px",
-                    padding: "0 12px",
+                    padding: `0 ${pad}`,
                     border: "none",
                     borderBottom:
                       idx < menuItems.length - 1
                         ? "1px solid var(--ktheme-outv)"
                         : "none",
+                    borderRadius: "0px",
                     background: "transparent",
                     color: item.danger
                       ? "var(--ktheme-err, var(--err))"
                       : "var(--ktheme-ink)",
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
+                    justifyContent: "flex-start",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     ...createTypographyStyle({
                       weight: "500",
                       size: "var(--ktheme-font-size-small, 12px)",
@@ -378,13 +386,15 @@ export default function Profile() {
                       family: "var(--ktheme-font, system-ui, sans-serif)",
                     }),
                     textAlign: "left",
+                    textTransform: "none",
+                    letterSpacing: "normal",
                     cursor: "pointer",
                     width: "100%",
                   }}
                 >
                   <Icon name={item.icon} size={15} />
                   <span>{item.label}</span>
-                </button>
+                </ActionButton>
               ))}
             </div>
           )}
@@ -395,7 +405,7 @@ export default function Profile() {
           display: "flex",
           flexDirection: "column",
           gap: LK.gap ?? "12px",
-          padding: "0 16px 16px",
+          padding: `0 calc(${pad} * 1.35) calc(${pad} * 1.35)`,
         }}
       >
         {(

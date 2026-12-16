@@ -23,7 +23,14 @@ import { getTrashDescendantNames } from "../hooks/useAppState.js";
 // strip, and the folder tree with multi-selection batch action bar support.
 export default function Inventory() {
   const { state, actions } = useApp();
-  const { V, t, bleed, pad, C } = useTheme();
+  const {
+    V,
+    t,
+    bleed,
+    pad = "var(--ktheme-pad, 12px)",
+    C,
+    LK = {},
+  } = useTheme();
 
   const timerRef = useRef(null);
   const isLongPressRef = useRef(false);
@@ -39,15 +46,19 @@ export default function Inventory() {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: "8px",
-    padding: bleed ? "0 0 8px 10px" : "2px 16px 10px",
+    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+    padding: bleed
+      ? `0 0 calc(${pad} * 0.65) ${pad}`
+      : `calc(${pad} * 0.25) calc(${pad} * 1.35) ${pad}`,
   };
   const invRecentStyle = {
     flex: "none",
     display: "flex",
-    gap: "8px",
+    gap: LK?.gap || "var(--ktheme-gap, 8px)",
     overflowX: "auto",
-    padding: bleed ? "0 0 8px 10px" : "0 16px 10px",
+    padding: bleed
+      ? `0 0 calc(${pad} * 0.65) ${pad}`
+      : `0 calc(${pad} * 1.35) ${pad}`,
   };
 
   const curSub = subView(state, "Inventory");
@@ -208,8 +219,8 @@ export default function Inventory() {
             height: "44px",
             display: "flex",
             alignItems: "center",
-            gap: "8px",
-            padding: "0 10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            padding: `0 ${pad}`,
             border: "1px solid " + V.outv,
             borderRadius: V.rs,
             background: V.surf,
@@ -257,7 +268,7 @@ export default function Inventory() {
                 justifyContent: "center",
                 cursor: "pointer",
                 color: V.ink2,
-                padding: "4px",
+                padding: `calc(${pad} * 0.35)`,
                 flexShrink: 0,
               }}
               role="button"
@@ -272,8 +283,8 @@ export default function Inventory() {
           label="New folder"
           onClick={handleOpenNewFolder}
           style={{
-            padding: "0 10px",
-            gap: "6px",
+            padding: `0 calc(${pad} * 0.85)`,
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             letterSpacing: ".08em",
           }}
         >
@@ -411,7 +422,7 @@ export default function Inventory() {
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -469,8 +480,8 @@ export default function Inventory() {
                 );
               }}
               style={{
-                padding: "0 20px",
-                gap: "6px",
+                padding: `0 calc(${pad} * 1.35)`,
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 letterSpacing: ".14em",
               }}
             >
@@ -481,7 +492,7 @@ export default function Inventory() {
         ) : nodes.length === 0 && q ? (
           <div
             style={{
-              padding: "40px 16px",
+              padding: `calc(${pad} * 2) calc(${pad} * 1.35)`,
               textAlign: "center",
               ...createTypographyStyle({
                 weight: "400",
@@ -500,8 +511,10 @@ export default function Inventory() {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
-              gap: "8px",
-              padding: bleed ? "8px 10px" : "8px 16px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              padding: bleed
+                ? `calc(${pad} * 0.65) ${pad}`
+                : `calc(${pad} * 0.65) calc(${pad} * 1.35)`,
               alignContent: "start",
             }}
           >
@@ -518,9 +531,9 @@ export default function Inventory() {
                   flexDirection: "column",
                   alignItems: "flex-start",
                   justifyContent: "space-between",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   minHeight: "88px",
-                  padding: "10px",
+                  padding: pad,
                   border: "1px solid " + (n.isSelected ? V.pri : V.outv),
                   borderRadius: V.rs,
                   background: n.isSelected ? V.priC : V.surf,
@@ -543,14 +556,14 @@ export default function Inventory() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: "6px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "6px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     {state.invSelectMode && !n.isFolder && (
@@ -623,7 +636,7 @@ export default function Inventory() {
               ? {
                   display: "flex",
                   alignItems: "center",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   padding: pad + " 12px",
                   paddingLeft: 10 + n.depth * 16 + "px",
                   background: n.isSelected ? V.priC : V.surf,
@@ -641,7 +654,7 @@ export default function Inventory() {
               : {
                   display: "flex",
                   alignItems: "center",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   padding: pad + " 16px",
                   paddingLeft: 16 + n.depth * 18 + "px",
                   background: n.isSelected ? V.priC : "transparent",
@@ -739,14 +752,14 @@ export default function Inventory() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "8px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               minWidth: 0,
             }}
           >
@@ -776,7 +789,11 @@ export default function Inventory() {
             label="Empty Trash"
             disabled={trashCount === 0}
             onClick={actions.invOpenPurgeModal}
-            style={{ gap: "6px", letterSpacing: ".1em", padding: "0 12px" }}
+            style={{
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              letterSpacing: ".1em",
+              padding: `0 ${pad}`,
+            }}
           >
             <Icon name="trash-2" size={15} /> EMPTY TRASH
           </ActionButton>
@@ -793,7 +810,7 @@ export default function Inventory() {
             boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
             display: "flex",
             flexDirection: "column",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -841,13 +858,21 @@ export default function Inventory() {
               CANCEL
             </span>
           </div>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <ActionButton
               variant="primary"
               flex={1}
               label="Wear selected items"
               onClick={actions.invWearSelected}
-              style={{ gap: "6px", letterSpacing: ".1em" }}
+              style={{
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                letterSpacing: ".1em",
+              }}
             >
               <Icon name="shirt" size={16} /> WEAR
             </ActionButton>
@@ -855,7 +880,10 @@ export default function Inventory() {
               flex={1}
               label="Move selected items to folder"
               onClick={actions.invOpenMoveModal}
-              style={{ gap: "6px", letterSpacing: ".1em" }}
+              style={{
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                letterSpacing: ".1em",
+              }}
             >
               <Icon name="folder-input" size={16} /> MOVE TO…
             </ActionButton>
@@ -864,7 +892,10 @@ export default function Inventory() {
               flex={1}
               label="Delete selected items"
               onClick={actions.invDeleteSelected}
-              style={{ gap: "6px", letterSpacing: ".1em" }}
+              style={{
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                letterSpacing: ".1em",
+              }}
             >
               <Icon name="trash-2" size={16} /> DELETE
             </ActionButton>
@@ -881,7 +912,7 @@ export default function Inventory() {
             background: V.surf2,
             display: "flex",
             flexDirection: "column",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -929,7 +960,13 @@ export default function Inventory() {
               CANCEL
             </span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             {targetFolders.map((folder) => (
               <ActionButton
                 key={folder}
@@ -938,8 +975,8 @@ export default function Inventory() {
                 onClick={() => actions.invMoveSelected(folder)}
                 style={{
                   justifyContent: "flex-start",
-                  padding: "0 12px",
-                  gap: "8px",
+                  padding: `0 ${pad}`,
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
                 <Icon name="folder" size={16} style={{ color: V.sec2 }} />
@@ -978,7 +1015,7 @@ export default function Inventory() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: "16px",
+            padding: pad,
           }}
         >
           <SurfacePanel
@@ -990,14 +1027,14 @@ export default function Inventory() {
               background: V.surf,
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <Icon
@@ -1038,7 +1075,13 @@ export default function Inventory() {
               in Trash? System folders will not be affected. This action cannot
               be undone.
             </p>
-            <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                marginTop: "4px",
+              }}
+            >
               <ActionButton
                 flex={1}
                 label="Cancel purge trash"
@@ -1053,7 +1096,10 @@ export default function Inventory() {
                 data-primary="true"
                 label="Confirm purge trash"
                 onClick={actions.invPurgeTrash}
-                style={{ gap: "6px", letterSpacing: ".1em" }}
+                style={{
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  letterSpacing: ".1em",
+                }}
               >
                 <Icon name="trash-2" size={15} /> PURGE TRASH
               </ActionButton>
@@ -1078,7 +1124,7 @@ export default function Inventory() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: "16px",
+            padding: pad,
           }}
         >
           <SurfacePanel
@@ -1090,14 +1136,14 @@ export default function Inventory() {
               background: V.surf,
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <Icon name="folder-plus" size={18} style={{ color: V.pri }} />
@@ -1134,7 +1180,11 @@ export default function Inventory() {
             </p>
             <form
               onSubmit={handleCreateFolderSubmit}
-              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
             >
               <FormInput
                 aria-label="Folder name"
@@ -1150,7 +1200,7 @@ export default function Inventory() {
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
-                  padding: "0 12px",
+                  padding: `0 ${pad}`,
                   border:
                     "1px solid " +
                     (newFolderError ? V.err || "#FF6C6C" : V.outv),
@@ -1181,7 +1231,13 @@ export default function Inventory() {
                   {newFolderError}
                 </div>
               )}
-              <div style={{ display: "flex", gap: "8px", marginTop: "2px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  marginTop: "2px",
+                }}
+              >
                 <ActionButton
                   flex={1}
                   label="Cancel new folder"
@@ -1196,7 +1252,10 @@ export default function Inventory() {
                   variant="primary"
                   flex={1}
                   label="Create folder"
-                  style={{ gap: "6px", letterSpacing: ".1em" }}
+                  style={{
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    letterSpacing: ".1em",
+                  }}
                 >
                   <Icon name="folder-plus" size={15} /> CREATE FOLDER
                 </ActionButton>

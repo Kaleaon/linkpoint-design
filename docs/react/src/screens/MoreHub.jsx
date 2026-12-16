@@ -16,7 +16,7 @@ const DESIGN_MORE_HUB_SET = new Set(DESIGN_MORE_HUB_IDS);
 // plain-language headings while inheriting active theme tokens (V, t, LK).
 export default function MoreHub() {
   const { state, actions } = useApp();
-  const { V, t, LK, pad } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const isRetroOs = state.layout === "retro_os";
   const isSharp = V.rs === "0px";
   const gap = LK?.gap || "12px";
@@ -38,7 +38,7 @@ export default function MoreHub() {
       as={FocusableScrollRegion}
       ariaLabel="More screens directory"
       padding={pad}
-      gap="16px"
+      gap={`calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 1.5)`}
       style={{
         background: V.bg,
       }}
@@ -56,7 +56,7 @@ export default function MoreHub() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "8px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -117,9 +117,9 @@ export default function MoreHub() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "flex-start",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "56px",
-                    padding: "10px 12px",
+                    padding: `${pad} ${pad}`,
                     width: "100%",
                     textAlign: "left",
                     textTransform: "none",
@@ -149,7 +149,7 @@ export default function MoreHub() {
                       minWidth: 0,
                       display: "flex",
                       flexDirection: "column",
-                      gap: "2px",
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                     }}
                   >
                     <span

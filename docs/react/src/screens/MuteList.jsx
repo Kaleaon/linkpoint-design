@@ -7,6 +7,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormInput from "../components/FormInput.jsx";
 
 const INITIAL_MUTED_AVATARS = [
   {
@@ -76,7 +77,7 @@ const INITIAL_MUTED_SOUNDS = [
 
 export default function MuteList() {
   const { state, actions } = useApp();
-  const { V, t, LK } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Mute List") || "AVATARS";
 
   const [avatars, setAvatars] = useState(INITIAL_MUTED_AVATARS);
@@ -145,7 +146,7 @@ export default function MuteList() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -153,11 +154,17 @@ export default function MuteList() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <div
               style={{
                 width: "40px",
@@ -230,12 +237,12 @@ export default function MuteList() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           minHeight: "44px",
         }}
       >
         <Icon name="search" size={16} style={{ color: V.ink2 }} />
-        <input
+        <FormInput
           type="text"
           placeholder="Search blocked entities by name or UUID..."
           value={query}
@@ -255,19 +262,20 @@ export default function MuteList() {
           aria-label="Search blocked entities"
         />
         {query && (
-          <button
+          <ActionButton
+            compact
             onClick={() => setQuery("")}
             style={{
               background: "transparent",
               border: "none",
               color: V.ink2,
               cursor: "pointer",
-              padding: "4px",
+              padding: `calc(${pad} * 0.35)`,
             }}
             aria-label="Clear search"
           >
             <Icon name="x" size={14} />
-          </button>
+          </ActionButton>
         )}
       </SurfacePanel>
 
@@ -283,7 +291,7 @@ export default function MuteList() {
           {avatars.length === 0 ? (
             <div
               style={{
-                padding: "32px",
+                padding: `calc(${pad} * 2)`,
                 textAlign: "center",
                 color: V.ink2,
                 ...createTypographyStyle({
@@ -310,7 +318,7 @@ export default function MuteList() {
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
@@ -318,14 +326,14 @@ export default function MuteList() {
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div
                       style={{
                         display: "flex",
                         alignItems: "flex-start",
-                        gap: "10px",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       }}
                     >
                       <div
@@ -402,7 +410,7 @@ export default function MuteList() {
                   <div
                     style={{
                       display: "flex",
-                      gap: "12px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       flexWrap: "wrap",
                       borderTop: "1px solid " + V.outv,
                       paddingTop: "8px",
@@ -426,13 +434,13 @@ export default function MuteList() {
                         style={{
                           display: "flex",
                           alignItems: "center",
-                          gap: "6px",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                           cursor: "pointer",
                           userSelect: "none",
                           minHeight: "44px",
                         }}
                       >
-                        <input
+                        <FormInput
                           type="checkbox"
                           checked={av.flags[key]}
                           onChange={() => toggleFlag(av.id, key)}
@@ -460,7 +468,7 @@ export default function MuteList() {
           {objects.length === 0 ? (
             <div
               style={{
-                padding: "32px",
+                padding: `calc(${pad} * 2)`,
                 textAlign: "center",
                 color: V.ink2,
                 ...createTypographyStyle({
@@ -487,7 +495,7 @@ export default function MuteList() {
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "8px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
@@ -495,14 +503,14 @@ export default function MuteList() {
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div
                       style={{
                         display: "flex",
                         alignItems: "flex-start",
-                        gap: "10px",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       }}
                     >
                       <div
@@ -592,7 +600,7 @@ export default function MuteList() {
           {sounds.length === 0 ? (
             <div
               style={{
-                padding: "32px",
+                padding: `calc(${pad} * 2)`,
                 textAlign: "center",
                 color: V.ink2,
                 ...createTypographyStyle({
@@ -620,14 +628,14 @@ export default function MuteList() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div

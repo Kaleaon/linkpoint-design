@@ -338,5 +338,107 @@ describe("Shared layout surface primitives contract", () => {
       const src = fs.readFileSync(SCREEN_BODY_PATH, "utf8");
       expect(src).not.toContain("CARD_SCREENS");
     });
+
+    it("enforces zero raw <button>, <input>, or <select> tags across all 23 live screens", () => {
+      const rawControlRe = /<(button|input|select)(?=[\s>/])/g;
+      for (const file of liveScreens) {
+        const src = fs.readFileSync(path.join(SCREENS_DIR, file), "utf8");
+        const matches = [...src.matchAll(rawControlRe)].map((m) => m[0]);
+        expect(
+          matches,
+          `${file} must use shared primitives instead of raw HTML controls`
+        ).toEqual([]);
+      }
+    });
+
+    it("enforces zero hardcoded non-zero borderRadius pixel literals across all 23 live screens", () => {
+      const hardcodedRadiusRe =
+        /borderRadius\s*:\s*["']\s*[1-9]\d*(?:\.\d+)?px\b/g;
+      for (const file of liveScreens) {
+        const src = fs.readFileSync(path.join(SCREENS_DIR, file), "utf8");
+        const matches = [...src.matchAll(hardcodedRadiusRe)].map((m) => m[0]);
+        expect(
+          matches,
+          `${file} must use V.rs / V.rl / V.rp tokens instead of hardcoded non-zero px borderRadius`
+        ).toEqual([]);
+      }
+    });
+
+    it("enforces tokenized spacing (no hardcoded inline gap/padding px literals) across all 23 live screens", () => {
+      const hardcodedGapRe = /\bgap\s*:\s*["']\s*(?!var\()\d+(?:\.\d+)?px\b/g;
+      const hardcodedPaddingRe =
+        /\bpadding\s*:\s*["']\s*(?!var\()\d+(?:\.\d+)?px\b/g;
+      for (const file of liveScreens) {
+        const src = fs.readFileSync(path.join(SCREENS_DIR, file), "utf8");
+        const gapMatches = [...src.matchAll(hardcodedGapRe)].map((m) => m[0]);
+        const padMatches = [...src.matchAll(hardcodedPaddingRe)].map(
+          (m) => m[0]
+        );
+        expect(
+          gapMatches,
+          `${file} must use LK.gap or ScreenContainer/SurfacePanel defaults instead of hardcoded gap px`
+        ).toEqual([]);
+        expect(
+          padMatches,
+          `${file} must use pad or ScreenContainer/SurfacePanel defaults instead of hardcoded padding px`
+        ).toEqual([]);
+      }
+    });
+
+    it("removes CardList.jsx and ensures every non-test component in src/components/ has active references", () => {
+      const componentsDir = path.resolve(__dirname, "../components");
+      const srcRoot = path.resolve(__dirname, "..");
+      expect(fs.existsSync(path.join(componentsDir, "CardList.jsx"))).toBe(
+        false
+      );
+
+      const nonTestFiles = [];
+      const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            if (entry.name === "__tests__") continue;
+            walk(full);
+          } else if (
+            /\.(jsx?|mjs)$/.test(entry.name) &&
+            !entry.name.includes(".test.")
+          ) {
+            nonTestFiles.push(full);
+          }
+        }
+      };
+      walk(srcRoot);
+
+      const componentFiles = fs
+        .readdirSync(componentsDir)
+        .filter((f) => f.endsWith(".jsx") && !f.endsWith(".test.jsx"));
+
+      const screenCatalogPath = path.resolve(
+        __dirname,
+        "../../../screen-catalog.json"
+      );
+      const screenCatalogSrc = fs.existsSync(screenCatalogPath)
+        ? fs.readFileSync(screenCatalogPath, "utf8")
+        : "";
+
+      const unreferenced = [];
+      for (const compFile of componentFiles) {
+        const compPath = path.join(componentsDir, compFile);
+        const baseName = compFile.replace(/\.jsx$/, "");
+        const refRe = new RegExp(`["'][^"']*\\b${baseName}(?:\\.jsx)?["']`);
+        const isReferencedInSrc = nonTestFiles.some((file) => {
+          if (file === compPath) return false;
+          const content = fs.readFileSync(file, "utf8");
+          return refRe.test(content);
+        });
+        const isCatalogedArchetype = screenCatalogSrc.includes(
+          `"referenceComponent": "docs/react/src/components/${compFile}"`
+        );
+        if (!isReferencedInSrc && !isCatalogedArchetype) {
+          unreferenced.push(compFile);
+        }
+      }
+      expect(unreferenced).toEqual([]);
+    });
   });
 });

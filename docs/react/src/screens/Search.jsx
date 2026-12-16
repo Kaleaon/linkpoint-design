@@ -29,7 +29,15 @@ const TABS = [
 // to SEARCH) and Chat's "ALL (n)" chip (opens on FRIENDS, see searchFrom).
 export default function Search() {
   const { state, actions } = useApp();
-  const { V, t, headLook, isFloat, isConsole, LK } = useTheme();
+  const {
+    V,
+    t,
+    headLook,
+    isFloat,
+    isConsole,
+    LK = {},
+    pad = "var(--ktheme-pad, 12px)",
+  } = useTheme();
   const { openThemeStudio } = useShell();
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
@@ -55,7 +63,7 @@ export default function Search() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           cursor: "pointer",
         }}
       >
@@ -103,7 +111,7 @@ export default function Search() {
           }}
           style={{
             height: "30px",
-            padding: "0 12px",
+            padding: `0 ${pad}`,
             letterSpacing: ".14em",
             flex: "none",
           }}
@@ -129,7 +137,7 @@ export default function Search() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           cursor: "pointer",
         }}
       >
@@ -172,7 +180,7 @@ export default function Search() {
         </div>
         <div
           style={{
-            padding: "4px 8px",
+            padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
             border: "1px solid " + V.outv,
             borderRadius: V.rs,
             ...createTypographyStyle({
@@ -197,7 +205,7 @@ export default function Search() {
           }}
           style={{
             height: "30px",
-            padding: "0 12px",
+            padding: `0 ${pad}`,
             letterSpacing: ".14em",
             flex: "none",
           }}
@@ -243,7 +251,7 @@ export default function Search() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <Icon
@@ -285,7 +293,7 @@ export default function Search() {
           label={sr.ariaLabel}
           onClick={sr.pick}
           style={{
-            padding: "0 12px",
+            padding: `0 ${pad}`,
             letterSpacing: ".14em",
             cursor: sr.canAdd ? "pointer" : "default",
             ...(sr.pillOn ? { color: V.ok } : null),
@@ -317,8 +325,8 @@ export default function Search() {
           flex: "none",
           display: "flex",
           alignItems: "center",
-          gap: "8px",
-          padding: "14px 16px 10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          padding: `${pad} calc(${pad} * 1.35) ${pad}`,
         }}
       >
         <div
@@ -406,8 +414,8 @@ export default function Search() {
         style={{
           flex: "none",
           display: "flex",
-          gap: "8px",
-          padding: "0 16px 10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          padding: `0 calc(${pad} * 1.35) ${pad}`,
         }}
       >
         {TABS.map((tb) => {
@@ -421,7 +429,7 @@ export default function Search() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "6px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 height: "38px",
                 borderRadius: V.rs,
                 border: "1px solid " + (on ? V.pri : V.outv),
@@ -451,8 +459,8 @@ export default function Search() {
           height: "44px",
           display: "flex",
           alignItems: "center",
-          gap: "8px",
-          padding: "0 12px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          padding: `0 ${pad}`,
           border: "1px solid " + V.outv,
           borderRadius: V.rs,
           background: V.surf,
@@ -504,7 +512,7 @@ export default function Search() {
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -562,8 +570,8 @@ export default function Search() {
                 );
               }}
               style={{
-                padding: "0 20px",
-                gap: "6px",
+                padding: `0 calc(${pad} * 1.35)`,
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 letterSpacing: ".14em",
               }}
             >
@@ -577,7 +585,7 @@ export default function Search() {
             {rows.length === 0 ? (
               <div
                 style={{
-                  padding: "40px 0",
+                  padding: `calc(${pad} * 2) 0`,
                   textAlign: "center",
                   ...createTypographyStyle({
                     weight: "400",
