@@ -414,6 +414,21 @@ export default function Settings() {
             "Preformatted English status text, suppression keyed on a display name, a cap test with no negative control that passes vacuously, and wall-clock timing asserted as correctness are defects. Identity is data; words are rendered from it."],
         };
 
+  // D722 (mirror 632): teleport-notice readout — same copy as vanilla.
+  const tnMode = (state.teleportNotice || {}).mode || "typed";
+  const TN_COPY = {
+          typed: ["TELEPORT NOTICE · THE REASON TRAVELS AS DATA",
+            "A teleport notice carries its reason code, whether the outcome was expected, and whether it auto-reports — all as typed identity, not baked into a sentence. Two notices with the same words but different reasons stay distinct."],
+          retranslate: ["LANGUAGE SWITCH · INNER AND WRAPPER BOTH RETRANSLATE",
+            "Switching language re-renders the whole notice from its identity: the inner reason and the wrapper around it both come back in the new language. Nothing stays frozen in the language it first appeared in."],
+          unknown: ["UNKNOWN PROSE · SHOWN VERBATIM, KNOWN CODES NEVER RAW",
+            "Prose the app does not recognise is shown exactly as received — never swallowed or rewritten. A known reason code, though, always renders as words; the raw token itself never reaches the screen."],
+          ratchet: ["HARDCODED TEXT · RATCHET AT ZERO, TEMPLATES ONLY",
+            "Every formatted string is a template in the catalog, and the hardcoded-text ratchet sits at zero. State words are localized values, never English branches chosen in code, and placeholders match in every language."],
+          defects: ["TELEPORT NOTICE · FROZEN WORDS ARE DEFECTS",
+            "A localized inner string frozen at creation, a discarded reason code, English interpolation branches, and manual plurals or concatenated literals slipping past the audit are defects. Identity is data; words render from it."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -1921,6 +1936,42 @@ export default function Settings() {
               data-profile-notice-cycle="true"
               aria-label="Show next profile notice state"
               onClick={() => actions.cycleProfileNotice()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D722: teleport-notice readout, cyclable states. */}
+          <div
+            data-teleport-notice={tnMode}
+            role="region"
+            aria-label={"Teleport notice state: " + TN_COPY[tnMode][0] + ". " + TN_COPY[tnMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TN_COPY[tnMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TN_COPY[tnMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Reason, expected and auto-report are identity; the words render from them in the current language.
+            </div>
+            <button
+              type="button"
+              data-teleport-notice-cycle="true"
+              aria-label="Show next teleport notice state"
+              onClick={() => actions.cycleTeleportNotice()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

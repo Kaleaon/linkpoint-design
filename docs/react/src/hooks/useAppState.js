@@ -567,6 +567,14 @@ export function useAppState() {
       pn.mode === "identity" ? "fallback" : pn.mode === "fallback" ? "template"
       : pn.mode === "template" ? "capdouble" : pn.mode === "capdouble" ? "defects" : "identity" }));
   }, []);
+  // D722: teleport-notice sample (mirror 632).
+  // typed / retranslate / unknown / ratchet / defects.
+  const [teleportNotice, setTeleportNotice] = useState({ mode: "typed" });
+  const cycleTeleportNotice = useCallback(() => {
+    setTeleportNotice((tn) => ({ mode:
+      tn.mode === "typed" ? "retranslate" : tn.mode === "retranslate" ? "unknown"
+      : tn.mode === "unknown" ? "ratchet" : tn.mode === "ratchet" ? "defects" : "typed" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4584,6 +4592,7 @@ export function useAppState() {
       capVerdict,
       statusNotice,
       profileNotice,
+      teleportNotice,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4882,6 +4891,7 @@ export function useAppState() {
       cycleCapVerdict,
       cycleStatusNotice,
       cycleProfileNotice,
+      cycleTeleportNotice,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

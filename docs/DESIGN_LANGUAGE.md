@@ -7538,3 +7538,62 @@ Android/Windows spec'd flag-blocked, live
 wiring still owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+
+### C.56 Typed teleport notice (D722)
+
+Source: mirror cycle 632 — no new origin
+landing; iOS interpolated Text finished
+(formatted templates, catalog 2697,
+hardcoded-Text ratchet 35→0, state words
+localized not English branches), mac
+@Observable batch14 (~41 stores remain),
+Linux typed teleport notice (reasonCode /
+expected / autoReport in identity, inner
+text re-localizes, unknown prose verbatim,
+known codes never raw token) landed;
+Android Batch A/B and Windows queue stayed
+spec'd dirty/flag-blocked. The readout sits
+in Settings → CONTROLS in both renderers,
+five states, cyclable for review.
+Localization patterns applied (skill:
+axiom-localization — catalog templates with
+placeholders, plurals and word order owned
+by the locale, never concatenated
+fragments or hardcoded strings).
+
+- **Reason is identity.** reasonCode,
+  expected and autoReport travel as typed
+  data; same words, different reason stay
+  distinct notices.
+- **Whole notice retranslates.** A language
+  switch re-renders inner reason and wrapper
+  together; nothing stays frozen in the
+  language it first appeared in.
+- **Unknown verbatim, known never raw.**
+  Unrecognised prose shows exactly as
+  received; a known code always renders as
+  words, never the raw token.
+- **Ratchet at zero.** Formatted strings are
+  catalog templates with placeholder parity;
+  state words are localized values, not
+  English branches in code.
+- **Defects, not patterns.** Frozen
+  localized inner text, a discarded
+  reasonCode, English interpolation
+  branches, and manual plurals or
+  concatenated literals escaping the audit
+  are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells carry teleport notices
+as typed identity that retranslates whole,
+show unknown prose verbatim with known codes
+never raw, and keep the hardcoded-text
+ratchet at zero with template placeholder
+parity; re-queue drift. Status at D722:
+iOS/mac/Linux landed, Android/Windows spec'd
+flag-blocked, live wiring still owed —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for
+Joe's PC/Android run.
