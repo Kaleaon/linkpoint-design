@@ -21,7 +21,12 @@ import {
   GRIDS,
   getScreenMeta,
 } from "../theme/constants.js";
-import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
+import {
+  CACHE_ROWS,
+  CHAT_REPLIES,
+  INVENTORY_SOURCE,
+  LANDMARKS_DATA,
+} from "../data/content.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -225,6 +230,9 @@ export function useAppState() {
   );
   const [dismissed, setDismissed] = useState({});
   const [pinned, setPinned] = useState({});
+  const [landmarks, setLandmarks] = useState(() =>
+    LANDMARKS_DATA.map((lm) => ({ ...lm }))
+  );
   const [lureState, setLureState] = useState({});
   // Chat composer — ported from the mockup's sendChat (index.html:2320):
   // sent messages per channel key, plus the simulated reply typing state.
@@ -994,6 +1002,12 @@ export function useAppState() {
     },
     []
   );
+  const toggleLandmarkPin = useCallback((lmId) => {
+    setLandmarks((prev) =>
+      prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
+    );
+  }, []);
+
   const saveLandmark = useCallback(
     (name) => {
       const k = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -2260,6 +2274,7 @@ export function useAppState() {
       teleportToAvatar,
       savePreferences,
       saveLandmark,
+      toggleLandmarkPin,
       cycleLayout,
       cyclePalette,
       setCond,
@@ -2398,6 +2413,7 @@ export function useAppState() {
       teleportToAvatar,
       savePreferences,
       saveLandmark,
+      toggleLandmarkPin,
       cycleLayout,
       cyclePalette,
       flR,
@@ -2493,6 +2509,7 @@ export function useAppState() {
       invItems,
       dismissed,
       pinned,
+      landmarks,
       lureState,
       chatSent,
       chatTyping,
