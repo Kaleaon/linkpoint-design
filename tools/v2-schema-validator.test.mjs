@@ -65,16 +65,16 @@ describe("v2 schema and density parity validator", () => {
     assert.equal(classifyDensityProfile(16, 16), "COMFORTABLE");
   });
 
-  it("validates the live repository with zero errors across 14 layouts and 45 palettes", async () => {
+  it("validates the live repository with zero errors across 21 layouts and 64 palettes", async () => {
     const result = await validateV2Contracts(REPO_ROOT);
     assert.equal(
       result.valid,
       true,
       `Unexpected errors:\n${result.errors.join("\n")}`
     );
-    assert.equal(result.counts.layouts, 14);
-    assert.equal(result.counts.palettes, 45);
-    assert.equal(result.counts.sharedLayouts, 14);
+    assert.equal(result.counts.layouts, 21);
+    assert.equal(result.counts.palettes, 64);
+    assert.equal(result.counts.sharedLayouts, 21);
   });
 
   it("fails when a deliberate density inversion is introduced", async () => {

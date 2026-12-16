@@ -26,6 +26,13 @@ const REMAINING_LAYOUTS = [
   "swiss",
   "brutalist",
   "skeuomorph",
+  "polished",
+  "orbital",
+  "compact",
+  "stargate",
+  "winamp",
+  "psp_xmb",
+  "mac_aqua",
 ];
 
 const EXCLUDED_JSON_FILES = new Set([
@@ -37,6 +44,8 @@ const EXCLUDED_JSON_FILES = new Set([
   "pipboy.json",
   "pipboy-amber.json",
   "retro-os.json",
+  "screen-catalog.json",
+  "navigation-taxonomy.v1.json",
 ]);
 
 const EXCLUDED_PALETTE_KEYS = new Set([

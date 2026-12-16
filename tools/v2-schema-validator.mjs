@@ -355,6 +355,9 @@ export async function validateV2Contracts(repoRoot) {
     "layout-schema.v2.json",
     "layout-schema.v3.json",
     "palette-schema.v2.json",
+    "screen-catalog.json",
+    "screen-catalog.schema.json",
+    "navigation-taxonomy.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)
@@ -366,9 +369,9 @@ export async function validateV2Contracts(repoRoot) {
     )
     .sort();
 
-  if (paletteFiles.length !== 45) {
+  if (paletteFiles.length !== 64) {
     errors.push(
-      `docs/: expected 45 palette JSON files, found ${paletteFiles.length}`
+      `docs/: expected 64 palette JSON files, found ${paletteFiles.length}`
     );
   }
 
@@ -410,9 +413,9 @@ export async function validateV2Contracts(repoRoot) {
   const { layouts: vanillaLayouts, primaryKeys: sharedPrimaryKeys } =
     await loadVanillaLayouts(docsDir);
 
-  if (sharedPrimaryKeys.length !== 14) {
+  if (sharedPrimaryKeys.length !== 21) {
     errors.push(
-      `docs/shared/layouts.js: expected 14 canonical shared layouts, found ${sharedPrimaryKeys.length}`
+      `docs/shared/layouts.js: expected 21 canonical shared layouts, found ${sharedPrimaryKeys.length}`
     );
   }
 
