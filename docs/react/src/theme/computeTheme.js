@@ -49,11 +49,21 @@ export const TYPOGRAPHY_SCALES = {
   },
 };
 
-export function buildTypographyTokens(fontFamilyValue, largeType = false) {
+export function buildTypographyTokens(
+  fontFamilyValue,
+  largeType = false,
+  displayFontFamilyValue,
+  monoFontFamilyValue
+) {
   const scale = largeType ? TYPOGRAPHY_SCALES.large : TYPOGRAPHY_SCALES.default;
   const resolvedFamily = fontFamilyValue || '"JetBrains Mono", monospace';
+  const resolvedDisplayFamily = displayFontFamilyValue || resolvedFamily;
+  const resolvedMonoFamily =
+    monoFontFamilyValue || '"JetBrains Mono", monospace';
   const cssVars = {
     "--ktheme-font-family": resolvedFamily,
+    "--ktheme-display-font": resolvedDisplayFamily,
+    "--ktheme-mono-font": resolvedMonoFamily,
     "--ktheme-font-size-micro": scale.micro,
     "--ktheme-font-size-small": scale.small,
     "--ktheme-font-size-body": scale.body,
@@ -67,6 +77,8 @@ export function buildTypographyTokens(fontFamilyValue, largeType = false) {
   };
   return {
     fontFamily: `var(--ktheme-font-family, ${resolvedFamily})`,
+    displayFontFamily: `var(--ktheme-display-font, ${resolvedDisplayFamily})`,
+    monoFontFamily: `var(--ktheme-mono-font, ${resolvedMonoFamily})`,
     fontSizeMicro: `var(--ktheme-font-size-micro, ${scale.micro})`,
     fontSizeSmall: `var(--ktheme-font-size-small, ${scale.small})`,
     fontSizeBody: `var(--ktheme-font-size-body, ${scale.body})`,
@@ -126,8 +138,10 @@ export function computeThemeTokens(state) {
     v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
   };
   const typography = buildTypographyTokens(
-    t.font || t.dfont || '"JetBrains Mono", monospace',
-    isLargeType
+    t.font || '"JetBrains Mono", monospace',
+    isLargeType,
+    t.dfont || t.font || '"JetBrains Mono", monospace',
+    t.mfont || '"JetBrains Mono", monospace'
   );
   t.typography = typography;
   const V = t.v;
