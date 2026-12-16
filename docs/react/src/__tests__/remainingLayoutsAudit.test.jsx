@@ -37,6 +37,8 @@ const EXCLUDED_JSON_FILES = new Set([
   "pipboy.json",
   "pipboy-amber.json",
   "retro-os.json",
+  "icon-registry.v1.json",
+  "skin-contracts.v1.json",
 ]);
 
 const EXCLUDED_PALETTE_KEYS = new Set([

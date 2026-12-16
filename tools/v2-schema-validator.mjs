@@ -353,6 +353,10 @@ export async function validateV2Contracts(repoRoot) {
     "layout-schema.v2.json",
     "layout-schema.v3.json",
     "palette-schema.v2.json",
+    "icon-registry.v1.json",
+    "icon-registry-schema.v1.json",
+    "skin-contracts.v1.json",
+    "skin-contracts-schema.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)

@@ -9,6 +9,13 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
+import { validateBrandSkinContracts } from "./contracts-validator.mjs";
+
+const NON_PALETTE_CONTRACT_JSONS = new Set([
+  "layout-variations.json",
+  "icon-registry.v1.json",
+  "skin-contracts.v1.json",
+]);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -824,7 +831,7 @@ async function verifyDesignPaletteCatalogParity() {
       (f) =>
         f.endsWith(".json") &&
         !f.includes("schema") &&
-        f !== "layout-variations.json"
+        !NON_PALETTE_CONTRACT_JSONS.has(f)
     )
     .sort();
 
@@ -1201,7 +1208,12 @@ async function taskSchemaValidation() {
         const docsDir = path.join(targetDir, "docs");
         const kthemeTargets = fs
           .readdirSync(docsDir)
-          .filter((f) => f.endsWith(".json") && f !== "layout-variations.json")
+          .filter(
+            (f) =>
+              f.endsWith(".json") &&
+              !f.includes("schema") &&
+              !NON_PALETTE_CONTRACT_JSONS.has(f)
+          )
           .sort()
           .map((f) => path.join("docs", f));
         for (const extraDir of [
@@ -1266,6 +1278,23 @@ async function taskSchemaValidation() {
   } else {
     log(
       `v2 contracts verified: ${v2Result.counts.layouts} layouts, ${v2Result.counts.palettes} palettes, ${v2Result.counts.vanillaFiles} vanilla layout files (monotonic densityProfile parity confirmed).`,
+      "success"
+    );
+  }
+
+  log(
+    "Validating canonical icon registry (icon-registry.v1.json) and skin/shader contracts (skin-contracts.v1.json)...",
+    "info"
+  );
+  const contractsResult = validateBrandSkinContracts(targetDir);
+  if (!contractsResult.valid) {
+    for (const err of contractsResult.errors) {
+      log(err, "error");
+    }
+    ok = false;
+  } else {
+    log(
+      `Brand/icon/skin contracts verified: ${contractsResult.icons.counts.totalIcons} icons (${contractsResult.icons.counts.directReactIcons} direct React), ${contractsResult.icons.counts.androidDrawables} Android drawables, ${contractsResult.skins.counts.shaders} AGSL shaders, ${contractsResult.skins.counts.navChrome} NavChrome, ${contractsResult.skins.counts.chromeEnumValues} chrome enums.`,
       "success"
     );
   }
@@ -1482,7 +1511,7 @@ async function taskPaletteCheck() {
           (f) =>
             f.endsWith(".json") &&
             !f.includes("schema") &&
-            f !== "layout-variations.json"
+            !NON_PALETTE_CONTRACT_JSONS.has(f)
         )
         .sort();
 
