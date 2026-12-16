@@ -1,9 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import Inventory from "../Inventory.jsx";
 import { AppProvider } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
+import { INVENTORY_FOLDERS } from "../../data/content.js";
+import {
+  getTrashDescendantNames,
+  isSystemInventoryFolder,
+} from "../../hooks/useAppState.js";
 
 function renderInventory() {
   return render(
@@ -125,5 +130,177 @@ describe("Inventory - Search Input & Node Filtering", () => {
     renderInventory();
     const newInput = screen.getByPlaceholderText("filter inventory…");
     expect(newInput.value).toBe("");
+  });
+});
+
+describe("Inventory - Trash Purging", () => {
+  it("renders disabled EMPTY TRASH button when selecting an empty Trash folder", () => {
+    renderInventory();
+
+    // Initially EMPTY TRASH bar is hidden when Trash is empty and not active
+    expect(screen.queryByLabelText("Empty Trash")).not.toBeInTheDocument();
+
+    // Click the Trash folder row to select/view Trash
+    const trashRow = screen.getByRole("button", { name: "Trash" });
+    fireEvent.click(trashRow);
+
+    const emptyTrashBtn = screen.getByLabelText("Empty Trash");
+    expect(emptyTrashBtn).toBeInTheDocument();
+    expect(emptyTrashBtn).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText("Trash is empty")).toBeInTheDocument();
+  });
+
+  it("moves items to Trash, cancels purge without deleting, and clears items on purge confirmation", () => {
+    renderInventory();
+
+    // Enable selection mode and select two items
+    fireEvent.click(screen.getByLabelText("Toggle selection mode"));
+    fireEvent.click(screen.getByRole("button", { name: "Urban Jacket" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dark Jeans" }));
+
+    // Delete selected items (moves them to Trash)
+    fireEvent.click(screen.getByLabelText("Delete selected items"));
+
+    // Trash bar appears with item count and enabled EMPTY TRASH button
+    expect(screen.getByText("2 items in Trash")).toBeInTheDocument();
+    const emptyTrashBtn = screen.getByLabelText("Empty Trash");
+    expect(emptyTrashBtn).toBeInTheDocument();
+    expect(emptyTrashBtn).not.toHaveAttribute("aria-disabled", "true");
+
+    // Open confirmation dialog and cancel
+    fireEvent.click(emptyTrashBtn);
+    const alertDialog = screen.getByRole("alertdialog");
+    expect(alertDialog).toBeInTheDocument();
+    expect(within(alertDialog).getByText("EMPTY TRASH?")).toBeInTheDocument();
+
+    fireEvent.click(within(alertDialog).getByLabelText("Cancel purge trash"));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    // Items are still present after cancel
+    expect(screen.getByText("Urban Jacket")).toBeInTheDocument();
+    expect(screen.getByText("Dark Jeans")).toBeInTheDocument();
+    expect(screen.getByText("2 items in Trash")).toBeInTheDocument();
+
+    // Open confirmation dialog and confirm purge
+    fireEvent.click(screen.getByLabelText("Empty Trash"));
+    const confirmDialog = screen.getByRole("alertdialog");
+    fireEvent.click(
+      within(confirmDialog).getByLabelText("Confirm purge trash")
+    );
+
+    // Dialog closes and purged items are permanently removed
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Urban Jacket")).not.toBeInTheDocument();
+    expect(screen.queryByText("Dark Jeans")).not.toBeInTheDocument();
+
+    // All system folders remain intact after purge
+    for (const sysFolder of INVENTORY_FOLDERS) {
+      expect(
+        screen.getByRole("button", { name: sysFolder })
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("never marks system folders for deletion during purge operations", () => {
+    for (const sysFolder of INVENTORY_FOLDERS) {
+      expect(isSystemInventoryFolder(sysFolder)).toBe(true);
+    }
+    expect(isSystemInventoryFolder("My Custom Folder")).toBe(false);
+
+    const syntheticItems = [
+      { name: "Trash", parent: "Inventory", depth: 1, isFolder: true },
+      { name: "Landmarks", parent: "Trash", depth: 2, isFolder: true },
+      { name: "Clothing", parent: "Trash", depth: 2, isFolder: true },
+      { name: "Temp Folder", parent: "Trash", depth: 2, isFolder: true },
+      { name: "Old Prim", parent: "Temp Folder", depth: 3, isFolder: false },
+      { name: "Broken Script", parent: "Trash", depth: 2, isFolder: false },
+      { name: "Keep Me", parent: "Objects", depth: 2, isFolder: false },
+    ];
+
+    const purgeSet = getTrashDescendantNames(syntheticItems);
+    expect(purgeSet.has("Old Prim")).toBe(true);
+    expect(purgeSet.has("Temp Folder")).toBe(true);
+    expect(purgeSet.has("Broken Script")).toBe(true);
+    expect(purgeSet.has("Keep Me")).toBe(false);
+    expect(purgeSet.has("Trash")).toBe(false);
+    expect(purgeSet.has("Landmarks")).toBe(false);
+    expect(purgeSet.has("Clothing")).toBe(false);
+  });
+});
+
+describe("Inventory - Custom Folder Creation", () => {
+  it("opens New Folder dialog from toolbar and appends custom folder to current location", () => {
+    renderInventory();
+
+    // Click NEW FOLDER button in toolbar
+    const newFolderBtn = screen.getByLabelText("New folder");
+    expect(newFolderBtn).toBeInTheDocument();
+    fireEvent.click(newFolderBtn);
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("NEW FOLDER")).toBeInTheDocument();
+
+    const input = within(dialog).getByLabelText("Folder name");
+    fireEvent.change(input, { target: { value: "Skyboxes" } });
+    fireEvent.click(within(dialog).getByLabelText("Create folder"));
+
+    // Dialog closes and custom folder appears in tree
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Skyboxes" })
+    ).toBeInTheDocument();
+  });
+
+  it("validates empty and duplicate folder names", () => {
+    renderInventory();
+
+    fireEvent.click(screen.getByLabelText("New folder"));
+    const dialog = screen.getByRole("dialog");
+
+    // Empty name
+    fireEvent.click(within(dialog).getByLabelText("Create folder"));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Folder name cannot be empty."
+    );
+
+    // Duplicate of existing system folder (case-insensitive)
+    const input = within(dialog).getByLabelText("Folder name");
+    fireEvent.change(input, { target: { value: "objects" } });
+    fireEvent.click(within(dialog).getByLabelText("Create folder"));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      /already exists/i
+    );
+
+    // Close dialog
+    fireEvent.click(within(dialog).getByLabelText("Cancel new folder"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("creates custom folder inside the currently active folder and exposes it in Move modal", () => {
+    renderInventory();
+
+    // Click Objects folder to make it the active folder
+    fireEvent.click(screen.getByRole("button", { name: "Objects" }));
+
+    fireEvent.click(screen.getByLabelText("New folder"));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Objects");
+
+    fireEvent.change(within(dialog).getByLabelText("Folder name"), {
+      target: { value: "Vehicles" },
+    });
+    fireEvent.click(within(dialog).getByLabelText("Create folder"));
+
+    // Vehicles folder is created and visible
+    expect(
+      screen.getByRole("button", { name: "Vehicles" })
+    ).toBeInTheDocument();
+
+    // Select an item and open Move to Folder modal — Vehicles should be a target
+    fireEvent.click(screen.getByLabelText("Toggle selection mode"));
+    fireEvent.click(screen.getByRole("button", { name: "Urban Jacket" }));
+    fireEvent.click(screen.getByLabelText("Move selected items to folder"));
+
+    expect(screen.getByLabelText("Move to Vehicles")).toBeInTheDocument();
   });
 });
