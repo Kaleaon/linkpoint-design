@@ -808,7 +808,7 @@ async function runTestSuite() {
     const server = http.createServer((req, res) => {
       let reqPath = req.url.split("?")[0];
       if (reqPath === "/") reqPath = "/docs/index.html";
-      const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, "");
+      const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
       const fullPath = path.join(cwd, safePath);
 
       if (fs.existsSync(fullPath) && !fs.statSync(fullPath).isDirectory()) {

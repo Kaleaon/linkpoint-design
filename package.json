@@ -20,10 +20,18 @@
     "validate:layouts": "node tools/validate-layouts.mjs",
     "audit:layouts": "node tools/validate-layouts.mjs --report-only",
     "audit:layouts:json": "node tools/validate-layouts.mjs --report-only --json",
+    "lint": "eslint .",
     "build": "npm --prefix docs/react run build"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@kaleaon/ktheme-schema-cli": "file:vendor/kaleaon-ktheme-schema-cli-1.0.0.tgz",
-    "playwright": "^1.63.0"
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "playwright": "^1.63.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
