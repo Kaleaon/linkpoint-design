@@ -2834,10 +2834,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                   <sc-if value="{{ loginIsGrid }}" hint-placeholder-val="{{ true }}">
                     <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
                       <sc-if value="{{ loginTosHasUrl }}" hint-placeholder-val="{{ true }}">
-                        <div onClick="{{ loginTosOpen }}" onKeyDown="{{ loginTosOpenKeyDown }}" role="link" tabindex="0" aria-label="Read the {{ loginGridLabel }} Terms of Service" style="min-height:44px;display:flex;align-items:center;font:600 11px/1.4 var(--font,'JetBrains Mono');letter-spacing:.04em;color:var(--pri,#6CFF9A);text-decoration:underline;cursor:pointer">Read the {{ loginGridLabel }} Terms of Service</div>
+                        <div onClick="{{ loginTosOpen }}" onKeyDown="{{ loginTosOpenKeyDown }}" role="link" tabindex="0" aria-label="Read the {{ loginGridLabel }} Terms of Service" style="min-height:44px;display:flex;align-items:center;font:600 11px/1.4 var(--font,'JetBrains Mono');letter-spacing:.04em;color:var(--pri,#6CFF9A);text-decoration:underline;cursor:pointer">Read the&nbsp;{{ loginGridLabel }}&nbsp;Terms of Service</div>
                       </sc-if>
                       <sc-if value="{{ loginTosNoUrl }}" hint-placeholder-val="{{ false }}">
-                        <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Before logging in, read the Terms of Service published by {{ loginGridLabel }} on its website.</div>
+                        <div style="font:400 10px/1.4 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">Before logging in, read the Terms of Service published by&nbsp;{{ loginGridLabel }}&nbsp;on its website.</div>
                       </sc-if>
                       <div onClick="{{ loginTosPick }}" onKeyDown="{{ loginTosKeyDown }}" role="checkbox" aria-checked="{{ loginTosAccepted }}" tabindex="0" aria-label="I agree to the Terms of Service of the grid I'm logging into" style="min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer">
                         <span aria-hidden="true" style="{{ loginTosBoxStyle }}">✓</span>
