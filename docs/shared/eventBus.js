@@ -223,21 +223,36 @@ export function intentReducer(state, intent) {
   switch (type) {
     case "DIALOG_BUTTON_CLICK":
     case "DIALOG_ACTION": {
-      const { actionId, label, title } = payload;
-      const buttonLabel = label || actionId || "";
+      const { actionId, label, title, amount } = payload;
+      const hasCustomAmount =
+        typeof amount === "number" && Number.isFinite(amount) && amount > 0;
+      const buttonLabel =
+        label ||
+        (hasCustomAmount ? `L$ ${amount.toLocaleString("en-US")}` : "") ||
+        actionId ||
+        "";
       const dlgTitle = title || "";
       let toastMsg = "";
 
-      if (dlgTitle && buttonLabel) {
+      if (actionId === "TOP_UP_LINDEN") {
+        toastMsg = "Transactions — Top up L$";
+      } else if (dlgTitle && buttonLabel) {
         toastMsg =
           dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel;
       } else if (buttonLabel) {
         toastMsg = buttonLabel;
       }
 
+      const nextBalance =
+        hasCustomAmount && typeof state.lindenBalance === "number"
+          ? Math.max(0, state.lindenBalance - amount)
+          : undefined;
+
       return {
         ...state,
         dialog: null,
+        ...(actionId === "TOP_UP_LINDEN" ? { screen: "Transactions" } : {}),
+        ...(nextBalance !== undefined ? { lindenBalance: nextBalance } : {}),
         ...(toastMsg ? { toast: toastMsg } : {}),
       };
     }

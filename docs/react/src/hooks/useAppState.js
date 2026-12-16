@@ -2071,15 +2071,33 @@ export function useAppState() {
       if (THEME_INTENT_TYPES.has(type)) {
         applyThemeIntent(intentEvent);
       } else if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
-        setDialog(null);
-        const buttonLabel = payload.label || payload.actionId || "";
-        const dlgTitle = payload.title || "";
-        if (dlgTitle && buttonLabel) {
-          notify(
-            dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
-          );
-        } else if (buttonLabel) {
-          notify(buttonLabel);
+        const hasCustomAmount =
+          typeof payload.amount === "number" &&
+          Number.isFinite(payload.amount) &&
+          payload.amount > 0;
+        if (payload.actionId === "TOP_UP_LINDEN") {
+          screenPick("Transactions");
+          notify("Transactions — Top up L$");
+        } else {
+          setDialog(null);
+          if (hasCustomAmount) {
+            setLindenBalance((prev) => Math.max(0, prev - payload.amount));
+          }
+          const buttonLabel =
+            payload.label ||
+            (hasCustomAmount
+              ? `L$ ${payload.amount.toLocaleString("en-US")}`
+              : "") ||
+            payload.actionId ||
+            "";
+          const dlgTitle = payload.title || "";
+          if (dlgTitle && buttonLabel) {
+            notify(
+              dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
+            );
+          } else if (buttonLabel) {
+            notify(buttonLabel);
+          }
         }
       } else if (type === "DIALOG_CLOSE" || type === "DIALOG_DISMISS") {
         setDialog(null);
