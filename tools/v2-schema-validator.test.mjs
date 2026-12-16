@@ -74,7 +74,7 @@ describe("v2 schema and density parity validator", () => {
     );
     assert.equal(result.counts.layouts, 21);
     assert.equal(result.counts.palettes, 64);
-    assert.equal(result.counts.vanillaFiles, 21);
+    assert.equal(result.counts.sharedLayouts, 21);
   });
 
   it("fails when a deliberate density inversion is introduced", async () => {
@@ -155,5 +155,147 @@ describe("v2 schema and density parity validator", () => {
     assert.ok(
       validateJsonAgainstSchema({ id: "abc", extra: 1 }, schema).length > 0
     );
+  });
+
+  it("fails when a glass-tagged manifest omits effects.blur or effects.overlays", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const palPath = path.join(tmpRoot, "docs", "liquid-glass.json");
+      const pal = JSON.parse(fs.readFileSync(palPath, "utf8"));
+      delete pal.effects.blur;
+      delete pal.effects.overlays;
+      fs.writeFileSync(palPath, JSON.stringify(pal, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/liquid-glass.json") &&
+            e.includes("manifestCoherence[glass-effects]") &&
+            e.includes("effects.blur")
+        ),
+        `Expected missing glass blur error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/liquid-glass.json") &&
+            e.includes("manifestCoherence[glass-effects]") &&
+            e.includes("effects.overlays")
+        ),
+        `Expected missing glass overlays error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a daylight non-terminal manifest uses headerStyle terminal-bar", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const palPath = path.join(tmpRoot, "docs", "bauhaus.json");
+      const pal = JSON.parse(fs.readFileSync(palPath, "utf8"));
+      pal.adaptation.desktopAdaptation.windowChrome.headerStyle =
+        "terminal-bar";
+      fs.writeFileSync(palPath, JSON.stringify(pal, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/bauhaus.json") &&
+            e.includes("manifestCoherence[terminal-bar]")
+        ),
+        `Expected terminal-bar coherence error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a non-LCARS manifest enables showElbowBar", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const palPath = path.join(tmpRoot, "docs", "paper-ink.json");
+      const pal = JSON.parse(fs.readFileSync(palPath, "utf8"));
+      pal.adaptation.desktopAdaptation.sweep.showElbowBar = true;
+      fs.writeFileSync(palPath, JSON.stringify(pal, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/paper-ink.json") &&
+            e.includes("manifestCoherence[showElbowBar]")
+        ),
+        `Expected showElbowBar coherence error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when an LCARS or Metro sibling diverges from its anchor manifest", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const lcarsPath = path.join(tmpRoot, "docs", "lcars-blue.json");
+      const lcars = JSON.parse(fs.readFileSync(lcarsPath, "utf8"));
+      lcars.adaptation.desktopAdaptation.sweep.elbowWidth = 30;
+      fs.writeFileSync(lcarsPath, JSON.stringify(lcars, null, 2));
+
+      const metroPath = path.join(tmpRoot, "docs", "metro-cyan.json");
+      const metro = JSON.parse(fs.readFileSync(metroPath, "utf8"));
+      delete metro.adaptation.icons;
+      fs.writeFileSync(metroPath, JSON.stringify(metro, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/lcars-blue.json") &&
+            e.includes("manifestCoherence[sibling-parity:lcars]") &&
+            e.includes("adaptation.desktopAdaptation")
+        ),
+        `Expected LCARS sibling parity error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/metro-cyan.json") &&
+            e.includes("manifestCoherence[sibling-parity:metro]") &&
+            e.includes("adaptation.icons")
+        ),
+        `Expected Metro sibling parity error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when retro-os omits directional 3D bevel componentOverrides", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const palPath = path.join(tmpRoot, "docs", "retro-os.json");
+      const pal = JSON.parse(fs.readFileSync(palPath, "utf8"));
+      delete pal.adaptation.componentOverrides;
+      fs.writeFileSync(palPath, JSON.stringify(pal, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/retro-os.json") &&
+            e.includes("manifestCoherence[retro-os-bevels]")
+        ),
+        `Expected retro-os-bevels error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

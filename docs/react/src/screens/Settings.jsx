@@ -7,10 +7,21 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import FormField from "../components/FormField.jsx";
+import FormInput from "../components/FormInput.jsx";
+import FormSelect from "../components/FormSelect.jsx";
+import FormSwitch from "../components/FormSwitch.jsx";
 
 export default function Settings() {
   const { state, actions } = useApp();
-  const { V, t, LK, ink, bleed } = useTheme();
+  const {
+    V,
+    t,
+    LK = {},
+    ink,
+    bleed,
+    pad = "var(--ktheme-pad, 12px)",
+  } = useTheme();
 
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("GRAPHICS");
@@ -24,7 +35,7 @@ export default function Settings() {
 
   const selectStyle = {
     minHeight: "44px",
-    padding: "0 10px",
+    padding: `0 ${pad}`,
     borderRadius: V.rs,
     background: V.surf2,
     color: V.ink,
@@ -56,11 +67,17 @@ export default function Settings() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           flexWrap: "wrap",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
           <div
             style={{
               width: "40px",
@@ -123,7 +140,7 @@ export default function Settings() {
         <div
           role="alert"
           style={{
-            padding: "10px 12px",
+            padding: `${pad} ${pad}`,
             borderRadius: bleed ? 0 : V.rs,
             background: V.surf2,
             border: "1px solid " + (V.err || "var(--ktheme-err)"),
@@ -136,7 +153,7 @@ export default function Settings() {
             ),
             display: "flex",
             alignItems: "center",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <Icon name="alert-triangle" size={15} />
@@ -151,7 +168,7 @@ export default function Settings() {
       <div
         style={{
           display: "flex",
-          gap: "6px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
           overflowX: "auto",
           paddingBottom: "2px",
         }}
@@ -159,12 +176,14 @@ export default function Settings() {
         {categories.map((cat) => {
           const active = activeCategory === cat;
           return (
-            <button
+            <ActionButton
+              compact
+              primary={active}
               key={cat}
               onClick={() => setActiveCategory(cat)}
               style={{
                 minHeight: "36px",
-                padding: "0 12px",
+                padding: `0 ${pad}`,
                 borderRadius: V.rs,
                 background: active ? V.pri : V.surf2,
                 color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
@@ -181,7 +200,7 @@ export default function Settings() {
               }}
             >
               {cat}
-            </button>
+            </ActionButton>
           );
         })}
       </div>
@@ -199,7 +218,7 @@ export default function Settings() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -221,27 +240,25 @@ export default function Settings() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-draw"
+                label="Draw Distance"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-draw"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Draw Distance
-                </label>
-                <select
+                <FormSelect
                   id="pref-draw"
                   value={prefs.draw}
                   onChange={(e) => actions.setPref("draw", e.target.value)}
@@ -252,27 +269,25 @@ export default function Settings() {
                   <option value="128 m">128 meters (High Vista)</option>
                   <option value="256 m">256 meters (Ultra Scenic)</option>
                   <option value="512 m">512 meters (Full Sim)</option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
 
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-quality"
+                label="Quality Preset"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-quality"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Quality Preset
-                </label>
-                <select
+                <FormSelect
                   id="pref-quality"
                   value={prefs.quality}
                   onChange={(e) => actions.setPref("quality", e.target.value)}
@@ -282,27 +297,25 @@ export default function Settings() {
                   <option value="Balanced">Balanced (Recommended)</option>
                   <option value="High">High (Fitted Mesh & ALM)</option>
                   <option value="Ultra">Ultra (Shadows & Full Shaders)</option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
 
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-fps"
+                label="Target Framerate"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-fps"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Target Framerate
-                </label>
-                <select
+                <FormSelect
                   id="pref-fps"
                   value={prefs.fps}
                   onChange={(e) => actions.setPref("fps", e.target.value)}
@@ -312,27 +325,25 @@ export default function Settings() {
                   <option value="60 fps">60 FPS (Smooth)</option>
                   <option value="120 fps">120 FPS (High Refresh)</option>
                   <option value="Uncapped">Uncapped (Benchmark)</option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
 
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-complexity"
+                label="Max Avatar Complexity (ARC)"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-complexity"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Max Avatar Complexity (ARC)
-                </label>
-                <select
+                <FormSelect
                   id="pref-complexity"
                   value={prefs.complexity}
                   onChange={(e) =>
@@ -344,14 +355,14 @@ export default function Settings() {
                   <option value="80 000">80,000 ARC (Standard)</option>
                   <option value="150 000">150,000 ARC (High)</option>
                   <option value="No Limit">No Limit (Render All)</option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
             </div>
 
             <div
               style={{
                 display: "flex",
-                gap: "12px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 borderTop: "1px solid " + V.outv,
                 paddingTop: "10px",
                 flexWrap: "wrap",
@@ -362,7 +373,7 @@ export default function Settings() {
                   display: "flex",
                   alignItems: "center",
                   minHeight: "44px",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   cursor: "pointer",
                   ...createTypographyStyle({
                     weight: "500",
@@ -373,11 +384,10 @@ export default function Settings() {
                   color: V.ink,
                 }}
               >
-                <input
-                  type="checkbox"
+                <FormSwitch
                   checked={toggles.shadows}
                   onChange={() => actions.toggleSetting("shadows")}
-                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                  aria-label="Real-Time Atmospheric Shadows"
                 />
                 <span>Real-Time Atmospheric Shadows</span>
               </label>
@@ -387,7 +397,7 @@ export default function Settings() {
                   display: "flex",
                   alignItems: "center",
                   minHeight: "44px",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   cursor: "pointer",
                   ...createTypographyStyle({
                     weight: "500",
@@ -398,11 +408,10 @@ export default function Settings() {
                   color: V.ink,
                 }}
               >
-                <input
-                  type="checkbox"
+                <FormSwitch
                   checked={toggles.battery}
                   onChange={() => actions.toggleSetting("battery")}
-                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                  aria-label="Battery & Thermal Throttle Protection"
                 />
                 <span>Battery & Thermal Throttle Protection</span>
               </label>
@@ -424,7 +433,7 @@ export default function Settings() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -446,27 +455,25 @@ export default function Settings() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-volume"
+                label="Master Volume"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-volume"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Master Volume
-                </label>
-                <select
+                <FormSelect
                   id="pref-volume"
                   value={prefs.volume}
                   onChange={(e) => actions.setPref("volume", e.target.value)}
@@ -477,11 +484,15 @@ export default function Settings() {
                   <option value="50%">50%</option>
                   <option value="70%">70% (Default)</option>
                   <option value="100%">100% (Maximum)</option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
 
               <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <div
                   style={{
@@ -500,16 +511,15 @@ export default function Settings() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "44px",
                   }}
                 >
-                  <input
-                    type="checkbox"
+                  <FormSwitch
                     id="pref-voice"
                     checked={toggles.voice}
                     onChange={() => actions.toggleSetting("voice")}
-                    style={{ accentColor: V.pri, cursor: "pointer" }}
+                    aria-label="Spatial Voice Chat"
                   />
                   <label
                     htmlFor="pref-voice"
@@ -536,7 +546,7 @@ export default function Settings() {
             <div
               style={{
                 display: "flex",
-                gap: "12px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 borderTop: "1px solid " + V.outv,
                 paddingTop: "10px",
               }}
@@ -546,7 +556,7 @@ export default function Settings() {
                   display: "flex",
                   alignItems: "center",
                   minHeight: "44px",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   cursor: "pointer",
                   ...createTypographyStyle({
                     weight: "500",
@@ -557,11 +567,10 @@ export default function Settings() {
                   color: V.ink,
                 }}
               >
-                <input
-                  type="checkbox"
+                <FormSwitch
                   checked={toggles.mediaAuto}
                   onChange={() => actions.toggleSetting("mediaAuto")}
-                  style={{ accentColor: V.pri, cursor: "pointer" }}
+                  aria-label="Autoplay Parcel Music & Shared Media (MOAP)"
                 />
                 <span>Autoplay Parcel Music & Shared Media (MOAP)</span>
               </label>
@@ -583,7 +592,7 @@ export default function Settings() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -605,27 +614,25 @@ export default function Settings() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-bandwidth"
+                label="Maximum Bandwidth"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-bandwidth"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Maximum Bandwidth
-                </label>
-                <select
+                <FormSelect
                   id="pref-bandwidth"
                   value={prefs.bandwidth}
                   onChange={(e) => actions.setPref("bandwidth", e.target.value)}
@@ -641,27 +648,25 @@ export default function Settings() {
                   <option value="10 000 kbps">
                     10,000 kbps (Uncapped LAN)
                   </option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
 
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-cacheLimit"
+                label="Disk Cache Capacity"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-cacheLimit"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Disk Cache Capacity
-                </label>
-                <select
+                <FormSelect
                   id="pref-cacheLimit"
                   value={prefs.cacheLimit}
                   onChange={(e) =>
@@ -673,14 +678,14 @@ export default function Settings() {
                   <option value={512}>512 MB (Default)</option>
                   <option value={1024}>1,024 MB (1 GB)</option>
                   <option value={2048}>2,048 MB (2 GB)</option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
             </div>
 
             <div
               style={{
                 display: "flex",
-                gap: "8px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 borderTop: "1px solid " + V.outv,
                 paddingTop: "10px",
               }}
@@ -707,7 +712,7 @@ export default function Settings() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -729,27 +734,25 @@ export default function Settings() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              <FormField
+                id="pref-maturity"
+                label="Maturity Rating Access"
+                labelStyle={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  letterSpacing: "normal",
+                  color: V.ink,
+                  margin: 0,
+                }}
               >
-                <label
-                  htmlFor="pref-maturity"
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  Maturity Rating Access
-                </label>
-                <select
+                <FormSelect
                   id="pref-maturity"
                   value={prefs.maturity}
                   onChange={(e) => actions.setPref("maturity", e.target.value)}
@@ -760,11 +763,15 @@ export default function Settings() {
                   <option value="Adult">
                     General, Moderate & Adult (PG/M/A)
                   </option>
-                </select>
-              </div>
+                </FormSelect>
+              </FormField>
 
               <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <div
                   style={{
@@ -783,16 +790,15 @@ export default function Settings() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "44px",
                   }}
                 >
-                  <input
-                    type="checkbox"
+                  <FormSwitch
                     id="pref-rlv"
                     checked={toggles.rlv}
                     onChange={() => actions.toggleSetting("rlv")}
-                    style={{ accentColor: V.pri, cursor: "pointer" }}
+                    aria-label="RestrainedLove Viewer (RLV) API"
                   />
                   <label
                     htmlFor="pref-rlv"
@@ -832,7 +838,7 @@ export default function Settings() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div
@@ -854,11 +860,15 @@ export default function Settings() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
               <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <div
                   style={{
@@ -877,16 +887,15 @@ export default function Settings() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "44px",
                   }}
                 >
-                  <input
-                    type="checkbox"
+                  <FormSwitch
                     id="pref-dense"
                     checked={dense}
-                    onChange={(e) => actions.setDense(e.target.checked)}
-                    style={{ accentColor: V.pri, cursor: "pointer" }}
+                    onChange={(next) => actions.setDense(next)}
+                    aria-label="Compact Density Mode (Tighter Margins)"
                   />
                   <label
                     htmlFor="pref-dense"
@@ -910,7 +919,11 @@ export default function Settings() {
               </div>
 
               <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
               >
                 <div
                   style={{
@@ -929,11 +942,11 @@ export default function Settings() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "44px",
                   }}
                 >
-                  <input
+                  <FormInput
                     type="checkbox"
                     id="pref-largetype"
                     checked={toggles.largeType}
@@ -969,7 +982,7 @@ export default function Settings() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "12px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -977,7 +990,7 @@ export default function Settings() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "12px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
             <div>

@@ -212,3 +212,49 @@ describe("World3D - Interactive Touch Joystick Overlay", () => {
     expect(appStateRef.joystickVector).toEqual({ x: 0, y: 0 });
   });
 });
+
+describe("World3D - Progressive Disclosure HUD Integration", () => {
+  it("escalates from RadialPieMenu More Actions pill to WorldActionSheet", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    fireEvent.click(screen.getByLabelText("Open pie menu for Sunset Lamp v3"));
+    expect(screen.getByTestId("radial-pie-menu")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("radial-pie-more-actions"));
+    expect(screen.queryByTestId("radial-pie-menu")).toBeNull();
+    expect(screen.getByTestId("world-action-sheet")).toBeTruthy();
+  });
+
+  it("opens grouped WorldToolsMenu and launches HUD drawers with shared shell", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    expect(screen.getByTestId("world-tools-menu")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("tool-phototools"));
+    expect(screen.queryByTestId("world-tools-menu")).toBeNull();
+    expect(screen.getByTestId("hud-drawer-Phototools")).toBeTruthy();
+  });
+
+  it("opens structured WornHudPanel with visibility toggle, Adjust, and Detach controls", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    fireEvent.click(screen.getByLabelText("Open HUD picker"));
+    expect(screen.getByTestId("worn-hud-panel")).toBeTruthy();
+    expect(screen.getByTestId("worn-hud-visibility-ao")).toBeTruthy();
+    expect(screen.getByTestId("worn-hud-adjust-ao")).toBeTruthy();
+    expect(screen.getByTestId("worn-hud-detach-ao")).toBeTruthy();
+  });
+});

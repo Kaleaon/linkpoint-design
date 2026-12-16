@@ -12,7 +12,7 @@ import ActionButton from "../components/ActionButton.jsx";
 
 export default function OfflineGrid() {
   const { state, actions } = useApp();
-  const { V, t, LK } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
 
   const isRunning = state.offlineRunning !== false;
   const userFullName =
@@ -105,7 +105,10 @@ export default function OfflineGrid() {
             variant="primary"
             label="Toggle grid status"
             onClick={actions.toggleOfflineGrid}
-            style={{ padding: "8px 14px", letterSpacing: ".14em" }}
+            style={{
+              padding: `calc(${pad} * 0.65) ${pad}`,
+              letterSpacing: ".14em",
+            }}
           >
             {isRunning ? "STOP GRID" : "START GRID"}
           </ActionButton>
@@ -115,12 +118,12 @@ export default function OfflineGrid() {
             marginTop: "12px",
             display: "flex",
             alignItems: "center",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
             style={{
-              padding: "4px 8px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
               borderRadius: V.rs,
               ...createTypographyStyle({
                 weight: "700",
@@ -185,7 +188,7 @@ export default function OfflineGrid() {
             background: V.surf2,
             display: "flex",
             flexDirection: "column",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <div
@@ -211,7 +214,7 @@ export default function OfflineGrid() {
             </div>
             <div
               style={{
-                padding: "4px 8px",
+                padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
                 borderRadius: V.rs,
                 ...createTypographyStyle({
                   weight: "700",
@@ -270,7 +273,7 @@ export default function OfflineGrid() {
           <div
             style={{
               height: "6px",
-              borderRadius: "3px",
+              borderRadius: V.rs,
               background: V.bg,
               overflow: "hidden",
             }}
@@ -293,7 +296,13 @@ export default function OfflineGrid() {
             />
           </div>
 
-          <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              marginTop: "4px",
+            }}
+          >
             <ActionButton
               variant="primary"
               flex={1}
@@ -302,7 +311,10 @@ export default function OfflineGrid() {
                 if (!isRunning) actions.toggleOfflineGrid();
                 actions.attemptReconnection(1);
               }}
-              style={{ gap: "6px", letterSpacing: ".12em" }}
+              style={{
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                letterSpacing: ".12em",
+              }}
             >
               <Icon name="refresh-cw" size={14} />
               RETRY RECONNECTION NOW
@@ -311,7 +323,7 @@ export default function OfflineGrid() {
               <ActionButton
                 label="Cancel Recovery"
                 onClick={actions.cancelRecovery}
-                style={{ padding: "0 12px" }}
+                style={{ padding: `0 ${pad}` }}
               >
                 CANCEL
               </ActionButton>
@@ -338,7 +350,13 @@ export default function OfflineGrid() {
           >
             FIRST-TIME ACCOUNT SETUP
           </Heading>
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <FormField label="FIRST NAME">
               <FormInput
                 value={state.offlineAccountFirstName || "Jane"}
@@ -349,7 +367,7 @@ export default function OfflineGrid() {
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
-                  padding: "0 8px",
+                  padding: `0 calc(${pad} * 0.65)`,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   background: V.bg,
@@ -373,7 +391,7 @@ export default function OfflineGrid() {
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
-                  padding: "0 8px",
+                  padding: `0 calc(${pad} * 0.65)`,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   background: V.bg,
@@ -398,7 +416,7 @@ export default function OfflineGrid() {
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
-                  padding: "0 8px",
+                  padding: `0 calc(${pad} * 0.65)`,
                   border: "1px solid " + V.outv,
                   borderRadius: V.rs,
                   background: V.bg,
@@ -412,7 +430,13 @@ export default function OfflineGrid() {
                 }}
               />
             </FormField>
-            <div style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                marginTop: "6px",
+              }}
+            >
               <ActionButton
                 variant="primary"
                 flex={1}
@@ -455,7 +479,7 @@ export default function OfflineGrid() {
           style={{
             border: "1px dashed " + V.outv,
             borderRadius: V.rs,
-            padding: "12px",
+            padding: pad,
             textAlign: "center",
             background: V.bg,
             marginBottom: "10px",
@@ -496,7 +520,10 @@ export default function OfflineGrid() {
           fullWidth
           label="Import OAR"
           onClick={actions.importOarBackup}
-          style={{ gap: "6px", letterSpacing: ".16em" }}
+          style={{
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            letterSpacing: ".16em",
+          }}
         >
           <Icon name="download-cloud" size={16} />
           IMPORT OAR BACKUP
@@ -520,7 +547,13 @@ export default function OfflineGrid() {
         >
           LOCAL ASSET & SL UPLOAD CENTER
         </Heading>
-        <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            marginBottom: "10px",
+          }}
+        >
           <FormInput
             aria-label="Asset title"
             value={state.assetName || ""}
@@ -531,7 +564,7 @@ export default function OfflineGrid() {
               minWidth: "0",
               boxSizing: "border-box",
               height: "44px",
-              padding: "0 8px",
+              padding: `0 calc(${pad} * 0.65)`,
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
               background: V.bg,
@@ -554,7 +587,7 @@ export default function OfflineGrid() {
               minWidth: "0",
               boxSizing: "border-box",
               height: "44px",
-              padding: "0 8px",
+              padding: `0 calc(${pad} * 0.65)`,
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
               background: V.bg,
@@ -571,12 +604,18 @@ export default function OfflineGrid() {
             variant="primary"
             label="Add local asset"
             onClick={actions.addLocalAsset}
-            style={{ padding: "0 12px", letterSpacing: ".12em" }}
+            style={{ padding: `0 ${pad}`, letterSpacing: ".12em" }}
           >
             ADD
           </ActionButton>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
           {(state.localAssets || []).map((ast) => (
             <div
               key={ast.id}
@@ -584,7 +623,7 @@ export default function OfflineGrid() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "8px",
+                padding: `calc(${pad} * 0.65)`,
                 border: "1px solid " + V.outv,
                 borderRadius: V.rs,
                 background: V.bg,
@@ -634,7 +673,7 @@ export default function OfflineGrid() {
                   )
                 }
                 style={{
-                  padding: "5px 9px",
+                  padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
                   ...createTypographyStyle({
                     weight: "700",
                     size: "var(--ktheme-font-size-micro, 10px)",
@@ -703,7 +742,7 @@ export default function OfflineGrid() {
             {cacheSize} MB
           </span>
         </div>
-        <input
+        <FormInput
           type="range"
           aria-label="Cache Allocation"
           min="256"
@@ -717,7 +756,7 @@ export default function OfflineGrid() {
         <div
           style={{
             height: "8px",
-            borderRadius: "4px",
+            borderRadius: V.rs,
             background: V.bg,
             overflow: "hidden",
             marginBottom: "10px",
@@ -729,7 +768,7 @@ export default function OfflineGrid() {
               width: gaugePercent + "%",
               height: "100%",
               background: V.pri,
-              borderRadius: "4px",
+              borderRadius: V.rs,
             }}
           />
         </div>

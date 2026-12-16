@@ -50,12 +50,70 @@
     }
   },
   "adaptation": {
+    "layout": {
+      "density": "compact",
+      "cornerStyle": "pilled",
+      "spacingScale": 0.92,
+      "panelStyle": "cap",
+      "navigationStyle": "sweep",
+      "accessibility": {
+        "landmarks": {
+          "main": "main",
+          "nav": "navigation",
+          "header": "header",
+          "footer": "footer"
+        },
+        "naming": {
+          "strategy": "native",
+          "main": "Main Content",
+          "nav": "Primary Navigation",
+          "header": "Application Header",
+          "footer": "Footer"
+        },
+        "keyboard": {
+          "order": "document",
+          "focusPolicy": "native",
+          "trapFocusWithinModals": true
+        },
+        "liveRegion": {
+          "mode": "polite",
+          "atomic": true,
+          "relevant": "additions"
+        }
+      }
+    },
+    "icons": {
+      "family": "custom",
+      "style": "filled",
+      "sizeScale": 0.95,
+      "strokeWidth": 0,
+      "cornerStyle": "rounded"
+    },
+    "componentOverrides": [
+      {
+        "selector": ".lcars-bar",
+        "styles": {
+          "border-top-left-radius": 48,
+          "border-bottom-left-radius": 48,
+          "padding-inline": 16,
+          "letter-spacing": 1.1
+        }
+      },
+      {
+        "selector": ".lcars-panel",
+        "styles": {
+          "display": "grid",
+          "grid-template-columns": "220px 1fr",
+          "gap": 10
+        }
+      }
+    ],
     "desktopAdaptation": {
       "windowChrome": {
-        "titleBarHeight": 26,
+        "titleBarHeight": 28,
         "headerStyle": "lcars-elbow",
         "cornerStyle": "pill",
-        "panelRadius": 18,
+        "panelRadius": 22,
         "controlRadius": 999,
         "borderWidth": 1,
         "shadow": "none"
@@ -65,7 +123,7 @@
         "fontSize": 11,
         "letterSpacing": "0.12em",
         "textTransform": "uppercase",
-        "dropdownRadius": 18,
+        "dropdownRadius": 12,
         "dropdownShadow": "none"
       },
       "taskbar": {
@@ -75,12 +133,12 @@
         "quickChatBorderRadius": 999
       },
       "cameraHud": {
-        "panelRadius": 18,
+        "panelRadius": 16,
         "buttonRadius": 999,
         "shadow": "none"
       },
       "sweep": {
-        "elbowWidth": 30,
+        "elbowWidth": 36,
         "titleCapRadius": "999px",
         "accentBand": "primary",
         "showElbowBar": true

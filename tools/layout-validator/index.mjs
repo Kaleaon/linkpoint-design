@@ -8,7 +8,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -133,25 +132,11 @@ function readJsonIfExists(filePath) {
   return null;
 }
 
-function loadLegacyLayouts(docsDir) {
-  const sandbox = { window: { LAYOUTS: {} } };
-  const ctx = vm.createContext(sandbox);
-  if (!fs.existsSync(docsDir)) return {};
-
-  const jsFiles = fs
-    .readdirSync(docsDir)
-    .filter((f) => f.endsWith(".js") && f !== "support.js");
-
-  for (const file of jsFiles) {
-    const content = readTextIfExists(path.join(docsDir, file));
-    if (!content.includes("window.LAYOUTS")) continue;
-    try {
-      new vm.Script(content, { filename: file }).runInContext(ctx);
-    } catch {
-      // Ignore non-layout scripts
-    }
-  }
-  return sandbox.window.LAYOUTS || {};
+async function loadSharedLayouts(docsDir) {
+  const sharedLayoutsPath = path.join(docsDir, "shared", "layouts.js");
+  if (!fs.existsSync(sharedLayoutsPath)) return {};
+  const mod = await import(pathToFileURL(sharedLayoutsPath).href);
+  return mod.LAYOUTS || {};
 }
 
 async function loadReactModules(repoRoot) {
@@ -332,10 +317,31 @@ export async function auditRepository(repoRoot, options = {}) {
 
   const { reactLayouts, layoutAliases, palettes } =
     await loadReactModules(repoRoot);
-  const legacyLayouts = loadLegacyLayouts(docsDir);
+  const legacyLayouts = await loadSharedLayouts(docsDir);
   const impl = loadImplementationSources(repoRoot);
 
   // Global checks: root layout-variations.json colorScheme + global a11y invariants
+  // + catalog-wide status hue hygiene across all 45 palettes
+  const catalogStatusChecks = [];
+  const overlayPath = path.join(repoRoot, "scripts/theme-catalog-overlay.json");
+  const overlay = readJsonIfExists(overlayPath);
+  if (overlay && Array.isArray(overlay.palettes)) {
+    for (const item of overlay.palettes) {
+      const relSource = `docs/${item.id}.json`;
+      const themeData = readJsonIfExists(path.join(repoRoot, relSource));
+      const paletteJsEntry = palettes[item.key] || null;
+      if (themeData?.colorScheme || paletteJsEntry) {
+        catalogStatusChecks.push(
+          ...validateStatusHueHygiene(
+            themeData?.colorScheme || null,
+            paletteJsEntry,
+            relSource
+          )
+        );
+      }
+    }
+  }
+
   const globalChecks = [
     ...validateColorSchemeCoverage(
       layoutVariations.colorScheme,
@@ -351,6 +357,7 @@ export async function auditRepository(repoRoot, options = {}) {
       "docs/layout-variations.json"
     ),
     ...validateAccessibilityInvariants(impl),
+    ...catalogStatusChecks,
   ];
 
   const loadPairedThemes = (targetId) => {

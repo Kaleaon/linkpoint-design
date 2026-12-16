@@ -111,7 +111,7 @@
         "elbowWidth": 28,
         "titleCapRadius": "4px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },

@@ -12,8 +12,8 @@
   },
   "darkMode": true,
   "colorScheme": {
-    "error": "#DA8998",
-    "onError": "#1F1F1F",
+    "error": "#F27D9E",
+    "onError": "#1F0A12",
     "errorContainer": "#93000A",
     "onErrorContainer": "#FFDAD6",
     "primary": "#C0C0C0",
@@ -94,7 +94,7 @@
         "elbowWidth": 30,
         "titleCapRadius": "10px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },

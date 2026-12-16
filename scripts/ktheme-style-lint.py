@@ -35,6 +35,7 @@ FALLBACK_CANONICAL_TOKENS = {
     "--ktheme-priC",
     "--ktheme-onpriC",
     "--ktheme-sec",
+    "--ktheme-sec-text",
     "--ktheme-onsec",
     "--ktheme-sec2",
     "--ktheme-outv",
@@ -51,6 +52,8 @@ FALLBACK_CANONICAL_TOKENS = {
     "--ktheme-pad",
     "--ktheme-font",
     "--ktheme-font-family",
+    "--ktheme-display-font",
+    "--ktheme-mono-font",
     "--ktheme-font-size-micro",
     "--ktheme-font-size-small",
     "--ktheme-font-size-body",
@@ -76,6 +79,13 @@ FALLBACK_CANONICAL_TOKENS = {
     "--md-sys-color-surface",
     "--md-sys-color-on-surface",
     "--md-sys-color-surface-variant",
+    "--md-sys-color-surface-dim",
+    "--md-sys-color-surface-bright",
+    "--md-sys-color-surface-container-lowest",
+    "--md-sys-color-surface-container-low",
+    "--md-sys-color-surface-container",
+    "--md-sys-color-surface-container-high",
+    "--md-sys-color-surface-container-highest",
     "--md-sys-color-background",
     "--md-sys-color-on-background",
     "--md-sys-color-outline",
@@ -91,6 +101,7 @@ FALLBACK_CANONICAL_TOKENS = {
 # Established non-color layout, typography, motion, touch-target, and z-index
 # --ktheme-* tokens used with CSS fallbacks in docs/react/src/.
 ESTABLISHED_NON_COLOR_KTHEME_TOKENS = {
+    "--ktheme-gap",
     "--ktheme-font-size-2xs",
     "--ktheme-font-size-xs",
     "--ktheme-font-size-sm",
