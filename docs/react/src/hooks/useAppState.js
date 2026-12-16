@@ -26,6 +26,7 @@ import {
   CHAT_REPLIES,
   INVENTORY_FOLDERS,
   INVENTORY_SOURCE,
+  LANDMARKS_DATA,
 } from "../data/content.js";
 import {
   decodeSharedTheme,
@@ -139,6 +140,32 @@ const DEFAULT_PREFS = {
   cacheLoc: "Internal storage",
   telemetryVerbosity: "simple",
 };
+
+export const DEFAULT_PARCEL_AUDIO_URL = "http://stream.sl-radio.net:8000/live";
+export const DEFAULT_PARCEL_AUDIO_TITLE = "SL Radio Live · Linden Public Park";
+
+export function parseVolumePref(volumePref) {
+  if (typeof volumePref === "number" && Number.isFinite(volumePref)) {
+    return Math.max(0, Math.min(100, Math.round(volumePref)));
+  }
+  const str = String(volumePref ?? "").trim();
+  if (!str || str.toLowerCase() === "muted") return 0;
+  const parsed = parseInt(str.replace(/%/g, ""), 10);
+  return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 70;
+}
+
+export function deriveStreamTitle(url) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed) return "No Parcel Stream";
+  if (trimmed === DEFAULT_PARCEL_AUDIO_URL) return DEFAULT_PARCEL_AUDIO_TITLE;
+  try {
+    const parsed = new URL(trimmed);
+    const path = parsed.pathname.replace(/\/+$/, "");
+    return path && path !== "/" ? `${parsed.hostname}${path}` : parsed.hostname;
+  } catch {
+    return trimmed;
+  }
+}
 
 function readSavedPreferences() {
   try {
@@ -287,6 +314,9 @@ export function useAppState() {
   invItemsRef.current = invItems;
   const [dismissed, setDismissed] = useState({});
   const [pinned, setPinned] = useState({});
+  const [landmarks, setLandmarks] = useState(() =>
+    LANDMARKS_DATA.map((lm) => ({ ...lm }))
+  );
   const [lureState, setLureState] = useState({});
   // Chat composer — ported from the mockup's sendChat (index.html:2320):
   // sent messages per channel key, plus the simulated reply typing state.
@@ -343,6 +373,18 @@ export function useAppState() {
       ...DEFAULT_PREFS,
       ...(savedPrefs || {}),
       telemetryVerbosity: savedVerbosity,
+    };
+  });
+  const [parcelAudio, setParcelAudio] = useState(() => {
+    const initialVol = parseVolumePref(prefs.volume);
+    return {
+      url: DEFAULT_PARCEL_AUDIO_URL,
+      title: DEFAULT_PARCEL_AUDIO_TITLE,
+      status: "stopped",
+      error: null,
+      volume: initialVol,
+      muted: initialVol === 0,
+      lastNonZeroVolume: initialVol > 0 ? initialVol : 70,
     };
   });
   const [cacheCleared, setCacheCleared] = useState({});
@@ -954,10 +996,76 @@ export function useAppState() {
         setTelemetryVerbosity(v);
       } else {
         setPrefs((s) => ({ ...s, [key]: v }));
+        if (key === "volume") {
+          const parsedVol = parseVolumePref(v);
+          setParcelAudio((prev) => ({
+            ...prev,
+            volume: parsedVol,
+            muted: parsedVol === 0,
+            lastNonZeroVolume:
+              parsedVol > 0 ? parsedVol : prev.lastNonZeroVolume,
+          }));
+        }
       }
     },
     [setTelemetryVerbosity]
   );
+  const setParcelAudioUrl = useCallback((url) => {
+    const nextUrl = String(url ?? "");
+    const trimmed = nextUrl.trim();
+    setParcelAudio((prev) => ({
+      ...prev,
+      url: nextUrl,
+      title: deriveStreamTitle(trimmed),
+      error: null,
+      status: !trimmed
+        ? "stopped"
+        : prev.status === "error"
+          ? "stopped"
+          : prev.status,
+    }));
+  }, []);
+  const setParcelAudioStatus = useCallback((status, error = null) => {
+    setParcelAudio((prev) => ({
+      ...prev,
+      status,
+      error: error || null,
+    }));
+  }, []);
+  const setParcelAudioVolume = useCallback((volume) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+    setParcelAudio((prev) => ({
+      ...prev,
+      volume: clamped,
+      muted: clamped === 0,
+      lastNonZeroVolume: clamped > 0 ? clamped : prev.lastNonZeroVolume,
+    }));
+    setPrefs((s) => ({
+      ...s,
+      volume: clamped === 0 ? "Muted" : `${clamped}%`,
+    }));
+  }, []);
+  const toggleParcelAudioMute = useCallback(() => {
+    setParcelAudio((prev) => {
+      const nextMuted = !prev.muted;
+      const nextVolume = nextMuted
+        ? 0
+        : prev.volume > 0
+          ? prev.volume
+          : prev.lastNonZeroVolume || 70;
+      setPrefs((s) => ({
+        ...s,
+        volume: nextMuted || nextVolume === 0 ? "Muted" : `${nextVolume}%`,
+      }));
+      return {
+        ...prev,
+        muted: nextMuted,
+        volume: nextMuted ? prev.volume : nextVolume,
+        lastNonZeroVolume:
+          prev.volume > 0 ? prev.volume : prev.lastNonZeroVolume,
+      };
+    });
+  }, []);
   const pin = useCallback(
     (key) => setPinned((s) => ({ ...s, [key]: !s[key] })),
     []
@@ -1056,6 +1164,12 @@ export function useAppState() {
     },
     []
   );
+  const toggleLandmarkPin = useCallback((lmId) => {
+    setLandmarks((prev) =>
+      prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
+    );
+  }, []);
+
   const saveLandmark = useCallback(
     (name) => {
       const k = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -2260,15 +2374,33 @@ export function useAppState() {
       if (THEME_INTENT_TYPES.has(type)) {
         applyThemeIntent(intentEvent);
       } else if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
-        setDialog(null);
-        const buttonLabel = payload.label || payload.actionId || "";
-        const dlgTitle = payload.title || "";
-        if (dlgTitle && buttonLabel) {
-          notify(
-            dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
-          );
-        } else if (buttonLabel) {
-          notify(buttonLabel);
+        const hasCustomAmount =
+          typeof payload.amount === "number" &&
+          Number.isFinite(payload.amount) &&
+          payload.amount > 0;
+        if (payload.actionId === "TOP_UP_LINDEN") {
+          screenPick("Transactions");
+          notify("Transactions — Top up L$");
+        } else {
+          setDialog(null);
+          if (hasCustomAmount) {
+            setLindenBalance((prev) => Math.max(0, prev - payload.amount));
+          }
+          const buttonLabel =
+            payload.label ||
+            (hasCustomAmount
+              ? `L$ ${payload.amount.toLocaleString("en-US")}`
+              : "") ||
+            payload.actionId ||
+            "";
+          const dlgTitle = payload.title || "";
+          if (dlgTitle && buttonLabel) {
+            notify(
+              dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
+            );
+          } else if (buttonLabel) {
+            notify(buttonLabel);
+          }
         }
       } else if (type === "DIALOG_CLOSE" || type === "DIALOG_DISMISS") {
         setDialog(null);
@@ -2456,6 +2588,7 @@ export function useAppState() {
       teleportToAvatar,
       savePreferences,
       saveLandmark,
+      toggleLandmarkPin,
       cycleLayout,
       cyclePalette,
       setCond,
@@ -2519,6 +2652,10 @@ export function useAppState() {
       saveAccountProfile,
       removeAccountProfile,
       setPref,
+      setParcelAudioUrl,
+      setParcelAudioStatus,
+      setParcelAudioVolume,
+      toggleParcelAudioMute,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2600,6 +2737,7 @@ export function useAppState() {
       teleportToAvatar,
       savePreferences,
       saveLandmark,
+      toggleLandmarkPin,
       cycleLayout,
       cyclePalette,
       flR,
@@ -2649,6 +2787,10 @@ export function useAppState() {
       saveAccountProfile,
       removeAccountProfile,
       setPref,
+      setParcelAudioUrl,
+      setParcelAudioStatus,
+      setParcelAudioVolume,
+      toggleParcelAudioMute,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2698,6 +2840,7 @@ export function useAppState() {
       invItems,
       dismissed,
       pinned,
+      landmarks,
       lureState,
       chatSent,
       chatTyping,
@@ -2772,6 +2915,7 @@ export function useAppState() {
       consoleAutoscroll,
       consoleLogs,
       prefs,
+      parcelAudio,
       cacheCleared,
       camPreset,
       lindenBalance,

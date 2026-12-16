@@ -26,12 +26,12 @@ const SYNCED_KTHEME_VARS = [
 ];
 
 describe("Root --ktheme-* CSS Custom Properties & Light-Theme Contrast", () => {
-  it("syncs all 13 --ktheme-* CSS variables onto document.documentElement for all 11 light themes", () => {
+  it("syncs all 13 --ktheme-* CSS variables onto document.documentElement for all 17 light themes", () => {
     const lightKeys = Object.entries(PALETTES)
       .filter(([, p]) => p.light)
       .map(([k]) => k);
 
-    expect(lightKeys.length).toBe(11);
+    expect(lightKeys.length).toBe(17);
 
     let setPaletteFn;
     function PaletteController() {
@@ -71,9 +71,9 @@ describe("Root --ktheme-* CSS Custom Properties & Light-Theme Contrast", () => {
     cleanup();
   });
 
-  it("guarantees >= 4.5:1 WCAG 2.2 AA contrast for links, hover, tag:hover, and .skip-link across all 45 palettes", () => {
+  it("guarantees >= 4.5:1 WCAG 2.2 AA contrast for links, hover, tag:hover, and .skip-link across all 64 palettes", () => {
     const keys = Object.keys(PALETTES);
-    expect(keys.length).toBe(45);
+    expect(keys.length).toBe(64);
 
     for (const key of keys) {
       const tokens = computeThemeTokens({

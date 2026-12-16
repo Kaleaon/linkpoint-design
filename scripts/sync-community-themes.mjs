@@ -219,7 +219,9 @@ export function runSync({
       (f) =>
         f.endsWith(".json") &&
         !f.includes("schema") &&
-        f !== "layout-variations.json"
+        f !== "layout-variations.json" &&
+        f !== "screen-catalog.json" &&
+        f !== "navigation-taxonomy.v1.json"
     )
     .sort();
 

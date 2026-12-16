@@ -22,6 +22,13 @@ export const CANONICAL_LAYOUT_KEYS = [
   "modern_glass",
   "material3",
   "cyberpunk",
+  "polished",
+  "orbital",
+  "compact",
+  "stargate",
+  "winamp",
+  "psp_xmb",
+  "mac_aqua",
 ];
 
 export const LAYOUT_ALIASES = {
@@ -37,6 +44,8 @@ export const LAYOUT_ALIASES = {
   "modern-glass": "modern_glass",
   "windows-phone-metro": "metro",
   "ink-terminal-modern": "terminal",
+  "psp-xmb": "psp_xmb",
+  "mac-aqua": "mac_aqua",
 };
 
 export const CANONICAL_PALETTE_KEYS = [
@@ -85,6 +94,25 @@ export const CANONICAL_PALETTE_KEYS = [
   "material_design_dark",
   "liquid_glass",
   "liquid_glass_dark",
+  "cyberv",
+  "phosphor",
+  "obsidian_copper",
+  "celestial",
+  "frost",
+  "parchment",
+  "pipboy_blue",
+  "pipboy_white",
+  "synthwave",
+  "cyber_ice",
+  "lcars_picard",
+  "stargate_destiny",
+  "pipboy_manual",
+  "liquid_sky",
+  "winamp_classic",
+  "aero_aurora",
+  "xmb_wave",
+  "win95_classic",
+  "aqua_pinstripe",
 ];
 
 export const PALETTE_ALIASES = {
@@ -129,6 +157,24 @@ export const PALETTE_ALIASES = {
   "material-design-dark": "material_design_dark",
   "liquid-glass": "liquid_glass",
   "liquid-glass-dark": "liquid_glass_dark",
+  "cyber-violet": "cyberv",
+  "phosphor-matrix": "phosphor",
+  "obsidian-copper": "obsidian_copper",
+  "celestial-sapphire": "celestial",
+  "nordic-frost": "frost",
+  "parchment-warm": "parchment",
+  "pipboy-blue": "pipboy_blue",
+  "pipboy-white": "pipboy_white",
+  "cyber-ice": "cyber_ice",
+  "lcars-picard": "lcars_picard",
+  "stargate-destiny": "stargate_destiny",
+  "pipboy-manual": "pipboy_manual",
+  "liquid-sky": "liquid_sky",
+  "winamp-classic": "winamp_classic",
+  "aero-aurora": "aero_aurora",
+  "xmb-wave": "xmb_wave",
+  "win95-classic": "win95_classic",
+  "aqua-pinstripe": "aqua_pinstripe",
 };
 
 const LAYOUT_KEY_SET = new Set(CANONICAL_LAYOUT_KEYS);
