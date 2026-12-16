@@ -17,7 +17,7 @@ export default function FloaterWindow({
   zIndexOffset,
   rows,
   titleBarHeight,
-  isRetroOs,
+  isTitlebarChrome,
   isSweepDesk,
   V,
   t,
@@ -76,7 +76,7 @@ export default function FloaterWindow({
         display: "flex",
         flexDirection: "column",
         background: V.surf,
-        ...(isRetroOs
+        ...(isTitlebarChrome
           ? {
               ...retroBevelRaised(),
               borderRadius: "0px",
@@ -115,16 +115,16 @@ export default function FloaterWindow({
           height: titleBarHeight + "px",
           display: "flex",
           alignItems: "center",
-          gap: isRetroOs ? "4px" : "7px",
+          gap: isTitlebarChrome ? "4px" : "7px",
           padding: isSweepDesk
             ? "0 5px 0 0"
-            : isRetroOs
+            : isTitlebarChrome
               ? "0 3px 0 8px"
               : "0 5px 0 9px",
-          background: isActive ? V.pri : isRetroOs ? V.sec : V.surf2,
+          background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
           color: isActive
             ? ink(V.pri, [V.onpri, V.bg, V.ink])
-            : isRetroOs
+            : isTitlebarChrome
               ? ink(V.sec, [V.onsec, V.ink, V.bg])
               : V.ink2,
           ...createTypographyStyle({
@@ -133,7 +133,7 @@ export default function FloaterWindow({
             lineHeight: "1",
             family: t.dfont,
           }),
-          letterSpacing: isRetroOs ? ".04em" : ".14em",
+          letterSpacing: isTitlebarChrome ? ".04em" : ".14em",
           cursor: "move",
           userSelect: "none",
           touchAction: "none",
@@ -186,7 +186,7 @@ export default function FloaterWindow({
           }}
           label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
           aria-label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
-          className={isRetroOs ? "retro-bevel-btn" : undefined}
+          className={isTitlebarChrome ? "retro-bevel-btn" : undefined}
           style={{
             width:
               V.touchTargetMinDesktop ||
@@ -198,7 +198,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isRetroOs
+            ...(isTitlebarChrome
               ? {
                   width: "28px",
                   height: "28px",
@@ -232,7 +232,7 @@ export default function FloaterWindow({
           }}
           label="Minimize"
           aria-label="Minimize"
-          className={isRetroOs ? "retro-bevel-btn" : undefined}
+          className={isTitlebarChrome ? "retro-bevel-btn" : undefined}
           style={{
             width:
               V.touchTargetMinDesktop ||
@@ -244,7 +244,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isRetroOs
+            ...(isTitlebarChrome
               ? {
                   width: "28px",
                   height: "28px",
@@ -278,7 +278,7 @@ export default function FloaterWindow({
           }}
           label="Close"
           aria-label="Close"
-          className={isRetroOs ? "retro-bevel-btn" : undefined}
+          className={isTitlebarChrome ? "retro-bevel-btn" : undefined}
           style={{
             width:
               V.touchTargetMinDesktop ||
@@ -290,7 +290,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isRetroOs
+            ...(isTitlebarChrome
               ? {
                   width: "28px",
                   height: "28px",

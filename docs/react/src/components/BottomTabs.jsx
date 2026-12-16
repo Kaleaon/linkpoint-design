@@ -38,17 +38,17 @@ export default function BottomTabs({ children, style }) {
     state.layout === "modern_glass" &&
     LIQUID_GLASS_PALETTES.includes(state.palette);
 
-  // Pip-Boy selector keys: chunky raised hardware keys (2px outline, top highlight,
+  // CRT selector keys: chunky raised hardware keys (2px outline, top highlight,
   // 3px physical drop ledge) on a surf2 deck; the active key lights its top lamp
   // strip in pri with an unmistakable glowing active state.
-  const isPipboy = state.layout === "pipboy";
-  // Retro OS taskbar/tabs: authentic directional 3D bevels (raised when inactive,
+  const isCrt = LK?.card === "crt";
+  // Titlebar bevel taskbar/tabs: directional 3D bevels (raised when inactive,
   // inverted inset when active/pressed) with modernized >=64px ergonomic hit targets.
-  const isRetroOs = state.layout === "retro_os";
-  // Skeuomorph tactile beveled bar (opaque, zero backdrop blur)
-  const isBevel = state.layout === "skeuomorph" || LK?.card === "bevel";
-  // Frutiger Aero glossy bar (upper-half sheen + light translucency)
-  const isGloss = state.layout === "frutiger_aero" || LK?.card === "gloss";
+  const isTitlebarBevel = LK?.card === "bevel" && LK?.head === "titlebar";
+  // Rounded tactile beveled bar (opaque, zero backdrop blur)
+  const isBevel = LK?.card === "bevel" && !isTitlebarBevel;
+  // Glossy bar (upper-half sheen + light translucency)
+  const isGloss = LK?.card === "gloss";
 
   return (
     <nav
@@ -56,7 +56,7 @@ export default function BottomTabs({ children, style }) {
       style={{
         flex: "none",
         display: "flex",
-        backgroundColor: isPipboy || isBevel ? V.surf2 || V.surf : V.surf,
+        backgroundColor: isCrt || isBevel ? V.surf2 || V.surf : V.surf,
         ...(isCapsuleTabs
           ? {
               // Inset floating capsule: pill ends, 12px off the frame edges
@@ -76,7 +76,7 @@ export default function BottomTabs({ children, style }) {
               boxShadow:
                 "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
             }
-          : isPipboy
+          : isCrt
             ? {
                 borderTop: "3px solid " + V.outv,
                 paddingTop: "10px",
@@ -85,7 +85,7 @@ export default function BottomTabs({ children, style }) {
                 paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
                 boxShadow: "inset 0 2px 6px rgba(0,0,0,.45)",
               }
-            : isRetroOs
+            : isTitlebarBevel
               ? {
                   borderTop: "2px solid rgba(255,255,255,0.88)",
                   paddingTop: "6px",
@@ -146,9 +146,9 @@ export default function BottomTabs({ children, style }) {
             flex: 1,
             minHeight: "64px",
             display: "flex",
-            gap: isPipboy
+            gap: isCrt
               ? "6px"
-              : isRetroOs || isBevel || isGloss
+              : isTitlebarBevel || isBevel || isGloss
                 ? "4px"
                 : undefined,
           }}
@@ -167,15 +167,15 @@ export default function BottomTabs({ children, style }) {
                   justifyContent: "center",
                   gap: "4px",
                   minHeight: "64px",
-                  padding: isPipboy
+                  padding: isCrt
                     ? "9px 2px 7px"
-                    : isRetroOs || isBevel || isGloss
+                    : isTitlebarBevel || isBevel || isGloss
                       ? "8px 4px"
                       : "8px 0",
                   cursor: "pointer",
                   color: active ? V.pri : V.ink2,
                   position: "relative",
-                  ...(isPipboy
+                  ...(isCrt
                     ? {
                         border: "2px solid " + (active ? V.pri : V.outv),
                         borderRadius: V.navr || "2px",
@@ -188,7 +188,7 @@ export default function BottomTabs({ children, style }) {
                             ", inset 0 -1px 0 rgba(0,0,0,.35), 0 0 8px rgba(0,0,0,.45)"
                           : "inset 0 1px 0 rgba(255,255,255,.16), 0 3px 0 rgba(0,0,0,.55)",
                       }
-                    : isRetroOs
+                    : isTitlebarBevel
                       ? {
                           borderRadius: "0px",
                           background: active ? V.priC : V.surf,
@@ -229,12 +229,12 @@ export default function BottomTabs({ children, style }) {
                 <span
                   style={{
                     ...createTypographyStyle({
-                      weight: isPipboy || isRetroOs ? "700" : "600",
+                      weight: isCrt || isTitlebarBevel ? "700" : "600",
                       size: "var(--ktheme-font-size-micro, 10px)",
                       lineHeight: "1",
                       family: t.font,
                     }),
-                    letterSpacing: isRetroOs ? ".06em" : ".14em",
+                    letterSpacing: isTitlebarBevel ? ".06em" : ".14em",
                   }}
                 >
                   {n.label}

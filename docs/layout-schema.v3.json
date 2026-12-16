@@ -217,6 +217,7 @@
               "box",
               "cap",
               "chamfer",
+              "crt",
               "flat",
               "frosted",
               "gloss",
@@ -248,7 +249,14 @@
             "type": "string"
           },
           "headLook": {
-            "enum": ["editorial", "pivot", "rule", "stack", "sweep"],
+            "enum": [
+              "editorial",
+              "pivot",
+              "rule",
+              "stack",
+              "sweep",
+              "titlebar"
+            ],
             "type": "string"
           },
           "id": {
@@ -329,7 +337,7 @@
     },
     "schemaVersion": {
       "const": 3,
-      "description": "v3: distinct cardLook values (bevel, gloss, frosted) alongside legacy soft.",
+      "description": "v3: distinct cardLook values (bevel, crt, gloss, frosted) alongside legacy soft, and titlebar headLook.",
       "type": "integer"
     },
     "typography": {

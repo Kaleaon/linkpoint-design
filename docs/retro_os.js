@@ -13,8 +13,8 @@ window.LAYOUTS["retro_os"] = {
     tls: ".04em",
   },
   look: {
-    card: "box",
-    head: "stack",
+    card: "bevel",
+    head: "titlebar",
     seg: "fill",
     chips: true,
     gap: "8px",

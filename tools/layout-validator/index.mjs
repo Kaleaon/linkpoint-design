@@ -15,6 +15,7 @@ import {
   validateAccessibilityInvariants,
   validateArchetypeInvariants,
   validateColorSchemeCoverage,
+  validateLayoutTupleUniqueness,
   validateLcarsInvariants,
   validateMetroInvariants,
   validatePipboyInvariants,
@@ -323,6 +324,10 @@ export async function auditRepository(repoRoot, options = {}) {
       "docs/layout-variations.json"
     ),
     ...validateAccessibilityInvariants(impl),
+    ...validateLayoutTupleUniqueness(
+      layoutVariations.layouts,
+      "docs/layout-variations.json"
+    ),
   ];
 
   const loadPairedThemes = (targetId) => {

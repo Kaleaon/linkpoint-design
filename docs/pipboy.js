@@ -13,7 +13,7 @@ window.LAYOUTS["pipboy"] = {
     tls: ".1em",
   },
   look: {
-    card: "box",
+    card: "crt",
     head: "stack",
     seg: "fill",
     chips: true,

@@ -34,10 +34,10 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
     }
   };
 
-  const isRetroOs = state.layout === "retro_os";
+  const isTitlebarBevel = LK?.card === "bevel" && LK?.head === "titlebar";
   const segLook = LK.seg || "fill";
   const looks = segLooks(V, t.font);
-  const base = isRetroOs
+  const base = isTitlebarBevel
     ? {
         ...looks[segLook],
         minHeight: "44px",
@@ -47,7 +47,7 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
         ...retroBevelRaised(),
       }
     : looks[segLook];
-  const on = isRetroOs
+  const on = isTitlebarBevel
     ? {
         background: V.priC,
         color: V.onpriC,

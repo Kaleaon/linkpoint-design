@@ -49,13 +49,14 @@ export default function Header() {
     return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
   if (headLook === "editorial")
     return <EditorialHead title={title} subtitle={subtitle} scr={scr} />;
+  if (headLook === "titlebar")
+    return <TitlebarHead title={title} subtitle={subtitle} scr={scr} />;
   return <StackHead title={title} subtitle={subtitle} scr={scr} />;
 }
 
-function StackHead({ title, subtitle, scr }) {
+function TitlebarHead({ title, subtitle, scr }) {
   const { V, t } = useTheme();
   const { state, actions } = useApp();
-  const isRetroOs = state.layout === "retro_os";
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const showLink = scr === "Chat";
@@ -83,158 +84,187 @@ function StackHead({ title, subtitle, scr }) {
           ]
         : null;
 
-  if (isRetroOs) {
-    return (
+  return (
+    <div
+      style={{
+        flex: "none",
+        margin: "6px 8px 4px",
+        background: V.surf,
+        ...retroBevelRaised(),
+      }}
+    >
       <div
+        data-testid="retro-os-titlebar"
         style={{
-          flex: "none",
-          margin: "6px 8px 4px",
-          background: V.surf,
-          ...retroBevelRaised(),
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          minHeight: "44px",
+          padding: "4px 6px 4px 10px",
+          background: V.pri,
+          color: V.onpri,
         }}
       >
-        <div
-          data-testid="retro-os-titlebar"
+        <Heading
+          level={1}
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            minHeight: "44px",
-            padding: "4px 6px 4px 10px",
-            background: V.pri,
+            flex: 1,
+            minWidth: 0,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-base, 15px)",
+              lineHeight: "1.15",
+              family: t.dfont,
+            }),
+            letterSpacing: V.tls,
             color: V.onpri,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
-          <Heading
-            level={1}
+          {title}
+        </Heading>
+        {showLink ? (
+          <div
             style={{
-              flex: 1,
-              minWidth: 0,
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-base, 15px)",
-                lineHeight: "1.15",
-                family: t.dfont,
-              }),
-              letterSpacing: V.tls,
-              color: V.onpri,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {title}
-          </Heading>
-          {showLink ? (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                height: "28px",
-                padding: "0 8px",
-                background: V.surf,
-                ...retroBevelRaised(),
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "0px",
-                  background: V.ok,
-                }}
-              />
-              <span
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".1em",
-                  color: V.ok,
-                }}
-              >
-                LINK
-              </span>
-            </div>
-          ) : null}
-          {headerIcons
-            ? headerIcons.map((hi) => (
-                <KInteractive
-                  as="button"
-                  key={hi.icon}
-                  onClick={hi.pick}
-                  label={hi.label}
-                  className="retro-bevel-btn"
-                  style={{
-                    width: targetMin,
-                    height: targetMin,
-                    minWidth: targetMin,
-                    minHeight: targetMin,
-                    borderRadius: "0px",
-                    background: V.surf,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: V.ink,
-                    cursor: "pointer",
-                    ...retroBevelRaised(),
-                  }}
-                >
-                  <Icon name={hi.icon} size={18} />
-                </KInteractive>
-              ))
-            : null}
-          <KInteractive
-            as="button"
-            onClick={openThemeStudio}
-            label="Open Theme Studio"
-            title="Theme Studio"
-            className="retro-bevel-btn"
-            style={{
-              flex: "none",
-              width: targetMin,
-              height: targetMin,
-              minWidth: targetMin,
-              minHeight: targetMin,
-              borderRadius: "0px",
-              background: V.surf,
-              color: V.ink,
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              fontSize: "var(--ktheme-font-size-large, 18px)",
-              cursor: "pointer",
+              gap: "5px",
+              height: "28px",
+              padding: "0 8px",
+              background: V.surf,
               ...retroBevelRaised(),
             }}
           >
-            <span aria-hidden="true">◈</span>
-          </KInteractive>
-        </div>
-        {subtitle ? (
-          <div
-            style={{
-              padding: "5px 10px",
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.35",
-                family: t.font,
-              }),
-              color: V.ink2,
-              background: V.surf2,
-              borderTop: "1px solid " + V.outv,
-            }}
-          >
-            {subtitle}
+            <span
+              style={{
+                width: "6px",
+                height: "6px",
+                borderRadius: "0px",
+                background: V.ok,
+              }}
+            />
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                letterSpacing: ".1em",
+                color: V.ok,
+              }}
+            >
+              LINK
+            </span>
           </div>
         ) : null}
+        {headerIcons
+          ? headerIcons.map((hi) => (
+              <KInteractive
+                as="button"
+                key={hi.icon}
+                onClick={hi.pick}
+                label={hi.label}
+                className="retro-bevel-btn"
+                style={{
+                  width: targetMin,
+                  height: targetMin,
+                  minWidth: targetMin,
+                  minHeight: targetMin,
+                  borderRadius: "0px",
+                  background: V.surf,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: V.ink,
+                  cursor: "pointer",
+                  ...retroBevelRaised(),
+                }}
+              >
+                <Icon name={hi.icon} size={18} />
+              </KInteractive>
+            ))
+          : null}
+        <KInteractive
+          as="button"
+          onClick={openThemeStudio}
+          label="Open Theme Studio"
+          title="Theme Studio"
+          className="retro-bevel-btn"
+          style={{
+            flex: "none",
+            width: targetMin,
+            height: targetMin,
+            minWidth: targetMin,
+            minHeight: targetMin,
+            borderRadius: "0px",
+            background: V.surf,
+            color: V.ink,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "var(--ktheme-font-size-large, 18px)",
+            cursor: "pointer",
+            ...retroBevelRaised(),
+          }}
+        >
+          <span aria-hidden="true">◈</span>
+        </KInteractive>
       </div>
-    );
-  }
+      {subtitle ? (
+        <div
+          style={{
+            padding: "5px 10px",
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.35",
+              family: t.font,
+            }),
+            color: V.ink2,
+            background: V.surf2,
+            borderTop: "1px solid " + V.outv,
+          }}
+        >
+          {subtitle}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function StackHead({ title, subtitle, scr }) {
+  const { V, t } = useTheme();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
+  const showLink = scr === "Chat";
+  const headerIcons =
+    scr === "Friends"
+      ? [
+          {
+            icon: "user-plus",
+            label: "ADD FRIEND",
+            pick: () => actions.openSearch("Friends", "SEARCH"),
+          },
+          {
+            icon: "search",
+            label: "SEARCH",
+            pick: () => actions.openSearch("Friends", "SEARCH"),
+          },
+        ]
+      : scr === "Diagnostics"
+        ? [
+            {
+              icon: "refresh-cw",
+              label: "RE-RUN PROBE",
+              pick: () => actions.notify("RE-RUN PROBE — 48ms"),
+            },
+          ]
+        : null;
 
   return (
     <div

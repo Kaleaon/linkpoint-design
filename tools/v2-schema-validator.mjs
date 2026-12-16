@@ -419,11 +419,31 @@ export async function validateV2Contracts(repoRoot) {
     STANDARD: [],
     COMFORTABLE: [],
   };
+  const seenTuples = new Map();
 
   for (const layout of layoutVariations.layouts || []) {
     const id = layout.id;
     const reactEntry = reactLayouts[id];
     const vanillaEntry = vanillaLayouts[id];
+
+    const tupleKey = [
+      layout.navModel,
+      layout.cornerProfile,
+      layout.densityProfile,
+      layout.motionProfile,
+      layout.cardLook,
+      layout.headLook,
+      layout.segLook,
+    ].join("/");
+    if (seenTuples.has(tupleKey)) {
+      errors.push(
+        `structuralUniqueness[${id}]: duplicate 7-tuple (${tupleKey}) collides with "${seenTuples.get(
+          tupleKey
+        )}"`
+      );
+    } else {
+      seenTuples.set(tupleKey, id);
+    }
 
     if (!reactEntry) {
       errors.push(
@@ -434,6 +454,28 @@ export async function validateV2Contracts(repoRoot) {
     if (!vanillaEntry) {
       errors.push(`densityParity[${id}]: missing layout in vanilla docs/*.js`);
       continue;
+    }
+
+    // Verify chrome token parity (cardLook, headLook, segLook) across JSON, React, and vanilla
+    const chromePairs = [
+      ["cardLook", "card"],
+      ["headLook", "head"],
+      ["segLook", "seg"],
+    ];
+    for (const [jsonKey, lookKey] of chromePairs) {
+      const jsonVal = layout[jsonKey];
+      const reactVal = reactEntry.look?.[lookKey];
+      const vanillaVal = vanillaEntry.look?.[lookKey];
+      if (reactVal !== jsonVal) {
+        errors.push(
+          `chromeParity[${id}]: ${jsonKey} is "${jsonVal}" in docs/layout-variations.json, but React layouts.js has look.${lookKey}="${reactVal}"`
+        );
+      }
+      if (vanillaVal !== jsonVal) {
+        errors.push(
+          `chromeParity[${id}]: ${jsonKey} is "${jsonVal}" in docs/layout-variations.json, but vanilla docs/${id}.js has look.${lookKey}="${vanillaVal}"`
+        );
+      }
     }
 
     const rPad = parsePx(reactEntry.s?.pad);

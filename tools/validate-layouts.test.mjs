@@ -22,6 +22,7 @@ import {
   validateAccessibilityInvariants,
   validateArchetypeInvariants,
   validateColorSchemeCoverage,
+  validateLayoutTupleUniqueness,
   validateLcarsInvariants,
   validateMetroInvariants,
   validatePipboyInvariants,
@@ -102,10 +103,10 @@ function makePassingImpl() {
       const cfTitle = { textTransform: "uppercase" };
     `,
     deviceFrameJsx: `
-      {state.layout === "pipboy" ? <div style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)" }} /> : null}
+      {LK?.card === "crt" ? <div style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)" }} /> : null}
     `,
     bottomTabsJsx: `
-      const isPipboy = state.layout === "pipboy";
+      const isCrt = LK?.card === "crt";
       const tabStyle = { minHeight: "64px" };
     `,
   };
@@ -854,6 +855,37 @@ describe("CLI, report formatters, and repository integration", () => {
     const json = JSON.parse(formatJsonReport(report));
     assert.equal(json.schemaVersion, 1);
     assert.equal(json.layouts.length, 14);
+  });
+
+  it("rejects duplicate structural 7-tuples via validateLayoutTupleUniqueness", () => {
+    const unique = [
+      {
+        id: "terminal",
+        navModel: "TABS",
+        cornerProfile: "SHARP",
+        densityProfile: "STANDARD",
+        motionProfile: "STANDARD",
+        cardLook: "box",
+        headLook: "stack",
+        segLook: "fill",
+      },
+      {
+        id: "pipboy",
+        navModel: "TABS",
+        cornerProfile: "SHARP",
+        densityProfile: "STANDARD",
+        motionProfile: "STANDARD",
+        cardLook: "crt",
+        headLook: "stack",
+        segLook: "fill",
+      },
+    ];
+    assert.equal(validateLayoutTupleUniqueness(unique)[0].status, "PASS");
+
+    const duplicate = [unique[0], { ...unique[1], cardLook: "box" }];
+    const failCheck = validateLayoutTupleUniqueness(duplicate)[0];
+    assert.equal(failCheck.status, "FAIL");
+    assert.match(failCheck.message, /pipboy == terminal/);
   });
 
   it("supports --report-only, --json-out, and --layout via CLI subprocess", () => {

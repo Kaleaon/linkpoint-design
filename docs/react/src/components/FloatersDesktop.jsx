@@ -31,9 +31,9 @@ import ScreenBody from "./ScreenBody.jsx";
 // read-only preview list built from the same data (`FBODY` in the source).
 export default function FloatersDesktop() {
   const { state, actions } = useApp();
-  const { V, t, ink, isSweepDesk } = useTheme();
-  const isRetroOs = state.layout === "retro_os";
-  const retroTitleBarH = isRetroOs ? 32 : FBAR;
+  const { V, t, LK, ink, isSweepDesk } = useTheme();
+  const isTitlebarChrome = LK?.head === "titlebar";
+  const retroTitleBarH = isTitlebarChrome ? 32 : FBAR;
   const reducedMotion = usePrefersReducedMotion();
   const [quickMsg, setQuickMsg] = useState("");
   const [showCamHud, setShowCamHud] = useState(true);
@@ -502,7 +502,7 @@ export default function FloatersDesktop() {
             zIndexOffset={Math.max(0, state.flZ.indexOf(f.id))}
             rows={rows}
             titleBarHeight={retroTitleBarH}
-            isRetroOs={isRetroOs}
+            isTitlebarChrome={isTitlebarChrome}
             isSweepDesk={isSweepDesk}
             V={V}
             t={t}

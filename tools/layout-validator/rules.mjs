@@ -1099,14 +1099,13 @@ export function validatePipboyInvariants({
     })
   );
 
-  // Bezel / CRT separation in renderer
+  // Bezel / CRT separation in renderer (token-driven via LK?.card === "crt")
   const deviceFrame = impl?.deviceFrameJsx || "";
   const bottomTabs = impl?.bottomTabsJsx || "";
   const hasCrtOverlay =
-    /state\.layout\s*===\s*["']pipboy["']/.test(deviceFrame) &&
+    /LK\?\.card\s*===\s*["']crt["']/.test(deviceFrame) &&
     /repeating-linear-gradient/.test(deviceFrame);
-  const hasHardwareKeys =
-    /isPipboy\s*=\s*state\.layout\s*===\s*["']pipboy["']/.test(bottomTabs);
+  const hasHardwareKeys = /LK\?\.card\s*===\s*["']crt["']/.test(bottomTabs);
   checks.push(
     makeCheck({
       id: "pipboy.bezel-crt-separation",
@@ -1114,10 +1113,11 @@ export function validatePipboyInvariants({
       pass: hasCrtOverlay && hasHardwareKeys,
       message:
         hasCrtOverlay && hasHardwareKeys
-          ? "Pip-Boy renderer separates CRT scanline screen (DeviceFrame) from hardware selector keys (BottomTabs)"
+          ? "Pip-Boy renderer separates CRT scanline screen (DeviceFrame) from hardware selector keys (BottomTabs) via cardLook === 'crt'"
           : `Pip-Boy bezel/CRT separation incomplete (crtOverlay=${hasCrtOverlay}, hardwareKeys=${hasHardwareKeys})`,
       source: "docs/react/src/components/DeviceFrame.jsx",
-      expected: "CRT scanline overlay + Pip-Boy hardware selector deck",
+      expected:
+        "Token-driven CRT scanline overlay (LK?.card === 'crt') + hardware selector deck",
       actual: `crtOverlay=${hasCrtOverlay}, hardwareKeys=${hasHardwareKeys}`,
     })
   );
@@ -1221,6 +1221,45 @@ export function validatePipboyInvariants({
   }
 
   return checks;
+}
+
+export function validateLayoutTupleUniqueness(
+  layouts = [],
+  source = "docs/layout-variations.json"
+) {
+  const seen = new Map();
+  const collisions = [];
+  for (const layout of layouts) {
+    if (!layout || typeof layout !== "object") continue;
+    const tuple = [
+      layout.navModel,
+      layout.cornerProfile,
+      layout.densityProfile,
+      layout.motionProfile,
+      layout.cardLook,
+      layout.headLook,
+      layout.segLook,
+    ].join("/");
+    if (seen.has(tuple)) {
+      collisions.push(`${layout.id} == ${seen.get(tuple)} (${tuple})`);
+    } else {
+      seen.set(tuple, layout.id);
+    }
+  }
+  const pass = collisions.length === 0;
+  return [
+    makeCheck({
+      id: "layout.unique-7-tuples",
+      category: "layout-invariant",
+      pass,
+      message: pass
+        ? `All ${layouts.length} layouts have unique 7-tuples (navModel/cornerProfile/densityProfile/motionProfile/cardLook/headLook/segLook)`
+        : `Duplicate structural 7-tuples detected: ${collisions.join("; ")}`,
+      source,
+      expected: "All layouts have unique structural 7-tuples",
+      actual: pass ? `${seen.size} unique` : collisions.join("; "),
+    }),
+  ];
 }
 
 export function validateRetroOsInvariants({ pairedThemes = [], impl }) {

@@ -43,7 +43,7 @@ export const LAYOUTS = {
       tls: ".1em",
     },
     look: {
-      card: "box",
+      card: "crt",
       head: "stack",
       seg: "fill",
       chips: true,
@@ -67,8 +67,8 @@ export const LAYOUTS = {
       tls: ".04em",
     },
     look: {
-      card: "box",
-      head: "stack",
+      card: "bevel",
+      head: "titlebar",
       seg: "fill",
       chips: true,
       gap: "8px",

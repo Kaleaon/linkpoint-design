@@ -136,7 +136,7 @@
       "motionProfile": "STANDARD",
       "font": "\"Share Tech Mono\", \"JetBrains Mono\", \"IBM Plex Mono\", monospace",
       "displayFont": "\"Share Tech Mono\", \"JetBrains Mono\", monospace",
-      "cardLook": "box",
+      "cardLook": "crt",
       "headLook": "stack",
       "segLook": "fill",
       "description": "Wrist-mounted computer layout: olive metal casing with corner screws, side tuning knob, and recessed CRT viewport; subtle scanline overlay and phosphor glow preserving >=4.5:1 readability; chunky raised selector keys with an unmistakable lit active lamp; monospaced typography and consistent 2px corners."
@@ -192,8 +192,8 @@
       "motionProfile": "STANDARD",
       "font": "\"Tahoma\", \"Segoe UI\", sans-serif",
       "displayFont": "\"Tahoma\", \"Segoe UI\", sans-serif",
-      "cardLook": "box",
-      "headLook": "stack",
+      "cardLook": "bevel",
+      "headLook": "titlebar",
       "segLook": "fill",
       "description": "Windows 98 / Retro OS desktop layout: authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars, sharp 0px corners, modernized ergonomic hit targets, and crisp high-contrast dotted keyboard focus rings."
     }
