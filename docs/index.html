@@ -2129,6 +2129,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-session-recovery-cycle="true" onClick="{{ c.sessionRecovery.cycle }}" onKeyDown="{{ c.sessionRecovery.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next session recovery state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D750: live-recovery readout (mirror 646) -->
+                  <sc-if value="{{ c.liveRecovery }}" hint-placeholder-val="{{ false }}">
+                    <div data-live-recovery="{{ c.liveRecovery.mode }}" role="region" aria-label="{{ c.liveRecovery.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.liveRecovery.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.liveRecovery.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.liveRecovery.note }}</div>
+                      <div data-live-recovery-cycle="true" onClick="{{ c.liveRecovery.cycle }}" onKeyDown="{{ c.liveRecovery.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next live recovery state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5782,6 +5791,9 @@ class Component extends DCLogic {
     // D748: session-recovery sample (mirror 645).
     // Modes: recovering / paused / budget / deadletter / defects.
     sessionRecovery: { mode: "recovering" },
+    // D750: live-recovery sample (mirror 646).
+    // Modes: live / path / scene / window / defects.
+    liveRecovery: { mode: "live" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9124,6 +9136,7 @@ class Component extends DCLogic {
         { icon: "alert-triangle", title: "Safe mode", right: "engine held, app usable", body: "A latched safe mode holds only the viewport behind a distinct placeholder while chat, friends, inventory and settings stay usable; it exits only on a successful explicit retry.", safeMode: true },
         { icon: "layers", title: "Deferred staging", right: "first frame, then extras", body: "Optional materials stage after the first frame, two per tick, with failures recorded and never retried in the pass; observable state has one owner and the render surface changes atomically with its session.", deferredStaging: true },
         { icon: "refresh-cw", title: "Session recovery", right: "recovering, bounded, named", body: "A dropped circuit enters a named RECOVERING state, pauses while offline or backgrounded, spends a bounded 3/3/2 attempt budget, and dead-letters what cannot be delivered instead of dropping it.", sessionRecovery: true },
+        { icon: "activity", title: "Live recovery", right: "observed, per-window", body: "The recovery banner follows the live circuit and the platform path monitor, defers while backgrounded, and stays scoped to its own window with its own retry.", liveRecovery: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10401,6 +10414,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Recovery is a named, bounded state \u2014 never a silent spinner or an endless loop.",
           aria: "Session recovery state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D750 (mirror 646): live recovery wiring.
+      liveRecovery: !c.liveRecovery ? null : (() => {
+        const mode = (s.liveRecovery || {}).mode || "live";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ liveRecovery: { mode:
+          mode === "live" ? "path" : mode === "path" ? "scene"
+          : mode === "scene" ? "window" : mode === "window" ? "defects" : "live" } });
+        const COPY = {
+          live: ["LIVE RECOVERY \u00b7 BANNER FOLLOWS THE CIRCUIT",
+            "The recovery banner is wired to the live circuit, not a timer: it appears when the session actually drops, names the attempt it is on, and clears only when a reconnect succeeds."],
+          path: ["PATH WATCH \u00b7 OFFLINE IS OBSERVED, NOT GUESSED",
+            "Connectivity comes from the platform path monitor, so offline is an observed fact with a named reason; recovery pauses on that signal and resumes when the path returns, burning no attempts meanwhile."],
+          scene: ["SCENE PHASE \u00b7 BACKGROUND DEFERS, FOREGROUND RESUMES",
+            "Backgrounding the app defers recovery exactly as going offline does, and returning to the foreground resumes it from the same attempt \u2014 the banner never claims progress while the app cannot run."],
+          window: ["PER-WINDOW \u00b7 EACH WINDOW OWNS ITS BANNER",
+            "On desktop every window carries its own recovery banner and its own retry (Cmd-Shift-R), scoped to that window's session; one window recovering never banners, retries, or clears another."],
+          defects: ["LIVE RECOVERY \u00b7 FOUR DEFECTS NAMED",
+            "A timer-driven banner that drifts from the circuit, a global banner bleeding across windows, a retry shortcut acting on the wrong session, and a fabricated recovering feed with no live signal behind it are defects, not wiring."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Recovery copy follows observed connectivity and window state \u2014 never a timer or a guess.",
+          aria: "Live recovery state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

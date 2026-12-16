@@ -624,6 +624,21 @@ export default function Settings() {
             "A modal that blocks chat while recovery runs, attempts burning while offline, an unbounded retry loop, and undelivered messages vanishing without a dead-letter record are defects, not recovery."],
         };
 
+  // D750 (mirror 646): live-recovery readout — same copy as vanilla.
+  const lrMode = (state.liveRecovery || {}).mode || "live";
+        const LR_COPY = {
+          live: ["LIVE RECOVERY \u00b7 BANNER FOLLOWS THE CIRCUIT",
+            "The recovery banner is wired to the live circuit, not a timer: it appears when the session actually drops, names the attempt it is on, and clears only when a reconnect succeeds."],
+          path: ["PATH WATCH \u00b7 OFFLINE IS OBSERVED, NOT GUESSED",
+            "Connectivity comes from the platform path monitor, so offline is an observed fact with a named reason; recovery pauses on that signal and resumes when the path returns, burning no attempts meanwhile."],
+          scene: ["SCENE PHASE \u00b7 BACKGROUND DEFERS, FOREGROUND RESUMES",
+            "Backgrounding the app defers recovery exactly as going offline does, and returning to the foreground resumes it from the same attempt \u2014 the banner never claims progress while the app cannot run."],
+          window: ["PER-WINDOW \u00b7 EACH WINDOW OWNS ITS BANNER",
+            "On desktop every window carries its own recovery banner and its own retry (Cmd-Shift-R), scoped to that window's session; one window recovering never banners, retries, or clears another."],
+          defects: ["LIVE RECOVERY \u00b7 FOUR DEFECTS NAMED",
+            "A timer-driven banner that drifts from the circuit, a global banner bleeding across windows, a retry shortcut acting on the wrong session, and a fabricated recovering feed with no live signal behind it are defects, not wiring."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2863,6 +2878,54 @@ export default function Settings() {
               data-session-recovery-cycle="true"
               aria-label="Show next session recovery state"
               onClick={() => actions.cycleSessionRecovery()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D750: live-recovery readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              LIVE RECOVERY READOUT
+            </div>
+          </div>
+          <div
+            data-live-recovery={lrMode}
+            role="region"
+            aria-label={"Live recovery state: " + LR_COPY[lrMode][0] + ". " + LR_COPY[lrMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LR_COPY[lrMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LR_COPY[lrMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Recovery copy follows observed connectivity and window state — never a timer or a guess.
+            </div>
+            <button
+              type="button"
+              data-live-recovery-cycle="true"
+              aria-label="Show next live recovery state"
+              onClick={() => actions.cycleLiveRecovery()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

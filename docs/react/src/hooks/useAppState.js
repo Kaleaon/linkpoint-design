@@ -679,6 +679,14 @@ export function useAppState() {
       sr.mode === "recovering" ? "paused" : sr.mode === "paused" ? "budget"
       : sr.mode === "budget" ? "deadletter" : sr.mode === "deadletter" ? "defects" : "recovering" }));
   }, []);
+  // D750: live-recovery sample (mirror 646).
+  // live / path / scene / window / defects.
+  const [liveRecovery, setLiveRecovery] = useState({ mode: "live" });
+  const cycleLiveRecovery = useCallback(() => {
+    setLiveRecovery((lr) => ({ mode:
+      lr.mode === "live" ? "path" : lr.mode === "path" ? "scene"
+      : lr.mode === "scene" ? "window" : lr.mode === "window" ? "defects" : "live" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4710,6 +4718,7 @@ export function useAppState() {
       safeMode,
       deferredStaging,
       sessionRecovery,
+      liveRecovery,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5022,6 +5031,7 @@ export function useAppState() {
       cycleSafeMode,
       cycleDeferredStaging,
       cycleSessionRecovery,
+      cycleLiveRecovery,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

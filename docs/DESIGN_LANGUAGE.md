@@ -8415,3 +8415,68 @@ owed — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android
 run.
+
+### C.70 Live recovery — the banner follows observed signals (D750)
+
+Source: mirror cycle 646 — the C.69
+recovery contract got live wiring:
+iOS drives its recovery banner from
+NWPathMonitor and scenePhase, macOS
+landed the per-window banner with a
+Cmd-Shift-R retry, and Linux recorded
+the consumer; Android and Windows
+remained spec-side. The readout sits
+in Settings in both renderers, five
+states, cyclable for review.
+Connectivity-detection discipline
+applied (skill: role-mobile
+offline-first — reachability is
+observed, sync/retry resumes cleanly;
+its local-db/CRDT machinery set
+aside).
+
+- **Observed, not timed.** The banner
+  appears, pauses, and clears from
+  the live circuit and the platform
+  path monitor, never from a timer
+  that can drift from either.
+- **Offline is a fact.** Path loss is
+  a named observed state; recovery
+  pauses on that signal and resumes
+  when the path returns, burning no
+  attempts against a network that is
+  not there.
+- **Background defers.** Scene-phase
+  backgrounding defers recovery like
+  offline, and foregrounding resumes
+  from the same attempt; the banner
+  never claims progress while the app
+  cannot run.
+- **Per-window scope.** Each desktop
+  window owns its banner and its
+  Cmd-Shift-R retry, scoped to its
+  own session; one window recovering
+  never banners, retries, or clears
+  another.
+- **Defects, not patterns.** A
+  timer-driven banner, a global
+  banner bleeding across windows, a
+  retry shortcut acting on the wrong
+  session, and a fabricated
+  recovering feed with no live signal
+  behind it are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells drive the
+recovery banner from observed
+connectivity and scene/window state,
+pause without burning attempts while
+offline or backgrounded, scope banner
+and retry per window, and never
+fabricate a recovering feed; re-queue
+drift. Status at D750: iOS/mac/Linux
+live wiring landed, Android/Windows
+spec-side — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android
+run.
