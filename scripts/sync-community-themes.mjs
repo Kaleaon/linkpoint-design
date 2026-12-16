@@ -226,6 +226,9 @@ export function runSync({
     .sort();
 
   const embeddedLayoutsMap = config.embeddedLayouts || {};
+  const standaloneEmbeddedLayouts = new Set(
+    config.standaloneEmbeddedLayouts || []
+  );
 
   for (const filename of docJsonFiles) {
     const relPath = `docs/${filename}`;
@@ -233,7 +236,10 @@ export function runSync({
     const themeData = readJsonFile(absPath);
 
     if (themeData?.adaptation?.layout) {
-      if (!(relPath in embeddedLayoutsMap)) {
+      if (
+        !(relPath in embeddedLayoutsMap) &&
+        !standaloneEmbeddedLayouts.has(relPath)
+      ) {
         errors.push(
           `${relPath}: contains embedded adaptation.layout with no canonical layout mapping in scripts/theme-sync-config.json`
         );

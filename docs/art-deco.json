@@ -183,7 +183,7 @@
         "elbowWidth": 30,
         "titleCapRadius": "0px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },
