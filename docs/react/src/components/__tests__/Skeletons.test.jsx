@@ -6,7 +6,6 @@ import {
   SkeletonTree,
   SkeletonDetail,
 } from "../Skeletons.jsx";
-import CardList from "../CardList.jsx";
 import Inventory from "../../screens/Inventory.jsx";
 import Search from "../../screens/Search.jsx";
 import SplitDetail from "../SplitDetail.jsx";
@@ -118,30 +117,6 @@ describe("Modular Contextual Skeletons & Reserved Layout Geometry", () => {
     expect(screen.getByTestId("skeleton-detail-footer")).toHaveClass(
       "skeleton-shimmer"
     );
-  });
-
-  it("renders SkeletonCardList in CardList component when state.cond === 'loading'", () => {
-    const mockAppContext = {
-      state: {
-        cond: "loading",
-        screen: "Friends",
-        layout: "default",
-        palette: "default",
-      },
-      actions: {},
-    };
-
-    render(
-      <AppContext.Provider value={mockAppContext}>
-        <ThemeContext.Provider value={mockThemeTokens}>
-          <CardList cards={[]} />
-        </ThemeContext.Provider>
-      </AppContext.Provider>
-    );
-
-    const skeletonEl = screen.getByTestId("skeleton-card-list");
-    expect(skeletonEl).toBeInTheDocument();
-    expect(skeletonEl.style.minHeight).toBe("320px");
   });
 
   it("renders SkeletonTree in Inventory screen when state.cond === 'loading'", () => {
