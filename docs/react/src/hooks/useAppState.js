@@ -647,6 +647,14 @@ export function useAppState() {
       md.mode === "durable" ? "failclosed" : md.mode === "failclosed" ? "clean"
       : md.mode === "clean" ? "clear" : md.mode === "clear" ? "defects" : "durable" }));
   }, []);
+  // D742: attempt-gate sample (mirror 642).
+  // optional / cancel / singleflight / bothfail / defects.
+  const [attemptGate, setAttemptGate] = useState({ mode: "optional" });
+  const cycleAttemptGate = useCallback(() => {
+    setAttemptGate((ag) => ({ mode:
+      ag.mode === "optional" ? "cancel" : ag.mode === "cancel" ? "singleflight"
+      : ag.mode === "singleflight" ? "bothfail" : ag.mode === "bothfail" ? "defects" : "optional" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4674,6 +4682,7 @@ export function useAppState() {
       panelConsumer,
       rendererRecovery,
       markerDurability,
+      attemptGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4982,6 +4991,7 @@ export function useAppState() {
       cyclePanelConsumer,
       cycleRendererRecovery,
       cycleMarkerDurability,
+      cycleAttemptGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

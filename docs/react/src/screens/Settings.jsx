@@ -564,6 +564,21 @@ export default function Settings() {
             "An asynchronous marker write, an experimental engine started unmarked, and a cleared marker resurrecting after an unsynced clear are defects, not optimisations."],
         };
 
+  // D742 (mirror 642): attempt-gate readout — same copy as vanilla.
+  const agMode = (state.attemptGate || {}).mode || "optional";
+  const AG_COPY = {
+          optional: ["OPTIONAL MATERIAL \u00b7 ONE FAILURE SKIPS ONE ITEM",
+            "Staging optional materials is non-fatal per item: a material that fails to stage is skipped and named, while the rest of the scene keeps loading instead of the whole staging pass aborting."],
+          cancel: ["CANCELLATION \u00b7 PROPAGATES, NEVER SWALLOWED",
+            "Cancellation is not an optional failure. When staging is cancelled it stops and says so, rather than being caught by the per-item skip path and quietly continuing."],
+          singleflight: ["RENDER ATTEMPT \u00b7 SINGLE-FLIGHT, MARKED FIRST",
+            "An experimental render attempt is single-flight: a second begin while one is in flight joins or waits, it never starts a duplicate, and the durable marker is armed before native creation."],
+          bothfail: ["BOTH PATHS FAIL \u00b7 MARKER STAYS ARMED",
+            "If the experimental attempt and its fallback both fail, the marker stays armed so the next launch still recovers to the proven profile instead of retrying blind."],
+          defects: ["ATTEMPT GATE \u00b7 THREE DEFECTS NAMED",
+            "Aborting all staging on one optional failure, a duplicate begin clearing another attempt\u2019s marker, and switching the opt-in off mid-flight unmarking native creation already under way are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2622,7 +2637,54 @@ export default function Settings() {
               NEXT STATE
             </button>
           </div>
+          {/* D742: attempt-gate readout, cyclable states. */}
           <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              ATTEMPT GATE READOUT
+            </div>
+          </div>
+          <div
+            data-attempt-gate={agMode}
+            role="region"
+            aria-label={"Attempt gate state: " + AG_COPY[agMode][0] + ". " + AG_COPY[agMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AG_COPY[agMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AG_COPY[agMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Optional failure skips one item; attempts fly single, marked first.
+            </div>
+            <button
+              type="button"
+              data-attempt-gate-cycle="true"
+              aria-label="Show next attempt gate state"
+              onClick={() => actions.cycleAttemptGate()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>          <div
             style={{
               padding: pad,
               background: V.surf,

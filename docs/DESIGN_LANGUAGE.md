@@ -8135,3 +8135,66 @@ owed — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.66 Attempt gate — optional staging and single-flight (D742)
+
+Source: mirror cycle 642 — Apple
+origin type-checker body split,
+behaviour preserved, nothing to
+mirror; iOS staged-optional material
+runner (per-material failure skips,
+cancellation propagates), macOS
+@Observable batch 22, and the Linux
+render-attempt single-flight gate
+landed; Windows ra640 T21-T32 is
+spec-only behind its flag. The readout
+sits in Settings in both renderers,
+five states, cyclable for review.
+State-holder discipline applied
+(skill: compose-state-holder-ui-split
+— one owner holds attempt state, the
+surface renders plain state plus a
+cycle callback; its Compose machinery
+set aside).
+
+- **Optional skips one item.** Staging
+  optional materials is non-fatal per
+  item on every shell: a failed
+  material is skipped and named, the
+  rest of the pass continues.
+- **Cancellation propagates.** It is
+  never caught by the per-item skip
+  path; a cancelled staging pass stops
+  and says so.
+- **Single-flight, marked first.** An
+  experimental render attempt admits
+  one flight; a duplicate begin joins
+  or waits, and the durable marker is
+  armed before native creation.
+- **Both fail, marker stays.** If the
+  attempt and its fallback both fail,
+  the marker remains armed so the next
+  launch recovers to the proven
+  profile.
+- **Defects, not patterns.** Aborting
+  staging on an optional failure, a
+  duplicate begin clearing another
+  attempt's marker, and a mid-flight
+  opt-in-off unmarking native creation
+  already under way are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells skip
+optional-material failures per item
+while cancellation propagates, admit
+one render attempt at a time with the
+marker armed before native creation,
+and keep the marker armed when both
+paths fail; re-queue drift. Status at
+D742: iOS/mac/Linux landed, Apple
+origin behaviour-preserved, Windows
+spec flag-blocked, live wiring still
+owed — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.
