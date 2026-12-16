@@ -1,0 +1,91 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "synthwave",
+    "name": "Synthwave Arcade",
+    "description": "electric magenta and laser cyan on midnight outrun",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": ["neon", "dark", "synthwave", "retro", "arcade"],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z"
+  },
+  "darkMode": true,
+  "colorScheme": {
+    "error": "#FF6B7A",
+    "onError": "#000000",
+    "errorContainer": "#59252B",
+    "onErrorContainer": "#FFDAD6",
+    "primary": "#FF4FD8",
+    "onPrimary": "#0B0618",
+    "primaryContainer": "#751D62",
+    "onPrimaryContainer": "#FFEBFA",
+    "secondary": "#38F2FF",
+    "onSecondary": "#0B0618",
+    "secondaryContainer": "#184859",
+    "onSecondaryContainer": "#F7EBFF",
+    "tertiary": "#FFB84D",
+    "onTertiary": "#0B0618",
+    "tertiaryContainer": "#4F3827",
+    "onTertiaryContainer": "#F7EBFF",
+    "background": "#0B0618",
+    "onBackground": "#F7EBFF",
+    "surface": "#150D2B",
+    "onSurface": "#F7EBFF",
+    "surfaceVariant": "#251847",
+    "onSurfaceVariant": "#C8B2E6",
+    "outline": "#9080AF",
+    "outlineVariant": "#4B387A",
+    "scrim": "#000000",
+    "inverseSurface": "#F9EFFF",
+    "inverseOnSurface": "#0B0618",
+    "inversePrimary": "#751D62"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": true,
+      "elevation": 6,
+      "blur": 14,
+      "color": "#00000066"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 28,
+        "headerStyle": "standard",
+        "cornerStyle": "rounded",
+        "panelRadius": 10,
+        "controlRadius": 8,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.35)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.06em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 10,
+        "dropdownShadow": "0 10px 24px rgba(0, 0, 0, 0.3)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 8,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 8
+      },
+      "cameraHud": {
+        "panelRadius": 10,
+        "buttonRadius": 8,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.25)"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "10px",
+        "accentBand": "primary",
+        "showElbowBar": false
+      }
+    }
+  },
+  "schemaVersion": 2
+}

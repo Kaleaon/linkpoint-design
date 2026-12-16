@@ -628,35 +628,12 @@ async function taskUnitTests() {
       }
     }
 
-    const hasPnpmLock = fs.existsSync(path.join(reactDir, "pnpm-lock.yaml"));
-    const hasNpmLock = fs.existsSync(path.join(reactDir, "package-lock.json"));
-    const isPnpmAvailable = () => {
-      try {
-        const check = spawnSync("pnpm", ["--version"], {
-          stdio: "ignore",
-          shell: true,
-        });
-        return check.status === 0;
-      } catch {
-        return false;
-      }
-    };
     ensureDeps(reactDir);
-    const runner =
-      hasPnpmLock && !hasNpmLock && isPnpmAvailable() ? "pnpm" : "npm";
-    let res = spawnSync(runner, ["test"], {
+    const res = spawnSync("npm", ["test"], {
       cwd: reactDir,
       stdio: "inherit",
       shell: true,
     });
-    if (res.status !== 0 && runner === "pnpm") {
-      log("pnpm test execution failed, falling back to npm test...", "warn");
-      res = spawnSync("npm", ["test"], {
-        cwd: reactDir,
-        stdio: "inherit",
-        shell: true,
-      });
-    }
     if (res.status !== 0) success = false;
   }
 
@@ -824,7 +801,9 @@ async function verifyDesignPaletteCatalogParity() {
       (f) =>
         f.endsWith(".json") &&
         !f.includes("schema") &&
-        f !== "layout-variations.json"
+        f !== "layout-variations.json" &&
+        f !== "screen-catalog.json" &&
+        f !== "navigation-taxonomy.v1.json"
     )
     .sort();
 
@@ -1201,7 +1180,14 @@ async function taskSchemaValidation() {
         const docsDir = path.join(targetDir, "docs");
         const kthemeTargets = fs
           .readdirSync(docsDir)
-          .filter((f) => f.endsWith(".json") && f !== "layout-variations.json")
+          .filter(
+            (f) =>
+              f.endsWith(".json") &&
+              f !== "layout-variations.json" &&
+              f !== "screen-catalog.json" &&
+              f !== "screen-catalog.schema.json" &&
+              f !== "navigation-taxonomy.v1.json"
+          )
           .sort()
           .map((f) => path.join("docs", f));
         for (const extraDir of [
@@ -1482,7 +1468,9 @@ async function taskPaletteCheck() {
           (f) =>
             f.endsWith(".json") &&
             !f.includes("schema") &&
-            f !== "layout-variations.json"
+            f !== "layout-variations.json" &&
+            f !== "screen-catalog.json" &&
+            f !== "navigation-taxonomy.v1.json"
         )
         .sort();
 

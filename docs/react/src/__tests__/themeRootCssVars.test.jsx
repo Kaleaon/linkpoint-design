@@ -87,7 +87,7 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
     );
   });
 
-  it("synchronizes :root CSS variables across all 45 palettes without Navy Gold bleed", () => {
+  it("synchronizes :root CSS variables across all 64 palettes without Navy Gold bleed", () => {
     let ctx;
     render(
       <AppProvider>
@@ -98,7 +98,7 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
     );
 
     const paletteKeys = Object.keys(PALETTES);
-    expect(paletteKeys.length).toBe(45);
+    expect(paletteKeys.length).toBe(64);
 
     for (const key of paletteKeys) {
       act(() => {
