@@ -258,6 +258,18 @@ describe("WCAG 2.2 contrast and status hue hygiene", () => {
     );
   });
 
+  it("exempts decorative outlineVariant hairlines below 3.0:1 per D211 while keeping interactive outline >= 3.0:1", () => {
+    const scheme = makeValidColorScheme({
+      outlineVariant: "#1A1A1A",
+    });
+    const checks = validateWcagContrast(scheme, "test.json");
+    assert.ok(checks.every((c) => c.status === "PASS"));
+    assert.equal(
+      checks.find((c) => c.id === "wcag.ui-contrast.outlineVariant-on-surface"),
+      undefined
+    );
+  });
+
   it("detects status hue collisions between ok, warn, and err", () => {
     const collidingPalette = {
       c: {

@@ -41,6 +41,7 @@ export function buildRootCssVariables(tokens) {
     "--ktheme-priC": V.priC,
     "--ktheme-onpriC": V.onpriC,
     "--ktheme-sec": V.sec,
+    "--ktheme-sec-text": V.secText,
     "--ktheme-onsec": V.onsec,
     "--ktheme-sec2": V.sec2,
     "--ktheme-outv": V.outv,

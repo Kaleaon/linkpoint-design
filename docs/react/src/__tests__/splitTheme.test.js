@@ -476,4 +476,63 @@ describe("Split Theme Context Architecture", () => {
     expect(priBg.tokenA).toBe("primary");
     expect(priBg.tokenB).toBe("background");
   });
+
+  it("preserves authored V.sec fills and derives hue-preserving V.secText across all 45 palettes", async () => {
+    const { PALETTES } = await import("../theme/palettes.js");
+    const { ratio } = await import("../theme/color.js");
+
+    const previouslyOverwritten = [
+      "ink",
+      "pipboy",
+      "pipboy_amber",
+      "retro_os",
+      "cassette",
+      "midcentury",
+      "aero",
+      "crimson",
+      "nouveau",
+      "forest",
+      "royalb",
+      "royals",
+      "solarpunk",
+    ];
+
+    for (const [key, pal] of Object.entries(PALETTES)) {
+      for (const largeType of [false, true]) {
+        const { V } = computeThemeTokens({
+          layout: "terminal",
+          palette: key,
+          customTheme: null,
+          dense: false,
+          device: "and",
+          screen: "Chat",
+          cond: "normal",
+          toggles: { largeType },
+        });
+
+        // V.sec must keep its authored container fill color (no #FFFFFF/#000000 overwrite)
+        expect(V.sec).toBe(pal.c.sec);
+        if (previouslyOverwritten.includes(key)) {
+          expect(V.sec.toUpperCase()).not.toBe("#FFFFFF");
+          expect(V.sec.toUpperCase()).not.toBe("#000000");
+        }
+
+        // V.onsec on V.sec must always meet >= 4.5:1
+        expect(ratio(V.onsec, V.sec)).toBeGreaterThanOrEqual(4.5);
+
+        // Derived V.secText must meet >= 4.5:1 on V.bg and V.surf without pure monochrome fallback
+        expect(V.secText).toBeTruthy();
+        expect(V.secText.toUpperCase()).not.toBe("#FFFFFF");
+        expect(V.secText.toUpperCase()).not.toBe("#000000");
+        expect(ratio(V.secText, V.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(V.secText, V.surf)).toBeGreaterThanOrEqual(4.5);
+
+        // V.sec2 must also meet >= 4.5:1 on V.bg and V.surf without pure monochrome fallback
+        expect(V.sec2.toUpperCase()).not.toBe("#FFFFFF");
+        expect(V.sec2.toUpperCase()).not.toBe("#000000");
+        expect(ratio(V.sec2, V.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(V.sec2, V.surf)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 });
