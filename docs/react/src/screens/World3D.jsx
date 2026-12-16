@@ -7,7 +7,19 @@ import { navActive } from "../theme/look.js";
 import { HUDS, TARGETS, CSUB, subView, setSub } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
-import RadialPieMenu from "../components/RadialPieMenu.jsx";
+import RadialPieMenu, {
+  RADIAL_PIE_GEOMETRY,
+} from "../components/RadialPieMenu.jsx";
+import WorldActionSheet from "../components/WorldActionSheet.jsx";
+import WorldToolsMenu from "../components/WorldToolsMenu.jsx";
+import WornHudPanel from "../components/WornHudPanel.jsx";
+import {
+  QuickPrefsDrawer,
+  PlacesDrawer,
+  PhototoolsDrawer,
+  PoserDrawer,
+  WorldAoDrawer,
+} from "../components/WorldHudDrawerShell.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -82,6 +94,11 @@ export default function World3D() {
   const { openThemeStudio } = useShell();
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const [pieMenu, setPieMenu] = useState(null);
+  const [actionSheetTarget, setActionSheetTarget] = useState(null);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const [detachedHuds, setDetachedHuds] = useState({});
+  const [adjustingHudId, setAdjustingHudId] = useState(null);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
   const overlayBtn = {
@@ -107,7 +124,9 @@ export default function World3D() {
     overflowY: "auto",
   };
   const tgt = TARGETS.find((x) => x.id === state.target) || null;
-  const hudPanels = HUDS.filter((h) => state.hudOn[h.id]);
+  const hudPanels = HUDS.filter(
+    (h) => state.hudOn[h.id] && !detachedHuds[h.id]
+  );
 
   const openPieMenu = (target, e) => {
     e.preventDefault();
@@ -123,11 +142,73 @@ export default function World3D() {
     const py = e.clientY || rect.top + rect.height / 2;
     const x = px - parentRect.left;
     const y = py - parentRect.top;
+    const margin = RADIAL_PIE_GEOMETRY.safeMargin;
+    setActionSheetTarget(null);
+    setToolsMenuOpen(false);
     setPieMenu({
       target,
-      x: Math.max(115, Math.min(parentRect.width - 115, x)),
-      y: Math.max(115, Math.min(parentRect.height - 115, y)),
+      x: Math.max(margin, Math.min(parentRect.width - margin, x)),
+      y: Math.max(margin, Math.min(parentRect.height - margin, y)),
     });
+  };
+
+  const handleActionSheetAction = (actionId, target, meta = {}) => {
+    if (actionId === "pay") {
+      setActionSheetTarget(null);
+      actions.setDialog({
+        icon: "banknote",
+        kind: "PAY L$",
+        title: `Pay ${target.name}`,
+        body: `Enter L$ amount to transfer to ${target.name}.`,
+        meta: "Current Balance: L$ 4,250",
+        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
+      });
+      return;
+    }
+    if (actionId === "profile") {
+      setActionSheetTarget(null);
+      actions.setScreen("Profile");
+      actions.notify(`Opened profile: ${target.name}`);
+      return;
+    }
+    if (actionId === "inspect") {
+      setActionSheetTarget(null);
+      actions.setScreen("Objects");
+      actions.setTab("Objects", "INSPECT");
+      return;
+    }
+    if (actionId === "sit") {
+      actions.cHold("sit");
+      actions.notify(`Sitting on ${target.name}`);
+      return;
+    }
+    if (actionId === "buy_confirm") {
+      actions.notify(`Purchased ${target.name} for L$ ${meta.price ?? 150}`);
+      return;
+    }
+    actions.notify(`${actionId.replace(/_/g, " ")} — ${target.name}`);
+  };
+
+  const handleToolSelect = (tool) => {
+    setToolsMenuOpen(false);
+    if (tool.drawerId) {
+      setActiveDrawer(tool.drawerId);
+      return;
+    }
+    if (tool.id === "snapshot") {
+      actions.notify("Snapshot captured to inventory");
+    } else if (tool.id === "camera_presets") {
+      setSub(actions, "3D View", "CAM");
+      actions.notify("Camera presets focused");
+    } else if (tool.id === "outfits") {
+      actions.setScreen("Outfits");
+    } else if (tool.id === "world_map") {
+      actions.setScreen("Map");
+    } else if (tool.id === "statistics") {
+      actions.setScreen("Diagnostics");
+    } else if (tool.id === "cache_assets") {
+      actions.setScreen("Cache");
+    }
   };
 
   const handlePieSelect = (actionId, target) => {
@@ -936,7 +1017,11 @@ export default function World3D() {
 
       <KInteractive
         label="Open HUD picker"
-        onClick={() => actions.setHudPicker(true)}
+        onClick={() => {
+          setToolsMenuOpen(false);
+          setActiveDrawer(null);
+          actions.setHudPicker(true);
+        }}
         style={{
           ...overlayBtn,
           position: "absolute",
@@ -970,6 +1055,28 @@ export default function World3D() {
             {hudPanels.length}
           </span>
         ) : null}
+      </KInteractive>
+
+      <KInteractive
+        label="Open World Tools"
+        data-testid="world-tools-trigger"
+        onClick={() => {
+          actions.setHudPicker(false);
+          setActionSheetTarget(null);
+          setToolsMenuOpen(true);
+        }}
+        style={{
+          ...overlayBtn,
+          position: "absolute",
+          left: "68px",
+          bottom: "14px",
+          zIndex: 7,
+          ...(activeDrawer
+            ? { background: V.pri, color: V.onpri, borderColor: V.pri }
+            : null),
+        }}
+      >
+        <Icon name="wrench" size={20} />
       </KInteractive>
 
       <VirtualJoystick />
@@ -1056,144 +1163,33 @@ export default function World3D() {
       </div>
 
       {state.hudPicker ? (
-        <div
-          onClick={() => actions.setHudPicker(false)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: "rgba(0,0,0,.55)",
-            zIndex: 9,
+        <WornHudPanel
+          huds={HUDS}
+          hudOn={state.hudOn}
+          detachedIds={detachedHuds}
+          adjustingId={adjustingHudId}
+          onToggleVisibility={(id) => actions.toggleHud(id)}
+          onAdjust={(hud) => {
+            if (!state.hudOn[hud.id]) actions.toggleHud(hud.id);
+            setAdjustingHudId((cur) => (cur === hud.id ? null : hud.id));
+            actions.setHudPicker(false);
+            actions.notify(`Adjusting ${hud.name} — drag or use arrow keys`);
           }}
-        >
-          <SurfacePanel
-            pad="16px 16px 20px"
-            accent={V.pri}
-            style={sheetStyle}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "9px",
-                marginBottom: "6px",
-              }}
-            >
-              <Icon name="layers" size={17} style={{ color: V.pri }} />
-              <span
-                style={{
-                  flex: 1,
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".2em",
-                  color: V.pri,
-                }}
-              >
-                WORN HUDS
-              </span>
-              <KInteractive
-                as="span"
-                onClick={() => actions.setHudPicker(false)}
-                label="Done picking HUDs"
-                style={{
-                  position: "relative",
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  cursor: "pointer",
-                }}
-              >
-                DONE
-              </KInteractive>
-            </div>
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.6",
-                  family: t.font,
-                }),
-                color: V.ink2,
-                marginBottom: "6px",
-              }}
-            >
-              Tick a HUD to paint it over the world view. Drag anywhere on the
-              panel — or focus it and use the arrow keys — to move it.
-            </div>
-            {HUDS.map((h) => {
-              const on = !!state.hudOn[h.id];
-              return (
-                <KInteractive
-                  key={h.id}
-                  onClick={() => actions.toggleHud(h.id)}
-                  label={h.name}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "11px",
-                    minHeight: "48px",
-                    padding: "0 2px",
-                    cursor: "pointer",
-                    borderBottom: "1px solid " + V.outv,
-                    color: on ? V.ink : V.ink2,
-                  }}
-                >
-                  <span
-                    style={{
-                      width: "22px",
-                      height: "22px",
-                      flex: "none",
-                      borderRadius: "3px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      border: "1px solid " + (on ? V.pri : V.outv),
-                      background: on ? V.pri : "transparent",
-                      color: V.onpri,
-                    }}
-                  >
-                    {on ? <Icon name="check" size={14} /> : null}
-                  </span>
-                  <span
-                    style={{
-                      flex: 1,
-                      ...createTypographyStyle({
-                        weight: "500",
-                        size: "var(--ktheme-font-size-body, 13px)",
-                        lineHeight: "1.25",
-                        family: t.font,
-                      }),
-                    }}
-                  >
-                    {h.name}
-                  </span>
-                  <span
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "400",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.font,
-                      }),
-                      color: V.ink2,
-                    }}
-                  >
-                    {h.attach + " · " + h.w + "×" + h.h + "px"}
-                  </span>
-                </KInteractive>
-              );
-            })}
-          </SurfacePanel>
-        </div>
+          onDetach={(hud) => {
+            setDetachedHuds((prev) => ({ ...prev, [hud.id]: true }));
+            if (adjustingHudId === hud.id) setAdjustingHudId(null);
+            actions.notify(`Detached ${hud.name}`);
+          }}
+          onReattach={(hud) => {
+            setDetachedHuds((prev) => {
+              const next = { ...prev };
+              delete next[hud.id];
+              return next;
+            });
+            actions.notify(`Re-attached ${hud.name}`);
+          }}
+          onClose={() => actions.setHudPicker(false)}
+        />
       ) : null}
 
       {state.targetPicker ? (
@@ -1322,12 +1318,78 @@ export default function World3D() {
         </div>
       ) : null}
 
+      {toolsMenuOpen ? (
+        <WorldToolsMenu
+          activeDrawer={activeDrawer}
+          onSelectTool={handleToolSelect}
+          onTeleport={(entry) => {
+            setToolsMenuOpen(false);
+            actions.notify(`Teleporting to ${entry.region} <${entry.coords}>`);
+          }}
+          onClose={() => setToolsMenuOpen(false)}
+        />
+      ) : null}
+
+      {activeDrawer === "QuickPrefs" ? (
+        <QuickPrefsDrawer
+          prefs={state.prefs}
+          toggles={state.toggles}
+          onChangePref={(key, val) => {
+            actions.setPref(key, val);
+            actions.notify(`Quick Prefs — ${key}: ${val}`);
+          }}
+          onToggle={(key) => actions.toggleSetting(key)}
+          onClose={() => setActiveDrawer(null)}
+        />
+      ) : null}
+      {activeDrawer === "Places" ? (
+        <PlacesDrawer
+          onTeleport={(loc) => {
+            setActiveDrawer(null);
+            actions.notify(`Teleporting to ${loc.region}`);
+          }}
+          onClose={() => setActiveDrawer(null)}
+        />
+      ) : null}
+      {activeDrawer === "Phototools" ? (
+        <PhototoolsDrawer
+          onAction={(msg) => actions.notify(msg)}
+          onClose={() => setActiveDrawer(null)}
+        />
+      ) : null}
+      {activeDrawer === "Poser" ? (
+        <PoserDrawer
+          onAction={(msg) => actions.notify(msg)}
+          onClose={() => setActiveDrawer(null)}
+        />
+      ) : null}
+      {activeDrawer === "WorldAo" ? (
+        <WorldAoDrawer
+          onAction={(msg) => actions.notify(msg)}
+          onClose={() => setActiveDrawer(null)}
+        />
+      ) : null}
+
+      {actionSheetTarget ? (
+        <WorldActionSheet
+          target={actionSheetTarget}
+          rlvRestricted={!!state.toggles?.rlv}
+          onAction={handleActionSheetAction}
+          onClose={() => setActionSheetTarget(null)}
+        />
+      ) : null}
+
       {pieMenu && (
         <RadialPieMenu
           target={pieMenu.target}
           x={pieMenu.x}
           y={pieMenu.y}
+          rlvRestricted={!!state.toggles?.rlv}
           onSelect={handlePieSelect}
+          onMoreActions={(target) => {
+            setPieMenu(null);
+            setActionSheetTarget(target);
+          }}
           onClose={() => setPieMenu(null)}
         />
       )}

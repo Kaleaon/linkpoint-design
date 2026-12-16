@@ -48,7 +48,7 @@ src/
                               toggleHud, T/D/navMode, cf/cTap/cHold/cPress, …)
   theme/
     layouts.js                LAYOUTS (14 variations, ported verbatim)
-    palettes.js                PALETTES (45 live) + LEGACY_PALETTES (6) + FAMILIES
+    palettes.js                PALETTES (45 live) + FAMILIES
     dialogs.js                 DIALOGS (the 6 SL system moments)
     constants.js               DEVICES, FLOATERS, FMENU, SCREENS, CBTN, CSUB,
                                 CPAD/CPADR, HUDS, TARGETS, STATES (loading/empty/error copy)
@@ -155,10 +155,6 @@ settings toggle, desktop floaters) all produced the expected visual result.
   together with the 3D View screen (`isSplit` only whitelists Chat/
   Inventory/Radar) this is a geometry-only, visually-equivalent
   simplification: the sheets are anchored to the 3D view's own container.
-- **`LEGACY_PALETTES` is ported but unused**, exactly matching the source:
-  the mockup declares this 6-pack legacy table but its `render()` only ever
-  reads from `PALETTES` (45 packs). It's kept in `theme/palettes.js` purely
-  for reference/completeness.
 - **Module-spec documentation panel ("1b") not ported.** The `.dc.html`
   canvas includes a second static documentation panel next to the live
   prototype (icon modules / shape & density tokens / component anatomy /

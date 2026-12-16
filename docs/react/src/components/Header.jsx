@@ -3,7 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { resolveLayout } from "../theme/layouts.js";
 import { resolvePalette } from "../theme/palettes.js";
-import { HEAD } from "../data/content.js";
+import { HEAD, LANDMARKS_DATA } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
@@ -40,16 +40,172 @@ export default function Header() {
   if (headLook === "none" || headLook === "sweep") {
     // "sweep" head only renders outside the console frame (isSweepHead requires
     // !isConsole); when isConsole is true the console chrome draws its own title.
-    if (headLook === "sweep" && !isConsole)
-      return <SweepHead title={title} subtitle={subtitle} scr={scr} />;
+    if (headLook === "sweep" && !isConsole) {
+      return (
+        <>
+          <SweepHead title={title} subtitle={subtitle} scr={scr} />
+          <FavoritesBar headLook="sweep" />
+        </>
+      );
+    }
     return null;
   }
-  if (headLook === "pivot") return <PivotHeader subtitle={subtitle} />;
-  if (headLook === "rule")
-    return <RuleHead title={title} subtitle={subtitle} scr={scr} />;
-  if (headLook === "editorial")
-    return <EditorialHead title={title} subtitle={subtitle} scr={scr} />;
-  return <StackHead title={title} subtitle={subtitle} scr={scr} />;
+  if (headLook === "pivot") {
+    return (
+      <>
+        <PivotHeader subtitle={subtitle} />
+        <FavoritesBar headLook="pivot" />
+      </>
+    );
+  }
+  if (headLook === "rule") {
+    return (
+      <>
+        <RuleHead title={title} subtitle={subtitle} scr={scr} />
+        <FavoritesBar headLook="rule" />
+      </>
+    );
+  }
+  if (headLook === "editorial") {
+    return (
+      <>
+        <EditorialHead title={title} subtitle={subtitle} scr={scr} />
+        <FavoritesBar headLook="editorial" />
+      </>
+    );
+  }
+  return (
+    <>
+      <StackHead title={title} subtitle={subtitle} scr={scr} />
+      <FavoritesBar headLook="stack" />
+    </>
+  );
+}
+
+export function FavoritesBar({
+  headLook = "stack",
+  landmarks: landmarksProp,
+  onTeleport,
+}) {
+  const { state, actions } = useApp();
+  const { V, t } = useTheme();
+  const isRetroOs = state?.layout === "retro_os";
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
+
+  const sourceLandmarks = Array.isArray(landmarksProp)
+    ? landmarksProp
+    : Array.isArray(state?.landmarks)
+      ? state.landmarks
+      : LANDMARKS_DATA;
+
+  const pinnedLandmarks = sourceLandmarks.filter((lm) => lm && lm.pinned);
+  if (pinnedLandmarks.length === 0) return null;
+
+  const handleTeleport = (lm) => {
+    const region = lm.region || lm.name;
+    if (onTeleport) {
+      onTeleport(region, lm.coords, lm);
+    } else if (actions?.teleportToRegion) {
+      actions.teleportToRegion(region, lm.coords);
+    }
+  };
+
+  const containerPadding = isRetroOs
+    ? "2px 8px 6px"
+    : headLook === "pivot"
+      ? "0 16px 10px 24px"
+      : headLook === "editorial"
+        ? "8px 18px"
+        : headLook === "sweep"
+          ? "0 12px 8px"
+          : "0 16px 8px";
+
+  const chipRadius = isRetroOs
+    ? "0px"
+    : headLook === "sweep"
+      ? "999px"
+      : headLook === "pivot" || headLook === "rule"
+        ? "0px"
+        : headLook === "editorial"
+          ? "2px"
+          : V.rs || "4px";
+
+  return (
+    <div
+      role="region"
+      aria-label="Pinned landmark favorites"
+      data-testid="header-favorites-bar"
+      style={{
+        flex: "none",
+        display: "flex",
+        alignItems: "center",
+        gap: "6px",
+        padding: containerPadding,
+        overflowX: "auto",
+        minWidth: 0,
+      }}
+    >
+      {pinnedLandmarks.map((lm) => {
+        const tooltip = lm.coords
+          ? `${lm.name} (${lm.region || lm.name} ${lm.coords})`
+          : lm.name;
+        return (
+          <KInteractive
+            as="button"
+            key={lm.id || lm.name}
+            onClick={() => handleTeleport(lm)}
+            label={`Teleport to ${lm.name}`}
+            title={tooltip}
+            className={isRetroOs ? "retro-bevel-btn" : ""}
+            style={{
+              flex: "0 0 auto",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              minWidth: targetMin,
+              minHeight: targetMin,
+              maxWidth: state?.device === "desk" ? "200px" : "180px",
+              padding: state?.device === "desk" ? "0 10px" : "0 12px",
+              borderRadius: chipRadius,
+              background:
+                headLook === "sweep"
+                  ? V.surf2 || V.surf || "transparent"
+                  : V.surf || "transparent",
+              color: V.ink,
+              border: isRetroOs ? undefined : "1px solid " + (V.outv || V.ink2),
+              cursor: "pointer",
+              overflow: "hidden",
+              ...(isRetroOs ? retroBevelRaised() : null),
+            }}
+          >
+            <Icon
+              name="map-pin"
+              size={13}
+              aria-hidden="true"
+              style={{ color: V.pri, flexShrink: 0 }}
+            />
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.2",
+                  family: t?.font || "sans-serif",
+                }),
+                minWidth: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                letterSpacing: ".04em",
+              }}
+            >
+              {lm.name}
+            </span>
+          </KInteractive>
+        );
+      })}
+    </div>
+  );
 }
 
 function StackHead({ title, subtitle, scr }) {

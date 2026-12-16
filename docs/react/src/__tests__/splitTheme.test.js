@@ -417,6 +417,15 @@ describe("Split Theme Context Architecture", () => {
     const tokens = computeThemeTokens(mockState);
     expect(tokens.typography).toBeDefined();
     expect(tokens.typography.fontFamily).toContain("--ktheme-font-family");
+    expect(tokens.typography.fontFamily).toContain(tokens.t.font);
+    expect(tokens.typography.displayFontFamily).toContain(
+      "--ktheme-display-font"
+    );
+    expect(tokens.typography.displayFontFamily).toContain(tokens.t.dfont);
+    expect(tokens.typography.monoFontFamily).toContain("--ktheme-mono-font");
+    expect(tokens.typography.monoFontFamily).toContain(
+      '"JetBrains Mono", monospace'
+    );
     expect(tokens.typography.fontSizeSmall).toContain(
       "--ktheme-font-size-small"
     );
@@ -427,21 +436,49 @@ describe("Split Theme Context Architecture", () => {
       "--ktheme-font-weight-bold"
     );
 
+    // Display-paired layout keeps distinct body, display, and mono font tokens
+    const pressTokens = computeThemeTokens({
+      ...mockState,
+      layout: "press",
+    });
+    expect(pressTokens.typography.fontFamily).toBe(
+      `var(--ktheme-font-family, ${pressTokens.t.font})`
+    );
+    expect(pressTokens.typography.displayFontFamily).toBe(
+      `var(--ktheme-display-font, ${pressTokens.t.dfont})`
+    );
+    expect(pressTokens.typography.monoFontFamily).toBe(
+      'var(--ktheme-mono-font, "JetBrains Mono", monospace)'
+    );
+
     expect(typeof createTypographyStyle).toBe("function");
     expect(contextCreateTypographyStyle).toBe(createTypographyStyle);
 
-    const style = createTypographyStyle({
-      family: "var(--ktheme-font-family, monospace)",
+    const defaultStyle = createTypographyStyle({
       size: "var(--ktheme-font-size-small, 11px)",
       weight: "var(--ktheme-font-weight-medium, 600)",
       lineHeight: "1",
     });
 
-    expect(style.fontFamily).toContain("--ktheme-font-family");
-    expect(style.fontSize).toContain("--ktheme-font-size-small");
-    expect(style.fontWeight).toContain("--ktheme-font-weight-medium");
-    expect(style.lineHeight).toBe("1");
-    expect(style.font).toBeDefined();
+    expect(defaultStyle.fontFamily).toContain("--ktheme-font-family");
+    expect(defaultStyle.fontSize).toContain("--ktheme-font-size-small");
+    expect(defaultStyle.fontWeight).toContain("--ktheme-font-weight-medium");
+    expect(defaultStyle.lineHeight).toBe("1");
+    expect(defaultStyle.font).toBeDefined();
+
+    const displayStyle = createTypographyStyle({
+      family: pressTokens.typography.displayFontFamily,
+      size: "var(--ktheme-font-size-large, 18px)",
+      weight: "var(--ktheme-font-weight-bold, 700)",
+    });
+    expect(displayStyle.fontFamily).toContain("--ktheme-display-font");
+
+    const monoStyle = createTypographyStyle({
+      family: pressTokens.typography.monoFontFamily,
+      size: "var(--ktheme-font-size-small, 12px)",
+      weight: "var(--ktheme-font-weight-medium, 600)",
+    });
+    expect(monoStyle.fontFamily).toContain("--ktheme-mono-font");
   });
 
   it("attaches structured contrastAudit results to computed tokens", () => {
@@ -475,5 +512,64 @@ describe("Split Theme Context Architecture", () => {
     expect(typeof priBg.pass).toBe("boolean");
     expect(priBg.tokenA).toBe("primary");
     expect(priBg.tokenB).toBe("background");
+  });
+
+  it("preserves authored V.sec fills and derives hue-preserving V.secText across all 45 palettes", async () => {
+    const { PALETTES } = await import("../theme/palettes.js");
+    const { ratio } = await import("../theme/color.js");
+
+    const previouslyOverwritten = [
+      "ink",
+      "pipboy",
+      "pipboy_amber",
+      "retro_os",
+      "cassette",
+      "midcentury",
+      "aero",
+      "crimson",
+      "nouveau",
+      "forest",
+      "royalb",
+      "royals",
+      "solarpunk",
+    ];
+
+    for (const [key, pal] of Object.entries(PALETTES)) {
+      for (const largeType of [false, true]) {
+        const { V } = computeThemeTokens({
+          layout: "terminal",
+          palette: key,
+          customTheme: null,
+          dense: false,
+          device: "and",
+          screen: "Chat",
+          cond: "normal",
+          toggles: { largeType },
+        });
+
+        // V.sec must keep its authored container fill color (no #FFFFFF/#000000 overwrite)
+        expect(V.sec).toBe(pal.c.sec);
+        if (previouslyOverwritten.includes(key)) {
+          expect(V.sec.toUpperCase()).not.toBe("#FFFFFF");
+          expect(V.sec.toUpperCase()).not.toBe("#000000");
+        }
+
+        // V.onsec on V.sec must always meet >= 4.5:1
+        expect(ratio(V.onsec, V.sec)).toBeGreaterThanOrEqual(4.5);
+
+        // Derived V.secText must meet >= 4.5:1 on V.bg and V.surf without pure monochrome fallback
+        expect(V.secText).toBeTruthy();
+        expect(V.secText.toUpperCase()).not.toBe("#FFFFFF");
+        expect(V.secText.toUpperCase()).not.toBe("#000000");
+        expect(ratio(V.secText, V.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(V.secText, V.surf)).toBeGreaterThanOrEqual(4.5);
+
+        // V.sec2 must also meet >= 4.5:1 on V.bg and V.surf without pure monochrome fallback
+        expect(V.sec2.toUpperCase()).not.toBe("#FFFFFF");
+        expect(V.sec2.toUpperCase()).not.toBe("#000000");
+        expect(ratio(V.sec2, V.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(V.sec2, V.surf)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

@@ -352,12 +352,10 @@ describe("Android schema v4 token exporter", () => {
       assert.equal(parsed.palettes.length, 64);
       assert.equal(parsed.layouts.length, 21);
 
-      const {
-        sourceCommit: _ignoredCommit,
-        contentHash: recordedHash,
-        ...payloadCore
-      } = parsed;
-      assert.equal(recordedHash, computeContentHash(payloadCore));
+      const payloadCore = { ...parsed };
+      delete payloadCore.sourceCommit;
+      delete payloadCore.contentHash;
+      assert.equal(parsed.contentHash, computeContentHash(payloadCore));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
