@@ -227,6 +227,14 @@ export function validateJsonAgainstSchema(
         `${instancePath}: array length ${data.length} < minItems ${activeSchema.minItems}`
       );
     }
+    if (
+      typeof activeSchema.maxItems === "number" &&
+      data.length > activeSchema.maxItems
+    ) {
+      errors.push(
+        `${instancePath}: array length ${data.length} > maxItems ${activeSchema.maxItems}`
+      );
+    }
     if (activeSchema.uniqueItems === true) {
       const seen = new Set();
       for (let i = 0; i < data.length; i++) {

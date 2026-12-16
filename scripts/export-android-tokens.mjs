@@ -235,7 +235,6 @@ const ANDROID_LAYOUT_METADATA = {
     displayFontFamily: "SansSerif",
     bodyFontFamily: "Serif",
     headerLetterSpacing: 0.4,
-    measureDp: 520,
   },
   modern_glass: {
     androidKey: "liquid_glass",
@@ -388,6 +387,47 @@ const ANDROID_LAYOUT_METADATA = {
     headerLetterSpacing: 0.1,
   },
 };
+
+/**
+ * Explicit Android dp approximations for CSS `ch` reading-measure tokens.
+ * Maintained as an allowlist so any upstream change to `layoutDef.look.measure`
+ * (e.g., `press` changing from `"58ch"`) fails fast during export rather than
+ * silently emitting a stale dp value.
+ */
+export const MEASURE_CH_TO_DP = Object.freeze({
+  "58ch": 520,
+});
+
+/**
+ * Convert a CSS reading-measure token (e.g., `"58ch"` or `"520px"`) to dp.
+ * Throws if an unmapped `ch` width or unsupported CSS unit is encountered.
+ */
+export function parseMeasureToDp(rawMeasure, label = "look.measure") {
+  if (
+    typeof rawMeasure === "number" &&
+    Number.isFinite(rawMeasure) &&
+    rawMeasure >= 0
+  ) {
+    return rawMeasure;
+  }
+  if (typeof rawMeasure !== "string" || rawMeasure.trim() === "") {
+    throw new Error(
+      `Invalid CSS reading measure for ${label}: ${JSON.stringify(rawMeasure)}`
+    );
+  }
+  const normalized = rawMeasure.trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(MEASURE_CH_TO_DP, normalized)) {
+    return MEASURE_CH_TO_DP[normalized];
+  }
+  if (/^\d+(?:\.\d+)?px$/i.test(normalized)) {
+    return parsePxToDp(normalized, label);
+  }
+  throw new Error(
+    `Unsupported CSS reading measure for ${label}: "${rawMeasure}" (expected explicit px or mapped ch value: ${Object.keys(
+      MEASURE_CH_TO_DP
+    ).join(", ")})`
+  );
+}
 
 /**
  * Parse a single CSS pixel value (e.g., "0", "0px", "12px", "999px") to a non-negative number in dp.
@@ -631,7 +671,10 @@ export async function exportAndroidTokens({
       layoutDef.look.measure !== null &&
       layoutDef.look.measure !== undefined
     ) {
-      look.measureDp = meta.measureDp ?? 520;
+      look.measureDp = parseMeasureToDp(
+        layoutDef.look.measure,
+        `${canonicalId}.look.measure`
+      );
     }
 
     return {

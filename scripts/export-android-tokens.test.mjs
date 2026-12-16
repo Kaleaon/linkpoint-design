@@ -12,6 +12,7 @@ import {
   PRIMARY_LAYOUT_KEYS,
 } from "../docs/react/src/theme/layouts.js";
 import {
+  MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SCHEMA_ID,
   SCHEMA_VERSION,
@@ -20,6 +21,7 @@ import {
   computeContentHash,
   exportAndroidTokens,
   parseCornerRadiiDp,
+  parseMeasureToDp,
   parsePxToDp,
   serializeAndroidTokenBundle,
   validateAndroidTokenBundle,
@@ -67,6 +69,24 @@ describe("Android schema v4 token exporter", () => {
       /1-4 values/
     );
     assert.throws(() => parseCornerRadiiDp("-4px"), /Invalid CSS px value/);
+
+    // Reading-measure conversion & drift detection
+    assert.equal(parseMeasureToDp("58ch"), MEASURE_CH_TO_DP["58ch"]);
+    assert.equal(parseMeasureToDp("58ch"), 520);
+    assert.equal(parseMeasureToDp(" 58CH "), 520);
+    assert.equal(parseMeasureToDp("520px"), 520);
+    assert.throws(
+      () => parseMeasureToDp("64ch", "press.look.measure"),
+      /Unsupported CSS reading measure/
+    );
+    assert.throws(
+      () => parseMeasureToDp("40rem", "press.look.measure"),
+      /Unsupported CSS reading measure/
+    );
+    assert.throws(
+      () => parseMeasureToDp("", "press.look.measure"),
+      /Invalid CSS reading measure/
+    );
   });
 
   it("exports a deterministic schema v4 bundle that passes JSON Schema validation", async () => {
@@ -203,6 +223,11 @@ describe("Android schema v4 token exporter", () => {
     });
 
     const press = bundle.layouts.find((l) => l.canonicalId === "press");
+    assert.equal(LAYOUTS.press.look.measure, "58ch");
+    assert.equal(
+      press.look.measureDp,
+      parseMeasureToDp(LAYOUTS.press.look.measure, "press.look.measure")
+    );
     assert.equal(press.look.measureDp, 520);
   });
 
@@ -277,6 +302,30 @@ describe("Android schema v4 token exporter", () => {
     const missingCommit = structuredClone(validBundle);
     delete missingCommit.sourceCommit;
     assert.equal(validateAndroidTokenBundle(missingCommit).valid, false);
+
+    // 6. Oversized layouts array (22 > maxItems 21) must fail local schema validation
+    const oversizedLayouts = structuredClone(validBundle);
+    oversizedLayouts.layouts.push(structuredClone(validBundle.layouts[0]));
+    const oversizedLayoutsRes = validateAndroidTokenBundle(oversizedLayouts);
+    assert.equal(oversizedLayoutsRes.valid, false);
+    assert.ok(
+      oversizedLayoutsRes.errors.some((e) => e.includes("maxItems")),
+      `Expected maxItems error for oversized layouts, got: ${oversizedLayoutsRes.errors.join(
+        "; "
+      )}`
+    );
+
+    // 7. Oversized palettes array (65 > maxItems 64) must fail local schema validation
+    const oversizedPalettes = structuredClone(validBundle);
+    oversizedPalettes.palettes.push(structuredClone(validBundle.palettes[0]));
+    const oversizedPalettesRes = validateAndroidTokenBundle(oversizedPalettes);
+    assert.equal(oversizedPalettesRes.valid, false);
+    assert.ok(
+      oversizedPalettesRes.errors.some((e) => e.includes("maxItems")),
+      `Expected maxItems error for oversized palettes, got: ${oversizedPalettesRes.errors.join(
+        "; "
+      )}`
+    );
   });
 
   it("supports CLI --out and --validate end-to-end", () => {
