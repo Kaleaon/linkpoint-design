@@ -72,7 +72,11 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
     expect(readRootVar("--ktheme-rs")).toBe(expected.V.rs);
     expect(readRootVar("--ktheme-rp")).toBe(expected.V.rp);
     expect(readRootVar("--ktheme-font")).toBe(expected.t.font);
-    expect(readRootVar("--ktheme-font-family")).toBe(expected.t.dfont);
+    expect(readRootVar("--ktheme-font-family")).toBe(expected.t.font);
+    expect(readRootVar("--ktheme-display-font")).toBe(expected.t.dfont);
+    expect(readRootVar("--ktheme-mono-font")).toBe(
+      '"JetBrains Mono", monospace'
+    );
     expect(readRootVar("--ktheme-sky1")).toBe(expected.V.sky1);
     expect(readRootVar("--ktheme-sky2")).toBe(expected.V.sky2);
     expect(readRootVar("--ktheme-gnd1")).toBe(expected.V.gnd);
@@ -87,7 +91,7 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
     );
   });
 
-  it("synchronizes :root CSS variables across all 45 palettes without Navy Gold bleed", () => {
+  it("synchronizes :root CSS variables across all 64 palettes without Navy Gold bleed", () => {
     let ctx;
     render(
       <AppProvider>
@@ -98,7 +102,7 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
     );
 
     const paletteKeys = Object.keys(PALETTES);
-    expect(paletteKeys.length).toBe(45);
+    expect(paletteKeys.length).toBe(64);
 
     for (const key of paletteKeys) {
       act(() => {
@@ -227,9 +231,35 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
 
     expect(document.documentElement.getAttribute("data-layout")).toBe("swiss");
     expect(readRootVar("--ktheme-font")).toBe(LAYOUTS.swiss.font);
-    expect(readRootVar("--ktheme-font-family")).toBe(LAYOUTS.swiss.dfont);
+    expect(readRootVar("--ktheme-font-family")).toBe(LAYOUTS.swiss.font);
+    expect(readRootVar("--ktheme-display-font")).toBe(LAYOUTS.swiss.dfont);
+    expect(readRootVar("--ktheme-mono-font")).toBe(
+      '"JetBrains Mono", monospace'
+    );
     expect(readRootVar("--ktheme-rs")).toBe(LAYOUTS.swiss.s.rs);
     expect(readRootVar("--ktheme-rp")).toBe(LAYOUTS.swiss.s.rp);
+
+    for (const layoutKey of ["press", "lcars", "brutalist"]) {
+      act(() => {
+        ctx.actions.setLayout(layoutKey);
+      });
+      flushCssVariables();
+
+      expect(document.documentElement.getAttribute("data-layout")).toBe(
+        layoutKey
+      );
+      expect(readRootVar("--ktheme-font")).toBe(LAYOUTS[layoutKey].font);
+      expect(readRootVar("--ktheme-font-family")).toBe(LAYOUTS[layoutKey].font);
+      expect(readRootVar("--ktheme-display-font")).toBe(
+        LAYOUTS[layoutKey].dfont
+      );
+      expect(readRootVar("--ktheme-mono-font")).toBe(
+        '"JetBrains Mono", monospace'
+      );
+      expect(readRootVar("--ktheme-font-family")).not.toBe(
+        readRootVar("--ktheme-display-font")
+      );
+    }
   });
 
   it("does not re-run CSS variable synchronization on screen or device runtime changes", () => {

@@ -8,7 +8,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -81,6 +80,34 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     themeIds: ["cassette-futurism"],
     paletteKeys: ["cassette"],
   },
+  polished: {
+    themeIds: ["liquid-sky", "celestial-sapphire"],
+    paletteKeys: ["liquid_sky", "celestial"],
+  },
+  orbital: {
+    themeIds: ["cyber-ice", "aero-aurora"],
+    paletteKeys: ["cyber_ice", "aero_aurora"],
+  },
+  compact: {
+    themeIds: ["obsidian-copper", "nordic-frost"],
+    paletteKeys: ["obsidian_copper", "frost"],
+  },
+  stargate: {
+    themeIds: ["stargate-destiny"],
+    paletteKeys: ["stargate_destiny"],
+  },
+  winamp: {
+    themeIds: ["winamp-classic"],
+    paletteKeys: ["winamp_classic"],
+  },
+  psp_xmb: {
+    themeIds: ["xmb-wave"],
+    paletteKeys: ["xmb_wave"],
+  },
+  mac_aqua: {
+    themeIds: ["aqua-pinstripe"],
+    paletteKeys: ["aqua_pinstripe"],
+  },
 });
 
 function readTextIfExists(filePath) {
@@ -105,25 +132,11 @@ function readJsonIfExists(filePath) {
   return null;
 }
 
-function loadLegacyLayouts(docsDir) {
-  const sandbox = { window: { LAYOUTS: {} } };
-  const ctx = vm.createContext(sandbox);
-  if (!fs.existsSync(docsDir)) return {};
-
-  const jsFiles = fs
-    .readdirSync(docsDir)
-    .filter((f) => f.endsWith(".js") && f !== "support.js");
-
-  for (const file of jsFiles) {
-    const content = readTextIfExists(path.join(docsDir, file));
-    if (!content.includes("window.LAYOUTS")) continue;
-    try {
-      new vm.Script(content, { filename: file }).runInContext(ctx);
-    } catch {
-      // Ignore non-layout scripts
-    }
-  }
-  return sandbox.window.LAYOUTS || {};
+async function loadSharedLayouts(docsDir) {
+  const sharedLayoutsPath = path.join(docsDir, "shared", "layouts.js");
+  if (!fs.existsSync(sharedLayoutsPath)) return {};
+  const mod = await import(pathToFileURL(sharedLayoutsPath).href);
+  return mod.LAYOUTS || {};
 }
 
 async function loadReactModules(repoRoot) {
@@ -304,7 +317,7 @@ export async function auditRepository(repoRoot, options = {}) {
 
   const { reactLayouts, layoutAliases, palettes } =
     await loadReactModules(repoRoot);
-  const legacyLayouts = loadLegacyLayouts(docsDir);
+  const legacyLayouts = await loadSharedLayouts(docsDir);
   const impl = loadImplementationSources(repoRoot);
 
   // Global checks: root layout-variations.json colorScheme + global a11y invariants

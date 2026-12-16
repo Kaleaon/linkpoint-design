@@ -25,7 +25,9 @@ export function buildRootCssVariables(tokens) {
   const t = tokens?.t;
   if (!V) return {};
 
-  const fontFamily = t?.dfont || t?.font;
+  const bodyFont = t?.font;
+  const displayFont = t?.dfont || t?.font;
+  const monoFont = t?.mfont || '"JetBrains Mono", monospace';
 
   return {
     ...(tokens.typography?.cssVars || {}),
@@ -56,8 +58,10 @@ export function buildRootCssVariables(tokens) {
     "--ktheme-rl": V.rl,
     "--ktheme-rp": V.rp,
     "--ktheme-pad": tokens.pad ?? V.pad,
-    "--ktheme-font": t?.font,
-    "--ktheme-font-family": fontFamily,
+    "--ktheme-font": bodyFont,
+    "--ktheme-font-family": bodyFont,
+    "--ktheme-display-font": displayFont,
+    "--ktheme-mono-font": monoFont,
 
     // 3D world horizon tokens
     "--ktheme-sky1": V.sky1,
@@ -137,11 +141,7 @@ export function ThemeProvider({ children }) {
       }
       if (tokens.typography?.cssVars) {
         Object.entries(tokens.typography.cssVars).forEach(([prop, val]) => {
-          if (
-            prop !== "--ktheme-font-family" &&
-            val !== undefined &&
-            val !== null
-          ) {
+          if (val !== undefined && val !== null) {
             rootEl.style.setProperty(prop, String(val));
           }
         });

@@ -291,7 +291,7 @@
         ],
         "type": "object"
       },
-      "minItems": 14,
+      "minItems": 21,
       "type": "array",
       "uniqueItems": true
     },

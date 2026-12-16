@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { PROFILE_BLOCKS } from "../data/content.js";
+import { FRIEND_ROWS, PROFILE_BLOCKS } from "../data/content.js";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
@@ -9,6 +9,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import KInteractive from "../components/KInteractive.jsx";
 
 // Ported from the `isProfile` <sc-if> block.
 export default function Profile() {
@@ -18,13 +19,33 @@ export default function Profile() {
   } = useApp();
   const { LK } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [mutedByResident, setMutedByResident] = useState({});
+  const [friendRequestedByResident, setFriendRequestedByResident] = useState(
+    {}
+  );
   const menuContainerRef = useRef(null);
   const triggerRef = useRef(null);
   const itemRefs = useRef([]);
 
   const residentName = state.chip || "Nyx Vaher";
   const residentHandle = residentName.toLowerCase().replace(/\s+/g, ".");
+  const friendEntry = FRIEND_ROWS.find(([name]) => name === residentName);
+  const isResidentOffline = Boolean(friendEntry && !friendEntry[2]);
+  const isOfflineMode = state.loginMode === "offline";
+  const isOffline = isResidentOffline || isOfflineMode;
+  const isMuted = Boolean(mutedByResident[residentName]);
+  const isFriendRequested = Boolean(friendRequestedByResident[residentName]);
+
+  const offlineMeta = isResidentOffline
+    ? friendEntry[1].replace(/^OFFLINE\s*·\s*/i, "").trim()
+    : "";
+  const statusLine = isOfflineMode
+    ? `${residentHandle} · offline · Local Grid`
+    : isResidentOffline
+      ? offlineMeta
+        ? `${residentHandle} · offline · ${offlineMeta}`
+        : `${residentHandle} · offline`
+      : `${residentHandle} · online · Da Boom`;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -56,15 +77,66 @@ export default function Profile() {
     }
   }, [menuOpen]);
 
+  const handleIm = () => {
+    if (isOfflineMode) {
+      notify("Cannot send IM while offline");
+      return;
+    }
+    startIm(residentName);
+    if (isResidentOffline) {
+      notify(`${residentName} is offline — IM will be queued`);
+    }
+  };
+
+  const handleOfferTp = () => {
+    if (isOfflineMode) {
+      notify("Cannot offer teleport while offline");
+      return;
+    }
+    if (isResidentOffline) {
+      notify(`${residentName} is offline — cannot send teleport offer`);
+      return;
+    }
+    notify(`${residentName} — TELEPORT OFFER SENT`);
+  };
+
+  const handleAddFriend = () => {
+    const nextRequested = !isFriendRequested;
+    setFriendRequestedByResident((prev) => ({
+      ...prev,
+      [residentName]: nextRequested,
+    }));
+    setMenuOpen(false);
+    notify(
+      nextRequested
+        ? `Friend request sent to ${residentName}`
+        : `Cancelled friend request for ${residentName}`
+    );
+  };
+
   const handleMute = () => {
     const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
+    setMutedByResident((prev) => ({
+      ...prev,
+      [residentName]: nextMuted,
+    }));
     setMenuOpen(false);
     notify(
       nextMuted
         ? `Muted resident: ${residentName}`
         : `Unmuted resident: ${residentName}`
     );
+  };
+
+  const handleShareProfile = () => {
+    setMenuOpen(false);
+    const profileUri = `secondlife:///app/agent/${residentHandle}/about`;
+    if (navigator?.clipboard?.writeText) {
+      Promise.resolve(navigator.clipboard.writeText(profileUri)).catch(
+        () => {}
+      );
+    }
+    notify(`Shared profile: ${residentName}`);
   };
 
   const handleCopyName = () => {
@@ -84,10 +156,24 @@ export default function Profile() {
 
   const menuItems = [
     {
+      id: "add-friend",
+      label: isFriendRequested ? "Friend Request Sent" : "Add Friend",
+      icon: isFriendRequested ? "user-check" : "user-plus",
+      onSelect: handleAddFriend,
+      danger: false,
+    },
+    {
       id: "mute",
       label: isMuted ? "Unmute Resident" : "Mute Resident",
       icon: isMuted ? "volume-2" : "volume-x",
       onSelect: handleMute,
+      danger: false,
+    },
+    {
+      id: "share",
+      label: "Share Profile",
+      icon: "share-2",
+      onSelect: handleShareProfile,
       danger: false,
     },
     {
@@ -195,31 +281,29 @@ export default function Profile() {
               marginTop: "4px",
             }}
           >
-            {residentHandle} · online · Da Boom
+            {statusLine}
           </div>
         </div>
       </div>
       <div style={{ display: "flex", gap: "8px", padding: "14px 16px" }}>
-        <ActionButton
-          primary
-          flex={1}
-          aria-label="Send IM"
-          onClick={() => startIm(residentName)}
-        >
+        <ActionButton primary flex={1} aria-label="Send IM" onClick={handleIm}>
           <Icon name="message-square" size={16} />
           IM
         </ActionButton>
         <ActionButton
           flex={1}
           aria-label="Offer Teleport"
-          onClick={() => notify(`${residentName} — TELEPORT OFFER SENT`)}
+          aria-disabled={isOffline || undefined}
+          onClick={handleOfferTp}
+          style={isOffline ? { opacity: 0.6 } : undefined}
         >
           <Icon name="zap" size={16} />
           OFFER TP
         </ActionButton>
         <div ref={menuContainerRef} style={{ position: "relative" }}>
-          <button
+          <KInteractive
             ref={triggerRef}
+            as="button"
             type="button"
             aria-label="More options"
             aria-haspopup="menu"
@@ -242,7 +326,7 @@ export default function Profile() {
             }}
           >
             <Icon name="more-horizontal" size={18} />
-          </button>
+          </KInteractive>
           {menuOpen && (
             <div
               role="menu"
@@ -287,12 +371,12 @@ export default function Profile() {
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
-                    ...createTypographyStyle(
-                      500,
-                      "var(--ktheme-font-size-sm)",
-                      1,
-                      "var(--ktheme-font, system-ui, sans-serif)"
-                    ),
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: "var(--ktheme-font, system-ui, sans-serif)",
+                    }),
                     textAlign: "left",
                     cursor: "pointer",
                     width: "100%",

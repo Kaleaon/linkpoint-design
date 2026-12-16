@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import { AppContext } from "../context/AppContext.jsx";
@@ -9,6 +8,7 @@ import { ThemeContext } from "../context/ThemeContext.jsx";
 import BottomTabs from "../components/BottomTabs.jsx";
 import FloaterWindow from "../components/FloaterWindow.jsx";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
+import { LAYOUTS as SHARED_LAYOUTS } from "../../../shared/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
 import {
@@ -103,39 +103,16 @@ function renderFloaterWithLayout(layout, isActive, palette = "ink") {
 }
 
 describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
-  it("keeps 3-way shadowPolicy parity across layout-variations.json, React layouts.js, and vanilla docs/*.js", () => {
+  it("keeps 3-way shadowPolicy parity across layout-variations.json, React layouts.js, and shared docs/shared/layouts.js", () => {
     const lv = JSON.parse(
       fs.readFileSync(path.join(DOCS_DIR, "layout-variations.json"), "utf8")
     );
-    const sandbox = { window: {} };
-    const vanillaFiles = [
-      "terminal.js",
-      "pipboy.js",
-      "retro_os.js",
-      "swiss.js",
-      "brutalist.js",
-      "skeuomorph.js",
-      "sweep.js",
-      "tiles.js",
-      "glass.js",
-      "rules.js",
-      "press.js",
-      "modern_glass.js",
-      "material3.js",
-      "cyberpunk.js",
-    ];
-    for (const file of vanillaFiles) {
-      vm.runInNewContext(
-        fs.readFileSync(path.join(DOCS_DIR, file), "utf8"),
-        sandbox
-      );
-    }
 
     const expectedZeroShadow = new Set(["brutalist", "metro", "lcars"]);
     for (const id of PRIMARY_LAYOUT_KEYS) {
       const jsonDef = lv.layouts.find((item) => item.id === id);
       const reactDef = LAYOUTS[id];
-      const vanillaDef = sandbox.window.LAYOUTS[id];
+      const sharedDef = SHARED_LAYOUTS[id];
 
       const expectedPolicy = expectedZeroShadow.has(id)
         ? "none"
@@ -145,7 +122,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
 
       expect(jsonDef.shadowPolicy).toBe(expectedPolicy);
       expect(reactDef.look.shadowPolicy).toBe(expectedPolicy);
-      expect(vanillaDef.look.shadowPolicy).toBe(expectedPolicy);
+      expect(sharedDef.look.shadowPolicy).toBe(expectedPolicy);
     }
   });
 
@@ -170,8 +147,8 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     expect(indexHtmlSrc).toContain("floaterWindowChromeStyle(V, LK,");
   });
 
-  it("covers all 9 TABS layouts with contract-compliant bottom tab chrome", () => {
-    expect(TABS_LAYOUTS).toHaveLength(9);
+  it("covers all TABS layouts with contract-compliant bottom tab chrome", () => {
+    expect(TABS_LAYOUTS).toHaveLength(13);
 
     for (const layout of TABS_LAYOUTS) {
       const { container, tokens, unmount } = renderBottomTabsWithTheme(
@@ -202,7 +179,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         expect(expectedActive.background).toBe(tokens.V.priC);
         expect(expectedActive.color).toBe(tokens.V.onpriC);
         expect(activeTab.style.borderRadius).toBe("999px");
-      } else if (layout === "modern_glass") {
+      } else if (tokens.LK.card === "frosted" || tokens.LK.card === "soft") {
         expect(expectedBar.borderRadius).toBe("999px");
         expect(expectedBar.backdropFilter).toContain("blur(20px)");
         expect(nav.style.borderRadius).toBe("999px");
@@ -220,7 +197,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         expect(expectedBar.backdropFilter).toContain("blur(6px)");
         expect(expectedActive.borderRadius).toBe("12px");
       } else {
-        // terminal, press, brutalist preserve flat top-ruled bar
+        // terminal, press, brutalist, winamp preserve flat top-ruled bar
         expect(expectedBar.borderTop).toContain("1px solid");
         expect(expectedBar.borderRadius).toBeUndefined();
       }
