@@ -220,12 +220,17 @@ export function runSync({
         f.endsWith(".json") &&
         !f.includes("schema") &&
         f !== "layout-variations.json" &&
+        f !== "icon-registry.v1.json" &&
+        f !== "skin-contracts.v1.json" &&
         f !== "screen-catalog.json" &&
         f !== "navigation-taxonomy.v1.json"
     )
     .sort();
 
   const embeddedLayoutsMap = config.embeddedLayouts || {};
+  const standaloneEmbeddedLayouts = new Set(
+    config.standaloneEmbeddedLayouts || []
+  );
 
   for (const filename of docJsonFiles) {
     const relPath = `docs/${filename}`;
@@ -233,7 +238,10 @@ export function runSync({
     const themeData = readJsonFile(absPath);
 
     if (themeData?.adaptation?.layout) {
-      if (!(relPath in embeddedLayoutsMap)) {
+      if (
+        !(relPath in embeddedLayoutsMap) &&
+        !standaloneEmbeddedLayouts.has(relPath)
+      ) {
         errors.push(
           `${relPath}: contains embedded adaptation.layout with no canonical layout mapping in scripts/theme-sync-config.json`
         );

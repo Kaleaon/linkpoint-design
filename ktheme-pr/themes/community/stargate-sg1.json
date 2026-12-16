@@ -23,7 +23,7 @@
     "onSecondary": "#001E2B",
     "secondaryContainer": "#006D85",
     "onSecondaryContainer": "#FFFFFF",
-    "tertiary": "#BE68FF",
+    "tertiary": "#C980FF",
     "onTertiary": "#1A0E04",
     "tertiaryContainer": "#8600EB",
     "onTertiaryContainer": "#FFFFFF",
@@ -99,7 +99,7 @@
         "elbowWidth": 30,
         "titleCapRadius": "10px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },

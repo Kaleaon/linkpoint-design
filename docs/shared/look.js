@@ -352,6 +352,278 @@ export function segOnLooks(V) {
   };
 }
 
+export function bottomTabBarStyle(V, LK, layoutId) {
+  const cardKind = LK?.card || "box";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isCrt = cardKind === "crt";
+  const isTitlebarBevel = cardKind === "bevel" && LK?.head === "titlebar";
+  const isFrosted =
+    cardKind === "frosted" ||
+    cardKind === "soft" ||
+    (!LK?.card && resolvedLayoutId === "modern_glass");
+  const isTonal =
+    cardKind === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
+  const isBevel = cardKind === "bevel" && !isTitlebarBevel;
+  const isGloss = cardKind === "gloss";
+
+  const base = {
+    flex: "none",
+    display: "flex",
+    backgroundColor: isCrt || isBevel ? V.surf2 || V.surf : V.surf,
+  };
+
+  if (isFrosted) {
+    return {
+      ...base,
+      gap: "4px",
+      border: "1px solid " + V.outv,
+      borderRadius: "999px",
+      margin: "0 12px 12px",
+      paddingTop: "6px",
+      paddingRight: "4px",
+      paddingLeft: "4px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      backdropFilter: "blur(20px)",
+      WebkitBackdropFilter: "blur(20px)",
+      boxShadow:
+        "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
+    };
+  }
+  if (isCrt) {
+    return {
+      ...base,
+      gap: "6px",
+      borderTop: "3px solid " + V.outv,
+      paddingTop: "10px",
+      paddingRight: "10px",
+      paddingLeft: "10px",
+      paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
+      boxShadow: "inset 0 2px 6px rgba(0,0,0,.45)",
+    };
+  }
+  if (isTitlebarBevel) {
+    return {
+      ...base,
+      gap: "4px",
+      borderTop: "2px solid " + RETRO_BEVEL_LIGHT,
+      paddingTop: "6px",
+      paddingRight: "8px",
+      paddingLeft: "8px",
+      paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
+    };
+  }
+  if (isBevel) {
+    return {
+      ...base,
+      gap: "4px",
+      borderTop: "1px solid " + V.outv,
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.14) 100%)",
+      paddingTop: "6px",
+      paddingRight: "6px",
+      paddingLeft: "6px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      boxShadow:
+        "inset 0 1px 0 rgba(255,255,255,.32), 0 -2px 6px rgba(0,0,0,.22)",
+    };
+  }
+  if (isGloss) {
+    return {
+      ...base,
+      gap: "4px",
+      borderTop: "1px solid " + (V.outv || "rgba(255,255,255,.28)"),
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.04) 48%, rgba(0,0,0,.04) 100%)",
+      paddingTop: "6px",
+      paddingRight: "4px",
+      paddingLeft: "4px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      backdropFilter: "blur(6px) saturate(130%)",
+      WebkitBackdropFilter: "blur(6px) saturate(130%)",
+      boxShadow:
+        "inset 0 1px 0 rgba(255,255,255,.55), 0 -2px 10px rgba(0,0,0,.16)",
+    };
+  }
+  if (isTonal) {
+    return {
+      ...base,
+      gap: "4px",
+      backgroundColor: V.surf2 || V.surf,
+      borderTop: "none",
+      paddingTop: "8px",
+      paddingRight: "8px",
+      paddingLeft: "8px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+    };
+  }
+  return {
+    ...base,
+    borderTop: "1px solid " + V.outv,
+    paddingTop: "6px",
+    paddingRight: "0px",
+    paddingLeft: "0px",
+    paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+  };
+}
+
+export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
+  const cardKind = LK?.card || "box";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isCrt = cardKind === "crt";
+  const isTitlebarBevel = cardKind === "bevel" && LK?.head === "titlebar";
+  const isFrosted =
+    cardKind === "frosted" ||
+    cardKind === "soft" ||
+    (!LK?.card && resolvedLayoutId === "modern_glass");
+  const isTonal =
+    cardKind === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
+  const isBevel = cardKind === "bevel" && !isTitlebarBevel;
+  const isGloss = cardKind === "gloss";
+
+  const base = {
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "4px",
+    minHeight: "64px",
+    padding: "8px 0",
+    cursor: "pointer",
+    color: active ? V.pri : V.ink2,
+    position: "relative",
+  };
+
+  if (isCrt) {
+    return {
+      ...base,
+      padding: "9px 2px 7px",
+      border: "2px solid " + (active ? V.pri : V.outv),
+      borderRadius: V.navr || "2px",
+      background: active ? V.priC : V.surf,
+      color: active ? V.onpriC : V.ink2,
+      transform:
+        active && !options.reducedMotion ? "translateY(1px)" : undefined,
+      boxShadow: active
+        ? "inset 0 5px 0 " +
+          V.pri +
+          ", inset 0 -1px 0 rgba(0,0,0,.35), 0 0 8px rgba(0,0,0,.45)"
+        : "inset 0 1px 0 rgba(255,255,255,.16), 0 3px 0 rgba(0,0,0,.55)",
+    };
+  }
+  if (isTitlebarBevel) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "0px",
+      background: active ? V.priC : V.surf,
+      color: active ? V.onpriC : V.ink,
+      ...(active ? retroBevelInset() : retroBevelRaised()),
+    };
+  }
+  if (isBevel) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: V.navr || "8px",
+      border: active ? "1px solid " + V.outv : "1px solid transparent",
+      backgroundColor: active ? V.priC : "transparent",
+      backgroundImage: active
+        ? "linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(255,255,255,.08) 100%)"
+        : undefined,
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active
+        ? "inset 0 2px 4px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.25)"
+        : undefined,
+    };
+  }
+  if (isGloss) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: V.navr || "12px",
+      backgroundColor: active ? V.priC : "transparent",
+      backgroundImage: active
+        ? "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.04) 52%, rgba(0,0,0,.04) 100%)"
+        : undefined,
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active
+        ? "inset 0 1px 0 rgba(255,255,255,.60), 0 2px 6px rgba(0,0,0,.16)"
+        : undefined,
+    };
+  }
+  if (isTonal) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: V.navr || "999px",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+    };
+  }
+  if (isFrosted) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "999px",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+    };
+  }
+  return base;
+}
+
+export function floaterWindowChromeStyle(V, LK, options = {}) {
+  const {
+    isActive = false,
+    isShaded = false,
+    isSweepDesk = false,
+    layoutId,
+  } = options;
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const shadowPolicy =
+    LK?.shadowPolicy ||
+    (LK?.head === "titlebar"
+      ? "bevel"
+      : isSweepDesk ||
+          resolvedLayoutId === "brutalist" ||
+          resolvedLayoutId === "metro" ||
+          resolvedLayoutId === "lcars"
+        ? "none"
+        : "elevated");
+
+  if (shadowPolicy === "bevel") {
+    return {
+      ...retroBevelRaised(),
+      borderRadius: "0px",
+      boxShadow: isActive
+        ? "3px 3px 0 rgba(0,0,0,.45), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)"
+        : "2px 2px 0 rgba(0,0,0,.32), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)",
+    };
+  }
+
+  const boxShadow =
+    shadowPolicy === "none"
+      ? "none"
+      : isActive
+        ? "0 18px 48px rgba(0,0,0,.65)"
+        : "0 6px 18px rgba(0,0,0,.34)";
+
+  return {
+    border:
+      (isSweepDesk ? "2px solid " : "1px solid ") + (isActive ? V.pri : V.outv),
+    borderRadius: isSweepDesk
+      ? isShaded
+        ? "22px"
+        : "22px 22px 14px 14px"
+      : isShaded
+        ? V.rs
+        : V.rp,
+    boxShadow,
+  };
+}
+
 // Cache is reached from Settings and has no nav entry of its own, so it keeps the
 // Settings/MORE item lit rather than leaving the whole nav unhighlighted.
 export const navActive = (screen, id) =>
@@ -372,6 +644,9 @@ if (typeof globalThis !== "undefined") {
     actionButtonStyle,
     segLooks,
     segOnLooks,
+    bottomTabBarStyle,
+    bottomTabItemStyle,
+    floaterWindowChromeStyle,
     navActive,
   };
   globalThis.LinkpointLook = api;

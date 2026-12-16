@@ -506,6 +506,7 @@ export default function FloatersDesktop() {
             isSweepDesk={isSweepDesk}
             V={V}
             t={t}
+            LK={LK}
             ink={ink}
             actions={actions}
           />

@@ -8,69 +8,8 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
-
-const LANDMARKS_DATA = [
-  {
-    id: "lm-home",
-    name: "Home — Da Boom Loft",
-    region: "Da Boom",
-    coords: "<128, 128, 26>",
-    maturity: "General",
-    category: "Favorites",
-    avatars: 34,
-    notes: "Primary build workshop and parcel landing point",
-    slurl: "secondlife://Da%20Boom/128/128/26",
-    pinned: true,
-  },
-  {
-    id: "lm-hollywood",
-    name: "Bay City — Hollywood Boardwalk",
-    region: "Bay City — Hollywood",
-    coords: "<112, 44, 51>",
-    maturity: "Moderate",
-    category: "Build Sites",
-    avatars: 18,
-    notes: "Urban architectural build jam and coastal tram line",
-    slurl: "secondlife://Bay%20City%20—%20Hollywood/112/44/51",
-    pinned: true,
-  },
-  {
-    id: "lm-ahern",
-    name: "Ahern Historic Welcome Hub",
-    region: "Ahern",
-    coords: "<128, 128, 28>",
-    maturity: "General",
-    category: "Social",
-    avatars: 6,
-    notes: "Historic mainland gateway and social gathering hub",
-    slurl: "secondlife://Ahern/128/128/28",
-    pinned: false,
-  },
-  {
-    id: "lm-sansara",
-    name: "Sansara Alpine Ridge Lookout",
-    region: "Sansara Ridge",
-    coords: "<64, 180, 42>",
-    maturity: "General",
-    category: "Nature",
-    avatars: 0,
-    notes: "Mountain trails, flight testing, and high vista overlook",
-    slurl: "secondlife://Sansara%20Ridge/64/180/42",
-    pinned: false,
-  },
-  {
-    id: "lm-aqua",
-    name: "Aqua Marina Coral Reef",
-    region: "Aqua Marina",
-    coords: "<200, 210, 15>",
-    maturity: "Moderate",
-    category: "Clubs",
-    avatars: 12,
-    notes: "Underwater dance club, live DJs, and ambient marine life",
-    slurl: "secondlife://Aqua%20Marina/200/210/15",
-    pinned: false,
-  },
-];
+import FormInput from "../components/FormInput.jsx";
+import { LANDMARKS_DATA } from "../data/content.js";
 
 const TELEPORT_HISTORY = [
   {
@@ -109,13 +48,16 @@ const TELEPORT_HISTORY = [
 
 export default function Teleport() {
   const { state, actions } = useApp();
-  const { V, t, LK, ink } = useTheme();
+  const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Teleport") || "LANDMARK";
 
   const [slurlInput, setSlurlInput] = useState("");
   const [category, setCategory] = useState("ALL");
   const [history, setHistory] = useState(TELEPORT_HISTORY);
-  const [landmarks, setLandmarks] = useState(LANDMARKS_DATA);
+  const [localLandmarks, setLocalLandmarks] = useState(LANDMARKS_DATA);
+  const landmarks = Array.isArray(state?.landmarks)
+    ? state.landmarks
+    : localLandmarks;
   const [keypadConfig, setKeypadConfig] = useState(null);
 
   const handleSlurlTeleport = (e) => {
@@ -153,9 +95,13 @@ export default function Teleport() {
   };
 
   const togglePin = (lmId) => {
-    setLandmarks((prev) =>
-      prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
-    );
+    if (actions?.toggleLandmarkPin) {
+      actions.toggleLandmarkPin(lmId);
+    } else {
+      setLocalLandmarks((prev) =>
+        prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
+      );
+    }
   };
 
   const categories = [
@@ -179,7 +125,7 @@ export default function Teleport() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -187,11 +133,17 @@ export default function Teleport() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "10px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <Icon name="zap" size={20} style={{ color: V.pri }} />
             <div>
               <div
@@ -242,7 +194,12 @@ export default function Teleport() {
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: "6px" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <ActionButton
               primary
               onClick={() =>
@@ -273,7 +230,7 @@ export default function Teleport() {
           onSubmit={handleSlurlTeleport}
           style={{
             display: "flex",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             alignItems: "center",
             flexWrap: "wrap",
           }}
@@ -284,16 +241,16 @@ export default function Teleport() {
               minWidth: "220px",
               display: "flex",
               alignItems: "center",
-              gap: "8px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               background: V.surf2,
-              padding: "0 12px",
+              padding: `0 ${pad}`,
               border: "1px solid " + V.outv,
               borderRadius: V.rs,
               minHeight: "44px",
             }}
           >
             <Icon name="link" size={15} style={{ color: V.ink2 }} />
-            <input
+            <FormInput
               type="text"
               placeholder="Enter SLURL (e.g. secondlife://Hollywood/112/44/51) or region..."
               value={slurlInput}
@@ -313,7 +270,8 @@ export default function Teleport() {
               aria-label="SLURL input"
             />
             {slurlInput && (
-              <button
+              <ActionButton
+                compact
                 type="button"
                 onClick={() => setSlurlInput("")}
                 style={{
@@ -325,7 +283,7 @@ export default function Teleport() {
                 aria-label="Clear input"
               >
                 <Icon name="x" size={13} />
-              </button>
+              </ActionButton>
             )}
           </div>
 
@@ -352,7 +310,7 @@ export default function Teleport() {
           <div
             style={{
               display: "flex",
-              gap: "6px",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
               overflowX: "auto",
               paddingBottom: "2px",
             }}
@@ -360,12 +318,14 @@ export default function Teleport() {
             {categories.map((cat) => {
               const active = category === cat;
               return (
-                <button
+                <ActionButton
+                  compact
+                  primary={active}
                   key={cat}
                   onClick={() => setCategory(cat)}
                   style={{
                     minHeight: "36px",
-                    padding: "0 12px",
+                    padding: `0 ${pad}`,
                     borderRadius: V.rs,
                     background: active ? V.pri : V.surf2,
                     color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
@@ -382,7 +342,7 @@ export default function Teleport() {
                   }}
                 >
                   {cat.toUpperCase()}
-                </button>
+                </ActionButton>
               );
             })}
           </div>
@@ -402,7 +362,7 @@ export default function Teleport() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "8px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
                 <div
@@ -410,14 +370,14 @@ export default function Teleport() {
                     display: "flex",
                     alignItems: "flex-start",
                     justifyContent: "space-between",
-                    gap: "10px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
                   <div
                     style={{
                       display: "flex",
                       alignItems: "flex-start",
-                      gap: "10px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div
@@ -482,7 +442,7 @@ export default function Teleport() {
                       <div
                         style={{
                           display: "flex",
-                          gap: "6px",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                           alignItems: "center",
                           marginTop: "4px",
                         }}
@@ -495,7 +455,7 @@ export default function Teleport() {
                               lineHeight: "1",
                               family: t.mfont || t.font,
                             }),
-                            padding: "2px 6px",
+                            padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                             borderRadius: V.rs,
                             background: V.surf2,
                             color: V.ink2,
@@ -512,7 +472,7 @@ export default function Teleport() {
                               lineHeight: "1",
                               family: t.mfont || t.font,
                             }),
-                            padding: "2px 6px",
+                            padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
                             borderRadius: V.rs,
                             background: V.surf2,
                             color: V.pri,
@@ -525,25 +485,26 @@ export default function Teleport() {
                     </div>
                   </div>
 
-                  <button
+                  <ActionButton
+                    compact
                     onClick={() => togglePin(lm.id)}
                     style={{
                       background: "transparent",
                       border: "none",
                       color: lm.pinned ? V.pri : V.ink2,
                       cursor: "pointer",
-                      padding: "4px",
+                      padding: `calc(${pad} * 0.35)`,
                     }}
                     aria-label={lm.pinned ? "Unpin landmark" : "Pin landmark"}
                   >
                     <Icon name="pin" size={16} />
-                  </button>
+                  </ActionButton>
                 </div>
 
                 <div
                   style={{
                     display: "flex",
-                    gap: "6px",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     borderTop: "1px solid " + V.outv,
                     paddingTop: "8px",
                     flexWrap: "wrap",
@@ -598,7 +559,7 @@ export default function Teleport() {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              padding: "0 4px",
+              padding: `0 calc(${pad} * 0.35)`,
             }}
           >
             <span
@@ -630,7 +591,7 @@ export default function Teleport() {
           {history.length === 0 ? (
             <div
               style={{
-                padding: "32px",
+                padding: `calc(${pad} * 2)`,
                 textAlign: "center",
                 color: V.ink2,
                 ...createTypographyStyle({
@@ -652,11 +613,15 @@ export default function Teleport() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "10px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
                 <div
-                  style={{ display: "flex", alignItems: "center", gap: "10px" }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
                 >
                   <div
                     style={{
@@ -720,7 +685,12 @@ export default function Teleport() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: "6px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
                   <ActionButton
                     primary
                     onClick={() => triggerTeleport(h.region, h.coords)}

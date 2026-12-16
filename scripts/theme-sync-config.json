@@ -8,11 +8,17 @@
   },
   "embeddedLayouts": {
     "docs/lcars.json": "lcars",
+    "docs/lcars-blue.json": "lcars",
+    "docs/lcars-picard.json": "lcars",
+    "docs/lcars-tng.json": "lcars",
     "docs/windows-phone-metro.json": "metro",
+    "docs/metro-cyan.json": "metro",
+    "docs/metro-magenta.json": "metro",
+    "docs/metro-zune.json": "metro",
     "docs/art-deco.json": "art_deco",
-    "docs/frutiger-aero.json": "frutiger_aero",
-    "docs/art-nouveau.json": "frutiger_aero"
+    "docs/frutiger-aero.json": "frutiger_aero"
   },
+  "standaloneEmbeddedLayouts": ["docs/art-nouveau.json"],
   "communityExports": {
     "stripTopLevelKeys": ["$schema"],
     "themes": [

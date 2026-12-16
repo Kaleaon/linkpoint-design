@@ -3,7 +3,7 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
-import { retroBevelRaised } from "../theme/look.js";
+import { floaterWindowChromeStyle, retroBevelRaised } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TASKBAR_SCROLL_PADDING = "40px";
@@ -17,13 +17,15 @@ export default function FloaterWindow({
   zIndexOffset,
   rows,
   titleBarHeight,
-  isTitlebarChrome,
+  isTitlebarChrome: isTitlebarChromeProp,
   isSweepDesk,
   V,
   t,
+  LK,
   ink,
   actions,
 }) {
+  const isTitlebarChrome = isTitlebarChromeProp ?? LK?.head === "titlebar";
   const windowRef = useRef(null);
   const previewRef = useRef(null);
   const restoreFrameFocusRef = useRef(false);
@@ -76,32 +78,12 @@ export default function FloaterWindow({
         display: "flex",
         flexDirection: "column",
         background: V.surf,
-        ...(isTitlebarChrome
-          ? {
-              ...retroBevelRaised(),
-              borderRadius: "0px",
-              boxShadow: isActive
-                ? "3px 3px 0 rgba(0,0,0,.45), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)"
-                : "2px 2px 0 rgba(0,0,0,.32), inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(0,0,0,.28)",
-            }
-          : {
-              border:
-                (isSweepDesk ? "2px solid " : "1px solid ") +
-                (isActive ? V.pri : V.outv),
-              borderRadius: isSweepDesk
-                ? isShaded
-                  ? "22px"
-                  : "22px 22px 14px 14px"
-                : isShaded
-                  ? V.rs
-                  : V.rp,
-              boxShadow:
-                isSweepDesk || t.nav === "TILES"
-                  ? "none"
-                  : isActive
-                    ? "0 18px 48px rgba(0,0,0,.65)"
-                    : "0 6px 18px rgba(0,0,0,.34)",
-            }),
+        ...floaterWindowChromeStyle(V, LK, {
+          isActive,
+          isShaded,
+          isSweepDesk,
+          layoutId: t?.nav === "TILES" ? "metro" : undefined,
+        }),
         overflow: "hidden",
       }}
     >

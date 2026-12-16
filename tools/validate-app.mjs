@@ -535,8 +535,8 @@ async function runTestSuite() {
     const retroSurfaceChecks = [
       [
         "BottomTabs",
-        indexHtml.includes("const retroTabKey = isRetroOs") &&
-          indexHtml.includes("const retroTabOn ="),
+        indexHtml.includes("bottomTabBarStyle(V, LK, s.layout)") &&
+          indexHtml.includes("bottomTabItemStyle(V, LK,"),
       ],
       [
         "Header",
@@ -545,15 +545,12 @@ async function runTestSuite() {
       ],
       [
         "Card",
-        indexHtml.includes(
-          'isRetroOs ? M(retroRaised, { borderRadius: "0px" })'
-        ),
+        indexHtml.includes("cardLooks(V, pad)") &&
+          indexHtml.includes("cardAccentStyle("),
       ],
       [
         "ActionButtons",
-        indexHtml.includes(
-          "actionButtonStyle(V, t.font, a, LK.card, s.layout)"
-        ),
+        indexHtml.includes("actionButtonStyle(V, t.font, a, LK.card)"),
       ],
       [
         "SegmentedTabs",
@@ -562,8 +559,9 @@ async function runTestSuite() {
       ],
       [
         "FloatersDesktop",
-        indexHtml.includes("const retroTitleBarH = isRetroOs ? 32 : FBAR;") &&
-          indexHtml.includes("height: retroTitleBarH +"),
+        indexHtml.includes(
+          "const retroTitleBarH = isTitlebarBevel ? 32 : FBAR;"
+        ) && indexHtml.includes("height: retroTitleBarH +"),
       ],
     ];
     for (const [surfaceName, wired] of retroSurfaceChecks) {
@@ -605,6 +603,10 @@ async function runTestSuite() {
       "layout-schema.v2.json",
       "layout-schema.v3.json",
       "palette-schema.v2.json",
+      "icon-registry.v1.json",
+      "icon-registry-schema.v1.json",
+      "skin-contracts.v1.json",
+      "skin-contracts-schema.v1.json",
       "screen-catalog.json",
       "screen-catalog.schema.json",
       "navigation-taxonomy.v1.json",
@@ -779,8 +781,7 @@ async function runTestSuite() {
       retroV,
       "sans-serif",
       {},
-      "box",
-      "retro_os"
+      "bevel"
     );
     assert.strictEqual(
       retroBtn.borderTopColor,
@@ -808,7 +809,7 @@ async function runTestSuite() {
     const server = http.createServer((req, res) => {
       let reqPath = req.url.split("?")[0];
       if (reqPath === "/") reqPath = "/docs/index.html";
-      const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, "");
+      const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
       const fullPath = path.join(cwd, safePath);
 
       if (fs.existsSync(fullPath) && !fs.statSync(fullPath).isDirectory()) {

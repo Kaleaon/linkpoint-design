@@ -13,6 +13,7 @@
       "cardLook": "flat",
       "headLook": "pivot",
       "segLook": "pivot",
+      "shadowPolicy": "none",
       "description": "High-contrast Windows Phone Metro layout on pure-black #000000 void with flat zero-shadow surfaces, strict 0px sharp corners, single-accent discipline, and lowercase pivot headers."
     },
     {
@@ -27,6 +28,7 @@
       "cardLook": "cap",
       "headLook": "sweep",
       "segLook": "fill",
+      "shadowPolicy": "none",
       "description": "Authentic Star Trek LCARS console layout on pure-black #000000 void with true elliptical elbows, flat opaque structural bars, 999px pill rounding on outer end caps only, and condensed uppercase Antonio typography."
     },
     {
@@ -41,6 +43,7 @@
       "cardLook": "gloss",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Glossy Frutiger Aero layout with 12-18px curved corners, comfortable padding, and soft translucent panels."
     },
     {
@@ -55,6 +58,7 @@
       "cardLook": "rule",
       "headLook": "rule",
       "segLook": "text",
+      "shadowPolicy": "elevated",
       "description": "Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing."
     },
     {
@@ -69,6 +73,7 @@
       "cardLook": "box",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Dense command terminal grid with monospaced typography, tight line heights, and prompt indicators."
     },
     {
@@ -83,6 +88,7 @@
       "cardLook": "frosted",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations."
     },
     {
@@ -97,6 +103,7 @@
       "cardLook": "tonal",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic color integration."
     },
     {
@@ -111,6 +118,7 @@
       "cardLook": "chamfer",
       "headLook": "sweep",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "High-tech dystopian cyberpunk layout with wireframe borders, chamfered cuts, and HUD telemetry rails."
     },
     {
@@ -125,6 +133,7 @@
       "cardLook": "quiet",
       "headLook": "editorial",
       "segLook": "text",
+      "shadowPolicy": "elevated",
       "description": "Editorial layout with high-legibility serif body typography, 2px micro-radii, and generous leading for bright sunlight and reading mode."
     },
     {
@@ -139,6 +148,7 @@
       "cardLook": "crt",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Wrist-mounted computer layout: olive metal casing with corner screws, side tuning knob, and recessed CRT viewport; subtle scanline overlay and phosphor glow preserving >=4.5:1 readability; chunky raised selector keys with an unmistakable lit active lamp; monospaced typography and consistent 2px corners."
     },
     {
@@ -153,6 +163,7 @@
       "cardLook": "rule",
       "headLook": "stack",
       "segLook": "text",
+      "shadowPolicy": "elevated",
       "description": "International Typographic Style layout: strict column grid on a left rail, grotesque type, hairline rules, one accent colour, and zero rounding."
     },
     {
@@ -167,6 +178,7 @@
       "cardLook": "box",
       "headLook": "stack",
       "segLook": "text",
+      "shadowPolicy": "none",
       "description": "Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type with mono display — the structure is the decoration."
     },
     {
@@ -181,6 +193,7 @@
       "cardLook": "bevel",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press."
     },
     {
@@ -195,6 +208,7 @@
       "cardLook": "bevel",
       "headLook": "titlebar",
       "segLook": "fill",
+      "shadowPolicy": "bevel",
       "description": "Windows 98 / Retro OS desktop layout: authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars, sharp 0px corners, modernized ergonomic hit targets, and crisp high-contrast dotted keyboard focus rings."
     },
     {
@@ -209,6 +223,7 @@
       "cardLook": "soft",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Rounded glass dock, soft translucent surfaces, and airy comfortable spacing decoupled from color palettes."
     },
     {
@@ -223,6 +238,7 @@
       "cardLook": "soft",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Floating translucent canopy, pill capsule chips, and wide 3D viewport with expressive motion."
     },
     {
@@ -237,6 +253,7 @@
       "cardLook": "box",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Ultra-slim spatial dock and rail with tight chrome and compact spacing to maximize world area."
     },
     {
@@ -251,6 +268,7 @@
       "cardLook": "chamfer",
       "headLook": "sweep",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock with expressive motion."
     },
     {
@@ -265,6 +283,7 @@
       "cardLook": "box",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "3D beveled audio chassis with compact monospaced readout, sharp micro-corners, and transport dock."
     },
     {
@@ -279,6 +298,7 @@
       "cardLook": "soft",
       "headLook": "pivot",
       "segLook": "text",
+      "shadowPolicy": "elevated",
       "description": "Cross-Media icon bar floating over serene wave ribbons with pivot headers and text segmented controls."
     },
     {
@@ -293,6 +313,7 @@
       "cardLook": "soft",
       "headLook": "stack",
       "segLook": "fill",
+      "shadowPolicy": "elevated",
       "description": "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock with rounded corners."
     }
   ],

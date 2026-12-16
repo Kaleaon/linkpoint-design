@@ -19,9 +19,16 @@ import {
   HUDS,
   CBTN,
   GRIDS,
+  MORE_HUB_SCREEN_IDS,
   getScreenMeta,
 } from "../theme/constants.js";
-import { CACHE_ROWS, CHAT_REPLIES, INVENTORY_SOURCE } from "../data/content.js";
+import {
+  CACHE_ROWS,
+  CHAT_REPLIES,
+  INVENTORY_FOLDERS,
+  INVENTORY_SOURCE,
+  LANDMARKS_DATA,
+} from "../data/content.js";
 import {
   decodeSharedTheme,
   encodeSharedTheme,
@@ -30,6 +37,57 @@ import {
   themeFromPalette,
   THEME_STORAGE_KEY,
 } from "../theme/customTheme.js";
+
+const SYSTEM_INVENTORY_FOLDER_SET = new Set(INVENTORY_FOLDERS);
+
+export function isSystemInventoryFolder(name) {
+  return SYSTEM_INVENTORY_FOLDER_SET.has(name);
+}
+
+export function getTrashDescendantNames(items = []) {
+  const byName = new Map();
+  for (const item of items) {
+    if (item && item.name) {
+      byName.set(item.name, item);
+    }
+  }
+  const trashNames = new Set();
+  for (const item of items) {
+    if (!item || !item.name || isSystemInventoryFolder(item.name)) continue;
+    let curParent = item.parent;
+    const visited = new Set([item.name]);
+    while (curParent && !visited.has(curParent)) {
+      if (curParent === "Trash") {
+        trashNames.add(item.name);
+        break;
+      }
+      visited.add(curParent);
+      curParent = byName.get(curParent)?.parent;
+    }
+  }
+  return trashNames;
+}
+
+export function insertIntoFolderSubtree(items, targetParent, nodesToInsert) {
+  if (!nodesToInsert.length) return items;
+  const parentIndex = items.findIndex((item) => item.name === targetParent);
+  if (parentIndex === -1) {
+    return [...items, ...nodesToInsert];
+  }
+  const parentDepth = items[parentIndex].depth ?? 0;
+  let insertAt = parentIndex + 1;
+  while (
+    insertAt < items.length &&
+    (items[insertAt].depth ?? 0) > parentDepth
+  ) {
+    insertAt += 1;
+  }
+  return [
+    ...items.slice(0, insertAt),
+    ...nodesToInsert,
+    ...items.slice(insertAt),
+  ];
+}
 
 /**
  * Compute descriptive screen title reflecting active screen, sub-tab, and entity focus.
@@ -68,6 +126,7 @@ const DEFAULT_TOGGLES = {
   showOnline: true,
   typingSent: true,
   cacheOnExit: false,
+  audioMuted: false,
 };
 
 const DEFAULT_PREFS = {
@@ -83,6 +142,32 @@ const DEFAULT_PREFS = {
   cacheLoc: "Internal storage",
   telemetryVerbosity: "simple",
 };
+
+export const DEFAULT_PARCEL_AUDIO_URL = "http://stream.sl-radio.net:8000/live";
+export const DEFAULT_PARCEL_AUDIO_TITLE = "SL Radio Live · Linden Public Park";
+
+export function parseVolumePref(volumePref) {
+  if (typeof volumePref === "number" && Number.isFinite(volumePref)) {
+    return Math.max(0, Math.min(100, Math.round(volumePref)));
+  }
+  const str = String(volumePref ?? "").trim();
+  if (!str || str.toLowerCase() === "muted") return 0;
+  const parsed = parseInt(str.replace(/%/g, ""), 10);
+  return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 70;
+}
+
+export function deriveStreamTitle(url) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed) return "No Parcel Stream";
+  if (trimmed === DEFAULT_PARCEL_AUDIO_URL) return DEFAULT_PARCEL_AUDIO_TITLE;
+  try {
+    const parsed = new URL(trimmed);
+    const path = parsed.pathname.replace(/\/+$/, "");
+    return path && path !== "/" ? `${parsed.hostname}${path}` : parsed.hostname;
+  } catch {
+    return trimmed;
+  }
+}
 
 function readSavedPreferences() {
   try {
@@ -196,6 +281,7 @@ export function useAppState() {
   });
   const [device, setDevice] = useState(() => deviceForViewport());
   const [screen, setScreen] = useState("Chat");
+  const [lastPrimaryTab, setLastPrimaryTab] = useState("Chat");
   const lastWorkspaceScreenRef = useRef("Chat");
   const [dialog, setDialog] = useState(null);
   const [dense, setDense] = useState(() => {
@@ -210,9 +296,12 @@ export function useAppState() {
   const [chip, setChip] = useState("Nyx Vaher");
   const [tileOk, setTileOk] = useState(true);
   const [invOpen, setInvOpen] = useState({ Objects: true });
+  const [invActiveFolder, setInvActiveFolder] = useState("Inventory");
   const [invSelectMode, setInvSelectMode] = useState(false);
   const [invSelected, setInvSelected] = useState([]);
   const [invMoveModal, setInvMoveModal] = useState(false);
+  const [invPurgeModal, setInvPurgeModal] = useState(false);
+  const [invNewFolderModal, setInvNewFolderModal] = useState(false);
   const [invItems, setInvItems] = useState(() =>
     INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({
       name,
@@ -221,10 +310,16 @@ export function useAppState() {
       parent,
       ver,
       tags: tags || [],
+      isFolder: INVENTORY_FOLDERS.includes(name),
     }))
   );
+  const invItemsRef = useRef(invItems);
+  invItemsRef.current = invItems;
   const [dismissed, setDismissed] = useState({});
   const [pinned, setPinned] = useState({});
+  const [landmarks, setLandmarks] = useState(() =>
+    LANDMARKS_DATA.map((lm) => ({ ...lm }))
+  );
   const [lureState, setLureState] = useState({});
   // Chat composer — ported from the mockup's sendChat (index.html:2320):
   // sent messages per channel key, plus the simulated reply typing state.
@@ -281,6 +376,18 @@ export function useAppState() {
       ...DEFAULT_PREFS,
       ...(savedPrefs || {}),
       telemetryVerbosity: savedVerbosity,
+    };
+  });
+  const [parcelAudio, setParcelAudio] = useState(() => {
+    const initialVol = parseVolumePref(prefs.volume);
+    return {
+      url: DEFAULT_PARCEL_AUDIO_URL,
+      title: DEFAULT_PARCEL_AUDIO_TITLE,
+      status: "stopped",
+      error: null,
+      volume: initialVol,
+      muted: initialVol === 0,
+      lastNonZeroVolume: initialVol > 0 ? initialVol : 70,
     };
   });
   const [cacheCleared, setCacheCleared] = useState({});
@@ -892,10 +999,76 @@ export function useAppState() {
         setTelemetryVerbosity(v);
       } else {
         setPrefs((s) => ({ ...s, [key]: v }));
+        if (key === "volume") {
+          const parsedVol = parseVolumePref(v);
+          setParcelAudio((prev) => ({
+            ...prev,
+            volume: parsedVol,
+            muted: parsedVol === 0,
+            lastNonZeroVolume:
+              parsedVol > 0 ? parsedVol : prev.lastNonZeroVolume,
+          }));
+        }
       }
     },
     [setTelemetryVerbosity]
   );
+  const setParcelAudioUrl = useCallback((url) => {
+    const nextUrl = String(url ?? "");
+    const trimmed = nextUrl.trim();
+    setParcelAudio((prev) => ({
+      ...prev,
+      url: nextUrl,
+      title: deriveStreamTitle(trimmed),
+      error: null,
+      status: !trimmed
+        ? "stopped"
+        : prev.status === "error"
+          ? "stopped"
+          : prev.status,
+    }));
+  }, []);
+  const setParcelAudioStatus = useCallback((status, error = null) => {
+    setParcelAudio((prev) => ({
+      ...prev,
+      status,
+      error: error || null,
+    }));
+  }, []);
+  const setParcelAudioVolume = useCallback((volume) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+    setParcelAudio((prev) => ({
+      ...prev,
+      volume: clamped,
+      muted: clamped === 0,
+      lastNonZeroVolume: clamped > 0 ? clamped : prev.lastNonZeroVolume,
+    }));
+    setPrefs((s) => ({
+      ...s,
+      volume: clamped === 0 ? "Muted" : `${clamped}%`,
+    }));
+  }, []);
+  const toggleParcelAudioMute = useCallback(() => {
+    setParcelAudio((prev) => {
+      const nextMuted = !prev.muted;
+      const nextVolume = nextMuted
+        ? 0
+        : prev.volume > 0
+          ? prev.volume
+          : prev.lastNonZeroVolume || 70;
+      setPrefs((s) => ({
+        ...s,
+        volume: nextMuted || nextVolume === 0 ? "Muted" : `${nextVolume}%`,
+      }));
+      return {
+        ...prev,
+        muted: nextMuted,
+        volume: nextMuted ? prev.volume : nextVolume,
+        lastNonZeroVolume:
+          prev.volume > 0 ? prev.volume : prev.lastNonZeroVolume,
+      };
+    });
+  }, []);
   const pin = useCallback(
     (key) => setPinned((s) => ({ ...s, [key]: !s[key] })),
     []
@@ -994,6 +1167,12 @@ export function useAppState() {
     },
     []
   );
+  const toggleLandmarkPin = useCallback((lmId) => {
+    setLandmarks((prev) =>
+      prev.map((lm) => (lm.id === lmId ? { ...lm, pinned: !lm.pinned } : lm))
+    );
+  }, []);
+
   const saveLandmark = useCallback(
     (name) => {
       const k = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -1688,6 +1867,7 @@ export function useAppState() {
   }, []);
 
   const toggleInvFolder = useCallback((name) => {
+    setInvActiveFolder(name);
     setInvOpen((st) => ({ ...st, [name]: !(st[name] !== false) }));
   }, []);
 
@@ -1741,13 +1921,28 @@ export function useAppState() {
       setInvSelected((sel) => {
         const count = sel.length;
         if (count > 0) {
-          setInvItems((items) =>
-            items.map((item) =>
-              sel.includes(item.name)
-                ? { ...item, parent: targetFolder, depth: 2 }
-                : item
-            )
-          );
+          setInvItems((items) => {
+            const targetNode = items.find((i) => i.name === targetFolder);
+            const nextDepth = (targetNode?.depth ?? 1) + 1;
+            const moved = [];
+            const remaining = [];
+            for (const item of items) {
+              if (
+                sel.includes(item.name) &&
+                !isSystemInventoryFolder(item.name)
+              ) {
+                moved.push({
+                  ...item,
+                  parent: targetFolder,
+                  depth: nextDepth,
+                });
+              } else {
+                remaining.push(item);
+              }
+            }
+            return insertIntoFolderSubtree(remaining, targetFolder, moved);
+          });
+          setInvOpen((st) => ({ ...st, [targetFolder]: true }));
           notify(
             "Moved " +
               count +
@@ -1767,15 +1962,28 @@ export function useAppState() {
 
   const invDeleteSelected = useCallback(() => {
     setInvSelected((sel) => {
-      const count = sel.length;
+      const movable = sel.filter((name) => !isSystemInventoryFolder(name));
+      const count = movable.length;
       if (count > 0) {
-        setInvItems((items) =>
-          items.map((item) =>
-            sel.includes(item.name)
-              ? { ...item, parent: "Trash", depth: 2 }
-              : item
-          )
-        );
+        setInvItems((items) => {
+          const trashNode = items.find((i) => i.name === "Trash");
+          const nextDepth = (trashNode?.depth ?? 1) + 1;
+          const trashed = [];
+          const remaining = [];
+          for (const item of items) {
+            if (movable.includes(item.name)) {
+              trashed.push({
+                ...item,
+                parent: "Trash",
+                depth: nextDepth,
+              });
+            } else {
+              remaining.push(item);
+            }
+          }
+          return insertIntoFolderSubtree(remaining, "Trash", trashed);
+        });
+        setInvOpen((st) => ({ ...st, Trash: true }));
         notify(
           "Moved " + count + " item" + (count > 1 ? "s" : "") + " to Trash"
         );
@@ -1784,6 +1992,104 @@ export function useAppState() {
     });
     setInvSelectMode(false);
   }, [notify]);
+
+  const invOpenPurgeModal = useCallback(() => {
+    setInvPurgeModal(true);
+  }, []);
+
+  const invClosePurgeModal = useCallback(() => {
+    setInvPurgeModal(false);
+  }, []);
+
+  const invPurgeTrash = useCallback(() => {
+    const currentItems = invItemsRef.current || [];
+    const purgeNames = getTrashDescendantNames(currentItems);
+    const purgedCount = purgeNames.size;
+    if (purgedCount > 0) {
+      setInvItems((items) => {
+        const latestPurgeNames = getTrashDescendantNames(items);
+        return items.filter(
+          (item) =>
+            isSystemInventoryFolder(item.name) ||
+            !latestPurgeNames.has(item.name)
+        );
+      });
+      setInvSelected((sel) => sel.filter((name) => !purgeNames.has(name)));
+      notify(
+        "Purged " +
+          purgedCount +
+          " item" +
+          (purgedCount > 1 ? "s" : "") +
+          " from Trash"
+      );
+    } else {
+      notify("Trash is already empty");
+    }
+    setInvPurgeModal(false);
+  }, [notify]);
+
+  const invOpenNewFolderModal = useCallback(() => {
+    setInvNewFolderModal(true);
+  }, []);
+
+  const invCloseNewFolderModal = useCallback(() => {
+    setInvNewFolderModal(false);
+  }, []);
+
+  const invCreateFolder = useCallback(
+    (folderName, parentFolder) => {
+      const trimmed = String(folderName || "").trim();
+      if (!trimmed) {
+        return { ok: false, error: "Folder name cannot be empty." };
+      }
+      const currentItems = invItemsRef.current || [];
+      const duplicate = currentItems.some(
+        (item) => item.name.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (duplicate) {
+        return {
+          ok: false,
+          error: `A folder or item named "${trimmed}" already exists.`,
+        };
+      }
+      const candidateParent =
+        parentFolder ||
+        (invActiveFolder && invActiveFolder !== "Trash"
+          ? invActiveFolder
+          : "Inventory");
+      const parentNode = currentItems.find(
+        (item) =>
+          item.name === candidateParent &&
+          (item.isFolder || isSystemInventoryFolder(item.name))
+      );
+      const resolvedParent = parentNode ? parentNode.name : "Inventory";
+      const resolvedParentNode =
+        parentNode || currentItems.find((item) => item.name === "Inventory");
+      const nextDepth = (resolvedParentNode?.depth ?? 0) + 1;
+      const newFolderNode = {
+        name: trimmed,
+        icon: "folder",
+        depth: nextDepth,
+        parent: resolvedParent,
+        ver: "",
+        tags: [],
+        isFolder: true,
+      };
+      setInvItems((items) =>
+        insertIntoFolderSubtree(items, resolvedParent, [newFolderNode])
+      );
+      setInvOpen((st) => ({
+        ...st,
+        [resolvedParent]: true,
+        [trimmed]: true,
+      }));
+      setInvActiveFolder(trimmed);
+      setInvNewFolderModal(false);
+      notify(`Created folder "${trimmed}" in ${resolvedParent}`);
+      return { ok: true, name: trimmed, parent: resolvedParent };
+    },
+    [invActiveFolder, notify]
+  );
 
   const toggleOfflineGrid = useCallback(() => {
     setOfflineRunning((r) => {
@@ -1881,6 +2187,9 @@ export function useAppState() {
       }
       if (getScreenMeta(id)?.desktopMode !== "overlay") {
         lastWorkspaceScreenRef.current = id;
+      }
+      if (!MORE_HUB_SCREEN_IDS.includes(id) && id !== "More") {
+        setLastPrimaryTab(id);
       }
       if (navMode() === "floaters" && FLOATERS.some((f) => f.id === id)) {
         flFocus(id);
@@ -2071,15 +2380,33 @@ export function useAppState() {
       if (THEME_INTENT_TYPES.has(type)) {
         applyThemeIntent(intentEvent);
       } else if (type === "DIALOG_ACTION" || type === "DIALOG_BUTTON_CLICK") {
-        setDialog(null);
-        const buttonLabel = payload.label || payload.actionId || "";
-        const dlgTitle = payload.title || "";
-        if (dlgTitle && buttonLabel) {
-          notify(
-            dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
-          );
-        } else if (buttonLabel) {
-          notify(buttonLabel);
+        const hasCustomAmount =
+          typeof payload.amount === "number" &&
+          Number.isFinite(payload.amount) &&
+          payload.amount > 0;
+        if (payload.actionId === "TOP_UP_LINDEN") {
+          screenPick("Transactions");
+          notify("Transactions — Top up L$");
+        } else {
+          setDialog(null);
+          if (hasCustomAmount) {
+            setLindenBalance((prev) => Math.max(0, prev - payload.amount));
+          }
+          const buttonLabel =
+            payload.label ||
+            (hasCustomAmount
+              ? `L$ ${payload.amount.toLocaleString("en-US")}`
+              : "") ||
+            payload.actionId ||
+            "";
+          const dlgTitle = payload.title || "";
+          if (dlgTitle && buttonLabel) {
+            notify(
+              dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
+            );
+          } else if (buttonLabel) {
+            notify(buttonLabel);
+          }
         }
       } else if (type === "DIALOG_CLOSE" || type === "DIALOG_DISMISS") {
         setDialog(null);
@@ -2243,6 +2570,7 @@ export function useAppState() {
       setChip,
       setTileOk,
       toggleInvFolder,
+      setInvActiveFolder,
       toggleInvSelectMode,
       toggleInvSelectedItem,
       invLongPressItem,
@@ -2251,6 +2579,12 @@ export function useAppState() {
       invCloseMoveModal,
       invMoveSelected,
       invDeleteSelected,
+      invOpenPurgeModal,
+      invClosePurgeModal,
+      invPurgeTrash,
+      invOpenNewFolderModal,
+      invCloseNewFolderModal,
+      invCreateFolder,
       dismiss,
       toggleSetting,
       pin,
@@ -2260,6 +2594,7 @@ export function useAppState() {
       teleportToAvatar,
       savePreferences,
       saveLandmark,
+      toggleLandmarkPin,
       cycleLayout,
       cyclePalette,
       setCond,
@@ -2323,6 +2658,10 @@ export function useAppState() {
       saveAccountProfile,
       removeAccountProfile,
       setPref,
+      setParcelAudioUrl,
+      setParcelAudioStatus,
+      setParcelAudioVolume,
+      toggleParcelAudioMute,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2389,6 +2728,12 @@ export function useAppState() {
       invCloseMoveModal,
       invMoveSelected,
       invDeleteSelected,
+      invOpenPurgeModal,
+      invClosePurgeModal,
+      invPurgeTrash,
+      invOpenNewFolderModal,
+      invCloseNewFolderModal,
+      invCreateFolder,
       dismiss,
       toggleSetting,
       pin,
@@ -2398,6 +2743,7 @@ export function useAppState() {
       teleportToAvatar,
       savePreferences,
       saveLandmark,
+      toggleLandmarkPin,
       cycleLayout,
       cyclePalette,
       flR,
@@ -2447,6 +2793,10 @@ export function useAppState() {
       saveAccountProfile,
       removeAccountProfile,
       setPref,
+      setParcelAudioUrl,
+      setParcelAudioStatus,
+      setParcelAudioVolume,
+      toggleParcelAudioMute,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2481,18 +2831,23 @@ export function useAppState() {
       customTheme,
       device,
       screen,
+      lastPrimaryTab,
       dialog,
       dense,
       tabs,
       chip,
       tileOk,
       invOpen,
+      invActiveFolder,
       invSelectMode,
       invSelected,
       invMoveModal,
+      invPurgeModal,
+      invNewFolderModal,
       invItems,
       dismissed,
       pinned,
+      landmarks,
       lureState,
       chatSent,
       chatTyping,
@@ -2567,6 +2922,7 @@ export function useAppState() {
       consoleAutoscroll,
       consoleLogs,
       prefs,
+      parcelAudio,
       cacheCleared,
       camPreset,
       lindenBalance,
