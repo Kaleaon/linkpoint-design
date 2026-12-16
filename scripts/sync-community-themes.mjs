@@ -220,6 +220,8 @@ export function runSync({
         f.endsWith(".json") &&
         !f.includes("schema") &&
         f !== "layout-variations.json" &&
+        f !== "icon-registry.v1.json" &&
+        f !== "skin-contracts.v1.json" &&
         f !== "screen-catalog.json" &&
         f !== "navigation-taxonomy.v1.json"
     )
