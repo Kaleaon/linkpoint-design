@@ -8005,3 +8005,71 @@ wiring still owed — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.64 Renderer recovery (D738)
+
+Source: mirror cycle 640 — Android
+#853 Friends panel-width completion
+plus #856 interrupted-Filament-start
+recovery; iOS, macOS and Linux landed
+#856 translations (Reduced Metal,
+degraded-profile banner, proven-engine
+revert), Windows ra640 is spec-only
+behind its flag, and the Android
+nav-bar residue stays queued. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Recovery discipline applied
+(skill: error-recovery — bounded
+retry, graceful degradation to a
+proven fallback, transparent partial
+success, cancellation propagates; its
+multi-agent machinery set aside).
+
+- **Revert once, named.** A leftover
+  start marker reverts the persisted
+  risky backend to the proven one
+  exactly once, the banner names what
+  changed, and the marker clears so
+  the notice never repeats.
+- **Malformed never reverts.** A
+  garbage or unparseable marker is
+  ignored; it cannot trigger recovery
+  or override the user's chosen
+  backend.
+- **Retry is explicit and bounded.**
+  Re-choosing the experimental backend
+  arms exactly one fresh attempt, with
+  the marker written before
+  initialisation begins so a startup
+  crash is caught; no automatic retry
+  loop.
+- **Optional failure degrades alone.**
+  An optional material or shader
+  failure degrades that material while
+  the scene keeps rendering;
+  cancellation propagates and is never
+  reported as success.
+- **Defects, not patterns.** A
+  crash-looping persisted experimental
+  backend, a garbage marker triggering
+  a revert, a repeating notice, and a
+  marker armed after initialisation
+  are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells revert a
+leftover-marked risky backend once
+with a named notice, ignore malformed
+markers, arm one explicit retry with
+the marker written before init, keep
+optional-material failure non-fatal,
+and propagate cancellation; re-queue
+drift. Status at D738: iOS/mac/Linux
+landed translations, Android origin
+verified with nav-bar residue queued,
+Windows spec flag-blocked, live wiring
+still owed — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

@@ -534,6 +534,21 @@ export default function Settings() {
             "An uncalled helper, a hardcoded threshold, a window-width fallback, a silently green failed leg, and a pending probe reported as passed are defects, not panel design."],
         };
 
+  // D738 (mirror 640): renderer-recovery readout — same copy as vanilla.
+  const rrMode = (state.rendererRecovery || {}).mode || "marker";
+  const RR_COPY = {
+          marker: ["RENDERER START \u00b7 LEFTOVER MARKER REVERTS ONCE",
+            "If the last renderer start died mid-initialisation, its leftover marker reverts the persisted risky backend to the proven one exactly once, and the banner names what changed. The marker is then cleared, so the notice never repeats."],
+          malformed: ["MARKER CHECK \u00b7 MALFORMED NEVER REVERTS",
+            "A garbage or unparseable marker is ignored, never treated as a crash: it cannot trigger recovery, and the chosen backend stays exactly as the user left it."],
+          retry: ["EXPLICIT RETRY \u00b7 ONE FRESH ATTEMPT ARMED",
+            "Choosing the experimental backend again is an explicit act that arms exactly one fresh attempt. The marker is written before initialisation begins, so a startup crash is caught; there is no automatic retry loop."],
+          optional: ["OPTIONAL MATERIAL \u00b7 FAILURE STAYS NON-FATAL",
+            "An optional material or shader failing degrades that material alone while the scene keeps rendering. Cancellation still propagates and is never swallowed or reported as success."],
+          defects: ["RENDERER RECOVERY \u00b7 CRASH LOOPS ARE DEFECTS",
+            "A persisted experimental backend crash-looping every launch, a garbage marker triggering a revert, a notice that repeats, and a marker armed too late to catch the startup crash are defects, not recovery."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -2476,6 +2491,63 @@ export default function Settings() {
               data-panel-consumer-cycle="true"
               aria-label="Show next panel consumer state"
               onClick={() => actions.cyclePanelConsumer()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D738: renderer-recovery readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              RENDERER RECOVERY READOUT
+            </div>
+          </div>
+          <div
+            data-renderer-recovery={rrMode}
+            role="region"
+            aria-label={"Renderer recovery state: " + RR_COPY[rrMode][0] + ". " + RR_COPY[rrMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RR_COPY[rrMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RR_COPY[rrMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One revert, named once; retry explicit and bounded.
+            </div>
+            <button
+              type="button"
+              data-renderer-recovery-cycle="true"
+              aria-label="Show next renderer recovery state"
+              onClick={() => actions.cycleRendererRecovery()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

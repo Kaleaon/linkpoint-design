@@ -2075,6 +2075,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-panel-consumer-cycle="true" onClick="{{ c.panelConsumer.cycle }}" onKeyDown="{{ c.panelConsumer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next panel consumer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D738: renderer-recovery readout (mirror 640) -->
+                  <sc-if value="{{ c.rendererRecovery }}" hint-placeholder-val="{{ false }}">
+                    <div data-renderer-recovery="{{ c.rendererRecovery.mode }}" role="region" aria-label="{{ c.rendererRecovery.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.rendererRecovery.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.rendererRecovery.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.rendererRecovery.note }}</div>
+                      <div data-renderer-recovery-cycle="true" onClick="{{ c.rendererRecovery.cycle }}" onKeyDown="{{ c.rendererRecovery.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next renderer recovery state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5710,6 +5719,9 @@ class Component extends DCLogic {
     // D736: panel-consumer sample (mirror 639).
     // Modes: wired / seam / batch / verdict / defects.
     panelConsumer: { mode: "wired" },
+    // D738: renderer-recovery sample (mirror 640).
+    // Modes: marker / malformed / retry / optional / defects.
+    rendererRecovery: { mode: "marker" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9046,6 +9058,7 @@ class Component extends DCLogic {
         { icon: "activity", title: "Full suite", right: "registered equals run", body: "Every registered harness runs on every leg with no silent exclusions, state fans out fresh to each window, and a platform-gated gap is named instead of discovered late.", fullSuite: true },
         { icon: "layout", title: "Narrow panel", right: "panel width decides", body: "On a narrow panel the Friends header stacks full width, the segmented bar scrolls on panel width under 360dp, and tab labels stay whole instead of truncating.", narrowPanel: true },
         { icon: "plug-zap", title: "Panel consumer", right: "wired, not just written", body: "A panel policy counts only when the segmented bar itself calls it through the container seam; a dead helper, a hardcoded threshold, or a pending probe shown as passed is named as a defect.", panelConsumer: true },
+        { icon: "history", title: "Renderer recovery", right: "revert once, named", body: "An interrupted renderer start reverts the persisted risky backend to the proven one exactly once with a named notice; a malformed marker never reverts, and retry is explicit and bounded.", rendererRecovery: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10179,6 +10192,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Wired, not just written; remainder counted; verdicts named.",
           aria: "Panel consumer state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D738 (mirror 640): renderer recovery, revert once named.
+      rendererRecovery: !c.rendererRecovery ? null : (() => {
+        const mode = (s.rendererRecovery || {}).mode || "marker";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ rendererRecovery: { mode:
+          mode === "marker" ? "malformed" : mode === "malformed" ? "retry"
+          : mode === "retry" ? "optional" : mode === "optional" ? "defects" : "marker" } });
+        const COPY = {
+          marker: ["RENDERER START \u00b7 LEFTOVER MARKER REVERTS ONCE",
+            "If the last renderer start died mid-initialisation, its leftover marker reverts the persisted risky backend to the proven one exactly once, and the banner names what changed. The marker is then cleared, so the notice never repeats."],
+          malformed: ["MARKER CHECK \u00b7 MALFORMED NEVER REVERTS",
+            "A garbage or unparseable marker is ignored, never treated as a crash: it cannot trigger recovery, and the chosen backend stays exactly as the user left it."],
+          retry: ["EXPLICIT RETRY \u00b7 ONE FRESH ATTEMPT ARMED",
+            "Choosing the experimental backend again is an explicit act that arms exactly one fresh attempt. The marker is written before initialisation begins, so a startup crash is caught; there is no automatic retry loop."],
+          optional: ["OPTIONAL MATERIAL \u00b7 FAILURE STAYS NON-FATAL",
+            "An optional material or shader failing degrades that material alone while the scene keeps rendering. Cancellation still propagates and is never swallowed or reported as success."],
+          defects: ["RENDERER RECOVERY \u00b7 CRASH LOOPS ARE DEFECTS",
+            "A persisted experimental backend crash-looping every launch, a garbage marker triggering a revert, a notice that repeats, and a marker armed too late to catch the startup crash are defects, not recovery."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One revert, named once; retry explicit and bounded.",
+          aria: "Renderer recovery state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

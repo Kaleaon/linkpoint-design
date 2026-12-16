@@ -631,6 +631,14 @@ export function useAppState() {
       pc.mode === "wired" ? "seam" : pc.mode === "seam" ? "batch"
       : pc.mode === "batch" ? "verdict" : pc.mode === "verdict" ? "defects" : "wired" }));
   }, []);
+  // D738: renderer-recovery sample (mirror 640).
+  // marker / malformed / retry / optional / defects.
+  const [rendererRecovery, setRendererRecovery] = useState({ mode: "marker" });
+  const cycleRendererRecovery = useCallback(() => {
+    setRendererRecovery((rr) => ({ mode:
+      rr.mode === "marker" ? "malformed" : rr.mode === "malformed" ? "retry"
+      : rr.mode === "retry" ? "optional" : rr.mode === "optional" ? "defects" : "marker" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4656,6 +4664,7 @@ export function useAppState() {
       fullSuite,
       narrowPanel,
       panelConsumer,
+      rendererRecovery,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -4962,6 +4971,7 @@ export function useAppState() {
       cycleFullSuite,
       cycleNarrowPanel,
       cyclePanelConsumer,
+      cycleRendererRecovery,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
