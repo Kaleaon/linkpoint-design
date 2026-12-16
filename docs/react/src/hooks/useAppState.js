@@ -703,6 +703,14 @@ export function useAppState() {
       pv.mode === "bridge" ? "presence" : pv.mode === "presence" ? "verbgate"
       : pv.mode === "verbgate" ? "verify" : pv.mode === "verify" ? "defects" : "bridge" }));
   }, []);
+  // D756: held-intent sample (mirror 649).
+  // pending / accepted / drain / terminal / defects.
+  const [heldIntent, setHeldIntent] = useState({ mode: "pending" });
+  const cycleHeldIntent = useCallback(() => {
+    setHeldIntent((hi) => ({ mode:
+      hi.mode === "pending" ? "accepted" : hi.mode === "accepted" ? "drain"
+      : hi.mode === "drain" ? "terminal" : hi.mode === "terminal" ? "defects" : "pending" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4737,6 +4745,7 @@ export function useAppState() {
       liveRecovery,
       capabilityHonesty,
       presenceVerbGate,
+      heldIntent,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5052,6 +5061,7 @@ export function useAppState() {
       cycleLiveRecovery,
       cycleCapabilityHonesty,
       cyclePresenceVerbGate,
+      cycleHeldIntent,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

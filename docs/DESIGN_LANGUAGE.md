@@ -8609,3 +8609,72 @@ flag-blocked — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.73 Held intent — pending is not completed (D756)
+
+Source: mirror cycle 649 — iOS landed
+the recoveryState pin-confirm (pinned
+base predates the contract, probe
+no-ops, shell feed drives, nothing
+fabricated), macOS landed the
+recoveryState adapter (unknown ignored,
+IDLE/RECOVERED only after base-raised,
+exactly-once retry), and Linux landed
+the inventory held-intent consumer
+(auto-retry drains once on recovery,
+mutations await reconfirm, terminal
+never queues); Android Friends
+panel-width was a confirmed-absent
+spec and the Windows
+completion-correlation spec was
+flag-blocked. The readout sits in
+Settings in both renderers, five
+states, cyclable for review. Async
+discipline applied (skill:
+async-patterns — a timeout or an
+acceptance is not a completion, and
+held work is tracked, never
+fire-and-forget).
+
+- **Held, not done.** An action taken
+  while the circuit recovers is held as
+  named intent; its row reads pending
+  and never changes optimistically as
+  if the work already landed.
+- **Accepted is not completed.** The
+  surface stays pending until a
+  correlated confirmation arrives; a
+  matching display name alone never
+  merges a create into another row.
+- **Drain with reconfirmation.** Safe
+  held intent drains exactly once on
+  recovery; mutations wait for the
+  person to reconfirm; unknown phases
+  are ignored, and IDLE/RECOVERED is
+  claimed only after the base raised
+  it.
+- **Terminal never queues.** A terminal
+  rejection is final, named with its
+  reason, and never enters the held
+  queue; the shell invents no timeout
+  to turn silence into a verdict.
+- **Defects, not patterns.** Optimistic
+  row changes, accepted shown as done,
+  name-attributed create merges, and
+  shell-invented timeouts are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells hold
+recovery-time actions as pending
+intent without optimistic row changes,
+keep accepted distinct from completed
+until correlated confirmation, drain
+safe intent exactly once with
+mutations reconfirmed, and never queue
+terminal rejections; re-queue drift.
+Status at D756: iOS/mac/Linux landed,
+Android spec-side, Windows
+flag-blocked — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

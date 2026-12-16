@@ -669,6 +669,21 @@ export default function Settings() {
             "Unknown presence rendered as Offline, an ambiguous timeout auto-resent, a fabricated recovery or friends entry, and withheld friends dropped without a count are defects, not fallbacks."],
         };
 
+  // D756 (mirror 649): held-intent readout — same copy as vanilla.
+  const hiMode = (state.heldIntent || {}).mode || "pending";
+        const HI_COPY = {
+          pending: ["PENDING INTENT \u00b7 HELD, NOT DONE",
+            "An action taken while the circuit is recovering is held as named intent and its row reads pending \u2014 the row never changes optimistically as if the work already landed, and an unknown recovery state is never fabricated to explain it."],
+          accepted: ["ACCEPTED \u00b7 NOT COMPLETED",
+            "A server accepting a request is not the request completing: the surface stays pending until a correlated confirmation arrives, and a matching display name alone never merges a create into someone else\u2019s row."],
+          drain: ["RECOVERY DRAIN \u00b7 RECONFIRM MUTATIONS",
+            "When recovery completes, safe held intent drains exactly once; anything that mutates waits for the person to reconfirm first, unknown recovery phases are ignored, and IDLE or RECOVERED is claimed only after the base raised it."],
+          terminal: ["TERMINAL REJECTION \u00b7 NEVER QUEUED",
+            "A terminal rejection is final and named with its reason \u2014 it never enters the held queue for a later retry, and the shell invents no timeout of its own to turn silence into a verdict."],
+          defects: ["HELD INTENT \u00b7 FOUR DEFECTS NAMED",
+            "An optimistic row change before confirmation, accepted shown as done, a create merged by name alone, and a shell-invented timeout are defects, not recovery."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3052,6 +3067,54 @@ export default function Settings() {
               data-presence-verb-gate-cycle="true"
               aria-label="Show next presence and verb gate state"
               onClick={() => actions.cyclePresenceVerbGate()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D756: held-intent readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              HELD INTENT READOUT
+            </div>
+          </div>
+          <div
+            data-held-intent={hiMode}
+            role="region"
+            aria-label={"Held intent state: " + HI_COPY[hiMode][0] + ". " + HI_COPY[hiMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HI_COPY[hiMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HI_COPY[hiMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pending is a promise to ask again — not a result.
+            </div>
+            <button
+              type="button"
+              data-held-intent-cycle="true"
+              aria-label="Show next held intent state"
+              onClick={() => actions.cycleHeldIntent()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
