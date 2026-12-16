@@ -2,7 +2,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import net from "node:net";
 import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
@@ -164,7 +163,7 @@ async function startServerHarness(rootDirectory, requestedPort = 0) {
 
     let safePath = path
       .normalize(decodeURIComponent(reqUrl))
-      .replace(/^(\.\.[\/\\])+/, "");
+      .replace(/^(\.\.[/\\])+/, "");
     let fullPath = path.join(rootDirectory, safePath);
 
     if (fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory()) {
@@ -226,8 +225,7 @@ function parsePNG(buffer) {
   let offset = 8;
   let width = 0,
     height = 0,
-    colorType = 6,
-    bitDepth = 8;
+    colorType = 6;
   const idatChunks = [];
   while (offset < buffer.length) {
     const length = buffer.readUInt32BE(offset);
@@ -235,7 +233,6 @@ function parsePNG(buffer) {
     if (type === "IHDR") {
       width = buffer.readUInt32BE(offset + 8);
       height = buffer.readUInt32BE(offset + 12);
-      bitDepth = buffer[offset + 16];
       colorType = buffer[offset + 17];
     } else if (type === "IDAT") {
       idatChunks.push(buffer.subarray(offset + 8, offset + 8 + length));
@@ -393,7 +390,6 @@ async function getPlaywrightBrowser() {
     }
   }
   if (!playwright) {
-    const err = new Error("playwright not installed");
     log(
       'Playwright dependency preflight check failed: "playwright" module is not installed.',
       "error"
@@ -1286,6 +1282,18 @@ async function taskPaletteCheck() {
   const getContrastRatio = (hex1, hex2) =>
     !hex1 || !hex2 ? null : ratio(hex1, hex2);
 
+  function hexToRgb(hex) {
+    hex = hex.replace(/^#/, "");
+    if (hex.length === 3)
+      hex = hex
+        .split("")
+        .map((c) => c + c)
+        .join("");
+    if (hex.length === 8) hex = hex.slice(0, 6);
+    const num = parseInt(hex, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
   function rgbToLab(r, g, b) {
     const [R, G, B] = [r, g, b].map((v) => {
       v /= 255;
@@ -1797,7 +1805,6 @@ async function taskA11yAudit() {
             if (el.offsetParent === null) continue; // Skip hidden elements
             auditedNodes++;
 
-            const role = el.getAttribute("role") || el.tagName.toLowerCase();
             const ariaLabel = el.getAttribute("aria-label");
             const ariaLabelledby = el.getAttribute("aria-labelledby");
             const textContent = (el.innerText || el.textContent || "").trim();
