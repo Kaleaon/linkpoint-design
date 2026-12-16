@@ -719,6 +719,14 @@ export function useAppState() {
       sc.mode === "supersede" ? "outcomes" : sc.mode === "outcomes" ? "attach"
       : sc.mode === "attach" ? "named" : sc.mode === "named" ? "defects" : "supersede" }));
   }, []);
+  // D760: retained-gate sample (mirror 651).
+  // retained / handoff / gate / absent / defects.
+  const [retainedGate, setRetainedGate] = useState({ mode: "retained" });
+  const cycleRetainedGate = useCallback(() => {
+    setRetainedGate((rg) => ({ mode:
+      rg.mode === "retained" ? "handoff" : rg.mode === "handoff" ? "gate"
+      : rg.mode === "gate" ? "absent" : rg.mode === "absent" ? "defects" : "retained" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4755,6 +4763,7 @@ export function useAppState() {
       presenceVerbGate,
       heldIntent,
       supersedeConfirm,
+      retainedGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5072,6 +5081,7 @@ export function useAppState() {
       cyclePresenceVerbGate,
       cycleHeldIntent,
       cycleSupersedeConfirm,
+      cycleRetainedGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

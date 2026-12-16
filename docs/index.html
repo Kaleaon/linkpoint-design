@@ -2174,6 +2174,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-supersede-confirm-cycle="true" onClick="{{ c.supersedeConfirm.cycle }}" onKeyDown="{{ c.supersedeConfirm.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next supersede and confirm state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D760: retained-result & archive-gate readout (mirror 651) -->
+                  <sc-if value="{{ c.retainedGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-retained-gate="{{ c.retainedGate.mode }}" role="region" aria-label="{{ c.retainedGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.retainedGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.retainedGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.retainedGate.note }}</div>
+                      <div data-retained-gate-cycle="true" onClick="{{ c.retainedGate.cycle }}" onKeyDown="{{ c.retainedGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next retained result and archive gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5842,6 +5851,9 @@ class Component extends DCLogic {
     // D758: supersede-confirm sample (mirror 650).
     // Modes: supersede / outcomes / attach / named / defects.
     supersedeConfirm: { mode: "supersede" },
+    // D760: retained-gate sample (mirror 651).
+    // Modes: retained / handoff / gate / absent / defects.
+    retainedGate: { mode: "retained" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9189,6 +9201,7 @@ class Component extends DCLogic {
         { icon: "user-check", title: "Presence & verb gate", right: "unknown, never offline", body: "Presence nobody measured reads Unknown, nameless friends are withheld and counted, and a non-idempotent verb that times out waits for reconfirmation instead of auto-resending.", presenceVerbGate: true },
         { icon: "hourglass", title: "Held intent", right: "pending, not done", body: "An action taken while the circuit recovers is held as pending intent, accepted is never shown as completed, and mutations wait for reconfirmation when the queue drains.", heldIntent: true },
         { icon: "layers", title: "Supersede & confirm", right: "newest intent wins", body: "A newer held action replaces its stale twin for the same verb and target, confirm outcomes are typed \u2014 dispatched, kept, dropped, not-found \u2014 and a disconnected attach invents no session.", supersedeConfirm: true },
+        { icon: "folder-archive", title: "Retained result & archive gate", right: "kept once, judged first", body: "A connect success is retained once for its own account and claims no live session, an untrusted archive is judged before a byte reaches disk, and an absent capability never reads healthy.", retainedGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10586,6 +10599,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Newest intent wins \u2014 and it says what it is.",
           aria: "Supersede and confirm state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D760 (mirror 651): retained-gate wiring.
+      retainedGate: !c.retainedGate ? null : (() => {
+        const mode = (s.retainedGate || {}).mode || "retained";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ retainedGate: { mode:
+          mode === "retained" ? "handoff" : mode === "handoff" ? "gate"
+          : mode === "gate" ? "absent" : mode === "absent" ? "defects" : "retained" } });
+        const COPY = {
+          retained: ["RETAINED RESULT \u00b7 SUCCESS ONLY, ACCOUNT-KEYED",
+            "A connect success is retained once, keyed to its account, for the next surface to claim \u2014 a later failure never overwrites it, disconnect clears it, and retaining it claims no live session."],
+          handoff: ["HAND-OFF \u00b7 ONE-SHOT, SAME ACCOUNT ONLY",
+            "The retained result is handed off exactly once and only to the account that earned it; another account sees no result, not someone else's success dressed as its own."],
+          gate: ["ARCHIVE GATE \u00b7 VERDICT BEFORE DISK",
+            "An untrusted base tarball is judged before anything is extracted: only the canonical pair is admitted, and traversal, link, setuid, bomb and checksum checks all return a verdict before a byte reaches disk."],
+          absent: ["ABSENT CAPABILITY \u00b7 NEVER READS HEALTHY",
+            "A capability that is not present is shown as absent \u2014 never as IDLE, ready, or healthy \u2014 so a missing export cannot masquerade as a working one."],
+          defects: ["RETAINED RESULT & ARCHIVE GATE \u00b7 FOUR DEFECTS NAMED",
+            "A failure overwriting a retained success, a result handed across accounts, extracting before validating, and absent rendered as IDLE are defects, not lifecycle."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Kept once, judged first, absent stays absent.",
+          aria: "Retained result and archive gate state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

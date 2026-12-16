@@ -699,6 +699,21 @@ export default function Settings() {
             "A stale held twin dispatching twice, a capability-lost confirm looping held forever, and a blind confirm that names neither verb nor target are defects, not lifecycle."],
         };
 
+  // D760 (mirror 651): retained-gate readout — same copy as vanilla.
+  const rgMode = (state.retainedGate || {}).mode || "retained";
+        const RG_COPY = {
+          retained: ["RETAINED RESULT \u00b7 SUCCESS ONLY, ACCOUNT-KEYED",
+            "A connect success is retained once, keyed to its account, for the next surface to claim \u2014 a later failure never overwrites it, disconnect clears it, and retaining it claims no live session."],
+          handoff: ["HAND-OFF \u00b7 ONE-SHOT, SAME ACCOUNT ONLY",
+            "The retained result is handed off exactly once and only to the account that earned it; another account sees no result, not someone else's success dressed as its own."],
+          gate: ["ARCHIVE GATE \u00b7 VERDICT BEFORE DISK",
+            "An untrusted base tarball is judged before anything is extracted: only the canonical pair is admitted, and traversal, link, setuid, bomb and checksum checks all return a verdict before a byte reaches disk."],
+          absent: ["ABSENT CAPABILITY \u00b7 NEVER READS HEALTHY",
+            "A capability that is not present is shown as absent \u2014 never as IDLE, ready, or healthy \u2014 so a missing export cannot masquerade as a working one."],
+          defects: ["RETAINED RESULT & ARCHIVE GATE \u00b7 FOUR DEFECTS NAMED",
+            "A failure overwriting a retained success, a result handed across accounts, extracting before validating, and absent rendered as IDLE are defects, not lifecycle."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3178,6 +3193,54 @@ export default function Settings() {
               data-supersede-confirm-cycle="true"
               aria-label="Show next supersede and confirm state"
               onClick={() => actions.cycleSupersedeConfirm()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D760: retained-gate readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RETAINED RESULT & ARCHIVE GATE READOUT
+            </div>
+          </div>
+          <div
+            data-retained-gate={rgMode}
+            role="region"
+            aria-label={"Retained result and archive gate state: " + RG_COPY[rgMode][0] + ". " + RG_COPY[rgMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RG_COPY[rgMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RG_COPY[rgMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Kept once, judged first, absent stays absent.
+            </div>
+            <button
+              type="button"
+              data-retained-gate-cycle="true"
+              aria-label="Show next retained result and archive gate state"
+              onClick={() => actions.cycleRetainedGate()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

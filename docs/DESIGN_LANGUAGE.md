@@ -8739,3 +8739,66 @@ flag-blocked — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.75 Retained result & archive gate — kept once, judged first (D760)
+
+Source: mirror cycle 651 — macOS landed
+connect-result retention (success-only,
+account-keyed, one-shot, cleared on
+disconnect, no live session claimed),
+Linux landed the base-tarball
+pre-extraction gate (canonical pair;
+traversal, link, setuid, bomb and
+checksum verdicts before disk), iOS's
+SwiftLint-strict first success and the
+origin SwiftFormat fix were build-side,
+Android's #852 work was a re-anchor,
+and the Windows optional-export probing
+spec was flag-blocked. The readout sits
+in Settings in both renderers, five
+states, cyclable for review. State
+discipline applied (skill:
+dp-state-designer — name the states and
+transitions exactly; its dynamic-
+programming machinery set aside).
+
+- **Success-only retention.** A connect
+  success is retained once, keyed to
+  its account; a later failure never
+  overwrites it, disconnect clears it,
+  and retaining it claims no live
+  session.
+- **One-shot, same-account hand-off.**
+  The retained result is claimed
+  exactly once and only by the account
+  that earned it; another account sees
+  no result.
+- **Verdict before disk.** An untrusted
+  archive is judged before extraction:
+  only the canonical pair is admitted,
+  and traversal, link, setuid, bomb
+  and checksum checks return their
+  verdicts before a byte reaches disk.
+- **Absent never reads healthy.** A
+  capability that is not present shows
+  as absent — never IDLE, ready, or
+  healthy.
+- **Defects, not patterns.** A failure
+  overwriting a retained success, a
+  cross-account hand-off,
+  extract-then-validate, and
+  absent-as-IDLE are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells retain
+connect success only, account-keyed
+and one-shot, clear it on disconnect,
+gate untrusted archives before disk,
+and never render an absent capability
+healthy; re-queue drift. Status at
+D760: mac/Linux landed, iOS build-side,
+Android re-anchor, Windows
+flag-blocked — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
