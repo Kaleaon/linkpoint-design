@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
@@ -424,7 +424,14 @@ export default function Chat() {
       : curTab === "GROUP"
         ? (source.find((m) => !m.me && !m.sys) || {}).sender || "Marlowe Quill"
         : "Nyx Vaher";
-  const messages = source.concat(state.chatSent?.[channelKey] || []);
+  const sentMessages = state.chatSent?.[channelKey];
+  const parsedMessages = useMemo(() => {
+    const allMessages = sentMessages ? source.concat(sentMessages) : source;
+    return allMessages.map((m) => ({
+      msg: m,
+      slurlData: m.isLure ? null : parseSlurl(m.text, m.linkUrl, m.linkTitle),
+    }));
+  }, [source, sentMessages]);
 
   // Plain Enter sends, like the mockup's composeKeyDown (index.html:3583);
   // whitespace-only or bare channel prefixes stay in the box.
@@ -637,7 +644,7 @@ export default function Chat() {
             gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
             style={{ background: bleed ? V.bg : undefined }}
           >
-            {messages.map((m, i) => {
+            {parsedMessages.map(({ msg: m, slurlData }, i) => {
               const acc = m.sys ? V.info : m.me ? V.pri : V.sec2;
               const align = bleed
                 ? { display: "flex", width: "100%" }
@@ -692,8 +699,6 @@ export default function Chat() {
                         ? { color: V.onpriC }
                         : null),
                   };
-
-              const slurlData = parseSlurl(m.text, m.linkUrl, m.linkTitle);
 
               return (
                 <div key={i} style={align}>

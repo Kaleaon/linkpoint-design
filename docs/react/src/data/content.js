@@ -71,47 +71,101 @@ export const REGION_META = {
   },
 };
 
+export const SLURL_REGEX =
+  /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
+
+function normalizeRegionKey(value) {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function normalizeRegionKeyLoose(value) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export const REGION_META_INDEX = (() => {
+  const index = new Map();
+  const addKey = (rawKey, meta) => {
+    if (!rawKey) return;
+    const exact = normalizeRegionKey(rawKey);
+    if (exact && !index.has(exact)) {
+      index.set(exact, meta);
+    }
+    const loose = normalizeRegionKeyLoose(rawKey);
+    if (loose && !index.has(loose)) {
+      index.set(loose, meta);
+    }
+  };
+
+  for (const [key, meta] of Object.entries(REGION_META)) {
+    addKey(key, meta);
+  }
+  for (const meta of Object.values(REGION_META)) {
+    addKey(meta.name, meta);
+  }
+  return index;
+})();
+
+function lookupRegionMeta(regKey) {
+  if (!regKey) return undefined;
+
+  const exact = normalizeRegionKey(regKey);
+  const directHit =
+    REGION_META_INDEX.get(exact) ||
+    REGION_META_INDEX.get(normalizeRegionKeyLoose(regKey));
+  if (directHit) return directHit;
+
+  if (/[—–-]/.test(regKey)) {
+    const parts = regKey.split(/[—–-]+/);
+    for (const part of parts) {
+      const partExact = normalizeRegionKey(part);
+      if (!partExact) continue;
+      const hit =
+        REGION_META_INDEX.get(partExact) ||
+        REGION_META_INDEX.get(normalizeRegionKeyLoose(part));
+      if (hit) return hit;
+    }
+  }
+
+  return undefined;
+}
+
+function decodeSlurlRegion(rawSegment) {
+  try {
+    return decodeURIComponent(rawSegment).replace(/\+/g, " ");
+  } catch {
+    return rawSegment.replace(/\+/g, " ");
+  }
+}
+
 export function parseSlurl(text, explicitUrl, explicitTitle) {
   let url = explicitUrl || "";
   let title = explicitTitle || "";
   let extractedUrl = null;
+  let match = null;
 
-  if (!url && text) {
-    const slurlRegex =
-      /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
-    const match = text.match(slurlRegex);
-    if (match) {
-      extractedUrl = match[0];
-      const regRaw = decodeURIComponent(match[1]).replace(/\+/g, " ");
-      const x = match[2] || "128";
-      const y = match[3] || "128";
-      const z = match[4] || "20";
-      url = match[0];
-      title = regRaw;
-      var parsedCoords = `<${x}, ${y}, ${z}>`;
+  if (!url) {
+    if (!text) return null;
+    match = SLURL_REGEX.exec(text);
+    if (!match) return null;
+    extractedUrl = match[0];
+    url = match[0];
+    if (!title) {
+      title = decodeSlurlRegion(match[1]);
     }
+  } else {
+    match = SLURL_REGEX.exec(url);
   }
 
-  if (!url) return null;
+  const regKey =
+    title || (match ? decodeSlurlRegion(match[1]) : "Unknown Region");
+  const coords = match
+    ? `<${match[2] || "128"}, ${match[3] || "128"}, ${match[4] || "20"}>`
+    : "<128, 128, 26>";
 
-  const slurlRegex =
-    /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
-  const match = url.match(slurlRegex);
-  let regKey =
-    title ||
-    (match
-      ? decodeURIComponent(match[1]).replace(/\+/g, " ")
-      : "Unknown Region");
-  let coords =
-    parsedCoords ||
-    (match
-      ? `<${match[2] || 128}, ${match[3] || 128}, ${match[4] || 20}>`
-      : "<128, 128, 26>");
-
-  const known =
-    REGION_META[regKey] ||
-    REGION_META[regKey.split("—")[0].trim()] ||
-    REGION_META[Object.keys(REGION_META).find((k) => regKey.includes(k))];
+  const known = lookupRegionMeta(regKey);
 
   return {
     url,
