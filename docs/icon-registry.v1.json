@@ -572,6 +572,44 @@
       "androidDrawable": null
     },
     {
+      "key": "action.code_script",
+      "lucide": "code",
+      "lucideComponent": "Code",
+      "semanticRole": "action",
+      "usage": "data",
+      "description": "LSL script editor and source code inspection",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Code",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "world.compass",
+      "lucide": "compass",
+      "lucideComponent": "Compass",
+      "semanticRole": "world",
+      "usage": "data",
+      "description": "World exploration, destination guide, and orientation",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Explore",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
       "key": "action.copy",
       "lucide": "copy",
       "lucideComponent": "Copy",
@@ -2263,6 +2301,25 @@
       "androidDrawable": null
     },
     {
+      "key": "inventory.shopping_bag",
+      "lucide": "shopping-bag",
+      "lucideComponent": "ShoppingBag",
+      "semanticRole": "inventory",
+      "usage": "data",
+      "description": "Marketplace purchase and commerce confirmation",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "ShoppingBag",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
       "key": "world.destination_guide",
       "lucide": "signpost",
       "lucideComponent": "Signpost",
@@ -2277,6 +2334,25 @@
       "androidMaterial": {
         "family": "Filled",
         "name": "Signpost",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "system.sliders_horizontal",
+      "lucide": "sliders-horizontal",
+      "lucideComponent": "SlidersHorizontal",
+      "semanticRole": "system",
+      "usage": "data",
+      "description": "Horizontal slider controls and world HUD tuning",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Tune",
         "autoMirrored": false
       },
       "androidDrawable": null
@@ -2353,6 +2429,25 @@
       "androidMaterial": {
         "family": "Filled",
         "name": "WbSunny",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "inventory.tag",
+      "lucide": "tag",
+      "lucideComponent": "Tag",
+      "semanticRole": "inventory",
+      "usage": "data",
+      "description": "Price tag, object listing, or item classification",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "LocalOffer",
         "autoMirrored": false
       },
       "androidDrawable": null

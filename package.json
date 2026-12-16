@@ -14,6 +14,8 @@
     "test:parity": "node tools/ci-runner.mjs --parity",
     "sync:themes": "node scripts/sync-community-themes.mjs",
     "check:parity": "node scripts/sync-community-themes.mjs --check",
+    "check:catalog": "node scripts/validate-screen-catalog.mjs",
+    "test:catalog": "node --test scripts/validate-screen-catalog.test.mjs",
     "test:layouts": "node --test tools/validate-layouts.test.mjs",
     "test:contracts": "node --test tools/contracts-validator.test.mjs",
     "validate:contracts": "node tools/contracts-validator.mjs",

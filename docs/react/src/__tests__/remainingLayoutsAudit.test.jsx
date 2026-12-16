@@ -26,6 +26,13 @@ const REMAINING_LAYOUTS = [
   "swiss",
   "brutalist",
   "skeuomorph",
+  "polished",
+  "orbital",
+  "compact",
+  "stargate",
+  "winamp",
+  "psp_xmb",
+  "mac_aqua",
 ];
 
 const EXCLUDED_JSON_FILES = new Set([
@@ -39,6 +46,8 @@ const EXCLUDED_JSON_FILES = new Set([
   "retro-os.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "screen-catalog.json",
+  "navigation-taxonomy.v1.json",
 ]);
 
 const EXCLUDED_PALETTE_KEYS = new Set([
@@ -102,6 +111,13 @@ describe("Remaining Layout Variations & Cross-Cutting Standards Audit", () => {
       "swiss.js",
       "brutalist.js",
       "skeuomorph.js",
+      "polished.js",
+      "orbital.js",
+      "compact.js",
+      "stargate.js",
+      "winamp.js",
+      "psp_xmb.js",
+      "mac_aqua.js",
     ]) {
       vm.runInNewContext(
         fs.readFileSync(path.join(DOCS_DIR, file), "utf8"),

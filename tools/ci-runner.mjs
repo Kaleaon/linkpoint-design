@@ -15,6 +15,9 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "layout-variations.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "screen-catalog.json",
+  "screen-catalog.schema.json",
+  "navigation-taxonomy.v1.json",
 ]);
 
 const __filename = fileURLToPath(import.meta.url);

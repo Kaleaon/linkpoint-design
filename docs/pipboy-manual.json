@@ -1,0 +1,91 @@
+{
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "metadata": {
+    "id": "pipboy-manual",
+    "name": "Pip-Boy Field Manual",
+    "description": "vintage technical blueprint cream with forest phosphor ink",
+    "author": "Ktheme",
+    "version": "1.0.0",
+    "tags": ["daylight", "light", "pipboy", "manual", "retro"],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z"
+  },
+  "darkMode": false,
+  "colorScheme": {
+    "error": "#B81D24",
+    "onError": "#FFFFFF",
+    "errorContainer": "#F2D6D8",
+    "onErrorContainer": "#410002",
+    "primary": "#166B3B",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#C5E8D2",
+    "onPrimaryContainer": "#102B1B",
+    "secondary": "#1F688A",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#CEDEE5",
+    "onSecondaryContainer": "#1B2B20",
+    "tertiary": "#8A5A12",
+    "onTertiary": "#FFFFFF",
+    "tertiaryContainer": "#E5DBCB",
+    "onTertiaryContainer": "#1B2B20",
+    "background": "#F5F2E6",
+    "onBackground": "#1B2B20",
+    "surface": "#FCFBF5",
+    "onSurface": "#1B2B20",
+    "surfaceVariant": "#E6E2CE",
+    "onSurfaceVariant": "#44594B",
+    "outline": "#797D6A",
+    "outlineVariant": "#B8B39C",
+    "scrim": "#000000",
+    "inverseSurface": "#18271D",
+    "inverseOnSurface": "#FCFBF5",
+    "inversePrimary": "#327D53"
+  },
+  "effects": {
+    "shadows": {
+      "enabled": true,
+      "elevation": 4,
+      "blur": 10,
+      "color": "#00000029"
+    }
+  },
+  "adaptation": {
+    "desktopAdaptation": {
+      "windowChrome": {
+        "titleBarHeight": 28,
+        "headerStyle": "standard",
+        "cornerStyle": "rounded",
+        "panelRadius": 10,
+        "controlRadius": 8,
+        "borderWidth": 1,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.35)"
+      },
+      "menuBar": {
+        "height": 28,
+        "fontSize": 11,
+        "letterSpacing": "0.06em",
+        "textTransform": "uppercase",
+        "dropdownRadius": 10,
+        "dropdownShadow": "0 10px 24px rgba(0, 0, 0, 0.3)"
+      },
+      "taskbar": {
+        "height": 40,
+        "buttonRadius": 8,
+        "dockAlignment": "left",
+        "quickChatBorderRadius": 8
+      },
+      "cameraHud": {
+        "panelRadius": 10,
+        "buttonRadius": 8,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.25)"
+      },
+      "sweep": {
+        "elbowWidth": 30,
+        "titleCapRadius": "10px",
+        "accentBand": "primary",
+        "showElbowBar": false
+      }
+    }
+  },
+  "schemaVersion": 2
+}

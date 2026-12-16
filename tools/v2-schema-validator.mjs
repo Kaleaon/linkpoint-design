@@ -357,6 +357,9 @@ export async function validateV2Contracts(repoRoot) {
     "icon-registry-schema.v1.json",
     "skin-contracts.v1.json",
     "skin-contracts-schema.v1.json",
+    "screen-catalog.json",
+    "screen-catalog.schema.json",
+    "navigation-taxonomy.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)
@@ -368,9 +371,9 @@ export async function validateV2Contracts(repoRoot) {
     )
     .sort();
 
-  if (paletteFiles.length !== 45) {
+  if (paletteFiles.length !== 64) {
     errors.push(
-      `docs/: expected 45 palette JSON files, found ${paletteFiles.length}`
+      `docs/: expected 64 palette JSON files, found ${paletteFiles.length}`
     );
   }
 
@@ -412,9 +415,9 @@ export async function validateV2Contracts(repoRoot) {
   const { layouts: vanillaLayouts, files: vanillaFiles } =
     loadVanillaLayouts(docsDir);
 
-  if (vanillaFiles.length !== 14) {
+  if (vanillaFiles.length !== 21) {
     errors.push(
-      `docs/*.js: expected 14 vanilla layout files, found ${vanillaFiles.length}`
+      `docs/*.js: expected 21 vanilla layout files, found ${vanillaFiles.length}`
     );
   }
 

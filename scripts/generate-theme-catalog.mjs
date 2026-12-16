@@ -33,6 +33,9 @@ const NON_PALETTE_JSONS = new Set([
   "icon-registry-schema.v1.json",
   "skin-contracts.v1.json",
   "skin-contracts-schema.v1.json",
+  "screen-catalog.json",
+  "screen-catalog.schema.json",
+  "navigation-taxonomy.v1.json",
 ]);
 
 const REQUIRED_COLOR_ROLES = [

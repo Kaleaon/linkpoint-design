@@ -54,6 +54,11 @@ jobs:
       - name: Run Theme & Layout Parity Check
         run: node tools/ci-runner.mjs --parity
 
+      - name: Run Screen Catalog & Navigation Taxonomy Parity Check
+        run: |
+          npm run check:catalog
+          npm run test:catalog
+
       - name: Build React Application
         run: npm run build
 
