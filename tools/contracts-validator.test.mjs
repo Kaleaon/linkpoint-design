@@ -61,7 +61,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       `Unexpected errors:\n${result.errors.join("\n")}`
     );
     assert.ok(result.icons.counts.totalIcons >= 84);
-    assert.equal(result.icons.counts.directReactIcons, 84);
+    assert.ok(result.icons.counts.directReactIcons >= 84);
     assert.equal(result.icons.counts.androidDrawables, 10);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);

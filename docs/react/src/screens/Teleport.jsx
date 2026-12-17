@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
+import {
+  LANDMARKS_DATA,
+  checkRegionHealth,
+  parseSlurl,
+} from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -10,11 +15,6 @@ import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
 import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
-import {
-  LANDMARKS_DATA,
-  checkRegionHealth,
-  parseSlurl,
-} from "../data/content.js";
 
 const TELEPORT_HISTORY = [
   {

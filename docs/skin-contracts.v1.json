@@ -241,7 +241,7 @@
     {
       "name": "PIP_BOY",
       "surfaceTreatment": "STANDARD",
-      "webCardLook": "box",
+      "webCardLook": "crt",
       "requiresExplicitControlBranch": true,
       "description": "Phosphor-monochrome Pip-Boy wrist console navigation chrome."
     },
@@ -440,6 +440,7 @@
       "name": "STANDARD",
       "webCardLooks": [
         "box",
+        "crt",
         "flat",
         "rule",
         "quiet",

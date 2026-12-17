@@ -2831,6 +2831,291 @@
         "autoMirrored": false
       },
       "androidDrawable": null
+    },
+    {
+      "key": "action.more_vertical",
+      "lucide": "more-vertical",
+      "lucideComponent": "MoreVertical",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Vertical overflow menu trigger",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "MoreVert",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.build_tools",
+      "lucide": "wrench",
+      "lucideComponent": "Wrench",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "World build and object editing tools",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Build",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.move_object",
+      "lucide": "move",
+      "lucideComponent": "Move",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Move or reposition HUD and world elements",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "OpenWith",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.unlink",
+      "lucide": "unlink",
+      "lucideComponent": "Unlink",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Unlink or detach object or connection",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "LinkOff",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "inventory.folder_create",
+      "lucide": "folder-plus",
+      "lucideComponent": "FolderPlus",
+      "semanticRole": "inventory",
+      "usage": "direct",
+      "description": "Create a new inventory folder",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "CreateNewFolder",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "system.wallet",
+      "lucide": "wallet",
+      "lucideComponent": "Wallet",
+      "semanticRole": "system",
+      "usage": "direct",
+      "description": "Linden Dollar wallet balance and top-up",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "AccountBalanceWallet",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "world.navigation",
+      "lucide": "navigation",
+      "lucideComponent": "Navigation",
+      "semanticRole": "world",
+      "usage": "direct",
+      "description": "Heading and directional world navigation",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Navigation",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.scroll_freeze",
+      "lucide": "snowflake",
+      "lucideComponent": "Snowflake",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Freeze or pause live log auto-scroll",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "AcUnit",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "comms.attach",
+      "lucide": "paperclip",
+      "lucideComponent": "Paperclip",
+      "semanticRole": "communication",
+      "usage": "direct",
+      "description": "Attach an inventory item or landmark to a message",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "AttachFile",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.undo",
+      "lucide": "undo-2",
+      "lucideComponent": "Undo2",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Undo or revert recent action",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": true
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Undo",
+        "autoMirrored": true
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.block_ban",
+      "lucide": "ban",
+      "lucideComponent": "Ban",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Block or ban a resident or object",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Block",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "system.accessibility",
+      "lucide": "accessibility",
+      "lucideComponent": "Accessibility",
+      "semanticRole": "system",
+      "usage": "direct",
+      "description": "Accessibility settings and contrast controls",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "AccessibilityNew",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "system.sliders",
+      "lucide": "sliders",
+      "lucideComponent": "Sliders",
+      "semanticRole": "system",
+      "usage": "direct",
+      "description": "Fine-grained configuration sliders and tuning",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Tune",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "system.metrics_chart",
+      "lucide": "bar-chart-2",
+      "lucideComponent": "BarChart2",
+      "semanticRole": "system",
+      "usage": "direct",
+      "description": "Performance metrics and telemetry bar chart",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "BarChart",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.share",
+      "lucide": "share-2",
+      "lucideComponent": "Share2",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Share a profile, landmark, or SLURL",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Share",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
     }
   ],
   "androidSystemDrawables": [

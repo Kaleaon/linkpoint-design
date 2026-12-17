@@ -38,6 +38,11 @@ export const TABS_NAV_IDS = [...NAVIGATION_TAXONOMY.compactTabIds];
 export const IM_CHIPS = ["Nyx Vaher", "Kit Sandalwood", "Sable Ashgrove"];
 export const GROUP_CHIPS = ["Bay City Builders", "Ruthless Roofers"];
 
+export const DEFAULT_HOME_REGION = {
+  name: "Da Boom",
+  coords: "<128, 128, 26>",
+};
+
 export const LANDMARKS_DATA = [
   {
     id: "lm-home",
@@ -100,11 +105,6 @@ export const LANDMARKS_DATA = [
     pinned: false,
   },
 ];
-
-export const DEFAULT_HOME_REGION = {
-  name: "Da Boom",
-  coords: "<128, 128, 26>",
-};
 
 export const REGION_META = {
   Hollywood: {

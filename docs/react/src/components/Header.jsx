@@ -215,7 +215,9 @@ function HeaderActionSlots({
   const headerIcons = getHeaderIcons(scr, actions);
   const audioMuted = Boolean(state?.toggles?.audioMuted);
   const voiceOn = state?.toggles?.voice !== false;
-  const balanceText = `L$ ${Number(state?.lindenBalance ?? 0).toLocaleString()}`;
+  const balanceText = `L$ ${Number(
+    state?.lindenBalance ?? 0
+  ).toLocaleString()}`;
 
   const radius =
     isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
@@ -765,6 +767,20 @@ export default function Header({
       </>
     );
   }
+  if (headLook === "titlebar") {
+    return (
+      <>
+        <TitlebarHead
+          title={title}
+          subtitle={subtitle}
+          scr={scr}
+          subScreenBack={subScreenBack}
+          collapseSecondary={collapseSecondary}
+        />
+        <FavoritesBar headLook="titlebar" />
+      </>
+    );
+  }
   return (
     <>
       <StackHead
@@ -786,7 +802,7 @@ export function FavoritesBar({
 }) {
   const { state, actions } = useApp();
   const { V, t } = useTheme();
-  const isRetroOs = state?.layout === "retro_os";
+  const isTitlebarHead = headLook === "titlebar";
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
   const sourceLandmarks = Array.isArray(landmarksProp)
@@ -807,7 +823,7 @@ export function FavoritesBar({
     }
   };
 
-  const containerPadding = isRetroOs
+  const containerPadding = isTitlebarHead
     ? "2px 8px 6px"
     : headLook === "pivot"
       ? "0 16px 10px 24px"
@@ -817,7 +833,7 @@ export function FavoritesBar({
           ? "0 12px 8px"
           : "0 16px 8px";
 
-  const chipRadius = isRetroOs
+  const chipRadius = isTitlebarHead
     ? "0px"
     : headLook === "sweep"
       ? "999px"
@@ -853,7 +869,7 @@ export function FavoritesBar({
             onClick={() => handleTeleport(lm)}
             label={`Teleport to ${lm.name}`}
             title={tooltip}
-            className={isRetroOs ? "retro-bevel-btn" : ""}
+            className={isTitlebarHead ? "retro-bevel-btn" : ""}
             style={{
               flex: "0 0 auto",
               display: "inline-flex",
@@ -869,10 +885,12 @@ export function FavoritesBar({
                   ? V.surf2 || V.surf || "transparent"
                   : V.surf || "transparent",
               color: V.ink,
-              border: isRetroOs ? undefined : "1px solid " + (V.outv || V.ink2),
+              border: isTitlebarHead
+                ? undefined
+                : "1px solid " + (V.outv || V.ink2),
               cursor: "pointer",
               overflow: "hidden",
-              ...(isRetroOs ? retroBevelRaised() : null),
+              ...(isTitlebarHead ? retroBevelRaised() : null),
             }}
           >
             <Icon
@@ -905,95 +923,105 @@ export function FavoritesBar({
   );
 }
 
-function StackHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
+function TitlebarHead({
+  title,
+  subtitle,
+  scr,
+  subScreenBack,
+  collapseSecondary,
+}) {
   const { V, t } = useTheme();
   const { state, actions } = useApp();
-  const isRetroOs = state.layout === "retro_os";
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
-  if (isRetroOs) {
-    return (
+  return (
+    <div
+      style={{
+        flex: "none",
+        margin: "6px 8px 4px",
+        background: V.surf,
+        ...retroBevelRaised(),
+      }}
+    >
       <div
+        data-testid="retro-os-titlebar"
         style={{
-          flex: "none",
-          margin: "6px 8px 4px",
-          background: V.surf,
-          ...retroBevelRaised(),
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          minHeight: "44px",
+          padding: "4px 6px 4px 10px",
+          background: V.pri,
+          color: V.onpri,
         }}
       >
-        <div
-          data-testid="retro-os-titlebar"
+        <SubScreenBackLeading
+          subScreenBack={subScreenBack}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          variant="retro"
+        />
+        <Heading
+          level={1}
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            minHeight: "44px",
-            padding: "4px 6px 4px 10px",
-            background: V.pri,
+            flex: 1,
+            minWidth: 0,
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-base, 15px)",
+              lineHeight: "1.15",
+              family: t.dfont,
+            }),
+            letterSpacing: V.tls,
             color: V.onpri,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
-          <SubScreenBackLeading
-            subScreenBack={subScreenBack}
-            V={V}
-            t={t}
-            targetMin={targetMin}
-            variant="retro"
-          />
-          <Heading
-            level={1}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-base, 15px)",
-                lineHeight: "1.15",
-                family: t.dfont,
-              }),
-              letterSpacing: V.tls,
-              color: V.onpri,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {title}
-          </Heading>
-          <HeaderActionSlots
-            scr={scr}
-            state={state}
-            actions={actions}
-            V={V}
-            t={t}
-            targetMin={targetMin}
-            openThemeStudio={openThemeStudio}
-            collapseSecondary={collapseSecondary}
-            variant="retro"
-          />
-        </div>
-        {subtitle ? (
-          <div
-            style={{
-              padding: "5px 10px",
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.35",
-                family: t.font,
-              }),
-              color: V.ink2,
-              background: V.surf2,
-              borderTop: "1px solid " + V.outv,
-            }}
-          >
-            {subtitle}
-          </div>
-        ) : null}
+          {title}
+        </Heading>
+        <HeaderActionSlots
+          scr={scr}
+          state={state}
+          actions={actions}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          openThemeStudio={openThemeStudio}
+          collapseSecondary={collapseSecondary}
+          variant="retro"
+        />
       </div>
-    );
-  }
+      {subtitle ? (
+        <div
+          style={{
+            padding: "5px 10px",
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.35",
+              family: t.font,
+            }),
+            color: V.ink2,
+            background: V.surf2,
+            borderTop: "1px solid " + V.outv,
+          }}
+        >
+          {subtitle}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function StackHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
+  const { V, t } = useTheme();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
 
   return (
     <div

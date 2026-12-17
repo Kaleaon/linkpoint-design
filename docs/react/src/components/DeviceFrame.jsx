@@ -18,12 +18,12 @@ import { ShellContext } from "../context/ShellContext.jsx";
 // in docs/index.html; this root deliberately fills its host viewport.
 export default function DeviceFrame() {
   const { state } = useApp();
-  const { V, t, isFloat, isConsole } = useTheme();
+  const { V, t, LK, isFloat, isConsole } = useTheme();
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
   const shellValue = useMemo(() => ({ openThemeStudio }), [openThemeStudio]);
 
-  const isPipboy = state.layout === "pipboy";
+  const isCrt = LK?.card === "crt";
   const frameStyle = {
     position: "relative",
     overflow: "hidden",
@@ -34,7 +34,7 @@ export default function DeviceFrame() {
     flexDirection: "column",
     width: "100%",
     height: "100%",
-    ...(isPipboy
+    ...(isCrt
       ? {
           border: "2px solid " + V.outv,
           borderRadius: V.rp || "2px",
@@ -55,7 +55,13 @@ export default function DeviceFrame() {
 
   return (
     <ShellContext.Provider value={shellValue}>
-      <div className="device-frame" id="app-root" data-layout={state.layout}>
+      <div
+        className="device-frame"
+        id="app-root"
+        data-layout={state.layout}
+        data-card-look={LK?.card}
+        data-head-look={LK?.head}
+      >
         <SkipLink />
         <div style={frameStyle}>
           <MenuBar />
@@ -76,10 +82,10 @@ export default function DeviceFrame() {
             open={themeStudioOpen}
             onClose={() => setThemeStudioOpen(false)}
           />
-          {isPipboy ? (
-            // Subtle CRT screen treatment for the Pip-Boy layout: tuned 8%
-            // scanlines and soft edge vignette preserve >=4.5:1 text contrast
-            // across the viewport while maintaining recessed CRT depth.
+          {isCrt ? (
+            // Subtle CRT screen treatment: tuned 8% scanlines and soft edge
+            // vignette preserve >=4.5:1 text contrast across the viewport while
+            // maintaining recessed CRT depth.
             <div
               aria-hidden="true"
               data-testid="pipboy-crt-overlay"

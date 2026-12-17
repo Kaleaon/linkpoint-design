@@ -143,14 +143,21 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
   });
 
   describe("Pip-Boy layout requirements", () => {
-    it("enforces 2px corner radius and monospaced typography across layouts.js and JSON presets", () => {
+    it("enforces 2px corner radius, crt cardLook, and monospaced typography across layouts.js and JSON presets", () => {
       const pip = LAYOUTS.pipboy;
       expect(pip.s.rs).toBe("2px");
       expect(pip.s.rl).toBe("2px");
       expect(pip.s.rp).toBe("2px");
       expect(pip.s.navr).toBe("2px");
+      expect(pip.look.card).toBe("crt");
+      expect(pip.look.head).toBe("stack");
       expect(pip.font).toContain("monospace");
       expect(pip.dfont).toContain("monospace");
+
+      const variations = readJson("layout-variations.json");
+      const pipEntry = variations.layouts.find((l) => l.id === "pipboy");
+      expect(pipEntry.cardLook).toBe("crt");
+      expect(pipEntry.headLook).toBe("stack");
 
       for (const file of ["pipboy.json", "pipboy-amber.json"]) {
         const json = readJson(file);
@@ -203,6 +210,9 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       const overlay = screen.getByTestId("pipboy-crt-overlay");
       expect(overlay.style.backgroundImage).toContain("rgba(0, 0, 0, 0.08)");
       expect(overlay.style.pointerEvents).toBe("none");
+      const appRoot = document.getElementById("app-root");
+      expect(appRoot.getAttribute("data-card-look")).toBe("crt");
+      expect(appRoot.getAttribute("data-head-look")).toBe("stack");
 
       const tabs = screen.getAllByRole("tab");
       const activeTab = tabs.find(
@@ -223,9 +233,13 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       expect(retroEntry).toBeDefined();
       expect(retroEntry.cornerProfile).toBe("SHARP");
       expect(retroEntry.navModel).toBe("TABS");
+      expect(retroEntry.cardLook).toBe("bevel");
+      expect(retroEntry.headLook).toBe("titlebar");
       expect(PRIMARY_LAYOUT_KEYS).toContain("retro_os");
       expect(LAYOUTS.retro_os.s.rs).toBe("0px");
       expect(LAYOUTS.retro_os.s.rp).toBe("0px");
+      expect(LAYOUTS.retro_os.look.card).toBe("bevel");
+      expect(LAYOUTS.retro_os.look.head).toBe("titlebar");
     });
 
     it("produces authentic directional 3D bevels (raised light top/left vs inverted inset active)", () => {
@@ -304,10 +318,12 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
         path.resolve(__dirname, "../index.css"),
         "utf-8"
       );
-      expect(css).toContain('[data-layout="retro_os"] button:focus-visible');
+      expect(css).toContain(
+        '[data-card-look="bevel"][data-head-look="titlebar"] button:focus-visible'
+      );
       expect(css).toContain("outline: 2px dotted var(--k-focus-ring");
       expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-      expect(css).toContain('[data-layout="pipboy"] h1');
+      expect(css).toContain('[data-card-look="crt"] h1');
     });
   });
 

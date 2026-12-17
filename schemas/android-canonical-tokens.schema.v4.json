@@ -41,7 +41,7 @@
       "properties": {
         "head": {
           "type": "string",
-          "enum": ["STACK", "SWEEP", "PIVOT", "RULE", "EDITORIAL"]
+          "enum": ["STACK", "SWEEP", "PIVOT", "RULE", "EDITORIAL", "TITLEBAR"]
         },
         "card": {
           "type": "string",
@@ -50,6 +50,7 @@
             "RULE",
             "BEVEL",
             "CAP",
+            "CRT",
             "FLAT",
             "GLOSS",
             "QUIET",
