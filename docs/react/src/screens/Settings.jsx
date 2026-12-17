@@ -834,6 +834,21 @@ export default function Settings() {
             "Falling back to Chat, a generic unnamed 'Reopen', consuming the chip twice, hiding a pane with no recorded reason, and dropping focus to the page body are defects, not shortcuts."],
         };
 
+  // D780 (mirror 660): reopen-consumer readout — same copy as vanilla.
+  const rcMode = (state.reopenConsumer || {}).mode || "consumer";
+        const RC_COPY = {
+          consumer: ["EVERY WINDOW SHOWS ITS OWN REOPEN CHIP",
+            "Each window wires the chip and its menu to its own panes. A policy with no call site does nothing, so the design counts only shells that show the chip."],
+          labels: ["THE CHIP USES THE DOCK'S OWN TITLES",
+            "Chip and menu labels copy the titles the dock already shows. A canonical label that differs from the dock title reads as a different pane."],
+          stale: ["HIDDEN BY A TAB IS NOT COLLAPSED",
+            "Switching tabs or hiding the window never creates a reopen chip. When a chip goes stale, the shell clears it and leaves focus where it is."],
+          language: ["UI LANGUAGE AND GRID LANGUAGE STAY APART",
+            "One setting picks the language you read. A separate, public toggle picks the language the grid sees, and its push reports a typed state: sent, pending, or refused."],
+          defects: ["REOPEN CONSUMER \u00b7 FIVE DEFECTS NAMED",
+            "A policy nobody calls, labels that mismatch dock titles, a tab switch treated as a collapse, a stale chip stealing focus, and one language setting doing both jobs are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3713,6 +3728,54 @@ export default function Settings() {
               data-docked-reopen-cycle="true"
               aria-label="Show next docked pane reopen state"
               onClick={() => actions.cycleDockedReopen()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D780: reopen-consumer readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              REOPEN CONSUMER READOUT
+            </div>
+          </div>
+          <div
+            data-reopen-consumer={rcMode}
+            role="region"
+            aria-label={"Reopen consumer state: " + RC_COPY[rcMode][0] + ". " + RC_COPY[rcMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RC_COPY[rcMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RC_COPY[rcMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Wire the chip, match the dock, split the languages.
+            </div>
+            <button
+              type="button"
+              data-reopen-consumer-cycle="true"
+              aria-label="Show next reopen consumer state"
+              onClick={() => actions.cycleReopenConsumer()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

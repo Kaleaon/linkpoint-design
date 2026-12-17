@@ -791,6 +791,14 @@ export function useAppState() {
       dr.mode === "reason" ? "exact" : dr.mode === "exact" ? "named"
       : dr.mode === "named" ? "once" : dr.mode === "once" ? "defects" : "reason" }));
   }, []);
+  // D780: reopen-consumer sample (mirror 660).
+  // consumer / labels / stale / language / defects.
+  const [reopenConsumer, setReopenConsumer] = useState({ mode: "consumer" });
+  const cycleReopenConsumer = useCallback(() => {
+    setReopenConsumer((rc) => ({ mode:
+      rc.mode === "consumer" ? "labels" : rc.mode === "labels" ? "stale"
+      : rc.mode === "stale" ? "language" : rc.mode === "language" ? "defects" : "consumer" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4836,6 +4844,7 @@ export function useAppState() {
       localeDecimal,
       decimalDisplay,
       dockedReopen,
+      reopenConsumer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5162,6 +5171,7 @@ export function useAppState() {
       cycleLocaleDecimal,
       cycleDecimalDisplay,
       cycleDockedReopen,
+      cycleReopenConsumer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

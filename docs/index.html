@@ -2255,6 +2255,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-docked-reopen-cycle="true" onClick="{{ c.dockedReopen.cycle }}" onKeyDown="{{ c.dockedReopen.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next docked pane reopen state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D780: reopen-consumer readout (mirror 660) -->
+                  <sc-if value="{{ c.reopenConsumer }}" hint-placeholder-val="{{ false }}">
+                    <div data-reopen-consumer="{{ c.reopenConsumer.mode }}" role="region" aria-label="{{ c.reopenConsumer.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.reopenConsumer.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.reopenConsumer.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.reopenConsumer.note }}</div>
+                      <div data-reopen-consumer-cycle="true" onClick="{{ c.reopenConsumer.cycle }}" onKeyDown="{{ c.reopenConsumer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next reopen consumer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5950,6 +5959,9 @@ class Component extends DCLogic {
     // D778: docked-reopen sample (mirror 659).
     // Modes: reason / exact / named / once / defects.
     dockedReopen: { mode: "reason" },
+    // D780: reopen-consumer sample (mirror 660).
+    // Modes: consumer / labels / stale / language / defects.
+    reopenConsumer: { mode: "consumer" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9306,6 +9318,7 @@ class Component extends DCLogic {
         { icon: "languages", title: "Locale decimal & exactly-once teardown", right: "parse as shown", body: "Numeric fields parse in the locale they display, grouping is never silently stripped, a bad number gets a typed field-owned verdict, and teardown fires exactly once.", localeDecimal: true },
         { icon: "calculator", title: "Decimal display & per-window session", right: "round-trips", body: "Numbers are shown in the spelling their own field parses, plain with no grouping or exponent, negative zero normalised, and each window owns its session parameters.", decimalDisplay: true },
         { icon: "layout", title: "Docked-pane reopen chip", right: "names its pane", body: "A collapsed docked pane keeps its typed hidden reason, the reopen chip names the exact pane it restores with no Chat fallback, and the chip is spent exactly once.", dockedReopen: true },
+        { icon: "globe", title: "Reopen consumer & language split", right: "wired, not specced", body: "Every window wires its own reopen chip with the dock's own titles, tab-hidden never counts as collapsed, and UI language stays apart from grid-facing language.", reopenConsumer: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10919,6 +10932,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Name the pane, restore that pane, spend the chip once.",
           aria: "Docked pane reopen state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D780 (mirror 660): reopen-consumer wiring.
+      reopenConsumer: !c.reopenConsumer ? null : (() => {
+        const mode = (s.reopenConsumer || {}).mode || "consumer";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ reopenConsumer: { mode:
+          mode === "consumer" ? "labels" : mode === "labels" ? "stale"
+          : mode === "stale" ? "language" : mode === "language" ? "defects" : "consumer" } });
+        const COPY = {
+          consumer: ["EVERY WINDOW SHOWS ITS OWN REOPEN CHIP",
+            "Each window wires the chip and its menu to its own panes. A policy with no call site does nothing, so the design counts only shells that show the chip."],
+          labels: ["THE CHIP USES THE DOCK'S OWN TITLES",
+            "Chip and menu labels copy the titles the dock already shows. A canonical label that differs from the dock title reads as a different pane."],
+          stale: ["HIDDEN BY A TAB IS NOT COLLAPSED",
+            "Switching tabs or hiding the window never creates a reopen chip. When a chip goes stale, the shell clears it and leaves focus where it is."],
+          language: ["UI LANGUAGE AND GRID LANGUAGE STAY APART",
+            "One setting picks the language you read. A separate, public toggle picks the language the grid sees, and its push reports a typed state: sent, pending, or refused."],
+          defects: ["REOPEN CONSUMER \u00b7 FIVE DEFECTS NAMED",
+            "A policy nobody calls, labels that mismatch dock titles, a tab switch treated as a collapse, a stale chip stealing focus, and one language setting doing both jobs are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Wire the chip, match the dock, split the languages.",
+          aria: "Reopen consumer state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

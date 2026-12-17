@@ -9385,3 +9385,84 @@ adoption is **unverified in-app**,
 and the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.84 Reopen-chip consumer and
+language split — wire it, then
+name it plainly (D780)
+
+Source: mirror cycle 660 — the
+reopen-chip consumer completed on
+macOS (per-window chip and menu,
+typed hidden reasons) and Linux
+(dock-title labels, tab- or
+window-hidden is not a collapse,
+stale-visible clears without
+stealing focus); the iOS
+macOS-app-target layer fixed
+(UIKit-gated members re-gated,
+AppKit forms); Android's UI
+language exists with the
+grid-facing half specced (public
+toggle, capability push with typed
+states, purge flag); Windows
+T175-T184 spec flag-blocked. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Plain-language
+discipline applied (skill:
+plain-language — active voice,
+short sentences, no jargon left
+unexplained).
+
+- **A consumer in every window.**
+  Each window wires the reopen
+  chip and its menu to its own
+  panes. A policy with no call
+  site does nothing; the design
+  counts only shells that show
+  the chip.
+- **The dock's own titles.** Chip
+  and menu labels copy the titles
+  the dock already shows. A
+  canonical label that differs
+  from the dock title reads as a
+  different pane.
+- **Hidden is not collapsed.**
+  Switching tabs or hiding the
+  window never creates a reopen
+  chip. When a chip goes stale,
+  the shell clears it and leaves
+  focus where it is.
+- **Two languages, two settings.**
+  One setting picks the language
+  the user reads. A separate,
+  public toggle picks the language
+  the grid sees, and its push
+  reports a typed state — sent,
+  pending, or refused — never a
+  silent assumption.
+- **Defects, not patterns.** A
+  policy nobody calls, labels that
+  mismatch dock titles, a tab
+  switch treated as a collapse, a
+  stale chip stealing focus, and
+  one language setting doing both
+  jobs are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+wire the reopen chip per window
+with dock-title labels, treat
+tab/window-hidden as non-collapse,
+clear stale chips without moving
+focus, and keep UI language apart
+from grid-facing language with a
+typed push state; re-queue drift.
+Status at D780: macOS and Linux
+consumers landed, iOS target layer
+fixed, Android grid-facing half
+specced, Windows spec
+flag-blocked — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
