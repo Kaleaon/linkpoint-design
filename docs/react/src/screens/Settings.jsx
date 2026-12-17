@@ -819,6 +819,21 @@ export default function Settings() {
             "Redisplaying in the C locale while parsing by locale rules, emitting grouping or exponent forms the parser refuses, showing negative zero, and sharing session state across windows are defects, not formatting choices."],
         };
 
+  // D778 (mirror 659): docked-reopen readout — same copy as vanilla.
+  const drMode = (state.dockedReopen || {}).mode || "reason";
+        const DR_COPY = {
+          reason: ["A HIDDEN PANE KEEPS ITS TYPED REASON",
+            "Why a docked pane disappeared is recorded as a typed reason in priority order, and a reopen chip is offered only when that reason allows reopening \u2014 never for a pane hidden on purpose or by navigating away."],
+          exact: ["REOPEN RESTORES THE EXACT PANE, NOT A DEFAULT",
+            "The chip brings back the pane that was collapsed, with its place intact. If that pane no longer exists the chip goes away; it never falls back to Chat or any other default pane."],
+          named: ["THE CHIP NAMES THE PANE IT REOPENS",
+            "Label and aria-label both say which pane returns \u2014 'Reopen Radar', not a bare 'Reopen' \u2014 on a 48px-tall target, and focus lands back in the restored pane instead of being dropped."],
+          once: ["ONE CHIP, ONE REOPEN \u2014 THEN IT IS SPENT",
+            "Consuming the chip clears it exactly once. A second tap, or a stale chip left behind after navigating elsewhere, does nothing rather than reopening something twice."],
+          defects: ["DOCKED-PANE REOPEN \u00b7 FIVE DEFECTS NAMED",
+            "Falling back to Chat, a generic unnamed 'Reopen', consuming the chip twice, hiding a pane with no recorded reason, and dropping focus to the page body are defects, not shortcuts."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3661,6 +3676,54 @@ export default function Settings() {
             <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
               Show the number the way its own field will read it back.
             </div>
+          {/* D778: docked-reopen readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              DOCKED-PANE REOPEN READOUT
+            </div>
+          </div>
+          <div
+            data-docked-reopen={drMode}
+            role="region"
+            aria-label={"Docked pane reopen state: " + DR_COPY[drMode][0] + ". " + DR_COPY[drMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DR_COPY[drMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DR_COPY[drMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Name the pane, restore that pane, spend the chip once.
+            </div>
+            <button
+              type="button"
+              data-docked-reopen-cycle="true"
+              aria-label="Show next docked pane reopen state"
+              onClick={() => actions.cycleDockedReopen()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
             <button
               type="button"
               data-decimal-display-cycle="true"

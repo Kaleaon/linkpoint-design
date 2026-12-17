@@ -9298,3 +9298,90 @@ spec-only — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.83 Docked-pane reopen chip —
+name the pane, restore that pane (D778)
+
+Source: mirror cycle 659 — the
+Apple reopen-chip contract (show
+only when not in zen mode, the
+pane is docked, and the collapsed
+pane is named; pane-named label
+and accessibility text, 48pt
+target, exact-pane restore with
+no Chat fallback) mirrored as a
+Linux typed policy
+(DockedPaneReopenPolicy
+D-C659-1..4: typed hidden reasons
+in Apple priority order,
+exactly-once consume); Android's
+core was verified already (48dp
+target, exact pane preserved)
+with the pane-named label/a11y
+delta specced, Windows spec-side
+flag-blocked. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Focus-management discipline
+applied (skill: focus-management
+— restore focus to the trigger or
+the exact pane on reopen, keep
+focus visible, never drop it to
+the page body; its React Aria
+machinery set aside).
+
+- **Typed hidden reason.** Why a
+  docked pane disappeared is
+  recorded as a typed reason in
+  priority order, and a reopen
+  chip is offered only for reasons
+  that allow reopening — never for
+  a pane hidden on purpose or by
+  navigating away.
+- **Exact pane, no default.** The
+  chip restores the pane that was
+  collapsed, with its place
+  intact. If that pane no longer
+  exists the chip goes away; it
+  never falls back to Chat or any
+  other default pane.
+- **Named chip, focus restored.**
+  Label and aria-label name the
+  pane that returns ("Reopen
+  Radar", not a bare "Reopen") on
+  a target at least 44px tall
+  (48 in the shipped shells), and
+  focus lands back in the restored
+  pane or on its trigger, visible,
+  never dropped.
+- **Spent exactly once.**
+  Consuming the chip clears it
+  exactly once; a repeat tap, or
+  a stale chip left behind after
+  navigation, is a no-op rather
+  than a second reopen.
+- **Defects, not patterns.** A
+  Chat-default fallback, a generic
+  unnamed "Reopen", double-consume
+  of the chip, reason-less hiding,
+  and focus dropped to the body
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+offer the reopen chip only for
+typed reasons that allow it, name
+the exact pane in label and
+aria-label at a 48 target, restore
+that pane with focus returned, and
+consume the chip exactly once;
+re-queue drift.
+Status at D778: Apple contract and
+Linux typed policy landed, Android
+core verified-already with the
+pane-named label delta specced,
+Windows spec flag-blocked —
+adoption is **unverified in-app**,
+and the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

@@ -2246,6 +2246,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-decimal-display-cycle="true" onClick="{{ c.decimalDisplay.cycle }}" onKeyDown="{{ c.decimalDisplay.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next decimal display state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D778: docked-reopen readout (mirror 659) -->
+                  <sc-if value="{{ c.dockedReopen }}" hint-placeholder-val="{{ false }}">
+                    <div data-docked-reopen="{{ c.dockedReopen.mode }}" role="region" aria-label="{{ c.dockedReopen.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.dockedReopen.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.dockedReopen.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.dockedReopen.note }}</div>
+                      <div data-docked-reopen-cycle="true" onClick="{{ c.dockedReopen.cycle }}" onKeyDown="{{ c.dockedReopen.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next docked pane reopen state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5938,6 +5947,9 @@ class Component extends DCLogic {
     // D776: decimal-display sample (mirror 658).
     // Modes: roundtrip / plain / zero / window / defects.
     decimalDisplay: { mode: "roundtrip" },
+    // D778: docked-reopen sample (mirror 659).
+    // Modes: reason / exact / named / once / defects.
+    dockedReopen: { mode: "reason" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9293,6 +9305,7 @@ class Component extends DCLogic {
         { icon: "gauge", title: "Retry budget & passive notice", right: "three, counted", body: "Retryable refusals spend a three-attempt budget the user can watch count down, accepted and terminal resolutions close the episode, and a passive notice never steals focus.", retryBudget: true },
         { icon: "languages", title: "Locale decimal & exactly-once teardown", right: "parse as shown", body: "Numeric fields parse in the locale they display, grouping is never silently stripped, a bad number gets a typed field-owned verdict, and teardown fires exactly once.", localeDecimal: true },
         { icon: "calculator", title: "Decimal display & per-window session", right: "round-trips", body: "Numbers are shown in the spelling their own field parses, plain with no grouping or exponent, negative zero normalised, and each window owns its session parameters.", decimalDisplay: true },
+        { icon: "layout", title: "Docked-pane reopen chip", right: "names its pane", body: "A collapsed docked pane keeps its typed hidden reason, the reopen chip names the exact pane it restores with no Chat fallback, and the chip is spent exactly once.", dockedReopen: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10882,6 +10895,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Show the number the way its own field will read it back.",
           aria: "Decimal display state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D778 (mirror 659): docked-reopen wiring.
+      dockedReopen: !c.dockedReopen ? null : (() => {
+        const mode = (s.dockedReopen || {}).mode || "reason";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ dockedReopen: { mode:
+          mode === "reason" ? "exact" : mode === "exact" ? "named"
+          : mode === "named" ? "once" : mode === "once" ? "defects" : "reason" } });
+        const COPY = {
+          reason: ["A HIDDEN PANE KEEPS ITS TYPED REASON",
+            "Why a docked pane disappeared is recorded as a typed reason in priority order, and a reopen chip is offered only when that reason allows reopening \u2014 never for a pane hidden on purpose or by navigating away."],
+          exact: ["REOPEN RESTORES THE EXACT PANE, NOT A DEFAULT",
+            "The chip brings back the pane that was collapsed, with its place intact. If that pane no longer exists the chip goes away; it never falls back to Chat or any other default pane."],
+          named: ["THE CHIP NAMES THE PANE IT REOPENS",
+            "Label and aria-label both say which pane returns \u2014 'Reopen Radar', not a bare 'Reopen' \u2014 on a 48px-tall target, and focus lands back in the restored pane instead of being dropped."],
+          once: ["ONE CHIP, ONE REOPEN \u2014 THEN IT IS SPENT",
+            "Consuming the chip clears it exactly once. A second tap, or a stale chip left behind after navigating elsewhere, does nothing rather than reopening something twice."],
+          defects: ["DOCKED-PANE REOPEN \u00b7 FIVE DEFECTS NAMED",
+            "Falling back to Chat, a generic unnamed 'Reopen', consuming the chip twice, hiding a pane with no recorded reason, and dropping focus to the page body are defects, not shortcuts."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Name the pane, restore that pane, spend the chip once.",
+          aria: "Docked pane reopen state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
