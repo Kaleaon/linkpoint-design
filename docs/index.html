@@ -2327,6 +2327,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ui-cues-cycle="true" onClick="{{ c.uiCues.cycle }}" onKeyDown="{{ c.uiCues.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next UI cues state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D796: cue-consumer readout (mirror 668) -->
+                  <sc-if value="{{ c.cueConsumer }}" hint-placeholder-val="{{ false }}">
+                    <div data-cue-consumer="{{ c.cueConsumer.mode }}" role="region" aria-label="{{ c.cueConsumer.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.cueConsumer.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cueConsumer.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cueConsumer.note }}</div>
+                      <div data-cue-consumer-cycle="true" onClick="{{ c.cueConsumer.cycle }}" onKeyDown="{{ c.cueConsumer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cue consumer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6046,6 +6055,9 @@ class Component extends DCLogic {
     // D794: ui-cues sample (mirror 667).
     // Modes: drawer / mute / kinds / equivalent / defects.
     uiCues: { mode: "drawer" },
+    // D796: cue-consumer sample (mirror 668).
+    // Modes: claim / settings / sink / performed / defects.
+    cueConsumer: { mode: "claim" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9410,6 +9422,7 @@ class Component extends DCLogic {
         { icon: "gauge", title: "Flexible prim update budget", right: "48m, rates 1-4", body: "Flexible prims update inside 48 metres at a rate set by distance in whole steps, spread across frames so they never land in one burst, and power saver lowers the rate instead of freezing the scene.", flexiBudget: true },
         { icon: "hourglass", title: "Declared pending & inert windows", right: "pending, not pretend", body: "Work that is declared but not yet wired says pending in place, a gate that cannot apply does not hide a surface, and a closed window consumes nothing until it reopens spread out.", pendingInert: true },
         { icon: "audio-lines", title: "UI interaction cues & mute", right: "one event, one cue", body: "Closing the drawer makes one sound, mute means silent with the label never backwards, and every cue has a visible equivalent so sound is never the only signal.", uiCues: true },
+        { icon: "list-checks", title: "Cue consumer, exactly once", right: "claimed, not replayed", body: "Each cue is claimed once before it plays, settings decide before the sound, one sink plays or says it cannot, and performed means actually heard.", cueConsumer: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11215,6 +11228,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One event, one cue; mute means silent.",
           aria: "UI cues state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D796 (mirror 668): cue-consumer wiring.
+      cueConsumer: !c.cueConsumer ? null : (() => {
+        const mode = (s.cueConsumer || {}).mode || "claim";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ cueConsumer: { mode:
+          mode === "claim" ? "settings" : mode === "settings" ? "sink"
+          : mode === "sink" ? "performed" : mode === "performed" ? "defects" : "claim" } });
+        const COPY = {
+          claim: ["A CUE IS CLAIMED ONCE, REPLAYS PLAY NOTHING",
+            "Each cue event carries its own identity and the consumer claims it before playing, so a redelivered or replayed event is recognised and plays nothing the second time."],
+          settings: ["CUE SETTINGS DECIDE BEFORE THE SOUND, NOT AFTER",
+            "Enabled, muted, and volume are read from settings at consume time, so turning cues off stops the next cue rather than merely hiding a control that no longer governs anything."],
+          sink: ["ONE SINK PLAYS, A MISSING SINK SAYS SO",
+            "The player hands the cue to one named output sink; when no sink is available the state says unavailable in place instead of pretending the cue sounded."],
+          performed: ["PERFORMED MEANS HEARD, NEVER FAKED",
+            "A cue counts as performed only when the sink actually played it; a stub, a missing symbol, or a gated-out player reports not-performed rather than faking success."],
+          defects: ["CUE CONSUMER \u00b7 DEFECTS NAMED",
+            "A replayed cue sounding twice, settings read after playback, a silent missing sink, a stub faking a performed cue, and a platform gate hiding neutral cue code are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Claimed once; performed means heard.",
+          aria: "Cue consumer state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

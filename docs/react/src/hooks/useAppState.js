@@ -855,6 +855,14 @@ export function useAppState() {
       f.mode === "drawer" ? "mute" : f.mode === "mute" ? "kinds"
       : f.mode === "kinds" ? "equivalent" : f.mode === "equivalent" ? "defects" : "drawer" }));
   }, []);
+  // D796: cue-consumer sample (mirror 668).
+  // claim / settings / sink / performed / defects.
+  const [cueConsumer, setCueConsumer] = useState({ mode: "claim" });
+  const cycleCueConsumer = useCallback(() => {
+    setCueConsumer((f) => ({ mode:
+      f.mode === "claim" ? "settings" : f.mode === "settings" ? "sink"
+      : f.mode === "sink" ? "performed" : f.mode === "performed" ? "defects" : "claim" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4908,6 +4916,7 @@ export function useAppState() {
       flexiBudget,
       pendingInert,
       uiCues,
+      cueConsumer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5242,6 +5251,7 @@ export function useAppState() {
       cycleFlexiBudget,
       cyclePendingInert,
       cycleUiCues,
+      cycleCueConsumer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

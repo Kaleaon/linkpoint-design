@@ -9987,3 +9987,60 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.92 Cue consumer exactly-once,
+settings and sink (D796)
+
+Source: mirror cycle 668 — iOS cue
+player/settings (ffed02da), macOS cue
+performer/player with first site
+(76215e10), Linux cue consumer
+exactly-once/settings/sink (4e7bf1e4),
+Android sweep contracts and Windows
+T375-T384 specced app-side. The readout
+sits in Settings in both renderers,
+five states, cyclable for review.
+Consumer discipline applied (skill:
+idempotency-patterns — claim the
+identity before the side effect, a
+replay is recognised not re-run; its
+API/database machinery set aside).
+
+- **Claim before playing.** Each cue
+  event carries its own identity and
+  the consumer claims it before the
+  sound, so a redelivered or replayed
+  event plays nothing the second time.
+- **Settings decide first.** Enabled,
+  muted, and volume are read at consume
+  time, so turning cues off stops the
+  next cue; a settings control that no
+  longer governs playback is a defect.
+- **One sink, honestly missing.** The
+  player hands the cue to one named
+  output sink; with no sink available
+  the surface says unavailable in place
+  rather than pretending it sounded.
+- **Performed means heard.** A cue is
+  performed only when the sink actually
+  played it; a stub, a missing symbol,
+  or a gated-out player reports
+  not-performed, never faked success.
+- **Defects, not patterns.** A replay
+  sounding twice, settings read after
+  playback, a silent missing sink, a
+  faked performed cue, and a platform
+  gate hiding neutral cue code are
+  defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells claim each
+cue once, read settings at consume
+time, name the sink or its absence,
+and report performed only on real
+playback; re-queue drift. Status at
+D796: iOS, macOS and Linux landed,
+Android/Windows spec-only — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

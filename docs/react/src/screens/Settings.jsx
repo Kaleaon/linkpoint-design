@@ -954,6 +954,21 @@ export default function Settings() {
             "A doubled drawer-close cue, an inverted mute label, a cue sounding while muted, one sound for both success and error, filler cues, and news carried by sound alone are defects."],
         };
 
+  // D796 (mirror 668): cue-consumer readout \u2014 same copy as vanilla.
+  const ccMode = (state.cueConsumer || {}).mode || "claim";
+        const CC_COPY = {
+          claim: ["A CUE IS CLAIMED ONCE, REPLAYS PLAY NOTHING",
+            "Each cue event carries its own identity and the consumer claims it before playing, so a redelivered or replayed event is recognised and plays nothing the second time."],
+          settings: ["CUE SETTINGS DECIDE BEFORE THE SOUND, NOT AFTER",
+            "Enabled, muted, and volume are read from settings at consume time, so turning cues off stops the next cue rather than merely hiding a control that no longer governs anything."],
+          sink: ["ONE SINK PLAYS, A MISSING SINK SAYS SO",
+            "The player hands the cue to one named output sink; when no sink is available the state says unavailable in place instead of pretending the cue sounded."],
+          performed: ["PERFORMED MEANS HEARD, NEVER FAKED",
+            "A cue counts as performed only when the sink actually played it; a stub, a missing symbol, or a gated-out player reports not-performed rather than faking success."],
+          defects: ["CUE CONSUMER \u00b7 DEFECTS NAMED",
+            "A replayed cue sounding twice, settings read after playback, a silent missing sink, a stub faking a performed cue, and a platform gate hiding neutral cue code are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4185,6 +4200,42 @@ export default function Settings() {
               data-ui-cues-cycle="true"
               aria-label="Show next UI cues state"
               onClick={() => actions.cycleUiCues()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D796: cue-consumer readout, cyclable states. */}
+          <div
+            data-cue-consumer={ccMode}
+            role="region"
+            aria-label={"Cue consumer state: " + CC_COPY[ccMode][0] + ". " + CC_COPY[ccMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CC_COPY[ccMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CC_COPY[ccMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Claimed once; performed means heard.
+            </div>
+            <button
+              type="button"
+              data-cue-consumer-cycle="true"
+              aria-label="Show next cue consumer state"
+              onClick={() => actions.cycleCueConsumer()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
