@@ -10176,3 +10176,62 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.95 Cue volume and commit
+(D802)
+
+Source: mirror cycle 671 — iOS
+tab-tap cue exactly-once (6f680803),
+macOS volume, filter and frame-loop
+cue sites (d0cbc859), Linux cue-volume
+policy zero-is-not-mute and
+commit-preview-once (49dec66d),
+Android CI-group contracts and Windows
+T445-T454 specced app-side. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Interaction discipline applied
+(skill: interaction-physics — a
+microinteraction is trigger, rules,
+feedback and loops; feedback answers
+the person's trigger, so intermediate
+ticks and system restores earn none).
+
+- **Tab tap once.** One deliberate tab
+  tap claims one cue however many
+  handlers see it; a tab change applied
+  by code switches silently.
+- **Named sites only.** Volume, filter
+  and tab cues fire from one named site
+  per user action; the frame loop is
+  never a cue site, and a programmatic
+  filter change stays silent.
+- **Zero is not mute.** Volume zero is
+  a level, mute is a separate state;
+  unmuting returns to the set level,
+  and label, icon and accessible name
+  name the state actually in force.
+- **Preview on commit.** Slider ticks
+  during a drag stay silent; releasing
+  plays one preview at the committed
+  level, and restoring a saved level
+  on launch previews nothing.
+- **Defects, not patterns.** Drag-tick
+  cue spam, zero volume becoming mute,
+  programmatic tab or filter changes
+  sounding, a preview on restore, and
+  per-frame cueing are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells cue a tab
+tap exactly once, keep programmatic
+tab and filter changes silent, treat
+zero volume and mute as distinct
+states with honest labels, and preview
+once on commit and never on restore;
+re-queue drift. Status at D802: iOS,
+macOS and Linux landed, Android/Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

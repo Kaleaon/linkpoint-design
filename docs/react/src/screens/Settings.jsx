@@ -999,6 +999,21 @@ export default function Settings() {
             "A drawer close cueing twice, a programmatic bell, selection or tab change sounding as if the user acted, an expired snooze that never persists or wakes, and a non-atomic snooze write that can leave a torn record are defects."],
         };
 
+  // D802 (mirror 671): cue-volume readout \u2014 same copy as vanilla.
+  const cvMode = (state.cueVolume || {}).mode || "tab";
+        const CV_COPY = {
+          tab: ["A TAB TAP SOUNDS ONCE, A CODE CHANGE NEVER",
+            "One deliberate tab tap earns exactly one cue, claimed once however many handlers see it; a tab change applied by code \u2014 restored navigation, a deep link, a sync update \u2014 switches silently, because the feedback belongs to the person's trigger, not to the state change itself."],
+          sites: ["EVERY CUE SITE IS NAMED, THE FRAME LOOP IS NOT ONE",
+            "Volume, filter and tab cues each fire from one named site for one user action; the frame loop never cues per frame, a filter applied programmatically stays silent, and no background tick borrows a cue meant for a gesture."],
+          zero: ["ZERO VOLUME IS NOT MUTE, AND THE LABEL SAYS WHICH",
+            "Dragging cue volume to zero leaves the mute switch untouched: zero is a level, mute is a separate state, unmuting returns to the level that was set, and the label, icon and accessible name always name the state that is actually in force."],
+          commit: ["THE PREVIEW PLAYS ONCE, WHEN THE DRAG COMMITS",
+            "While a volume slider is being dragged its ticks stay silent \u2014 no cue per step \u2014 and releasing it plays a single preview at the committed level; restoring a saved level on launch previews nothing, because nobody just acted."],
+          defects: ["CUE VOLUME & COMMIT \u00b7 DEFECTS NAMED",
+            "Drag-tick cue spam, zero volume silently becoming mute, a programmatic tab or filter change sounding as if the user acted, a preview on restore, and a frame loop cueing per frame are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4338,6 +4353,42 @@ export default function Settings() {
               data-cue-lifecycle-cycle="true"
               aria-label="Show next cue and snooze lifecycle state"
               onClick={() => actions.cycleCueLifecycle()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D802: cue-volume readout, cyclable states. */}
+          <div
+            data-cue-volume={cvMode}
+            role="region"
+            aria-label={"Cue volume and commit state: " + CV_COPY[cvMode][0] + ". " + CV_COPY[cvMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CV_COPY[cvMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CV_COPY[cvMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Feedback follows the finished gesture, not every tick.
+            </div>
+            <button
+              type="button"
+              data-cue-volume-cycle="true"
+              aria-label="Show next cue volume and commit state"
+              onClick={() => actions.cycleCueVolume()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
