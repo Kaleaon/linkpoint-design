@@ -141,21 +141,141 @@ async function loadSharedLayouts(docsDir) {
 
 async function loadReactModules(repoRoot) {
   const layoutsPath = path.join(repoRoot, "docs/react/src/theme/layouts.js");
-  const palettesPath = path.join(repoRoot, "docs/react/src/theme/palettes.js");
+  const reactPalettesPath = path.join(
+    repoRoot,
+    "docs/react/src/theme/palettes.js"
+  );
+  const sharedPalettesPath = path.join(repoRoot, "docs/shared/palettes.js");
+  const registryPath = path.join(repoRoot, "docs/shared/themeRegistry.js");
   let reactLayouts = {};
   let layoutAliases = {};
   let palettes = {};
+  let themeRegistry = null;
 
   if (fs.existsSync(layoutsPath)) {
     const mod = await import(pathToFileURL(layoutsPath).href);
     reactLayouts = mod.LAYOUTS || {};
     layoutAliases = mod.LAYOUT_ALIASES || {};
   }
-  if (fs.existsSync(palettesPath)) {
-    const mod = await import(pathToFileURL(palettesPath).href);
+  if (fs.existsSync(sharedPalettesPath)) {
+    const mod = await import(pathToFileURL(sharedPalettesPath).href);
+    palettes = mod.PALETTES || {};
+  } else if (fs.existsSync(reactPalettesPath)) {
+    const mod = await import(pathToFileURL(reactPalettesPath).href);
     palettes = mod.PALETTES || {};
   }
-  return { reactLayouts, layoutAliases, palettes };
+  if (fs.existsSync(registryPath)) {
+    themeRegistry = await import(pathToFileURL(registryPath).href);
+  }
+  return { reactLayouts, layoutAliases, palettes, themeRegistry };
+}
+
+function isSchemaOrLayoutFile(filename) {
+  return (
+    filename === "layout-variations.json" ||
+    /-schema\.v\d+\.json$/i.test(filename)
+  );
+}
+
+/**
+ * Discovers all Ktheme JSON files in docs/ and pairs them with PALETTES entries
+ * using docs/shared/themeRegistry.js, plus any unpaired PALETTES entries.
+ */
+export function discoverCatalogThemes(
+  repoRoot,
+  palettes = {},
+  themeRegistry = null
+) {
+  const docsDir = path.join(repoRoot, "docs");
+  const normalizePaletteKey =
+    typeof themeRegistry?.normalizePaletteKey === "function"
+      ? themeRegistry.normalizePaletteKey
+      : () => null;
+  const discovered = [];
+  const matchedPaletteKeys = new Set();
+
+  if (fs.existsSync(docsDir)) {
+    const jsonFiles = fs
+      .readdirSync(docsDir)
+      .filter((f) => f.endsWith(".json") && !isSchemaOrLayoutFile(f))
+      .sort();
+
+    for (const file of jsonFiles) {
+      const relSource = `docs/${file}`;
+      const data = readJsonIfExists(path.join(docsDir, file));
+      if (!data || typeof data !== "object" || !data.colorScheme) continue;
+
+      const slug = file.replace(/\.json$/, "");
+      const metaId = data.metadata?.id || slug;
+      const snakeSlug = slug.replace(/[-\s]+/g, "_");
+      const paletteKey =
+        normalizePaletteKey(slug) ||
+        normalizePaletteKey(metaId) ||
+        (Object.prototype.hasOwnProperty.call(palettes, slug)
+          ? slug
+          : Object.prototype.hasOwnProperty.call(palettes, snakeSlug)
+          ? snakeSlug
+          : null);
+      const paletteJsEntry = paletteKey ? palettes[paletteKey] || null : null;
+      if (paletteKey) matchedPaletteKeys.add(paletteKey);
+
+      discovered.push({
+        id: slug,
+        name: data.metadata?.name || slug,
+        source: relSource,
+        paletteKey,
+        data,
+        paletteJsEntry,
+      });
+    }
+  }
+
+  for (const key of Object.keys(palettes).sort()) {
+    if (matchedPaletteKeys.has(key)) continue;
+    discovered.push({
+      id: key,
+      name: palettes[key]?.name || key,
+      source: "docs/shared/palettes.js",
+      paletteKey: key,
+      data: null,
+      paletteJsEntry: palettes[key],
+    });
+  }
+
+  return discovered;
+}
+
+function auditCatalogTheme(theme) {
+  const checks = [];
+  if (theme.data) {
+    const cs = theme.data.colorScheme;
+    checks.push(...validateColorSchemeCoverage(cs, theme.source));
+    checks.push(...validateWcagContrast(cs, theme.source));
+    checks.push(
+      ...validateStatusHueHygiene(cs, theme.paletteJsEntry, theme.source)
+    );
+  } else if (theme.paletteJsEntry) {
+    checks.push(
+      ...validateStatusHueHygiene(
+        null,
+        theme.paletteJsEntry,
+        "docs/shared/palettes.js"
+      )
+    );
+  }
+
+  const summary = summarizeChecks(checks);
+  const violations = checks.filter((c) => c.status === "FAIL");
+  return {
+    id: theme.id,
+    name: theme.name,
+    paletteKey: theme.paletteKey,
+    source: theme.source,
+    status: summary.errors === 0 ? "PASS" : "FAIL",
+    summary,
+    checks,
+    violations,
+  };
 }
 
 function loadImplementationSources(repoRoot) {
@@ -315,7 +435,7 @@ export async function auditRepository(repoRoot, options = {}) {
     );
   }
 
-  const { reactLayouts, layoutAliases, palettes } =
+  const { reactLayouts, layoutAliases, palettes, themeRegistry } =
     await loadReactModules(repoRoot);
   const legacyLayouts = await loadSharedLayouts(docsDir);
   const impl = loadImplementationSources(repoRoot);
@@ -433,14 +553,32 @@ export async function auditRepository(repoRoot, options = {}) {
     });
   });
 
+  // Discover and audit all catalog themes (every Ktheme JSON in docs/ + all PALETTES entries)
+  const catalogThemes = filterLayouts
+    ? []
+    : discoverCatalogThemes(repoRoot, palettes, themeRegistry);
+  const themeReports = catalogThemes.map(auditCatalogTheme);
+
+  // Fold uncounted catalog theme checks into overall totals without double-counting
+  // themes already validated as pairedThemes on the 14 layout targets.
+  const alreadyAuditedThemeIds = new Set(
+    layoutReports.flatMap((r) => r.pairedThemes)
+  );
+  const additionalThemeChecks = themeReports
+    .filter((t) => !alreadyAuditedThemeIds.has(t.id))
+    .flatMap((t) => t.checks);
+
   const allChecks = [
     ...globalChecks,
     ...layoutReports.flatMap((r) => r.checks),
+    ...additionalThemeChecks,
   ];
   const allSummary = summarizeChecks(allChecks);
   const globalSummary = summarizeChecks(globalChecks);
   const passedTargets = layoutReports.filter((r) => r.status === "PASS").length;
   const failedTargets = layoutReports.length - passedTargets;
+  const passedThemes = themeReports.filter((t) => t.status === "PASS").length;
+  const failedThemes = themeReports.length - passedThemes;
 
   return {
     schemaVersion: 1,
@@ -450,6 +588,9 @@ export async function auditRepository(repoRoot, options = {}) {
       totalTargets: layoutReports.length,
       passedTargets,
       failedTargets,
+      totalThemes: themeReports.length,
+      passedThemes,
+      failedThemes,
       totalChecks: allSummary.total,
       passedChecks: allSummary.passed,
       failedChecks: allSummary.failed,
@@ -464,6 +605,7 @@ export async function auditRepository(repoRoot, options = {}) {
       violations: globalChecks.filter((c) => c.status === "FAIL"),
     },
     layouts: layoutReports,
+    themes: themeReports,
   };
 }
 
@@ -542,6 +684,30 @@ export function formatHumanReport(report, options = {}) {
     }
   }
 
+  // Theme catalog section
+  if (Array.isArray(report.themes) && report.themes.length > 0) {
+    const failedThemeReports = report.themes.filter((t) => t.status !== "PASS");
+    const themeTag =
+      failedThemeReports.length === 0
+        ? `${c.green}PASS${c.reset}`
+        : `${c.red}FAIL${c.reset}`;
+    lines.push(
+      `\n[${themeTag}] ${c.bold}Theme Catalog Coverage${c.reset} (${report.summary.passedThemes}/${report.summary.totalThemes} themes passed)`
+    );
+    for (const theme of failedThemeReports) {
+      lines.push(
+        `  [${c.red}FAIL${c.reset}] ${theme.name} (${theme.id}) — ${theme.summary.passed}/${theme.summary.total} passed, ${theme.violations.length} violation(s)`
+      );
+      for (const v of theme.violations) {
+        const sev =
+          v.severity === "warning"
+            ? `${c.yellow}WARN${c.reset}`
+            : `${c.red}ERROR${c.reset}`;
+        lines.push(`    - [${sev}] ${v.id} (${v.source}): ${v.message}`);
+      }
+    }
+  }
+
   // Summary footer
   lines.push(
     `\n${c.bold}${c.cyan}-----------------------------------------------------------------${c.reset}`
@@ -549,8 +715,12 @@ export function formatHumanReport(report, options = {}) {
   const overallTag = report.summary.pass
     ? `${c.bold}${c.green}PASS${c.reset}`
     : `${c.bold}${c.red}FAIL${c.reset}`;
+  const themesSummary =
+    report.summary.totalThemes > 0
+      ? ` | Themes: ${report.summary.passedThemes}/${report.summary.totalThemes} passed`
+      : "";
   lines.push(
-    `Result: ${overallTag} | Targets: ${report.summary.passedTargets}/${report.summary.totalTargets} passed | Checks: ${report.summary.passedChecks}/${report.summary.totalChecks} passed (${report.summary.errorCount} error(s), ${report.summary.warningCount} warning(s))`
+    `Result: ${overallTag} | Targets: ${report.summary.passedTargets}/${report.summary.totalTargets} passed${themesSummary} | Checks: ${report.summary.passedChecks}/${report.summary.totalChecks} passed (${report.summary.errorCount} error(s), ${report.summary.warningCount} warning(s))`
   );
   lines.push(
     `${c.bold}${c.cyan}=================================================================${c.reset}`
