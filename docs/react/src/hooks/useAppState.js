@@ -823,6 +823,14 @@ export function useAppState() {
       f.mode === "gate" ? "width" : f.mode === "width" ? "sound"
       : f.mode === "sound" ? "retain" : f.mode === "retain" ? "defects" : "gate" }));
   }, []);
+  // D788: stand-sound-payload sample (mirror 664).
+  // stand / attach / payload / choice / defects.
+  const [standSoundPayload, setStandSoundPayload] = useState({ mode: "stand" });
+  const cycleStandSoundPayload = useCallback(() => {
+    setStandSoundPayload((f) => ({ mode:
+      f.mode === "stand" ? "attach" : f.mode === "attach" ? "payload"
+      : f.mode === "payload" ? "choice" : f.mode === "choice" ? "defects" : "stand" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4872,6 +4880,7 @@ export function useAppState() {
       fontBannerStack,
       snapshotSoundCap,
       gateSoundRetain,
+      standSoundPayload,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5202,6 +5211,7 @@ export function useAppState() {
       cycleFontBannerStack,
       cycleSnapshotSoundCap,
       cycleGateSoundRetain,
+      cycleStandSoundPayload,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

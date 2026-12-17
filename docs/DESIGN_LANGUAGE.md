@@ -9692,3 +9692,79 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.88 Stand width, sound attach
+and snapshot owner — one owner,
+discard asks once (D788)
+
+Source: mirror cycle 664 — iOS
+landed the audit-guard fix plus the
+G-528-1 stand-button solved-width
+consumer; macOS landed the
+AVAudioEngine output attach policy
+and adapter (PHASE deferred); Linux
+landed SnapshotReadyPayloadPolicy
+with Qt save/discard wiring;
+Android Friends panel-width queue #1
+and Windows Quick Assist / Family
+Safety / Credential Manager /
+docking / Eye Control retention are
+spec-only, queued app-side. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Confirmation discipline
+applied (skill:
+forgiveness-confirmation-and-
+prevention — match friction to
+stakes, structural prevention over
+prompts, never preselect the
+destructive option).
+
+- **Solved width, guarded.** The
+  stand button takes the width its
+  panel solves and keeps its whole
+  label; an audit guard fails the
+  build if a control returns to a
+  fixed, clipping width — a warning
+  nobody reads is not a guard.
+- **Attach once, say where.** Sound
+  output attaches once, names its
+  route, and detaches cleanly on
+  stop; a failed attach reports as
+  failed, never silent success.
+- **One owner for a ready payload.**
+  Exactly one surface owns a ready
+  snapshot and shows Save and
+  Discard together; no second panel
+  saves, discards, or drops it.
+- **Save free, discard asks once.**
+  Saving takes no confirmation.
+  Discard, the irreversible choice,
+  gets one plain prompt naming the
+  loss; Discard is never the
+  preselected Enter target, and
+  Escape keeps the snapshot.
+- **Defects, not patterns.** A
+  clipped stand label, a warn-only
+  guard, double or silently failed
+  attach, two payload owners, and
+  discard on a stray Enter are
+  defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+keep the stand button at its solved
+width under a failing audit guard,
+attach sound output once with the
+route named and failures reported,
+give a ready snapshot exactly one
+save/discard owner, and keep save
+confirmation-free while discard asks
+once with no preselected destructive
+default; re-queue drift.
+Status at D788: iOS, macOS and Linux
+landed, Android and Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

@@ -894,6 +894,21 @@ export default function Settings() {
             "A gated surface shown as a working stub, pad labels clipped by a fixed width, a duck that never releases, an upload sent unprepared, and state lost to an interruption are defects."],
         };
 
+  // D788 (mirror 664): stand-sound-payload readout — same copy as vanilla.
+  const sspMode = (state.standSoundPayload || {}).mode || "stand";
+        const SSP_COPY = {
+          stand: ["THE STAND BUTTON TAKES ITS SOLVED WIDTH",
+            "Stand up is a real consumer of the solved-width rule: the button takes the width its panel solves, keeps its whole label, and an audit guard fails the build if a control drifts back to a fixed, clipping width."],
+          attach: ["SOUND OUTPUT ATTACHES ONCE, AND SAYS WHERE",
+            "The audio engine attaches its output once, names the route it attached to, and detaches cleanly on stop. A failed attach is reported as failed, never as silent success with no sound."],
+          payload: ["A READY SNAPSHOT HAS EXACTLY ONE OWNER",
+            "When a snapshot payload is ready, one surface owns it and shows Save and Discard together. No second panel can save, discard, or quietly drop the same payload behind the owner's back."],
+          choice: ["SAVE IS FREE, DISCARD ASKS ONCE",
+            "Saving needs no confirmation. Discarding is the irreversible one, so it gets one plain prompt naming what will be lost, with Discard never the preselected Enter target and Escape keeping the snapshot."],
+          defects: ["STAND, SOUND AND SNAPSHOT · DEFECTS NAMED",
+            "A stand button clipped by a fixed width, an audit guard that only warns, sound attached twice or failing silently, two owners for one payload, and a discard that fires on a stray Enter are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3976,6 +3991,42 @@ export default function Settings() {
             >
               NEXT STATE
             </button>
+          {/* D788: stand-sound-payload readout, cyclable states. */}
+          <div
+            data-stand-sound-payload={sspMode}
+            role="region"
+            aria-label={"Stand sound payload state: " + SSP_COPY[sspMode][0] + ". " + SSP_COPY[sspMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SSP_COPY[sspMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SSP_COPY[sspMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Whole labels, one attach, one owner, discard asks once.
+            </div>
+            <button
+              type="button"
+              data-stand-sound-payload-cycle="true"
+              aria-label="Show next stand sound payload state"
+              onClick={() => actions.cycleStandSoundPayload()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
             <button
               type="button"
               data-decimal-display-cycle="true"

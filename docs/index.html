@@ -2291,6 +2291,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-gate-sound-retain-cycle="true" onClick="{{ c.gateSoundRetain.cycle }}" onKeyDown="{{ c.gateSoundRetain.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next gate sound retain state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D788: stand-sound-payload readout (mirror 664) -->
+                  <sc-if value="{{ c.standSoundPayload }}" hint-placeholder-val="{{ false }}">
+                    <div data-stand-sound-payload="{{ c.standSoundPayload.mode }}" role="region" aria-label="{{ c.standSoundPayload.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.standSoundPayload.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.standSoundPayload.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.standSoundPayload.note }}</div>
+                      <div data-stand-sound-payload-cycle="true" onClick="{{ c.standSoundPayload.cycle }}" onKeyDown="{{ c.standSoundPayload.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next stand sound payload state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5998,6 +6007,9 @@ class Component extends DCLogic {
     // D786: gate-sound-retain sample (mirror 663).
     // Modes: gate / width / sound / retain / defects.
     gateSoundRetain: { mode: "gate" },
+    // D788: stand-sound-payload sample (mirror 664).
+    // Modes: stand / attach / payload / choice / defects.
+    standSoundPayload: { mode: "stand" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9358,6 +9370,7 @@ class Component extends DCLogic {
         { icon: "type", title: "Font scale, banner cap & reopen stack", right: "460 cap, MRU first", body: "Text scales as one system, banners cap at 460 inside the safe area, collapsed panes restore most-recent first, and the language push sends exactly what it names.", fontBannerStack: true },
         { icon: "camera", title: "Snapshot J2K, chat-bar cap & sound panel", right: "strict walk, 1024 cap", body: "Snapshots walk the JP2 container strictly to the codestream and cap at 1024, the chat bar solves then caps its width, and sound lives in a registered reopenable panel.", snapshotSoundCap: true },
         { icon: "volume", title: "Platform gate, sound engine & retention", right: "only what can run", body: "Gated surfaces show only where they can run, pad controls take the solved width, sound routing and ducking stay visible, and state survives interruptions.", gateSoundRetain: true },
+        { icon: "camera", title: "Stand width, sound attach & snapshot owner", right: "one owner, discard asks", body: "The stand button takes its solved width under an audit guard, sound output attaches once and names its route, and a ready snapshot has one owner where save is free and discard asks once.", standSoundPayload: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11067,6 +11080,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Show only what can run, release every duck, keep the state.",
           aria: "Gate sound retain state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D788 (mirror 664): stand-sound-payload wiring.
+      standSoundPayload: !c.standSoundPayload ? null : (() => {
+        const mode = (s.standSoundPayload || {}).mode || "stand";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ standSoundPayload: { mode:
+          mode === "stand" ? "attach" : mode === "attach" ? "payload"
+          : mode === "payload" ? "choice" : mode === "choice" ? "defects" : "stand" } });
+        const COPY = {
+          stand: ["THE STAND BUTTON TAKES ITS SOLVED WIDTH",
+            "Stand up is a real consumer of the solved-width rule: the button takes the width its panel solves, keeps its whole label, and an audit guard fails the build if a control drifts back to a fixed, clipping width."],
+          attach: ["SOUND OUTPUT ATTACHES ONCE, AND SAYS WHERE",
+            "The audio engine attaches its output once, names the route it attached to, and detaches cleanly on stop. A failed attach is reported as failed, never as silent success with no sound."],
+          payload: ["A READY SNAPSHOT HAS EXACTLY ONE OWNER",
+            "When a snapshot payload is ready, one surface owns it and shows Save and Discard together. No second panel can save, discard, or quietly drop the same payload behind the owner's back."],
+          choice: ["SAVE IS FREE, DISCARD ASKS ONCE",
+            "Saving needs no confirmation. Discarding is the irreversible one, so it gets one plain prompt naming what will be lost, with Discard never the preselected Enter target and Escape keeping the snapshot."],
+          defects: ["STAND, SOUND AND SNAPSHOT · DEFECTS NAMED",
+            "A stand button clipped by a fixed width, an audit guard that only warns, sound attached twice or failing silently, two owners for one payload, and a discard that fires on a stray Enter are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Whole labels, one attach, one owner, discard asks once.",
+          aria: "Stand sound payload state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
