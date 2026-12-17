@@ -10364,3 +10364,72 @@ Android/Windows spec-only — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.98 Edit history and precision sliders
+(D808)
+
+Source: mirror cycle 674 — Android
+106-commit burst, precision sliders
+and 50-step edit history (#1037)
+among Places travel, Find Original,
+area search and oblique-mirror work,
+mirrored iOS 77c33c33 and macOS
+a5471bba edit-history, Linux
+eb7d8e4d precision-slider plus
+history; Android 10-contract and
+Windows T525-T534 oblique specs
+queued app-side. The readout sits in
+Settings in both renderers, five
+states, cyclable for review. Form
+lens applied (skill: building-forms
+— numeric data pairs slider with a
+labelled number field, validation
+and commit on blur/release, 44px
+targets, value never by position
+alone; its framework machinery set
+aside).
+
+- **Fifty real steps.** Editing keeps
+  a 50-step undo/redo history; each
+  committed change is one step, undo
+  walks back in order, redo replays
+  forward, and the depth is stated
+  up front.
+- **New edit closes redo.** Undo then
+  change something and the old redo
+  branch is discarded with that edit;
+  redo never resurrects a state from
+  a branch already left.
+- **Slider plus number.** Precision
+  controls pair the slider with a
+  labelled numeric field showing the
+  exact value and unit; drag for
+  reach, type for truth, arrow keys
+  step by the stated increment.
+- **One drag, one step.** A drag
+  previews live and commits once on
+  release or blur; intermediate ticks
+  and duplicate snapshots burn no
+  history capacity.
+- **Defects, not patterns.** A redo
+  branch surviving a new edit,
+  duplicate snapshots eating the
+  50-step capacity, a value readable
+  only from thumb position, and
+  per-tick history entries are
+  defects. (Withdrawn R8/minify
+  contracts are not mirrored.)
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep 50
+committed undo steps with redo-branch
+discard on new edit, pair precision
+sliders with labelled exact-value
+fields, and commit once per drag
+without duplicate snapshots; re-queue
+drift. Status at D808: iOS, macOS and
+Linux landed, Android/Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

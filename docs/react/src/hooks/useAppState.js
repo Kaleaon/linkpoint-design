@@ -898,6 +898,14 @@ export function useAppState() {
       f.mode === "places" ? "preset" : f.mode === "preset" ? "mirror"
       : f.mode === "mirror" ? "switchrow" : f.mode === "switchrow" ? "defects" : "places" }));
   }, []);
+  // D808: edit-history sample (mirror 674).
+  // history / redo / precision / commit / defects.
+  const [editHistory, setEditHistory] = useState({ mode: "history" });
+  const cycleEditHistory = useCallback(() => {
+    setEditHistory((f) => ({ mode:
+      f.mode === "history" ? "redo" : f.mode === "redo" ? "precision"
+      : f.mode === "precision" ? "commit" : f.mode === "commit" ? "defects" : "history" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4962,6 +4970,7 @@ export function useAppState() {
       cueVolume,
       ikArbitration,
       placesPresets,
+      editHistory,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5302,6 +5311,7 @@ export function useAppState() {
       cycleCueVolume,
       cycleIkArbitration,
       cyclePlacesPresets,
+      cycleEditHistory,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

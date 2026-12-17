@@ -2381,6 +2381,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-places-presets-cycle="true" onClick="{{ c.placesPresets.cycle }}" onKeyDown="{{ c.placesPresets.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Places and presets state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D808: Edit-history readout (mirror 674) -->
+                  <sc-if value="{{ c.editHistory }}" hint-placeholder-val="{{ false }}">
+                    <div data-edit-history="{{ c.editHistory.mode }}" role="region" aria-label="{{ c.editHistory.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.editHistory.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.editHistory.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.editHistory.note }}</div>
+                      <div data-edit-history-cycle="true" onClick="{{ c.editHistory.cycle }}" onKeyDown="{{ c.editHistory.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next edit history state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6118,6 +6127,9 @@ class Component extends DCLogic {
     // D806: Places/presets sample (mirror 673).
     // Modes: places / preset / mirror / switchrow / defects.
     placesPresets: { mode: "places" },
+    // D808: edit-history sample (mirror 674).
+    // Modes: history / redo / precision / commit / defects.
+    editHistory: { mode: "history" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9488,6 +9500,7 @@ class Component extends DCLogic {
         { icon: "volume-2", title: "Cue volume & commit", right: "preview once, on commit", body: "A tab tap sounds once and a code-driven change never, zero volume is not mute, and a slider previews a single time when the drag commits \u2014 never per tick, never on restore.", cueVolume: true },
         { icon: "bone", title: "IK constraint arbitration", right: "priority, then sequence", body: "Each joint arbitrates its own IK claims by priority and sequence, ease multiplies a clamped track weight, equal priority caps the leftover once by max not sum, and the chain moves at its weakest joint.", ikArbitration: true },
         { icon: "map-pin", title: "Places, presets & switch rows", right: "one of each", body: "Landmarks live in one drawer list, a Phototools preset name never silently collides, the oblique mirror keeps the main view's exposure, and a switch row toggles once per tap.", placesPresets: true },
+        { icon: "history", title: "Edit history & precision sliders", right: "50 steps, labelled", body: "Undo keeps fifty committed steps, a new edit closes the redo branch, and every precision slider carries its exact value in a labelled numeric field.", editHistory: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11437,6 +11450,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One list, one name, one exposure, one toggle.",
           aria: "Places and presets state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D808 (mirror 674): edit-history wiring.
+      editHistory: !c.editHistory ? null : (() => {
+        const mode = (s.editHistory || {}).mode || "history";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ editHistory: { mode:
+          mode === "history" ? "redo" : mode === "redo" ? "precision"
+          : mode === "precision" ? "commit" : mode === "commit" ? "defects" : "history" } });
+        const COPY = {
+          history: ["FIFTY STEPS BACK, AND EVERY ONE IS REAL",
+            "Editing keeps a 50-step undo/redo history: each committed change is one step, undo walks back through them in order and redo replays forward \u2014 the depth is stated up front, so nobody discovers the limit by losing work."],
+          redo: ["A NEW EDIT CLOSES THE REDO BRANCH",
+            "Undo, then change something, and the old redo branch is discarded at that moment: redo never resurrects a state from a branch you already left, and the discard rides the new edit itself, not a silent cleanup later."],
+          precision: ["A SLIDER FOR REACH, A NUMBER FOR TRUTH",
+            "Precision controls pair the slider with a labelled numeric field showing the exact value and unit: drag for reach, type for truth, arrow keys step by the stated increment \u2014 the value is never read off thumb position alone."],
+          commit: ["ONE DRAG, ONE HISTORY STEP",
+            "A slider drag previews live but commits once, on release or blur: intermediate ticks and duplicate snapshots of the same value burn no history capacity, so fifty steps means fifty decisions, not fifty pixels."],
+          defects: ["EDIT HISTORY \u00b7 DEFECTS NAMED",
+            "A redo branch surviving a new edit, duplicate snapshots eating the 50-step capacity, a precision value readable only from thumb position, and per-tick history entries are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Fifty decisions, labelled values, one commit each.",
+          aria: "Edit history state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

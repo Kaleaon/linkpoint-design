@@ -1045,6 +1045,21 @@ export default function Settings() {
             "A row and its switch both toggling on one tap, a generic preset name silently colliding with an existing preset, a mirror whose exposure diverges from the main view, and a second landmark list drifting from the drawer are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
         };
 
+  // D808 (mirror 674): edit-history readout — same copy as vanilla.
+  const ehMode = (state.editHistory || {}).mode || "history";
+        const EH_COPY = {
+          history: ["FIFTY STEPS BACK, AND EVERY ONE IS REAL",
+            "Editing keeps a 50-step undo/redo history: each committed change is one step, undo walks back through them in order and redo replays forward \u2014 the depth is stated up front, so nobody discovers the limit by losing work."],
+          redo: ["A NEW EDIT CLOSES THE REDO BRANCH",
+            "Undo, then change something, and the old redo branch is discarded at that moment: redo never resurrects a state from a branch you already left, and the discard rides the new edit itself, not a silent cleanup later."],
+          precision: ["A SLIDER FOR REACH, A NUMBER FOR TRUTH",
+            "Precision controls pair the slider with a labelled numeric field showing the exact value and unit: drag for reach, type for truth, arrow keys step by the stated increment \u2014 the value is never read off thumb position alone."],
+          commit: ["ONE DRAG, ONE HISTORY STEP",
+            "A slider drag previews live but commits once, on release or blur: intermediate ticks and duplicate snapshots of the same value burn no history capacity, so fifty steps means fifty decisions, not fifty pixels."],
+          defects: ["EDIT HISTORY \u00b7 DEFECTS NAMED",
+            "A redo branch surviving a new edit, duplicate snapshots eating the 50-step capacity, a precision value readable only from thumb position, and per-tick history entries are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4492,6 +4507,42 @@ export default function Settings() {
               data-places-presets-cycle="true"
               aria-label="Show next Places and presets state"
               onClick={() => actions.cyclePlacesPresets()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D808: edit-history readout, cyclable states. */}
+          <div
+            data-edit-history={ehMode}
+            role="region"
+            aria-label={"Edit history state: " + EH_COPY[ehMode][0] + ". " + EH_COPY[ehMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EH_COPY[ehMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EH_COPY[ehMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Fifty decisions, labelled values, one commit each.
+            </div>
+            <button
+              type="button"
+              data-edit-history-cycle="true"
+              aria-label="Show next edit history state"
+              onClick={() => actions.cycleEditHistory()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
