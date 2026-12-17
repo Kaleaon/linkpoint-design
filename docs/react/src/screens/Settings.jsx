@@ -864,6 +864,21 @@ export default function Settings() {
             "Text scaling without layout growth, a banner ignoring the safe area, a reopen order that is not most-recent first, restoring an unchecked saved stack, and a language payload with stray keys are defects."],
         };
 
+  // D784 (mirror 662): snapshot-sound-cap readout — same copy as vanilla.
+  const sscMode = (state.snapshotSoundCap || {}).mode || "snapshot";
+        const SSC_COPY = {
+          snapshot: ["SNAPSHOT J2K IS WALKED STRICTLY, CAPPED AT 1024",
+            "A snapshot upload walks the JP2 container strictly to its codestream, caps power-of-two size at 1024, and never hands a container to a decoder that asked for a codestream."],
+          chatbar: ["THE CHAT BAR SOLVES ITS WIDTH, THEN CAPS IT",
+            "The world chat bar takes the width its container actually offers — min-width zero so it can shrink — and stops at its solved cap instead of stretching or pushing neighbours off screen."],
+          sound: ["THE SOUND PANEL IS REGISTERED AND REOPENABLE",
+            "Sound settings live in a registered panel with a launcher that reopens the same panel, so volume and routing are reachable the same way every time, not buried per window."],
+          honest: ["NO ENCODER MEANS A TYPED UNAVAILABLE, NOT A FAKE",
+            "Where a shell has no JPEG 2000 encoder, the upload says encoder-unavailable in so many words. It never silently swaps format, drops the snapshot, or reports success it did not earn."],
+          defects: ["SNAPSHOT, CHAT BAR AND SOUND \u00b7 FIVE DEFECTS NAMED",
+            "Feeding a JP2 container where a codestream was asked for, exceeding the 1024 cap, a chat bar that overflows its container, a sound panel registered but unreachable, and claiming an encoder that is not there are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3839,6 +3854,54 @@ export default function Settings() {
               data-font-banner-stack-cycle="true"
               aria-label="Show next font banner stack state"
               onClick={() => actions.cycleFontBannerStack()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D784: snapshot-sound-cap readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              SNAPSHOT SOUND CAP READOUT
+            </div>
+          </div>
+          <div
+            data-snapshot-sound-cap={sscMode}
+            role="region"
+            aria-label={"Snapshot sound cap state: " + SSC_COPY[sscMode][0] + ". " + SSC_COPY[sscMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SSC_COPY[sscMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SSC_COPY[sscMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Walk it strictly, cap the width, reopen the same panel.
+            </div>
+            <button
+              type="button"
+              data-snapshot-sound-cap-cycle="true"
+              aria-label="Show next snapshot sound cap state"
+              onClick={() => actions.cycleSnapshotSoundCap()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -807,6 +807,14 @@ export function useAppState() {
       f.mode === "scale" ? "banner" : f.mode === "banner" ? "stack"
       : f.mode === "stack" ? "push" : f.mode === "push" ? "defects" : "scale" }));
   }, []);
+  // D784: snapshot-sound-cap sample (mirror 662).
+  // snapshot / chatbar / sound / honest / defects.
+  const [snapshotSoundCap, setSnapshotSoundCap] = useState({ mode: "snapshot" });
+  const cycleSnapshotSoundCap = useCallback(() => {
+    setSnapshotSoundCap((f) => ({ mode:
+      f.mode === "snapshot" ? "chatbar" : f.mode === "chatbar" ? "sound"
+      : f.mode === "sound" ? "honest" : f.mode === "honest" ? "defects" : "snapshot" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4854,6 +4862,7 @@ export function useAppState() {
       dockedReopen,
       reopenConsumer,
       fontBannerStack,
+      snapshotSoundCap,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5182,6 +5191,7 @@ export function useAppState() {
       cycleDockedReopen,
       cycleReopenConsumer,
       cycleFontBannerStack,
+      cycleSnapshotSoundCap,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

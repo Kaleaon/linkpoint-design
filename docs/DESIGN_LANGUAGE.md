@@ -9544,3 +9544,81 @@ flag-blocked — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.86 Snapshot J2K, chat-bar cap
+and sound panel — walk strictly,
+cap the width (D784)
+
+Source: mirror cycle 662 — Apple
+s1376 landed the macOS
+SnapshotImageRenderer / PlatformImage
+J2K contract; Linux landed
+SnapshotRendererPolicy (strict JP2
+walk, power-of-two at most 1024,
+typed EncoderUnavailable verdict);
+iOS landed the WorldChatBar
+solved-width cap; macOS landed the
+Sound registry panel with launcher
+and reopen wiring; Android JP2-
+container codestream extraction and
+Windows WIC decode with honest
+no-J2K-encoder verdict are spec-only,
+queued app-side. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Layout discipline applied (skill:
+designing-layouts — a bar takes the
+width its container offers,
+min-width zero so it can shrink,
+then stops at a solved cap instead
+of overflowing its neighbours).
+
+- **Walk the container strictly.**
+  A snapshot upload walks the JP2
+  container strictly to its
+  codestream, caps power-of-two
+  size at 1024, and never hands a
+  container to a decoder that asked
+  for a codestream.
+- **Solve, then cap.** The world
+  chat bar takes the width its
+  container actually offers and
+  stops at its solved cap instead
+  of stretching or pushing
+  neighbours off screen.
+- **Registered and reopenable.**
+  Sound settings live in a
+  registered panel with a launcher
+  that reopens the same panel, so
+  volume and routing are reachable
+  the same way every time.
+- **Unavailable is a verdict.**
+  Where a shell has no JPEG 2000
+  encoder, the upload says
+  encoder-unavailable in so many
+  words — never a silent format
+  swap, a dropped snapshot, or
+  success it did not earn.
+- **Defects, not patterns.** Feeding
+  a JP2 container where a codestream
+  was asked for, exceeding the 1024
+  cap, a chat bar that overflows its
+  container, a sound panel
+  registered but unreachable, and
+  claiming an encoder that is not
+  there are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+walk JP2 strictly to the codestream
+with the 1024 cap, cap the chat bar
+at its solved width inside its
+container, reopen the same sound
+panel from its launcher, and report
+encoder-unavailable as a typed
+verdict; re-queue drift. Status at
+D784: iOS, macOS and Linux landed,
+Android and Windows spec-only —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.
