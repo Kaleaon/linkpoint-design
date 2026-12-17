@@ -2192,6 +2192,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-terminal-outcome-cycle="true" onClick="{{ c.terminalOutcome.cycle }}" onKeyDown="{{ c.terminalOutcome.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next terminal state and retained outcome state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D766: connect-failure notice readout (mirror 653) -->
+                  <sc-if value="{{ c.failureNotice }}" hint-placeholder-val="{{ false }}">
+                    <div data-failure-notice="{{ c.failureNotice.mode }}" role="region" aria-label="{{ c.failureNotice.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.failureNotice.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.failureNotice.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.failureNotice.note }}</div>
+                      <div data-failure-notice-cycle="true" onClick="{{ c.failureNotice.cycle }}" onKeyDown="{{ c.failureNotice.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next connect failure notice state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5866,6 +5875,9 @@ class Component extends DCLogic {
     // D763: terminal-outcome sample (mirror 652).
     // Modes: exhausted / retained / latch / verdict / defects.
     terminalOutcome: { mode: "exhausted" },
+    // D766: failure-notice sample (mirror 653).
+    // Modes: banner / details / retry / owner / defects.
+    failureNotice: { mode: "banner" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9215,6 +9227,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Supersede & confirm", right: "newest intent wins", body: "A newer held action replaces its stale twin for the same verb and target, confirm outcomes are typed \u2014 dispatched, kept, dropped, not-found \u2014 and a disconnected attach invents no session.", supersedeConfirm: true },
         { icon: "folder-archive", title: "Retained result & archive gate", right: "kept once, judged first", body: "A connect success is retained once for its own account and claims no live session, an untrusted archive is judged before a byte reaches disk, and an absent capability never reads healthy.", retainedGate: true },
         { icon: "octagon-alert", title: "Terminal state & retained outcome", right: "exhausted still renders", body: "A spent retry budget renders its exhausted state with a Retry that re-arms, a retained outcome is attempt-scoped and sanitised, and no connected state is fabricated while a result is held.", terminalOutcome: true },
+        { icon: "triangle-alert", title: "Connect failure notice", right: "where it failed", body: "A connect failure banners in its own window with sanitised details one shortcut away, Retry appears only when it can genuinely re-arm, and the MFA prompt has exactly one owner.", failureNotice: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10660,6 +10673,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Terminal renders, outcome sanitised, nothing fabricated.",
           aria: "Terminal state and retained outcome state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D766 (mirror 653): failure-notice wiring.
+      failureNotice: !c.failureNotice ? null : (() => {
+        const mode = (s.failureNotice || {}).mode || "banner";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ failureNotice: { mode:
+          mode === "banner" ? "details" : mode === "details" ? "retry"
+          : mode === "retry" ? "owner" : mode === "owner" ? "defects" : "banner" } });
+        const COPY = {
+          banner: ["FAILURE NOTICE \u00b7 IN THE WINDOW THAT FAILED",
+            "A connect failure banners in the window that actually failed, where the user is looking \u2014 not as a silent log line, and not as a toast in some other window they may never open."],
+          details: ["DETAILS \u00b7 SANITISED CODE, ONE SHORTCUT AWAY",
+            "The Details sheet shows a sanitised code and plain-language cause, reopenable by keyboard shortcut; raw server text, tokens and credentials never reach the surface."],
+          retry: ["RETRY \u00b7 ONLY WHEN IT CAN RE-ARM",
+            "Retry is offered only when the attempt can genuinely re-arm; a FAILED or exhausted state with no re-arm path shows no dead button, and the terminal state itself stays visible."],
+          owner: ["ATTEMPT OWNER \u00b7 MFA HAS ONE OWNER",
+            "Each attempt carries its own token and the MFA prompt has exactly one owner: a superseded attempt cannot claim the result, prompt again, or steal the notice."],
+          defects: ["CONNECT FAILURE NOTICE \u00b7 FOUR DEFECTS NAMED",
+            "A silent failure, raw error text on the surface, a Retry button that cannot re-arm, and a second MFA owner are defects, not lifecycle."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Notice where it failed, details sanitised, Retry only when real.",
+          aria: "Connect failure notice state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -729,6 +729,21 @@ export default function Settings() {
             "An invisible exhausted state, a bare untyped string, an identifier invisible to parsers, and a fabricated connected state are defects, not lifecycle."],
         };
 
+  // D766 (mirror 653): failure-notice readout — same copy as vanilla.
+  const fnMode = (state.failureNotice || {}).mode || "banner";
+        const FN_COPY = {
+          banner: ["FAILURE NOTICE \u00b7 IN THE WINDOW THAT FAILED",
+            "A connect failure banners in the window that actually failed, where the user is looking \u2014 not as a silent log line, and not as a toast in some other window they may never open."],
+          details: ["DETAILS \u00b7 SANITISED CODE, ONE SHORTCUT AWAY",
+            "The Details sheet shows a sanitised code and plain-language cause, reopenable by keyboard shortcut; raw server text, tokens and credentials never reach the surface."],
+          retry: ["RETRY \u00b7 ONLY WHEN IT CAN RE-ARM",
+            "Retry is offered only when the attempt can genuinely re-arm; a FAILED or exhausted state with no re-arm path shows no dead button, and the terminal state itself stays visible."],
+          owner: ["ATTEMPT OWNER \u00b7 MFA HAS ONE OWNER",
+            "Each attempt carries its own token and the MFA prompt has exactly one owner: a superseded attempt cannot claim the result, prompt again, or steal the notice."],
+          defects: ["CONNECT FAILURE NOTICE \u00b7 FOUR DEFECTS NAMED",
+            "A silent failure, raw error text on the surface, a Retry button that cannot re-arm, and a second MFA owner are defects, not lifecycle."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3304,6 +3319,54 @@ export default function Settings() {
               data-terminal-outcome-cycle="true"
               aria-label="Show next terminal state and retained outcome state"
               onClick={() => actions.cycleTerminalOutcome()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D766: failure-notice readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              CONNECT FAILURE NOTICE READOUT
+            </div>
+          </div>
+          <div
+            data-failure-notice={fnMode}
+            role="region"
+            aria-label={"Connect failure notice state: " + FN_COPY[fnMode][0] + ". " + FN_COPY[fnMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FN_COPY[fnMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FN_COPY[fnMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Notice where it failed, details sanitised, Retry only when real.
+            </div>
+            <button
+              type="button"
+              data-failure-notice-cycle="true"
+              aria-label="Show next connect failure notice state"
+              onClick={() => actions.cycleFailureNotice()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

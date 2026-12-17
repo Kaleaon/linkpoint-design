@@ -8872,3 +8872,67 @@ spec-only, Windows flag-blocked —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.77 Connect failure notice — where it failed (D766)
+
+Source: mirror cycle 653 — macOS
+landed connect-failure surfacing
+(per-window banner, Details sheet,
+Cmd-Shift-E), Linux landed a
+sanitised terminal notice with
+Retry only when canRetry, iOS
+landed attempt-token retention with
+MFA single-owner; Android's spec
+corrected a dead FAILED Retry
+(canRearm) and pinned Exhausted
+visibility, Windows lifecycle seams
+were spec-only behind the pc-seed
+flag. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. UX discipline
+applied (skill: ux-design — the
+failure flow, its information
+hierarchy, and accessibility of the
+recovery path; its persona/journey
+machinery set aside).
+
+- **Notice in its own window.** A
+  connect failure banners where the
+  attempt was made, in front of the
+  user who made it; a silent log
+  line or a toast in another window
+  is not surfacing.
+- **Sanitised details, shortcut
+  away.** Details shows a sanitised
+  code and plain-language cause,
+  reopenable by keyboard; raw
+  server text, tokens and
+  credentials never render.
+- **Retry only when real.** Retry
+  appears only when the attempt can
+  genuinely re-arm (canRetry /
+  canRearm); FAILED and exhausted
+  states stay visible with no dead
+  button.
+- **One attempt owner.** The
+  attempt token owns its result and
+  its MFA prompt exactly once; a
+  superseded attempt cannot claim,
+  re-prompt, or steal the notice.
+- **Defects, not patterns.** A
+  silent failure, raw error text, a
+  dead Retry, and a second MFA
+  owner are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells banner
+connect failures in their own window
+with sanitised, shortcut-reopenable
+details, offer Retry only when it
+can re-arm, and keep MFA to one
+attempt owner; re-queue drift.
+Status at D766: iOS/mac/Linux
+landed, Android/Windows spec-only —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.

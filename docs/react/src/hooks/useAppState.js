@@ -735,6 +735,14 @@ export function useAppState() {
       to.mode === "exhausted" ? "retained" : to.mode === "retained" ? "latch"
       : to.mode === "latch" ? "verdict" : to.mode === "verdict" ? "defects" : "exhausted" }));
   }, []);
+  // D766: failure-notice sample (mirror 653).
+  // banner / details / retry / owner / defects.
+  const [failureNotice, setFailureNotice] = useState({ mode: "banner" });
+  const cycleFailureNotice = useCallback(() => {
+    setFailureNotice((fn) => ({ mode:
+      fn.mode === "banner" ? "details" : fn.mode === "details" ? "retry"
+      : fn.mode === "retry" ? "owner" : fn.mode === "owner" ? "defects" : "banner" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4773,6 +4781,7 @@ export function useAppState() {
       supersedeConfirm,
       retainedGate,
       terminalOutcome,
+      failureNotice,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5092,6 +5101,7 @@ export function useAppState() {
       cycleSupersedeConfirm,
       cycleRetainedGate,
       cycleTerminalOutcome,
+      cycleFailureNotice,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
