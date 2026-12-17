@@ -863,6 +863,14 @@ export function useAppState() {
       f.mode === "claim" ? "settings" : f.mode === "settings" ? "sink"
       : f.mode === "sink" ? "performed" : f.mode === "performed" ? "defects" : "claim" }));
   }, []);
+  // D798: snooze-cues sample (mirror 669).
+  // snooze / unread / sites / titles / defects.
+  const [snoozeCues, setSnoozeCues] = useState({ mode: "snooze" });
+  const cycleSnoozeCues = useCallback(() => {
+    setSnoozeCues((f) => ({ mode:
+      f.mode === "snooze" ? "unread" : f.mode === "unread" ? "sites"
+      : f.mode === "sites" ? "titles" : f.mode === "titles" ? "defects" : "snooze" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4917,6 +4925,7 @@ export function useAppState() {
       pendingInert,
       uiCues,
       cueConsumer,
+      snoozeCues,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5252,6 +5261,7 @@ export function useAppState() {
       cyclePendingInert,
       cycleUiCues,
       cycleCueConsumer,
+      cycleSnoozeCues,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

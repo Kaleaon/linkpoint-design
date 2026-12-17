@@ -969,6 +969,21 @@ export default function Settings() {
             "A replayed cue sounding twice, settings read after playback, a silent missing sink, a stub faking a performed cue, and a platform gate hiding neutral cue code are defects."],
         };
 
+  // D798 (mirror 669): snooze-cues readout \u2014 same copy as vanilla.
+  const scMode = (state.snoozeCues || {}).mode || "snooze";
+        const SC_COPY = {
+          snooze: ["A SNOOZED GROUP STAYS QUIET, ONCE PER MESSAGE",
+            "Group snooze is consumed exactly once per message: while snoozed, arrivals raise no alert and no cue, and a redelivered message is recognised rather than counted again."],
+          unread: ["SNOOZED UNREAD NEVER COMES BACK RETROACTIVELY",
+            "Messages that arrive while a group is snoozed do not bump its unread count, and unsnoozing does not retroactively count them; only arrivals after unsnooze count, so the badge never jumps for history the user chose to silence."],
+          sites: ["EVERY CUE SITE FIRES ONCE, RAPID REPEATS COALESCE",
+            "Bell, drawer, gear, do-not-disturb, filter and zen toggles, panel close and menu picks each fire their cue at one named site; rapid repeats coalesce into one sound instead of stacking, and closing a panel never doubles with the drawer cue."],
+          titles: ["SOUND TITLES ARE LOCALISED, NAMES MATCH THE SCREEN",
+            "The UI-sounds settings titles come from the localisation table, so the visible label, its accessible name and the spoken announcement say the same thing in the user's language; no hardcoded English title leaks through."],
+          defects: ["SNOOZE & CUE SITES \u00b7 DEFECTS NAMED",
+            "A platform gate hiding neutral snooze code, a drawer close cue doubling with a panel cue, unread counted retroactively on unsnooze, a cue site firing twice for one action, and an unlocalised sound title are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4236,6 +4251,42 @@ export default function Settings() {
               data-cue-consumer-cycle="true"
               aria-label="Show next cue consumer state"
               onClick={() => actions.cycleCueConsumer()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D798: snooze-cues readout, cyclable states. */}
+          <div
+            data-snooze-cues={scMode}
+            role="region"
+            aria-label={"Snooze and cue sites state: " + SC_COPY[scMode][0] + ". " + SC_COPY[scMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SC_COPY[scMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SC_COPY[scMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Snoozed stays quiet; unsnooze counts only what follows.
+            </div>
+            <button
+              type="button"
+              data-snooze-cues-cycle="true"
+              aria-label="Show next snooze and cue sites state"
+              onClick={() => actions.cycleSnoozeCues()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

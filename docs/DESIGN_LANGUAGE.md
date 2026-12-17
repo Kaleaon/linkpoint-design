@@ -10044,3 +10044,69 @@ Android/Windows spec-only — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.93 Group snooze and cue call
+sites (D798)
+
+Source: mirror cycle 669 — Apple
+snooze ungate (d03a3008), iOS UI-sounds
+localised titles + bell/drawer/gear/
+DND/filter/zen cue sites (af0016e4),
+macOS cue call sites with coalescing
+panel-close and menu mapping
+(41c484b1), Linux group-snooze
+consumer exactly-once with unread
+suppression (b93bb83a), Android sweep
+contracts and Windows T405-T414
+specced app-side. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Notification discipline applied
+(skill: configure-notifications —
+each event fires only where it is
+configured to fire, dormant
+elsewhere; its chat-platform
+machinery set aside).
+
+- **Snooze consumes once.** While a
+  group is snoozed, each arrival is
+  consumed exactly once: no alert, no
+  cue, and a redelivery is recognised
+  rather than counted again.
+- **Unread stays suppressed.** Snoozed
+  arrivals do not bump the unread
+  count, and unsnoozing never counts
+  them retroactively; only arrivals
+  after unsnooze count.
+- **One site per cue.** Bell, drawer,
+  gear, do-not-disturb, filter and zen
+  toggles, panel close and menu picks
+  each fire at one named site; rapid
+  repeats coalesce into one sound, and
+  a panel close never doubles with the
+  drawer cue.
+- **Titles are localised.** UI-sounds
+  settings titles come from the
+  localisation table, so label,
+  accessible name and announcement
+  agree in the user's language.
+- **Defects, not patterns.** A
+  platform gate hiding neutral snooze
+  code, a doubled drawer/panel cue,
+  retroactive unread on unsnooze, a
+  site firing twice for one action,
+  and an unlocalised sound title are
+  defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells suppress
+snoozed alerts/unread exactly once
+with no retroactive count on
+unsnooze, fire each cue at one
+coalescing site, and localise the
+sound titles; re-queue drift. Status
+at D798: iOS, macOS and Linux landed,
+Android/Windows spec-only — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

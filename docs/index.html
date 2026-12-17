@@ -2336,6 +2336,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-cue-consumer-cycle="true" onClick="{{ c.cueConsumer.cycle }}" onKeyDown="{{ c.cueConsumer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cue consumer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D798: snooze-cues readout (mirror 669) -->
+                  <sc-if value="{{ c.snoozeCues }}" hint-placeholder-val="{{ false }}">
+                    <div data-snooze-cues="{{ c.snoozeCues.mode }}" role="region" aria-label="{{ c.snoozeCues.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.snoozeCues.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.snoozeCues.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.snoozeCues.note }}</div>
+                      <div data-snooze-cues-cycle="true" onClick="{{ c.snoozeCues.cycle }}" onKeyDown="{{ c.snoozeCues.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next snooze and cue sites state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6058,6 +6067,9 @@ class Component extends DCLogic {
     // D796: cue-consumer sample (mirror 668).
     // Modes: claim / settings / sink / performed / defects.
     cueConsumer: { mode: "claim" },
+    // D798: snooze-cues sample (mirror 669).
+    // Modes: snooze / unread / sites / titles / defects.
+    snoozeCues: { mode: "snooze" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9423,6 +9435,7 @@ class Component extends DCLogic {
         { icon: "hourglass", title: "Declared pending & inert windows", right: "pending, not pretend", body: "Work that is declared but not yet wired says pending in place, a gate that cannot apply does not hide a surface, and a closed window consumes nothing until it reopens spread out.", pendingInert: true },
         { icon: "audio-lines", title: "UI interaction cues & mute", right: "one event, one cue", body: "Closing the drawer makes one sound, mute means silent with the label never backwards, and every cue has a visible equivalent so sound is never the only signal.", uiCues: true },
         { icon: "list-checks", title: "Cue consumer, exactly once", right: "claimed, not replayed", body: "Each cue is claimed once before it plays, settings decide before the sound, one sink plays or says it cannot, and performed means actually heard.", cueConsumer: true },
+        { icon: "bell-off", title: "Group snooze & cue sites", right: "quiet, counted once", body: "A snoozed group raises no alert and no unread, unsnoozing never counts the silenced history, and every cue site fires once with rapid repeats coalesced.", snoozeCues: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11252,6 +11265,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Claimed once; performed means heard.",
           aria: "Cue consumer state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D798 (mirror 669): snooze-cues wiring.
+      snoozeCues: !c.snoozeCues ? null : (() => {
+        const mode = (s.snoozeCues || {}).mode || "snooze";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ snoozeCues: { mode:
+          mode === "snooze" ? "unread" : mode === "unread" ? "sites"
+          : mode === "sites" ? "titles" : mode === "titles" ? "defects" : "snooze" } });
+        const COPY = {
+          snooze: ["A SNOOZED GROUP STAYS QUIET, ONCE PER MESSAGE",
+            "Group snooze is consumed exactly once per message: while snoozed, arrivals raise no alert and no cue, and a redelivered message is recognised rather than counted again."],
+          unread: ["SNOOZED UNREAD NEVER COMES BACK RETROACTIVELY",
+            "Messages that arrive while a group is snoozed do not bump its unread count, and unsnoozing does not retroactively count them; only arrivals after unsnooze count, so the badge never jumps for history the user chose to silence."],
+          sites: ["EVERY CUE SITE FIRES ONCE, RAPID REPEATS COALESCE",
+            "Bell, drawer, gear, do-not-disturb, filter and zen toggles, panel close and menu picks each fire their cue at one named site; rapid repeats coalesce into one sound instead of stacking, and closing a panel never doubles with the drawer cue."],
+          titles: ["SOUND TITLES ARE LOCALISED, NAMES MATCH THE SCREEN",
+            "The UI-sounds settings titles come from the localisation table, so the visible label, its accessible name and the spoken announcement say the same thing in the user's language; no hardcoded English title leaks through."],
+          defects: ["SNOOZE & CUE SITES \u00b7 DEFECTS NAMED",
+            "A platform gate hiding neutral snooze code, a drawer close cue doubling with a panel cue, unread counted retroactively on unsnooze, a cue site firing twice for one action, and an unlocalised sound title are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Snoozed stays quiet; unsnooze counts only what follows.",
+          aria: "Snooze and cue sites state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
