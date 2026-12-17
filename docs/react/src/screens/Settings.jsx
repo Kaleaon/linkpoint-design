@@ -759,6 +759,21 @@ export default function Settings() {
             "A preference toggle that erases FAILED, a backoff that wraps to zero, a double-fired retry, and a stale failure banner over a live session are defects, not lifecycle."],
         };
 
+  // D770 (mirror 655): exhausted-surface readout — same copy as vanilla.
+  const esMode = (state.exhaustedSurface || {}).mode || "surface";
+        const ES_COPY = {
+          surface: ["EXHAUSTED RENDERS WHERE THE USER STANDS",
+            "When retries are spent, the exhausted state renders on the login surface actually shown while disconnected, with Retry only when a retry can genuinely re-arm \u2014 never on a main-screen banner that cannot compose until after login."],
+          episode: ["DEFERRED RETRY BELONGS TO ITS EPISODE",
+            "A deferred retry is bound to the episode and window that minted it: menu and banner disable while it is pending, logout invalidates it, a newer attempt supersedes it at dispatch, and it never auto-fires inside a later episode."],
+          typed: ["REFUSAL IS TYPED, NOT A BARE NO",
+            "A retry resolution is typed \u2014 accepted, refused-retryable, or refused-terminal \u2014 so a retryable refusal keeps an honest path back while a terminal one stops offering a button that cannot succeed."],
+          retained: ["OUTCOME RETAINED FOR LATE WINDOWS",
+            "The terminal outcome is retained after the attempt ends, so a window that opens late reads the same verdict instead of a blank; releasing the attempt without keeping its outcome leaves late surfaces guessing."],
+          defects: ["EXHAUSTED SURFACE \u00b7 FOUR DEFECTS NAMED",
+            "An exhausted branch no disconnected user can reach, a deferred retry firing in a later episode, a bare release with no retained outcome, and an enabled Retry while one is already pending are defects, not lifecycle."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3430,6 +3445,54 @@ export default function Settings() {
               data-rearm-gate-cycle="true"
               aria-label="Show next reconnect re-arm gate state"
               onClick={() => actions.cycleRearmGate()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D770: exhausted-surface readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              EXHAUSTED SURFACE READOUT
+            </div>
+          </div>
+          <div
+            data-exhausted-surface={esMode}
+            role="region"
+            aria-label={"Exhausted surface state: " + ES_COPY[esMode][0] + ". " + ES_COPY[esMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ES_COPY[esMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ES_COPY[esMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The terminal truth lives where the user stands, bound to its episode.
+            </div>
+            <button
+              type="button"
+              data-exhausted-surface-cycle="true"
+              aria-label="Show next exhausted surface state"
+              onClick={() => actions.cycleExhaustedSurface()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

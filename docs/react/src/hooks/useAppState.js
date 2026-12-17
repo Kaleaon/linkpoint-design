@@ -751,6 +751,14 @@ export function useAppState() {
       rg.mode === "prefoff" ? "armed" : rg.mode === "armed" ? "capped"
       : rg.mode === "capped" ? "once" : rg.mode === "once" ? "defects" : "prefoff" }));
   }, []);
+  // D770: exhausted-surface sample (mirror 655).
+  // surface / episode / typed / retained / defects.
+  const [exhaustedSurface, setExhaustedSurface] = useState({ mode: "surface" });
+  const cycleExhaustedSurface = useCallback(() => {
+    setExhaustedSurface((es) => ({ mode:
+      es.mode === "surface" ? "episode" : es.mode === "episode" ? "typed"
+      : es.mode === "typed" ? "retained" : es.mode === "retained" ? "defects" : "surface" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4791,6 +4799,7 @@ export function useAppState() {
       terminalOutcome,
       failureNotice,
       rearmGate,
+      exhaustedSurface,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5112,6 +5121,7 @@ export function useAppState() {
       cycleTerminalOutcome,
       cycleFailureNotice,
       cycleRearmGate,
+      cycleExhaustedSurface,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

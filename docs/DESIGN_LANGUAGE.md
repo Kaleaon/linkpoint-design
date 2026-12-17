@@ -9001,3 +9001,72 @@ internal — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.79 Exhausted surface & episode retry — where user stands (D770)
+
+Source: mirror cycle 655 — iOS
+landed a reconnect attempt-token
+(supersede at dispatch, exactly-once
+terminal, logout invalidates),
+macOS a per-window reconnect-retry
+token (deferred retry bound to its
+episode, menu/banner disable while
+pending), Linux a typed retry
+resolution retained for late
+windows; Android's spec corrected
+the Exhausted surface to LoginScreen
+(the Main-only banner was
+unreachable while disconnected),
+Windows was spec-only behind the
+pc-seed flag. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Retries/idempotency discipline
+applied (skill: retries-idempotency
+— a stable key per operation, never
+reused for an unrelated one, retry
+only what can succeed; its payment
+machinery set aside).
+
+- **Render where the user stands.**
+  Terminal and exhausted states
+  render on the surface actually
+  shown in that state — the login
+  surface while disconnected — with
+  Retry only when it can re-arm.
+- **Episode-bound deferral.** A
+  deferred retry belongs to its
+  episode and window: affordances
+  disable while it is pending,
+  logout invalidates it, a newer
+  attempt supersedes it, and it
+  never fires in a later episode.
+- **Typed refusal.** Accepted,
+  refused-retryable and
+  refused-terminal are distinct
+  resolutions; only the retryable
+  one keeps a path back.
+- **Retained outcome.** The verdict
+  is kept after the attempt ends so
+  late-opening windows read the same
+  truth, not a blank.
+- **Defects, not patterns.** An
+  unreachable exhausted branch, a
+  deferred retry firing in a later
+  episode, a bare release with no
+  retained outcome, and an enabled
+  Retry while one is pending are
+  defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells render
+exhausted on the disconnected
+surface, bind deferred retries to
+their episode, type refusals, and
+retain outcomes for late windows;
+re-queue drift.
+Status at D770: iOS/mac/Linux
+landed, Android/Windows spec-only —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.

@@ -2210,6 +2210,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-rearm-gate-cycle="true" onClick="{{ c.rearmGate.cycle }}" onKeyDown="{{ c.rearmGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next reconnect re-arm gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D770: exhausted-surface readout (mirror 655) -->
+                  <sc-if value="{{ c.exhaustedSurface }}" hint-placeholder-val="{{ false }}">
+                    <div data-exhausted-surface="{{ c.exhaustedSurface.mode }}" role="region" aria-label="{{ c.exhaustedSurface.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.exhaustedSurface.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.exhaustedSurface.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.exhaustedSurface.note }}</div>
+                      <div data-exhausted-surface-cycle="true" onClick="{{ c.exhaustedSurface.cycle }}" onKeyDown="{{ c.exhaustedSurface.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next exhausted surface state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5890,6 +5899,9 @@ class Component extends DCLogic {
     // D768: rearm-gate sample (mirror 654).
     // Modes: prefoff / armed / capped / once / defects.
     rearmGate: { mode: "prefoff" },
+    // D770: exhausted-surface sample (mirror 655).
+    // Modes: surface / episode / typed / retained / defects.
+    exhaustedSurface: { mode: "surface" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9241,6 +9253,7 @@ class Component extends DCLogic {
         { icon: "octagon-alert", title: "Terminal state & retained outcome", right: "exhausted still renders", body: "A spent retry budget renders its exhausted state with a Retry that re-arms, a retained outcome is attempt-scoped and sanitised, and no connected state is fabricated while a result is held.", terminalOutcome: true },
         { icon: "triangle-alert", title: "Connect failure notice", right: "where it failed", body: "A connect failure banners in its own window with sanitised details one shortcut away, Retry appears only when it can genuinely re-arm, and the MFA prompt has exactly one owner.", failureNotice: true },
         { icon: "refresh-ccw", title: "Reconnect re-arm gate", right: "pref gates timer", body: "Auto-reconnect gates the timer, never the truth: FAILED stays visible with the preference off, backoff saturates at its cap past attempt 32, and one failure mints exactly one retry.", rearmGate: true },
+        { icon: "history", title: "Exhausted surface & episode retry", right: "where user stands", body: "Spent retries render exhausted on the surface actually shown, a deferred retry stays bound to its episode and window, and refusals are typed with the outcome retained for late windows.", exhaustedSurface: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10734,6 +10747,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Preference gates the timer, never the truth of the failure.",
           aria: "Reconnect re-arm gate state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D770 (mirror 655): exhausted-surface wiring.
+      exhaustedSurface: !c.exhaustedSurface ? null : (() => {
+        const mode = (s.exhaustedSurface || {}).mode || "surface";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ exhaustedSurface: { mode:
+          mode === "surface" ? "episode" : mode === "episode" ? "typed"
+          : mode === "typed" ? "retained" : mode === "retained" ? "defects" : "surface" } });
+        const COPY = {
+          surface: ["EXHAUSTED RENDERS WHERE THE USER STANDS",
+            "When retries are spent, the exhausted state renders on the login surface actually shown while disconnected, with Retry only when a retry can genuinely re-arm \u2014 never on a main-screen banner that cannot compose until after login."],
+          episode: ["DEFERRED RETRY BELONGS TO ITS EPISODE",
+            "A deferred retry is bound to the episode and window that minted it: menu and banner disable while it is pending, logout invalidates it, a newer attempt supersedes it at dispatch, and it never auto-fires inside a later episode."],
+          typed: ["REFUSAL IS TYPED, NOT A BARE NO",
+            "A retry resolution is typed \u2014 accepted, refused-retryable, or refused-terminal \u2014 so a retryable refusal keeps an honest path back while a terminal one stops offering a button that cannot succeed."],
+          retained: ["OUTCOME RETAINED FOR LATE WINDOWS",
+            "The terminal outcome is retained after the attempt ends, so a window that opens late reads the same verdict instead of a blank; releasing the attempt without keeping its outcome leaves late surfaces guessing."],
+          defects: ["EXHAUSTED SURFACE \u00b7 FOUR DEFECTS NAMED",
+            "An exhausted branch no disconnected user can reach, a deferred retry firing in a later episode, a bare release with no retained outcome, and an enabled Retry while one is already pending are defects, not lifecycle."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The terminal truth lives where the user stands, bound to its episode.",
+          aria: "Exhausted surface state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
