@@ -14,8 +14,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-02T06:18:41Z — upstream read through [`0bb92e0`](https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508)
-- **Open:** 573 · **Completed:** 2
+- **Last change:** 2026-12-17T06:12:35Z — upstream read through [`0bb92e0`](https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508)
+- **Open:** 572 · **Completed:** 3
 
 ## Open
 
@@ -681,9 +681,6 @@ Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `do
 
 Mirror into: `docs/index.html` — `PALETTES` / `LAYOUTS` · `docs/react/src/theme/` · the `docs/*.json` colour packs
 
-- [x] **`15cf3f8`** refactor(theme): remove unused LEGACY_PALETTES export from theme module
-  - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/15cf3f843201e2d6bfca2d8c6f1e1feaf2e08055)
-  - 2 files: `src/theme/__tests__/contrast.test.ts`, `src/theme/palettes.js`
 - [ ] **`11945fd`** refactor(theme): delegate color contrast helpers to design system tokens
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/11945fdb3b4afc97b3b3394a34ed6935b2f8df83)
   - 3 files: `src/theme/__tests__/contrast.test.ts`, `src/theme/color.js`, `src/theme/computeTheme.js`
@@ -2113,8 +2110,9 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 ## Completed
 
-<details><summary>2 done</summary>
+<details><summary>3 done</summary>
 
+- [x] **`15cf3f8`** refactor(theme): remove unused LEGACY_PALETTES export from theme module — 2026-10-30 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/15cf3f843201e2d6bfca2d8c6f1e1feaf2e08055)
 - [x] **`ea5a078`** feat(offline): Add grid console/error log and hash local account passwords — 2026-09-21 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/ea5a0780b7c3b87b33471831fd3cb80220d6349c)
 - [x] **`e10133f`** feat(offline): Add offline OpenSim grid engine, OAR parser, and design spec — 2026-09-21 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e10133f928ebcb2a52f0e53920a84ec1a0aa7943)
 
@@ -2122,7 +2120,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-12-02T06:18:41Z",
+ "generated": "2026-12-17T06:12:35Z",
  "items": [
   {
    "also": [
@@ -12261,7 +12259,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
    "area": "theme",
    "author": "google-labs-jules[bot]",
    "date": "2026-10-30",
-   "done": false,
+   "done": true,
    "files": [
     "src/theme/__tests__/contrast.test.ts",
     "src/theme/palettes.js"
