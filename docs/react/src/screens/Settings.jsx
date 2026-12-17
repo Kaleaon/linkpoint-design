@@ -774,6 +774,21 @@ export default function Settings() {
             "An exhausted branch no disconnected user can reach, a deferred retry firing in a later episode, a bare release with no retained outcome, and an enabled Retry while one is already pending are defects, not lifecycle."],
         };
 
+  // D772 (mirror 656): retry-budget readout — same copy as vanilla.
+  const rbMode = (state.retryBudget || {}).mode || "budget";
+        const RB_COPY = {
+          budget: ["RETRY BUDGET COUNTS DOWN IN THE OPEN",
+            "Each retryable refusal spends one of three attempts for this episode, and the surface shows how many remain \u2014 3, then 2, then 1 \u2014 before the budget-exhausted state replaces Retry with the catalogue's plain reason."],
+          retained: ["ACCEPTED AND TERMINAL BOTH CLOSE THE EPISODE",
+            "An accepted resolution is terminal for that episode, and a terminal refusal blocks re-issue until a new episode begins; the typed outcome stays readable for windows that arrive late."],
+          passive: ["A PASSIVE NOTICE NEVER TAKES THE KEYS",
+            "A passive toast announces itself without moving keyboard, D-pad or touch focus; whatever the user was doing keeps the focus, and any action on the notice is reached deliberately, never by ambush."],
+          generation: ["A SUPERSEDED LOOP CANNOT SPEAK FOR THE NEW ONE",
+            "When a newer episode supersedes an older retry loop, the old loop's late completion is dropped by generation \u2014 it cannot repaint, re-banner or re-arm over the episode that replaced it."],
+          defects: ["RETRY BUDGET \u00b7 FOUR DEFECTS NAMED",
+            "An unbounded refusal re-issue loop, a remaining count the user cannot see, a passive notice that steals focus, and a superseded loop clobbering its successor \u2014 or a platform-gated import breaking a sibling target \u2014 are defects, not resilience."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3493,6 +3508,54 @@ export default function Settings() {
               data-exhausted-surface-cycle="true"
               aria-label="Show next exhausted surface state"
               onClick={() => actions.cycleExhaustedSurface()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D772: retry-budget readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RETRY BUDGET READOUT
+            </div>
+          </div>
+          <div
+            data-retry-budget={rbMode}
+            role="region"
+            aria-label={"Retry budget state: " + RB_COPY[rbMode][0] + ". " + RB_COPY[rbMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RB_COPY[rbMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RB_COPY[rbMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Count the attempts where the user can see them; keep their hands where they left them.
+            </div>
+            <button
+              type="button"
+              data-retry-budget-cycle="true"
+              aria-label="Show next retry budget state"
+              onClick={() => actions.cycleRetryBudget()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -759,6 +759,14 @@ export function useAppState() {
       es.mode === "surface" ? "episode" : es.mode === "episode" ? "typed"
       : es.mode === "typed" ? "retained" : es.mode === "retained" ? "defects" : "surface" }));
   }, []);
+  // D772: retry-budget sample (mirror 656).
+  // budget / retained / passive / generation / defects.
+  const [retryBudget, setRetryBudget] = useState({ mode: "budget" });
+  const cycleRetryBudget = useCallback(() => {
+    setRetryBudget((rb) => ({ mode:
+      rb.mode === "budget" ? "retained" : rb.mode === "retained" ? "passive"
+      : rb.mode === "passive" ? "generation" : rb.mode === "generation" ? "defects" : "budget" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4800,6 +4808,7 @@ export function useAppState() {
       failureNotice,
       rearmGate,
       exhaustedSurface,
+      retryBudget,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5122,6 +5131,7 @@ export function useAppState() {
       cycleFailureNotice,
       cycleRearmGate,
       cycleExhaustedSurface,
+      cycleRetryBudget,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

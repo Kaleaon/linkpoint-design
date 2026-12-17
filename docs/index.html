@@ -2219,6 +2219,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-exhausted-surface-cycle="true" onClick="{{ c.exhaustedSurface.cycle }}" onKeyDown="{{ c.exhaustedSurface.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next exhausted surface state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D772: retry-budget readout (mirror 656) -->
+                  <sc-if value="{{ c.retryBudget }}" hint-placeholder-val="{{ false }}">
+                    <div data-retry-budget="{{ c.retryBudget.mode }}" role="region" aria-label="{{ c.retryBudget.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.retryBudget.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.retryBudget.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.retryBudget.note }}</div>
+                      <div data-retry-budget-cycle="true" onClick="{{ c.retryBudget.cycle }}" onKeyDown="{{ c.retryBudget.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next retry budget state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5902,6 +5911,9 @@ class Component extends DCLogic {
     // D770: exhausted-surface sample (mirror 655).
     // Modes: surface / episode / typed / retained / defects.
     exhaustedSurface: { mode: "surface" },
+    // D772: retry-budget sample (mirror 656).
+    // Modes: budget / retained / passive / generation / defects.
+    retryBudget: { mode: "budget" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9254,6 +9266,7 @@ class Component extends DCLogic {
         { icon: "triangle-alert", title: "Connect failure notice", right: "where it failed", body: "A connect failure banners in its own window with sanitised details one shortcut away, Retry appears only when it can genuinely re-arm, and the MFA prompt has exactly one owner.", failureNotice: true },
         { icon: "refresh-ccw", title: "Reconnect re-arm gate", right: "pref gates timer", body: "Auto-reconnect gates the timer, never the truth: FAILED stays visible with the preference off, backoff saturates at its cap past attempt 32, and one failure mints exactly one retry.", rearmGate: true },
         { icon: "history", title: "Exhausted surface & episode retry", right: "where user stands", body: "Spent retries render exhausted on the surface actually shown, a deferred retry stays bound to its episode and window, and refusals are typed with the outcome retained for late windows.", exhaustedSurface: true },
+        { icon: "gauge", title: "Retry budget & passive notice", right: "three, counted", body: "Retryable refusals spend a three-attempt budget the user can watch count down, accepted and terminal resolutions close the episode, and a passive notice never steals focus.", retryBudget: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10771,6 +10784,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The terminal truth lives where the user stands, bound to its episode.",
           aria: "Exhausted surface state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D772 (mirror 656): retry-budget wiring.
+      retryBudget: !c.retryBudget ? null : (() => {
+        const mode = (s.retryBudget || {}).mode || "budget";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ retryBudget: { mode:
+          mode === "budget" ? "retained" : mode === "retained" ? "passive"
+          : mode === "passive" ? "generation" : mode === "generation" ? "defects" : "budget" } });
+        const COPY = {
+          budget: ["RETRY BUDGET COUNTS DOWN IN THE OPEN",
+            "Each retryable refusal spends one of three attempts for this episode, and the surface shows how many remain \u2014 3, then 2, then 1 \u2014 before the budget-exhausted state replaces Retry with the catalogue's plain reason."],
+          retained: ["ACCEPTED AND TERMINAL BOTH CLOSE THE EPISODE",
+            "An accepted resolution is terminal for that episode, and a terminal refusal blocks re-issue until a new episode begins; the typed outcome stays readable for windows that arrive late."],
+          passive: ["A PASSIVE NOTICE NEVER TAKES THE KEYS",
+            "A passive toast announces itself without moving keyboard, D-pad or touch focus; whatever the user was doing keeps the focus, and any action on the notice is reached deliberately, never by ambush."],
+          generation: ["A SUPERSEDED LOOP CANNOT SPEAK FOR THE NEW ONE",
+            "When a newer episode supersedes an older retry loop, the old loop's late completion is dropped by generation \u2014 it cannot repaint, re-banner or re-arm over the episode that replaced it."],
+          defects: ["RETRY BUDGET \u00b7 FOUR DEFECTS NAMED",
+            "An unbounded refusal re-issue loop, a remaining count the user cannot see, a passive notice that steals focus, and a superseded loop clobbering its successor \u2014 or a platform-gated import breaking a sibling target \u2014 are defects, not resilience."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Count the attempts where the user can see them; keep their hands where they left them.",
+          aria: "Retry budget state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

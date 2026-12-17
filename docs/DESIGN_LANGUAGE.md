@@ -9070,3 +9070,83 @@ landed, Android/Windows spec-only —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+
+### C.80 Retry budget & passive notice — three, counted (D772)
+
+Source: mirror cycle 656 — Linux
+landed a retry budget (at most
+three retryable refusals per
+episode, then budget-exhausted,
+with catalogue source text), macOS
+a typed retained retry resolution
+(accepted is terminal for
+resolution; a terminal refusal
+blocks re-issue per episode), iOS
+ungated a SwiftUI import from UIKit
+so the overlay variant compiles
+where UIKit is absent; Android's
+generation-guard and Windows'
+passive-toast work were spec-side.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Focus-management discipline
+applied (skill: focus-management —
+never auto-focus without user
+expectation, restore focus to its
+owner; its React Aria machinery
+set aside).
+
+- **Budget in the open.** Each
+  retryable refusal spends one of
+  three attempts for the episode;
+  the surface shows the remaining
+  count (3, 2, 1) and, when spent,
+  replaces Retry with the
+  budget-exhausted state and the
+  catalogue's plain reason.
+- **Accepted and terminal close.**
+  An accepted resolution ends the
+  episode, a terminal refusal
+  blocks re-issue until a new
+  episode, and the typed outcome
+  stays retained for late windows.
+- **Passive means passive.** A
+  passive notice announces without
+  moving keyboard, D-pad or touch
+  focus; focus stays with the work
+  in hand, and any notice action
+  is reached deliberately.
+- **Generation guard.** A
+  superseded retry loop's late
+  completion is dropped by
+  generation; it cannot repaint,
+  re-banner or re-arm over its
+  successor. Shared surfaces must
+  also compile where a sibling
+  platform framework is absent.
+- **Defects, not patterns.** An
+  unbounded refusal re-issue loop,
+  a hidden remaining count, a
+  focus-stealing passive notice, a
+  superseded loop clobbering the
+  new episode, and a
+  platform-gated import breaking a
+  sibling target are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+count the three-attempt budget
+visibly per episode, close on
+accepted/terminal with the outcome
+retained, keep passive notices
+focus-neutral, and drop superseded
+completions by generation;
+re-queue drift.
+Status at D772: Linux/mac/iOS
+landed, Android/Windows spec-only
+— adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.
