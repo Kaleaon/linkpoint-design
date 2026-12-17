@@ -9622,3 +9622,73 @@ Android and Windows spec-only —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.87 Platform gate, sound
+engine and retention — show only
+what can run (D786)
+
+Source: mirror cycle 663 — iOS
+landed the macOS gate fix for the
+SocialChatStore / ScriptDialog layer
+plus the pad/action solved-width
+consumer; macOS landed the sound
+engine lifecycle / routing / gain /
+duck subset; Linux landed the
+snapshot renderer consumer policy
+with prepare-image-upload wiring;
+Android JP2 extraction and Windows
+IME / Hello / Focus / power /
+Narrator retention are spec-only,
+queued app-side. The readout sits
+in Settings in both renderers, five
+states, cyclable for review.
+Accessibility discipline applied
+(skill: ui-a11y — semantics before
+ARIA, 44px+ targets, keyboard
+parity, nothing by colour alone;
+the cycle target is 48px and every
+state is named in text).
+
+- **Show only what can run.** Chat
+  and script-dialog surfaces appear
+  only where the shell can actually
+  run them; where it cannot, the
+  surface is absent and named as
+  unavailable, never a stub.
+- **Solved width, whole labels.**
+  Pad and action controls take the
+  width their container solves,
+  shrink with min-width zero, and
+  keep labels whole.
+- **Sound you can see.** The engine
+  starts and stops cleanly, names
+  its route, shows gain plainly, and
+  ducks other audio only while voice
+  needs it, then releases.
+- **Prepare, then retain.** A
+  snapshot is prepared before upload,
+  and state survives IME composition,
+  a sign-in prompt, focus loss, a
+  power change, or a screen reader.
+- **Defects, not patterns.** A gated
+  stub shown as working, clipped pad
+  labels, a duck that never releases,
+  an unprepared upload, and state
+  lost to an interruption are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+gate chat/script surfaces honestly,
+give pad/action controls the solved
+width with whole labels, expose
+sound lifecycle/route/gain/duck with
+release, prepare snapshots before
+upload, and retain state through
+IME/Hello/focus/power/Narrator
+interruptions; re-queue drift.
+Status at D786: iOS, macOS and Linux
+landed, Android and Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

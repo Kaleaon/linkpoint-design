@@ -879,6 +879,21 @@ export default function Settings() {
             "Feeding a JP2 container where a codestream was asked for, exceeding the 1024 cap, a chat bar that overflows its container, a sound panel registered but unreachable, and claiming an encoder that is not there are defects."],
         };
 
+  // D786 (mirror 663): gate-sound-retain readout — same copy as vanilla.
+  const gsrMode = (state.gateSoundRetain || {}).mode || "gate";
+        const GSR_COPY = {
+          gate: ["A PLATFORM GATE SHOWS ONLY WHAT CAN RUN",
+            "Chat and script-dialog surfaces appear only where the shell can actually run them. Where a platform cannot, the surface is absent and named as unavailable, never a stub that pretends to work."],
+          width: ["PAD AND ACTION CONTROLS TAKE THE SOLVED WIDTH",
+            "Movement pad and action controls take the width their container solves for them, shrink with min-width zero, and keep their labels whole instead of clipping or pushing neighbours away."],
+          sound: ["SOUND LIFECYCLE, ROUTING, GAIN AND DUCK ARE VISIBLE",
+            "The sound engine starts and stops cleanly, names its output route, shows gain in plain terms, and ducks other audio only while voice needs it, then releases the duck."],
+          retain: ["PREPARE FIRST, AND RETAIN THROUGH INTERRUPTIONS",
+            "A snapshot is prepared before upload begins, and session state is retained through IME composition, a sign-in prompt, focus loss, a power change, or a screen reader taking over."],
+          defects: ["GATE, WIDTH, SOUND AND RETENTION · DEFECTS NAMED",
+            "A gated surface shown as a working stub, pad labels clipped by a fixed width, a duck that never releases, an upload sent unprepared, and state lost to an interruption are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3913,6 +3928,54 @@ export default function Settings() {
               NEXT STATE
             </button>
           </div>
+          </div>
+          {/* D786: gate-sound-retain readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              GATE SOUND RETAIN READOUT
+            </div>
+          </div>
+          <div
+            data-gate-sound-retain={gsrMode}
+            role="region"
+            aria-label={"Gate sound retain state: " + GSR_COPY[gsrMode][0] + ". " + GSR_COPY[gsrMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GSR_COPY[gsrMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GSR_COPY[gsrMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Show only what can run, release every duck, keep the state.
+            </div>
+            <button
+              type="button"
+              data-gate-sound-retain-cycle="true"
+              aria-label="Show next gate sound retain state"
+              onClick={() => actions.cycleGateSoundRetain()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
             <button
               type="button"
               data-decimal-display-cycle="true"

@@ -815,6 +815,14 @@ export function useAppState() {
       f.mode === "snapshot" ? "chatbar" : f.mode === "chatbar" ? "sound"
       : f.mode === "sound" ? "honest" : f.mode === "honest" ? "defects" : "snapshot" }));
   }, []);
+  // D786: gate-sound-retain sample (mirror 663).
+  // gate / width / sound / retain / defects.
+  const [gateSoundRetain, setGateSoundRetain] = useState({ mode: "gate" });
+  const cycleGateSoundRetain = useCallback(() => {
+    setGateSoundRetain((f) => ({ mode:
+      f.mode === "gate" ? "width" : f.mode === "width" ? "sound"
+      : f.mode === "sound" ? "retain" : f.mode === "retain" ? "defects" : "gate" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4863,6 +4871,7 @@ export function useAppState() {
       reopenConsumer,
       fontBannerStack,
       snapshotSoundCap,
+      gateSoundRetain,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5192,6 +5201,7 @@ export function useAppState() {
       cycleReopenConsumer,
       cycleFontBannerStack,
       cycleSnapshotSoundCap,
+      cycleGateSoundRetain,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
