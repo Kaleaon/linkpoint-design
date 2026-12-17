@@ -141,6 +141,28 @@ describe("v2 schema and density parity validator", () => {
     }
   });
 
+  it("fails when two layouts share an identical 7-tuple in layout-variations.json", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const lvPath = path.join(tmpRoot, "docs", "layout-variations.json");
+      const lv = JSON.parse(fs.readFileSync(lvPath, "utf8"));
+      const pipboy = lv.layouts.find((l) => l.id === "pipboy");
+      pipboy.cardLook = "box";
+      fs.writeFileSync(lvPath, JSON.stringify(lv, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("structuralUniqueness[pipboy]")),
+        `Expected structuralUniqueness[pipboy] error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("rejects additionalProperties and invalid patterns in validateJsonAgainstSchema", () => {
     const schema = {
       type: "object",

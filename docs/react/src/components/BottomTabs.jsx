@@ -31,8 +31,9 @@ export default function BottomTabs({ children, style }) {
 
   const resolvedLK = LK || resolveLayout(state.layout).look;
   const barStyle = bottomTabBarStyle(V, resolvedLK, state.layout);
-  const isPipboy = state.layout === "pipboy";
-  const isRetroOs = state.layout === "retro_os";
+  const isCrt = resolvedLK?.card === "crt";
+  const isTitlebarBevel =
+    resolvedLK?.card === "bevel" && resolvedLK?.head === "titlebar";
 
   return (
     <nav
@@ -69,12 +70,12 @@ export default function BottomTabs({ children, style }) {
                 <span
                   style={{
                     ...createTypographyStyle({
-                      weight: isPipboy || isRetroOs ? "700" : "600",
+                      weight: isCrt || isTitlebarBevel ? "700" : "600",
                       size: "var(--ktheme-font-size-micro, 10px)",
                       lineHeight: "1",
                       family: t.font,
                     }),
-                    letterSpacing: isRetroOs ? ".06em" : ".14em",
+                    letterSpacing: isTitlebarBevel ? ".06em" : ".14em",
                   }}
                 >
                   {n.label}

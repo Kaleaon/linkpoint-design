@@ -51,6 +51,12 @@
     "blur": {
       "enabled": true,
       "radius": 14
+    },
+    "overlays": {
+      "enabled": true,
+      "color": "#56DCFF",
+      "opacity": 0.16,
+      "blendMode": "screen"
     }
   },
   "adaptation": {

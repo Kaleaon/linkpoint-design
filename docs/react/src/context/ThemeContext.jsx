@@ -157,6 +157,16 @@ export function ThemeProvider({ children }) {
       if (state.layout) {
         rootEl.setAttribute("data-layout", state.layout);
       }
+      if (tokens.LK?.card) {
+        rootEl.setAttribute("data-card-look", tokens.LK.card);
+      } else {
+        rootEl.removeAttribute("data-card-look");
+      }
+      if (tokens.LK?.head) {
+        rootEl.setAttribute("data-head-look", tokens.LK.head);
+      } else {
+        rootEl.removeAttribute("data-head-look");
+      }
       if (state.toggles?.largeType) {
         rootEl.setAttribute("data-large-type", "true");
       } else {

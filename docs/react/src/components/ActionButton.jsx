@@ -38,9 +38,9 @@ export const ActionButton = React.forwardRef(function ActionButton(
   const V = ctx?.V || FALLBACK_V;
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
   const LK = ctx?.LK || { card: "box" };
-  const layoutId = ctx?.layoutId || V?.layoutId;
   const resolvedVariant = primary ? "primary" : danger ? "danger" : variant;
-  const isRetroOs = (layoutId || V?.layoutId) === "retro_os";
+  const isSharpBevel =
+    LK?.card === "bevel" && (LK?.head === "titlebar" || V?.rs === "0px");
 
   const baseStyle = actionButtonStyle(
     V,
@@ -49,8 +49,7 @@ export const ActionButton = React.forwardRef(function ActionButton(
       primary: resolvedVariant === "primary",
       dim: resolvedVariant === "danger",
     },
-    LK?.card,
-    layoutId || V?.layoutId
+    LK?.card
   );
 
   const buttonStyle = {
@@ -66,7 +65,7 @@ export const ActionButton = React.forwardRef(function ActionButton(
   };
 
   const combinedClassName = `${
-    isRetroOs ? "retro-bevel-btn" : ""
+    isSharpBevel ? "retro-bevel-btn" : ""
   } ${className}`.trim();
 
   return (

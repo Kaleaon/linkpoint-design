@@ -9,6 +9,7 @@
   "embeddedLayouts": {
     "docs/lcars.json": "lcars",
     "docs/lcars-blue.json": "lcars",
+    "docs/lcars-picard.json": "lcars",
     "docs/lcars-tng.json": "lcars",
     "docs/windows-phone-metro.json": "metro",
     "docs/metro-cyan.json": "metro",
