@@ -799,6 +799,14 @@ export function useAppState() {
       rc.mode === "consumer" ? "labels" : rc.mode === "labels" ? "stale"
       : rc.mode === "stale" ? "language" : rc.mode === "language" ? "defects" : "consumer" }));
   }, []);
+  // D782: font-banner-stack sample (mirror 661).
+  // scale / banner / stack / push / defects.
+  const [fontBannerStack, setFontBannerStack] = useState({ mode: "scale" });
+  const cycleFontBannerStack = useCallback(() => {
+    setFontBannerStack((f) => ({ mode:
+      f.mode === "scale" ? "banner" : f.mode === "banner" ? "stack"
+      : f.mode === "stack" ? "push" : f.mode === "push" ? "defects" : "scale" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4845,6 +4853,7 @@ export function useAppState() {
       decimalDisplay,
       dockedReopen,
       reopenConsumer,
+      fontBannerStack,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5172,6 +5181,7 @@ export function useAppState() {
       cycleDecimalDisplay,
       cycleDockedReopen,
       cycleReopenConsumer,
+      cycleFontBannerStack,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

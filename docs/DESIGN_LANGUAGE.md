@@ -9466,3 +9466,81 @@ flag-blocked — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.85 Font scale, banner cap and
+reopen stack — grow together,
+restore in order (D782)
+
+Source: mirror cycle 661 — iOS
+landed the UI font scale and the
+banner-width consumer (460pt cap,
+safe-area aware); Linux landed the
+docked-pane reopen lifecycle
+(most-recently-used collapse stack,
+toolbar row only while shown,
+Ctrl+Shift+O, strict-v1 XDG
+persistence, guarded restore);
+macOS wired the reopen-chip host;
+Android hardened the grid-facing
+language half to apply-ready
+vectors (typed push result, grid
+code, exact payload keys, purge
+flag); Windows T205-T214 spec
+flag-blocked. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Accessibility discipline applied
+(skill: ui-a11y — 48px cycle
+target, status role with a named
+region, meaning carried in text
+never colour alone, keyboard
+Enter/Space parity in vanilla).
+
+- **Text scales as one system.**
+  The UI font scale drives every
+  label together, so larger text
+  grows the layout with it instead
+  of clipping inside fixed boxes.
+- **Banners cap and keep clear.**
+  A banner stops widening at 460
+  points and stays inside the safe
+  area; a wide screen never
+  stretches a notice edge to edge.
+- **Restore most-recent first.**
+  Collapsed panes form a
+  most-recently-used stack, the
+  toolbar row shows only while a
+  pane is shown, Ctrl+Shift+O
+  reopens the top, and a saved
+  stack restores only after a
+  strict version check.
+- **The push sends what it names.**
+  The grid-facing language push
+  carries its result state, the
+  grid code, the exact payload
+  keys, and the purge flag —
+  nothing extra, nothing assumed.
+- **Defects, not patterns.** Text
+  scaling without layout growth, a
+  banner ignoring the safe area, a
+  reopen order that is not
+  most-recent first, restoring an
+  unchecked saved stack, and a
+  language payload with stray keys
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+scale text with layout, cap
+banners at 460 inside the safe
+area, restore collapsed panes
+most-recent first with a guarded
+saved stack, and send the language
+push with exact keys; re-queue
+drift. Status at D782: iOS, macOS
+and Linux landed, Android vectors
+apply-ready, Windows spec
+flag-blocked — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

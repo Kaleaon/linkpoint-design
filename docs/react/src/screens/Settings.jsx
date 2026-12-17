@@ -849,6 +849,21 @@ export default function Settings() {
             "A policy nobody calls, labels that mismatch dock titles, a tab switch treated as a collapse, a stale chip stealing focus, and one language setting doing both jobs are defects."],
         };
 
+  // D782 (mirror 661): font-banner-stack readout — same copy as vanilla.
+  const fbsMode = (state.fontBannerStack || {}).mode || "scale";
+        const FBS_COPY = {
+          scale: ["TEXT SCALES AS ONE SYSTEM",
+            "The UI font scale drives every label together, so larger text grows the layout with it instead of clipping inside fixed boxes."],
+          banner: ["BANNERS CAP AT 460 AND RESPECT THE SAFE AREA",
+            "A banner stops widening at 460 points and stays inside the safe area, so a wide screen never stretches a notice edge to edge."],
+          stack: ["COLLAPSED PANES RESTORE MOST-RECENT FIRST",
+            "Collapsed panes form a most-recently-used stack. The toolbar row shows only while a pane is shown, Ctrl+Shift+O reopens the top, and a saved stack restores only after a strict version check."],
+          push: ["THE LANGUAGE PUSH SENDS EXACTLY WHAT IT NAMES",
+            "The grid-facing language push carries its result state, the grid code, the exact payload keys, and the purge flag — nothing extra, nothing assumed."],
+          defects: ["FONT, BANNER AND STACK \u00b7 FIVE DEFECTS NAMED",
+            "Text scaling without layout growth, a banner ignoring the safe area, a reopen order that is not most-recent first, restoring an unchecked saved stack, and a language payload with stray keys are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3776,6 +3791,54 @@ export default function Settings() {
               data-reopen-consumer-cycle="true"
               aria-label="Show next reopen consumer state"
               onClick={() => actions.cycleReopenConsumer()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D782: font-banner-stack readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              FONT BANNER STACK READOUT
+            </div>
+          </div>
+          <div
+            data-font-banner-stack={fbsMode}
+            role="region"
+            aria-label={"Font banner stack state: " + FBS_COPY[fbsMode][0] + ". " + FBS_COPY[fbsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FBS_COPY[fbsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FBS_COPY[fbsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Scale the text, cap the banner, restore in order.
+            </div>
+            <button
+              type="button"
+              data-font-banner-stack-cycle="true"
+              aria-label="Show next font banner stack state"
+              onClick={() => actions.cycleFontBannerStack()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
