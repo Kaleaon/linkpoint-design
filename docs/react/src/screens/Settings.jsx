@@ -909,6 +909,21 @@ export default function Settings() {
             "A stand button clipped by a fixed width, an audit guard that only warns, sound attached twice or failing silently, two owners for one payload, and a discard that fires on a stray Enter are defects."],
         };
 
+  // D790 (mirror 665): flexi-budget readout — same copy as vanilla.
+  const fbMode = (state.flexiBudget || {}).mode || "range";
+        const FB_COPY = {
+          range: ["FLEXI WORK STOPS AT 48 METRES, EDGE INCLUDED",
+            "A flexible prim inside 48 metres of the camera, and inside the view, is in the update budget; one past that line, or off-screen, costs no frame time at all. The edge itself counts as inside, so nothing flickers on the boundary."],
+          rate: ["DISTANCE SETS THE RATE, IN WHOLE STEPS",
+            "Near flexis update every frame; farther ones step down through divisors of 1, 2, 3 and 4, and a bend radius under the 8-metre guard is treated as stiff rather than simulated. The budget is a set of numbers, not a hope."],
+          stagger: ["UPDATES SPREAD ACROSS FRAMES, NEVER IN A BURST",
+            "Each flexi takes a fixed slot in the cycle, so the work lands evenly frame to frame instead of all at once, and the scratch space it needs is pooled and reused rather than allocated per update."],
+          power: ["POWER SAVER LOWERS THE RATE, IT DOES NOT FREEZE THE SCENE",
+            "On a power-saving window the divisors step down a gear and distant flexis rest longer, but what is near still moves. Saving power by freezing cloth and hair solid is a broken scene, not a budget."],
+          defects: ["FLEXI BUDGET · DEFECTS NAMED",
+            "Simulating past 48 metres or off-screen, every flexi updating on the same frame, a fresh allocation per update, a not-a-number distance slipping through as in-range, and a policy with no renderer actually calling it are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4032,6 +4047,42 @@ export default function Settings() {
               data-decimal-display-cycle="true"
               aria-label="Show next decimal display state"
               onClick={() => actions.cycleDecimalDisplay()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D790: flexi-budget readout, cyclable states. */}
+          <div
+            data-flexi-budget={fbMode}
+            role="region"
+            aria-label={"Flexi budget state: " + FB_COPY[fbMode][0] + ". " + FB_COPY[fbMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FB_COPY[fbMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FB_COPY[fbMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              48m inclusive, divisors 1-4, stagger spread, no burst.
+            </div>
+            <button
+              type="button"
+              data-flexi-budget-cycle="true"
+              aria-label="Show next flexi budget state"
+              onClick={() => actions.cycleFlexiBudget()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

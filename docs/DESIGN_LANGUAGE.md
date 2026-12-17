@@ -9768,3 +9768,78 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.89 Flexible prim update
+budget — 48m, whole-step rates,
+spread frames (D790)
+
+Source: mirror cycle 665 — Android
+origin PR #1057 flexible-prim policy
+(48m inclusive cull, frustum check,
+8m bend-radius guard, divisors
+1/2/3/4, floorMod stagger, pooled
+scratch); iOS, macOS and Linux
+landed translations (mac per-window
+with Low Power, Linux FrameGate
+consumer, the NaN defect not
+copied); Android and Windows
+catch-up are spec-only, queued
+app-side. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Budget discipline applied (skill:
+performance-budget — a budget is
+measurable numbers with a breach
+response, not a wishlist; its web
+vitals machinery set aside).
+
+- **Range is a hard line.** Flexi
+  simulation runs inside 48 metres
+  of the camera and inside the
+  frustum; the 48m edge itself is
+  inside, so a prim on the boundary
+  does not flicker in and out.
+  Past the line the cost is zero,
+  not reduced.
+- **Rate steps down whole.** Near
+  flexis update every frame;
+  distance moves them through
+  divisors 1, 2, 3 and 4. A bend
+  radius under the 8m guard reads
+  as stiff and is not simulated.
+- **Spread, never burst.** Each
+  flexi holds a fixed stagger slot
+  in the cycle, so updates land
+  evenly across frames; scratch
+  space is pooled and reused, with
+  no per-update allocation.
+- **Power saver degrades rate.**
+  A power-saving window steps the
+  divisors down a gear; near flexis
+  still move. Freezing the scene
+  solid is a breach response that
+  breaks the product, not a budget.
+- **Defects, not patterns.**
+  Simulating past 48m or
+  off-screen, all flexis landing on
+  one frame, per-update allocation,
+  a NaN distance passing as
+  in-range, and a policy no
+  renderer calls are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+cull flexi work at 48m inclusive
+with the frustum check, step rates
+through divisors 1-4 under the 8m
+bend guard, stagger updates with
+pooled scratch, degrade rate (not
+motion) under power saving, reject
+NaN distances, and wire a renderer
+caller; re-queue drift.
+Status at D790: iOS, macOS and Linux
+landed, Android and Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

@@ -831,6 +831,14 @@ export function useAppState() {
       f.mode === "stand" ? "attach" : f.mode === "attach" ? "payload"
       : f.mode === "payload" ? "choice" : f.mode === "choice" ? "defects" : "stand" }));
   }, []);
+  // D790: flexi-budget sample (mirror 665).
+  // range / rate / stagger / power / defects.
+  const [flexiBudget, setFlexiBudget] = useState({ mode: "range" });
+  const cycleFlexiBudget = useCallback(() => {
+    setFlexiBudget((f) => ({ mode:
+      f.mode === "range" ? "rate" : f.mode === "rate" ? "stagger"
+      : f.mode === "stagger" ? "power" : f.mode === "power" ? "defects" : "range" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4881,6 +4889,7 @@ export function useAppState() {
       snapshotSoundCap,
       gateSoundRetain,
       standSoundPayload,
+      flexiBudget,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5212,6 +5221,7 @@ export function useAppState() {
       cycleSnapshotSoundCap,
       cycleGateSoundRetain,
       cycleStandSoundPayload,
+      cycleFlexiBudget,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
