@@ -939,6 +939,21 @@ export default function Settings() {
             "A pending surface dressed as ready, a gate hiding what the target can run, a closed window still consuming, a reopen burst, and duplicate or not-a-number input slipping through are defects."],
         };
 
+  // D794 (mirror 667): ui-cues readout \u2014 same copy as vanilla.
+  const ucMode = (state.uiCues || {}).mode || "drawer";
+        const UC_COPY = {
+          drawer: ["CLOSING THE DRAWER MAKES ONE SOUND, NOT TWO",
+            "A drawer close is one event however it is reached \u2014 row, backdrop, or Back key \u2014 so it plays one close cue; nested handlers never stack a select cue under it or fire it twice."],
+          mute: ["MUTE MEANS SILENT, THE LABEL IS NEVER BACKWARDS",
+            "Mute on silences UI cues and mute off allows them, with switch, label, and icon agreeing; flipping mute confirms itself visually, never with a cue that contradicts the new state."],
+          kinds: ["EACH ACTION GETS ITS OWN CUE, NONE GETS FILLER",
+            "Select, back, confirm, and error are distinguishable by ear, no single merged sound covers several actions, and no filler cue plays for an action nobody took."],
+          equivalent: ["A CUE IS NEVER THE ONLY SIGNAL",
+            "The visible state change and its accessible name carry the same news as the sound, and the cue stays short and under voice, so a muted or unheard cue loses nothing."],
+          defects: ["UI CUES \u00b7 DEFECTS NAMED",
+            "A doubled drawer-close cue, an inverted mute label, a cue sounding while muted, one sound for both success and error, filler cues, and news carried by sound alone are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4134,6 +4149,42 @@ export default function Settings() {
               data-pending-inert-cycle="true"
               aria-label="Show next pending inert state"
               onClick={() => actions.cyclePendingInert()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D794: ui-cues readout, cyclable states. */}
+          <div
+            data-ui-cues={ucMode}
+            role="region"
+            aria-label={"UI cues state: " + UC_COPY[ucMode][0] + ". " + UC_COPY[ucMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UC_COPY[ucMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UC_COPY[ucMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One event, one cue; mute means silent.
+            </div>
+            <button
+              type="button"
+              data-ui-cues-cycle="true"
+              aria-label="Show next UI cues state"
+              onClick={() => actions.cycleUiCues()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

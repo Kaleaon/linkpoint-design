@@ -847,6 +847,14 @@ export function useAppState() {
       f.mode === "pending" ? "ungated" : f.mode === "ungated" ? "closed"
       : f.mode === "closed" ? "reopen" : f.mode === "reopen" ? "defects" : "pending" }));
   }, []);
+  // D794: ui-cues sample (mirror 667).
+  // drawer / mute / kinds / equivalent / defects.
+  const [uiCues, setUiCues] = useState({ mode: "drawer" });
+  const cycleUiCues = useCallback(() => {
+    setUiCues((f) => ({ mode:
+      f.mode === "drawer" ? "mute" : f.mode === "mute" ? "kinds"
+      : f.mode === "kinds" ? "equivalent" : f.mode === "equivalent" ? "defects" : "drawer" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4899,6 +4907,7 @@ export function useAppState() {
       standSoundPayload,
       flexiBudget,
       pendingInert,
+      uiCues,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5232,6 +5241,7 @@ export function useAppState() {
       cycleStandSoundPayload,
       cycleFlexiBudget,
       cyclePendingInert,
+      cycleUiCues,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

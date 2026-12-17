@@ -9919,3 +9919,71 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.91 UI interaction cues and
+mute semantics (D794)
+
+Source: mirror cycle 667 — Android
+PR #1083 (228613a3) drawer-close
+single-cue, mute-inverted and UI
+interaction cues, mirrored to iOS
+39597f27, macOS 4d33ebb8 and Linux
+b6954fc8, with Windows specced as
+T355-T364. The readout sits in
+Settings in both renderers, five
+states, cyclable for review. Cue
+discipline applied (skill:
+design-sound — every visible event
+gets its own sound at its own
+moment, no merged sound covering
+several actions, no filler; its
+library/mixing machinery set aside).
+
+- **One event, one cue.** Closing
+  the drawer is one event however
+  it is reached — row, backdrop, or
+  Back key — and plays one close
+  cue. Nested handlers never stack
+  a select cue under it or fire
+  the same cue twice.
+- **Mute means silent.** Mute on
+  silences UI cues, mute off allows
+  them, and switch, label, and icon
+  agree. Flipping mute confirms
+  itself visually, never with a cue
+  that contradicts the new state.
+- **Kinds stay distinguishable.**
+  Select, back, confirm, and error
+  differ by ear; no single merged
+  sound covers several actions,
+  and no filler cue plays for an
+  action nobody took.
+- **Sound is never the only
+  signal.** The visible state change
+  and its accessible name carry the
+  same news, and the cue stays
+  short and under voice, so a muted
+  or unheard cue loses nothing.
+- **Defects, not patterns.** A
+  doubled drawer-close cue, an
+  inverted mute label, a cue while
+  muted, one sound for success and
+  error alike, filler cues, and
+  news carried by sound alone are
+  defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+play exactly one cue per drawer
+close on every close path, keep
+mute label/switch/icon un-inverted
+with no cue while muted, keep cue
+kinds distinguishable with no
+filler, and give every cue a
+visible equivalent; re-queue drift.
+Status at D794: Android origin,
+iOS, macOS and Linux landed,
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

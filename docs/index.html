@@ -2318,6 +2318,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-pending-inert-cycle="true" onClick="{{ c.pendingInert.cycle }}" onKeyDown="{{ c.pendingInert.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next pending inert state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D794: ui-cues readout (mirror 667) -->
+                  <sc-if value="{{ c.uiCues }}" hint-placeholder-val="{{ false }}">
+                    <div data-ui-cues="{{ c.uiCues.mode }}" role="region" aria-label="{{ c.uiCues.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.uiCues.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uiCues.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uiCues.note }}</div>
+                      <div data-ui-cues-cycle="true" onClick="{{ c.uiCues.cycle }}" onKeyDown="{{ c.uiCues.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next UI cues state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6034,6 +6043,9 @@ class Component extends DCLogic {
     // D792: pending-inert sample (mirror 666).
     // Modes: pending / ungated / closed / reopen / defects.
     pendingInert: { mode: "pending" },
+    // D794: ui-cues sample (mirror 667).
+    // Modes: drawer / mute / kinds / equivalent / defects.
+    uiCues: { mode: "drawer" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9397,6 +9409,7 @@ class Component extends DCLogic {
         { icon: "camera", title: "Stand width, sound attach & snapshot owner", right: "one owner, discard asks", body: "The stand button takes its solved width under an audit guard, sound output attaches once and names its route, and a ready snapshot has one owner where save is free and discard asks once.", standSoundPayload: true },
         { icon: "gauge", title: "Flexible prim update budget", right: "48m, rates 1-4", body: "Flexible prims update inside 48 metres at a rate set by distance in whole steps, spread across frames so they never land in one burst, and power saver lowers the rate instead of freezing the scene.", flexiBudget: true },
         { icon: "hourglass", title: "Declared pending & inert windows", right: "pending, not pretend", body: "Work that is declared but not yet wired says pending in place, a gate that cannot apply does not hide a surface, and a closed window consumes nothing until it reopens spread out.", pendingInert: true },
+        { icon: "audio-lines", title: "UI interaction cues & mute", right: "one event, one cue", body: "Closing the drawer makes one sound, mute means silent with the label never backwards, and every cue has a visible equivalent so sound is never the only signal.", uiCues: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11178,6 +11191,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Pending labelled, closed inert, reopen staggered.",
           aria: "Pending inert state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D794 (mirror 667): ui-cues wiring.
+      uiCues: !c.uiCues ? null : (() => {
+        const mode = (s.uiCues || {}).mode || "drawer";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ uiCues: { mode:
+          mode === "drawer" ? "mute" : mode === "mute" ? "kinds"
+          : mode === "kinds" ? "equivalent" : mode === "equivalent" ? "defects" : "drawer" } });
+        const COPY = {
+          drawer: ["CLOSING THE DRAWER MAKES ONE SOUND, NOT TWO",
+            "A drawer close is one event however it is reached \u2014 row, backdrop, or Back key \u2014 so it plays one close cue; nested handlers never stack a select cue under it or fire it twice."],
+          mute: ["MUTE MEANS SILENT, THE LABEL IS NEVER BACKWARDS",
+            "Mute on silences UI cues and mute off allows them, with switch, label, and icon agreeing; flipping mute confirms itself visually, never with a cue that contradicts the new state."],
+          kinds: ["EACH ACTION GETS ITS OWN CUE, NONE GETS FILLER",
+            "Select, back, confirm, and error are distinguishable by ear, no single merged sound covers several actions, and no filler cue plays for an action nobody took."],
+          equivalent: ["A CUE IS NEVER THE ONLY SIGNAL",
+            "The visible state change and its accessible name carry the same news as the sound, and the cue stays short and under voice, so a muted or unheard cue loses nothing."],
+          defects: ["UI CUES \u00b7 DEFECTS NAMED",
+            "A doubled drawer-close cue, an inverted mute label, a cue sounding while muted, one sound for both success and error, filler cues, and news carried by sound alone are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One event, one cue; mute means silent.",
+          aria: "UI cues state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
