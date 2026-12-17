@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
+import {
+  LANDMARKS_DATA,
+  checkRegionHealth,
+  parseSlurl,
+} from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -9,7 +14,7 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
-import { LANDMARKS_DATA } from "../data/content.js";
+import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
 
 const TELEPORT_HISTORY = [
   {
@@ -63,9 +68,13 @@ export default function Teleport() {
   const handleSlurlTeleport = (e) => {
     e?.preventDefault();
     if (!slurlInput.trim()) return;
-    const target = slurlInput.trim();
-    actions.notify(`Teleporting to ${target}...`);
-    actions.setScreen("Map");
+    const raw = slurlInput.trim();
+    const parsed = parseSlurl(raw);
+    if (parsed) {
+      actions.teleportToRegion(parsed.regionName, parsed.coords);
+    } else {
+      actions.teleportToRegion(raw);
+    }
   };
 
   const openCoordKeypad = () => {
@@ -89,9 +98,8 @@ export default function Teleport() {
     });
   };
 
-  const triggerTeleport = (placeName, coords) => {
-    actions.notify(`Initiating teleport sequence to ${placeName} ${coords}...`);
-    actions.setScreen("Map");
+  const triggerTeleport = (regionName, coords) => {
+    actions.teleportToRegion(regionName, coords);
   };
 
   const togglePin = (lmId) => {
@@ -188,7 +196,8 @@ export default function Teleport() {
               >
                 Current region:{" "}
                 <span style={{ color: V.ink, fontWeight: 600 }}>
-                  Da Boom &lt;128, 128, 26&gt;
+                  {state.currentRegion?.name || "Da Boom"}{" "}
+                  {state.currentRegion?.coords || "<128, 128, 26>"}
                 </span>
               </div>
             </div>
@@ -202,9 +211,7 @@ export default function Teleport() {
           >
             <ActionButton
               primary
-              onClick={() =>
-                triggerTeleport("Home (Da Boom)", "<128, 128, 26>")
-              }
+              onClick={() => actions.teleportHome()}
               aria-label="Teleport home"
             >
               <Icon name="home" size={13} />
@@ -213,8 +220,9 @@ export default function Teleport() {
 
             <ActionButton
               onClick={() =>
-                actions.notify(
-                  "Home location set to current position <128, 128, 26>"
+                actions.setHomeRegion(
+                  state.currentRegion?.name || "Da Boom",
+                  state.currentRegion?.coords || "<128, 128, 26>"
                 )
               }
               aria-label="Set home here"
@@ -303,6 +311,9 @@ export default function Teleport() {
         </form>
       </SurfacePanel>
 
+      {/* Teleport Error Recovery Sheet */}
+      <TeleportRecoverySheet />
+
       {/* LANDMARK SUB-VIEW */}
       {curSub === "LANDMARK" && (
         <>
@@ -355,21 +366,28 @@ export default function Teleport() {
               gap: LK.gap ?? "8px",
             }}
           >
-            {filteredLandmarks.map((lm) => (
-              <SurfacePanel
-                key={lm.id}
-                accent={lm.pinned ? V.pri : undefined}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                }}
-              >
-                <div
+            {filteredLandmarks.map((lm) => {
+              const health = checkRegionHealth(lm.region, lm.coords);
+              const statusColor =
+                health.status === "offline"
+                  ? V.err
+                  : health.status === "full"
+                    ? V.warn || V.err
+                    : V.ok || V.pri;
+              const statusLabel =
+                health.status === "offline"
+                  ? "OFFLINE"
+                  : health.status === "full"
+                    ? "FULL"
+                    : "ONLINE";
+
+              return (
+                <SurfacePanel
+                  key={lm.id}
+                  accent={lm.pinned ? V.pri : undefined}
                   style={{
                     display: "flex",
-                    alignItems: "flex-start",
-                    justifyContent: "space-between",
+                    flexDirection: "column",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
@@ -377,170 +395,200 @@ export default function Teleport() {
                     style={{
                       display: "flex",
                       alignItems: "flex-start",
+                      justifyContent: "space-between",
                       gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <div
                       style={{
-                        width: "36px",
-                        height: "36px",
-                        borderRadius: V.rs,
-                        background: V.surf2,
                         display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                        color: V.pri,
-                        border: "1px solid " + V.outv,
+                        alignItems: "flex-start",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       }}
                     >
-                      <Icon name="map-pin" size={18} />
-                    </div>
-                    <div>
                       <div
                         style={{
-                          ...createTypographyStyle({
-                            weight: "700",
-                            size: "var(--ktheme-font-size-micro, 10px)",
-                            lineHeight: "1",
-                            family: t.dfont,
-                          }),
-                          letterSpacing: ".14em",
-                          color: V.sec2 || V.pri,
-                        }}
-                      >
-                        [NAV-01-LMK]
-                      </div>
-                      <div
-                        style={{
-                          ...createTypographyStyle({
-                            weight: "700",
-                            size: "var(--ktheme-font-size-medium, 14px)",
-                            lineHeight: "1.2",
-                            family: t.dfont,
-                          }),
-                          color: V.ink,
-                          marginTop: "1px",
-                        }}
-                      >
-                        {lm.name}
-                      </div>
-                      <div
-                        style={{
-                          ...createTypographyStyle({
-                            weight: "400",
-                            size: "var(--ktheme-font-size-small, 12px)",
-                            lineHeight: "1.3",
-                            family: t.font,
-                          }),
-                          color: V.ink2,
-                          marginTop: "2px",
-                        }}
-                      >
-                        {lm.region} {lm.coords} · {lm.notes}
-                      </div>
-                      <div
-                        style={{
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: V.rs,
+                          background: V.surf2,
                           display: "flex",
-                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
                           alignItems: "center",
-                          marginTop: "4px",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          color: V.pri,
+                          border: "1px solid " + V.outv,
                         }}
                       >
-                        <span
+                        <Icon name="map-pin" size={18} />
+                      </div>
+                      <div>
+                        <div
                           style={{
                             ...createTypographyStyle({
-                              weight: "600",
+                              weight: "700",
                               size: "var(--ktheme-font-size-micro, 10px)",
                               lineHeight: "1",
-                              family: t.mfont || t.font,
+                              family: t.dfont,
                             }),
-                            padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
-                            borderRadius: V.rs,
-                            background: V.surf2,
+                            letterSpacing: ".14em",
+                            color: V.sec2 || V.pri,
+                          }}
+                        >
+                          [NAV-01-LMK]
+                        </div>
+                        <div
+                          style={{
+                            ...createTypographyStyle({
+                              weight: "700",
+                              size: "var(--ktheme-font-size-medium, 14px)",
+                              lineHeight: "1.2",
+                              family: t.dfont,
+                            }),
+                            color: V.ink,
+                            marginTop: "1px",
+                          }}
+                        >
+                          {lm.name}
+                        </div>
+                        <div
+                          style={{
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-small, 12px)",
+                              lineHeight: "1.3",
+                              family: t.font,
+                            }),
                             color: V.ink2,
-                            border: "1px solid " + V.outv,
+                            marginTop: "2px",
                           }}
                         >
-                          {lm.maturity}
-                        </span>
-                        <span
+                          {lm.region} {lm.coords} · {lm.notes}
+                        </div>
+                        <div
                           style={{
-                            ...createTypographyStyle({
-                              weight: "600",
-                              size: "var(--ktheme-font-size-micro, 10px)",
-                              lineHeight: "1",
-                              family: t.mfont || t.font,
-                            }),
-                            padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
-                            borderRadius: V.rs,
-                            background: V.surf2,
-                            color: V.pri,
-                            border: "1px solid " + V.outv,
+                            display: "flex",
+                            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                            alignItems: "center",
+                            marginTop: "4px",
                           }}
                         >
-                          👥 {lm.avatars} in region
-                        </span>
+                          <span
+                            style={{
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                              padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              background: V.surf2,
+                              color: V.ink2,
+                              border: "1px solid " + V.outv,
+                            }}
+                          >
+                            {lm.maturity}
+                          </span>
+                          <span
+                            style={{
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                              padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              background: V.surf2,
+                              color: V.pri,
+                              border: "1px solid " + V.outv,
+                            }}
+                          >
+                            👥 {lm.avatars} in region
+                          </span>
+                          <span
+                            data-testid={`region-status-${lm.id}`}
+                            style={{
+                              ...createTypographyStyle({
+                                weight: "700",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                              padding: `calc(${pad} * 0.25) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              background: V.surf2,
+                              color: statusColor,
+                              border: "1px solid " + statusColor,
+                              letterSpacing: ".08em",
+                            }}
+                          >
+                            {statusLabel}
+                          </span>
+                        </div>
                       </div>
                     </div>
+
+                    <ActionButton
+                      compact
+                      onClick={() => togglePin(lm.id)}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        color: lm.pinned ? V.pri : V.ink2,
+                        cursor: "pointer",
+                        padding: `calc(${pad} * 0.35)`,
+                      }}
+                      aria-label={lm.pinned ? "Unpin landmark" : "Pin landmark"}
+                    >
+                      <Icon name="pin" size={16} />
+                    </ActionButton>
                   </div>
 
-                  <ActionButton
-                    compact
-                    onClick={() => togglePin(lm.id)}
+                  <div
                     style={{
-                      background: "transparent",
-                      border: "none",
-                      color: lm.pinned ? V.pri : V.ink2,
-                      cursor: "pointer",
-                      padding: `calc(${pad} * 0.35)`,
+                      display: "flex",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      borderTop: "1px solid " + V.outv,
+                      paddingTop: "8px",
+                      flexWrap: "wrap",
+                      justifyContent: "flex-end",
                     }}
-                    aria-label={lm.pinned ? "Unpin landmark" : "Pin landmark"}
                   >
-                    <Icon name="pin" size={16} />
-                  </ActionButton>
-                </div>
+                    <ActionButton
+                      primary
+                      onClick={() => triggerTeleport(lm.region, lm.coords)}
+                      aria-label={`Teleport to ${lm.name}`}
+                    >
+                      <Icon name="zap" size={13} />
+                      <span>TELEPORT</span>
+                    </ActionButton>
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    borderTop: "1px solid " + V.outv,
-                    paddingTop: "8px",
-                    flexWrap: "wrap",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <ActionButton
-                    primary
-                    onClick={() => triggerTeleport(lm.name, lm.coords)}
-                    aria-label={`Teleport to ${lm.name}`}
-                  >
-                    <Icon name="zap" size={13} />
-                    <span>TELEPORT</span>
-                  </ActionButton>
+                    <ActionButton
+                      onClick={() => {
+                        actions.notify(`Viewing ${lm.region} on World Map`);
+                        actions.setScreen("Map");
+                      }}
+                      aria-label={`Show ${lm.name} on map`}
+                    >
+                      <Icon name="map" size={13} />
+                      <span>SHOW ON MAP</span>
+                    </ActionButton>
 
-                  <ActionButton
-                    onClick={() => {
-                      actions.notify(`Viewing ${lm.region} on World Map`);
-                      actions.setScreen("Map");
-                    }}
-                    aria-label={`Show ${lm.name} on map`}
-                  >
-                    <Icon name="map" size={13} />
-                    <span>SHOW ON MAP</span>
-                  </ActionButton>
-
-                  <ActionButton
-                    onClick={() => actions.notify(`Copied SLURL: ${lm.slurl}`)}
-                    aria-label="Copy SLURL"
-                  >
-                    <Icon name="copy" size={13} />
-                    <span>COPY SLURL</span>
-                  </ActionButton>
-                </div>
-              </SurfacePanel>
-            ))}
+                    <ActionButton
+                      onClick={() =>
+                        actions.notify(`Copied SLURL: ${lm.slurl}`)
+                      }
+                      aria-label="Copy SLURL"
+                    >
+                      <Icon name="copy" size={13} />
+                      <span>COPY SLURL</span>
+                    </ActionButton>
+                  </div>
+                </SurfacePanel>
+              );
+            })}
           </div>
         </>
       )}

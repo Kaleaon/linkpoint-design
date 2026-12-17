@@ -38,6 +38,11 @@ export const TABS_NAV_IDS = [...NAVIGATION_TAXONOMY.compactTabIds];
 export const IM_CHIPS = ["Nyx Vaher", "Kit Sandalwood", "Sable Ashgrove"];
 export const GROUP_CHIPS = ["Bay City Builders", "Ruthless Roofers"];
 
+export const DEFAULT_HOME_REGION = {
+  name: "Da Boom",
+  coords: "<128, 128, 26>",
+};
+
 export const LANDMARKS_DATA = [
   {
     id: "lm-home",
@@ -107,32 +112,154 @@ export const REGION_META = {
     coords: "<112, 44, 51>",
     rating: "Adult",
     avatars: "18 avatars online",
+    status: "online",
+    capacity: 40,
+    avatarCount: 18,
   },
   "Bay City — Hollywood": {
     name: "Bay City — Hollywood",
     coords: "<112, 44, 51>",
     rating: "Adult",
     avatars: "18 avatars online",
+    status: "online",
+    capacity: 40,
+    avatarCount: 18,
   },
   "Da Boom": {
     name: "Da Boom",
     coords: "<128, 128, 26>",
     rating: "General",
     avatars: "34 avatars online",
+    status: "online",
+    capacity: 60,
+    avatarCount: 34,
   },
   Ahern: {
     name: "Ahern Welcome Area",
     coords: "<128, 128, 24>",
     rating: "Moderate",
     avatars: "6 avatars online",
+    status: "online",
+    capacity: 40,
+    avatarCount: 6,
   },
   "Sansara Ridge": {
     name: "Sansara Ridge",
     coords: "<64, 200, 88>",
     rating: "General",
-    avatars: "2 avatars online",
+    avatars: "0 avatars · maintenance",
+    status: "offline",
+    statusReason: "Region undergoing scheduled maintenance.",
+    capacity: 40,
+    avatarCount: 0,
+  },
+  "Aqua Marina": {
+    name: "Aqua Marina",
+    coords: "<200, 210, 15>",
+    rating: "Moderate",
+    avatars: "40/40 avatars · full",
+    status: "full",
+    statusReason: "Region has reached maximum avatar capacity (40/40).",
+    capacity: 40,
+    avatarCount: 40,
   },
 };
+
+export function checkRegionHealth(regionName, coords, options = {}) {
+  const rawName = String(regionName || "").trim();
+  if (!rawName) {
+    return {
+      healthy: false,
+      status: "offline",
+      region: "Unknown Region",
+      coords: coords || "<128, 128, 26>",
+      code: "REGION_UNREACHABLE",
+      title: "Region Unavailable",
+      reason: "No destination region was specified for teleport.",
+    };
+  }
+
+  // Coordinate-only jumps stay within the active simulator
+  if (rawName.startsWith("Coordinates:")) {
+    return {
+      healthy: true,
+      status: "online",
+      region: rawName,
+      coords: coords || rawName.replace("Coordinates:", "").trim(),
+    };
+  }
+
+  const normalized = rawName.toLowerCase();
+  const knownEntry =
+    REGION_META[rawName] ||
+    REGION_META[rawName.split("—")[0].trim()] ||
+    REGION_META[
+      Object.keys(REGION_META).find(
+        (k) =>
+          normalized.includes(k.toLowerCase()) ||
+          normalized.includes(REGION_META[k].name.toLowerCase())
+      )
+    ];
+
+  const resolvedRegion = knownEntry ? knownEntry.name : rawName;
+  const resolvedCoords = coords || knownEntry?.coords || "<128, 128, 26>";
+  const overrideStatus =
+    options.statusOverride ||
+    options.regionHealthOverrides?.[resolvedRegion] ||
+    options.regionHealthOverrides?.[rawName];
+  const effectiveStatus = overrideStatus || knownEntry?.status || "online";
+
+  if (options.simulateTimeout || effectiveStatus === "timeout") {
+    return {
+      healthy: false,
+      status: "timeout",
+      region: resolvedRegion,
+      coords: resolvedCoords,
+      code: "TRANSFER_TIMEOUT",
+      title: "Teleport Timed Out",
+      reason: `Transfer to ${resolvedRegion} timed out after a network packet drop during region crossing.`,
+    };
+  }
+
+  if (
+    effectiveStatus === "offline" ||
+    normalized.includes("offline") ||
+    normalized.includes("maintenance")
+  ) {
+    return {
+      healthy: false,
+      status: "offline",
+      region: resolvedRegion,
+      coords: resolvedCoords,
+      code: "REGION_OFFLINE",
+      title: "Region Unavailable",
+      reason:
+        knownEntry?.statusReason ||
+        `${resolvedRegion} is currently offline or undergoing maintenance.`,
+    };
+  }
+
+  if (effectiveStatus === "full") {
+    return {
+      healthy: false,
+      status: "full",
+      region: resolvedRegion,
+      coords: resolvedCoords,
+      code: "REGION_FULL",
+      title: "Region Full",
+      reason:
+        knownEntry?.statusReason ||
+        `${resolvedRegion} is currently at maximum avatar capacity.`,
+    };
+  }
+
+  return {
+    healthy: true,
+    status: "online",
+    region: resolvedRegion,
+    coords: resolvedCoords,
+  };
+}
 
 export const SLURL_REGEX =
   /(?:secondlife:\/\/|https?:\/\/(?:maps\.|slurl\.|locations\.)?secondlife\.com\/secondlife\/)([^/\s"'<>]+)(?:\/(\d+)(?:\/(\d+)(?:\/(\d+))?)?)?/i;
