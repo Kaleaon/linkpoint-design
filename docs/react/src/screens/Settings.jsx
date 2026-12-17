@@ -744,6 +744,21 @@ export default function Settings() {
             "A silent failure, raw error text on the surface, a Retry button that cannot re-arm, and a second MFA owner are defects, not lifecycle."],
         };
 
+  // D768 (mirror 654): rearm-gate readout — same copy as vanilla.
+  const rgMode = (state.rearmGate || {}).mode || "prefoff";
+        const RG_COPY = {
+          prefoff: ["AUTO-RECONNECT OFF \u00b7 FAILED STAYS PUT",
+            "With auto-reconnect off, the FAILED state stays on screen with a manual Retry; turning the preference off never erases the failure or pretends the session recovered."],
+          armed: ["RE-ARMED \u00b7 BACKOFF COUNTED, NOT HIDDEN",
+            "With auto-reconnect on, the next attempt is armed with its attempt count and wait shown, so the user can see when it will fire and cancel it instead of guessing at a silent timer."],
+          capped: ["BACKOFF CAPPED \u00b7 NO WRAP AT ATTEMPT 32",
+            "The wait grows to its cap and stays there: at attempt 32, 33 and beyond the delay saturates instead of overflowing back to zero and hammering the grid in a retry storm."],
+          once: ["RETRY TOKEN \u00b7 EXACTLY ONCE",
+            "One failure mints one retry token; duplicate taps, duplicate events and a stale attempt's late failure consume nothing twice and cannot banner over a healthy re-login."],
+          defects: ["RECONNECT RE-ARM GATE \u00b7 FOUR DEFECTS NAMED",
+            "A preference toggle that erases FAILED, a backoff that wraps to zero, a double-fired retry, and a stale failure banner over a live session are defects, not lifecycle."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3367,6 +3382,54 @@ export default function Settings() {
               data-failure-notice-cycle="true"
               aria-label="Show next connect failure notice state"
               onClick={() => actions.cycleFailureNotice()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D768: rearm-gate readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RECONNECT RE-ARM GATE READOUT
+            </div>
+          </div>
+          <div
+            data-rearm-gate={rgMode}
+            role="region"
+            aria-label={"Reconnect re-arm gate state: " + RG_COPY[rgMode][0] + ". " + RG_COPY[rgMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RG_COPY[rgMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RG_COPY[rgMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Preference gates the timer, never the truth of the failure.
+            </div>
+            <button
+              type="button"
+              data-rearm-gate-cycle="true"
+              aria-label="Show next reconnect re-arm gate state"
+              onClick={() => actions.cycleRearmGate()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

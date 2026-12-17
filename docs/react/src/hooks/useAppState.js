@@ -743,6 +743,14 @@ export function useAppState() {
       fn.mode === "banner" ? "details" : fn.mode === "details" ? "retry"
       : fn.mode === "retry" ? "owner" : fn.mode === "owner" ? "defects" : "banner" }));
   }, []);
+  // D768: rearm-gate sample (mirror 654).
+  // prefoff / armed / capped / once / defects.
+  const [rearmGate, setRearmGate] = useState({ mode: "prefoff" });
+  const cycleRearmGate = useCallback(() => {
+    setRearmGate((rg) => ({ mode:
+      rg.mode === "prefoff" ? "armed" : rg.mode === "armed" ? "capped"
+      : rg.mode === "capped" ? "once" : rg.mode === "once" ? "defects" : "prefoff" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4782,6 +4790,7 @@ export function useAppState() {
       retainedGate,
       terminalOutcome,
       failureNotice,
+      rearmGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5102,6 +5111,7 @@ export function useAppState() {
       cycleRetainedGate,
       cycleTerminalOutcome,
       cycleFailureNotice,
+      cycleRearmGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -8936,3 +8936,68 @@ landed, Android/Windows spec-only —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.78 Reconnect re-arm gate — pref gates timer (D768)
+
+Source: mirror cycle 654 — Android's
+spec pinned canRearm including the
+autoReconnect preference (pref-off
+was erasing FAILED) and the backoff
+shift overflow at attempt 32/33,
+macOS landed a per-window connect
+attempt-token so a stale failure
+cannot banner a healthy re-login,
+Linux landed ReconnectRetryTokenPolicy
+exactly-once retry; iOS's Appetize
+root-cause fix was internal, Windows
+was spec-only behind the pc-seed
+flag. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Error-recovery
+discipline applied (skill:
+error-recovery — exponential backoff
+with a cap, retry only what can
+succeed, communicate the failure
+plainly; its multi-agent machinery
+set aside).
+
+- **Preference gates the timer.**
+  Auto-reconnect off means no timer,
+  never no failure: FAILED stays
+  visible with a manual Retry, and
+  toggling the preference cannot
+  erase or fake-recover the state.
+- **Armed means counted.** With the
+  preference on, the armed attempt
+  shows its count and wait and can
+  be cancelled; a silent timer the
+  user must guess at is not arming.
+- **Backoff saturates.** The delay
+  grows to its cap and stays there;
+  attempt 32, 33 and beyond hold the
+  capped wait instead of overflowing
+  to zero and storming the grid.
+- **Exactly one retry.** One failure
+  mints one retry token; duplicate
+  taps or events consume it once,
+  and a stale attempt's late failure
+  cannot banner over a live session.
+- **Defects, not patterns.** A
+  toggle that erases FAILED, a
+  wrapping backoff, a double-fired
+  retry, and a stale banner over a
+  healthy login are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep
+FAILED visible with auto-reconnect
+off, show the armed count and wait,
+saturate backoff past attempt 32,
+and fire each retry exactly once;
+re-queue drift.
+Status at D768: mac/Linux landed,
+Android/Windows spec-only, iOS
+internal — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
