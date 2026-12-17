@@ -9224,3 +9224,77 @@ landed, Android/Windows spec-only
 in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+
+### C.82 Decimal display round-trip &
+per-window session — shown as read (D776)
+
+Source: mirror cycle 658 — Linux
+landed a locale decimal formatter
+that round-trips the cycle-657
+parser (no grouping, no exponent,
+negative zero normalised,
+misreadable marks refused), macOS
+an explicit twelve-parameter
+session initialiser built per
+window; the Apple origin was
+CI-only (a copy-family wrapper,
+nothing to mirror) and
+Android/Windows were spec-side.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Frontend-localization discipline
+applied (skill:
+frontend-localization — display
+and parsing draw on one locale
+source, never a hardcoded locale
+on one side only; its Transloco
+machinery set aside).
+
+- **Shown as read.** A value
+  written back into a field is
+  spelled in that field's locale,
+  so reading it again returns the
+  same number. Formatter and
+  parser share one locale source.
+- **Plain form only.** The shown
+  form carries no grouping
+  separators and no exponent
+  notation — nothing on screen
+  that the field would refuse or
+  have to guess at when typed back.
+- **Zero and marks.** Negative
+  zero is normalised to plain zero
+  before display, and a decimal
+  mark that could be misread in
+  the shown locale is refused, not
+  presented as if it were clear.
+- **Per-window session.** Each
+  window's session is built from
+  parameters passed explicitly to
+  that window, all of them named;
+  no shared manager another window
+  can mutate underneath it.
+- **Defects, not patterns.**
+  C-locale redisplay under locale
+  parse rules, grouping or
+  exponent forms the parser
+  refuses, a displayed negative
+  zero, and cross-window shared
+  session state are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+redisplay numbers in the field's
+own locale in plain form with
+negative zero normalised, and
+build each window's session from
+explicit per-window parameters;
+re-queue drift.
+Status at D776: Linux/mac landed,
+Apple CI-only, Android/Windows
+spec-only — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

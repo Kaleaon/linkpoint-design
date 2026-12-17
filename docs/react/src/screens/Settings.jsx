@@ -804,6 +804,21 @@ export default function Settings() {
             "Stripping grouping separators, parsing with one locale while displaying another, a bare invalid flag with no typed reason, and a teardown or stale recovery firing twice \u2014 or into the wrong episode \u2014 are defects, not tolerance."],
         };
 
+  // D776 (mirror 658): decimal-display readout — same copy as vanilla.
+  const ddMode = (state.decimalDisplay || {}).mode || "roundtrip";
+        const DD_COPY = {
+          roundtrip: ["WHAT THE FIELD SHOWS, ITS PARSER ACCEPTS",
+            "A value the app writes back into a field is spelled in that field's own locale, so reading it again returns the same number \u2014 display and parser share one locale source, never two."],
+          plain: ["NO GROUPING, NO EXPONENT IN THE SHOWN FORM",
+            "The shown form stays plain decimal: no grouping separators and no exponent notation the parser would have to guess at, so what is on screen is exactly what can be typed back."],
+          zero: ["NEGATIVE ZERO SHOWS AS ZERO; MISREADABLE MARKS REFUSED",
+            "Minus-zero is normalised to plain zero before it reaches the screen, and a decimal mark that could be misread in the shown locale is refused rather than displayed as if it were clear."],
+          window: ["EACH WINDOW OWNS ITS SESSION PARAMETERS",
+            "A window's session is built from parameters passed explicitly to that window \u2014 all of them, named \u2014 never pulled from a manager another window can mutate underneath it."],
+          defects: ["DECIMAL DISPLAY \u00b7 FOUR DEFECTS NAMED",
+            "Redisplaying in the C locale while parsing by locale rules, emitting grouping or exponent forms the parser refuses, showing negative zero, and sharing session state across windows are defects, not formatting choices."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3614,6 +3629,54 @@ export default function Settings() {
             <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
               Read the number the way its owner wrote it; refuse it where they can fix it.
             </div>
+          {/* D776: decimal-display readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              DECIMAL DISPLAY READOUT
+            </div>
+          </div>
+          <div
+            data-decimal-display={ddMode}
+            role="region"
+            aria-label={"Decimal display state: " + DD_COPY[ddMode][0] + ". " + DD_COPY[ddMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DD_COPY[ddMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DD_COPY[ddMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Show the number the way its own field will read it back.
+            </div>
+            <button
+              type="button"
+              data-decimal-display-cycle="true"
+              aria-label="Show next decimal display state"
+              onClick={() => actions.cycleDecimalDisplay()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
             <button
               type="button"
               data-locale-decimal-cycle="true"

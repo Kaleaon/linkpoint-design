@@ -775,6 +775,14 @@ export function useAppState() {
       ld.mode === "locale" ? "grouping" : ld.mode === "grouping" ? "typed"
       : ld.mode === "typed" ? "once" : ld.mode === "once" ? "defects" : "locale" }));
   }, []);
+  // D776: decimal-display sample (mirror 658).
+  // roundtrip / plain / zero / window / defects.
+  const [decimalDisplay, setDecimalDisplay] = useState({ mode: "roundtrip" });
+  const cycleDecimalDisplay = useCallback(() => {
+    setDecimalDisplay((dd) => ({ mode:
+      dd.mode === "roundtrip" ? "plain" : dd.mode === "plain" ? "zero"
+      : dd.mode === "zero" ? "window" : dd.mode === "window" ? "defects" : "roundtrip" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4818,6 +4826,7 @@ export function useAppState() {
       exhaustedSurface,
       retryBudget,
       localeDecimal,
+      decimalDisplay,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5142,6 +5151,7 @@ export function useAppState() {
       cycleExhaustedSurface,
       cycleRetryBudget,
       cycleLocaleDecimal,
+      cycleDecimalDisplay,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
