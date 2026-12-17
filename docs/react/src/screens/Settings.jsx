@@ -1075,6 +1075,21 @@ export default function Settings() {
             "History mutating before arrival is confirmed, a duplicate Places toggle beside the unified surface, an empty-skeleton folder link stuck at not-yet-loaded, and destinations leaking across grids are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
         };
 
+  // D812 (mirror 676): settings-search readout — same copy as vanilla.
+  const ssMode = (state.settingsSearch || {}).mode || "keywords";
+        const SS_COPY = {
+          keywords: ["SEARCH FINDS THE WORD YOU KNOW",
+            "Settings search matches localised keywords and synonyms beside the visible label, and a result names the term that matched \u2014 so the word in your language navigates to the setting, not a blank page."],
+          folding: ["ACCENTS FOLD FOR MATCHING, NEVER FOR DISPLAY",
+            "An accented query finds the unaccented entry and an unaccented query finds the accented one; folding is a matching rule only, and every label keeps its authored accents on screen."],
+          tokens: ["TECHNICAL TOKENS STAY SEARCHABLE VERBATIM",
+            "Terms like FPS, LOD and UUID remain findable exactly as written in every locale, beside their localised keywords \u2014 translation adds doors, it never removes the technical one."],
+          original: ["FIND ORIGINAL ANSWERS IN PLACE",
+            "The Find Original sheet resolves a link where you stand: a broken or Library target gets a named outcome in the sheet, a Library original stays in the Library tree, and nothing silently does nothing or jumps into your personal tree."],
+          defects: ["SETTINGS SEARCH \u00b7 DEFECTS NAMED",
+            "An accented query missing its unaccented entry, a technical token localised away, a silent no-op on a broken or Library link, and a jump into the personal tree for a Library target are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4594,6 +4609,42 @@ export default function Settings() {
               data-places-travel-cycle="true"
               aria-label="Show next Places travel state"
               onClick={() => actions.cyclePlacesTravel()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D812: settings-search readout, cyclable states. */}
+          <div
+            data-settings-search={ssMode}
+            role="region"
+            aria-label={"Settings search state: " + SS_COPY[ssMode][0] + ". " + SS_COPY[ssMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SS_COPY[ssMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SS_COPY[ssMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Localised keywords, folded accents, tokens intact.
+            </div>
+            <button
+              type="button"
+              data-settings-search-cycle="true"
+              aria-label="Show next settings search state"
+              onClick={() => actions.cycleSettingsSearch()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

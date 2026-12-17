@@ -10505,3 +10505,71 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.100 Settings search and Find Original sheet
+(D812)
+
+Source: mirror cycle 676 — Android
+settings-search localised keywords and
+diacritic folding (#1183) mirrored on
+macOS 8a8f790e and Linux 834508dc;
+iOS 60772092 Find Original sheet
+wiring; Android 4-contract and Windows
+T583-T592 chat-parser specs queued
+app-side. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Search lens
+applied (skill: search-ux — forgiving
+matching, show which term matched,
+never a blank zero-results page; its
+analytics machinery set aside).
+
+- **The word you know.** Settings
+  search matches localised keywords
+  and synonyms beside the visible
+  label, and a result names the term
+  that matched, so search works as
+  navigation in the user's language.
+- **Fold to match, not to display.**
+  An accented query finds the
+  unaccented entry and an unaccented
+  query finds the accented one;
+  folding governs matching only, and
+  labels keep their authored accents.
+- **Tokens stay verbatim.** Technical
+  terms such as FPS, LOD and UUID
+  remain findable exactly as written
+  in every locale, beside their
+  localised keywords; translation
+  adds doors, never removes one.
+- **Find Original answers in place.**
+  The sheet resolves a link where the
+  user stands: a broken or Library
+  target gets a named outcome in the
+  sheet, a Library original stays in
+  the Library tree, and nothing
+  silently does nothing.
+- **Defects, not patterns.** An
+  accented query missing its
+  unaccented entry, a technical token
+  localised away, a silent no-op on a
+  broken or Library link, and a jump
+  into the personal tree for a Library
+  target are defects. (Withdrawn
+  R8/minify contracts are not
+  mirrored.)
+
+App follow-up recorded for the mirror
+loop: verify shipped shells match
+localised keywords with the matched
+term named, fold diacritics both ways
+without touching display, keep
+technical tokens searchable verbatim,
+and resolve Find Original in place
+with Library targets staying in the
+Library tree; re-queue drift. Status
+at D812: Android, macOS, Linux and iOS
+landed, Windows spec-only — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

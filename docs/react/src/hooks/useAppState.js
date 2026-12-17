@@ -914,6 +914,14 @@ export function useAppState() {
       f.mode === "travel" ? "arrival" : f.mode === "arrival" ? "find"
       : f.mode === "find" ? "grids" : f.mode === "grids" ? "defects" : "travel" }));
   }, []);
+  // D812: settings-search sample (mirror 676).
+  // keywords / folding / tokens / original / defects.
+  const [settingsSearch, setSettingsSearch] = useState({ mode: "keywords" });
+  const cycleSettingsSearch = useCallback(() => {
+    setSettingsSearch((f) => ({ mode:
+      f.mode === "keywords" ? "folding" : f.mode === "folding" ? "tokens"
+      : f.mode === "tokens" ? "original" : f.mode === "original" ? "defects" : "keywords" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4980,6 +4988,7 @@ export function useAppState() {
       placesPresets,
       editHistory,
       placesTravel,
+      settingsSearch,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5322,6 +5331,7 @@ export function useAppState() {
       cyclePlacesPresets,
       cycleEditHistory,
       cyclePlacesTravel,
+      cycleSettingsSearch,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
