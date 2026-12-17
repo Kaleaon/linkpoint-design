@@ -6,7 +6,7 @@ import http from "node:http";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { hexToRgb, lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
+import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
 import { validateBrandSkinContracts } from "./contracts-validator.mjs";
 
@@ -2376,14 +2376,10 @@ async function taskLayoutValidation() {
     if (testRes.status !== 0) ok = false;
   }
 
-  const auditRes = spawnSync(
-    process.execPath || "node",
-    [scriptPath, "--report-only"],
-    {
-      cwd,
-      stdio: "inherit",
-    }
-  );
+  const auditRes = spawnSync(process.execPath || "node", [scriptPath], {
+    cwd,
+    stdio: "inherit",
+  });
   if (auditRes.status !== 0) ok = false;
 
   if (ok) {
