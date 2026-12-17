@@ -890,6 +890,14 @@ export function useAppState() {
       f.mode === "priority" ? "ease" : f.mode === "ease" ? "leftover"
       : f.mode === "leftover" ? "chain" : f.mode === "chain" ? "defects" : "priority" }));
   }, []);
+  // D806: Places/presets sample (mirror 673).
+  // places / preset / mirror / switchrow / defects.
+  const [placesPresets, setPlacesPresets] = useState({ mode: "places" });
+  const cyclePlacesPresets = useCallback(() => {
+    setPlacesPresets((f) => ({ mode:
+      f.mode === "places" ? "preset" : f.mode === "preset" ? "mirror"
+      : f.mode === "mirror" ? "switchrow" : f.mode === "switchrow" ? "defects" : "places" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4953,6 +4961,7 @@ export function useAppState() {
       cueLifecycle,
       cueVolume,
       ikArbitration,
+      placesPresets,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5292,6 +5301,7 @@ export function useAppState() {
       cycleCueLifecycle,
       cycleCueVolume,
       cycleIkArbitration,
+      cyclePlacesPresets,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

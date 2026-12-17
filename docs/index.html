@@ -2372,6 +2372,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ik-arbitration-cycle="true" onClick="{{ c.ikArbitration.cycle }}" onKeyDown="{{ c.ikArbitration.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next IK constraint arbitration state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D806: Places/presets readout (mirror 673) -->
+                  <sc-if value="{{ c.placesPresets }}" hint-placeholder-val="{{ false }}">
+                    <div data-places-presets="{{ c.placesPresets.mode }}" role="region" aria-label="{{ c.placesPresets.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.placesPresets.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.placesPresets.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.placesPresets.note }}</div>
+                      <div data-places-presets-cycle="true" onClick="{{ c.placesPresets.cycle }}" onKeyDown="{{ c.placesPresets.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Places and presets state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6106,6 +6115,9 @@ class Component extends DCLogic {
     // D804: IK-arbitration sample (mirror 672).
     // Modes: priority / ease / leftover / chain / defects.
     ikArbitration: { mode: "priority" },
+    // D806: Places/presets sample (mirror 673).
+    // Modes: places / preset / mirror / switchrow / defects.
+    placesPresets: { mode: "places" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9475,6 +9487,7 @@ class Component extends DCLogic {
         { icon: "bell-ring", title: "Cue & snooze lifecycle", right: "once, then wake clean", body: "A drawer close sounds once however it closes, only a person's action earns a cue, and an expired snooze wakes, persists atomically and shows itself awake.", cueLifecycle: true },
         { icon: "volume-2", title: "Cue volume & commit", right: "preview once, on commit", body: "A tab tap sounds once and a code-driven change never, zero volume is not mute, and a slider previews a single time when the drag commits \u2014 never per tick, never on restore.", cueVolume: true },
         { icon: "bone", title: "IK constraint arbitration", right: "priority, then sequence", body: "Each joint arbitrates its own IK claims by priority and sequence, ease multiplies a clamped track weight, equal priority caps the leftover once by max not sum, and the chain moves at its weakest joint.", ikArbitration: true },
+        { icon: "map-pin", title: "Places, presets & switch rows", right: "one of each", body: "Landmarks live in one drawer list, a Phototools preset name never silently collides, the oblique mirror keeps the main view's exposure, and a switch row toggles once per tap.", placesPresets: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11400,6 +11413,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One joint, one winner; the chain keeps the minimum.",
           aria: "IK constraint arbitration state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D806 (mirror 673): Places/presets wiring.
+      placesPresets: !c.placesPresets ? null : (() => {
+        const mode = (s.placesPresets || {}).mode || "places";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ placesPresets: { mode:
+          mode === "places" ? "preset" : mode === "preset" ? "mirror"
+          : mode === "mirror" ? "switchrow" : mode === "switchrow" ? "defects" : "places" } });
+        const COPY = {
+          places: ["PLACES KEEPS ONE LANDMARK LIST, MANAGED IN THE DRAWER",
+            "Saved landmarks live in one Places list in the drawer: renaming, reordering or deleting a landmark edits that single list, and every surface that shows Places reads the same entries \u2014 no second copy to drift out of date."],
+          preset: ["A PRESET NAME IS UNIQUE, OR IT SAYS WHY NOT",
+            "Saving a Phototools preset under a name that already exists never silently overwrites or duplicates it: a generic name that collides is refused or qualified in place, so the preset you pick later is the one you saved."],
+          mirror: ["THE MIRROR SHOWS THE MAIN VIEW'S EXPOSURE",
+            "An oblique mirror renders with the main view's exposure and tone settings, not its own: change exposure once and both agree, so what the mirror shows is what a snapshot of the scene would keep."],
+          switchrow: ["ONE ROW, ONE TOGGLE",
+            "A settings row with a switch toggles once per activation: tapping the row and tapping the switch are the same single action, never two handlers flipping it twice back to where it started."],
+          defects: ["PLACES & PRESETS \u00b7 DEFECTS NAMED",
+            "A row and its switch both toggling on one tap, a generic preset name silently colliding with an existing preset, a mirror whose exposure diverges from the main view, and a second landmark list drifting from the drawer are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One list, one name, one exposure, one toggle.",
+          aria: "Places and presets state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

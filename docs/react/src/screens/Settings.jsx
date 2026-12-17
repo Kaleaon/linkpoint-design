@@ -1030,6 +1030,21 @@ export default function Settings() {
             "Equal-priority double-subtraction of the leftover, a claim leaking from one window into another, a non-finite track weight passing into the pose, and a chain outrunning its weakest joint are defects."],
         };
 
+  // D806 (mirror 673): Places/presets readout — same copy as vanilla.
+  const ppMode = (state.placesPresets || {}).mode || "places";
+        const PP_COPY = {
+          places: ["PLACES KEEPS ONE LANDMARK LIST, MANAGED IN THE DRAWER",
+            "Saved landmarks live in one Places list in the drawer: renaming, reordering or deleting a landmark edits that single list, and every surface that shows Places reads the same entries \u2014 no second copy to drift out of date."],
+          preset: ["A PRESET NAME IS UNIQUE, OR IT SAYS WHY NOT",
+            "Saving a Phototools preset under a name that already exists never silently overwrites or duplicates it: a generic name that collides is refused or qualified in place, so the preset you pick later is the one you saved."],
+          mirror: ["THE MIRROR SHOWS THE MAIN VIEW'S EXPOSURE",
+            "An oblique mirror renders with the main view's exposure and tone settings, not its own: change exposure once and both agree, so what the mirror shows is what a snapshot of the scene would keep."],
+          switchrow: ["ONE ROW, ONE TOGGLE",
+            "A settings row with a switch toggles once per activation: tapping the row and tapping the switch are the same single action, never two handlers flipping it twice back to where it started."],
+          defects: ["PLACES & PRESETS \u00b7 DEFECTS NAMED",
+            "A row and its switch both toggling on one tap, a generic preset name silently colliding with an existing preset, a mirror whose exposure diverges from the main view, and a second landmark list drifting from the drawer are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4441,6 +4456,42 @@ export default function Settings() {
               data-ik-arbitration-cycle="true"
               aria-label="Show next IK constraint arbitration state"
               onClick={() => actions.cycleIkArbitration()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D806: Places/presets readout, cyclable states. */}
+          <div
+            data-places-presets={ppMode}
+            role="region"
+            aria-label={"Places and presets state: " + PP_COPY[ppMode][0] + ". " + PP_COPY[ppMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PP_COPY[ppMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PP_COPY[ppMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One list, one name, one exposure, one toggle.
+            </div>
+            <button
+              type="button"
+              data-places-presets-cycle="true"
+              aria-label="Show next Places and presets state"
+              onClick={() => actions.cyclePlacesPresets()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

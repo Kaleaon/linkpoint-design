@@ -10296,3 +10296,71 @@ Android/Windows spec-only — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.97 Places, presets and switch rows
+(D806)
+
+Source: mirror cycle 673 — Android
+Places drawer landmark management
+(#1093) and a 37-commit burst
+(oblique mirror/exposure, Phototools
+preset naming, shared audio,
+memory/PCM budgets, alpha-masked
+shadows), mirrored iOS 8cc96d02
+Phototools policy, macOS ca44ba08
+Places window and Linux 37d07e9e
+switch-row policy; Android 8-contract
+and Windows T495-T504 specs queued
+app-side. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Settings lens
+applied (skill: settings-management —
+one canonical place a setting lives,
+explicit precedence when names meet;
+its coding-agent file formats set
+aside).
+
+- **One landmark list.** Saved
+  landmarks live in one Places list
+  in the drawer; rename, reorder and
+  delete edit that single list, and
+  every Places surface reads the same
+  entries — no second copy to drift.
+- **Preset names are unique.** Saving
+  a Phototools preset under an
+  existing name never silently
+  overwrites or duplicates it; a
+  colliding generic name is refused
+  or qualified in place.
+- **Mirror exposure follows main.**
+  An oblique mirror renders with the
+  main view's exposure and tone, not
+  its own, so mirror and snapshot
+  agree.
+- **One row, one toggle.** A switch
+  row toggles once per activation;
+  row tap and switch tap are the same
+  single action, never two handlers
+  flipping it back.
+- **Defects, not patterns.** Row and
+  switch both toggling on one tap, a
+  generic preset name silently
+  colliding, mirror exposure
+  diverging from main, and a second
+  landmark list drifting from the
+  drawer are defects. (Withdrawn
+  R8/minify contracts are not
+  mirrored.)
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep one
+drawer landmark list, refuse or
+qualify colliding preset names, render
+mirrors at main-view exposure, and
+toggle switch rows exactly once per
+activation; re-queue drift. Status at
+D806: iOS, macOS and Linux landed,
+Android/Windows spec-only — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
