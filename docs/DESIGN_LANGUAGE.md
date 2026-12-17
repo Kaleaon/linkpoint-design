@@ -9843,3 +9843,79 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.90 Declared pending, ungated
+surfaces, inert closed windows (D792)
+
+Source: mirror cycle 666 — the
+Apple origin was formatting and
+allowlist only, nothing
+cross-platform; the queued parity
+that landed is the substance: iOS
+ungated macro, animesh, focus and
+driver surfaces for the macOS app
+target, macOS landed a per-window
+flexi consumer (closed inert,
+reopen stagger, NaN and duplicate
+guards, no renderer caller
+claimed), Linux landed its
+flexible-prim consumer policy, and
+Windows specced a declared-pending
+honesty gate while Android
+re-verified its startup residue.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. State
+discipline applied (skill:
+dp-state-designer — one minimal
+state, explicit transitions, named
+base cases; its dynamic-programming
+scope set aside).
+
+- **Pending says pending.** Work
+  declared but not yet wired is
+  labelled pending in place, with
+  what is owed named. It never
+  renders as ready, as empty, or
+  as silently missing.
+- **An inapplicable gate ungates.**
+  A platform check that cannot
+  apply to a target does not hide
+  the surface from that target;
+  what the target can run stays
+  present.
+- **Closed consumes nothing.** A
+  window owns its consumer;
+  closing makes it inert, with no
+  callbacks firing into a dead
+  surface and no sibling window
+  inheriting the work.
+- **Reopen spreads, guards reject.**
+  Reopening restaggers updates
+  instead of bursting one frame;
+  duplicate registrations and
+  not-a-number values are rejected
+  at the door.
+- **Defects, not patterns.** A
+  pending surface dressed as
+  ready, a gate hiding what the
+  target can run, a closed window
+  still consuming, a reopen burst,
+  and duplicate or NaN input
+  slipping through are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+label declared-pending surfaces in
+place, ungate rather than hide
+where a platform check cannot
+apply, keep closed-window
+consumers inert, restagger on
+reopen, and reject duplicate and
+NaN input; re-queue drift.
+Status at D792: iOS, macOS and
+Linux landed, Android and Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

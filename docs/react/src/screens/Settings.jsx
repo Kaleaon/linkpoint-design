@@ -924,6 +924,21 @@ export default function Settings() {
             "Simulating past 48 metres or off-screen, every flexi updating on the same frame, a fresh allocation per update, a not-a-number distance slipping through as in-range, and a policy with no renderer actually calling it are defects."],
         };
 
+  // D792 (mirror 666): pending-inert readout \u2014 same copy as vanilla.
+  const piMode = (state.pendingInert || {}).mode || "pending";
+        const PI_COPY = {
+          pending: ["PENDING SAYS PENDING, IT DOES NOT PRETEND TO WORK",
+            "A surface whose work is declared but not yet wired is labelled pending in place, with what is owed named; it never renders as ready, empty, or silently missing, so nobody mistakes a placeholder for a result."],
+          ungated: ["A GATE THAT CANNOT APPLY DOES NOT HIDE THE SURFACE",
+            "Where a platform check cannot apply \u2014 a phone-only guard on a desktop target \u2014 the surface is ungated by that check, not removed; macro, animation, focus and driver surfaces stay present on the target that can run them."],
+          closed: ["A CLOSED WINDOW CONSUMES NOTHING",
+            "Each window owns its consumer; closing the window makes it inert \u2014 no updates, no retained callbacks firing into a dead surface, and no other window inherits its work by accident."],
+          reopen: ["REOPENING SPREADS THE WORK, GUARDS REJECT THE REST",
+            "A reopened window restaggers its updates instead of bursting them into one frame, and duplicate registrations or not-a-number values are rejected at the door rather than absorbed."],
+          defects: ["PENDING & INERT \u00b7 DEFECTS NAMED",
+            "A pending surface dressed as ready, a gate hiding what the target can run, a closed window still consuming, a reopen burst, and duplicate or not-a-number input slipping through are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4083,6 +4098,42 @@ export default function Settings() {
               data-flexi-budget-cycle="true"
               aria-label="Show next flexi budget state"
               onClick={() => actions.cycleFlexiBudget()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D792: pending-inert readout, cyclable states. */}
+          <div
+            data-pending-inert={piMode}
+            role="region"
+            aria-label={"Pending inert state: " + PI_COPY[piMode][0] + ". " + PI_COPY[piMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PI_COPY[piMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PI_COPY[piMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pending labelled, closed inert, reopen staggered.
+            </div>
+            <button
+              type="button"
+              data-pending-inert-cycle="true"
+              aria-label="Show next pending inert state"
+              onClick={() => actions.cyclePendingInert()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

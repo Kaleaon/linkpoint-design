@@ -839,6 +839,14 @@ export function useAppState() {
       f.mode === "range" ? "rate" : f.mode === "rate" ? "stagger"
       : f.mode === "stagger" ? "power" : f.mode === "power" ? "defects" : "range" }));
   }, []);
+  // D792: pending-inert sample (mirror 666).
+  // pending / ungated / closed / reopen / defects.
+  const [pendingInert, setPendingInert] = useState({ mode: "pending" });
+  const cyclePendingInert = useCallback(() => {
+    setPendingInert((f) => ({ mode:
+      f.mode === "pending" ? "ungated" : f.mode === "ungated" ? "closed"
+      : f.mode === "closed" ? "reopen" : f.mode === "reopen" ? "defects" : "pending" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4890,6 +4898,7 @@ export function useAppState() {
       gateSoundRetain,
       standSoundPayload,
       flexiBudget,
+      pendingInert,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5222,6 +5231,7 @@ export function useAppState() {
       cycleGateSoundRetain,
       cycleStandSoundPayload,
       cycleFlexiBudget,
+      cyclePendingInert,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
