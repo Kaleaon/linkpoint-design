@@ -38,6 +38,7 @@
     <script type="module" src="./shared/layouts.js"></script>
     <script type="module" src="./shared/palettes.js"></script>
     <script type="module" src="./shared/look.js"></script>
+    <script type="module" src="./shared/typography.js"></script>
     <script type="module" src="./shared/eventBus.js"></script>
     <script defer src="./support.js"></script>
   </head>
@@ -48,7 +49,7 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.14);
         color: #e8e5df;
         font-family: &quot;JetBrains Mono&quot;, ui-monospace, monospace;
-        font-size: 13px;
+        font-size: var(--ktheme-font-size-body, 13px);
         padding: 10px 16px;
         text-align: center;
       "
@@ -127,7 +128,7 @@
           }
           .dv-tid {
             font:
-              600 10px ui-monospace,
+              600 var(--ktheme-font-size-micro, 10px) ui-monospace,
               monospace;
             padding: 3px 7px;
             background: #6cff9a;
@@ -137,7 +138,7 @@
           }
           .dv-tname {
             font:
-              600 13px/1.2 "JetBrains Mono",
+              600 var(--ktheme-font-size-body, 13px)/1.2 "JetBrains Mono",
               monospace;
             color: #e8e5df;
             letter-spacing: 0.04em;
@@ -156,7 +157,7 @@
           }
           .dv-oid {
             font:
-              600 10.5px ui-monospace,
+              600 var(--ktheme-font-size-micro, 10px) ui-monospace,
               monospace;
             padding: 3px 7px;
             background: rgba(255, 255, 255, 0.1);
@@ -169,7 +170,7 @@
             align-items: baseline;
             gap: 8px;
             font:
-              400 11px/1.3 "JetBrains Mono",
+              400 var(--ktheme-font-size-small, 12px)/1.3 "JetBrains Mono",
               monospace;
             color: rgba(255, 255, 255, 0.85);
           }
@@ -180,7 +181,7 @@
           .dv-next {
             margin: 26px 0 0;
             font:
-              12px/1.6 "JetBrains Mono",
+              var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5) "JetBrains Mono",
               monospace;
             color: rgba(255, 255, 255, 0.75);
           }
@@ -192,7 +193,7 @@
           }
           .pnlh {
             font:
-              600 10px/1 "JetBrains Mono",
+              600 var(--ktheme-font-size-micro, 10px)/1 "JetBrains Mono",
               monospace;
             letter-spacing: 0.26em;
             color: rgba(255, 255, 255, 0.75);
@@ -215,7 +216,7 @@
             border-radius: 5px;
             cursor: pointer;
             font:
-              500 10.5px/1 "JetBrains Mono",
+              500 var(--ktheme-font-size-micro, 10px)/1 "JetBrains Mono",
               monospace;
             color: rgba(255, 255, 255, 0.78);
           }
@@ -286,7 +287,7 @@
             background: var(--bg, #0f0f17);
             color: var(--pri, #6cff9a);
             font-family: inherit;
-            font-size: 13px;
+            font-size: var(--ktheme-font-size-body, 13px);
             font-weight: 600;
             text-decoration: none;
             border: 2px solid var(--pri, #6cff9a);
@@ -516,24 +517,6 @@
           [data-large-type="true"] .lp-core-anim {
             animation: none !important;
           }
-          [data-large-type="true"] [data-layout] {
-            font-size: var(--ktheme-font-size-body, 18px);
-            line-height: var(--ktheme-line-height, 1.6);
-          }
-          [data-large-type="true"] [data-layout] div,
-          [data-large-type="true"] [data-layout] span,
-          [data-large-type="true"] [data-layout] p {
-            font-size: var(--ktheme-font-size-body, 18px) !important;
-            line-height: var(--ktheme-line-height, 1.6) !important;
-          }
-          [data-large-type="true"] [data-layout] button,
-          [data-large-type="true"] [data-layout] input,
-          [data-large-type="true"] [data-layout] select,
-          [data-large-type="true"] [data-layout] label,
-          [data-large-type="true"] [data-layout] [role="tab"] {
-            font-size: var(--ktheme-font-size-small, 15px) !important;
-            line-height: 1.3 !important;
-          }
         </style></helmet
       >
 
@@ -580,7 +563,7 @@
                         <span
                           style="
                             font:
-                              500 11.5px/1.3 &quot;JetBrains Mono&quot;,
+                              500 var(--ktheme-font-size-small, 12px)/1.3 &quot;JetBrains Mono&quot;,
                               monospace;
                             color: rgba(255, 255, 255, 0.85);
                             flex: 1;
@@ -590,7 +573,7 @@
                         <span
                           style="
                             font:
-                              600 9px/1 &quot;JetBrains Mono&quot;,
+                              600 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                               monospace;
                             letter-spacing: 0.14em;
                             color: rgba(255, 255, 255, 0.75);
@@ -612,7 +595,7 @@
                       <div
                         style="
                           font:
-                            600 9px/1 &quot;JetBrains Mono&quot;,
+                            600 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                             monospace;
                           letter-spacing: 0.18em;
                           color: rgba(255, 255, 255, 0.5);
@@ -641,7 +624,7 @@
                           <span
                             style="
                               font:
-                                500 11.5px/1.3 &quot;JetBrains Mono&quot;,
+                                500 var(--ktheme-font-size-small, 12px)/1.3 &quot;JetBrains Mono&quot;,
                                 monospace;
                               color: rgba(255, 255, 255, 0.85);
                               flex: 1;
@@ -671,7 +654,7 @@
                         <span
                           style="
                             font:
-                              500 11.5px/1.3 &quot;JetBrains Mono&quot;,
+                              500 var(--ktheme-font-size-small, 12px)/1.3 &quot;JetBrains Mono&quot;,
                               monospace;
                             color: rgba(255, 255, 255, 0.85);
                             flex: 1;
@@ -681,7 +664,7 @@
                         <span
                           style="
                             font:
-                              400 9.5px/1 &quot;JetBrains Mono&quot;,
+                              400 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                               monospace;
                             color: rgba(255, 255, 255, 0.5);
                           "
@@ -805,7 +788,7 @@
                         >
                           <span
                             style="
-                              font: 600 9.5px/1
+                              font: 600 var(--ktheme-font-size-micro, 10px)/1
                                 var(--font, &quot;JetBrains Mono&quot;);
                               letter-spacing: 0.1em;
                             "
@@ -1284,7 +1267,7 @@
                                       width: 24px;
                                       height: 24px;
                                       cursor: pointer;
-                                      font-size: 12px;
+                                      font-size: var(--ktheme-font-size-small, 12px);
                                       line-height: 1;
                                     "
                                     role="button"
@@ -1546,7 +1529,7 @@
                             >
                               <div
                                 style="
-                                  font: 700 13px/1.15
+                                  font: 700 var(--ktheme-font-size-body, 13px)/1.15
                                     var(--dfont, &quot;JetBrains Mono&quot;);
                                   letter-spacing: 0.2em;
                                   color: var(--pri, #6cff9a);
@@ -1574,7 +1557,7 @@
                                   ></i>
                                   <span
                                     style="
-                                      font: 600 8.5px/1
+                                      font: 600 var(--ktheme-font-size-micro, 10px)/1
                                         var(--font, &quot;JetBrains Mono&quot;);
                                       letter-spacing: 0.1em;
                                     "
@@ -1635,7 +1618,7 @@
                                   ></span>
                                   <span
                                     style="
-                                      font: 600 20px/1
+                                      font: 600 var(--ktheme-font-size-large, 18px)/1
                                         var(--dfont, &quot;Antonio&quot;);
                                       letter-spacing: 0.12em;
                                       text-transform: uppercase;
@@ -1658,7 +1641,7 @@
                                   style="
                                     flex: none;
                                     padding: 0 12px 8px;
-                                    font: 400 11px/1.4
+                                    font: 400 var(--ktheme-font-size-small, 12px)/1.4
                                       var(--font, &quot;Antonio&quot;);
                                     letter-spacing: 0.06em;
                                     color: var(--ink2, #d0b3e6);
@@ -1695,7 +1678,7 @@
                                         ></span>
                                         <span
                                           style="
-                                            font: 700 10px/1
+                                            font: 700 var(--ktheme-font-size-micro, 10px)/1
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -1759,7 +1742,7 @@
                                   <div style="flex: 1; min-width: 0">
                                     <div
                                       style="
-                                        font: 700 21px/1.05
+                                        font: 700 var(--ktheme-font-size-large, 18px)/1.05
                                           var(
                                             --dfont,
                                             &quot;JetBrains Mono&quot;
@@ -1772,7 +1755,7 @@
                                     </div>
                                     <div
                                       style="
-                                        font: 400 11px/1.4
+                                        font: 400 var(--ktheme-font-size-small, 12px)/1.4
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -1810,7 +1793,7 @@
                                       ></span>
                                       <span
                                         style="
-                                          font: 600 10px/1
+                                          font: 600 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -1877,7 +1860,7 @@
                                   <span
                                     style="
                                       flex: none;
-                                      font: 300 40px/1
+                                      font: 300 var(--ktheme-font-size-display, 32px)/1
                                         var(--dfont, &quot;Open Sans&quot;);
                                       text-transform: lowercase;
                                       color: var(--ink, #f0f8ff);
@@ -1892,7 +1875,7 @@
                                     aria-label="Next screen"
                                     style="
                                       flex: none;
-                                      font: 300 40px/1
+                                      font: 300 var(--ktheme-font-size-display, 32px)/1
                                         var(--dfont, &quot;Open Sans&quot;);
                                       text-transform: lowercase;
                                       color: var(--ink2, #b8cad6);
@@ -1906,7 +1889,7 @@
                                   style="
                                     flex: none;
                                     padding: 2px 16px 10px;
-                                    font: 300 12px/1.4
+                                    font: 300 var(--ktheme-font-size-small, 12px)/1.4
                                       var(--font, &quot;Open Sans&quot;);
                                     color: var(--ink2, #b8cad6);
                                   "
@@ -1937,7 +1920,7 @@
                                     style="
                                       text-align: center;
                                       padding: 12px 0 10px;
-                                      font: 600 15px/1.1
+                                      font: 600 var(--ktheme-font-size-base, 15px)/1.1
                                         var(--dfont, &quot;Jost&quot;);
                                       letter-spacing: var(--tls, 0.35em);
                                       color: var(--pri, #d4af37);
@@ -1949,7 +1932,7 @@
                                   <div
                                     style="
                                       text-align: center;
-                                      font: 400 10px/1.4
+                                      font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                         var(--font, &quot;Jost&quot;);
                                       letter-spacing: 0.16em;
                                       color: var(--ink2, #c9bda2);
@@ -1980,7 +1963,7 @@
                                 >
                                   <div
                                     style="
-                                      font: 600 27px/1.12
+                                      font: 600 var(--ktheme-font-size-h1, 28px)/1.12
                                         var(--font, &quot;Source Serif 4&quot;);
                                       letter-spacing: -0.01em;
                                       color: var(--ink, #2c2c2c);
@@ -1991,7 +1974,7 @@
                                   </div>
                                   <div
                                     style="
-                                      font: 400 12px/1.5
+                                      font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                         var(--font, &quot;Source Serif 4&quot;);
                                       color: var(--ink2, #454545);
                                       margin-top: 6px;
@@ -2175,7 +2158,7 @@
                                   <div
                                     style="
                                       max-width: 300px;
-                                      font: 400 12px/1.7
+                                      font: 400 var(--ktheme-font-size-small, 12px)/1.7
                                         var(--font, &quot;JetBrains Mono&quot;);
                                       color: var(--ink2, #a7c8bc);
                                       text-wrap: pretty;
@@ -2250,7 +2233,7 @@
                                             display: flex;
                                             align-items: center;
                                             justify-content: center;
-                                            font: 700 10px/1
+                                            font: 700 var(--ktheme-font-size-micro, 10px)/1
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -2294,7 +2277,7 @@
                                       <span style="{{ ch.dot }}"></span>
                                       <span
                                         style="
-                                          font: 400 12px/1
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -2317,7 +2300,7 @@
                                             display: flex;
                                             align-items: center;
                                             justify-content: center;
-                                            font: 700 10px/1
+                                            font: 700 var(--ktheme-font-size-micro, 10px)/1
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -2388,7 +2371,7 @@
                                             >
                                               <span
                                                 style="
-                                                  font: 700 9px/1
+                                                  font: 700 var(--ktheme-font-size-micro, 10px)/1
                                                     var(
                                                       --dfont,
                                                       &quot;JetBrains Mono&quot;
@@ -2412,7 +2395,7 @@
                                               <div>
                                                 <div
                                                   style="
-                                                    font: 600 12px/1.2
+                                                    font: 600 var(--ktheme-font-size-small, 12px)/1.2
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -2427,7 +2410,7 @@
                                                 </div>
                                                 <div
                                                   style="
-                                                    font: 400 10px/1.3
+                                                    font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -2464,7 +2447,7 @@
                                                       --onpri,
                                                       #0e3021
                                                     );
-                                                    font: 600 10px/1
+                                                    font: 600 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --dfont,
                                                         &quot;JetBrains Mono&quot;
@@ -2487,7 +2470,7 @@
                                                       var(--outv, #365047);
                                                     background: transparent;
                                                     color: var(--ink, #e0f2ec);
-                                                    font: 500 10px/1
+                                                    font: 500 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -2509,7 +2492,7 @@
                                                       var(--outv, #365047);
                                                     background: transparent;
                                                     color: var(--pri, #8ad0b0);
-                                                    font: 500 10px/1
+                                                    font: 500 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -2551,7 +2534,7 @@
                                             >
                                               <span
                                                 style="
-                                                  font: 600 11px/1.2
+                                                  font: 600 var(--ktheme-font-size-small, 12px)/1.2
                                                     var(
                                                       --dfont,
                                                       &quot;JetBrains Mono&quot;
@@ -2568,7 +2551,7 @@
                                                 <span
                                                   style="
                                                     margin-left: auto;
-                                                    font: 700 9px/1
+                                                    font: 700 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --dfont,
                                                         &quot;JetBrains Mono&quot;
@@ -2590,7 +2573,7 @@
                                             </div>
                                             <div
                                               style="
-                                                font: 400 11px/1.3
+                                                font: 400 var(--ktheme-font-size-small, 12px)/1.3
                                                   var(
                                                     --font,
                                                     &quot;JetBrains Mono&quot;
@@ -2602,7 +2585,7 @@
                                             </div>
                                             <div
                                               style="
-                                                font: 400 10px/1.2
+                                                font: 400 var(--ktheme-font-size-micro, 10px)/1.2
                                                   var(
                                                     --font,
                                                     &quot;JetBrains Mono&quot;
@@ -2641,7 +2624,7 @@
                                                       --onpri,
                                                       #0e3021
                                                     );
-                                                    font: 600 10px/1
+                                                    font: 600 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --dfont,
                                                         &quot;JetBrains Mono&quot;
@@ -2664,7 +2647,7 @@
                                                       var(--outv, #365047);
                                                     background: transparent;
                                                     color: var(--ink2, #a7c8bc);
-                                                    font: 500 10px/1
+                                                    font: 500 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -2716,7 +2699,7 @@
                                     <span
                                       style="
                                         margin-left: auto;
-                                        font: 600 10px/1
+                                        font: 600 var(--ktheme-font-size-micro, 10px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -2974,7 +2957,7 @@
                                         <div style="{{ g.style }}">
                                           <span
                                             style="
-                                              font: 600 11px/1.25
+                                              font: 600 var(--ktheme-font-size-small, 12px)/1.25
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -2985,7 +2968,7 @@
                                           >
                                           <span
                                             style="
-                                              font: 400 9.5px/1.25
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1.25
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -3090,7 +3073,7 @@
                                       align-items: center;
                                       justify-content: center;
                                       gap: 8px;
-                                      font: 700 12px/1
+                                      font: 700 var(--ktheme-font-size-small, 12px)/1
                                         var(--font, &quot;JetBrains Mono&quot;);
                                       letter-spacing: 0.2em;
                                       cursor: pointer;
@@ -3230,7 +3213,7 @@
                                       padding: 6px 8px;
                                       background: var(--surf, #101a1c);
                                       border: 1px solid var(--outv, #365047);
-                                      font: 400 10px/1.45
+                                      font: 400 var(--ktheme-font-size-micro, 10px)/var(--ktheme-line-height, 1.5)
                                         var(--font, &quot;JetBrains Mono&quot;);
                                       color: var(--ink2, #a7c8bc);
                                     "
@@ -3275,7 +3258,7 @@
                                         <span
                                           style="
                                             flex: 1;
-                                            font: 700 12px/1.1
+                                            font: 700 var(--ktheme-font-size-small, 12px)/1.1
                                               var(
                                                 --dfont,
                                                 &quot;JetBrains Mono&quot;
@@ -3527,7 +3510,7 @@
                                         <span
                                           style="
                                             flex: 1;
-                                            font: 700 8.5px/1
+                                            font: 700 var(--ktheme-font-size-micro, 10px)/1
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -3765,7 +3748,7 @@
                                       ></i
                                       ><span
                                         style="
-                                          font: 600 9px/1
+                                          font: 600 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -3876,7 +3859,7 @@
                                       ></div>
                                       <div
                                         style="
-                                          font: 400 9px/1.3
+                                          font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -3928,11 +3911,11 @@
                                         style="width:16px;height:16px;color:{{ n.itemIconColor }};flex-shrink:0"
                                       ></i>
                                       <span
-                                        style="flex:1;font:400 13px/1.2 var(--font,'JetBrains Mono');color:{{ n.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis"
+                                        style="flex:1;font:400 var(--ktheme-font-size-body, 13px)/1.2 var(--font,'JetBrains Mono');color:{{ n.nameColor }};overflow:hidden;white-space:nowrap;text-overflow:ellipsis"
                                         >{{ n.name }}</span
                                       >
                                       <span
-                                        style="font:400 10px/1 var(--font,'JetBrains Mono');color:{{ n.verColor }}"
+                                        style="font:400 var(--ktheme-font-size-micro, 10px)/1 var(--font,'JetBrains Mono');color:{{ n.verColor }}"
                                         >{{ n.ver }}</span
                                       >
                                     </div>
@@ -3962,7 +3945,7 @@
                                     >
                                       <span
                                         style="
-                                          font: 700 11px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -3976,7 +3959,7 @@
                                         onClick="{{ invSelectToggle }}"
                                         onKeyDown="{{ invSelectToggleKeyDown }}"
                                         style="
-                                          font: 600 10px/1
+                                          font: 600 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4003,7 +3986,7 @@
                                           align-items: center;
                                           justify-content: center;
                                           gap: 6px;
-                                          font: 700 11px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4034,7 +4017,7 @@
                                           align-items: center;
                                           justify-content: center;
                                           gap: 6px;
-                                          font: 700 11px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4064,7 +4047,7 @@
                                           align-items: center;
                                           justify-content: center;
                                           gap: 6px;
-                                          font: 700 11px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4107,7 +4090,7 @@
                                     >
                                       <span
                                         style="
-                                          font: 700 11px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4121,7 +4104,7 @@
                                         onClick="{{ invCloseMoveModalBtn }}"
                                         onKeyDown="{{ invCloseMoveModalBtnKeyDown }}"
                                         style="
-                                          font: 600 10px/1
+                                          font: 600 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4174,7 +4157,7 @@
                                           ></i>
                                           <span
                                             style="
-                                              font: 600 12px/1
+                                              font: 600 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4217,7 +4200,7 @@
                                   >
                                     <span
                                       style="
-                                        font: 400 10px/1
+                                        font: 400 var(--ktheme-font-size-micro, 10px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -4252,7 +4235,7 @@
                                     <div style="padding-bottom: 6px">
                                       <div
                                         style="
-                                          font: 600 17px/1.2
+                                          font: 600 var(--ktheme-font-size-large, 18px)/1.2
                                             var(
                                               --dfont,
                                               &quot;JetBrains Mono&quot;
@@ -4263,7 +4246,7 @@
                                       </div>
                                       <div
                                         style="
-                                          font: 400 11px/1.3
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1.3
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4299,7 +4282,7 @@
                                         align-items: center;
                                         justify-content: center;
                                         gap: 6px;
-                                        font: 700 11px/1
+                                        font: 700 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -4329,7 +4312,7 @@
                                         align-items: center;
                                         justify-content: center;
                                         gap: 6px;
-                                        font: 700 11px/1
+                                        font: 700 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -4383,7 +4366,7 @@
                                     >
                                       <div
                                         style="
-                                          font: 600 11px/1
+                                          font: 600 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4397,7 +4380,7 @@
                                       </div>
                                       <div
                                         style="
-                                          font: 400 12px/1.65
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1.65
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4441,7 +4424,7 @@
                                       <div>
                                         <div
                                           style="
-                                            font: 600 10px/1
+                                            font: 600 var(--ktheme-font-size-micro, 10px)/1
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -4454,7 +4437,7 @@
                                         </div>
                                         <div
                                           style="
-                                            font: 700 15px/1.3
+                                            font: 700 var(--ktheme-font-size-base, 15px)/1.3
                                               var(
                                                 --dfont,
                                                 &quot;JetBrains Mono&quot;
@@ -4472,7 +4455,7 @@
                                         style="
                                           padding: 8px 14px;
                                           border-radius: var(--rs, 4px);
-                                          font: 700 11px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4511,7 +4494,7 @@
                                       </div>
                                       <div
                                         style="
-                                          font: 400 11px/1
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4526,7 +4509,7 @@
                                         onKeyDown="{{ openOfflineAccountModalKeyDown }}"
                                         style="
                                           margin-left: auto;
-                                          font: 600 10px/1
+                                          font: 600 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4559,7 +4542,7 @@
                                     >
                                       <div
                                         style="
-                                          font: 700 12px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4581,7 +4564,7 @@
                                         <div>
                                           <div
                                             style="
-                                              font: 400 10px/1
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4606,7 +4589,7 @@
                                               border-radius: var(--rs, 4px);
                                               background: var(--bg, #0a1112);
                                               color: var(--ink, #d7f5e6);
-                                              font: 400 12px/1
+                                              font: 400 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4617,7 +4600,7 @@
                                         <div>
                                           <div
                                             style="
-                                              font: 400 10px/1
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4642,7 +4625,7 @@
                                               border-radius: var(--rs, 4px);
                                               background: var(--bg, #0a1112);
                                               color: var(--ink, #d7f5e6);
-                                              font: 400 12px/1
+                                              font: 400 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4653,7 +4636,7 @@
                                         <div>
                                           <div
                                             style="
-                                              font: 400 10px/1
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4679,7 +4662,7 @@
                                               border-radius: var(--rs, 4px);
                                               background: var(--bg, #0a1112);
                                               color: var(--ink, #d7f5e6);
-                                              font: 400 12px/1
+                                              font: 400 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4706,7 +4689,7 @@
                                               display: flex;
                                               align-items: center;
                                               justify-content: center;
-                                              font: 700 11px/1
+                                              font: 700 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4732,7 +4715,7 @@
                                               display: flex;
                                               align-items: center;
                                               justify-content: center;
-                                              font: 600 11px/1
+                                              font: 600 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -4761,7 +4744,7 @@
                                   >
                                     <div
                                       style="
-                                        font: 600 10px/1
+                                        font: 600 var(--ktheme-font-size-micro, 10px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -4794,7 +4777,7 @@
                                       ></i>
                                       <div
                                         style="
-                                          font: 600 11px/1.3
+                                          font: 600 var(--ktheme-font-size-small, 12px)/1.3
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4805,7 +4788,7 @@
                                       </div>
                                       <div
                                         style="
-                                          font: 400 10px/1.3
+                                          font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4832,7 +4815,7 @@
                                         align-items: center;
                                         justify-content: center;
                                         gap: 6px;
-                                        font: 700 11px/1
+                                        font: 700 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -4862,7 +4845,7 @@
                                   >
                                     <div
                                       style="
-                                        font: 600 10px/1
+                                        font: 600 var(--ktheme-font-size-micro, 10px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -4896,7 +4879,7 @@
                                           border-radius: var(--rs, 4px);
                                           background: var(--bg, #0a1112);
                                           color: var(--ink, #d7f5e6);
-                                          font: 400 12px/1
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4918,7 +4901,7 @@
                                           border-radius: var(--rs, 4px);
                                           background: var(--bg, #0a1112);
                                           color: var(--ink, #d7f5e6);
-                                          font: 400 11px/1
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4937,7 +4920,7 @@
                                           display: flex;
                                           align-items: center;
                                           justify-content: center;
-                                          font: 700 10px/1
+                                          font: 700 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -4979,7 +4962,7 @@
                                           <div>
                                             <div
                                               style="
-                                                font: 600 11px/1.2
+                                                font: 600 var(--ktheme-font-size-small, 12px)/1.2
                                                   var(
                                                     --font,
                                                     &quot;JetBrains Mono&quot;
@@ -4997,7 +4980,7 @@
                                             </div>
                                             <div
                                               style="
-                                                font: 400 9.5px/1.2
+                                                font: 400 var(--ktheme-font-size-micro, 10px)/1.2
                                                   var(
                                                     --font,
                                                     &quot;JetBrains Mono&quot;
@@ -5020,7 +5003,7 @@
                                                 var(--outv, #365047);
                                               background: var(--surf2, #1b2a2d);
                                               color: var(--pri, #6cff9a);
-                                              font: 700 9.5px/1
+                                              font: 700 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -5049,7 +5032,7 @@
                                   >
                                     <div
                                       style="
-                                        font: 600 10px/1
+                                        font: 600 var(--ktheme-font-size-micro, 10px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -5071,7 +5054,7 @@
                                     >
                                       <span
                                         style="
-                                          font: 400 11px/1
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5082,7 +5065,7 @@
                                       >
                                       <span
                                         style="
-                                          font: 700 12px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5125,7 +5108,7 @@
                                         display: flex;
                                         align-items: center;
                                         justify-content: center;
-                                        font: 700 10.5px/1
+                                        font: 700 var(--ktheme-font-size-micro, 10px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -5181,7 +5164,7 @@
                                           padding: 4px 8px;
                                           border-radius: var(--rs, 4px);
                                           background: var(--surf2, #1b2a2d);
-                                          font: 700 10px/1
+                                          font: 700 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5195,7 +5178,7 @@
                                           padding: 4px 8px;
                                           border-radius: var(--rs, 4px);
                                           background: var(--warn, #ffb020);
-                                          font: 700 10px/1
+                                          font: 700 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5230,7 +5213,7 @@
                                           border-radius: var(--rs, 4px);
                                           background: var(--bg, #0a1112);
                                           color: var(--ink, #d7f5e6);
-                                          font: 400 11px/1
+                                          font: 400 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5249,7 +5232,7 @@
                                           border: 1px solid var(--outv, #365047);
                                           border-radius: var(--rs, 4px);
                                           background: var(--surf2, #1b2a2d);
-                                          font: 700 10px/1
+                                          font: 700 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5275,7 +5258,7 @@
                                           border: 1px solid var(--outv, #365047);
                                           border-radius: var(--rs, 4px);
                                           background: var(--surf2, #1b2a2d);
-                                          font: 700 10px/1
+                                          font: 700 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5301,7 +5284,7 @@
                                           border: 1px solid var(--outv, #365047);
                                           border-radius: var(--rs, 4px);
                                           background: var(--surf2, #1b2a2d);
-                                          font: 700 10px/1
+                                          font: 700 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5417,7 +5400,8 @@
                                       >
                                         <span
                                           style="
-                                            font: 700 10px/1.2
+                                            font: 700
+                                              var(--ktheme-font-size-micro, 10px)/1.2
                                               var(
                                                 --dfont,
                                                 &quot;JetBrains Mono&quot;
@@ -5430,7 +5414,8 @@
                                         >
                                         <span
                                           style="
-                                            font: 500 10px/1
+                                            font: 500
+                                              var(--ktheme-font-size-micro, 10px)/1
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -5463,14 +5448,20 @@
                                             <span
                                               style="
                                                 font-weight: 600;
-                                                font-size: 12px;
+                                                font-size: var(
+                                                  --ktheme-font-size-small,
+                                                  12px
+                                                );
                                                 line-height: 1.2;
                                               "
                                               >{{ mi.label }}</span
                                             >
                                             <span
                                               style="
-                                                font-size: 10px;
+                                                font-size: var(
+                                                  --ktheme-font-size-micro,
+                                                  10px
+                                                );
                                                 line-height: 1.25;
                                                 color: var(--muted, #548774);
                                               "
@@ -5525,7 +5516,7 @@
                                           hint-placeholder-val="{{ true }}"
                                           ><span
                                             style="
-                                              font: 400 10.5px/1
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -5576,7 +5567,7 @@
                                               display: flex;
                                               align-items: center;
                                               justify-content: center;
-                                              font: 700 10px/1
+                                              font: 700 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -5615,7 +5606,7 @@
                                                 var(--outv, #365047);
                                               border-radius: 4px;
                                               padding: 4px 8px;
-                                              font: 400 12px/1
+                                              font: 400 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -5646,7 +5637,7 @@
                                         hint-placeholder-val="{{ true }}"
                                         ><div
                                           style="
-                                            font: 400 12px/1.6
+                                            font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -5774,7 +5765,7 @@
                                           display: flex;
                                           align-items: center;
                                           gap: 4px;
-                                          font: 600 9px/1
+                                          font: 600 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -5924,7 +5915,7 @@
                                                 sans-serif
                                               );
                                               font-weight: 800;
-                                              font-size: 38px;
+                                              font-size: var(--ktheme-font-size-display, 32px);
                                               letter-spacing: 0.28em;
                                               fill: var(--pri, #2dd4bf);
                                             }
@@ -5936,7 +5927,7 @@
                                                 sans-serif
                                               );
                                               font-weight: 500;
-                                              font-size: 13px;
+                                              font-size: var(--ktheme-font-size-body, 13px);
                                               letter-spacing: 0.38em;
                                               fill: var(--ink2, #a5b4fc);
                                             }
@@ -6563,7 +6554,7 @@
                                                 sans-serif
                                               );
                                               font-weight: 800;
-                                              font-size: 38px;
+                                              font-size: var(--ktheme-font-size-display, 32px);
                                               letter-spacing: 0.28em;
                                               fill: var(--pri, #2dd4bf);
                                             }
@@ -6575,7 +6566,7 @@
                                                 sans-serif
                                               );
                                               font-weight: 500;
-                                              font-size: 13px;
+                                              font-size: var(--ktheme-font-size-body, 13px);
                                               letter-spacing: 0.38em;
                                               fill: var(--ink2, #a5b4fc);
                                             }
@@ -6951,7 +6942,7 @@
                                         <div>
                                           <div
                                             style="
-                                              font: 400 10px/1
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7002,7 +6993,7 @@
                                             >
                                               <div
                                                 style="
-                                                  font: 400 9.5px/1
+                                                  font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                     var(
                                                       --font,
                                                       &quot;JetBrains Mono&quot;
@@ -7054,7 +7045,7 @@
                                                       --rs,
                                                       4px
                                                     );
-                                                    font: 600 10px/1
+                                                    font: 600 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -7092,7 +7083,7 @@
                                                       --onpri,
                                                       #03240f
                                                     );
-                                                    font: 600 10px/1
+                                                    font: 600 var(--ktheme-font-size-micro, 10px)/1
                                                       var(
                                                         --font,
                                                         &quot;JetBrains Mono&quot;
@@ -7116,7 +7107,7 @@
                                         <div>
                                           <div
                                             style="
-                                              font: 400 10px/1
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7138,7 +7129,7 @@
                                                 var(--outv, #365047);
                                               border-radius: var(--rs, 4px);
                                               background: var(--bg, #0a1112);
-                                              font: 400 12px/1
+                                              font: 400 var(--ktheme-font-size-small, 12px)/1
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7156,7 +7147,7 @@
                                       >
                                         <div
                                           style="
-                                            font: 400 10px/1.4
+                                            font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -7198,7 +7189,7 @@
                                           align-items: center;
                                           justify-content: center;
                                           gap: 6px;
-                                          font: 700 12px/1
+                                          font: 700 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7219,7 +7210,7 @@
                                       >
                                         <div
                                           style="
-                                            font: 400 10px/1.4
+                                            font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -7241,7 +7232,7 @@
                                       >
                                         <div
                                           style="
-                                            font: 400 10px/1.4
+                                            font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -7304,7 +7295,7 @@
                                     <div>
                                       <div
                                         style="
-                                          font: 700 18px/1
+                                          font: 700 var(--ktheme-font-size-large, 18px)/1
                                             var(
                                               --dfont,
                                               &quot;JetBrains Mono&quot;
@@ -7317,7 +7308,7 @@
                                       </div>
                                       <div
                                         style="
-                                          font: 400 10.5px/1.3
+                                          font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7363,7 +7354,7 @@
                                         min-width: 0;
                                         border: none;
                                         background: transparent;
-                                        font: 400 13px/1
+                                        font: 400 var(--ktheme-font-size-body, 13px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7411,7 +7402,7 @@
                                         <div style="flex: 1; min-width: 0">
                                           <div
                                             style="
-                                              font: 600 13px/1.3
+                                              font: 600 var(--ktheme-font-size-body, 13px)/1.3
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7423,7 +7414,7 @@
                                           </div>
                                           <div
                                             style="
-                                              font: 400 10px/1.3
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7451,7 +7442,7 @@
                                         style="
                                           padding: 40px 0;
                                           text-align: center;
-                                          font: 400 12px/1.5
+                                          font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7495,7 +7486,7 @@
                                   >
                                     <div
                                       style="
-                                        font: 600 13px/1.2
+                                        font: 600 var(--ktheme-font-size-body, 13px)/1.2
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7507,7 +7498,7 @@
                                     </div>
                                     <div
                                       style="
-                                        font: 400 10.5px/1.4
+                                        font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7545,7 +7536,7 @@
                                       >
                                         <div
                                           style="
-                                            font: 400 10px/1.3
+                                            font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -7557,7 +7548,7 @@
                                         </div>
                                         <div
                                           style="
-                                            font: 400 12.5px/1.5
+                                            font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                               var(
                                                 --font,
                                                 &quot;JetBrains Mono&quot;
@@ -7590,7 +7581,7 @@
                                         border: 1px solid var(--outv, #365047);
                                         border-radius: var(--rs, 4px);
                                         background: var(--bg, #0a1112);
-                                        font: 400 12px/1
+                                        font: 400 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7641,7 +7632,7 @@
                                       <div
                                         style="
                                           flex: 1;
-                                          font: 600 13px/1.2
+                                          font: 600 var(--ktheme-font-size-body, 13px)/1.2
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7668,7 +7659,7 @@
                                           border: 1px solid var(--outv, #365047);
                                           border-radius: var(--rs, 4px);
                                           background: var(--bg, #0a1112);
-                                          font: 600 11px/1
+                                          font: 600 var(--ktheme-font-size-small, 12px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7682,7 +7673,7 @@
                                     </div>
                                     <div
                                       style="
-                                        font: 400 10.5px/1.4
+                                        font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7808,7 +7799,7 @@
                                         >
                                           <div
                                             style="
-                                              font: 400 10px/1.3
+                                              font: 400 var(--ktheme-font-size-micro, 10px)/1.3
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7820,7 +7811,7 @@
                                           </div>
                                           <div
                                             style="
-                                              font: 400 12.5px/1.5
+                                              font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                                 var(
                                                   --font,
                                                   &quot;JetBrains Mono&quot;
@@ -7859,7 +7850,7 @@
                                           border: 1px solid var(--outv, #365047);
                                           border-radius: var(--rs, 4px);
                                           background: var(--bg, #0a1112);
-                                          font: 400 10px/1.4
+                                          font: 400 var(--ktheme-font-size-micro, 10px)/1.4
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7908,7 +7899,7 @@
                                     <span
                                       style="
                                         flex: 1;
-                                        font: 600 12px/1
+                                        font: 600 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7926,7 +7917,7 @@
                                       aria-label="Done picking HUDs"
                                       style="
                                         position: relative;
-                                        font: 400 11px/1
+                                        font: 400 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -7939,7 +7930,7 @@
                                   </div>
                                   <div
                                     style="
-                                      font: 400 11px/1.6
+                                      font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                         var(--font, &quot;JetBrains Mono&quot;);
                                       color: var(--ink2, #a7c8bc);
                                       margin-bottom: 6px;
@@ -7970,7 +7961,7 @@
                                       <span
                                         style="
                                           flex: 1;
-                                          font: 500 13px/1.25
+                                          font: 500 var(--ktheme-font-size-body, 13px)/1.25
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -7980,7 +7971,7 @@
                                       >
                                       <span
                                         style="
-                                          font: 400 10px/1
+                                          font: 400 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -8028,7 +8019,7 @@
                                     <span
                                       style="
                                         flex: 1;
-                                        font: 600 12px/1
+                                        font: 600 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -8046,7 +8037,7 @@
                                       aria-label="Close target picker"
                                       style="
                                         position: relative;
-                                        font: 400 11px/1
+                                        font: 400 var(--ktheme-font-size-small, 12px)/1
                                           var(
                                             --font,
                                             &quot;JetBrains Mono&quot;
@@ -8059,7 +8050,7 @@
                                   </div>
                                   <div
                                     style="
-                                      font: 400 11px/1.6
+                                      font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                         var(--font, &quot;JetBrains Mono&quot;);
                                       color: var(--ink2, #a7c8bc);
                                       margin-bottom: 6px;
@@ -8093,7 +8084,7 @@
                                       <span
                                         style="
                                           flex: 1;
-                                          font: 500 13px/1.25
+                                          font: 500 var(--ktheme-font-size-body, 13px)/1.25
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -8103,7 +8094,7 @@
                                       >
                                       <span
                                         style="
-                                          font: 400 10px/1
+                                          font: 400 var(--ktheme-font-size-micro, 10px)/1
                                             var(
                                               --font,
                                               &quot;JetBrains Mono&quot;
@@ -8168,7 +8159,7 @@
                                 <span
                                   style="
                                     flex: 1;
-                                    font: 600 12px/1
+                                    font: 600 var(--ktheme-font-size-small, 12px)/1
                                       var(--font, &quot;JetBrains Mono&quot;);
                                     letter-spacing: 0.2em;
                                     color: var(--pri, #6cff9a);
@@ -8183,7 +8174,7 @@
                                   aria-label="Close dialog"
                                   style="
                                     position: relative;
-                                    font: 400 11px/1
+                                    font: 400 var(--ktheme-font-size-small, 12px)/1
                                       var(--font, &quot;JetBrains Mono&quot;);
                                     color: var(--ink2, #a7c8bc);
                                     cursor: pointer;
@@ -8194,7 +8185,7 @@
                               <div
                                 id="dialog-title"
                                 style="
-                                  font: 600 15px/1.35
+                                  font: 600 var(--ktheme-font-size-base, 15px)/1.35
                                     var(--font, &quot;JetBrains Mono&quot;);
                                   color: var(--ink, #d7f5e6);
                                 "
@@ -8204,7 +8195,7 @@
                               <div
                                 id="dialog-desc"
                                 style="
-                                  font: 400 12.5px/1.65
+                                  font: 400 var(--ktheme-font-size-small, 12px)/1.65
                                     var(--font, &quot;JetBrains Mono&quot;);
                                   color: var(--ink2, #a7c8bc);
                                   margin-top: 8px;
@@ -8222,7 +8213,7 @@
                                     border: 1px dashed var(--outv, #365047);
                                     border-radius: var(--rs, 4px);
                                     padding: 9px;
-                                    font: 400 11px/1.6
+                                    font: 400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5)
                                       var(--font, &quot;JetBrains Mono&quot;);
                                     color: var(--ink2, #a7c8bc);
                                   "
@@ -8291,7 +8282,7 @@
                               ></i>
                               <span
                                 style="
-                                  font: 600 9px/1
+                                  font: 600 var(--ktheme-font-size-micro, 10px)/1
                                     var(--font, &quot;JetBrains Mono&quot;);
                                   letter-spacing: 0.14em;
                                 "
@@ -8311,7 +8302,7 @@
                                     border-radius: 8px;
                                     background: var(--bdg, #8ad0b0);
                                     color: var(--onbdg, #0e3021);
-                                    font: 700 9px/16px
+                                    font: 700 var(--ktheme-font-size-micro, 10px)/1.4
                                       var(--font, &quot;JetBrains Mono&quot;);
                                     text-align: center;
                                   "
@@ -8355,7 +8346,7 @@
                               ></i>
                               <span
                                 style="
-                                  font: 300 10px/1.2
+                                  font: 300 var(--ktheme-font-size-micro, 10px)/1.2
                                     var(--dfont, &quot;Open Sans&quot;);
                                   letter-spacing: 0.04em;
                                   margin-top: 5px;
@@ -8391,7 +8382,7 @@
                 <div
                   style="
                     font:
-                      400 10.5px/1.6 &quot;JetBrains Mono&quot;,
+                      400 var(--ktheme-font-size-micro, 10px)/var(--ktheme-line-height, 1.5) &quot;JetBrains Mono&quot;,
                       monospace;
                     color: rgba(255, 255, 255, 0.5);
                     max-width: 520px;
@@ -8424,7 +8415,7 @@
               <div
                 style="
                   font:
-                    700 15px/1.2 &quot;JetBrains Mono&quot;,
+                    700 var(--ktheme-font-size-base, 15px)/1.2 &quot;JetBrains Mono&quot;,
                     monospace;
                   letter-spacing: 0.14em;
                   color: #6cff9a;
@@ -8435,7 +8426,7 @@
               <div
                 style="
                   font:
-                    400 11.5px/1.7 &quot;JetBrains Mono&quot;,
+                    400 var(--ktheme-font-size-small, 12px)/1.7 &quot;JetBrains Mono&quot;,
                     monospace;
                   color: rgba(255, 255, 255, 0.55);
                 "
@@ -8464,7 +8455,7 @@
                   <div
                     style="
                       font:
-                        600 10px/1 &quot;JetBrains Mono&quot;,
+                        600 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                         monospace;
                       letter-spacing: 0.24em;
                       color: rgba(255, 255, 255, 0.5);
@@ -8486,7 +8477,7 @@
                           style="
                             width: 74px;
                             font:
-                              400 10px/1.2 &quot;JetBrains Mono&quot;,
+                              400 var(--ktheme-font-size-micro, 10px)/1.2 &quot;JetBrains Mono&quot;,
                               monospace;
                             color: rgba(255, 255, 255, 0.45);
                           "
@@ -8508,7 +8499,7 @@
                   <div
                     style="
                       font:
-                        400 10px/1.6 &quot;JetBrains Mono&quot;,
+                        400 var(--ktheme-font-size-micro, 10px)/var(--ktheme-line-height, 1.5) &quot;JetBrains Mono&quot;,
                         monospace;
                       color: rgba(255, 255, 255, 0.5);
                       margin-top: 12px;
@@ -8527,7 +8518,7 @@
                   <div
                     style="
                       font:
-                        600 10px/1 &quot;JetBrains Mono&quot;,
+                        600 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                         monospace;
                       letter-spacing: 0.24em;
                       color: rgba(255, 255, 255, 0.5);
@@ -8550,7 +8541,7 @@
                           style="
                             width: 108px;
                             font:
-                              500 10.5px/1.2 &quot;JetBrains Mono&quot;,
+                              500 var(--ktheme-font-size-micro, 10px)/1.2 &quot;JetBrains Mono&quot;,
                               monospace;
                             color: rgba(255, 255, 255, 0.8);
                           "
@@ -8559,7 +8550,7 @@
                         <span
                           style="
                             font:
-                              400 10px/1.2 &quot;JetBrains Mono&quot;,
+                              400 var(--ktheme-font-size-micro, 10px)/1.2 &quot;JetBrains Mono&quot;,
                               monospace;
                             color: rgba(255, 255, 255, 0.45);
                           "
@@ -8581,7 +8572,7 @@
                 <div
                   style="
                     font:
-                      600 10px/1 &quot;JetBrains Mono&quot;,
+                      600 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                       monospace;
                     letter-spacing: 0.24em;
                     color: rgba(255, 255, 255, 0.5);
@@ -8606,7 +8597,7 @@
                       <div
                         style="
                           font:
-                            600 10.5px/1.2 &quot;JetBrains Mono&quot;,
+                            600 var(--ktheme-font-size-micro, 10px)/1.2 &quot;JetBrains Mono&quot;,
                             monospace;
                           color: #6cff9a;
                         "
@@ -8616,7 +8607,7 @@
                       <div
                         style="
                           font:
-                            400 10px/1.65 &quot;JetBrains Mono&quot;,
+                            400 var(--ktheme-font-size-micro, 10px)/1.65 &quot;JetBrains Mono&quot;,
                             monospace;
                           color: rgba(255, 255, 255, 0.5);
                           margin-top: 6px;
@@ -8639,7 +8630,7 @@
                 <div
                   style="
                     font:
-                      600 10px/1 &quot;JetBrains Mono&quot;,
+                      600 var(--ktheme-font-size-micro, 10px)/1 &quot;JetBrains Mono&quot;,
                       monospace;
                     letter-spacing: 0.24em;
                     color: rgba(255, 255, 255, 0.5);
@@ -8661,7 +8652,7 @@
                         style="
                           width: 120px;
                           font:
-                            600 10.5px/1.3 &quot;JetBrains Mono&quot;,
+                            600 var(--ktheme-font-size-micro, 10px)/1.3 &quot;JetBrains Mono&quot;,
                             monospace;
                           color: rgba(255, 255, 255, 0.8);
                         "
@@ -8671,7 +8662,7 @@
                         style="
                           width: 96px;
                           font:
-                            400 10px/1.3 &quot;JetBrains Mono&quot;,
+                            400 var(--ktheme-font-size-micro, 10px)/1.3 &quot;JetBrains Mono&quot;,
                             monospace;
                           color: #6cff9a;
                         "
@@ -8681,7 +8672,7 @@
                         style="
                           flex: 1;
                           font:
-                            400 10.5px/1.6 &quot;JetBrains Mono&quot;,
+                            400 var(--ktheme-font-size-micro, 10px)/var(--ktheme-line-height, 1.5) &quot;JetBrains Mono&quot;,
                             monospace;
                           color: rgba(255, 255, 255, 0.5);
                         "
@@ -8720,6 +8711,7 @@
         bottomTabItemStyle,
         floaterWindowChromeStyle,
       } = globalThis.LinkpointLook || {};
+      const { TYPOGRAPHY_SCALES, buildTypographyCssVars } = globalThis.LinkpointTypography || {};
 
       // Shared canonical layout packs and registries loaded from ./shared/layouts.js
       const {
@@ -9746,22 +9738,12 @@
           const isLargeType = Boolean(s.toggles && s.toggles.largeType);
           const V = { ...t.v };
           const pad = s.dense ? "8px" : V.pad;
-          const typeScale = isLargeType
-            ? { micro: "14px", small: "15px", body: "18px", medium: "18px", base: "18px", large: "22px", xlarge: "28px", h1: "32px", display: "36px", lineHeight: "1.6" }
-            : { micro: "10px", small: "12px", body: "13px", medium: "14px", base: "15px", large: "18px", xlarge: "24px", h1: "28px", display: "32px", lineHeight: "1.5" };
-          const typeVars = {
-            "--ktheme-font-family": t.font || t.dfont || '"JetBrains Mono", monospace',
-            "--ktheme-font-size-micro": typeScale.micro,
-            "--ktheme-font-size-small": typeScale.small,
-            "--ktheme-font-size-body": typeScale.body,
-            "--ktheme-font-size-medium": typeScale.medium,
-            "--ktheme-font-size-base": typeScale.base,
-            "--ktheme-font-size-large": typeScale.large,
-            "--ktheme-font-size-xlarge": typeScale.xlarge,
-            "--ktheme-font-size-h1": typeScale.h1,
-            "--ktheme-font-size-display": typeScale.display,
-            "--ktheme-line-height": typeScale.lineHeight,
-          };
+          const typeVars = buildTypographyCssVars(
+            t.font || t.dfont || '"JetBrains Mono", monospace',
+            isLargeType,
+            t.dfont || t.font || '"JetBrains Mono", monospace',
+            t.mfont || '"JetBrains Mono", monospace'
+          );
           if (isLargeType) {
             const pickAcross = (surfaces, candidates) => {
               const valid = surfaces.filter(Boolean);
@@ -9917,7 +9899,7 @@
                 label, badge: (SEG_BADGE[scr] || {})[label],
                 pick: () => this.setSub(scr, label),
                   pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setSub(scr, label); } },
-                style: M(M(segBase, curSub === label ? on2 : null), isFloat ? { minHeight: "24px", height: "24px", padding: "0 9px", flex: "none", borderRadius: 0, font: "600 9.5px/1 " + t.font, letterSpacing: ".1em" } : null),
+                style: M(M(segBase, curSub === label ? on2 : null), isFloat ? { minHeight: "24px", height: "24px", padding: "0 9px", flex: "none", borderRadius: 0, font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".1em" } : null),
               }));
 
           const friendRows = [
@@ -9952,8 +9934,8 @@
 
           const wrapBase = { width: "100%", display: "flex", justifyContent: "flex-start" };
           const bubBase = { maxWidth: "88%", padding: "8px 10px", border: "1px solid " + V.outv, borderRadius: V.rp, background: V.surf };
-          const headBase = { font: "400 10px/1.3 " + t.font, color: V.pri, marginBottom: "3px" };
-          const textBase = { font: "400 13px/1.45 " + t.font, color: V.ink };
+          const headBase = { font: "400 var(--ktheme-font-size-micro, 10px)/1.3 " + t.font, color: V.pri, marginBottom: "3px" };
+          const textBase = { font: "400 var(--ktheme-font-size-body, 13px)/var(--ktheme-line-height, 1.5) " + t.font, color: V.ink };
           const localMsgs = [
             { ts: "14:21", sender: "Nyx Vaher", text: "the roof build is up — teleport when you're free" },
             { ts: "14:22", sender: "Ruth Resident", text: "on my way, just rezzing the last sculpt", me: true },
@@ -10075,7 +10057,7 @@
               ...m,
               align: alignStyle,
               bubble: baseBubble,
-              headStyle: !bleed ? M(headBase, m.sys ? { color: V.info } : m.me ? { color: V.onpriC } : null) : { font: "400 10px/1.3 " + t.font, color: acc, letterSpacing: ".06em", marginBottom: "3px" },
+              headStyle: !bleed ? M(headBase, m.sys ? { color: V.info } : m.me ? { color: V.onpriC } : null) : { font: "400 var(--ktheme-font-size-micro, 10px)/1.3 " + t.font, color: acc, letterSpacing: ".06em", marginBottom: "3px" },
               textStyle: !bleed ? M(textBase, m.sys ? { color: V.info } : m.me ? { color: V.onpriC } : null) : M(textBase, m.sys ? { color: V.info } : null),
               isLure: isLure,
               lureState: lureRes,
@@ -10116,7 +10098,7 @@
           const bandName = (dm) => dm <= 10 ? "WHISPER" : (dm <= 20 ? "CHAT" : (dm <= 100 ? "SHOUT" : "OUT OF RANGE"));
 
           const actChip = (tone) => ({ display: "flex", alignItems: "center", minHeight: "44px", padding: "0 13px",
-            cursor: "pointer", font: "600 10px/1 " + t.dfont, letterSpacing: ".12em", borderRadius: V.rs,
+            cursor: "pointer", font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".12em", borderRadius: V.rs,
             background: tone ? "transparent" : V.surf2, color: tone ? tone : this.ink(V.surf2, [V.ink, V.bg]),
             border: tone ? "1px solid " + tone : "1px solid " + V.outv, whiteSpace: "nowrap" });
 
@@ -10148,14 +10130,14 @@
                 borderLeft: bleed ? "4px solid " + ((open || menu) ? tone : "transparent") : undefined,
                 borderRadius: bleed ? 0 : V.rs, background: V.surf },
               row: { display: "flex", alignItems: "center", gap: "12px", padding: pad, cursor: "pointer" },
-              nameStyle: { font: "400 14px/1.2 " + t.font, color: V.ink },
-              metaStyle: { font: "400 11px/1.3 " + t.font, color: V.ink2, marginTop: "3px",
+              nameStyle: { font: "400 var(--ktheme-font-size-medium, 14px)/1.2 " + t.font, color: V.ink },
+              metaStyle: { font: "400 var(--ktheme-font-size-small, 12px)/1.3 " + t.font, color: V.ink2, marginTop: "3px",
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
               tone: { padding: "4px 8px", border: "1px solid " + tone, borderRadius: V.rs,
-                font: "400 11px/1 " + t.font, color: tone, flex: "none" },
+                font: "400 var(--ktheme-font-size-small, 12px)/1 " + t.font, color: tone, flex: "none" },
               actWrap: { display: "flex", flexWrap: "wrap", gap: "6px", padding: "0 " + pad },
               modWrap: { display: "flex", flexDirection: "column", gap: "6px" },
-              modHead: { padding: "0 " + pad, font: "600 9px/1 " + t.dfont, letterSpacing: ".18em", color: V.err },
+              modHead: { padding: "0 " + pad, font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".18em", color: V.err },
             };
           });
 
@@ -10173,7 +10155,7 @@
           // of headroom inside the scope, so any radius-anchored label clips or hits the note.
           const rLegend = RINGS.map(([, label], i) => ({
             label,
-            row: { display: "flex", alignItems: "center", gap: "5px", font: "500 8px/1 " + t.font,
+            row: { display: "flex", alignItems: "center", gap: "5px", font: "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font,
               letterSpacing: ".1em", color: V.ink2, whiteSpace: "nowrap" },
             dot: { width: "7px", height: "7px", flex: "none", borderRadius: "50%",
               border: "1px solid " + (i === 2 ? V.outv : V.pri), opacity: i === 2 ? .9 : (i === 1 ? .7 : .5) },
@@ -10492,8 +10474,8 @@
           // reads as sections instead of thirty identical boxes.
           const sectStyle = { border: "none", borderRadius: "0", background: "transparent",
             padding: (LK.card === "flat" ? "18px 16px 2px" : "18px 2px 2px"), display: "flex", alignItems: "center", gap: "10px" };
-          const sectTitle = { flex: 1, font: "700 10px/1.4 " + t.font, letterSpacing: ".26em", color: V.ink2, textTransform: "uppercase" };
-          const cardTitle = { flex: 1, font: "600 13px/1.25 " + t.font, color: V.ink };
+          const sectTitle = { flex: 1, font: "700 var(--ktheme-font-size-micro, 10px)/1.4 " + t.font, letterSpacing: ".26em", color: V.ink2, textTransform: "uppercase" };
+          const cardTitle = { flex: 1, font: "600 var(--ktheme-font-size-body, 13px)/1.25 " + t.font, color: V.ink };
           // A card tagged `sub` belongs to those sub-views only; an untagged card shows
           // under all of them. Section headings carry the tag too, so a heading never
           // outlives the rows beneath it.
@@ -10509,7 +10491,7 @@
             toggleStyle: { width: "42px", height: "24px", borderRadius: "12px", position: "relative", display: "inline-block", flex: "none", background: c.on === false ? V.surf2 : V.priC },
             knobStyle: { position: "absolute", top: "3px", width: "18px", height: "18px", borderRadius: "9px", left: "3px", transform: c.on === false ? "translateX(0)" : "translateX(18px)", background: c.on === false ? V.ink2 : V.onpriC, transition: "transform .18s ease" },
             toggleKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (c.togglePick) c.togglePick(); } },
-            bigStyle: M({ font: "700 46px/1 " + t.font, color: V.ok, marginTop: "6px" }, c.bigStyle),
+            bigStyle: M({ font: "700 var(--ktheme-font-size-display, 32px)/1 " + t.font, color: V.ok, marginTop: "6px" }, c.bigStyle),
             actions: (c.actions || []).map(a => ({ label: a.label, pick: a.pick, pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (a.pick) a.pick(); } },
               style: actionButtonStyle(V, t.font, a, LK.card, s.layout) })),
             // A template onChange can only reference a named prop (same rule as
@@ -10529,7 +10511,7 @@
           }));
 
           const dlg = s.dialog && DIALOGS[s.dialog];
-          const dbBase = { flex: "1 1 40%", minHeight: "46px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, font: "700 11px/1 " + t.font, letterSpacing: ".14em", color: V.ink, textAlign: "center", padding: "0 8px", cursor: "pointer" };
+          const dbBase = { flex: "1 1 40%", minHeight: "46px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.font, letterSpacing: ".14em", color: V.ink, textAlign: "center", padding: "0 8px", cursor: "pointer" };
           const dialog = dlg ? { ...dlg, buttons: dlg.buttons.map(b => ({ label: b.label, primary: !!b.primary,
             pick: () => this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }),
             pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.dispatchIntent("DIALOG_BUTTON_CLICK", { dialogKey: s.dialog, actionId: b.label, label: b.label, title: dlg.title }); } },
@@ -10566,15 +10548,15 @@
             iconWrap: { width: "62px", height: "62px", flex: "none", borderRadius: V.rp, border: "1px solid " + (s.cond === "error" ? V.err : V.outv),
               background: V.surf, display: "flex", alignItems: "center", justifyContent: "center",
               color: s.cond === "error" ? V.err : V.pri },
-            titleStyle: { font: "700 15px/1.3 " + t.dfont, letterSpacing: V.tls, color: s.cond === "error" ? V.err : V.ink },
+            titleStyle: { font: "700 var(--ktheme-font-size-base, 15px)/1.3 " + t.dfont, letterSpacing: V.tls, color: s.cond === "error" ? V.err : V.ink },
             bar: condPack.bar ? { width: "216px", height: "4px", borderRadius: "2px", background: V.surf2, overflow: "hidden" } : null,
             fill: condPack.bar ? { width: Math.round(condPack.bar * 100) + "%", height: "100%", background: V.pri } : null,
             log: condPack.log || null,
-            logStyle: { font: "400 10.5px/1.75 " + t.font, color: V.ink2, textAlign: "left", border: "1px dashed " + V.outv, borderRadius: V.rs, padding: "8px 10px", maxWidth: "300px" },
+            logStyle: { font: "400 var(--ktheme-font-size-micro, 10px)/1.75 " + t.font, color: V.ink2, textAlign: "left", border: "1px dashed " + V.outv, borderRadius: V.rs, padding: "8px 10px", maxWidth: "300px" },
             btn: condPack.btn || null,
             btnStyle: { minHeight: "44px", padding: "0 22px", display: "inline-flex", alignItems: "center", justifyContent: "center",
               borderRadius: V.rs, background: s.cond === "error" ? V.err : V.pri, color: s.cond === "error" ? (V.onerr || "#FFFFFF") : V.onpri,
-              font: "700 11px/1 " + t.font, letterSpacing: ".18em", cursor: "pointer" },
+              font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.font, letterSpacing: ".18em", cursor: "pointer" },
           };
           const norm = !stateBlock;
 
@@ -10670,7 +10652,7 @@
                   pick: (!isFriend && !st) ? () => this.searchAdd(n) : () => {},
                   style: { display: "flex", alignItems: "center", gap: "6px", height: "44px", padding: "0 12px", borderRadius: V.rs,
                     border: "1px solid " + (pillOn ? V.ok : V.pri), background: pillOn ? "transparent" : V.pri, color: pillOn ? V.ok : V.onpri,
-                    font: "700 10.5px/1 " + t.font, letterSpacing: ".14em", cursor: (!isFriend && !st) ? "pointer" : "default" },
+                    font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".14em", cursor: (!isFriend && !st) ? "pointer" : "default" },
                 };
               });
           })();
@@ -10695,7 +10677,7 @@
             toast: s.toast,
             toastStyle: { position: "absolute", left: "50%", bottom: isFloat ? "14px" : "78px", transform: "translateX(-50%)",
               maxWidth: "84%", padding: "10px 16px", borderRadius: V.rs, background: V.priC, color: V.onpriC,
-              font: "600 11.5px/1.3 " + t.font, letterSpacing: ".02em", textAlign: "center", zIndex: 40,
+              font: "600 var(--ktheme-font-size-small, 12px)/1.3 " + t.font, letterSpacing: ".02em", textAlign: "center", zIndex: 40,
               boxShadow: "0 8px 20px rgba(0,0,0,.35)", border: "1px solid " + V.pri, pointerEvents: "none" },
             bezelStyle: isPipboy ? { position: "relative", width: "fit-content", background: "linear-gradient(160deg,#5d5941 0%,#4a4732 38%,#3a3826 72%,#2e2c1e 100%)",
               border: "2px solid #22211a", borderRadius: "30px", padding: "22px 38px 22px 22px",
@@ -10730,7 +10712,7 @@
                 pick: (e) => { e.stopPropagation(); this.setState(st => ({ menu: st.menu === mm.label ? null : mm.label })); },
                 style: { display: "flex", alignItems: "center", padding: "0 10px", cursor: "pointer", position: "relative",
                   background: open ? V.pri : "transparent", color: open ? this.ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
-                  font: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "700 11px/1 " + t.dfont : "500 11px/1 " + t.font,
+                  font: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "700 var(--ktheme-font-size-small, 12px)/1 " + t.dfont : "500 var(--ktheme-font-size-small, 12px)/1 " + t.font,
                   letterSpacing: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? ".12em" : ".04em",
                   borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs },
                 dropStyle: { position: "absolute", left: 0, top: "28px", minWidth: "216px", background: V.surf,
@@ -10754,13 +10736,13 @@
                     }
                   },
                   style: { display: "flex", alignItems: "center", gap: "10px", minHeight: "26px", padding: "0 12px",
-                    cursor: "pointer", font: "400 11.5px/1 " + t.font, color: V.ink },
-                  keyStyle: { flex: "none", font: "400 10px/1 " + t.font, color: V.ink2, letterSpacing: ".06em" },
+                    cursor: "pointer", font: "400 var(--ktheme-font-size-small, 12px)/1 " + t.font, color: V.ink },
+                  keyStyle: { flex: "none", font: "400 var(--ktheme-font-size-micro, 10px)/1 " + t.font, color: V.ink2, letterSpacing: ".06em" },
                 })),
               };
             }),
             fmRight: { marginLeft: "auto", display: "flex", alignItems: "center", gap: "16px",
-              font: "500 10.5px/1 " + t.font, color: V.ink2, letterSpacing: ".06em" },
+              font: "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font, color: V.ink2, letterSpacing: ".06em" },
             fmRightText: "L$ 2 480   \u00b7   Heliotrope (Adult)   \u00b7   64 FPS   \u00b7   14:32",
             closeMenu: () => { if (this.state.menu) this.set("menu", null); },
 
@@ -10802,10 +10784,10 @@
               if (msg) { this.dispatchIntent("QUICK_CHAT_SUBMIT", { message: msg }); this.set("flQuickMsg", ""); }
             },
             flQuickInputStyle: { width: "100%", height: "26px", padding: "0 8px", background: V.bg, color: V.ink,
-              border: "1px solid " + V.outv, borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs, font: "400 11px/1 " + t.font },
+              border: "1px solid " + V.outv, borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs, font: "400 var(--ktheme-font-size-small, 12px)/1 " + t.font },
             flQuickBtnStyle: { height: "26px", padding: "0 10px", background: V.pri, color: this.ink(V.pri, [V.bg, V.onpri, V.ink]),
               border: "none", borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs,
-              font: "700 9.5px/1 " + t.dfont, letterSpacing: ".12em", cursor: "pointer", flex: "none" },
+              font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".12em", cursor: "pointer", flex: "none" },
             flDividerStyle: { width: "1px", height: "20px", background: V.outv, margin: "0 2px" },
             showCamHud: s.showCamHud !== false,
             toggleCamHud: () => this.set("showCamHud", !s.showCamHud),
@@ -10814,14 +10796,14 @@
               background: s.showCamHud ? V.pri : V.surf2, color: s.showCamHud ? this.ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
               border: "1px solid " + (s.showCamHud ? V.pri : V.outv),
               borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs, cursor: "pointer",
-              font: "700 9.5px/1 " + t.dfont, letterSpacing: ".1em" },
+              font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".1em" },
             camHudOverlayStyle: { position: "absolute", right: "16px", bottom: "52px", padding: "8px", background: V.surf,
               border: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "2px solid " + V.pri : "1px solid " + V.outv,
               borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "18px" : V.rp,
               boxShadow: "0 12px 32px rgba(0,0,0,0.5)", display: "flex", flexDirection: "column", gap: "6px", zIndex: 20 },
-            camHudHeaderStyle: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", borderBottom: "1px solid " + V.outv, paddingBottom: "4px", font: "600 9px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" },
-            camHudGridBtnStyle: { height: "24px", width: "24px", background: V.surf2, border: "1px solid " + V.outv, color: V.ink, borderRadius: V.rs, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px" },
-            camHudModeBtnStyle: { height: "24px", width: "24px", background: V.pri, border: "1px solid " + V.pri, color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), borderRadius: V.rs, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", font: "600 8px/1 " + t.dfont },
+            camHudHeaderStyle: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", borderBottom: "1px solid " + V.outv, paddingBottom: "4px", font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" },
+            camHudGridBtnStyle: { height: "24px", width: "24px", background: V.surf2, border: "1px solid " + V.outv, color: V.ink, borderRadius: V.rs, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--ktheme-font-size-micro, 10px)" },
+            camHudModeBtnStyle: { height: "24px", width: "24px", background: V.pri, border: "1px solid " + V.pri, color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), borderRadius: V.rs, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont },
             camModeText: s.cCam === "ORBIT" ? "ORB" : "LOOK",
             camOrbitUp: () => this.setState(st => ({ cPitch: Math.max(-70, st.cPitch - 10) })),
             camOrbitDown: () => this.setState(st => ({ cPitch: Math.min(70, st.cPitch + 10) })),
@@ -10830,7 +10812,7 @@
             camReset: () => { this.setState({ cHdg: 214, cPitch: 0 }); this.notify("Camera Reset"); },
             camModeToggle: () => this.setState(st => ({ cCam: st.cCam === "ORBIT" ? "MOUSELOOK" : "ORBIT" })),
             flRegionRead: { position: "absolute", left: "14px", bottom: "52px", display: "flex", alignItems: "center", height: "24px",
-              padding: "0 11px", background: V.surf, color: V.ink2, font: "500 10px/1 " + t.font, letterSpacing: ".08em",
+              padding: "0 11px", background: V.surf, color: V.ink2, font: "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".08em",
               borderLeft: "5px solid " + V.sec2 },
 
             floaters: FLOATERS.filter(f => s.flOpen[f.id] && !s.flMin[f.id]).map(f => {
@@ -10838,12 +10820,12 @@
               const isSweepDesk = isFloat && (s.layout === "sweep" || t.nav === "SWEEP");
               return {
                 title: f.title, icon: f.icon, isSweep: isSweepDesk,
-                elbowCapStyle: { display: "flex", alignItems: "center", height: "100%", padding: "0 8px", background: act ? V.sec : V.sec2, color: act ? V.onsec : this.ink(V.sec2, [V.bg, V.onsec, V.ink]), borderRadius: "18px 0 10px 0", font: "700 9.5px/1 " + t.dfont, letterSpacing: ".1em", flex: "none", marginRight: "4px" },
+                elbowCapStyle: { display: "flex", alignItems: "center", height: "100%", padding: "0 8px", background: act ? V.sec : V.sec2, color: act ? V.onsec : this.ink(V.sec2, [V.bg, V.onsec, V.ink]), borderRadius: "18px 0 10px 0", font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".1em", flex: "none", marginRight: "4px" },
                 elbowText: act ? "LCARS" : "SYS",
                 rows: act ? null : (FBODY[f.id] || []).map(x => ({ a: x.a, b: x.b, style: fRow,
-                  aStyle: { flex: 1, minWidth: 0, font: "400 11.5px/1.2 " + t.font, color: V.ink,
+                  aStyle: { flex: 1, minWidth: 0, font: "400 var(--ktheme-font-size-small, 12px)/1.2 " + t.font, color: V.ink,
                     overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
-                  bStyle: { flex: "none", font: "400 10px/1 " + t.font, color: V.ink2 } })),
+                  bStyle: { flex: "none", font: "400 var(--ktheme-font-size-micro, 10px)/1 " + t.font, color: V.ink2 } })),
                 focus: () => this.flFocus(f.id),
                 drag: (e) => this.flDrag(f.id, e, "move"),
                 resize: (e) => this.flDrag(f.id, e, "size"),
@@ -10861,17 +10843,17 @@
                   padding: isSweepDesk ? "0 5px 0 0" : isRetroOs ? "0 3px 0 8px" : "0 5px 0 9px",
                   background: act ? V.pri : isRetroOs ? V.sec : V.surf2,
                   color: act ? this.ink(V.pri, [V.onpri, V.bg, V.ink]) : isRetroOs ? this.ink(V.sec, [V.onsec, V.ink, V.bg]) : V.ink2,
-                  font: "700 10.5px/1 " + t.dfont, letterSpacing: isRetroOs ? ".04em" : ".14em", cursor: "move", userSelect: "none", touchAction: "none" },
+                  font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: isRetroOs ? ".04em" : ".14em", cursor: "move", userSelect: "none", touchAction: "none" },
                 btnStyle: isRetroOs
                   ? { width: "28px", height: "28px", boxSizing: "border-box", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
                       background: V.surf, color: V.ink, borderRadius: "0px", ...retroRaised,
-                      font: "700 11px/1 " + t.dfont, cursor: "pointer" }
+                      font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.dfont, cursor: "pointer" }
                   : { width: "24px", height: "24px", boxSizing: "border-box", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
                       border: "1px solid " + (isSweepDesk && act ? V.sec : "currentColor"),
                       borderRadius: isSweepDesk ? "999px" : V.rs,
                       background: isSweepDesk && act ? V.sec : "transparent",
                       color: isSweepDesk && act ? V.bg : "inherit",
-                      font: "700 11px/1 " + t.dfont, cursor: "pointer", opacity: .85 },
+                      font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.dfont, cursor: "pointer", opacity: .85 },
                 bodyStyle: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "1px", background: V.bg },
                 gripStyle: { position: "absolute", right: 0, bottom: 0, width: "15px", height: "15px", cursor: "nwse-resize",
                   background: "linear-gradient(135deg,transparent 0 52%," + (act ? V.pri : V.outv) + " 52% 100%)" },
@@ -10888,7 +10870,7 @@
                   color: act ? this.ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                   border: "1px solid " + (min ? V.outv : "transparent"),
                   borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs,
-                  font: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "700 10px/1 " + t.dfont : "500 10px/1 " + t.font,
+                  font: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont : "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font,
                   letterSpacing: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? ".12em" : ".08em", whiteSpace: "nowrap" } };
             }),
             flTools: s.cDock.map(k => {
@@ -10901,7 +10883,7 @@
                   border: "1px solid " + (dis ? V.outv : "transparent"),
                   borderRadius: (isFloat && (s.layout === "sweep" || t.nav === "SWEEP")) ? "999px" : V.rs,
                   cursor: dis ? "not-allowed" : "pointer",
-                  font: "600 9.5px/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
+                  font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".1em", whiteSpace: "nowrap" } };
             }),
             segWrap, cardListStyle, stateBlock, dialog,
             // Chat body + composer share the elbow's left inset in Sweep so the bar,
@@ -10919,7 +10901,7 @@
               ? { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: C.gap + "px",
                   padding: 0, background: V.bg }
               : { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: "6px", padding: "8px 12px" },
-            typingStyle: { font: "400 12px/1.4 " + t.font, color: V.ink2, padding: bleed ? "6px 10px" : "4px 2px" },
+            typingStyle: { font: "400 var(--ktheme-font-size-small, 12px)/1.4 " + t.font, color: V.ink2, padding: bleed ? "6px 10px" : "4px 2px" },
             invToolStyle: { flex: "none", display: "flex", gap: "8px", padding: bleed ? "0 0 8px 10px" : "2px 16px 10px" },
             invRecentStyle: { flex: "none", display: "flex", gap: "8px", overflowX: "auto", padding: bleed ? "0 0 8px 10px" : "0 16px 10px" },
             invListStyle: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column",
@@ -10939,7 +10921,7 @@
             composeChange: (e) => this.set("composeText", e.target.value),
             composeKeyDown: (e) => { if (e.key === "Enter") { e.preventDefault(); this.sendChat(chatChannelKey, chatReplier); } },
             composeInputStyle: { flex: 1, minWidth: 0, border: "none", background: "transparent",
-              font: "400 13px/1 " + t.font, color: V.ink },
+              font: "400 var(--ktheme-font-size-body, 13px)/1 " + t.font, color: V.ink },
             cfWrap: { flex: 1, minHeight: 0, minWidth: 0, position: "relative", display: "flex", overflow: "hidden", background: V.bg },
             isConsole, consoleScene, isPipboy, isRetroOs, activeLayout: s.layout,
             // In console mode the shell IS the content panel: same markup, reframed into the
@@ -10955,20 +10937,20 @@
                   right: C.gap + "px", bottom: (consoleScene ? C.foot + C.dock + C.gap * 3 : C.foot + C.gap * 2) + "px", display: "flex", minWidth: 0,
                   borderRadius: C.rad + "px 0 0 0", overflow: "hidden", background: V.surf, zIndex: 2 }
               : { flex: 1, display: "flex", minHeight: 0, minWidth: 0 },
-            cfBar: { position: "absolute", left: 0, top: 0, right: (C.wide ? 108 : 70) + "px", height: C.bar + "px", background: V.pri, borderRadius: C.rail + "px 0 0 0 / " + C.bar + "px 0 0 0", opacity: 1, boxShadow: "none", zIndex: 2 },
-            cfBarEnd: { position: "absolute", right: 0, top: 0, width: (C.wide ? 104 : 66) + "px", height: C.bar + "px", background: V.sec2, borderRadius: "0 999px 999px 0", opacity: 1, boxShadow: "none", zIndex: 2 },
-            cfBarGap: { position: "absolute", right: (C.wide ? 108 : 70) + "px", top: 0, width: C.gap + "px", height: C.bar + "px", background: V.bg, opacity: 1, zIndex: 2 },
+            cfBar: { position: "absolute", left: 0, top: 0, right: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", height: C.bar + "px", background: V.pri, borderRadius: C.rail + "px 0 0 0 / " + C.bar + "px 0 0 0", opacity: 1, boxShadow: "none", zIndex: 2 },
+            cfBarEnd: { position: "absolute", right: 0, top: 0, width: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", height: C.bar + "px", background: V.sec2, borderRadius: "0 999px 999px 0", opacity: 1, boxShadow: "none", zIndex: 2 },
+            cfBarGap: { position: "absolute", right: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", top: 0, width: C.gap + "px", height: C.bar + "px", background: V.bg, opacity: 1, zIndex: 2 },
             cfTitleText: consoleScene ? SIM_NAME : title,
-            cfTitle: { position: "absolute", left: (C.rail + C.gap) + "px", right: (C.wide ? 128 : 84) + "px", top: 0, height: C.bar + "px", boxSizing: "border-box",
-              display: "flex", alignItems: "flex-end", justifyContent: "flex-end", paddingBottom: (C.wide ? 11 : 7) + "px",
-              font: "700 " + (C.wide ? 36 : 24) + "px/1 " + t.dfont, letterSpacing: ".05em", overflow: "hidden", zIndex: 3,
+            cfTitle: { position: "absolute", left: (C.rail + C.gap) + "px", right: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", top: 0, height: C.bar + "px", boxSizing: "border-box",
+              display: "flex", alignItems: "flex-end", justifyContent: "flex-end", paddingBottom: (C.wide ? "var(--ktheme-font-size-small, 12px)" : "var(--ktheme-font-size-micro, 10px)") + "",
+              font: "700 " + (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-xlarge, 24px)") + "/1 " + t.dfont, letterSpacing: ".05em", overflow: "hidden", zIndex: 3,
               color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), textTransform: "uppercase", whiteSpace: "nowrap" },
             // The plate is the frame's fixed identifier: centred in its end cap
             // (bottom-anchoring left its digits half-clipped against the scene
             // panel) and layered above the scene so nothing can paint over it.
-            cfPlate: { position: "absolute", right: 0, top: 0, height: C.bar + "px", width: (C.wide ? 104 : 66) + "px",
+            cfPlate: { position: "absolute", right: 0, top: 0, height: C.bar + "px", width: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "",
               display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3,
-              font: "600 " + (C.wide ? 13 : 10) + "px/1 " + t.dfont, letterSpacing: ".08em", textTransform: "uppercase", color: this.ink(V.sec2, [V.bg, V.onsec, V.ink]) },
+              font: "600 " + (C.wide ? "var(--ktheme-font-size-body, 13px)" : "var(--ktheme-font-size-micro, 10px)") + "/1 " + t.dfont, letterSpacing: ".08em", textTransform: "uppercase", color: this.ink(V.sec2, [V.bg, V.onsec, V.ink]) },
             cfCurveFill: { position: "absolute", left: C.rail + "px", top: C.bar + "px", width: C.cur + "px", height: C.cur + "px", background: V.pri, opacity: 1, zIndex: 2 },
             cfCurveCut: { position: "absolute", left: C.rail + "px", top: C.bar + "px", width: C.cur + "px", height: C.cur + "px", background: V.bg, borderRadius: C.cur + "px 0 0 0", opacity: 1, zIndex: 2 },
             cfRailCol: { position: "absolute", left: 0, top: C.bar + "px", width: C.rail + "px", bottom: (C.foot + C.gap) + "px", display: "flex", flexDirection: "column", gap: railFit.gapPx + "px", opacity: 1, zIndex: 2 },
@@ -10993,9 +10975,9 @@
             // inverts (ink ground, bg text) — a dark chip on a dark sky and a
             // dark chip on a white sky both stay readable; a white chip on a
             // white sky did not.
-            cfRegion: { position: "absolute", left: (C.wide ? 28 : 16) + "px", top: "16px", display: "flex", alignItems: "center",
+            cfRegion: { position: "absolute", left: (C.wide ? "var(--ktheme-font-size-h1, 28px)" : "var(--ktheme-font-size-base, 15px)") + "", top: "16px", display: "flex", alignItems: "center",
               height: "26px", padding: "0 12px", background: palLight ? V.ink : V.surf, color: palLight ? V.bg : V.ink2,
-              font: "500 " + (C.wide ? 12 : 10) + "px/1 " + t.font, letterSpacing: ".08em", borderLeft: "6px solid " + V.sec2,
+              font: "500 " + (C.wide ? "var(--ktheme-font-size-small, 12px)" : "var(--ktheme-font-size-micro, 10px)") + "/1 " + t.font, letterSpacing: ".08em", borderLeft: "6px solid " + V.sec2,
               maxWidth: "calc(100% - 32px)", whiteSpace: "nowrap", overflow: "hidden" },
             // The console scene has one readout strip, so 3D View's CAM/GFX sub-views
             // swap what it reports rather than adding a second strip to the LCARS frame.
@@ -11013,7 +10995,7 @@
             sceneUp: () => { if (this.state.cDrag) this.setState({ cDrag: false }); },
             cfArm: { flex: "none", boxSizing: "border-box", height: railFit.armH + "px", width: C.rail + "px", background: V.pri,
               color: this.ink(V.pri, [V.bg, V.onpri, V.ink]), display: "flex", alignItems: "center",
-              padding: "0 0 0 10px", font: "700 " + (C.wide ? 12 : 10) + "px/1.05 " + t.dfont, letterSpacing: ".14em", textTransform: "uppercase", opacity: 1 },
+              padding: "0 0 0 10px", font: "700 " + (C.wide ? "var(--ktheme-font-size-small, 12px)" : "var(--ktheme-font-size-micro, 10px)") + "/1.05 " + t.dfont, letterSpacing: ".14em", textTransform: "uppercase", opacity: 1 },
             consoleNav: (() => {
               const hs = railFit.navHs;
               const tint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.sec, V.surf2, V.sec];
@@ -11022,12 +11004,12 @@
                 const bg = s.cFlash === n.id ? V.priC : (on ? V.pri : tint[i % tint.length]);
                 return { label: n.label, code: "0" + (i + 1) + "-" + (4471 + i * 17), pick: () => this.cTap(n.id), on,
                   pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.cTap(n.id); } },
-                  codeStyle: { position: "absolute", left: "8px", top: "5px", font: "500 8px/1 " + t.font,
+                  codeStyle: { position: "absolute", left: "8px", top: "5px", font: "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font,
                     color: this.ink(bg, [V.bg, V.ink]), opacity: .85 },
                   style: { position: "relative", flex: "none", boxSizing: "border-box", height: hs[i % hs.length] + "px",
                     width: C.rail + "px", background: bg, color: this.ink(bg, [V.bg, V.onpri, V.ink]),
                     display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "0 8px 5px 0",
-                    cursor: "pointer", font: "700 " + (C.wide ? 11 : 10) + "px/1 " + t.dfont,
+                    cursor: "pointer", font: "700 " + (C.wide ? "var(--ktheme-font-size-small, 12px)" : "var(--ktheme-font-size-micro, 10px)") + "/1 " + t.dfont,
                     letterSpacing: ".1em", transition: reducedMotion ? "none" : "background .15s ease" } };
               });
               // Sub-segments belong to the active area, indented off the spine like real LCARS sub-nav.
@@ -11040,12 +11022,12 @@
                   label, code, on: false,
                   pick: () => this.setSub(scr, label),
                   pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setSub(scr, label); } },
-                  codeStyle: { position: "absolute", left: "7px", top: "4px", font: "500 7.5px/1 " + t.font,
+                  codeStyle: { position: "absolute", left: "7px", top: "4px", font: "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font,
                     color: this.ink(sbg, [V.ink2, V.bg]), opacity: .9 },
                   style: { position: "relative", flex: "none", boxSizing: "border-box", height: railFit.subH + "px",
                     width: (C.rail - 26) + "px", marginLeft: "26px", background: sbg, color: this.ink(sbg, [V.ink, V.bg]),
                     display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "0 7px 4px 0",
-                    cursor: "pointer", font: "700 8.5px/1 " + t.dfont, letterSpacing: ".08em" } };
+                    cursor: "pointer", font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".08em" } };
               });
               if (at >= 0 && sub.length) items.splice(at + 1, 0, ...sub);
               return items.concat([{ label: "", code: "", pick: () => {}, on: false, codeStyle: { display: "none" },
@@ -11060,9 +11042,9 @@
                 press: () => this.cPress(k),
                 remove: (e) => { if (e) e.stopPropagation(); this.setState(st => ({ cDock: st.cDock.filter(x => x !== k) })); },
                 removeKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this.setState(st => ({ cDock: st.cDock.filter(x => x !== k) })); } },
-                labelStyle: { font: "600 9.5px/1 " + t.dfont, letterSpacing: ".12em" },
+                labelStyle: { font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".12em" },
                 badgeStyle: { position: "absolute", right: "3px", top: "3px", width: "18px", height: "18px", borderRadius: "9px",
-                  background: V.err, color: this.ink(V.err, [V.bg, V.ink]), font: "700 13px/18px " + t.dfont, textAlign: "center", cursor: "pointer" },
+                  background: V.err, color: this.ink(V.err, [V.bg, V.ink]), font: "700 var(--ktheme-font-size-body, 13px)/1.4 " + t.dfont, textAlign: "center", cursor: "pointer" },
                 style: { position: "relative", flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column",
                   alignItems: "center", justifyContent: "center", gap: "4px", background: bg,
                   color: dis ? V.ink2 : this.ink(bg, [V.bg, V.onpri, V.ink]),
@@ -11070,16 +11052,16 @@
                   borderRadius: i === 0 ? "999px 0 0 999px" : (i === s.cDock.length - 1 && !s.cEdit ? "0 999px 999px 0" : "0"),
                   animation: s.cEdit ? (reducedMotion ? "none" : "wig .42s ease-in-out infinite") : "none", animationDelay: (i % 4) * 0.07 + "s" } };
             }),
-            cfAdd: { flex: "0 0 " + (C.wide ? 84 : 56) + "px", display: "flex", alignItems: "center", justifyContent: "center",
+            cfAdd: { flex: "0 0 " + (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", display: "flex", alignItems: "center", justifyContent: "center",
               background: V.surf, border: "2px dashed " + V.outv, color: V.ink2, cursor: "pointer",
-              borderRadius: "0 999px 999px 0", font: "400 22px/1 " + t.dfont },
+              borderRadius: "0 999px 999px 0", font: "400 var(--ktheme-font-size-xlarge, 24px)/1 " + t.dfont },
             cfFoot: { position: "absolute", left: (C.rail + C.gap) + "px", right: C.gap + "px", bottom: C.gap + "px",
               height: C.foot + "px", display: "flex", gap: C.gap + "px", opacity: 1, zIndex: 2 },
-            cfFootCap: { width: (C.wide ? 56 : 34) + "px", background: V.sec2, flex: "none" },
+            cfFootCap: { width: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", background: V.sec2, flex: "none" },
             cfFootBar: { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "space-between",
               gap: "10px", padding: "0 12px", background: V.surf, color: V.ink2,
               borderRadius: "0 999px 999px 0",
-              font: "600 " + (C.wide ? 12 : 10) + "px/1 " + t.dfont, letterSpacing: ".08em", textTransform: "uppercase", overflow: "hidden", whiteSpace: "nowrap" },
+              font: "600 " + (C.wide ? "var(--ktheme-font-size-small, 12px)" : "var(--ktheme-font-size-micro, 10px)") + "/1 " + t.dfont, letterSpacing: ".08em", textTransform: "uppercase", overflow: "hidden", whiteSpace: "nowrap" },
             cfStatus: s.cReason || (teleAdv ? ("SIM " + (21.4 + (tick % 13) * 0.1).toFixed(1) + "ms \u00b7 PKT " + ((tick % 7) * 0.1).toFixed(1) + "% \u00b7 FPS " + (58 - (tick % 5))) : ("Server: " + (21.4 + (tick % 13) * 0.1).toFixed(1) + "ms \u00b7 Loss: " + ((tick % 7) * 0.1).toFixed(1) + "% \u00b7 FPS: " + (58 - (tick % 5)))),
             cfTail: teleAdv ? "AGENTS " + (11 + (tick % 4)) : "Avatars: " + (11 + (tick % 4)),
             regionRead1: teleAdv ? "Heliotrope <128,64,42>" : "Heliotrope (Center)",
@@ -11098,8 +11080,8 @@
             // corners per segment. Sits above the title; both are edge-anchored
             // inside the same taller bar so neither can collide with a long
             // screen title.
-            cfNetWrap: { position: "absolute", left: (C.rail + C.gap * 3) + "px", right: ((C.wide ? 104 : 66) + C.gap * 3) + "px", top: (C.wide ? 10 : 6) + "px",
-              height: (C.wide ? 22 : 16) + "px", display: "flex", overflow: "hidden", zIndex: 3 },
+            cfNetWrap: { position: "absolute", left: (C.rail + C.gap * 3) + "px", right: ((C.wide ? 104 : 66) + C.gap * 3) + "px", top: (C.wide ? "var(--ktheme-font-size-micro, 10px)" : "var(--ktheme-font-size-micro, 10px)") + "",
+              height: (C.wide ? "var(--ktheme-font-size-xlarge, 24px)" : "var(--ktheme-font-size-base, 15px)") + "", display: "flex", overflow: "hidden", zIndex: 3 },
             cfNet: (() => {
               // On 3D View the sim name is already the big title above, so this
               // row carries the supporting world telemetry (location, height,
@@ -11127,18 +11109,18 @@
                 const bg = [V.sec2, V.surf2, V.sec][i % 3];
                 return { label: n.label, value: n.value,
                   style: { flex: "0 1 auto", minWidth: "0", overflow: "hidden", display: "flex", alignItems: "baseline", gap: "5px",
-                    height: (C.wide ? 22 : 16) + "px", padding: "0 " + (C.wide ? 10 : 7) + "px", background: bg,
+                    height: (C.wide ? "var(--ktheme-font-size-xlarge, 24px)" : "var(--ktheme-font-size-base, 15px)") + "", padding: "0 " + (C.wide ? "var(--ktheme-font-size-micro, 10px)" : "var(--ktheme-font-size-micro, 10px)") + "", background: bg,
                     marginLeft: i === 0 ? 0 : "2px",
                     borderRadius: i === 0 ? "999px 0 0 999px"
                       : i === last ? "0 999px 999px 0" : "0",
                     color: this.ink(bg, [V.bg, V.onsec, V.ink]) },
-                  labelStyle: { flex: "0 1 auto", minWidth: "0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.dfont, letterSpacing: ".14em", textTransform: "uppercase" },
-                  valStyle: { minWidth: "0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont, letterSpacing: ".02em", textTransform: "uppercase" } };
+                  labelStyle: { flex: "0 1 auto", minWidth: "0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "700 " + (C.wide ? "var(--ktheme-font-size-micro, 10px)" : "var(--ktheme-font-size-micro, 10px)") + "/1 " + t.dfont, letterSpacing: ".14em", textTransform: "uppercase" },
+                  valStyle: { minWidth: "0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "700 " + (C.wide ? "var(--ktheme-font-size-small, 12px)" : "var(--ktheme-font-size-micro, 10px)") + "/1 " + t.dfont, letterSpacing: ".02em", textTransform: "uppercase" } };
               });
             })(),
             cEdit: s.cEdit, cfPadOpen: s.cPad, cfPadShut: !s.cPad,
-            cfPadWrap: { position: "absolute", left: (C.wide ? 24 : 14) + "px", bottom: (C.wide ? 24 : 14) + "px", display: "flex", alignItems: "flex-start", gap: C.gap + "px" },
-            cfPadGrid: { display: "grid", gridTemplateColumns: "repeat(3," + (C.wide ? 52 : 46) + "px)", gridTemplateRows: "repeat(3," + (C.wide ? 52 : 46) + "px)", gap: C.gap + "px" },
+            cfPadWrap: { position: "absolute", left: (C.wide ? "var(--ktheme-font-size-xlarge, 24px)" : "var(--ktheme-font-size-medium, 14px)") + "", bottom: (C.wide ? "var(--ktheme-font-size-xlarge, 24px)" : "var(--ktheme-font-size-medium, 14px)") + "", display: "flex", alignItems: "flex-start", gap: C.gap + "px" },
+            cfPadGrid: { display: "grid", gridTemplateColumns: "repeat(3," + (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + ")", gridTemplateRows: "repeat(3," + (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + ")", gap: C.gap + "px" },
             cfPad: CPAD.map((p, i) => {
               if (!p.k) return { icon: "", label: "", down: () => {}, up: () => {}, style: { background: "transparent", pointerEvents: "none" } };
               const active = p.k === "cam" ? false : s.cHeld === p.k;
@@ -11154,26 +11136,26 @@
                 ariaLabel: p.k === "cam" ? (s.cCam === "ORBIT" ? "Orbit Camera" : "Mouse Camera") : p.k,
                 style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px",
                   cursor: "pointer", background: bg, color: this.ink(bg, [V.bg, V.onpri, V.ink]),
-                  opacity: .92, borderRadius: CPADR[i] || "0", font: "700 8px/1 " + t.dfont, letterSpacing: ".08em" } };
+                  opacity: .92, borderRadius: CPADR[i] || "0", font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".08em" } };
             }),
             cfFly: (() => {
-              const mk = (k, on, bg) => ({ width: (C.wide ? 60 : 52) + "px", height: (C.wide ? 44 : 46) + "px", display: "flex",
+              const mk = (k, on, bg) => ({ width: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", height: (C.wide ? "var(--ktheme-font-size-display, 32px)" : "var(--ktheme-font-size-display, 32px)") + "", display: "flex",
                 alignItems: "center", justifyContent: "center", cursor: "pointer", opacity: .92,
                 background: on ? V.pri : bg, color: this.ink(on ? V.pri : bg, [V.bg, V.onpri, V.ink]),
-                font: "700 12px/1 " + t.dfont, letterSpacing: ".14em" });
+                font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.dfont, letterSpacing: ".14em" });
               return { up: Object.assign(mk("up", s.cHeld === "up", V.sec), { borderRadius: "0 " + C.rad + "px 0 0" }),
                        dn: mk("dn", s.cHeld === "dn", V.sec),
                        run: mk("run", s.cRun, palLight ? V.sec : V.surf2),
-                       hide: Object.assign(mk("hide", false, V.sec2), { borderRadius: "0 0 " + C.rad + "px 0", font: "700 10px/1 " + t.dfont }) };
+                       hide: Object.assign(mk("hide", false, V.sec2), { borderRadius: "0 0 " + C.rad + "px 0", font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont }) };
             })(),
-            cfPadShow: { position: "absolute", left: (C.wide ? 24 : 14) + "px", bottom: (C.wide ? 24 : 14) + "px", display: "flex",
+            cfPadShow: { position: "absolute", left: (C.wide ? "var(--ktheme-font-size-xlarge, 24px)" : "var(--ktheme-font-size-medium, 14px)") + "", bottom: (C.wide ? "var(--ktheme-font-size-xlarge, 24px)" : "var(--ktheme-font-size-medium, 14px)") + "", display: "flex",
               alignItems: "center", height: "44px", padding: "0 14px", background: V.surf2, color: this.ink(V.surf2, [V.ink, V.bg]),
-              cursor: "pointer", borderLeft: "6px solid " + V.sec2, font: "700 11px/1 " + t.dfont, letterSpacing: ".16em" },
+              cursor: "pointer", borderLeft: "6px solid " + V.sec2, font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.dfont, letterSpacing: ".16em" },
             cfEditStrip: { position: "absolute", left: (C.rail + C.gap) + "px", right: C.gap + "px", bottom: (consoleScene ? C.foot + C.dock + C.gap * 3 : C.foot + C.gap * 2) + "px",
               zIndex: 7, display: "flex", alignItems: "center", gap: "12px", height: "44px", padding: "0 14px",
-              background: V.surf, color: V.ink2, font: "500 10.5px/1 " + t.font, letterSpacing: ".12em" },
+              background: V.surf, color: V.ink2, font: "500 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".12em" },
             cfEditDone: { marginLeft: "auto", height: "44px", display: "flex", alignItems: "center", padding: "5px 16px", background: V.pri, color: this.ink(V.pri, [V.bg, V.onpri, V.ink]),
-              font: "700 11px/1 " + t.dfont, letterSpacing: ".16em", cursor: "pointer" },
+              font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.dfont, letterSpacing: ".16em", cursor: "pointer" },
             cfScrim: { position: "absolute", inset: 0, background: "rgba(0,0,0,.66)", zIndex: 4 },
             holdStart: () => { this.clp = setTimeout(() => this.setState({ cEdit: true }), 480); },
             holdEnd: () => clearTimeout(this.clp),
@@ -11212,7 +11194,7 @@
             condList: [["normal", "NORMAL"], ["loading", "LOADING"], ["empty", "EMPTY"], ["error", "ERROR"]].map(([k, n]) => ({
               name: n, pick: () => this.set("cond", k), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.set("cond", k); } },
               style: { border: "1px solid " + (s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.18)"), color: s.cond === k ? "#6CFF9A" : "rgba(255,255,255,.6)",
-                borderRadius: "4px", padding: "6px 9px", font: "600 9.5px/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
+                borderRadius: "4px", padding: "6px 9px", font: "600 var(--ktheme-font-size-micro, 10px)/1 'JetBrains Mono',monospace", letterSpacing: ".12em", cursor: "pointer" } })),
             hudPanels, hudList, targetList,
             hudPickerOpen: s.hudPicker, targetPickerOpen: s.targetPicker,
             openHudPicker: () => this.setState({ hudPicker: true, targetPicker: false }),
@@ -11224,13 +11206,13 @@
             clearTarget: () => this.set("target", null),
             hudBtnStyle: { ...overlayBtn, position: "absolute", left: "14px", bottom: "14px", zIndex: 7 }, sheetStyle,
             hudCountStyle: { position: "absolute", top: "-6px", right: "-6px", minWidth: "18px", height: "18px", padding: "0 5px", borderRadius: "9px",
-              background: V.bdg, color: V.onbdg, font: "700 9.5px/18px " + t.font, textAlign: "center" },
+              background: V.bdg, color: V.onbdg, font: "700 var(--ktheme-font-size-micro, 10px)/1.4 " + t.font, textAlign: "center" },
             hudCount: hudPanels.length,
             targetName: tgt ? tgt.name : null, targetMeta: tgt ? tgt.meta : null,
             targetPlate: { position: "absolute", left: "50%", top: "26%", transform: "translate(-50%,-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", zIndex: 8 },
-            targetMetaStyle: { padding: "3px 7px", background: V.bg, border: "1px solid " + V.outv, font: "400 9.5px/1.3 " + t.font, color: V.ink2, letterSpacing: ".08em", cursor: "pointer", whiteSpace: "nowrap" },
+            targetMetaStyle: { padding: "3px 7px", background: V.bg, border: "1px solid " + V.outv, font: "400 var(--ktheme-font-size-micro, 10px)/1.3 " + t.font, color: V.ink2, letterSpacing: ".08em", cursor: "pointer", whiteSpace: "nowrap" },
             targetRing: { width: "54px", height: "54px", border: "2px solid " + V.pri, borderRadius: "50%", boxShadow: "0 0 0 1px rgba(0,0,0,.5)" },
-            targetLabel: { padding: "3px 8px", background: V.pri, color: V.onpri, font: "700 10px/1.4 " + t.font, letterSpacing: ".1em", whiteSpace: "nowrap" },
+            targetLabel: { padding: "3px 8px", background: V.pri, color: V.onpri, font: "700 var(--ktheme-font-size-micro, 10px)/1.4 " + t.font, letterSpacing: ".1em", whiteSpace: "nowrap" },
             clearTargetKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("target", null); } },
             closeHudPickerKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("hudPicker", false); } },
             closeTargetPickerKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("targetPicker", false); } },
@@ -11238,7 +11220,7 @@
             clock: "14:32",
             statusStyle: { flex: "none", position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between",
               padding: (d.notch === "island" ? "16px 26px 8px" : d.notch === "hole" ? "11px 20px 5px" : "9px 22px 4px"),
-              font: "600 11px/1 " + t.font, color: V.ink, opacity: .9, ...(isFloat ? { display: "none" } : null) },
+              font: "600 var(--ktheme-font-size-small, 12px)/1 " + t.font, color: V.ink, opacity: .9, ...(isFloat ? { display: "none" } : null) },
             islandStyle: d.notch === "island"
               ? { position: "absolute", left: "50%", top: "9px", transform: "translateX(-50%)", width: "104px", height: "26px", borderRadius: "14px", background: "#000" }
               : d.notch === "hole"
@@ -11295,7 +11277,7 @@
               label: n.label, icon: n.icon, pick: () => this.setState({ screen: n.id, navPeek: false }),
               style: { display: "flex", alignItems: "center", gap: "10px", minHeight: "44px", padding: "0 10px", cursor: "pointer",
                 borderRadius: V.rs, background: sel(n.id) ? V.pri : "transparent", color: sel(n.id) ? V.onpri : V.ink,
-                font: "600 11px/1 " + t.font, letterSpacing: ".12em" },
+                font: "600 var(--ktheme-font-size-small, 12px)/1 " + t.font, letterSpacing: ".12em" },
             })),
             // D221 (W12 piece 1): the 44% pane is persistent on split devices — it
             // shows on every screen except Login (no grid session yet). Screens
@@ -11322,10 +11304,10 @@
             hasRetroHeader: headLook === "stack" && isRetroOs,
             retroHeaderBoxStyle: { flex: "none", margin: "6px 8px 4px", background: V.surf, ...retroRaised },
             retroHeaderBarStyle: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "4px 6px 4px 10px", background: V.pri, color: V.onpri },
-            retroHeaderTitleStyle: { flex: 1, minWidth: 0, font: "700 15px/1.15 " + t.dfont, letterSpacing: V.tls, color: V.onpri, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+            retroHeaderTitleStyle: { flex: 1, minWidth: 0, font: "700 var(--ktheme-font-size-base, 15px)/1.15 " + t.dfont, letterSpacing: V.tls, color: V.onpri, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
             retroHeaderLinkStyle: { display: "flex", alignItems: "center", gap: "5px", height: "28px", padding: "0 8px", background: V.surf, ...retroRaised },
             retroHeaderBtnStyle: { width: "44px", height: "44px", minWidth: "44px", minHeight: "44px", borderRadius: "0px", background: V.surf, display: "flex", alignItems: "center", justifyContent: "center", color: V.ink, cursor: "pointer", ...retroRaised },
-            retroHeaderSubStyle: { padding: "5px 10px", font: "400 11px/1.35 " + t.font, color: V.ink2, background: V.surf2, borderTop: "1px solid " + V.outv },
+            retroHeaderSubStyle: { padding: "5px 10px", font: "400 var(--ktheme-font-size-small, 12px)/1.35 " + t.font, color: V.ink2, background: V.surf2, borderTop: "1px solid " + V.outv },
             isSweepHead: headLook === "sweep" && !isConsole,
             showLink: scr === "Chat",
             headerIcons: (scr === "Friends" ? [["user-plus", "ADD FRIEND"], ["search", "SEARCH"]]
@@ -11343,16 +11325,16 @@
               const on = s.rMode === k;
               return { label, pick: () => this.setState({ rMode: k, rOpen: null, rMenu: null }),
                 style: { display: "flex", alignItems: "center", minHeight: "44px", padding: "0 13px", cursor: "pointer",
-                  font: "600 10.5px/1 " + t.dfont, letterSpacing: ".14em", borderRadius: V.rs,
+                  font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.dfont, letterSpacing: ".14em", borderRadius: V.rs,
                   background: on ? V.pri : "transparent", color: on ? this.ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                   border: "1px solid " + (on ? V.pri : V.outv) } };
             }),
             rModeWrap: { flex: "none", display: "flex", alignItems: "center", gap: "6px", padding: bleed ? "10px 12px 10px" : "0 16px 10px" },
-            rCount: { marginLeft: "auto", font: "400 10px/1 " + t.font, color: V.ink2, letterSpacing: ".06em" },
+            rCount: { marginLeft: "auto", font: "400 var(--ktheme-font-size-micro, 10px)/1 " + t.font, color: V.ink2, letterSpacing: ".06em" },
             rCountText: rSrc.length + (objMode ? " objects" : " avatars") + " \u00b7 " + rSrc.filter(x => x[1] <= 20).length + " in chat range",
             rScope: { flex: "none", margin: bleed ? "0 0 " + C.gap + "px" : "0 16px 10px", position: "relative", height: "172px", overflow: "hidden",
               border: bleed ? "none" : "1px solid " + V.outv, borderRadius: bleed ? 0 : V.rp, background: V.surf },
-            rScopeNote: { position: "absolute", left: "10px", bottom: "8px", font: "400 9px/1 " + t.font,
+            rScopeNote: { position: "absolute", left: "10px", bottom: "8px", font: "400 var(--ktheme-font-size-micro, 10px)/1 " + t.font,
               letterSpacing: ".06em", color: V.ink2 },
             rScopeLabel: objMode ? "objects by distance" : "nearest " + rSrc[0][1] + "m \u00b7 " + bandName(rSrc[0][1]).toLowerCase(),
             isChat: scr === "Chat" && norm, isFriends: scr === "Friends" && norm, isRadar: scr === "Radar" && norm, isMap: scr === "Map" && norm,
@@ -11364,7 +11346,7 @@
               .map(name => ({ name, pick: () => this.notify(name + " — OPEN"), pickKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.notify(name + " — OPEN"); } } })),
             invFilter: s.invFilter, invFilterChange: (e) => this.set("invFilter", e.target.value),
             invFilterInputStyle: { flex: 1, minWidth: 0, border: "none", background: "transparent",
-              font: "400 12px/1 " + t.font, color: V.ink },
+              font: "400 var(--ktheme-font-size-small, 12px)/1 " + t.font, color: V.ink },
             invSelectMode: !!s.invSelectMode,
             invSelectedCount: (s.invSelected || []).length,
             hasInvSelected: (s.invSelected || []).length > 0,
@@ -11407,7 +11389,7 @@
             mapSearchInputStyle: {
               width: "100%", height: "44px", paddingLeft: "12px", paddingRight: "10px",
               borderRadius: V.rs, border: "1px solid " + V.outv, background: V.surf,
-              color: V.ink, font: "400 11.5px/1 " + t.font, boxShadow: "0 2px 8px rgba(0,0,0,0.25)"
+              color: V.ink, font: "400 var(--ktheme-font-size-small, 12px)/1 " + t.font, boxShadow: "0 2px 8px rgba(0,0,0,0.25)"
             },
             mapViewportStyle: {
               position: "absolute", inset: 0,
@@ -11435,13 +11417,13 @@
             // bottom where there are no labels to cover (regions=[] there).
             tileNoteStyle: { position: "absolute", left: "10px",
               ...(mapMini ? { bottom: "10px" } : { top: "64px" }),
-              font: "400 9.5px/1.35 " + t.font, color: V.ink2, background: V.surf,
+              font: "400 var(--ktheme-font-size-micro, 10px)/1.35 " + t.font, color: V.ink2, background: V.surf,
               border: "1px solid " + V.outv, padding: "4px 6px", maxWidth: "74%", zIndex: 10 },
             mapMini,
             mapMiniRows: paneMiniRows.map(([k, v]) => ({ k, v })),
             mapMiniWrap: { position: "absolute", left: "10px", top: "10px", display: "flex", flexDirection: "column", gap: "3px",
               background: V.surf, border: "1px solid " + V.outv, borderRadius: V.rs, padding: "8px 10px" },
-            mapMiniRowStyle: { display: "flex", gap: "12px", font: "400 10px/1.4 " + t.font, color: V.ink2 },
+            mapMiniRowStyle: { display: "flex", gap: "12px", font: "400 var(--ktheme-font-size-micro, 10px)/1.4 " + t.font, color: V.ink2 },
             mapMiniKeyStyle: { width: "62px", flex: "none", letterSpacing: ".16em", color: V.pri },
             // 3D View is immersive: there is no header to hang a tab strip under, so its
             // CAM/GFX sub-views switch from a pill inside the scene, right above the
@@ -11449,7 +11431,7 @@
             worldSubs: (CSUB["3D View"] || []).map(([label]) => ({ label,
               pick: () => this.setSub("3D View", label),
               style: { padding: "6px 12px", borderRadius: V.rs, cursor: "pointer",
-                font: "700 9.5px/1 " + t.font, letterSpacing: ".18em",
+                font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".18em",
                 background: curSub === label ? V.pri : "rgba(0,0,0,.42)",
                 color: curSub === label ? V.onpri : V.ink,
                 border: "1px solid " + (curSub === label ? V.pri : V.outv) } })),
@@ -11464,19 +11446,19 @@
               pick: () => { const n = opts[(opts.indexOf(s.prefs[key]) + 1) % opts.length]; this.setPref(key, n); this.notify(label + " — " + n); },
               style: { padding: "6px 10px", borderRadius: V.rs, cursor: "pointer", display: "flex", flexDirection: "column",
                 alignItems: "center", gap: "3px", background: "rgba(0,0,0,.42)", border: "1px solid " + V.outv },
-              labelStyle: { font: "600 8px/1 " + t.font, letterSpacing: ".18em", color: V.ink2 },
-              valueStyle: { font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.pri } })),
+              labelStyle: { font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".18em", color: V.ink2 },
+              valueStyle: { font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".08em", color: V.pri } })),
             gfxShadows: [{ label: "SHADOWS", value: s.toggles.shadows ? (teleAdv ? "ON" : "Enabled") : (teleAdv ? "OFF" : "Disabled"), pick: () => this.toggleSetting("shadows") },
               { label: "BATTERY", value: s.toggles.battery ? (teleAdv ? "SAVER" : "Saver Mode") : (teleAdv ? "FULL" : "Full Power"), pick: () => this.toggleSetting("battery") }]
               .map(x => ({ ...x,
                 style: { padding: "6px 10px", borderRadius: V.rs, cursor: "pointer", display: "flex", flexDirection: "column",
                   alignItems: "center", gap: "3px", background: "rgba(0,0,0,.42)", border: "1px solid " + V.outv },
-                labelStyle: { font: "600 8px/1 " + t.font, letterSpacing: ".18em", color: V.ink2 },
-                valueStyle: { font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.pri } })),
+                labelStyle: { font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".18em", color: V.ink2 },
+                valueStyle: { font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".08em", color: V.pri } })),
             camPresets: ["FRONT", "ORBIT", "MOUSELOOK"].map(label => ({ label,
               pick: () => { this.set("camPreset", label); this.notify("Camera — " + label); },
               style: { padding: "6px 10px", borderRadius: V.rs, cursor: "pointer",
-                font: "600 10px/1 " + t.font, letterSpacing: ".14em",
+                font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".14em",
                 background: (s.camPreset || "ORBIT") === label ? V.priC : V.surf,
                 color: (s.camPreset || "ORBIT") === label ? V.onpriC : V.ink2,
                 border: "1px solid " + ((s.camPreset || "ORBIT") === label ? V.pri : V.outv) } })),
@@ -11503,8 +11485,8 @@
               label: x.label, pick: () => this.setLoginMode(x.mode),
               pickKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setLoginMode(x.mode); } },
               style: x.mode === s.loginMode
-                ? { flex: 1, textAlign: "center", padding: "8px 0", background: V.priC, color: V.onpriC, borderBottom: "2px solid " + V.pri, font: "600 11.5px/1 " + t.font, letterSpacing: ".18em", cursor: "pointer" }
-                : { flex: 1, textAlign: "center", padding: "8px 0", color: V.ink2, font: "600 11.5px/1 " + t.font, letterSpacing: ".18em", cursor: "pointer" },
+                ? { flex: 1, textAlign: "center", padding: "8px 0", background: V.priC, color: V.onpriC, borderBottom: "2px solid " + V.pri, font: "600 var(--ktheme-font-size-small, 12px)/1 " + t.font, letterSpacing: ".18em", cursor: "pointer" }
+                : { flex: 1, textAlign: "center", padding: "8px 0", color: V.ink2, font: "600 var(--ktheme-font-size-small, 12px)/1 " + t.font, letterSpacing: ".18em", cursor: "pointer" },
             })),
             loginIsGrid: s.loginMode === "grid",
             // Second Life's own grids (Agni/Aditi) plus a few well-known OpenSim
@@ -11516,17 +11498,17 @@
               label: g.label, pick: () => this.setLoginGrid(g.key),
               pickKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setLoginGrid(g.key); } },
               style: { flex: "1 1 80px", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "7px 4px", border: "1px solid " + (s.loginGrid === g.key ? V.pri : V.outv), borderRadius: V.rs,
-                font: "600 10px/1 " + t.font, letterSpacing: ".04em", color: s.loginGrid === g.key ? V.onpriC : V.ink2, background: s.loginGrid === g.key ? V.priC : "transparent", cursor: "pointer" },
+                font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".04em", color: s.loginGrid === g.key ? V.onpriC : V.ink2, background: s.loginGrid === g.key ? V.priC : "transparent", cursor: "pointer" },
             })).concat([{
               label: "+ CUSTOM", pick: () => this.openAddGrid(),
               pickKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openAddGrid(); } },
               style: { flex: "1 1 80px", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "7px 4px", border: "1px dashed " + V.outv, borderRadius: V.rs,
-                font: "600 10px/1 " + t.font, letterSpacing: ".04em", color: V.ink2, background: "transparent", cursor: "pointer" },
+                font: "600 var(--ktheme-font-size-micro, 10px)/1 " + t.font, letterSpacing: ".04em", color: V.ink2, background: "transparent", cursor: "pointer" },
             }]),
             addGrid: s.addGrid,
             addGridNameVal: s.addGridName, addGridNamePick: (e) => this.set("addGridName", e.target.value),
             addGridHostVal: s.addGridHost, addGridHostPick: (e) => this.set("addGridHost", e.target.value),
-            addGridInputStyle: { minHeight: "44px", height: "44px", width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.bg, font: "400 12px/1 " + t.font, color: V.ink, marginTop: "4px" },
+            addGridInputStyle: { minHeight: "44px", height: "44px", width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", padding: "0 10px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.bg, font: "400 var(--ktheme-font-size-small, 12px)/1 " + t.font, color: V.ink, marginTop: "4px" },
             saveCustomGrid: () => this.saveCustomGrid(), cancelAddGrid: () => this.cancelAddGrid(),
             saveCustomGridKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.saveCustomGrid(); } },
             cancelAddGridKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.cancelAddGrid(); } },
@@ -11538,7 +11520,7 @@
             loginBtnPick: () => this.connectLogin(),
             loginBtnKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.connectLogin(); } },
             loginBtnStyle: { marginTop: "10px", height: "44px", borderRadius: V.rs, background: V.pri, color: V.onpri, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-              font: "700 12px/1 " + t.font, letterSpacing: ".22em", cursor: "pointer", opacity: s.loginBusy ? .7 : 1 },
+              font: "700 var(--ktheme-font-size-small, 12px)/1 " + t.font, letterSpacing: ".22em", cursor: "pointer", opacity: s.loginBusy ? .7 : 1 },
             loginError: s.loginError, loginShowHint: !s.loginError,
             loginSettingsPick: () => this.set("screen", "Settings"),
             loginSettingsKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set("screen", "Settings"); } },
@@ -11599,7 +11581,7 @@
                   borderRadius: V.rs,
                   background: V.surf2 || V.bg,
                   color: V.ink,
-                  font: "500 12px/1.2 " + t.font,
+                  font: "500 var(--ktheme-font-size-small, 12px)/1.2 " + t.font,
                   cursor: "pointer",
                 },
               })),
@@ -11609,7 +11591,7 @@
             offlineStopped: s.offlineRunning === false,
             offlineUserFullName: ((s.offlineUser && s.offlineUser.firstName) || "Jane") + " " + ((s.offlineUser && s.offlineUser.lastName) || "Doe"),
             offlineStatusText: s.offlineRunning !== false ? "ONLINE · 127.0.0.1:9000" : "OFFLINE · Server stopped",
-            offlineStatusStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10.5px/1 " + t.font, background: s.offlineRunning !== false ? V.priC : (V.err || "#FF6C6C"), color: s.offlineRunning !== false ? (V.onpriC || "#FFFFFF") : (V.onerr || "#FFFFFF") },
+            offlineStatusStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.font, background: s.offlineRunning !== false ? V.priC : (V.err || "#FF6C6C"), color: s.offlineRunning !== false ? (V.onpriC || "#FFFFFF") : (V.onerr || "#FFFFFF") },
             toggleOfflineGrid: () => {
               const next = !s.offlineRunning;
               this.setState({ offlineRunning: next });
@@ -11664,7 +11646,7 @@
             consoleTotalCount: (s.consoleLogs || []).length,
             consoleWarnCount: (s.consoleLogs || []).filter(e => e.level === "WARN").length,
             consoleErrorCount: (s.consoleLogs || []).filter(e => e.level === "ERROR" || e.level === "FATAL").length,
-            consoleErrorBadgeStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 10px/1 " + t.font, background: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? (V.err || "#CF6679") : "var(--surf2,#1B2A2D)", color: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? (V.onerr || "#FFFFFF") : "var(--ink2,#A7C8BC)" },
+            consoleErrorBadgeStyle: { padding: "4px 8px", borderRadius: V.rs, font: "700 var(--ktheme-font-size-micro, 10px)/1 " + t.font, background: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? (V.err || "#CF6679") : "var(--surf2,#1B2A2D)", color: (s.consoleLogs || []).some(e => e.level === "ERROR" || e.level === "FATAL") ? (V.onerr || "#FFFFFF") : "var(--ink2,#A7C8BC)" },
             consoleQuery: s.consoleQuery || "",
             onConsoleQueryChange: (e) => this.setState({ consoleQuery: e.target.value }),
             consoleLogs: (s.consoleLogs || []).filter(entry => {
@@ -11678,7 +11660,7 @@
               if (entry.level === "INFO") col = V.pri;
               if (entry.level === "WARN") col = V.warn || "#FFB020";
               if (entry.level === "ERROR" || entry.level === "FATAL") col = V.err || "#CF6679";
-              return { ...entry, style: "font:400 11px/1.5 " + t.font + ";color:" + col + ";display:flex;flex-wrap:wrap;gap:8px;padding:2px 0;border-bottom:1px solid " + V.surf2 };
+              return { ...entry, style: "font:400 var(--ktheme-font-size-small, 12px)/var(--ktheme-line-height, 1.5) " + t.font + ";color:" + col + ";display:flex;flex-wrap:wrap;gap:8px;padding:2px 0;border-bottom:1px solid " + V.surf2 };
             }),
             clearConsoleLogs: () => { this.setState({ consoleLogs: [] }); this.notify("Grid Console Logs Cleared."); },
       clearConsoleLogsKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ consoleLogs: [] }); this.notify("Grid Console Logs Cleared."); } },

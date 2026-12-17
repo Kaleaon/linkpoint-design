@@ -506,6 +506,9 @@ async function runTestSuite() {
     // Verify docs/index.html loads shared theme modules before support.js and removes inline duplicates
     const palettesScriptIdx = indexHtml.indexOf('src="./shared/palettes.js"');
     const lookScriptIdx = indexHtml.indexOf('src="./shared/look.js"');
+    const typographyScriptIdx = indexHtml.indexOf(
+      'src="./shared/typography.js"'
+    );
     const supportScriptIdx = indexHtml.indexOf('src="./support.js"');
     assert(
       palettesScriptIdx !== -1,
@@ -513,10 +516,23 @@ async function runTestSuite() {
     );
     assert(lookScriptIdx !== -1, "docs/index.html must load ./shared/look.js");
     assert(
+      typographyScriptIdx !== -1,
+      "docs/index.html must load ./shared/typography.js"
+    );
+    assert(
       supportScriptIdx !== -1 &&
         palettesScriptIdx < supportScriptIdx &&
-        lookScriptIdx < supportScriptIdx,
+        lookScriptIdx < supportScriptIdx &&
+        typographyScriptIdx < supportScriptIdx,
       "docs/index.html must load shared theme modules before ./support.js"
+    );
+    assert(
+      indexHtml.includes("globalThis.LinkpointTypography"),
+      "docs/index.html must consume shared LinkpointTypography from docs/shared/typography.js"
+    );
+    assert(
+      !indexHtml.includes("const typeScale = isLargeType"),
+      "docs/index.html must not define inline typeScale (use docs/shared/typography.js)"
     );
     assert(
       !indexHtml.includes("const PALETTES = {"),
@@ -535,8 +551,8 @@ async function runTestSuite() {
     const retroSurfaceChecks = [
       [
         "BottomTabs",
-        indexHtml.includes("const retroTabKey = isRetroOs") &&
-          indexHtml.includes("const retroTabOn ="),
+        indexHtml.includes("bottomTabBarStyle(V, LK, s.layout)") &&
+          indexHtml.includes("bottomTabItemStyle(V, LK,"),
       ],
       [
         "Header",
@@ -608,6 +624,8 @@ async function runTestSuite() {
       "screen-catalog.json",
       "screen-catalog.schema.json",
       "navigation-taxonomy.v1.json",
+      "icon-registry.v1.json",
+      "skin-contracts.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)
@@ -680,6 +698,19 @@ async function runTestSuite() {
         );
       }
     }
+
+    // Verify shared typography scale and React re-export
+    const sharedTypography = await import(
+      toFileUrl("docs/shared/typography.js")
+    );
+    const computeThemeModule = await import(
+      toFileUrl("docs/react/src/theme/computeTheme.js")
+    );
+    assert.strictEqual(
+      sharedTypography.TYPOGRAPHY_SCALES,
+      computeThemeModule.TYPOGRAPHY_SCALES,
+      "React computeTheme.js must re-export canonical TYPOGRAPHY_SCALES from docs/shared/typography.js"
+    );
 
     // Verify shared look helpers and React re-exports
     const sharedLook = await import(toFileUrl("docs/shared/look.js"));
@@ -892,6 +923,98 @@ async function runTestSuite() {
     );
   } catch (err) {
     fail("Live HTTP Server Test", err);
+  }
+
+  // -------------------------------------------------------------
+  // TEST 9: VANILLA LARGE-TYPE TYPOGRAPHY AUDIT
+  // -------------------------------------------------------------
+  try {
+    const indexHtml = fs.readFileSync(
+      path.join(cwd, "docs/index.html"),
+      "utf8"
+    );
+
+    // Ensure [data-large-type="true"] animation suppression remains intact
+    assert(
+      /\[data-large-type="true"\]\s+\.skeleton-shimmer\s*\{[^}]*animation:\s*none\s*!important/.test(
+        indexHtml
+      ),
+      'docs/index.html must preserve [data-large-type="true"] .skeleton-shimmer animation suppression'
+    );
+
+    // Block any [data-large-type="true"] CSS block with !important on font-size or line-height
+    const largeTypeRuleRegex = /\[data-large-type="true"\][^{]*\{[^}]*\}/g;
+    const importantFontViolations = [];
+    for (const match of indexHtml.matchAll(largeTypeRuleRegex)) {
+      const ruleBlock = match[0];
+      if (/(?:font-size|line-height)\s*:[^;]*!important/i.test(ruleBlock)) {
+        importantFontViolations.push(ruleBlock.slice(0, 120));
+      }
+    }
+    assert.strictEqual(
+      importantFontViolations.length,
+      0,
+      `docs/index.html must not contain [data-large-type="true"] !important font-size/line-height overrides: ${importantFontViolations.join(
+        " | "
+      )}`
+    );
+
+    // Scan docs/index.html for hardcoded pixel font or font-size declarations outside token fallbacks
+    const stripTokenFallbacks = (s) =>
+      s
+        .replace(/var\(--ktheme-font-size-[a-zA-Z0-9_-]+,\s*[^)]+\)/g, "")
+        .replace(/var\(--ktheme-line-height,\s*[^)]+\)/g, "");
+
+    const lines = indexHtml.split("\n");
+    const fontViolations = [];
+    for (let i = 0; i < lines.length; i++) {
+      const cleaned = stripTokenFallbacks(lines[i]);
+      const nextCleaned = stripTokenFallbacks(lines[i + 1] || "");
+
+      const fsMatch = cleaned.match(/(?:font-size|fontSize)\s*:\s*([^;},\n]+)/i);
+      if (
+        fsMatch &&
+        (/\d+(?:\.\d+)?px/.test(fsMatch[1]) || /\+\s*["']px/.test(fsMatch[1]))
+      ) {
+        fontViolations.push(`docs/index.html:${i + 1} (${lines[i].trim()})`);
+        continue;
+      }
+
+      if (/font-size="\d/i.test(cleaned)) {
+        fontViolations.push(`docs/index.html:${i + 1} (${lines[i].trim()})`);
+        continue;
+      }
+
+      const fMatch = cleaned.match(/(?<![-\w])font\s*:\s*([^;}\n]+)/i);
+      if (fMatch) {
+        const val = fMatch[1].split(/,\s*[a-zA-Z_$][\w$]*\s*:/)[0];
+        if (/\d+(?:\.\d+)?px/.test(val) || /\+\s*["']px/.test(val)) {
+          fontViolations.push(
+            `docs/index.html:${i + 1} (${lines[i].trim().slice(0, 100)})`
+          );
+        } else if (/^\s*$/.test(val) && /\d+(?:\.\d+)?px/.test(nextCleaned)) {
+          const nextTrimmed = (lines[i + 1] || "").trim();
+          fontViolations.push(
+            `docs/index.html:${i + 1} (${lines[i].trim()} ${nextTrimmed})`
+          );
+        }
+      }
+    }
+
+    assert.strictEqual(
+      fontViolations.length,
+      0,
+      `Hardcoded pixel font declarations found in docs/index.html (${fontViolations.length}): ${fontViolations
+        .slice(0, 10)
+        .join("; ")}`
+    );
+
+    pass(
+      "Vanilla Large-Type Typography Audit",
+      "Zero hardcoded pixel font declarations and zero [data-large-type] !important font-size/line-height overrides in docs/index.html"
+    );
+  } catch (err) {
+    fail("Vanilla Large-Type Typography Audit", err);
   }
 
   // -------------------------------------------------------------
