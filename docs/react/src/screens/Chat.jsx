@@ -1056,7 +1056,8 @@ export default function Chat() {
                               justifyContent: "center",
                               padding: `calc(${pad} * 0.25)`,
                               borderRadius: "50%",
-                              background: "rgba(34, 197, 94, 0.15)",
+                              background:
+                                "color-mix(in srgb, var(--ktheme-ok, #22c55e) 15%, transparent)",
                             }}
                           >
                             <Icon name="mic" size={12} />

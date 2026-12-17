@@ -42,7 +42,7 @@ export default function WornHudPanel({
   const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
-    dfont: "var(--ktheme-dfont, monospace)",
+    dfont: "var(--ktheme-display-font, monospace)",
   };
 
   const attachedHuds = huds.filter((h) => !detachedIds[h.id]);

@@ -50,13 +50,13 @@ export class GlobalErrorBoundary extends Component {
               height: "62px",
               flex: "none",
               borderRadius: "12px",
-              border: "1px solid var(--err, #FF6C6C)",
+              border: "1px solid var(--ktheme-err, #FF6C6C)",
               background:
-                "color-mix(in srgb, var(--err, #FF6C6C) 10%, transparent)",
+                "color-mix(in srgb, var(--ktheme-err, #FF6C6C) 10%, transparent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "var(--err, #FF6C6C)",
+              color: "var(--ktheme-err, #FF6C6C)",
             }}
           >
             <Icon name="alert-triangle" size={28} />
@@ -70,7 +70,7 @@ export class GlobalErrorBoundary extends Component {
                 family: "sans-serif",
               }),
               letterSpacing: ".1em",
-              color: "var(--err, #FF6C6C)",
+              color: "var(--ktheme-err, #FF6C6C)",
             }}
           >
             SCREEN EXECUTION EXCEPTION
@@ -88,7 +88,7 @@ export class GlobalErrorBoundary extends Component {
               // bgs (7/37 below 4.5). V.ink2 arrives as a prop from
               // ScreenBody (the boundary is a class, no hooks); fallback
               // is the default palette's ink2.
-              color: this.props.ink2 || "var(--ink2, #A7C8BC)",
+              color: this.props.ink2 || "var(--ktheme-ink2, #A7C8BC)",
             }}
           >
             {this.state.error?.message ||
@@ -109,8 +109,8 @@ export class GlobalErrorBoundary extends Component {
               alignItems: "center",
               justifyContent: "center",
               borderRadius: "8px",
-              background: "var(--err, #FF6C6C)",
-              color: "var(--onerr, #FFFFFF)",
+              background: "var(--ktheme-err, #FF6C6C)",
+              color: "var(--ktheme-onerr, #FFFFFF)",
               ...createTypographyStyle({
                 weight: "700",
                 size: "var(--ktheme-font-size-micro, 10px)",

@@ -117,7 +117,7 @@ export default function GridConsole() {
       primary: false,
       activeStyle: {
         background: V.warn,
-        color: V.onwarn || "var(--onwarn, #1F1F1F)",
+        color: V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
         borderColor: V.warn,
       },
     },
@@ -128,7 +128,7 @@ export default function GridConsole() {
       primary: false,
       activeStyle: {
         background: V.err,
-        color: V.onerr || "var(--onerr, #fff)",
+        color: V.onerr || "var(--ktheme-onerr, #fff)",
         borderColor: V.err,
       },
     },

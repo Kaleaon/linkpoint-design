@@ -373,7 +373,7 @@ export default function Profile() {
                     borderRadius: "0px",
                     background: "transparent",
                     color: item.danger
-                      ? "var(--ktheme-err, var(--err))"
+                      ? "var(--ktheme-err)"
                       : "var(--ktheme-ink)",
                     display: "flex",
                     alignItems: "center",
