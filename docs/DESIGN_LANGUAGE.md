@@ -10235,3 +10235,64 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.96 IK constraint arbitration
+(D804)
+
+Source: mirror cycle 672 — Android
+PR #1105 IK-constraint arbitration,
+mirrored iOS d59e5828, macOS 4c371cf7
+and Linux b3743625; Android 5-contract
+spec and Windows T465-T474 queued
+app-side. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Kinematics lens
+applied (skill: kinematics-dynamics —
+joint limits and chain behaviour are
+solver contracts; its Jacobian and
+dynamics machinery set aside).
+
+- **Per joint, then sequence.** Each
+  joint arbitrates its own claims;
+  higher priority wins that joint and
+  equal priority falls to sequence
+  order, so identical inputs settle
+  identically every frame.
+- **Ease times clamped weight.** A
+  constraint's pull is its ease
+  multiplied by the track weight
+  clamped to its valid range;
+  non-finite weights never reach the
+  joint.
+- **Leftover capped once.** Equal-
+  priority claims cap the leftover by
+  the largest single claim (max), not
+  their sum — the same leftover is
+  never subtracted twice.
+- **Chain-min.** A chain's effective
+  weight is the minimum across its
+  joints; no joint outruns its
+  parent's grant, and claims do not
+  leak across windows.
+- **Defects, not patterns.** Equal-
+  priority double-subtraction,
+  cross-window claim leakage, a
+  non-finite track weight passing
+  into the pose, and a chain
+  outrunning its weakest joint are
+  defects. (Withdrawn R8/minify
+  contracts are not mirrored.)
+
+App follow-up recorded for the mirror
+loop: verify shipped shells arbitrate
+per joint with sequence tie-break,
+apply ease to a clamped finite track
+weight, cap equal-priority leftover
+by max not sum, and take chain-min
+across joints with no cross-window
+leakage; re-queue drift. Status at
+D804: iOS, macOS and Linux landed,
+Android/Windows spec-only — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

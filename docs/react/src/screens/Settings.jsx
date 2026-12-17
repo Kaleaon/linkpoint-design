@@ -1000,8 +1000,9 @@ export default function Settings() {
         };
 
   // D802 (mirror 671): cue-volume readout \u2014 same copy as vanilla.
-  const cvMode = (state.cueVolume || {}).mode || "tab";
-        const CV_COPY = {
+  // (D804: renamed from cvMode/CV_COPY, which collided with D716 cap-verdict.)
+  const cueMode = (state.cueVolume || {}).mode || "tab";
+        const CUEV_COPY = {
           tab: ["A TAB TAP SOUNDS ONCE, A CODE CHANGE NEVER",
             "One deliberate tab tap earns exactly one cue, claimed once however many handlers see it; a tab change applied by code \u2014 restored navigation, a deep link, a sync update \u2014 switches silently, because the feedback belongs to the person's trigger, not to the state change itself."],
           sites: ["EVERY CUE SITE IS NAMED, THE FRAME LOOP IS NOT ONE",
@@ -1012,6 +1013,21 @@ export default function Settings() {
             "While a volume slider is being dragged its ticks stay silent \u2014 no cue per step \u2014 and releasing it plays a single preview at the committed level; restoring a saved level on launch previews nothing, because nobody just acted."],
           defects: ["CUE VOLUME & COMMIT \u00b7 DEFECTS NAMED",
             "Drag-tick cue spam, zero volume silently becoming mute, a programmatic tab or filter change sounding as if the user acted, a preview on restore, and a frame loop cueing per frame are defects."],
+        };
+
+  // D804 (mirror 672): IK-arbitration readout \u2014 same copy as vanilla.
+  const ikMode = (state.ikArbitration || {}).mode || "priority";
+        const IK_COPY = {
+          priority: ["PRIORITY DECIDES PER JOINT, SEQUENCE BREAKS THE TIE",
+            "Each joint arbitrates its own IK claims: the higher-priority constraint wins that joint, and equal priority falls to sequence order, so the same pose inputs settle the same way every frame instead of flickering between claimants."],
+          ease: ["THE EASE MULTIPLIES A CLAMPED TRACK WEIGHT",
+            "A constraint's pull is its ease multiplied by the track weight clamped to its valid range; an out-of-range or non-finite weight is clamped or rejected before it can reach the joint, never passed through to bend the pose by NaN."],
+          leftover: ["EQUAL PRIORITY CAPS THE LEFTOVER ONCE, BY MAX NOT SUM",
+            "When equal-priority constraints share a joint, the leftover they may claim is capped by the largest single claim, not the sum of them \u2014 the same leftover is never subtracted twice just because two constraints asked for it."],
+          chain: ["THE CHAIN MOVES AT ITS WEAKEST JOINT",
+            "A chain's effective weight is the minimum across its joints, so one lightly-weighted joint limits the whole chain honestly; no downstream joint outruns the claim its parent actually granted, and claims never leak across windows."],
+          defects: ["IK ARBITRATION \u00b7 DEFECTS NAMED",
+            "Equal-priority double-subtraction of the leftover, a claim leaking from one window into another, a non-finite track weight passing into the pose, and a chain outrunning its weakest joint are defects."],
         };
 
   const actBtn = (primary = false) => ({
@@ -4366,9 +4382,9 @@ export default function Settings() {
           </div>
           {/* D802: cue-volume readout, cyclable states. */}
           <div
-            data-cue-volume={cvMode}
+            data-cue-volume={cueMode}
             role="region"
-            aria-label={"Cue volume and commit state: " + CV_COPY[cvMode][0] + ". " + CV_COPY[cvMode][1]}
+            aria-label={"Cue volume and commit state: " + CUEV_COPY[cueMode][0] + ". " + CUEV_COPY[cueMode][1]}
             style={{
               display: "flex", flexDirection: "column", gap: "8px",
               border: "1px solid " + V.outv, borderRadius: V.rs,
@@ -4376,10 +4392,10 @@ export default function Settings() {
             }}
           >
             <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
-              {CV_COPY[cvMode][0]}
+              {CUEV_COPY[cueMode][0]}
             </div>
             <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
-              {CV_COPY[cvMode][1]}
+              {CUEV_COPY[cueMode][1]}
             </div>
             <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
               Feedback follows the finished gesture, not every tick.
@@ -4389,6 +4405,42 @@ export default function Settings() {
               data-cue-volume-cycle="true"
               aria-label="Show next cue volume and commit state"
               onClick={() => actions.cycleCueVolume()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D804: IK-arbitration readout, cyclable states. */}
+          <div
+            data-ik-arbitration={ikMode}
+            role="region"
+            aria-label={"IK constraint arbitration state: " + IK_COPY[ikMode][0] + ". " + IK_COPY[ikMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {IK_COPY[ikMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {IK_COPY[ikMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One joint, one winner; the chain keeps the minimum.
+            </div>
+            <button
+              type="button"
+              data-ik-arbitration-cycle="true"
+              aria-label="Show next IK constraint arbitration state"
+              onClick={() => actions.cycleIkArbitration()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

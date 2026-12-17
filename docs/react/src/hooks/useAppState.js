@@ -882,6 +882,14 @@ export function useAppState() {
   // D802: cue-volume sample (mirror 671).
   // tab / sites / zero / commit / defects.
   const [cueVolume, setCueVolume] = useState({ mode: "tab" });
+  // D804: IK-arbitration sample (mirror 672).
+  // priority / ease / leftover / chain / defects.
+  const [ikArbitration, setIkArbitration] = useState({ mode: "priority" });
+  const cycleIkArbitration = useCallback(() => {
+    setIkArbitration((f) => ({ mode:
+      f.mode === "priority" ? "ease" : f.mode === "ease" ? "leftover"
+      : f.mode === "leftover" ? "chain" : f.mode === "chain" ? "defects" : "priority" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4944,6 +4952,7 @@ export function useAppState() {
       snoozeCues,
       cueLifecycle,
       cueVolume,
+      ikArbitration,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5282,6 +5291,7 @@ export function useAppState() {
       cycleSnoozeCues,
       cycleCueLifecycle,
       cycleCueVolume,
+      cycleIkArbitration,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
