@@ -9150,3 +9150,77 @@ landed, Android/Windows spec-only
 in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+
+### C.81 Locale decimal & exactly-once
+teardown — parse as shown (D774)
+
+Source: mirror cycle 657 — Linux
+landed locale-aware decimal parsing
+(grouping separators are not
+stripped; malformed input gets a
+typed verdict), macOS a lifecycle
+latch making teardown/failure
+exactly-once, iOS explicit base
+session parameters per window;
+Android's concurrency contract
+(PR #1001 burst tip) and Windows'
+sync-snapshot work were spec-side.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Form-validation discipline applied
+(skill: form-validation — the error
+belongs to its field, aria-invalid
+with a described-by plain reason,
+never a silent coercion; its React
+Hook Form/Zod machinery set aside).
+
+- **Parse as shown.** A numeric
+  field accepts the decimal mark
+  of the locale it displays; the
+  typed text stays put while
+  editing and is never rewritten
+  into another locale's spelling.
+- **Grouping is not stripped.** A
+  grouping separator is validated
+  in place or refused. Deleting it
+  and guessing can change a value
+  by a thousand where 1.234 and
+  1,234 swap meanings.
+- **Typed, field-owned verdicts.**
+  Malformed, incomplete and
+  out-of-range are distinct, shown
+  beside the owning field with
+  aria-invalid and a plain
+  described-by reason; the last
+  valid value is not overwritten
+  by a guess.
+- **Exactly once, own episode.**
+  Teardown and its failure notice
+  latch once per window, session
+  parameters arrive explicitly,
+  and stale recovery cannot drain
+  a new episode's queues.
+- **Defects, not patterns.**
+  Stripped grouping, parse/display
+  locale mismatch, a bare invalid
+  flag with no typed reason, and
+  teardown or stale recovery
+  firing twice or into the wrong
+  episode are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+parse numbers in the displayed
+locale without stripping grouping,
+type their malformed verdicts at
+the field, and latch teardown
+exactly once per episode;
+re-queue drift.
+Status at D774: Linux/mac/iOS
+landed, Android/Windows spec-only
+— adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

@@ -2228,6 +2228,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-retry-budget-cycle="true" onClick="{{ c.retryBudget.cycle }}" onKeyDown="{{ c.retryBudget.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next retry budget state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D774: locale-decimal readout (mirror 657) -->
+                  <sc-if value="{{ c.localeDecimal }}" hint-placeholder-val="{{ false }}">
+                    <div data-locale-decimal="{{ c.localeDecimal.mode }}" role="region" aria-label="{{ c.localeDecimal.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.localeDecimal.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.localeDecimal.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.localeDecimal.note }}</div>
+                      <div data-locale-decimal-cycle="true" onClick="{{ c.localeDecimal.cycle }}" onKeyDown="{{ c.localeDecimal.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next locale decimal state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -5914,6 +5923,9 @@ class Component extends DCLogic {
     // D772: retry-budget sample (mirror 656).
     // Modes: budget / retained / passive / generation / defects.
     retryBudget: { mode: "budget" },
+    // D774: locale-decimal sample (mirror 657).
+    // Modes: locale / grouping / typed / once / defects.
+    localeDecimal: { mode: "locale" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9267,6 +9279,7 @@ class Component extends DCLogic {
         { icon: "refresh-ccw", title: "Reconnect re-arm gate", right: "pref gates timer", body: "Auto-reconnect gates the timer, never the truth: FAILED stays visible with the preference off, backoff saturates at its cap past attempt 32, and one failure mints exactly one retry.", rearmGate: true },
         { icon: "history", title: "Exhausted surface & episode retry", right: "where user stands", body: "Spent retries render exhausted on the surface actually shown, a deferred retry stays bound to its episode and window, and refusals are typed with the outcome retained for late windows.", exhaustedSurface: true },
         { icon: "gauge", title: "Retry budget & passive notice", right: "three, counted", body: "Retryable refusals spend a three-attempt budget the user can watch count down, accepted and terminal resolutions close the episode, and a passive notice never steals focus.", retryBudget: true },
+        { icon: "languages", title: "Locale decimal & exactly-once teardown", right: "parse as shown", body: "Numeric fields parse in the locale they display, grouping is never silently stripped, a bad number gets a typed field-owned verdict, and teardown fires exactly once.", localeDecimal: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -10808,6 +10821,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Count the attempts where the user can see them; keep their hands where they left them.",
           aria: "Retry budget state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D774 (mirror 657): locale-decimal wiring.
+      localeDecimal: !c.localeDecimal ? null : (() => {
+        const mode = (s.localeDecimal || {}).mode || "locale";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ localeDecimal: { mode:
+          mode === "locale" ? "grouping" : mode === "grouping" ? "typed"
+          : mode === "typed" ? "once" : mode === "once" ? "defects" : "locale" } });
+        const COPY = {
+          locale: ["NUMBERS PARSE IN THE LOCALE ON SCREEN",
+            "The decimal mark the field shows is the mark it accepts: in a comma-decimal locale 1,5 is one and a half, the typed text stays put while editing, and nothing is silently rewritten into another locale's spelling."],
+          grouping: ["GROUPING IS NEVER SILENTLY STRIPPED",
+            "A grouping separator is validated where it stands or refused \u2014 never deleted and guessed at, because 1.234 and 1,234 swap meanings across locales and a stripped separator can change the value by a thousand."],
+          typed: ["A BAD NUMBER GETS A TYPED, FIELD-OWNED VERDICT",
+            "Malformed, incomplete and out-of-range are distinct verdicts shown beside the field that owns them, with aria-invalid and a described-by reason in plain words; the last valid value is never overwritten by a guess."],
+          once: ["TEARDOWN AND RECOVERY FIRE EXACTLY ONCE",
+            "Session teardown and its failure notice latch once per window, session parameters arrive explicitly rather than from shared state, and stale recovery from an old episode cannot drain the new episode's queues."],
+          defects: ["LOCALE DECIMAL \u00b7 FOUR DEFECTS NAMED",
+            "Stripping grouping separators, parsing with one locale while displaying another, a bare invalid flag with no typed reason, and a teardown or stale recovery firing twice \u2014 or into the wrong episode \u2014 are defects, not tolerance."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Read the number the way its owner wrote it; refuse it where they can fix it.",
+          aria: "Locale decimal state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

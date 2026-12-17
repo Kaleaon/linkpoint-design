@@ -767,6 +767,14 @@ export function useAppState() {
       rb.mode === "budget" ? "retained" : rb.mode === "retained" ? "passive"
       : rb.mode === "passive" ? "generation" : rb.mode === "generation" ? "defects" : "budget" }));
   }, []);
+  // D774: locale-decimal sample (mirror 657).
+  // locale / grouping / typed / once / defects.
+  const [localeDecimal, setLocaleDecimal] = useState({ mode: "locale" });
+  const cycleLocaleDecimal = useCallback(() => {
+    setLocaleDecimal((ld) => ({ mode:
+      ld.mode === "locale" ? "grouping" : ld.mode === "grouping" ? "typed"
+      : ld.mode === "typed" ? "once" : ld.mode === "once" ? "defects" : "locale" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4809,6 +4817,7 @@ export function useAppState() {
       rearmGate,
       exhaustedSurface,
       retryBudget,
+      localeDecimal,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5132,6 +5141,7 @@ export function useAppState() {
       cycleRearmGate,
       cycleExhaustedSurface,
       cycleRetryBudget,
+      cycleLocaleDecimal,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

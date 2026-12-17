@@ -789,6 +789,21 @@ export default function Settings() {
             "An unbounded refusal re-issue loop, a remaining count the user cannot see, a passive notice that steals focus, and a superseded loop clobbering its successor \u2014 or a platform-gated import breaking a sibling target \u2014 are defects, not resilience."],
         };
 
+  // D774 (mirror 657): locale-decimal readout — same copy as vanilla.
+  const ldMode = (state.localeDecimal || {}).mode || "locale";
+        const LD_COPY = {
+          locale: ["NUMBERS PARSE IN THE LOCALE ON SCREEN",
+            "The decimal mark the field shows is the mark it accepts: in a comma-decimal locale 1,5 is one and a half, the typed text stays put while editing, and nothing is silently rewritten into another locale's spelling."],
+          grouping: ["GROUPING IS NEVER SILENTLY STRIPPED",
+            "A grouping separator is validated where it stands or refused \u2014 never deleted and guessed at, because 1.234 and 1,234 swap meanings across locales and a stripped separator can change the value by a thousand."],
+          typed: ["A BAD NUMBER GETS A TYPED, FIELD-OWNED VERDICT",
+            "Malformed, incomplete and out-of-range are distinct verdicts shown beside the field that owns them, with aria-invalid and a described-by reason in plain words; the last valid value is never overwritten by a guess."],
+          once: ["TEARDOWN AND RECOVERY FIRE EXACTLY ONCE",
+            "Session teardown and its failure notice latch once per window, session parameters arrive explicitly rather than from shared state, and stale recovery from an old episode cannot drain the new episode's queues."],
+          defects: ["LOCALE DECIMAL \u00b7 FOUR DEFECTS NAMED",
+            "Stripping grouping separators, parsing with one locale while displaying another, a bare invalid flag with no typed reason, and a teardown or stale recovery firing twice \u2014 or into the wrong episode \u2014 are defects, not tolerance."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -3556,6 +3571,54 @@ export default function Settings() {
               data-retry-budget-cycle="true"
               aria-label="Show next retry budget state"
               onClick={() => actions.cycleRetryBudget()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D774: locale-decimal readout, cyclable states. */}
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              LOCALE DECIMAL READOUT
+            </div>
+          </div>
+          <div
+            data-locale-decimal={ldMode}
+            role="region"
+            aria-label={"Locale decimal state: " + LD_COPY[ldMode][0] + ". " + LD_COPY[ldMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LD_COPY[ldMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LD_COPY[ldMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Read the number the way its owner wrote it; refuse it where they can fix it.
+            </div>
+            <button
+              type="button"
+              data-locale-decimal-cycle="true"
+              aria-label="Show next locale decimal state"
+              onClick={() => actions.cycleLocaleDecimal()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
