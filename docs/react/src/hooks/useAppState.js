@@ -871,6 +871,14 @@ export function useAppState() {
       f.mode === "snooze" ? "unread" : f.mode === "unread" ? "sites"
       : f.mode === "sites" ? "titles" : f.mode === "titles" ? "defects" : "snooze" }));
   }, []);
+  // D800: cue-lifecycle sample (mirror 670).
+  // drawer / origin / expiry / persist / defects.
+  const [cueLifecycle, setCueLifecycle] = useState({ mode: "drawer" });
+  const cycleCueLifecycle = useCallback(() => {
+    setCueLifecycle((f) => ({ mode:
+      f.mode === "drawer" ? "origin" : f.mode === "origin" ? "expiry"
+      : f.mode === "expiry" ? "persist" : f.mode === "persist" ? "defects" : "drawer" }));
+  }, []);
   // D673: unified-HUD sample (mirror 595 / Android PR #842).
   // native = 1m = viewport height, authored seat/scale, no
   // auto-fit; offscreen = seat kept, recover by pan/edit/scale;
@@ -4926,6 +4934,7 @@ export function useAppState() {
       uiCues,
       cueConsumer,
       snoozeCues,
+      cueLifecycle,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5262,6 +5271,7 @@ export function useAppState() {
       cycleUiCues,
       cycleCueConsumer,
       cycleSnoozeCues,
+      cycleCueLifecycle,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

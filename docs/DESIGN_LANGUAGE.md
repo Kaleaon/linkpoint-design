@@ -10110,3 +10110,69 @@ Android/Windows spec-only — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.94 Cue and snooze lifecycle
+(D800)
+
+Source: mirror cycle 670 — iOS
+drawer-close cue sites exactly-once
+(4320ec23), macOS bell/selection/tab
+origin-aware cues (e4c4af98), Linux
+group-snooze lifecycle expiry, menu
+and atomic persist (63254014),
+Android sweep slice 3 and Windows
+T435-T444 specced app-side. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Deduplication discipline
+applied (skill: deduplication — one
+canonical claim per event identity,
+duplicates recognised rather than
+re-run; its multi-source aggregation
+machinery set aside).
+
+- **Drawer close claims once.** Every
+  close path — tap outside, back,
+  swipe, dismissal after a pick —
+  claims the same single close event;
+  a second close signal for the same
+  drawer is a duplicate, not a new
+  action, and sounds nothing.
+- **Cues are origin-aware.** Bell,
+  selection and tab cues sound only
+  for a person's tap or keypress; a
+  programmatic change (restored state,
+  sync update, code-applied filter)
+  changes the screen silently.
+- **Expiry wakes on schedule.** A
+  snooze that reaches its end time
+  expires even with no arrival: the
+  wake persists, the menu shows the
+  group awake, and the next arrival
+  alerts normally.
+- **Persist is atomic.** Setting,
+  extending or clearing a snooze
+  writes the whole record in one
+  atomic persist — old or new, never
+  a torn mix — and the menu reflects
+  what actually saved.
+- **Defects, not patterns.** A drawer
+  close cueing twice, a programmatic
+  change sounding as if the user
+  acted, an expired snooze that never
+  persists or wakes, and a non-atomic
+  snooze write are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells claim
+drawer close once on every path, keep
+programmatic changes silent, expire
+snoozes on schedule with the wake
+persisted and shown, and persist
+snooze changes atomically; re-queue
+drift. Status at D800: iOS, macOS and
+Linux landed, Android/Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

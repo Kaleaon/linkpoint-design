@@ -984,6 +984,21 @@ export default function Settings() {
             "A platform gate hiding neutral snooze code, a drawer close cue doubling with a panel cue, unread counted retroactively on unsnooze, a cue site firing twice for one action, and an unlocalised sound title are defects."],
         };
 
+  // D800 (mirror 670): cue-lifecycle readout \u2014 same copy as vanilla.
+  const clMode = (state.cueLifecycle || {}).mode || "drawer";
+        const CL_COPY = {
+          drawer: ["DRAWER CLOSE SOUNDS ONCE, WHICHEVER WAY IT CLOSES",
+            "Every drawer-close path \u2014 tap outside, back, swipe, dismissal after a pick \u2014 claims the same single close event, so the cue plays exactly once and a second close signal for the same drawer is recognised as a duplicate, not a new action."],
+          origin: ["ONLY A PERSON'S ACTION EARNS A CUE",
+            "Bell, selection and tab cues are origin-aware: a tap or keypress by the user may sound, but a programmatic change \u2014 restored state, a sync update, a filter applied by code \u2014 changes the screen silently, because nobody acted."],
+          expiry: ["AN EXPIRED SNOOZE WAKES, PERSISTS AND SHOWS IT",
+            "When a group snooze reaches its end time it expires on schedule even if no message arrives: the wake is persisted, the menu shows the group awake again, and the next arrival alerts normally instead of being silenced by a stale timer."],
+          persist: ["SNOOZE CHANGES SAVE ATOMICALLY, ALL OR NOTHING",
+            "Setting, extending or clearing a snooze writes the whole record in one atomic persist; a crash or failed write leaves either the old snooze or the new one, never a half-saved mix, and the menu reflects what actually saved."],
+          defects: ["CUE & SNOOZE LIFECYCLE \u00b7 DEFECTS NAMED",
+            "A drawer close cueing twice, a programmatic bell, selection or tab change sounding as if the user acted, an expired snooze that never persists or wakes, and a non-atomic snooze write that can leave a torn record are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4287,6 +4302,42 @@ export default function Settings() {
               data-snooze-cues-cycle="true"
               aria-label="Show next snooze and cue sites state"
               onClick={() => actions.cycleSnoozeCues()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D800: cue-lifecycle readout, cyclable states. */}
+          <div
+            data-cue-lifecycle={clMode}
+            role="region"
+            aria-label={"Cue and snooze lifecycle state: " + CL_COPY[clMode][0] + ". " + CL_COPY[clMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CL_COPY[clMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CL_COPY[clMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One close, one cue; expiry wakes and saves clean.
+            </div>
+            <button
+              type="button"
+              data-cue-lifecycle-cycle="true"
+              aria-label="Show next cue and snooze lifecycle state"
+              onClick={() => actions.cycleCueLifecycle()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
