@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import FormField from "./FormField.jsx";
 import FormInput from "./FormInput.jsx";
+import FormSelect from "./FormSelect.jsx";
 import FormSwitch from "./FormSwitch.jsx";
 
 describe("Linkpoint React FormField & Controls", () => {
@@ -76,5 +77,32 @@ describe("Linkpoint React FormField & Controls", () => {
     expect(desc.style.color).toBe("rgb(167, 200, 188)");
     expect(errorMsg.style.color).toBe("rgb(207, 102, 121)");
     expect(switchEl.style.backgroundColor).toBe("rgb(31, 102, 64)");
+  });
+
+  it("binds FormSelect to FormFieldContext label, description, error state, and tokens", () => {
+    render(
+      <FormField
+        label="GRID SELECTOR"
+        description="Choose a Second Life or OpenSim grid"
+        error="Selection required"
+      >
+        <FormSelect aria-label="Grid selector" defaultValue="agni">
+          <option value="agni">Agni (Main)</option>
+          <option value="aditi">Aditi (Beta)</option>
+        </FormSelect>
+      </FormField>
+    );
+
+    const label = screen.getByText("GRID SELECTOR");
+    const select = screen.getByRole("combobox", { name: "Grid selector" });
+    const desc = screen.getByText("Choose a Second Life or OpenSim grid");
+    const err = screen.getByText("> Selection required");
+
+    expect(select.id).toBe(label.getAttribute("for"));
+    expect(select.getAttribute("aria-invalid")).toBe("true");
+    expect(select.getAttribute("aria-errormessage")).toBe(err.id);
+    expect(select.getAttribute("aria-describedby")).toContain(desc.id);
+    expect(select.getAttribute("aria-describedby")).toContain(err.id);
+    expect(select.getAttribute("data-form-select")).toBe("true");
   });
 });

@@ -1,7 +1,14 @@
 import { resolveLayout, Z_INDEX, ELEVATION } from "./layouts.js";
 import { resolvePalette } from "./palettes.js";
 import { DEVICES, STATES } from "./constants.js";
-import { lum, pickInk, ratio } from "./color.js";
+import { ensureHuePreservingContrast, lum, pickInk, ratio } from "./color.js";
+import { resolveCustomThemeColors } from "./customTheme.js";
+import {
+  TYPOGRAPHY_SCALES,
+  buildTypographyCssVars,
+} from "../../../shared/typography.js";
+
+export { TYPOGRAPHY_SCALES };
 
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
@@ -22,51 +29,27 @@ function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   };
 }
 
-export const TYPOGRAPHY_SCALES = {
-  default: {
-    micro: "10px",
-    small: "12px",
-    body: "13px",
-    medium: "14px",
-    base: "15px",
-    large: "18px",
-    xlarge: "24px",
-    h1: "28px",
-    display: "32px",
-    lineHeight: "1.5",
-  },
-  large: {
-    micro: "14px",
-    small: "15px",
-    body: "18px",
-    medium: "18px",
-    base: "18px",
-    large: "22px",
-    xlarge: "28px",
-    h1: "32px",
-    display: "36px",
-    lineHeight: "1.6",
-  },
-};
-
-export function buildTypographyTokens(fontFamilyValue, largeType = false) {
+export function buildTypographyTokens(
+  fontFamilyValue,
+  largeType = false,
+  displayFontFamilyValue,
+  monoFontFamilyValue
+) {
   const scale = largeType ? TYPOGRAPHY_SCALES.large : TYPOGRAPHY_SCALES.default;
   const resolvedFamily = fontFamilyValue || '"JetBrains Mono", monospace';
-  const cssVars = {
-    "--ktheme-font-family": resolvedFamily,
-    "--ktheme-font-size-micro": scale.micro,
-    "--ktheme-font-size-small": scale.small,
-    "--ktheme-font-size-body": scale.body,
-    "--ktheme-font-size-medium": scale.medium,
-    "--ktheme-font-size-base": scale.base,
-    "--ktheme-font-size-large": scale.large,
-    "--ktheme-font-size-xlarge": scale.xlarge,
-    "--ktheme-font-size-h1": scale.h1,
-    "--ktheme-font-size-display": scale.display,
-    "--ktheme-line-height": scale.lineHeight,
-  };
+  const resolvedDisplayFamily = displayFontFamilyValue || resolvedFamily;
+  const resolvedMonoFamily =
+    monoFontFamilyValue || '"JetBrains Mono", monospace';
+  const cssVars = buildTypographyCssVars(
+    resolvedFamily,
+    largeType,
+    resolvedDisplayFamily,
+    resolvedMonoFamily
+  );
   return {
     fontFamily: `var(--ktheme-font-family, ${resolvedFamily})`,
+    displayFontFamily: `var(--ktheme-display-font, ${resolvedDisplayFamily})`,
+    monoFontFamily: `var(--ktheme-mono-font, ${resolvedMonoFamily})`,
     fontSizeMicro: `var(--ktheme-font-size-micro, ${scale.micro})`,
     fontSizeSmall: `var(--ktheme-font-size-small, ${scale.small})`,
     fontSizeBody: `var(--ktheme-font-size-body, ${scale.body})`,
@@ -97,12 +80,13 @@ export function computeThemeTokens(state) {
   const L = resolveLayout(state.layout);
   const base = resolvePalette(state.palette);
   const isLargeType = Boolean(state?.toggles?.largeType);
-  const P = state.customTheme?.active
+  const isCustomThemeActive = Boolean(state.customTheme?.active);
+  const P = isCustomThemeActive
     ? {
         ...base,
         name: state.customTheme.name,
         note: "A custom, shareable colour theme.",
-        c: { ...base.c, ...state.customTheme.colors },
+        c: resolveCustomThemeColors(state.customTheme.colors, base.c),
       }
     : base;
   const spatialTokens = {
@@ -126,8 +110,10 @@ export function computeThemeTokens(state) {
     v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
   };
   const typography = buildTypographyTokens(
-    t.font || t.dfont || '"JetBrains Mono", monospace',
-    isLargeType
+    t.font || '"JetBrains Mono", monospace',
+    isLargeType,
+    t.dfont || t.font || '"JetBrains Mono", monospace',
+    t.mfont || '"JetBrains Mono", monospace'
   );
   t.typography = typography;
   const V = t.v;
@@ -173,8 +159,8 @@ export function computeThemeTokens(state) {
     return pickAcrossSurfaces(validSurfaces, candidates);
   };
 
+  const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
   if (isLargeType) {
-    const primarySurfaces = [V.bg, V.surf, V.surf2].filter(Boolean);
     const highContrastCandidates = [V.ink, "#FFFFFF", "#000000"].filter(
       Boolean
     );
@@ -190,18 +176,7 @@ export function computeThemeTokens(state) {
       4.5,
       [V.ink, "#FFFFFF", "#000000"].filter(Boolean)
     );
-    V.sec = ensureContrastAcrossSurfaces(
-      primarySurfaces,
-      V.sec,
-      4.5,
-      [V.sec, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
-    );
-    V.sec2 = ensureContrastAcrossSurfaces(
-      primarySurfaces,
-      V.sec2,
-      4.5,
-      [V.sec2, V.ink, "#FFFFFF", "#000000"].filter(Boolean)
-    );
+    V.sec2 = ensureHuePreservingContrast(V.sec2, primarySurfaces, 4.5);
     const borderSurfaces = [V.bg, V.surf].filter(Boolean);
     const borderCandidates = [V.ink2, V.ink, "#FFFFFF", "#000000"].filter(
       Boolean
@@ -223,9 +198,11 @@ export function computeThemeTokens(state) {
   } else {
     V.ink = ensureTextContrast(V.bg, V.ink);
     V.ink2 = ensureTextContrast(V.bg, V.ink2);
-    V.sec = ensureTextContrast(V.bg, V.sec);
-    V.sec2 = ensureTextContrast(V.bg, V.sec2);
+    V.sec2 = ensureHuePreservingContrast(V.sec2, [V.bg, V.surf], 4.5);
   }
+  // Keep V.sec as the authored secondary container fill; derive V.secText for
+  // foreground text/icon sites using hue-preserving luminance adjustment.
+  V.secText = ensureHuePreservingContrast(V.sec, primarySurfaces, 4.5);
   V.onpri = ensureTextContrast(V.pri, V.onpri);
   V.onsec = ensureTextContrast(V.sec, V.onsec);
   V.onpriC = ensureTextContrast(V.priC || V.surf, V.onpriC);
@@ -295,6 +272,68 @@ export function computeThemeTokens(state) {
   );
 
   const pairs = [priVsBg, surfVsText, outlineVsSurf];
+  let customPairs = {};
+  if (isCustomThemeActive) {
+    const surfContainerLowVsText = auditPair(
+      "surfaceContainerLow vs text",
+      "surfaceContainerLow",
+      "text",
+      V.surfaceContainerLow || surfColor,
+      textColor,
+      4.5
+    );
+    const surfContainerVsText = auditPair(
+      "surfaceContainer vs text",
+      "surfaceContainer",
+      "text",
+      V.surfaceContainer || surfColor,
+      textColor,
+      4.5
+    );
+    const surfContainerVsMutedText = auditPair(
+      "surfaceContainer vs muted text",
+      "surfaceContainer",
+      "mutedText",
+      V.surfaceContainer || surfColor,
+      V.ink2 || textColor,
+      4.5
+    );
+    const surfContainerHighVsText = auditPair(
+      "surfaceContainerHigh vs text",
+      "surfaceContainerHigh",
+      "text",
+      V.surfaceContainerHigh || V.surf2 || surfColor,
+      textColor,
+      4.5
+    );
+    const priContainerVsOnPriContainer = auditPair(
+      "primaryContainer vs onPrimaryContainer",
+      "primaryContainer",
+      "onPrimaryContainer",
+      V.priC || surfColor,
+      V.onpriC || textColor,
+      4.5
+    );
+    pairs.push(
+      surfContainerLowVsText,
+      surfContainerVsText,
+      surfContainerVsMutedText,
+      surfContainerHighVsText,
+      priContainerVsOnPriContainer
+    );
+    customPairs = {
+      "surfaceContainerLow vs text": surfContainerLowVsText,
+      "surfaceContainer vs text": surfContainerVsText,
+      "surfaceContainer vs muted text": surfContainerVsMutedText,
+      "surfaceContainerHigh vs text": surfContainerHighVsText,
+      "primaryContainer vs onPrimaryContainer": priContainerVsOnPriContainer,
+      surfaceContainerLowVsText: surfContainerLowVsText,
+      surfaceContainerVsText: surfContainerVsText,
+      surfaceContainerVsMutedText: surfContainerVsMutedText,
+      surfaceContainerHighVsText: surfContainerHighVsText,
+      primaryContainerVsOnPrimaryContainer: priContainerVsOnPriContainer,
+    };
+  }
   const violations = pairs.filter((p) => !p.pass);
   const contrastAudit = {
     pairs,
@@ -313,6 +352,7 @@ export function computeThemeTokens(state) {
     primaryVsBackground: priVsBg,
     surfaceVsText: surfVsText,
     outlineVsSurface: outlineVsSurf,
+    ...customPairs,
   };
 
   return {

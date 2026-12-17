@@ -1,0 +1,324 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical skin-control and AGSL shader contracts schema (v1)",
+  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "metadata",
+    "shaders",
+    "navChrome",
+    "chromeEnums",
+    "surfaceTreatments",
+    "accessibilityGuardrails"
+  ],
+  "$defs": {
+    "scalarUniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "unit",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "default": { "type": "number" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "vec2Uniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "glslType", "unit", "min", "default", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float2" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "default": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "colorUniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "colorRole",
+        "alphaMin",
+        "alphaMax",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float4" },
+        "colorRole": { "type": "string", "minLength": 1 },
+        "alphaMin": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alphaMax": { "type": "number", "minimum": 0, "maximum": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "shaderContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceSymbol",
+        "sourceFile",
+        "minApiLevel",
+        "fallbackMinApiLevel",
+        "fallbackStrategy",
+        "defaultCornerRadiusDp",
+        "uniforms",
+        "derivedBounds"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+        "sourceSymbol": { "type": "string", "minLength": 1 },
+        "sourceFile": { "type": "string", "minLength": 1 },
+        "minApiLevel": { "type": "integer", "minimum": 33 },
+        "fallbackMinApiLevel": {
+          "type": "integer",
+          "minimum": 26,
+          "maximum": 32
+        },
+        "fallbackStrategy": { "type": "string", "minLength": 1 },
+        "defaultCornerRadiusDp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "uniforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/scalarUniform" },
+              { "$ref": "#/$defs/vec2Uniform" },
+              { "$ref": "#/$defs/colorUniform" }
+            ]
+          }
+        },
+        "derivedBounds": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["number", "string", "boolean"]
+          }
+        }
+      }
+    },
+    "chromeEnumEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "version", "references"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "layoutSchema",
+            "webLookHelpers",
+            "androidShaders",
+            "androidLookResolver",
+            "androidSkinControls"
+          ],
+          "properties": {
+            "layoutSchema": { "type": "string", "minLength": 1 },
+            "webLookHelpers": { "type": "string", "minLength": 1 },
+            "androidShaders": { "type": "string", "minLength": 1 },
+            "androidLookResolver": { "type": "string", "minLength": 1 },
+            "androidSkinControls": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "shaders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["REFRACTIVE_GLASS_AGSL", "FRUTIGER_AERO_GLOSS_AGSL"],
+      "properties": {
+        "REFRACTIVE_GLASS_AGSL": { "$ref": "#/$defs/shaderContract" },
+        "FRUTIGER_AERO_GLOSS_AGSL": { "$ref": "#/$defs/shaderContract" }
+      }
+    },
+    "navChrome": {
+      "type": "array",
+      "minItems": 21,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "surfaceTreatment",
+          "webCardLook",
+          "requiresExplicitControlBranch",
+          "description"
+        ],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "surfaceTreatment": {
+            "type": "string",
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED"]
+          },
+          "webCardLook": {
+            "type": "string",
+            "enum": [
+              "bevel",
+              "box",
+              "cap",
+              "chamfer",
+              "flat",
+              "frosted",
+              "gloss",
+              "quiet",
+              "rule",
+              "soft",
+              "tonal"
+            ]
+          },
+          "requiresExplicitControlBranch": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "chromeEnums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["SliderTrackStyle", "LoginHeaderStyle", "PreviewCardChrome"],
+      "properties": {
+        "SliderTrackStyle": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "LoginHeaderStyle": {
+          "type": "array",
+          "minItems": 18,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "PreviewCardChrome": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        }
+      }
+    },
+    "surfaceTreatments": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "webCardLooks", "shaderId", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED"]
+          },
+          "webCardLooks": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "bevel",
+                "box",
+                "cap",
+                "chamfer",
+                "flat",
+                "frosted",
+                "gloss",
+                "quiet",
+                "rule",
+                "soft",
+                "tonal"
+              ]
+            }
+          },
+          "shaderId": {
+            "type": ["string", "null"],
+            "enum": ["REFRACTIVE_GLASS_AGSL", "FRUTIGER_AERO_GLOSS_AGSL", null]
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "accessibilityGuardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minTouchTargetDp",
+        "minChromeContrastRatio",
+        "minTextContrastRatio",
+        "requiredSemantics"
+      ],
+      "properties": {
+        "minTouchTargetDp": { "type": "integer", "minimum": 48 },
+        "minChromeContrastRatio": { "type": "number", "minimum": 3.0 },
+        "minTextContrastRatio": { "type": "number", "minimum": 4.5 },
+        "requiredSemantics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

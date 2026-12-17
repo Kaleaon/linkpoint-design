@@ -1,9 +1,11 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useContext } from "react";
 import { useApp } from "../context/AppContext.jsx";
+import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import { REGIONS, REGION_META, checkRegionHealth } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import FormInput from "../components/FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -12,6 +14,12 @@ import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
 
 export default function Map() {
   const { state, actions } = useApp();
+  const tokensCtx = useContext(ThemeTokensContext);
+  const themeCtx = useContext(ThemeContext);
+  const ctx = tokensCtx || themeCtx;
+  const V = ctx?.V || { rs: "var(--ktheme-rs, 4px)" };
+  const LK = ctx?.LK || { gap: "var(--ktheme-gap, 8px)" };
+  const pad = ctx?.pad || "var(--ktheme-pad, 12px)";
   const [tileOk, setTileOk] = useState(true);
 
   // Viewport scale (zoom) and offset (pan)
@@ -211,8 +219,8 @@ export default function Map() {
     flex: "0 0 auto",
     flexShrink: 0,
     display: "flex",
-    gap: "8px",
-    padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
+    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+    padding: `${pad} ${pad} calc(${pad} + env(safe-area-inset-bottom, 0px))`,
   };
 
   return (
@@ -263,7 +271,7 @@ export default function Map() {
             >
               <Icon name="search" size={14} />
             </div>
-            <input
+            <FormInput
               type="text"
               value={query}
               onChange={(e) => {
@@ -279,7 +287,7 @@ export default function Map() {
                 height: "44px",
                 paddingLeft: "30px",
                 paddingRight: query ? "28px" : "10px",
-                borderRadius: "var(--ktheme-rs)",
+                borderRadius: V.rs,
                 border: "1px solid var(--ktheme-outv)",
                 background: "var(--ktheme-surf)",
                 color: "var(--ktheme-ink)",
@@ -305,7 +313,7 @@ export default function Map() {
                   color: "var(--ktheme-ink2)",
                   display: "flex",
                   alignItems: "center",
-                  padding: "2px",
+                  padding: `calc(${pad} * 0.25)`,
                 }}
                 role="button"
                 aria-label="Clear search"
@@ -337,7 +345,7 @@ export default function Map() {
                   key={idx}
                   onClick={() => handleSelectSuggestion(sug)}
                   style={{
-                    padding: "8px 10px",
+                    padding: `calc(${pad} * 0.65) ${pad}`,
                     borderBottom:
                       idx < suggestions.length - 1
                         ? "1px solid var(--ktheme-outv)"
@@ -345,7 +353,7 @@ export default function Map() {
                     cursor: "pointer",
                     display: "flex",
                     flexDirection: "column",
-                    gap: "2px",
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                   }}
                 >
                   <span
@@ -433,7 +441,7 @@ export default function Map() {
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "flex-end",
-                    padding: "8px",
+                    padding: `calc(${pad} * 0.65)`,
                     background: isSelected
                       ? "rgba(212,175,55,0.15)"
                       : "var(--ktheme-surf2)",
@@ -452,7 +460,7 @@ export default function Map() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      gap: "6px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
                     <span
@@ -534,7 +542,7 @@ export default function Map() {
               width: "14px",
               height: "14px",
               margin: "-7px 0 0 -7px",
-              borderRadius: "7px",
+              borderRadius: V.rs,
               background: "var(--ktheme-pri)",
               border: "2px solid var(--ktheme-bg)",
               boxShadow: "0 0 8px var(--ktheme-pri)",
@@ -556,7 +564,7 @@ export default function Map() {
               zIndex: 10,
               display: "flex",
               flexDirection: "column",
-              gap: "3px",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
             }}
           >
             {[
@@ -569,7 +577,7 @@ export default function Map() {
                 key={k}
                 style={{
                   display: "flex",
-                  gap: "12px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-micro, 10px)",
@@ -605,7 +613,7 @@ export default function Map() {
             zIndex: 10,
             display: "flex",
             flexDirection: "column",
-            gap: "6px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
           <ActionButton
@@ -692,7 +700,7 @@ export default function Map() {
           style={{
             flexShrink: 0,
             height: "46px",
-            gap: "8px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-small, 12px)",

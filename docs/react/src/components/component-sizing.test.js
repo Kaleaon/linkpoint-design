@@ -167,19 +167,40 @@ test("Header SweepHead action buttons maintain 24px minimum target dimensions", 
   );
   expect(sweepSection).not.toMatch(/width:\s*"26px",\s*height:\s*"18px"/);
 
-  // Both headerIcons buttons and the Theme Studio button bind width/height/minWidth/minHeight to targetMin with flex centering
+  // SweepHead delegates action buttons to HeaderActionSlots with targetMin and variant="sweep"
+  expect(sweepSection).toMatch(
+    /<HeaderActionSlots[\s\S]*?targetMin=\{targetMin\}[\s\S]*?variant="sweep"/
+  );
+
+  // HeaderActionSlots enforces flex centering and targetMin dimensions for sweep icon buttons
+  const actionSlotsStart = fileContent.indexOf("function HeaderActionSlots");
+  const defaultExportStart = fileContent.indexOf(
+    "export default function Header"
+  );
+  expect(actionSlotsStart).toBeGreaterThan(-1);
+  expect(defaultExportStart).toBeGreaterThan(actionSlotsStart);
+  const actionSlotsSection = fileContent.slice(
+    actionSlotsStart,
+    defaultExportStart
+  );
+
+  const sweepStyleStart = actionSlotsSection.indexOf("if (isSweep)");
+  expect(sweepStyleStart).toBeGreaterThan(-1);
+  const sweepStyleBlock = actionSlotsSection.slice(
+    sweepStyleStart,
+    sweepStyleStart + 450
+  );
+  expect(sweepStyleBlock).toMatch(/display:\s*"flex"/);
+  expect(sweepStyleBlock).toMatch(/alignItems:\s*"center"/);
+  expect(sweepStyleBlock).toMatch(/justifyContent:\s*"center"/);
+  expect(sweepStyleBlock).toMatch(/minWidth:\s*targetMin/);
+  expect(sweepStyleBlock).toMatch(/minHeight:\s*targetMin/);
+  expect(sweepStyleBlock).toMatch(/width:\s*targetMin/);
+  expect(sweepStyleBlock).toMatch(/height:\s*targetMin/);
+
   const interactiveButtons =
-    sweepSection.match(/<KInteractive[\s\S]*?<\/KInteractive>/g) || [];
+    actionSlotsSection.match(/<KInteractive[\s\S]*?<\/KInteractive>/g) || [];
   expect(interactiveButtons.length).toBeGreaterThanOrEqual(2);
-  for (const btn of interactiveButtons) {
-    expect(btn).toMatch(/display:\s*"flex"/);
-    expect(btn).toMatch(/alignItems:\s*"center"/);
-    expect(btn).toMatch(/justifyContent:\s*"center"/);
-    expect(btn).toMatch(/minWidth:\s*targetMin/);
-    expect(btn).toMatch(/minHeight:\s*targetMin/);
-    expect(btn).toMatch(/width:\s*targetMin/);
-    expect(btn).toMatch(/height:\s*targetMin/);
-  }
 });
 
 test("Chat LandmarkCard and LureCard actions use ActionButton with 24px minimum height", () => {

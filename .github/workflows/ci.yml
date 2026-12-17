@@ -34,7 +34,12 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: docs/react/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            docs/react/package-lock.json
+
+      - name: Install Root Dependencies
+        run: npm ci
 
       - name: Install Pre-commit
         run: pip install pre-commit check-jsonschema
@@ -59,6 +64,15 @@ jobs:
           npm run check:catalog
           npm run test:catalog
 
+      - name: Run Android Token Exporter Unit & Schema Tests
+        run: npm run test:android-tokens
+
+      - name: Export & Validate Android Schema v4 Token Bundle
+        run: |
+          check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v4.json
+          node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
+          check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v4.json /tmp/canonical-tokens.json
+
       - name: Build React Application
         run: npm run build
 
@@ -66,9 +80,10 @@ jobs:
         run: npm run test:layouts
 
       - name: Run Layout Design & Accessibility Audit
-        run: node tools/validate-layouts.mjs --report-only --no-color --json-out layout-audit-report.json
+        run: node tools/validate-layouts.mjs --no-color --json-out layout-audit-report.json
 
       - name: Upload Layout Audit Report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: layout-audit-report

@@ -10,7 +10,7 @@ import ActionButton from "../components/ActionButton.jsx";
 
 export default function Cache() {
   const { state, actions } = useApp();
-  const { V, t, LK } = useTheme();
+  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
 
   const rows = cacheRows(state.cacheCleared);
   const totalUsed = cacheUsed(state.cacheCleared);
@@ -33,7 +33,7 @@ export default function Cache() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "12px",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
         <div
@@ -41,11 +41,17 @@ export default function Cache() {
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "space-between",
-            gap: "12px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
             <div
               style={{
                 width: "40px",
@@ -120,7 +126,13 @@ export default function Cache() {
         </div>
 
         {/* Capacity Meter Bar — Discrete Segmented Chunky Ticks */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
           <div
             style={{
               display: "flex",
@@ -167,7 +179,7 @@ export default function Cache() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "10px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 flexWrap: "wrap",
               }}
             >
@@ -175,7 +187,7 @@ export default function Cache() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "10px",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   minWidth: 0,
                   flex: 1,
                 }}
@@ -243,7 +255,7 @@ export default function Cache() {
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "8px",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       marginTop: "4px",
                     }}
                   >

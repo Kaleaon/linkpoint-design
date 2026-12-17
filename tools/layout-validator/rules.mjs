@@ -100,7 +100,9 @@ function normalizeFontStack(font) {
     .toLowerCase();
 }
 
-function hasHardcodedColor(obj, pathPrefix = "") {
+const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+
+export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
   if (obj === null || obj === undefined) return findings;
   if (typeof obj === "string") {
@@ -117,6 +119,7 @@ function hasHardcodedColor(obj, pathPrefix = "") {
   }
   if (typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
+      if (PROSE_METADATA_KEYS.has(k)) continue;
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
       findings.push(...hasHardcodedColor(v, next));
     }
@@ -416,6 +419,10 @@ export function validateWcagContrast(colorScheme, source) {
     );
   }
 
+  // Interactive/structural chrome requires >= 3.0:1 (WCAG 2.1 §1.4.11).
+  // Per D211 (docs/DESIGN_LANGUAGE.md §2.1), decorative `outlineVariant`
+  // (`V.outv`) hairlines, 1px borders, and divider rules are exempt from the
+  // 3.0:1 bar and are intentionally excluded from `uiPairs`.
   const uiPairs = [
     ["outline", "surface"],
     ["primary", "surface"],
@@ -518,7 +525,12 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
     const okHex = normalizeHex(c.ok);
     const warnHex = normalizeHex(c.warn);
     const errHex = normalizeHex(c.err);
-    const surfHex = normalizeHex(c.surf || c.bg);
+    const onOkHex = normalizeHex(c.onok);
+    const onWarnHex = normalizeHex(c.onwarn);
+    const onErrHex = normalizeHex(c.onerr || colorScheme?.onError);
+    const bgHex = normalizeHex(c.bg || colorScheme?.background);
+    const surfHex = normalizeHex(c.surf || colorScheme?.surface || c.bg);
+    const checkSource = source || "docs/react/src/theme/palettes.js";
 
     if (okHex && warnHex && errHex) {
       const allUnique =
@@ -544,19 +556,21 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
           message: distinct
             ? `Status triad ok (${okHex}), warn (${warnHex}), err (${errHex}) are visually distinct`
             : `Status triad collision detected: ok=${okHex}, warn=${warnHex}, err=${errHex} (hue deltas ok/err=${dOkErr}deg, warn/err=${dWarnErr}deg, ok/warn=${dOkWarn}deg)`,
-          source: "docs/react/src/theme/palettes.js",
+          source: checkSource,
           expected: "distinct ok / warn / err status hues",
           actual: `ok=${okHex}, warn=${warnHex}, err=${errHex}`,
         })
       );
     }
 
+    const statusPairs = [
+      ["ok", okHex, "onok", onOkHex],
+      ["warn", warnHex, "onwarn", onWarnHex],
+      ["err", errHex, "onerr", onErrHex],
+    ];
+
     if (surfHex) {
-      for (const [role, val] of [
-        ["ok", okHex],
-        ["warn", warnHex],
-        ["err", errHex],
-      ]) {
+      for (const [role, val] of statusPairs) {
         if (!val) continue;
         const r = contrastRatio(val, surfHex);
         if (r === null) continue;
@@ -564,21 +578,71 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
           makeCheck({
             id: `status-hue.${role}-contrast`,
             category: "status-hue",
-            pass: r >= WCAG_UI_MIN,
+            pass: r >= WCAG_TEXT_MIN,
             message:
-              r >= WCAG_UI_MIN
+              r >= WCAG_TEXT_MIN
                 ? `Status "${role}" (${val}) on surface (${surfHex}) contrast is ${r.toFixed(
                     2
-                  )}:1 (>= ${WCAG_UI_MIN}:1)`
+                  )}:1 (>= ${WCAG_TEXT_MIN}:1)`
                 : `Status "${role}" (${val}) on surface (${surfHex}) contrast is ${r.toFixed(
                     2
-                  )}:1 (requires >= ${WCAG_UI_MIN}:1)`,
-            source: "docs/react/src/theme/palettes.js",
-            expected: `>= ${WCAG_UI_MIN}:1`,
+                  )}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
+            source: checkSource,
+            expected: `>= ${WCAG_TEXT_MIN}:1`,
             actual: `${r.toFixed(2)}:1`,
           })
         );
       }
+    }
+
+    if (bgHex) {
+      for (const [role, val] of statusPairs) {
+        if (!val) continue;
+        const r = contrastRatio(val, bgHex);
+        if (r === null) continue;
+        checks.push(
+          makeCheck({
+            id: `status-hue.${role}-background-contrast`,
+            category: "status-hue",
+            pass: r >= WCAG_TEXT_MIN,
+            message:
+              r >= WCAG_TEXT_MIN
+                ? `Status "${role}" (${val}) on background (${bgHex}) contrast is ${r.toFixed(
+                    2
+                  )}:1 (>= ${WCAG_TEXT_MIN}:1)`
+                : `Status "${role}" (${val}) on background (${bgHex}) contrast is ${r.toFixed(
+                    2
+                  )}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
+            source: checkSource,
+            expected: `>= ${WCAG_TEXT_MIN}:1`,
+            actual: `${r.toFixed(2)}:1`,
+          })
+        );
+      }
+    }
+
+    for (const [role, val, onRole, onVal] of statusPairs) {
+      if (!val || !onVal) continue;
+      const r = contrastRatio(onVal, val);
+      if (r === null) continue;
+      checks.push(
+        makeCheck({
+          id: `status-hue.${onRole}-contrast`,
+          category: "status-hue",
+          pass: r >= WCAG_TEXT_MIN,
+          message:
+            r >= WCAG_TEXT_MIN
+              ? `Status foreground "${onRole}" (${onVal}) on "${role}" (${val}) contrast is ${r.toFixed(
+                  2
+                )}:1 (>= ${WCAG_TEXT_MIN}:1)`
+              : `Status foreground "${onRole}" (${onVal}) on "${role}" (${val}) contrast is ${r.toFixed(
+                  2
+                )}:1 (requires >= ${WCAG_TEXT_MIN}:1)`,
+          source: checkSource,
+          expected: `>= ${WCAG_TEXT_MIN}:1`,
+          actual: `${r.toFixed(2)}:1`,
+        })
+      );
     }
   }
 

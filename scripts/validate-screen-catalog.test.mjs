@@ -37,6 +37,7 @@ describe("validate-screen-catalog parity validator", () => {
         "docs/screen-catalog.schema.json",
         "docs/navigation-taxonomy.v1.json",
         "docs/shared/navigationTaxonomy.js",
+        "docs/shared/layouts.js",
         "docs/shared/palettes.js",
         "docs/shared/themeRegistry.js",
         "docs/index.html",
