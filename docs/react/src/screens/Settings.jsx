@@ -1060,6 +1060,21 @@ export default function Settings() {
             "A redo branch surviving a new edit, duplicate snapshots eating the 50-step capacity, a precision value readable only from thumb position, and per-tick history entries are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
         };
 
+  // D810 (mirror 675): Places-travel readout — same copy as vanilla.
+  const ptMode = (state.placesTravel || {}).mode || "travel";
+        const PT_COPY = {
+          travel: ["ONE PLACES DOOR, EVERY WAY TO TRAVEL",
+            "Landmarks, history, search results and typed destinations enter through one Places surface with one travel action \u2014 no second toggle doing the same job under another name, and focus returns to the row that launched the trip when the surface closes."],
+          arrival: ["HISTORY MOVES WHEN YOU LAND, NOT WHEN YOU LEAVE",
+            "A destination joins travel history only after arrival is confirmed; a failed, cancelled or still-loading teleport leaves history exactly as it was, so Back never points at a place you never reached."],
+          find: ["FIND ORIGINAL SAYS WHAT IT KNOWS",
+            "Find Original resolves a link to its source object and names the outcome plainly \u2014 found, still loading, or not loaded yet are three different states, and an empty skeleton never masquerades as a finished answer."],
+          grids: ["DESTINATIONS STAY ON THEIR OWN GRID",
+            "Saved destinations and area-search results are kept per grid: switching grids swaps the list with it, and a place saved on one grid is never offered as a teleport target on another."],
+          defects: ["PLACES TRAVEL \u00b7 DEFECTS NAMED",
+            "History mutating before arrival is confirmed, a duplicate Places toggle beside the unified surface, an empty-skeleton folder link stuck at not-yet-loaded, and destinations leaking across grids are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4543,6 +4558,42 @@ export default function Settings() {
               data-edit-history-cycle="true"
               aria-label="Show next edit history state"
               onClick={() => actions.cycleEditHistory()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D810: Places-travel readout, cyclable states. */}
+          <div
+            data-places-travel={ptMode}
+            role="region"
+            aria-label={"Places travel state: " + PT_COPY[ptMode][0] + ". " + PT_COPY[ptMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PT_COPY[ptMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PT_COPY[ptMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One door, confirmed landings, per-grid lists.
+            </div>
+            <button
+              type="button"
+              data-places-travel-cycle="true"
+              aria-label="Show next Places travel state"
+              onClick={() => actions.cyclePlacesTravel()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

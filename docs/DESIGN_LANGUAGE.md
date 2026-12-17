@@ -10433,3 +10433,75 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.99 Places travel and Find Original
+(D810)
+
+Source: mirror cycle 675 — Android
+21-PR train to 797e8664 (#1126-#1185:
+chat parser, IM dismissal, translation
+epoch, Animesh, culling, mic recovery)
+spec'd app-side; iOS b836bf0a Find
+Original policy, macOS 956b9de3 and
+Linux 17ecb047 Places unified travel
+landed; Windows T561-T572 area search
+and per-grid Destinations isolation
+spec'd. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Focus lens
+applied (skill: focus-management —
+restore focus to the launching row
+when a surface closes, visible focus,
+no trap without an exit; its React
+Aria machinery set aside).
+
+- **One Places door.** Landmarks,
+  history, search results and typed
+  destinations enter through one
+  Places surface with one travel
+  action; no duplicate toggle does
+  the same job under another name,
+  and closing the surface returns
+  focus to the row that launched it.
+- **History on landing.** A
+  destination joins travel history
+  only after arrival is confirmed; a
+  failed, cancelled or still-loading
+  teleport leaves history untouched,
+  so Back never points at a place
+  never reached.
+- **Find Original names its state.**
+  Found, still loading and not loaded
+  yet are three distinct, plainly
+  labelled outcomes; an empty skeleton
+  is never presented as a finished
+  answer.
+- **Per-grid destinations.** Saved
+  destinations and area-search
+  results belong to their grid;
+  switching grids swaps the list, and
+  one grid's places are never offered
+  as teleport targets on another.
+- **Defects, not patterns.** History
+  mutating before arrival confirms, a
+  duplicate Places toggle beside the
+  unified surface, an empty-skeleton
+  folder link stuck at not-yet-loaded,
+  and destinations leaking across
+  grids are defects. (Withdrawn
+  R8/minify contracts are not
+  mirrored.)
+
+App follow-up recorded for the mirror
+loop: verify shipped shells route all
+travel through one Places surface with
+focus restored on close, record history
+only on confirmed arrival, label Find
+Original's three states distinctly, and
+keep destinations per grid; re-queue
+drift. Status at D810: iOS, macOS and
+Linux landed, Android/Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

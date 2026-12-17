@@ -2390,6 +2390,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-edit-history-cycle="true" onClick="{{ c.editHistory.cycle }}" onKeyDown="{{ c.editHistory.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next edit history state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D810: Places-travel readout (mirror 675) -->
+                  <sc-if value="{{ c.placesTravel }}" hint-placeholder-val="{{ false }}">
+                    <div data-places-travel="{{ c.placesTravel.mode }}" role="region" aria-label="{{ c.placesTravel.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.placesTravel.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.placesTravel.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.placesTravel.note }}</div>
+                      <div data-places-travel-cycle="true" onClick="{{ c.placesTravel.cycle }}" onKeyDown="{{ c.placesTravel.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Places travel state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6130,6 +6139,9 @@ class Component extends DCLogic {
     // D808: edit-history sample (mirror 674).
     // Modes: history / redo / precision / commit / defects.
     editHistory: { mode: "history" },
+    // D810: Places-travel sample (mirror 675).
+    // Modes: travel / arrival / find / grids / defects.
+    placesTravel: { mode: "travel" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9501,6 +9513,7 @@ class Component extends DCLogic {
         { icon: "bone", title: "IK constraint arbitration", right: "priority, then sequence", body: "Each joint arbitrates its own IK claims by priority and sequence, ease multiplies a clamped track weight, equal priority caps the leftover once by max not sum, and the chain moves at its weakest joint.", ikArbitration: true },
         { icon: "map-pin", title: "Places, presets & switch rows", right: "one of each", body: "Landmarks live in one drawer list, a Phototools preset name never silently collides, the oblique mirror keeps the main view's exposure, and a switch row toggles once per tap.", placesPresets: true },
         { icon: "history", title: "Edit history & precision sliders", right: "50 steps, labelled", body: "Undo keeps fifty committed steps, a new edit closes the redo branch, and every precision slider carries its exact value in a labelled numeric field.", editHistory: true },
+        { icon: "compass", title: "Places travel & Find Original", right: "one door, confirmed", body: "Every destination enters through one Places surface, history records a trip only once you have landed, and saved places stay on the grid they belong to.", placesTravel: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11474,6 +11487,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Fifty decisions, labelled values, one commit each.",
           aria: "Edit history state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D810 (mirror 675): Places-travel wiring.
+      placesTravel: !c.placesTravel ? null : (() => {
+        const mode = (s.placesTravel || {}).mode || "travel";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ placesTravel: { mode:
+          mode === "travel" ? "arrival" : mode === "arrival" ? "find"
+          : mode === "find" ? "grids" : mode === "grids" ? "defects" : "travel" } });
+        const COPY = {
+          travel: ["ONE PLACES DOOR, EVERY WAY TO TRAVEL",
+            "Landmarks, history, search results and typed destinations enter through one Places surface with one travel action \u2014 no second toggle doing the same job under another name, and focus returns to the row that launched the trip when the surface closes."],
+          arrival: ["HISTORY MOVES WHEN YOU LAND, NOT WHEN YOU LEAVE",
+            "A destination joins travel history only after arrival is confirmed; a failed, cancelled or still-loading teleport leaves history exactly as it was, so Back never points at a place you never reached."],
+          find: ["FIND ORIGINAL SAYS WHAT IT KNOWS",
+            "Find Original resolves a link to its source object and names the outcome plainly \u2014 found, still loading, or not loaded yet are three different states, and an empty skeleton never masquerades as a finished answer."],
+          grids: ["DESTINATIONS STAY ON THEIR OWN GRID",
+            "Saved destinations and area-search results are kept per grid: switching grids swaps the list with it, and a place saved on one grid is never offered as a teleport target on another."],
+          defects: ["PLACES TRAVEL \u00b7 DEFECTS NAMED",
+            "History mutating before arrival is confirmed, a duplicate Places toggle beside the unified surface, an empty-skeleton folder link stuck at not-yet-loaded, and destinations leaking across grids are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One door, confirmed landings, per-grid lists.",
+          aria: "Places travel state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

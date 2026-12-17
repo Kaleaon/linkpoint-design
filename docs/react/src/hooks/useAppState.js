@@ -906,6 +906,14 @@ export function useAppState() {
       f.mode === "history" ? "redo" : f.mode === "redo" ? "precision"
       : f.mode === "precision" ? "commit" : f.mode === "commit" ? "defects" : "history" }));
   }, []);
+  // D810: Places-travel sample (mirror 675).
+  // travel / arrival / find / grids / defects.
+  const [placesTravel, setPlacesTravel] = useState({ mode: "travel" });
+  const cyclePlacesTravel = useCallback(() => {
+    setPlacesTravel((f) => ({ mode:
+      f.mode === "travel" ? "arrival" : f.mode === "arrival" ? "find"
+      : f.mode === "find" ? "grids" : f.mode === "grids" ? "defects" : "travel" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4971,6 +4979,7 @@ export function useAppState() {
       ikArbitration,
       placesPresets,
       editHistory,
+      placesTravel,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5312,6 +5321,7 @@ export function useAppState() {
       cycleIkArbitration,
       cyclePlacesPresets,
       cycleEditHistory,
+      cyclePlacesTravel,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
