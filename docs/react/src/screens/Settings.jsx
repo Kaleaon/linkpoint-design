@@ -1360,6 +1360,21 @@ export default function Settings() {
             "An assertive alert bypassing deduplication, an announcement stealing focus, don't-ask-again riding on cancel, and scrollback seed read aloud are defects."],
         };
 
+  // D850 (mirror 696): parcel-draft readout — same copy as vanilla.
+  const parcelDraftMode = (state.parcelDraft || {}).mode || "draft";
+        const PARCELDRAFT_COPY = {
+          draft: ["PARCEL DRAFTS SURVIVE A SWITCH",
+            "Editing a parcel keeps a named draft: switching away and back restores it, a conflict banner appears only when the parcel really changed underneath, and success is spoken in your language only after the grid confirms \u2014 never on request."],
+          wearable: ["WEARABLE SAVE HOLDS ITS SNAPSHOT",
+            "Saving while switching wearables locks an independent snapshot of what was worn at save time, so later changes cannot reach back and rewrite the saved look by reference."],
+          presence: ["PRESENCE SPEAKS YOUR LANGUAGE",
+            "Online, away and busy read in the chosen language everywhere presence appears, from one shared table \u2014 no surface falls back to hardcoded English."],
+          outfit: ["OUTFIT ACTIONS SAY WHAT IS WORN",
+            "The lookbook action bar names worn, partly worn and not worn honestly, offers only actions that fit that state, and its dropdowns wear the active theme like every other HUD surface."],
+          defects: ["DRAFT \u00b7 DEFECTS NAMED",
+            "Hardcoded English success, success announced on request, a scoped clear reverting a just-saved edit, a phantom pass-price conflict, a wearable snapshot shared by reference, and unthemed HUD dropdowns are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5565,6 +5580,42 @@ export default function Settings() {
               data-announcer-exit-cycle="true"
               aria-label="Show next announcer state"
               onClick={() => actions.cycleAnnouncerExit()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D850: parcel-draft readout, cyclable states. */}
+          <div
+            data-parcel-draft={parcelDraftMode}
+            role="region"
+            aria-label={"Parcel draft and outfit states: " + PARCELDRAFT_COPY[parcelDraftMode][0] + ". " + PARCELDRAFT_COPY[parcelDraftMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PARCELDRAFT_COPY[parcelDraftMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PARCELDRAFT_COPY[parcelDraftMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Saved means confirmed — drafts wait, they do not vanish.
+            </div>
+            <button
+              type="button"
+              data-parcel-draft-cycle="true"
+              aria-label="Show next parcel draft state"
+              onClick={() => actions.cycleParcelDraft()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -1066,6 +1066,14 @@ export function useAppState() {
       f.mode === "polite" ? "scrollback" : f.mode === "scrollback" ? "finder"
       : f.mode === "finder" ? "exit" : f.mode === "exit" ? "defects" : "polite" }));
   }, []);
+  // D850: parcel-draft / wearable / presence / outfit sample (mirror 696).
+  // draft / wearable / presence / outfit / defects.
+  const [parcelDraft, setParcelDraft] = useState({ mode: "draft" });
+  const cycleParcelDraft = useCallback(() => {
+    setParcelDraft((f) => ({ mode:
+      f.mode === "draft" ? "wearable" : f.mode === "wearable" ? "presence"
+      : f.mode === "presence" ? "outfit" : f.mode === "outfit" ? "defects" : "draft" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5151,6 +5159,7 @@ export function useAppState() {
       hudDisclosure,
       cacheClear,
       announcerExit,
+      parcelDraft,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5512,6 +5521,7 @@ export function useAppState() {
       cycleHudDisclosure,
       cycleCacheClear,
       cycleAnnouncerExit,
+      cycleParcelDraft,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

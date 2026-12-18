@@ -2570,6 +2570,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-announcer-exit-cycle="true" onClick="{{ c.announcerExit.cycle }}" onKeyDown="{{ c.announcerExit.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next announcer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D850: parcel-draft / wearable / presence / outfit readout (mirror 696) -->
+                  <sc-if value="{{ c.parcelDraft }}" hint-placeholder-val="{{ false }}">
+                    <div data-parcel-draft="{{ c.parcelDraft.mode }}" role="region" aria-label="{{ c.parcelDraft.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.parcelDraft.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.parcelDraft.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.parcelDraft.note }}</div>
+                      <div data-parcel-draft-cycle="true" onClick="{{ c.parcelDraft.cycle }}" onKeyDown="{{ c.parcelDraft.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next parcel draft state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6370,6 +6379,9 @@ class Component extends DCLogic {
     // D848: announcer / panel-finder / exit-guard sample (mirror 695).
     // Modes: polite / scrollback / finder / exit / defects.
     announcerExit: { mode: "polite" },
+    // D850: parcel-draft / wearable / presence / outfit sample (mirror 696).
+    // Modes: draft / wearable / presence / outfit / defects.
+    parcelDraft: { mode: "draft" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9761,6 +9773,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "HUD disclosure, atomic swaps", right: "first layer first", body: "HUDs open on the first layer, panels fold by name, outfits swap whole, and destructive actions ask first.", hudDisclosure: true },
         { icon: "shield", title: "Cache clear, honest states", right: "done means deleted", body: "A clear in flight says so, success waits for deletion, zero is measured, and failures name what remains.", cacheClear: true },
         { icon: "shield", title: "Announcers, panel finder, exit guard", right: "polite by default", body: "Status speaks politely, scrollback stays silent, panels are findable by category, and exit asks before losing work.", announcerExit: true },
+        { icon: "shield", title: "Parcel drafts, wearable saves, presence", right: "drafts survive switches", body: "Parcel drafts survive switching, wearable saves hold their snapshot, presence speaks your language, and outfit actions say what is worn.", parcelDraft: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12214,6 +12227,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Announced, not imposed \u2014 focus stays put.",
           aria: "Announcer and exit states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D850 (mirror 696): parcel-draft / wearable / presence / outfit wiring.
+      parcelDraft: !c.parcelDraft ? null : (() => {
+        const mode = (s.parcelDraft || {}).mode || "draft";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ parcelDraft: { mode:
+          mode === "draft" ? "wearable" : mode === "wearable" ? "presence"
+          : mode === "presence" ? "outfit" : mode === "outfit" ? "defects" : "draft" } });
+        const COPY = {
+          draft: ["PARCEL DRAFTS SURVIVE A SWITCH",
+            "Editing a parcel keeps a named draft: switching away and back restores it, a conflict banner appears only when the parcel really changed underneath, and success is spoken in your language only after the grid confirms \u2014 never on request."],
+          wearable: ["WEARABLE SAVE HOLDS ITS SNAPSHOT",
+            "Saving while switching wearables locks an independent snapshot of what was worn at save time, so later changes cannot reach back and rewrite the saved look by reference."],
+          presence: ["PRESENCE SPEAKS YOUR LANGUAGE",
+            "Online, away and busy read in the chosen language everywhere presence appears, from one shared table \u2014 no surface falls back to hardcoded English."],
+          outfit: ["OUTFIT ACTIONS SAY WHAT IS WORN",
+            "The lookbook action bar names worn, partly worn and not worn honestly, offers only actions that fit that state, and its dropdowns wear the active theme like every other HUD surface."],
+          defects: ["DRAFT \u00b7 DEFECTS NAMED",
+            "Hardcoded English success, success announced on request, a scoped clear reverting a just-saved edit, a phantom pass-price conflict, a wearable snapshot shared by reference, and unthemed HUD dropdowns are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Saved means confirmed \u2014 drafts wait, they do not vanish.",
+          aria: "Parcel draft and outfit states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

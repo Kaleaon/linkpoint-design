@@ -12013,3 +12013,97 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.119 Parcel drafts,
+wearable saves, presence,
+outfit actions (D850)
+
+Source: mirror cycle 696 —
+Android burst to 30631c3d
+(parcel edit draft / async
+feedback #1558, wearable
+save-switch snapshot #1498,
+presence localization #1440,
+lookbook / outfit actions
+#1486, themed dropdown
+#1491), mirrored iOS
+ef16368e / Linux 777efd8a
+wearable guard, macOS parcel
+draft staged gated, Windows
+T1083–T1092 spec. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: draft-patterns — form
+and draft patterns judged by
+severity: a lost draft or a
+false success outranks a
+cosmetic banner; its CLI
+machinery set aside).
+
+- **Drafts survive a switch.**
+  Editing a parcel keeps a
+  named draft; switching away
+  and back restores it, a
+  conflict banner appears only
+  when the parcel really
+  changed underneath, and
+  success is spoken in the
+  chosen language only after
+  the grid confirms — never on
+  request.
+- **Wearable save holds its
+  snapshot.** Saving while
+  switching wearables locks an
+  independent snapshot of what
+  was worn at save time, so
+  later changes cannot reach
+  back and rewrite the saved
+  look by reference.
+- **Presence speaks your
+  language.** Online, away and
+  busy read in the chosen
+  language everywhere presence
+  appears, from one shared
+  table — no surface falls
+  back to hardcoded English.
+- **Outfit actions say what
+  is worn.** The lookbook
+  action bar names worn,
+  partly worn and not worn
+  honestly, offers only
+  actions that fit that state,
+  and its dropdowns wear the
+  active theme like every
+  other HUD surface.
+- **Defects, not patterns.**
+  Hardcoded English success,
+  success announced on
+  request, a scoped clear
+  reverting a just-saved edit,
+  a phantom pass-price
+  conflict, a wearable
+  snapshot shared by
+  reference, and unthemed HUD
+  dropdowns are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells restore parcel drafts
+across switches with real
+conflicts only, confirm saves
+in the chosen language after
+grid confirmation, snapshot
+wearables independently,
+localize presence from one
+table, and name outfit worn
+states honestly with themed
+dropdowns; re-queue drift.
+Status at D850: Android burst
+landed on its line, iOS/Linux
+mirrored, macOS gated, Windows
+spec-queued — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
