@@ -10655,3 +10655,81 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.102 Data saver, event reminders,
+saved outfits and notification channels
+(D816)
+
+Source: mirror cycle 678 — Android
+burst to 9319d16e (cellular data
+saver, event reminders, saved-outfit
+inline actions, notification channel
+split), mirrored as iOS outfit policy
+75a77924, macOS event reminders
+ee24091b and Linux outfit policy
+8fcf9805; Android and Windows
+spec-only, app follow-ups G-678-1
+(touch UI) and G-678-mac-1
+(feed/notification) owed. The readout
+sits in Settings in both renderers,
+five states, cyclable for review.
+Notification lens applied (skill:
+configure-notifications — route per
+event kind with sensible defaults and
+verify the route; its provider/webhook
+machinery set aside).
+
+- **The saver shows its hand.** On a
+  metered connection the cellular
+  saver defers heavy fetches and says
+  so where the user stands: what is
+  held, why, and how to fetch it now
+  anyway. A quietly thinner world
+  with no visible cause reads as a
+  broken viewer, not a saving.
+- **Reminders land early and named.**
+  An event reminder fires with the
+  lead time the user chose, in the
+  timezone it names. Opening it shows
+  the event first; travelling there is
+  an explicit action, never something
+  a notification tap does silently.
+- **Outfit actions live on the outfit.**
+  Wear, add and remove sit inline on
+  the saved outfit they act on, each
+  judged against that outfit's own
+  contents. A removal names the outfit
+  it will take apart before it
+  happens.
+- **Kinds mute separately.** Messages,
+  events and system notices travel on
+  separate notification channels with
+  sensible defaults, so silencing one
+  kind never silences the rest. The
+  split is visible in settings, not
+  buried behind one master switch.
+- **Defects, not patterns.** A saver
+  degrading the world with no visible
+  state, a reminder firing at start
+  time or in an unnamed timezone, an
+  outfit removal that does not name
+  its outfit, and one mute switch
+  silencing every notification kind
+  are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells name what
+the cellular saver holds back with a
+fetch-now path, fire reminders at the
+chosen lead time in a named timezone
+with travel kept explicit, keep
+saved-outfit actions inline with
+removals naming their outfit, and
+split notification channels per kind
+with independent mutes; re-queue
+drift. Status at D816: iOS, macOS and
+Linux landed slices, Android and
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

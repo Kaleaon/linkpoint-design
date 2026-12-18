@@ -1105,6 +1105,21 @@ export default function Settings() {
             "Sharing to yourself from your own profile silently doing nothing, a blocked row with no reason, a folder shared before its unloaded contents were verified, and stale feedback replayed for a new share are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
         };
 
+  // D816 (mirror 678): data-saver/reminders/channels readout — same copy as vanilla.
+  const dsMode = (state.dataSaver || {}).mode || "saver";
+        const DS_COPY = {
+          saver: ["CELLULAR SAVER NAMES WHAT IT HOLDS BACK",
+            "On a metered connection the saver defers the heavy fetches and says so where you stand \u2014 what is held, why, and how to fetch it now anyway \u2014 instead of quietly serving a thinner world with no visible cause."],
+          reminders: ["EVENT REMINDERS LAND BEFORE, NOT AT",
+            "A reminder fires with the lead time you chose, in the timezone it names, and opening it shows the event first; travelling there stays an explicit action, never something a notification tap does silently."],
+          outfit: ["SAVED-OUTFIT ACTIONS SIT ON THE OUTFIT",
+            "Wear, add and remove live inline on the saved outfit they act on, each judged against that outfit's own contents; a removal names the outfit it will take apart before it happens."],
+          channels: ["EACH NOTIFICATION KIND MUTES ON ITS OWN",
+            "Messages, events and system notices travel on separate channels with sensible defaults, so silencing one kind never silences the rest and the split is visible in settings, not buried in one master switch."],
+          defects: ["DATA SAVER \u00b7 DEFECTS NAMED",
+            "A saver degrading the world with no visible state, a reminder firing at start time or in an unnamed timezone, an outfit removal that does not name its outfit, and one mute switch silencing every notification kind are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4696,6 +4711,42 @@ export default function Settings() {
               data-share-picker-cycle="true"
               aria-label="Show next inventory share state"
               onClick={() => actions.cycleSharePicker()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D816: data-saver/reminders/channels readout, cyclable states. */}
+          <div
+            data-data-saver={dsMode}
+            role="region"
+            aria-label={"Data saver and reminders state: " + DS_COPY[dsMode][0] + ". " + DS_COPY[dsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DS_COPY[dsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DS_COPY[dsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Costs named, kinds separated, actions in place.
+            </div>
+            <button
+              type="button"
+              data-data-saver-cycle="true"
+              aria-label="Show next data saver and reminders state"
+              onClick={() => actions.cycleDataSaver()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

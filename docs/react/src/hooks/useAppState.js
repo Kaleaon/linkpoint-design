@@ -930,6 +930,14 @@ export function useAppState() {
       f.mode === "recipient" ? "eligibility" : f.mode === "eligibility" ? "confirm"
       : f.mode === "confirm" ? "feedback" : f.mode === "feedback" ? "defects" : "recipient" }));
   }, []);
+  // D816: data-saver/reminders/channels sample (mirror 678).
+  // saver / reminders / outfit / channels / defects.
+  const [dataSaver, setDataSaver] = useState({ mode: "saver" });
+  const cycleDataSaver = useCallback(() => {
+    setDataSaver((f) => ({ mode:
+      f.mode === "saver" ? "reminders" : f.mode === "reminders" ? "outfit"
+      : f.mode === "outfit" ? "channels" : f.mode === "channels" ? "defects" : "saver" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4998,6 +5006,7 @@ export function useAppState() {
       placesTravel,
       settingsSearch,
       sharePicker,
+      dataSaver,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5342,6 +5351,7 @@ export function useAppState() {
       cyclePlacesTravel,
       cycleSettingsSearch,
       cycleSharePicker,
+      cycleDataSaver,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
