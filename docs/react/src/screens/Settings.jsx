@@ -1255,6 +1255,21 @@ export default function Settings() {
             "A message shown on two surfaces or none, an offer auto-accepted or lost while pending, HUD media stealing focus or outliving its HUD, and an unknown dialog kind guessed or shown raw are defects."],
         };
 
+  // D836 (mirror 689): banner-controls/offer/mute readout — same copy as vanilla.
+  const bannerMuteMode = (state.bannerMute || {}).mode || "controls";
+        const BANNERMUTE_COPY = {
+          controls: ["A BANNER OFFERS ONE WAY OUT",
+            "Each banner shows only the controls its kind needs \u2014 retry, acknowledge and go to login, view, or dismiss \u2014 and exactly one of them closes it. Acknowledge never sits beside a second dismiss doing the same job."],
+          offer: ["AN OFFER ASKS, THEN WAITS",
+            "An incoming offer presents accept and decline as the two answers and stays pending until one is chosen. Accepting applies it once; declining applies nothing and leaves no half-finished state."],
+          mute: ["MUTE IS PER CHANNEL, IN WORDS",
+            "Muting names its channel \u2014 chat, instant messages, voice, or offers \u2014 and each toggle moves only its own channel. The current state reads as text beside the toggle, never colour alone, and a muted sender's offer is not shown."],
+          legacy: ["AN OLD RECORD WITH NO FLAGS MUTES NOTHING",
+            "A legacy mute record carrying no channel flags reads as unset, not as every channel muted. It is migrated explicitly to named channels or cleared, so nobody is silenced by a record that never said so."],
+          defects: ["BANNER CONTROLS, OFFERS & MUTE \u00b7 DEFECTS NAMED",
+            "A duplicate dismiss beside acknowledge, an offer shown from a muted sender, a flags-empty legacy record treated as mute-everything, and one channel's toggle silencing another are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5206,6 +5221,42 @@ export default function Settings() {
               data-banner-offer-cycle="true"
               aria-label="Show next banner, offer and HUD media state"
               onClick={() => actions.cycleBannerOffer()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D836: banner-controls/offer/mute readout, cyclable states. */}
+          <div
+            data-banner-mute={bannerMuteMode}
+            role="region"
+            aria-label={"Banner controls, offer and mute state: " + BANNERMUTE_COPY[bannerMuteMode][0] + ". " + BANNERMUTE_COPY[bannerMuteMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BANNERMUTE_COPY[bannerMuteMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BANNERMUTE_COPY[bannerMuteMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One way out, your answer, named channels.
+            </div>
+            <button
+              type="button"
+              data-banner-mute-cycle="true"
+              aria-label="Show next banner controls, offer and mute state"
+              onClick={() => actions.cycleBannerMute()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

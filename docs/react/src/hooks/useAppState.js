@@ -1010,6 +1010,14 @@ export function useAppState() {
       f.mode === "routing" ? "offer" : f.mode === "offer" ? "hudmedia"
       : f.mode === "hudmedia" ? "dialog" : f.mode === "dialog" ? "defects" : "routing" }));
   }, []);
+  // D836: banner-controls/offer/mute sample (mirror 689).
+  // controls / offer / mute / legacy / defects.
+  const [bannerMute, setBannerMute] = useState({ mode: "controls" });
+  const cycleBannerMute = useCallback(() => {
+    setBannerMute((f) => ({ mode:
+      f.mode === "controls" ? "offer" : f.mode === "offer" ? "mute"
+      : f.mode === "mute" ? "legacy" : f.mode === "legacy" ? "defects" : "controls" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5088,6 +5096,7 @@ export function useAppState() {
       dmSound,
       dmSync,
       bannerOffer,
+      bannerMute,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5442,6 +5451,7 @@ export function useAppState() {
       cycleDmSound,
       cycleDmSync,
       cycleBannerOffer,
+      cycleBannerMute,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

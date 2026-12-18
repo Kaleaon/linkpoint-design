@@ -2507,6 +2507,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-banner-offer-cycle="true" onClick="{{ c.bannerOffer.cycle }}" onKeyDown="{{ c.bannerOffer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next banner, offer and HUD media state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D836: banner-controls/offer/mute readout (mirror 689) -->
+                  <sc-if value="{{ c.bannerMute }}" hint-placeholder-val="{{ false }}">
+                    <div data-banner-mute="{{ c.bannerMute.mode }}" role="region" aria-label="{{ c.bannerMute.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.bannerMute.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bannerMute.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bannerMute.note }}</div>
+                      <div data-banner-mute-cycle="true" onClick="{{ c.bannerMute.cycle }}" onKeyDown="{{ c.bannerMute.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next banner controls, offer and mute state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6286,6 +6295,9 @@ class Component extends DCLogic {
     // D834: banner/offer/HUD-media sample (mirror 688).
     // Modes: routing / offer / hudmedia / dialog / defects.
     bannerOffer: { mode: "routing" },
+    // D836: banner-controls/offer/mute sample (mirror 689).
+    // Modes: controls / offer / mute / legacy / defects.
+    bannerMute: { mode: "controls" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9670,6 +9682,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "DM history, sound & wording", right: "labelled, whole", body: "Server DM history is labelled by source, repeated messages both show, sounds preview before they are chosen, and messages are worded whole in your language.", dmSound: true },
         { icon: "shield", title: "DM sync & peer checks", right: "merged, verified", body: "Server history merges without wiping local logs, older pages arrive in order, messages present in your language, and peers are verified by identity, not address.", dmSync: true },
         { icon: "shield", title: "Banners, offers & HUD media", right: "routed, pending", body: "Messages land on one named surface, offers wait for your answer, HUD media follows the HUD rules, and only known dialogs open.", bannerOffer: true },
+        { icon: "shield", title: "Banner controls, offers & mute", right: "one exit, per channel", body: "Banners show only the controls they need, offers wait for accept or decline, and mute is set per named channel.", bannerMute: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11955,6 +11968,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One surface, your answer, no guessing.",
           aria: "Banner, offer and HUD media state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D836 (mirror 689): banner-controls/offer/mute wiring.
+      bannerMute: !c.bannerMute ? null : (() => {
+        const mode = (s.bannerMute || {}).mode || "controls";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ bannerMute: { mode:
+          mode === "controls" ? "offer" : mode === "offer" ? "mute"
+          : mode === "mute" ? "legacy" : mode === "legacy" ? "defects" : "controls" } });
+        const COPY = {
+          controls: ["A BANNER OFFERS ONE WAY OUT",
+            "Each banner shows only the controls its kind needs \u2014 retry, acknowledge and go to login, view, or dismiss \u2014 and exactly one of them closes it. Acknowledge never sits beside a second dismiss doing the same job."],
+          offer: ["AN OFFER ASKS, THEN WAITS",
+            "An incoming offer presents accept and decline as the two answers and stays pending until one is chosen. Accepting applies it once; declining applies nothing and leaves no half-finished state."],
+          mute: ["MUTE IS PER CHANNEL, IN WORDS",
+            "Muting names its channel \u2014 chat, instant messages, voice, or offers \u2014 and each toggle moves only its own channel. The current state reads as text beside the toggle, never colour alone, and a muted sender's offer is not shown."],
+          legacy: ["AN OLD RECORD WITH NO FLAGS MUTES NOTHING",
+            "A legacy mute record carrying no channel flags reads as unset, not as every channel muted. It is migrated explicitly to named channels or cleared, so nobody is silenced by a record that never said so."],
+          defects: ["BANNER CONTROLS, OFFERS & MUTE \u00b7 DEFECTS NAMED",
+            "A duplicate dismiss beside acknowledge, an offer shown from a muted sender, a flags-empty legacy record treated as mute-everything, and one channel's toggle silencing another are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One way out, your answer, named channels.",
+          aria: "Banner controls, offer and mute state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

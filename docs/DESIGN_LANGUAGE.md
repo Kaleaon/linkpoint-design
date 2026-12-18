@@ -11435,3 +11435,89 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+### C.112 One way out of a banner,
+mute by named channel (D836)
+
+Source: mirror cycle 689 — iOS
+LocalizedMessage banner controls
+landed 214f6f2f, Linux
+incoming-offer policy landed
+d8951489, macOS banner staged
+gated, Android server-DM parser
+verified/unwired, Windows
+mute/block specs T893–T902
+queued. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: control-ui — reuse the
+repo harness, stable data-*
+selectors, screenshot evidence;
+its CDP machinery set aside):
+the cycle control carries a
+stable data-banner-mute-cycle
+selector in both renderers and
+the rendered probe drives it by
+that marker, not coordinates.
+
+- **One way out.** A banner
+  shows only the controls its
+  kind needs — retry, acknowledge
+  and go to login, view, or
+  dismiss — and exactly one
+  control closes it. Acknowledge
+  never sits beside a second
+  dismiss doing the same job.
+- **An offer asks, then waits.**
+  Accept and decline are the two
+  answers; the offer stays
+  pending until one is chosen.
+  Accepting applies it once;
+  declining applies nothing and
+  leaves no half-finished state.
+- **Mute is per channel, in
+  words.** Muting names its
+  channel — chat, instant
+  messages, voice, or offers —
+  each toggle moves only its own
+  channel, the state reads as
+  text beside the toggle (never
+  colour alone), and a muted
+  sender's offer is not shown.
+- **No flags, no mute.** A legacy
+  mute record carrying no channel
+  flags reads as unset, not as
+  every channel muted. It is
+  migrated explicitly to named
+  channels or cleared, so nobody
+  is silenced by a record that
+  never said so.
+- **Defects, not patterns.** A
+  duplicate dismiss beside
+  acknowledge, an offer shown
+  from a muted sender, a
+  flags-empty legacy record
+  treated as mute-everything, and
+  one channel's toggle silencing
+  another are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells give each banner one
+closing control with no duplicate
+dismiss, keep offers pending
+until accept/decline, mute per
+named channel with the state in
+words, never show a muted
+sender's offer, and treat a
+flags-empty legacy record as
+unset; re-queue drift.
+Status at D836: iOS banner
+controls and Linux offer policy
+landed, macOS gated, Android
+parser unwired, Windows
+spec-only — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
