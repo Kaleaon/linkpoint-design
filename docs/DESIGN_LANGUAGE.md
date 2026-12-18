@@ -11599,3 +11599,85 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+### C.114 Find original, and
+no verdict without an answer
+(D840)
+
+Source: mirror cycle 691 —
+Android burst to 345ab750
+(area-search #1471, region/estate
+#1507, parcel overlay #1361, HUD
+media #1373, AAC #1494,
+accessible banners #1465,
+presence #1516/#1518/#1539,
+dual-display #1506), iOS
+QuickPrefs radio semantics
+31e4790f, Linux Find Original
+a1d29b48 landed, macOS
+mute/block staged gated, Windows
+teleport-recovery specs
+T953–T962 queued. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill: error-messages —
+clarity, context, and a suggested
+next step; its compiler
+machinery set aside).
+
+- **Find Original lands on the
+  original.** From a link, Find
+  Original takes you to the item
+  it points at and names that
+  item when you arrive, so the
+  jump is seen to have worked
+  instead of trusted.
+- **A broken link says so.** When
+  the original is gone, the link
+  says it is broken in plain
+  words and offers the next step
+  — relink it or remove it.
+  Tapping it never does nothing
+  in silence.
+- **No verdict without an
+  answer.** A region or estate is
+  called offline or full only
+  when the grid actually said so.
+  While the answer is still out,
+  the surface says checking or
+  unknown — never an invented
+  verdict to fill the gap.
+- **Acknowledge waits for you.**
+  A banner that asks you to
+  acknowledge before login stays
+  until you answer it. It does
+  not time out, slide away, or
+  count silence as agreement.
+- **Defects, not patterns.** A
+  broken link that silently does
+  nothing, an offline or full
+  verdict nobody gave, an
+  acknowledge banner that
+  dismisses itself, and a jump
+  that lands without naming where
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name the item Find
+Original lands on, speak broken
+links with a relink/remove next
+step, keep region/estate
+verdicts unknown until the grid
+answers, and hold
+acknowledge-to-login banners
+until answered; re-queue drift.
+Status at D840: Linux Find
+Original landed, Android burst
+and iOS radio semantics landed
+on their lines, macOS gated,
+Windows spec-queued — adoption
+is **unverified in-app**, and
+the live HUD/AO session remains
+queued for Joe's PC/Android run.

@@ -2525,6 +2525,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-button-state-cycle="true" onClick="{{ c.buttonState.cycle }}" onKeyDown="{{ c.buttonState.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next themed button state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D840: find-original / honest-verdict readout (mirror 691) -->
+                  <sc-if value="{{ c.findOriginal }}" hint-placeholder-val="{{ false }}">
+                    <div data-find-original="{{ c.findOriginal.mode }}" role="region" aria-label="{{ c.findOriginal.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.findOriginal.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.findOriginal.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.findOriginal.note }}</div>
+                      <div data-find-original-cycle="true" onClick="{{ c.findOriginal.cycle }}" onKeyDown="{{ c.findOriginal.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next find original and honest verdict state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6310,6 +6319,9 @@ class Component extends DCLogic {
     // D838: themed-button state sample (mirror 690).
     // Modes: toggle / selected / description / icon / defects.
     buttonState: { mode: "toggle" },
+    // D840: find-original / honest-verdict sample (mirror 691).
+    // Modes: found / broken / region / ack / defects.
+    findOriginal: { mode: "found" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9696,6 +9708,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Banners, offers & HUD media", right: "routed, pending", body: "Messages land on one named surface, offers wait for your answer, HUD media follows the HUD rules, and only known dialogs open.", bannerOffer: true },
         { icon: "shield", title: "Banner controls, offers & mute", right: "one exit, per channel", body: "Banners show only the controls they need, offers wait for accept or decline, and mute is set per named channel.", bannerMute: true },
         { icon: "shield", title: "Button state, spoken plainly", right: "one state word", body: "Toggles say on or off once, selected means chosen among peers, and icon toggles show and speak their state.", buttonState: true },
+        { icon: "shield", title: "Find original, honest verdicts", right: "no silent failures", body: "Broken links say so with a next step, region verdicts wait for a real answer, and acknowledge banners wait for you.", findOriginal: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12029,6 +12042,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One state, spoken plainly, shown too.",
           aria: "Themed button state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D840 (mirror 691): find-original / honest-verdict wiring.
+      findOriginal: !c.findOriginal ? null : (() => {
+        const mode = (s.findOriginal || {}).mode || "found";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ findOriginal: { mode:
+          mode === "found" ? "broken" : mode === "broken" ? "region"
+          : mode === "region" ? "ack" : mode === "ack" ? "defects" : "found" } });
+        const COPY = {
+          found: ["FIND ORIGINAL LANDS ON THE ORIGINAL",
+            "From a link, Find Original takes you to the item it points at and names that item when you arrive, so you can see the jump worked instead of trusting it."],
+          broken: ["A BROKEN LINK SAYS SO",
+            "When the original is gone, the link says it is broken in plain words and offers the next step \u2014 relink it or remove it. Tapping it never does nothing in silence."],
+          region: ["NO VERDICT WITHOUT AN ANSWER",
+            "A region or estate is called offline or full only when the grid actually said so. While the answer is still out, the surface says checking or unknown \u2014 it never invents a verdict to fill the gap."],
+          ack: ["ACKNOWLEDGE WAITS FOR YOU",
+            "A banner that asks you to acknowledge before login stays until you answer it. It does not time out, slide away, or count silence as agreement."],
+          defects: ["FIND & VERDICT \u00b7 DEFECTS NAMED",
+            "A broken link that silently does nothing, an offline or full verdict nobody gave, an acknowledge banner that dismisses itself, and a jump that lands without naming where are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Say what happened, then the next step.",
+          aria: "Find original and honest verdicts: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

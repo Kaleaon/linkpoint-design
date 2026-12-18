@@ -1026,6 +1026,14 @@ export function useAppState() {
       f.mode === "toggle" ? "selected" : f.mode === "selected" ? "description"
       : f.mode === "description" ? "icon" : f.mode === "icon" ? "defects" : "toggle" }));
   }, []);
+  // D840: find-original / honest-verdict sample (mirror 691).
+  // found / broken / region / ack / defects.
+  const [findOriginal, setFindOriginal] = useState({ mode: "found" });
+  const cycleFindOriginal = useCallback(() => {
+    setFindOriginal((f) => ({ mode:
+      f.mode === "found" ? "broken" : f.mode === "broken" ? "region"
+      : f.mode === "region" ? "ack" : f.mode === "ack" ? "defects" : "found" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5106,6 +5114,7 @@ export function useAppState() {
       bannerOffer,
       bannerMute,
       buttonState,
+      findOriginal,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5462,6 +5471,7 @@ export function useAppState() {
       cycleBannerOffer,
       cycleBannerMute,
       cycleButtonState,
+      cycleFindOriginal,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

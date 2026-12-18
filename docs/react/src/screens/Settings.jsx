@@ -1285,6 +1285,21 @@ export default function Settings() {
             "Checked and selected set on the same control, an icon toggle readable by colour alone, an invented view label, and an offer stealing focus just to announce itself are defects."],
         };
 
+  // D840 (mirror 691): find-original / honest-verdict readout — same copy as vanilla.
+  const findOriginalMode = (state.findOriginal || {}).mode || "found";
+        const FINDORIGINAL_COPY = {
+          found: ["FIND ORIGINAL LANDS ON THE ORIGINAL",
+            "From a link, Find Original takes you to the item it points at and names that item when you arrive, so you can see the jump worked instead of trusting it."],
+          broken: ["A BROKEN LINK SAYS SO",
+            "When the original is gone, the link says it is broken in plain words and offers the next step \u2014 relink it or remove it. Tapping it never does nothing in silence."],
+          region: ["NO VERDICT WITHOUT AN ANSWER",
+            "A region or estate is called offline or full only when the grid actually said so. While the answer is still out, the surface says checking or unknown \u2014 it never invents a verdict to fill the gap."],
+          ack: ["ACKNOWLEDGE WAITS FOR YOU",
+            "A banner that asks you to acknowledge before login stays until you answer it. It does not time out, slide away, or count silence as agreement."],
+          defects: ["FIND & VERDICT \u00b7 DEFECTS NAMED",
+            "A broken link that silently does nothing, an offline or full verdict nobody gave, an acknowledge banner that dismisses itself, and a jump that lands without naming where are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5308,6 +5323,42 @@ export default function Settings() {
               data-button-state-cycle="true"
               aria-label="Show next themed button state"
               onClick={() => actions.cycleButtonState()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D840: find-original / honest-verdict readout, cyclable states. */}
+          <div
+            data-find-original={findOriginalMode}
+            role="region"
+            aria-label={"Find original and honest verdicts: " + FINDORIGINAL_COPY[findOriginalMode][0] + ". " + FINDORIGINAL_COPY[findOriginalMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FINDORIGINAL_COPY[findOriginalMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FINDORIGINAL_COPY[findOriginalMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Say what happened, then the next step.
+            </div>
+            <button
+              type="button"
+              data-find-original-cycle="true"
+              aria-label="Show next find original and honest verdict state"
+              onClick={() => actions.cycleFindOriginal()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
