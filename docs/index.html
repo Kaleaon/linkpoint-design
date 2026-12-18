@@ -2480,6 +2480,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-share-give-cycle="true" onClick="{{ c.shareGive.cycle }}" onKeyDown="{{ c.shareGive.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next offer and share guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D830: DM-history/sound/wording readout (mirror 686) -->
+                  <sc-if value="{{ c.dmSound }}" hint-placeholder-val="{{ false }}">
+                    <div data-dm-sound="{{ c.dmSound.mode }}" role="region" aria-label="{{ c.dmSound.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.dmSound.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.dmSound.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.dmSound.note }}</div>
+                      <div data-dm-sound-cycle="true" onClick="{{ c.dmSound.cycle }}" onKeyDown="{{ c.dmSound.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next DM history, sound and wording state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6250,6 +6259,9 @@ class Component extends DCLogic {
     // D828: offer-wording/share-guard sample (mirror 685).
     // Modes: offer / give / blocked / nocopy / defects.
     shareGive: { mode: "offer" },
+    // D830: DM-history/sound/wording sample (mirror 686).
+    // Modes: history / repeats / sound / wording / defects.
+    dmSound: { mode: "history" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9631,6 +9643,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Plain words & entry passes", right: "coded, clear, priced", body: "Messages are worded in your language from stable codes, user copy stays jargon-free, and parcel entry passes show price and hours before selling can turn on.", plainWords: true },
         { icon: "shield", title: "Ledger, wording & sale guards", right: "one store, guarded", body: "One ledger feeds the pane, settings and CSV export, every screen asks for words by the same key, and an item that cannot be sold says which permission blocks it.", ledgerWords: true },
         { icon: "shield", title: "Offer wording & share guards", right: "named, guarded", body: "Offers name the sender and item in your language, Give appears only when the whole item can go, and a blocked share names the part that blocks it.", shareGive: true },
+        { icon: "shield", title: "DM history, sound & wording", right: "labelled, whole", body: "Server DM history is labelled by source, repeated messages both show, sounds preview before they are chosen, and messages are worded whole in your language.", dmSound: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11844,6 +11857,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Named sender, whole-item check, no silent move.",
           aria: "Offer and share guard state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D830 (mirror 686): DM-history/sound/wording wiring.
+      dmSound: !c.dmSound ? null : (() => {
+        const mode = (s.dmSound || {}).mode || "history";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ dmSound: { mode:
+          mode === "history" ? "repeats" : mode === "repeats" ? "sound"
+          : mode === "sound" ? "wording" : mode === "wording" ? "defects" : "history" } });
+        const COPY = {
+          history: ["DM HISTORY SAYS WHERE IT CAME FROM",
+            "Server-held direct-message history is labelled as server history, separate from what this device kept. Until the server protocol is verified, the surface says history is unavailable rather than guessing at a conversation."],
+          repeats: ["SAYING IT TWICE SHOWS TWICE",
+            "Two identical messages are two messages. Deduplication keys on message identity, never on wording, so a repeated \u201cyes\u201d, a re-sent landmark, or the same line a minute later is never swallowed as a duplicate."],
+          sound: ["SOUND EXPLORER: HEAR IT BEFORE YOU CHOOSE IT",
+            "Previewing a sound plays it for you alone and commits nothing; choosing it is a separate, labelled step. The preview stops when you leave, and each sound shows its name and source before it can be picked."],
+          wording: ["MESSAGES ARE WORDED WHOLE, IN YOUR LANGUAGE",
+            "Presented messages are whole sentences with named values, so word order can follow your language. A string that only exists in English is marked as awaiting translation, never quietly shipped as if it were finished."],
+          defects: ["DM HISTORY, SOUND & WORDING \u00b7 DEFECTS NAMED",
+            "Presenting unverified server history as fact, deduplication that swallows genuine repeats, a preview that silently selects, English-only strings shipped unmarked, and positional format strings are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Labelled source, repeats kept, preview is not a pick.",
+          aria: "DM history, sound and wording state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

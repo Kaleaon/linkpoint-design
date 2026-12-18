@@ -1210,6 +1210,21 @@ export default function Settings() {
             "A menu that offers Give on a weaker check than the action enforces, a blocked share that never names the blocking descendant, and a no-copy removal that implies acceptance are defects."],
         };
 
+  // D830 (mirror 686): DM-history/sound/wording readout — same copy as vanilla.
+  const dmMode = (state.dmSound || {}).mode || "history";
+        const DM_COPY = {
+          history: ["DM HISTORY SAYS WHERE IT CAME FROM",
+            "Server-held direct-message history is labelled as server history, separate from what this device kept. Until the server protocol is verified, the surface says history is unavailable rather than guessing at a conversation."],
+          repeats: ["SAYING IT TWICE SHOWS TWICE",
+            "Two identical messages are two messages. Deduplication keys on message identity, never on wording, so a repeated \u201cyes\u201d, a re-sent landmark, or the same line a minute later is never swallowed as a duplicate."],
+          sound: ["SOUND EXPLORER: HEAR IT BEFORE YOU CHOOSE IT",
+            "Previewing a sound plays it for you alone and commits nothing; choosing it is a separate, labelled step. The preview stops when you leave, and each sound shows its name and source before it can be picked."],
+          wording: ["MESSAGES ARE WORDED WHOLE, IN YOUR LANGUAGE",
+            "Presented messages are whole sentences with named values, so word order can follow your language. A string that only exists in English is marked as awaiting translation, never quietly shipped as if it were finished."],
+          defects: ["DM HISTORY, SOUND & WORDING \u00b7 DEFECTS NAMED",
+            "Presenting unverified server history as fact, deduplication that swallows genuine repeats, a preview that silently selects, English-only strings shipped unmarked, and positional format strings are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5053,6 +5068,42 @@ export default function Settings() {
               data-share-give-cycle="true"
               aria-label="Show next offer and share guard state"
               onClick={() => actions.cycleShareGive()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D830: DM-history/sound/wording readout, cyclable states. */}
+          <div
+            data-dm-sound={dmMode}
+            role="region"
+            aria-label={"DM history, sound and wording state: " + DM_COPY[dmMode][0] + ". " + DM_COPY[dmMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DM_COPY[dmMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DM_COPY[dmMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Labelled source, repeats kept, preview is not a pick.
+            </div>
+            <button
+              type="button"
+              data-dm-sound-cycle="true"
+              aria-label="Show next DM history, sound and wording state"
+              onClick={() => actions.cycleDmSound()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

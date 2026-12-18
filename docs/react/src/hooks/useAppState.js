@@ -986,6 +986,14 @@ export function useAppState() {
       f.mode === "offer" ? "give" : f.mode === "give" ? "blocked"
       : f.mode === "blocked" ? "nocopy" : f.mode === "nocopy" ? "defects" : "offer" }));
   }, []);
+  // D830: DM-history/sound/wording sample (mirror 686).
+  // history / repeats / sound / wording / defects.
+  const [dmSound, setDmSound] = useState({ mode: "history" });
+  const cycleDmSound = useCallback(() => {
+    setDmSound((f) => ({ mode:
+      f.mode === "history" ? "repeats" : f.mode === "repeats" ? "sound"
+      : f.mode === "sound" ? "wording" : f.mode === "wording" ? "defects" : "history" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5061,6 +5069,7 @@ export function useAppState() {
       plainWords,
       ledgerWords,
       shareGive,
+      dmSound,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5412,6 +5421,7 @@ export function useAppState() {
       cyclePlainWords,
       cycleLedgerWords,
       cycleShareGive,
+      cycleDmSound,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

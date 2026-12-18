@@ -11180,3 +11180,87 @@ macOS gated, Linux staged —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.109 DM history is
+labelled, repeats survive,
+previews do not pick (D830)
+
+Source: mirror cycle 686 —
+Android 8-PR burst to 9d5c8129
+(server DM history #1351, HUD
+shared-media #1375, Sound Explorer
+#1341, login URI strip #1466,
+verifiedPeer inventory #1420),
+Linux ledger store landed
+5de4d842, iOS LocalizedMessage
+presentation staged (7 factories),
+macOS ledger localized staged
+gated, Windows offer spec
+T843–T852. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Sound lens applied (skill:
+design-sound — hear/look before
+choosing, a preview commits
+nothing, source and licence shown
+before the pick; its SFX-production
+machinery set aside).
+
+- **History says where it came
+  from.** Server-held DM history
+  is labelled as server history,
+  separate from device-kept
+  history. Until the server
+  protocol is verified, the
+  surface states history is
+  unavailable rather than
+  presenting a guessed
+  conversation as fact.
+- **Saying it twice shows twice.**
+  Deduplication keys on message
+  identity, never on wording, so
+  genuine repeats — the same line
+  sent again — are never
+  swallowed.
+- **Hear it before you choose
+  it.** Sound Explorer preview
+  plays for the listener alone
+  and commits nothing; choosing
+  is a separate labelled step,
+  preview stops on leaving, and
+  name and source show before
+  the pick.
+- **Wording is whole and
+  marked.** Presented messages
+  are whole sentences with named
+  values, never positional format
+  strings; English-only strings
+  are marked awaiting translation,
+  never silently shipped.
+- **Defects, not patterns.**
+  Unverified server history
+  presented as fact, dedup
+  swallowing repeats, a preview
+  that silently selects,
+  unmarked English-only strings,
+  and positional format strings
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+label DM history by source and
+withhold it until the protocol is
+verified, keep genuine repeats,
+keep Sound Explorer preview
+separate from choosing with
+source shown, and present
+messages as whole named-value
+sentences with untranslated
+strings marked; re-queue drift.
+Status at D830: Android burst
+landed, iOS staged, Windows
+spec-only, macOS gated, Linux
+ledger landed — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
