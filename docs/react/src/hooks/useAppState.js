@@ -1090,6 +1090,14 @@ export function useAppState() {
       f.mode === "cap" ? "pinned" : f.mode === "pinned" ? "wrap"
       : f.mode === "wrap" ? "more" : f.mode === "more" ? "defects" : "cap" }));
   }, []);
+  // D856: pane-title / lookbook sample (mirror 699).
+  // title / announce / blank / lookbook / defects.
+  const [paneTitle, setPaneTitle] = useState({ mode: "title" });
+  const cyclePaneTitle = useCallback(() => {
+    setPaneTitle((f) => ({ mode:
+      f.mode === "title" ? "announce" : f.mode === "announce" ? "blank"
+      : f.mode === "blank" ? "lookbook" : f.mode === "lookbook" ? "defects" : "title" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5178,6 +5186,7 @@ export function useAppState() {
       parcelDraft,
       wornMirror,
       boundedOverflow,
+      paneTitle,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5542,6 +5551,7 @@ export function useAppState() {
       cycleParcelDraft,
       cycleWornMirror,
       cycleBoundedOverflow,
+      cyclePaneTitle,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

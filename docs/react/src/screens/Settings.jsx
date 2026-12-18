@@ -1405,6 +1405,21 @@ export default function Settings() {
             "Ellipsized or clipped labels, the selected entry evicted by a pinned one, nested scroll traps, and an overflow trigger with nothing behind it are defects."],
         };
 
+  // D856 (mirror 699): pane-title / lookbook readout \u2014 same copy as vanilla.
+  const paneTitleMode = (state.paneTitle || {}).mode || "title";
+        const PANETITLE_COPY = {
+          title: ["THE PANE TITLE IS THE HEADER YOU SEE",
+            "A modal sheet's pane title is the same localized string as its visible header, wired with aria-labelledby \u2014 when a subpage replaces the header, the pane title follows it instead of keeping the parent page's name."],
+          announce: ["ANNOUNCED ONCE, FOCUS COMES HOME",
+            "Opening the sheet announces its title once; Tab cycles inside, Escape closes, and focus returns to the control that opened it \u2014 a subpage change re-announces the new title once, never on every render."],
+          blank: ["A BLANK TITLE NEVER GOES SILENT",
+            "If a title resolves blank, the sheet keeps a named fallback and its dialog semantics stay attached; an empty string never quietly drops the accessible name or leaves the pane unlabelled."],
+          lookbook: ["PINNED AND OFFLINE LOOKBOOKS SAY SO",
+            "A pinned lookbook entry keeps its seat and says pinned; offline entries render from the local copy with their offline state named, and a row with a zero UUID is rejected rather than shown as a real outfit."],
+          defects: ["PANE TITLE \u00b7 DEFECTS NAMED",
+            "A static subpage pane title, a blank title silently dropping semantics, repeated announcements, focus lost on close, and zero-UUID lookbook rows are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5717,6 +5732,41 @@ export default function Settings() {
               data-bounded-overflow-cycle="true"
               onClick={state.cycleBoundedOverflow}
               aria-label="Show next bounded overflow state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D856: pane-title / lookbook readout, cyclable states. */}
+          <div
+            data-pane-title={paneTitleMode}
+            role="region"
+            aria-label={"Pane title and lookbook states: " + PANETITLE_COPY[paneTitleMode][0] + ". " + PANETITLE_COPY[paneTitleMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PANETITLE_COPY[paneTitleMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PANETITLE_COPY[paneTitleMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Name the pane for the page inside it \u2014 the header and the announcement never disagree.
+            </div>
+            <button
+              data-pane-title-cycle="true"
+              onClick={state.cyclePaneTitle}
+              aria-label="Show next pane title state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

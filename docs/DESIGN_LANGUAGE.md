@@ -12283,3 +12283,88 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+
+### C.122 Pane titles,
+pinned lookbooks
+(D856)
+
+Source: mirror cycle 699 —
+modal sheet pane-title
+contract (Android 72a653c3)
+mirrored iOS 832bb21f, macOS
+staged gated, Windows
+T1153–T1162 spec; Linux
+lookbook policy 8303cee3
+landed. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+modal-accessibility —
+role=dialog, aria-modal,
+aria-labelledby to the title,
+focus trapped inside, Escape
+closes and returns focus to
+the trigger).
+
+- **Title equals header.** A
+modal sheet's pane title is
+the same localized string as
+its visible header, wired
+with aria-labelledby; when a
+subpage replaces the header,
+the pane title follows it.
+
+- **Announced once.** Opening
+announces the title once; a
+subpage change re-announces
+the new title once, never on
+every render. Tab cycles
+inside, Escape closes, focus
+returns to the opener.
+
+- **Blank never goes silent.**
+A title resolving blank keeps
+a named fallback with dialog
+semantics attached; an empty
+string never quietly drops
+the accessible name.
+
+- **Pinned and offline say
+so.** A pinned lookbook entry
+keeps its seat and says
+pinned; offline entries
+render from the local copy
+with the offline state named;
+a zero-UUID row is rejected,
+not shown as a real outfit.
+
+- **Defects, not patterns.** A
+static subpage pane title, a
+blank title silently dropping
+semantics, repeated
+announcements, focus lost on
+close, and zero-UUID lookbook
+rows are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells keep pane
+title equal to the localized
+header on every subpage,
+announce once, keep a named
+fallback for blank titles,
+trap focus with Escape
+returning it to the opener,
+and name pinned/offline
+lookbook states while
+rejecting zero-UUID rows;
+re-queue drift. Status at
+D856: iOS/Linux mirrored,
+macOS gated, Windows
+spec-queued — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.
