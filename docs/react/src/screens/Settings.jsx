@@ -1150,6 +1150,21 @@ export default function Settings() {
             "Outfit removal deleting the original item, an overflow menu opening empty, a notification tap teleporting without a chosen action, and a stale reminder failing silently are defects."],
         };
 
+  // D822 (mirror 681): spend-guardrail/lost-and-found readout — same copy as vanilla.
+  const sgMode = (state.spendGuard || {}).mode || "confirm";
+        const SG_COPY = {
+          confirm: ["A LARGE PAYMENT ASKS, WITH THE NUMBERS",
+            "Spending past the guardrail threshold asks first, naming the amount, who receives it, and the balance left after. Cancel is the safe resting choice — Pay is never pre-selected, so a stray Enter cannot send money."],
+          block: ["PAST THE HARD CAP, THERE IS NO CONFIRM TO TAP",
+            "A payment over the hard cap is stopped, not merely questioned: the reason and the cap are stated, and raising the cap is a separate, deliberate trip to Settings — never a button inside the blocked payment."],
+          duplicate: ["A REPEAT PAYMENT WARNS, IT DOES NOT FORBID",
+            "Paying the same person the same amount again warns and names the earlier payment, because repeats are sometimes intended. The warning asks; by itself it never hard-blocks a legitimate second payment."],
+          empty: ["EMPTYING LOST AND FOUND TOUCHES ONLY LOST AND FOUND",
+            "Empty Lost and Found counts what it will remove and confirms against that folder by its own identity. An already-empty folder says so and offers no destructive button at all."],
+          defects: ["SPEND GUARDRAILS & LOST AND FOUND \u00b7 DEFECTS NAMED",
+            "A spend gate that lives only in one screen's UI, a duplicate payment hard-blocked on resemblance alone, Lost and Found purged by the Trash folder's id, and a confirm with Pay pre-selected are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4849,6 +4864,42 @@ export default function Settings() {
               data-outfit-link-cycle="true"
               aria-label="Show next outfit link state"
               onClick={() => actions.cycleOutfitLink()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D822: spend-guardrail/lost-and-found readout, cyclable states. */}
+          <div
+            data-spend-guard={sgMode}
+            role="region"
+            aria-label={"Spend guardrail state: " + SG_COPY[sgMode][0] + ". " + SG_COPY[sgMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SG_COPY[sgMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SG_COPY[sgMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Friction matched to the stakes, cancel always safe.
+            </div>
+            <button
+              type="button"
+              data-spend-guard-cycle="true"
+              aria-label="Show next spend guardrail state"
+              onClick={() => actions.cycleSpendGuard()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

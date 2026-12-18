@@ -954,6 +954,14 @@ export function useAppState() {
       f.mode === "unlink" ? "overflow" : f.mode === "overflow" ? "teleport"
       : f.mode === "teleport" ? "stale" : f.mode === "stale" ? "defects" : "unlink" }));
   }, []);
+  // D822: spend-guardrail/lost-and-found sample (mirror 681).
+  // confirm / block / duplicate / empty / defects.
+  const [spendGuard, setSpendGuard] = useState({ mode: "confirm" });
+  const cycleSpendGuard = useCallback(() => {
+    setSpendGuard((f) => ({ mode:
+      f.mode === "confirm" ? "block" : f.mode === "block" ? "duplicate"
+      : f.mode === "duplicate" ? "empty" : f.mode === "empty" ? "defects" : "confirm" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5025,6 +5033,7 @@ export function useAppState() {
       dataSaver,
       textureSafety,
       outfitLink,
+      spendGuard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5372,6 +5381,7 @@ export function useAppState() {
       cycleDataSaver,
       cycleTextureSafety,
       cycleOutfitLink,
+      cycleSpendGuard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

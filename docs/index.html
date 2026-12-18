@@ -2444,6 +2444,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-outfit-link-cycle="true" onClick="{{ c.outfitLink.cycle }}" onKeyDown="{{ c.outfitLink.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next outfit link state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D822: spend-guardrail/lost-and-found readout (mirror 681) -->
+                  <sc-if value="{{ c.spendGuard }}" hint-placeholder-val="{{ false }}">
+                    <div data-spend-guard="{{ c.spendGuard.mode }}" role="region" aria-label="{{ c.spendGuard.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.spendGuard.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.spendGuard.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.spendGuard.note }}</div>
+                      <div data-spend-guard-cycle="true" onClick="{{ c.spendGuard.cycle }}" onKeyDown="{{ c.spendGuard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next spend guardrail state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6202,6 +6211,9 @@ class Component extends DCLogic {
     // D820: outfit-link/reminder-teleport sample (mirror 680).
     // Modes: unlink / overflow / teleport / stale / defects.
     outfitLink: { mode: "unlink" },
+    // D822: spend-guardrail/lost-and-found sample (mirror 681).
+    // Modes: confirm / block / duplicate / empty / defects.
+    spendGuard: { mode: "confirm" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9579,6 +9591,7 @@ class Component extends DCLogic {
         { icon: "bell-ring", title: "Data saver, reminders & channels", right: "costs named, kinds split", body: "Cellular saver says what it holds back, event reminders land with lead time to spare, saved-outfit actions sit on the outfit, and each notification kind mutes on its own channel.", dataSaver: true },
         { icon: "shield", title: "Texture safety & reminders", right: "checked first, place kept", body: "Texture size is judged before decode, a refused texture keeps its place as a placeholder, capped textures re-decode at the cap, and event reminders post as their own kind.", textureSafety: true },
         { icon: "shirt", title: "Outfit links & reminder teleport", right: "unlink only, travel by choice", body: "Removing an item from a saved outfit only unlinks it, overflow menus never open empty, and a reminder tap opens the event — Teleport is its own labelled action.", outfitLink: true },
+        { icon: "shield", title: "Spend guardrails & Lost and Found", right: "ask, block, never guess", body: "Large L$ payments ask with the numbers shown, payments past the hard cap stop outright, repeat payments warn without forbidding, and emptying Lost and Found touches only that folder.", spendGuard: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11696,6 +11709,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Unlink only, menus with contents, travel by choice.",
           aria: "Outfit link state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D822 (mirror 681): spend-guardrail/lost-and-found wiring.
+      spendGuard: !c.spendGuard ? null : (() => {
+        const mode = (s.spendGuard || {}).mode || "confirm";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ spendGuard: { mode:
+          mode === "confirm" ? "block" : mode === "block" ? "duplicate"
+          : mode === "duplicate" ? "empty" : mode === "empty" ? "defects" : "confirm" } });
+        const COPY = {
+          confirm: ["A LARGE PAYMENT ASKS, WITH THE NUMBERS",
+            "Spending past the guardrail threshold asks first, naming the amount, who receives it, and the balance left after. Cancel is the safe resting choice — Pay is never pre-selected, so a stray Enter cannot send money."],
+          block: ["PAST THE HARD CAP, THERE IS NO CONFIRM TO TAP",
+            "A payment over the hard cap is stopped, not merely questioned: the reason and the cap are stated, and raising the cap is a separate, deliberate trip to Settings — never a button inside the blocked payment."],
+          duplicate: ["A REPEAT PAYMENT WARNS, IT DOES NOT FORBID",
+            "Paying the same person the same amount again warns and names the earlier payment, because repeats are sometimes intended. The warning asks; by itself it never hard-blocks a legitimate second payment."],
+          empty: ["EMPTYING LOST AND FOUND TOUCHES ONLY LOST AND FOUND",
+            "Empty Lost and Found counts what it will remove and confirms against that folder by its own identity. An already-empty folder says so and offers no destructive button at all."],
+          defects: ["SPEND GUARDRAILS & LOST AND FOUND \u00b7 DEFECTS NAMED",
+            "A spend gate that lives only in one screen's UI, a duplicate payment hard-blocked on resemblance alone, Lost and Found purged by the Trash folder's id, and a confirm with Pay pre-selected are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Friction matched to the stakes, cancel always safe.",
+          aria: "Spend guardrail state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -10873,3 +10873,83 @@ spec-only, macOS queued — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.105 Spend guardrails and
+emptying Lost and Found (D822)
+
+Source: mirror cycle 681 — Android
+L$ ledger / spend guardrails
+(PR #1245), mirrored as iOS b918bb62
+and macOS 6812f51c, Windows spec
+T713–T722; Linux Empty Lost and
+Found a464e0e6. App follow-ups
+G-681-1 / G-681-mac-1 owed. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Confirmation lens
+applied (skill:
+forgiveness-confirmation-and-
+prevention — friction matched to
+stakes, structural prevention over
+dialogs, never pre-select the
+destructive choice).
+
+- **Large payments ask, with the
+  numbers.** Past the guardrail
+  threshold the confirm names the
+  amount, the recipient, and the
+  balance left after. Cancel is the
+  safe resting choice; Pay is never
+  the pre-selected Enter target.
+  Routine small payments ask
+  nothing extra — confirmation
+  reserved for where it earns its
+  friction.
+- **Past the hard cap, no confirm
+  exists.** An over-cap payment is
+  structurally stopped with the
+  reason and cap stated. Raising
+  the cap is a separate deliberate
+  Settings trip, never a button
+  inside the blocked payment — the
+  gate lives in the spend path
+  itself, not in one screen's UI,
+  so no other surface can walk
+  around it.
+- **A repeat warns, it does not
+  forbid.** The same amount to the
+  same person again names the
+  earlier payment and asks, because
+  repeats are sometimes intended.
+  Resemblance alone never
+  hard-blocks.
+- **Emptying Lost and Found is
+  scoped by identity.** The action
+  counts what it will remove and
+  confirms against the Lost and
+  Found folder itself — never the
+  Trash folder's id. An already-
+  empty folder says so and offers
+  no destructive button.
+- **Defects, not patterns.** A
+  UI-only spend gate another
+  surface bypasses, a duplicate
+  hard-blocked on resemblance, a
+  purge keyed to Trash, and a
+  confirm with Pay pre-selected
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+ask with amount/recipient/balance
+past the threshold with Cancel
+safe, hard-block past the cap in
+the spend path itself, warn-only
+on duplicates, and empty Lost and
+Found by its own identity; re-queue
+drift. Status at D822: Android,
+iOS, macOS and Linux landed
+slices, Windows spec-only —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.
