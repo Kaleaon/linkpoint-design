@@ -1165,6 +1165,21 @@ export default function Settings() {
             "A spend gate that lives only in one screen's UI, a duplicate payment hard-blocked on resemblance alone, Lost and Found purged by the Trash folder's id, and a confirm with Pay pre-selected are defects."],
         };
 
+  // D824 (mirror 682): plain-words/entry-pass readout — same copy as vanilla.
+  const pwMode = (state.plainWords || {}).mode || "code";
+        const PW_COPY = {
+          code: ["EVERY MESSAGE CARRIES A CODE, WORDS FOLLOW YOUR LANGUAGE",
+            "Notices and errors travel as stable message codes with their values, and are worded on this device in the language you chose. If a translation is missing, the fallback language is named — never silently swapped."],
+          plain: ["PLAIN WORDS FIRST: WHAT HAPPENED, WHAT TO DO",
+            "User-facing copy says what happened and what to do next, in ordinary words. Protocol names, packet terms and internal codes stay in Diagnostics, where they help, instead of greeting the person they confuse."],
+          selling: ["AN ENTRY PASS SHOWS ITS PRICE AND HOURS BEFORE IT SELLS",
+            "Selling parcel entry passes names the price and how many hours it buys before selling turns on, and a buyer sees those same terms before paying — no pass is sold on terms nobody was shown."],
+          invalid: ["A BAD PRICE OR HOURS NEVER TURNS SELLING ON",
+            "A price or duration that cannot be valid keeps selling off and says which field is wrong and how to fix it. The invalid values are never sent onward as if they were a real offer."],
+          defects: ["PLAIN WORDS & ENTRY PASSES \u00b7 DEFECTS NAMED",
+            "Protocol jargon in user copy, a message shown in a fallback language without saying so, and selling switched on with an invalid price or hours are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4900,6 +4915,42 @@ export default function Settings() {
               data-spend-guard-cycle="true"
               aria-label="Show next spend guardrail state"
               onClick={() => actions.cycleSpendGuard()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D824: plain-words/entry-pass readout, cyclable states. */}
+          <div
+            data-plain-words={pwMode}
+            role="region"
+            aria-label={"Plain words state: " + PW_COPY[pwMode][0] + ". " + PW_COPY[pwMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PW_COPY[pwMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PW_COPY[pwMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Clear words, honest terms, nothing sent invalid.
+            </div>
+            <button
+              type="button"
+              data-plain-words-cycle="true"
+              aria-label="Show next plain words state"
+              onClick={() => actions.cyclePlainWords()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

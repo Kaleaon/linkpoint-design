@@ -10953,3 +10953,74 @@ slices, Windows spec-only —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.106 Plain words and
+entry-pass selling (D824)
+
+Source: mirror cycles 682–683 —
+base LocalizedMessage codes
+(iOS 02a7d023, Android spec),
+L$ guardrails completed on iOS
+e2e5d393 / macOS ledger c692d23c /
+Linux debef740, Windows parcel
+entry-pass spec T783–T792. App
+follow-ups G-683-1 / G-682-mac-1
+owed. The readout sits in Settings
+in both renderers, five states,
+cyclable for review. Error-message
+lens applied (skill: error-messages
+— clear and actionable, context
+shown, a fix suggested, machine-
+readable code kept beside the
+human words).
+
+- **Codes travel, words are local.**
+  A notice or error is a stable
+  message code plus its values,
+  worded on the device in the
+  chosen language. The code stays
+  available for diagnostics and
+  support; it is not the sentence
+  the person reads. A missing
+  translation names its fallback
+  language instead of silently
+  swapping.
+- **Plain words first.** User copy
+  says what happened and what to
+  do next in ordinary words.
+  Protocol and packet jargon lives
+  in Diagnostics, where it helps,
+  never as the first explanation.
+- **Entry passes show their terms.**
+  Selling parcel entry passes
+  names price and hours before
+  selling turns on, and the buyer
+  sees the same terms before
+  paying.
+- **Invalid terms never dispatch.**
+  An invalid price or duration
+  keeps selling off, names the
+  wrong field and the fix, and is
+  never sent onward as a real
+  offer.
+- **Defects, not patterns.**
+  Jargon in user copy, a silent
+  language fallback, and selling
+  switched on with invalid price
+  or hours are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+word messages from codes in the
+chosen language with named
+fallback, keep user copy
+jargon-free with a next step, and
+gate entry-pass selling on valid,
+shown price and hours; re-queue
+drift. Status at D824: iOS and
+Linux landed slices, macOS ledger
+staged, Windows spec-only,
+Android spec — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

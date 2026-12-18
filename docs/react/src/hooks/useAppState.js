@@ -962,6 +962,14 @@ export function useAppState() {
       f.mode === "confirm" ? "block" : f.mode === "block" ? "duplicate"
       : f.mode === "duplicate" ? "empty" : f.mode === "empty" ? "defects" : "confirm" }));
   }, []);
+  // D824: plain-words/entry-pass sample (mirror 682).
+  // code / plain / selling / invalid / defects.
+  const [plainWords, setPlainWords] = useState({ mode: "code" });
+  const cyclePlainWords = useCallback(() => {
+    setPlainWords((f) => ({ mode:
+      f.mode === "code" ? "plain" : f.mode === "plain" ? "selling"
+      : f.mode === "selling" ? "invalid" : f.mode === "invalid" ? "defects" : "code" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5034,6 +5042,7 @@ export function useAppState() {
       textureSafety,
       outfitLink,
       spendGuard,
+      plainWords,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5382,6 +5391,7 @@ export function useAppState() {
       cycleTextureSafety,
       cycleOutfitLink,
       cycleSpendGuard,
+      cyclePlainWords,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -2453,6 +2453,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-spend-guard-cycle="true" onClick="{{ c.spendGuard.cycle }}" onKeyDown="{{ c.spendGuard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next spend guardrail state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D824: plain-words/entry-pass readout (mirror 682) -->
+                  <sc-if value="{{ c.plainWords }}" hint-placeholder-val="{{ false }}">
+                    <div data-plain-words="{{ c.plainWords.mode }}" role="region" aria-label="{{ c.plainWords.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.plainWords.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.plainWords.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.plainWords.note }}</div>
+                      <div data-plain-words-cycle="true" onClick="{{ c.plainWords.cycle }}" onKeyDown="{{ c.plainWords.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next plain words state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6214,6 +6223,9 @@ class Component extends DCLogic {
     // D822: spend-guardrail/lost-and-found sample (mirror 681).
     // Modes: confirm / block / duplicate / empty / defects.
     spendGuard: { mode: "confirm" },
+    // D824: plain-words/entry-pass sample (mirror 682).
+    // Modes: code / plain / selling / invalid / defects.
+    plainWords: { mode: "code" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9592,6 +9604,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Texture safety & reminders", right: "checked first, place kept", body: "Texture size is judged before decode, a refused texture keeps its place as a placeholder, capped textures re-decode at the cap, and event reminders post as their own kind.", textureSafety: true },
         { icon: "shirt", title: "Outfit links & reminder teleport", right: "unlink only, travel by choice", body: "Removing an item from a saved outfit only unlinks it, overflow menus never open empty, and a reminder tap opens the event — Teleport is its own labelled action.", outfitLink: true },
         { icon: "shield", title: "Spend guardrails & Lost and Found", right: "ask, block, never guess", body: "Large L$ payments ask with the numbers shown, payments past the hard cap stop outright, repeat payments warn without forbidding, and emptying Lost and Found touches only that folder.", spendGuard: true },
+        { icon: "shield", title: "Plain words & entry passes", right: "coded, clear, priced", body: "Messages are worded in your language from stable codes, user copy stays jargon-free, and parcel entry passes show price and hours before selling can turn on.", plainWords: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11733,6 +11746,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Friction matched to the stakes, cancel always safe.",
           aria: "Spend guardrail state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D824 (mirror 682): plain-words/entry-pass wiring.
+      plainWords: !c.plainWords ? null : (() => {
+        const mode = (s.plainWords || {}).mode || "code";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ plainWords: { mode:
+          mode === "code" ? "plain" : mode === "plain" ? "selling"
+          : mode === "selling" ? "invalid" : mode === "invalid" ? "defects" : "code" } });
+        const COPY = {
+          code: ["EVERY MESSAGE CARRIES A CODE, WORDS FOLLOW YOUR LANGUAGE",
+            "Notices and errors travel as stable message codes with their values, and are worded on this device in the language you chose. If a translation is missing, the fallback language is named — never silently swapped."],
+          plain: ["PLAIN WORDS FIRST: WHAT HAPPENED, WHAT TO DO",
+            "User-facing copy says what happened and what to do next, in ordinary words. Protocol names, packet terms and internal codes stay in Diagnostics, where they help, instead of greeting the person they confuse."],
+          selling: ["AN ENTRY PASS SHOWS ITS PRICE AND HOURS BEFORE IT SELLS",
+            "Selling parcel entry passes names the price and how many hours it buys before selling turns on, and a buyer sees those same terms before paying — no pass is sold on terms nobody was shown."],
+          invalid: ["A BAD PRICE OR HOURS NEVER TURNS SELLING ON",
+            "A price or duration that cannot be valid keeps selling off and says which field is wrong and how to fix it. The invalid values are never sent onward as if they were a real offer."],
+          defects: ["PLAIN WORDS & ENTRY PASSES \u00b7 DEFECTS NAMED",
+            "Protocol jargon in user copy, a message shown in a fallback language without saying so, and selling switched on with an invalid price or hours are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Clear words, honest terms, nothing sent invalid.",
+          aria: "Plain words state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
