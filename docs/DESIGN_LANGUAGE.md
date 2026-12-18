@@ -11927,3 +11927,89 @@ spec-queued — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.118 Announcers, panel
+finder, exit guard (D848)
+
+Source: mirror cycle 695 —
+pc PR #33 (accessible status
+and chat announcers) + PR #64
+(panel catalog, exit guard),
+mirrored iOS fa3a7a56 / Linux
+4598808a, macOS exit-guard
+staged gated, Android/Windows
+specs queued. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: live-region-
+controller — polite by default,
+assertive only for real
+trouble, the region exists
+before it changes, alerts
+never move focus).
+
+- **Polite by default,
+  assertive rarely.** Routine
+  status waits its turn in a
+  polite live region that
+  already exists before
+  anything changes; only real
+  trouble — a lost session,
+  work about to vanish —
+  interrupts assertively, and
+  even then the announcement
+  is deduplicated and never
+  moves focus.
+- **Scrollback arrives
+  silently.** Seeded history
+  is not news: the chat
+  announcer speaks only for
+  messages that arrive live,
+  so opening a conversation
+  never reads its whole
+  scrollback aloud.
+- **Panels findable by
+  category.** The panel
+  catalog groups panels under
+  named categories with
+  counts, so finding one is
+  browsing a short labelled
+  list — not remembering an
+  exact name to type.
+- **Exit asks, cancel means
+  stay.** Leaving asks first
+  when something could be
+  lost; cancelling returns to
+  exactly where you were, and
+  a don't-ask-again choice is
+  only ever offered on the
+  confirm path, never
+  smuggled onto cancel.
+- **Defects, not patterns.**
+  An assertive alert bypassing
+  deduplication, an
+  announcement stealing focus,
+  don't-ask-again riding on
+  cancel, and scrollback seed
+  read aloud are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells announce routine
+status politely with assertive
+reserved and deduplicated,
+keep chat scrollback seed
+silent, group the panel
+catalog by named category,
+and guard exit without
+don't-ask-again on cancel;
+re-queue drift. Status at
+D848: pc PRs #33/#64 landed
+on their line, iOS/Linux
+mirrored, macOS gated,
+Android/Windows spec-queued —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

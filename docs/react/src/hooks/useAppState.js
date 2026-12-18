@@ -1058,6 +1058,14 @@ export function useAppState() {
       f.mode === "pending" ? "awaited" : f.mode === "awaited" ? "overview"
       : f.mode === "overview" ? "failure" : f.mode === "failure" ? "defects" : "pending" }));
   }, []);
+  // D848: announcer / panel-finder / exit-guard sample (mirror 695).
+  // polite / scrollback / finder / exit / defects.
+  const [announcerExit, setAnnouncerExit] = useState({ mode: "polite" });
+  const cycleAnnouncerExit = useCallback(() => {
+    setAnnouncerExit((f) => ({ mode:
+      f.mode === "polite" ? "scrollback" : f.mode === "scrollback" ? "finder"
+      : f.mode === "finder" ? "exit" : f.mode === "exit" ? "defects" : "polite" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5142,6 +5150,7 @@ export function useAppState() {
       teleportRecovery,
       hudDisclosure,
       cacheClear,
+      announcerExit,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5502,6 +5511,7 @@ export function useAppState() {
       cycleTeleportRecovery,
       cycleHudDisclosure,
       cycleCacheClear,
+      cycleAnnouncerExit,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

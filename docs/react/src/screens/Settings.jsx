@@ -1345,6 +1345,21 @@ export default function Settings() {
             "A duplicate clear aborting a pending deletion, an overview refreshed before the deletion lands, a swallowed failure, and an await that blocks the interface are defects."],
         };
 
+  // D848 (mirror 695): announcer readout — same copy as vanilla.
+  const announcerExitMode = (state.announcerExit || {}).mode || "polite";
+        const ANNOUNCEREXIT_COPY = {
+          polite: ["POLITE BY DEFAULT, ASSERTIVE RARELY",
+            "Routine status waits its turn in a polite live region that already exists before anything changes; only real trouble \u2014 a lost session, work about to vanish \u2014 interrupts assertively, and even then the announcement is deduplicated and never moves focus."],
+          scrollback: ["SCROLLBACK ARRIVES SILENTLY",
+            "Seeded history is not news: the chat announcer speaks only for messages that arrive live, so opening a conversation never reads its whole scrollback aloud."],
+          finder: ["PANELS FINDABLE BY CATEGORY",
+            "The panel catalog groups panels under named categories with counts, so finding one is browsing a short labelled list \u2014 not remembering an exact name to type."],
+          exit: ["EXIT ASKS, CANCEL MEANS STAY",
+            "Leaving asks first when something could be lost; cancelling returns to exactly where you were, and a don't-ask-again choice is only ever offered on the confirm path, never smuggled onto cancel."],
+          defects: ["ANNOUNCER \u00b7 DEFECTS NAMED",
+            "An assertive alert bypassing deduplication, an announcement stealing focus, don't-ask-again riding on cancel, and scrollback seed read aloud are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5513,6 +5528,43 @@ export default function Settings() {
               data-cache-clear-cycle="true"
               aria-label="Show next cache clear state"
               onClick={() => actions.cycleCacheClear()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          </div>
+          {/* D848: announcer readout, cyclable states. */}
+          <div
+            data-announcer-exit={announcerExitMode}
+            role="region"
+            aria-label={"Announcer and exit states: " + ANNOUNCEREXIT_COPY[announcerExitMode][0] + ". " + ANNOUNCEREXIT_COPY[announcerExitMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ANNOUNCEREXIT_COPY[announcerExitMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ANNOUNCEREXIT_COPY[announcerExitMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Announced, not imposed — focus stays put.
+            </div>
+            <button
+              type="button"
+              data-announcer-exit-cycle="true"
+              aria-label="Show next announcer state"
+              onClick={() => actions.cycleAnnouncerExit()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
