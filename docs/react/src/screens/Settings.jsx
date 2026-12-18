@@ -1090,6 +1090,21 @@ export default function Settings() {
             "An accented query missing its unaccented entry, a technical token localised away, a silent no-op on a broken or Library link, and a jump into the personal tree for a Library target are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
         };
 
+  // D814 (mirror 677): inventory share-picker readout — same copy as vanilla.
+  const spMode = (state.sharePicker || {}).mode || "recipient";
+        const SP_COPY = {
+          recipient: ["SHARE STARTS WITH WHO, NOT WHAT",
+            "The picker opens recipient-first: choose the person, then the item, so eligibility is judged against a named destination and the share never begins as a blind send."],
+          eligibility: ["A BLOCKED ROW SAYS WHY IT IS BLOCKED",
+            "Every ineligible item stays visible with its reason beside it \u2014 no-copy, not loaded, or not transferable \u2014 instead of vanishing or sitting greyed and unexplained; the reason is the prevention."],
+          confirm: ["NO-COPY AND UNLOADED ASK BEFORE THEY LEAVE",
+            "A no-copy item leaves your inventory for good, so its confirm names the item, the recipient and that it will not stay behind, with no pre-selected send; a folder confirms only after its unloaded contents are verified, and a routine copyable share asks nothing extra."],
+          feedback: ["FEEDBACK BELONGS TO THIS SHARE ONLY",
+            "Each share reports its own outcome once, in sequence: sent, declined or failed for the item just shared, never a replayed message from an earlier share standing in for the new one."],
+          defects: ["SHARE PICKER \u00b7 DEFECTS NAMED",
+            "Sharing to yourself from your own profile silently doing nothing, a blocked row with no reason, a folder shared before its unloaded contents were verified, and stale feedback replayed for a new share are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4645,6 +4660,42 @@ export default function Settings() {
               data-settings-search-cycle="true"
               aria-label="Show next settings search state"
               onClick={() => actions.cycleSettingsSearch()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D814: inventory share-picker readout, cyclable states. */}
+          <div
+            data-share-picker={spMode}
+            role="region"
+            aria-label={"Inventory share state: " + SP_COPY[spMode][0] + ". " + SP_COPY[spMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SP_COPY[spMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SP_COPY[spMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Recipient first, reasons visible, leaving asks.
+            </div>
+            <button
+              type="button"
+              data-share-picker-cycle="true"
+              aria-label="Show next inventory share state"
+              onClick={() => actions.cycleSharePicker()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

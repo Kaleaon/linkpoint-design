@@ -922,6 +922,14 @@ export function useAppState() {
       f.mode === "keywords" ? "folding" : f.mode === "folding" ? "tokens"
       : f.mode === "tokens" ? "original" : f.mode === "original" ? "defects" : "keywords" }));
   }, []);
+  // D814: inventory share-picker sample (mirror 677).
+  // recipient / eligibility / confirm / feedback / defects.
+  const [sharePicker, setSharePicker] = useState({ mode: "recipient" });
+  const cycleSharePicker = useCallback(() => {
+    setSharePicker((f) => ({ mode:
+      f.mode === "recipient" ? "eligibility" : f.mode === "eligibility" ? "confirm"
+      : f.mode === "confirm" ? "feedback" : f.mode === "feedback" ? "defects" : "recipient" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -4989,6 +4997,7 @@ export function useAppState() {
       editHistory,
       placesTravel,
       settingsSearch,
+      sharePicker,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5332,6 +5341,7 @@ export function useAppState() {
       cycleEditHistory,
       cyclePlacesTravel,
       cycleSettingsSearch,
+      cycleSharePicker,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

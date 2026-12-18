@@ -2408,6 +2408,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-settings-search-cycle="true" onClick="{{ c.settingsSearch.cycle }}" onKeyDown="{{ c.settingsSearch.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next settings search state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D814: inventory share-picker readout (mirror 677) -->
+                  <sc-if value="{{ c.sharePicker }}" hint-placeholder-val="{{ false }}">
+                    <div data-share-picker="{{ c.sharePicker.mode }}" role="region" aria-label="{{ c.sharePicker.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.sharePicker.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sharePicker.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sharePicker.note }}</div>
+                      <div data-share-picker-cycle="true" onClick="{{ c.sharePicker.cycle }}" onKeyDown="{{ c.sharePicker.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next inventory share state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6154,6 +6163,9 @@ class Component extends DCLogic {
     // D812: settings-search sample (mirror 676).
     // Modes: keywords / folding / tokens / original / defects.
     settingsSearch: { mode: "keywords" },
+    // D814: inventory share-picker sample (mirror 677).
+    // Modes: recipient / eligibility / confirm / feedback / defects.
+    sharePicker: { mode: "recipient" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9527,6 +9539,7 @@ class Component extends DCLogic {
         { icon: "history", title: "Edit history & precision sliders", right: "50 steps, labelled", body: "Undo keeps fifty committed steps, a new edit closes the redo branch, and every precision slider carries its exact value in a labelled numeric field.", editHistory: true },
         { icon: "compass", title: "Places travel & Find Original", right: "one door, confirmed", body: "Every destination enters through one Places surface, history records a trip only once you have landed, and saved places stay on the grid they belong to.", placesTravel: true },
         { icon: "search", title: "Settings search & Find Original sheet", right: "your words, folded", body: "Search matches localised keywords with accents folded both ways, technical tokens stay findable verbatim, and Find Original answers in place \u2014 Library stays Library.", settingsSearch: true },
+        { icon: "send", title: "Inventory share picker", right: "who first, leaving asks", body: "Sharing starts with the recipient, a blocked item says why it cannot go, and a no-copy item asks before it leaves for good \u2014 a routine copyable share asks nothing extra.", sharePicker: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11548,6 +11561,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Localised keywords, folded accents, tokens intact.",
           aria: "Settings search state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D814 (mirror 677): inventory share-picker wiring.
+      sharePicker: !c.sharePicker ? null : (() => {
+        const mode = (s.sharePicker || {}).mode || "recipient";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ sharePicker: { mode:
+          mode === "recipient" ? "eligibility" : mode === "eligibility" ? "confirm"
+          : mode === "confirm" ? "feedback" : mode === "feedback" ? "defects" : "recipient" } });
+        const COPY = {
+          recipient: ["SHARE STARTS WITH WHO, NOT WHAT",
+            "The picker opens recipient-first: choose the person, then the item, so eligibility is judged against a named destination and the share never begins as a blind send."],
+          eligibility: ["A BLOCKED ROW SAYS WHY IT IS BLOCKED",
+            "Every ineligible item stays visible with its reason beside it \u2014 no-copy, not loaded, or not transferable \u2014 instead of vanishing or sitting greyed and unexplained; the reason is the prevention."],
+          confirm: ["NO-COPY AND UNLOADED ASK BEFORE THEY LEAVE",
+            "A no-copy item leaves your inventory for good, so its confirm names the item, the recipient and that it will not stay behind, with no pre-selected send; a folder confirms only after its unloaded contents are verified, and a routine copyable share asks nothing extra."],
+          feedback: ["FEEDBACK BELONGS TO THIS SHARE ONLY",
+            "Each share reports its own outcome once, in sequence: sent, declined or failed for the item just shared, never a replayed message from an earlier share standing in for the new one."],
+          defects: ["SHARE PICKER \u00b7 DEFECTS NAMED",
+            "Sharing to yourself from your own profile silently doing nothing, a blocked row with no reason, a folder shared before its unloaded contents were verified, and stale feedback replayed for a new share are defects. (Withdrawn R8/minify contracts are not mirrored.)"],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Recipient first, reasons visible, leaving asks.",
+          aria: "Inventory share state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

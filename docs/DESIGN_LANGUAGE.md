@@ -10573,3 +10573,85 @@ landed, Windows spec-only — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.101 Inventory share picker
+(D814)
+
+Source: mirror cycle 677 — Android
+inventory share picker (#1178,
+recipient-first, eligibility reasons,
+no-copy/unloaded confirm, sequenced
+feedback) mirrored on iOS 256ba9a9,
+macOS 4ed7c79a and Linux fc017472;
+Android contract spec and Windows
+T613-T622 queued app-side. The readout
+sits in Settings in both renderers,
+five states, cyclable for review.
+Confirmation lens applied (skill:
+forgiveness-confirmation-and-prevention
+— confirm only the irreversible,
+prevent structurally where a reason
+can, never pre-select the destructive
+option; its type-to-confirm and
+re-authentication rungs set aside as
+heavier than a single item transfer).
+
+- **Who before what.** The picker
+  opens recipient-first: the person is
+  chosen before the item, so
+  eligibility is judged against a
+  named destination and no share
+  begins as a blind send.
+- **Blocked rows explain themselves.**
+  An ineligible item stays visible
+  with its reason beside it — no-copy,
+  not loaded, not transferable —
+  rather than vanishing or sitting
+  greyed and unexplained. The reason
+  is structural prevention: the wrong
+  send is impossible, and the user
+  can see why.
+- **Leaving asks, copying does not.**
+  A no-copy item leaves the inventory
+  for good, so its confirm is a
+  summary, not a bare yes/no: it
+  names the item, the recipient and
+  that the item will not stay behind,
+  with no pre-selected send. A folder
+  confirms only after its unloaded
+  contents are verified. A routine
+  copyable share asks nothing extra —
+  confirming everything trains
+  autopilot dismissal of the one
+  confirm that matters.
+- **Feedback is per share.** Each
+  share reports its own outcome once,
+  in sequence — sent, declined or
+  failed for the item just shared —
+  never a replayed message from an
+  earlier share.
+- **Defects, not patterns.** Sharing
+  to yourself from your own profile
+  silently doing nothing, a blocked
+  row with no reason, a folder shared
+  before its unloaded contents were
+  verified, and stale feedback
+  replayed for a new share are
+  defects. (Withdrawn R8/minify
+  contracts are not mirrored.)
+
+App follow-up recorded for the mirror
+loop: verify shipped shells open the
+picker recipient-first, keep blocked
+rows visible with reasons, confirm
+no-copy transfers with an item-and-
+recipient summary and no pre-selected
+send, verify unloaded folder contents
+before confirming, and report each
+share's outcome once in sequence;
+re-queue drift. Status at D814: iOS,
+macOS and Linux landed, Android and
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
