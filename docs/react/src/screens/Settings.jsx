@@ -1435,6 +1435,21 @@ export default function Settings() {
             "A dismissible mid-submit confirmation, an unlocalized commerce title, a missing ledger, and preserving state across an unknown identity are defects."],
         };
 
+  // D860 (mirror 701): drag-payload / stylus readout — same copy as vanilla.
+  const dragStylusMode = (state.dragStylus || {}).mode || "payload";
+        const DRAGSTYLUS_COPY = {
+          payload: ["THE PAYLOAD DESCRIBES, THE ROUTER DECIDES",
+            "A drag carries a typed payload \u2014 kind, name, source \u2014 but never authority: on drop the router re-derives what is allowed from the live object and destination, in your language, so a stale or forged payload cannot grant itself a move."],
+          hover: ["HOVER SHOWS THE LANDING BEFORE THE DROP",
+            "While dragging, a preview overlay names the target under the pointer and marks it valid or refused with a reason; invalid targets never look droppable, and leaving the target clears the preview without changing anything."],
+          stylus: ["THE STYLUS RETICLE SAYS WHERE IT IS",
+            "Pen hover gets its own reticle, distinct from touch and mouse, with a spoken name for the surface beneath it; pressure and tilt never trigger a drop by themselves \u2014 only an explicit release commits."],
+          keyboard: ["EVERY DRAG HAS A KEYBOARD PATH",
+            "Grab, move, and drop work without a pointer: focus the item, press Enter to lift, arrows to choose a destination, Enter to drop, Escape to put it back \u2014 each step announced, never drag-only."],
+          defects: ["DRAG & STYLUS \u00b7 DEFECTS NAMED",
+            "Hardcoded router labels, a landmark that bypasses the trash check, a negative asset type or blank name accepted, and a reticle with no semantics are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5817,6 +5832,41 @@ export default function Settings() {
               data-commerce-hold-cycle="true"
               onClick={state.cycleCommerceHold}
               aria-label="Show next commerce hold state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D860: drag-payload / stylus readout, cyclable states. */}
+          <div
+            data-drag-stylus={dragStylusMode}
+            role="region"
+            aria-label={"Drag payload and stylus states: " + DRAGSTYLUS_COPY[dragStylusMode][0] + ". " + DRAGSTYLUS_COPY[dragStylusMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DRAGSTYLUS_COPY[dragStylusMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DRAGSTYLUS_COPY[dragStylusMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Lift it, see where it would land, then let go \u2014 nothing moves on a guess.
+            </div>
+            <button
+              data-drag-stylus-cycle="true"
+              onClick={state.cycleDragStylus}
+              aria-label="Show next drag and stylus state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

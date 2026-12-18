@@ -1106,6 +1106,14 @@ export function useAppState() {
       f.mode === "ledger" ? "submitting" : f.mode === "submitting" ? "reconnect"
       : f.mode === "reconnect" ? "identity" : f.mode === "identity" ? "defects" : "ledger" }));
   }, []);
+  // D860: drag-payload / stylus sample (mirror 701).
+  // payload / hover / stylus / keyboard / defects.
+  const [dragStylus, setDragStylus] = useState({ mode: "payload" });
+  const cycleDragStylus = useCallback(() => {
+    setDragStylus((f) => ({ mode:
+      f.mode === "payload" ? "hover" : f.mode === "hover" ? "stylus"
+      : f.mode === "stylus" ? "keyboard" : f.mode === "keyboard" ? "defects" : "payload" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5196,6 +5204,7 @@ export function useAppState() {
       boundedOverflow,
       paneTitle,
       commerceHold,
+      dragStylus,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5562,6 +5571,7 @@ export function useAppState() {
       cycleBoundedOverflow,
       cyclePaneTitle,
       cycleCommerceHold,
+      cycleDragStylus,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

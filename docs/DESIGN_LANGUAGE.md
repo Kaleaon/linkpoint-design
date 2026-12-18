@@ -12452,3 +12452,88 @@ spec-queued — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.124 Drag payload,
+stylus reticle
+(D860)
+
+Source: mirror cycle 701 —
+cockpit drag-drop/stylus
+contract (#1252) specced
+Android/Windows
+(T1213–T1222). The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill:
+implementing-drag-drop —
+valid-target highlighting,
+keyboard alternative to every
+drag, announced steps; its
+library machinery set aside).
+
+- **Payload describes,
+router decides.** A drag
+carries a typed payload —
+kind, name, source — but
+never authority: on drop the
+router re-derives what is
+allowed from the live object
+and destination, labels in
+the user's language. A stale
+or forged payload cannot
+grant itself a move.
+
+- **Hover previews the
+landing.** While dragging, a
+preview overlay names the
+target under the pointer and
+marks it valid or refused
+with a reason; invalid
+targets never look droppable,
+and leaving clears the
+preview without changing
+anything.
+
+- **Reticle with semantics.**
+Pen hover gets its own
+reticle, distinct from touch
+and mouse, with a spoken name
+for the surface beneath it;
+pressure and tilt never
+trigger a drop — only an
+explicit release commits.
+
+- **Keyboard path always.**
+Grab, move, and drop work
+without a pointer: Enter
+lifts, arrows choose, Enter
+drops, Escape puts it back,
+each step announced. Drag is
+never the only route.
+
+- **Defects, not patterns.**
+Hardcoded router labels, a
+landmark bypassing the trash
+check, a negative asset type
+or blank name accepted, and
+a reticle with no semantics
+are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells re-derive the
+move on drop with localized
+router labels, preview valid
+and refused targets on hover,
+give the stylus reticle a
+spoken surface name, and keep
+a full keyboard path;
+re-queue drift. Status at
+D860: Android/Windows
+spec-queued — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.
