@@ -11345,3 +11345,93 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+### C.111 Banners route once,
+offers wait for an answer (D834)
+
+Source: mirror cycle 688 —
+iOS LocalizedMessage banner
+routing/view binding landed
+c386ccaa (parent 4a64c8fb),
+Linux HudSharedMediaPolicy
+landed f8b56afa, Windows
+incoming-offer accept/decline
+spec T873–T882 (7 kinds,
+declared-pending), Android
+server-DM LLSD shapes and dialog
+set {0,3,4,20,22,26,38} verified
+against the official viewer,
+macOS staged gated. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Accessibility lens
+applied (skill: ui-a11y — labels
+before ARIA layering, 44px+
+targets, keyboard reachability,
+no meaning by colour alone; its
+StyleSeed machinery set aside):
+the cycle control is a labelled
+48px target, keyboard-operable
+in vanilla and a native button
+in React, and each state is
+announced as text, not colour.
+
+- **One message, one surface.**
+  A localized message routes by
+  kind to exactly one named
+  surface — banner, transcript,
+  or dialog. It is never shown
+  twice and never dropped
+  silently; the banner view is
+  bound to the routing decision,
+  so the surface cannot drift
+  from it.
+- **Offers stay pending.**
+  An incoming offer of a declared
+  kind waits for the person's
+  accept or decline. Nothing is
+  auto-accepted, a pending offer
+  is not lost, and declining
+  leaves no half-applied state.
+- **HUD media follows the HUD.**
+  Shared media on a worn HUD
+  obeys the HUD's placement,
+  focus, and dismissal rules: no
+  focus steal from the scene, no
+  covering the close control, and
+  playback stops when the HUD is
+  removed.
+- **Only known dialogs open.**
+  Server DM dialogs open only for
+  the verified dialog kinds; an
+  unknown kind reads as
+  unsupported, never guessed into
+  the nearest dialog and never
+  shown as raw protocol text.
+- **Defects, not patterns.**
+  A message on two surfaces or
+  none, an offer auto-accepted or
+  lost while pending, HUD media
+  stealing focus or outliving its
+  HUD, and an unknown dialog kind
+  guessed or shown raw are
+  defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells route each localized
+message to one surface with the
+banner bound to that route, keep
+incoming offers pending until
+answered, keep HUD shared media
+inside the HUD's focus/dismissal
+rules, and open only verified
+dialog kinds; re-queue drift.
+Status at D834: iOS banner
+routing and Linux HUD-media
+policy landed, Android/Windows
+spec-only, macOS gated —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

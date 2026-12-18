@@ -1240,6 +1240,21 @@ export default function Settings() {
             "Server history wiping local logs, a NaN timestamp shown to the reader, identity decided by comparing raw endpoints, and English literals bypassing localized presentation are defects."],
         };
 
+  // D834 (mirror 688): banner/offer/HUD-media readout — same copy as vanilla.
+  const bannerOfferMode = (state.bannerOffer || {}).mode || "routing";
+        const BANNEROFFER_COPY = {
+          routing: ["A BANNER LANDS WHERE IT BELONGS",
+            "Each localized message is routed to one named surface \u2014 banner, transcript, or dialog \u2014 by its kind, never shown twice and never dropped silently. The banner view is bound to that route, so what you see is what was decided."],
+          offer: ["AN OFFER WAITS FOR YOUR ANSWER",
+            "An incoming offer \u2014 teleport, inventory, group, or the other declared kinds \u2014 stays pending until you accept or decline it. Nothing is accepted for you, and declining leaves no half-applied state behind."],
+          hudmedia: ["HUD MEDIA FOLLOWS THE HUD RULES",
+            "Shared media on a worn HUD obeys the same placement, focus, and dismissal rules as the HUD itself: it never steals focus from the scene, never covers the close control, and stops when the HUD is removed."],
+          dialog: ["ONLY KNOWN DIALOGS OPEN",
+            "Server DM dialogs open only for the verified dialog kinds; an unknown kind is recorded and shown as unsupported, never guessed into the nearest dialog or rendered as raw protocol text."],
+          defects: ["BANNERS, OFFERS & HUD MEDIA \u00b7 DEFECTS NAMED",
+            "A message shown on two surfaces or none, an offer auto-accepted or lost while pending, HUD media stealing focus or outliving its HUD, and an unknown dialog kind guessed or shown raw are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5155,6 +5170,42 @@ export default function Settings() {
               data-dm-sync-cycle="true"
               aria-label="Show next DM sync and peer verification state"
               onClick={() => actions.cycleDmSync()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D834: banner/offer/HUD-media readout, cyclable states. */}
+          <div
+            data-banner-offer={bannerOfferMode}
+            role="region"
+            aria-label={"Banner, offer and HUD media state: " + BANNEROFFER_COPY[bannerOfferMode][0] + ". " + BANNEROFFER_COPY[bannerOfferMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BANNEROFFER_COPY[bannerOfferMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BANNEROFFER_COPY[bannerOfferMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One surface, your answer, no guessing.
+            </div>
+            <button
+              type="button"
+              data-banner-offer-cycle="true"
+              aria-label="Show next banner, offer and HUD media state"
+              onClick={() => actions.cycleBannerOffer()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

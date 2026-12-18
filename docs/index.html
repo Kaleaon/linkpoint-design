@@ -2498,6 +2498,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-dm-sync-cycle="true" onClick="{{ c.dmSync.cycle }}" onKeyDown="{{ c.dmSync.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next DM sync and peer verification state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D834: banner/offer/HUD-media readout (mirror 688) -->
+                  <sc-if value="{{ c.bannerOffer }}" hint-placeholder-val="{{ false }}">
+                    <div data-banner-offer="{{ c.bannerOffer.mode }}" role="region" aria-label="{{ c.bannerOffer.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.bannerOffer.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bannerOffer.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bannerOffer.note }}</div>
+                      <div data-banner-offer-cycle="true" onClick="{{ c.bannerOffer.cycle }}" onKeyDown="{{ c.bannerOffer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next banner, offer and HUD media state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6274,6 +6283,9 @@ class Component extends DCLogic {
     // D832: DM-sync/peer sample (mirror 687).
     // Modes: merge / paging / presented / peer / defects.
     dmSync: { mode: "merge" },
+    // D834: banner/offer/HUD-media sample (mirror 688).
+    // Modes: routing / offer / hudmedia / dialog / defects.
+    bannerOffer: { mode: "routing" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9657,6 +9669,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Offer wording & share guards", right: "named, guarded", body: "Offers name the sender and item in your language, Give appears only when the whole item can go, and a blocked share names the part that blocks it.", shareGive: true },
         { icon: "shield", title: "DM history, sound & wording", right: "labelled, whole", body: "Server DM history is labelled by source, repeated messages both show, sounds preview before they are chosen, and messages are worded whole in your language.", dmSound: true },
         { icon: "shield", title: "DM sync & peer checks", right: "merged, verified", body: "Server history merges without wiping local logs, older pages arrive in order, messages present in your language, and peers are verified by identity, not address.", dmSync: true },
+        { icon: "shield", title: "Banners, offers & HUD media", right: "routed, pending", body: "Messages land on one named surface, offers wait for your answer, HUD media follows the HUD rules, and only known dialogs open.", bannerOffer: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11918,6 +11931,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Merge, don\u2019t replace; verify identity, not address.",
           aria: "DM sync and peer verification state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D834 (mirror 688): banner/offer/HUD-media wiring.
+      bannerOffer: !c.bannerOffer ? null : (() => {
+        const mode = (s.bannerOffer || {}).mode || "routing";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ bannerOffer: { mode:
+          mode === "routing" ? "offer" : mode === "offer" ? "hudmedia"
+          : mode === "hudmedia" ? "dialog" : mode === "dialog" ? "defects" : "routing" } });
+        const COPY = {
+          routing: ["A BANNER LANDS WHERE IT BELONGS",
+            "Each localized message is routed to one named surface \u2014 banner, transcript, or dialog \u2014 by its kind, never shown twice and never dropped silently. The banner view is bound to that route, so what you see is what was decided."],
+          offer: ["AN OFFER WAITS FOR YOUR ANSWER",
+            "An incoming offer \u2014 teleport, inventory, group, or the other declared kinds \u2014 stays pending until you accept or decline it. Nothing is accepted for you, and declining leaves no half-applied state behind."],
+          hudmedia: ["HUD MEDIA FOLLOWS THE HUD RULES",
+            "Shared media on a worn HUD obeys the same placement, focus, and dismissal rules as the HUD itself: it never steals focus from the scene, never covers the close control, and stops when the HUD is removed."],
+          dialog: ["ONLY KNOWN DIALOGS OPEN",
+            "Server DM dialogs open only for the verified dialog kinds; an unknown kind is recorded and shown as unsupported, never guessed into the nearest dialog or rendered as raw protocol text."],
+          defects: ["BANNERS, OFFERS & HUD MEDIA \u00b7 DEFECTS NAMED",
+            "A message shown on two surfaces or none, an offer auto-accepted or lost while pending, HUD media stealing focus or outliving its HUD, and an unknown dialog kind guessed or shown raw are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One surface, your answer, no guessing.",
+          aria: "Banner, offer and HUD media state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

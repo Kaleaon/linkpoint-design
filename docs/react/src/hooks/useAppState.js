@@ -1002,6 +1002,14 @@ export function useAppState() {
       f.mode === "merge" ? "paging" : f.mode === "paging" ? "presented"
       : f.mode === "presented" ? "peer" : f.mode === "peer" ? "defects" : "merge" }));
   }, []);
+  // D834: banner/offer/HUD-media sample (mirror 688).
+  // routing / offer / hudmedia / dialog / defects.
+  const [bannerOffer, setBannerOffer] = useState({ mode: "routing" });
+  const cycleBannerOffer = useCallback(() => {
+    setBannerOffer((f) => ({ mode:
+      f.mode === "routing" ? "offer" : f.mode === "offer" ? "hudmedia"
+      : f.mode === "hudmedia" ? "dialog" : f.mode === "dialog" ? "defects" : "routing" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5079,6 +5087,7 @@ export function useAppState() {
       shareGive,
       dmSound,
       dmSync,
+      bannerOffer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5432,6 +5441,7 @@ export function useAppState() {
       cycleShareGive,
       cycleDmSound,
       cycleDmSync,
+      cycleBannerOffer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
