@@ -20,5 +20,5 @@ window.LAYOUTS["material3"] = {
     gap: "10px",
     measure: null,
   },
-  note: "Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic surface tinting.",
+  note: "Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic color integration.",
 };
