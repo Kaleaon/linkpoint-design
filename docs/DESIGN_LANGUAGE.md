@@ -11521,3 +11521,81 @@ spec-only — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.113 One state word per
+button (D838)
+
+Source: mirror cycle 690 — iOS
+themed-button state semantics
+landed b342946e (checked /
+selected / stateDescription,
+VoiceOver toggle vs selected,
+icon-toggle active container),
+Linux LocalizedMessage banner
+policy landed d5653714, macOS
+incoming-offer staged gated,
+Android banner spec and Windows
+specs T923–T932 queued. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill: aria — roles,
+states and properties; one state
+attribute per role, never stacked
+synonyms for one fact).
+
+- **A toggle says on or off,
+  once.** A toggle carries one
+  on/off state — checked or
+  pressed, in the platform's own
+  terms — and flipping it changes
+  that state and nothing else. It
+  never also claims to be
+  selected.
+- **Selected means chosen among
+  peers.** Selected belongs to a
+  tab, an option, one item in a
+  set, where picking one unpicks
+  the rest. A standalone on/off
+  control is announced as a
+  toggle, not a selection.
+- **The state is spoken in
+  words.** The label names the
+  control; a separate state
+  description says where it
+  stands, so the spoken name
+  stays stable while the state
+  changes. No label is invented
+  for a view action the banner
+  does not offer.
+- **An icon toggle shows its
+  state.** The active container is
+  shown and the state is spoken;
+  the filled container is never
+  the only sign it is on, and the
+  touch target stays at the house
+  floor active or not.
+- **Defects, not patterns.**
+  Checked and selected set on the
+  same control, an icon toggle
+  readable by colour alone, an
+  invented view label, and an
+  offer stealing focus just to
+  announce itself are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells give each themed button
+exactly one state word, reserve
+selected for peer choices, speak
+state separately from the label,
+and show plus speak icon-toggle
+state; re-queue drift.
+Status at D838: iOS button
+semantics and Linux banner
+policy landed, macOS gated,
+Android/Windows spec-queued —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

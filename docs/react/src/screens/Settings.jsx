@@ -1270,6 +1270,21 @@ export default function Settings() {
             "A duplicate dismiss beside acknowledge, an offer shown from a muted sender, a flags-empty legacy record treated as mute-everything, and one channel's toggle silencing another are defects."],
         };
 
+  // D838 (mirror 690): themed-button state readout — same copy as vanilla.
+  const buttonStateMode = (state.buttonState || {}).mode || "toggle";
+        const BUTTONSTATE_COPY = {
+          toggle: ["A TOGGLE SAYS ON OR OFF, ONCE",
+            "A toggle carries one on/off state \u2014 checked or pressed, in the platform's own terms \u2014 and flipping it changes that state and nothing else. It never also claims to be selected; two state words for one fact leave a screen reader guessing."],
+          selected: ["SELECTED MEANS CHOSEN AMONG PEERS",
+            "Selected belongs to a choice among peers \u2014 a tab, an option, one item in a set \u2014 where picking one unpicks the rest. A standalone on/off control is a toggle, not a selection, and is announced that way."],
+          description: ["THE STATE IS SPOKEN IN WORDS",
+            "The label names the control and a separate state description says where it stands, so the spoken name stays stable while the state changes. No label is invented for a view action the banner does not offer."],
+          icon: ["AN ICON TOGGLE SHOWS ITS STATE",
+            "An icon-only toggle shows its active container and speaks its state; the filled container is never the only sign it is on. Its touch target stays at the house floor whether it is active or not."],
+          defects: ["BUTTON STATE \u00b7 DEFECTS NAMED",
+            "Checked and selected set on the same control, an icon toggle readable by colour alone, an invented view label, and an offer stealing focus just to announce itself are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5257,6 +5272,42 @@ export default function Settings() {
               data-banner-mute-cycle="true"
               aria-label="Show next banner controls, offer and mute state"
               onClick={() => actions.cycleBannerMute()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D838: themed-button state readout, cyclable states. */}
+          <div
+            data-button-state={buttonStateMode}
+            role="region"
+            aria-label={"Themed button state: " + BUTTONSTATE_COPY[buttonStateMode][0] + ". " + BUTTONSTATE_COPY[buttonStateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BUTTONSTATE_COPY[buttonStateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BUTTONSTATE_COPY[buttonStateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One state, spoken plainly, shown too.
+            </div>
+            <button
+              type="button"
+              data-button-state-cycle="true"
+              aria-label="Show next themed button state"
+              onClick={() => actions.cycleButtonState()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

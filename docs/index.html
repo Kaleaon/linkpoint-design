@@ -2516,6 +2516,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-banner-mute-cycle="true" onClick="{{ c.bannerMute.cycle }}" onKeyDown="{{ c.bannerMute.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next banner controls, offer and mute state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D838: themed-button state semantics readout (mirror 690) -->
+                  <sc-if value="{{ c.buttonState }}" hint-placeholder-val="{{ false }}">
+                    <div data-button-state="{{ c.buttonState.mode }}" role="region" aria-label="{{ c.buttonState.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.buttonState.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.buttonState.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.buttonState.note }}</div>
+                      <div data-button-state-cycle="true" onClick="{{ c.buttonState.cycle }}" onKeyDown="{{ c.buttonState.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next themed button state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6298,6 +6307,9 @@ class Component extends DCLogic {
     // D836: banner-controls/offer/mute sample (mirror 689).
     // Modes: controls / offer / mute / legacy / defects.
     bannerMute: { mode: "controls" },
+    // D838: themed-button state sample (mirror 690).
+    // Modes: toggle / selected / description / icon / defects.
+    buttonState: { mode: "toggle" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9683,6 +9695,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "DM sync & peer checks", right: "merged, verified", body: "Server history merges without wiping local logs, older pages arrive in order, messages present in your language, and peers are verified by identity, not address.", dmSync: true },
         { icon: "shield", title: "Banners, offers & HUD media", right: "routed, pending", body: "Messages land on one named surface, offers wait for your answer, HUD media follows the HUD rules, and only known dialogs open.", bannerOffer: true },
         { icon: "shield", title: "Banner controls, offers & mute", right: "one exit, per channel", body: "Banners show only the controls they need, offers wait for accept or decline, and mute is set per named channel.", bannerMute: true },
+        { icon: "shield", title: "Button state, spoken plainly", right: "one state word", body: "Toggles say on or off once, selected means chosen among peers, and icon toggles show and speak their state.", buttonState: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11992,6 +12005,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One way out, your answer, named channels.",
           aria: "Banner controls, offer and mute state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D838 (mirror 690): themed-button state wiring.
+      buttonState: !c.buttonState ? null : (() => {
+        const mode = (s.buttonState || {}).mode || "toggle";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ buttonState: { mode:
+          mode === "toggle" ? "selected" : mode === "selected" ? "description"
+          : mode === "description" ? "icon" : mode === "icon" ? "defects" : "toggle" } });
+        const COPY = {
+          toggle: ["A TOGGLE SAYS ON OR OFF, ONCE",
+            "A toggle carries one on/off state \u2014 checked or pressed, in the platform's own terms \u2014 and flipping it changes that state and nothing else. It never also claims to be selected; two state words for one fact leave a screen reader guessing."],
+          selected: ["SELECTED MEANS CHOSEN AMONG PEERS",
+            "Selected belongs to a choice among peers \u2014 a tab, an option, one item in a set \u2014 where picking one unpicks the rest. A standalone on/off control is a toggle, not a selection, and is announced that way."],
+          description: ["THE STATE IS SPOKEN IN WORDS",
+            "The label names the control and a separate state description says where it stands, so the spoken name stays stable while the state changes. No label is invented for a view action the banner does not offer."],
+          icon: ["AN ICON TOGGLE SHOWS ITS STATE",
+            "An icon-only toggle shows its active container and speaks its state; the filled container is never the only sign it is on. Its touch target stays at the house floor whether it is active or not."],
+          defects: ["BUTTON STATE \u00b7 DEFECTS NAMED",
+            "Checked and selected set on the same control, an icon toggle readable by colour alone, an invented view label, and an offer stealing focus just to announce itself are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One state, spoken plainly, shown too.",
+          aria: "Themed button state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

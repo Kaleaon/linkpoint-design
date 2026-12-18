@@ -1018,6 +1018,14 @@ export function useAppState() {
       f.mode === "controls" ? "offer" : f.mode === "offer" ? "mute"
       : f.mode === "mute" ? "legacy" : f.mode === "legacy" ? "defects" : "controls" }));
   }, []);
+  // D838: themed-button state sample (mirror 690).
+  // toggle / selected / description / icon / defects.
+  const [buttonState, setButtonState] = useState({ mode: "toggle" });
+  const cycleButtonState = useCallback(() => {
+    setButtonState((f) => ({ mode:
+      f.mode === "toggle" ? "selected" : f.mode === "selected" ? "description"
+      : f.mode === "description" ? "icon" : f.mode === "icon" ? "defects" : "toggle" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5097,6 +5105,7 @@ export function useAppState() {
       dmSync,
       bannerOffer,
       bannerMute,
+      buttonState,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5452,6 +5461,7 @@ export function useAppState() {
       cycleDmSync,
       cycleBannerOffer,
       cycleBannerMute,
+      cycleButtonState,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
