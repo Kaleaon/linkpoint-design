@@ -11681,3 +11681,82 @@ Windows spec-queued — adoption
 is **unverified in-app**, and
 the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.115 Teleport recovery,
+no silent defaults (D842)
+
+Source: mirror cycle 692 —
+Android delta to 5460e267
+(region-tagged chat flush #1540,
+foreground-service gate #1530,
+Credential Manager #1479, group
+Notices #1499, save-as-copy
+#1531, token schema v4
+#1484/#1504, reflections #1427),
+pc own-origin to ad2964e1
+(DPAPI, self-update, login ToS,
+teleport coordinator), iOS/Linux
+teleport recovery 8f845523 /
+60ebb089 landed, macOS staged
+gated, Windows specs T983–T992
+queued. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: focus-management —
+restore focus to the trigger,
+Escape always exits, never steal
+focus to announce).
+
+- **Recovery names where you
+  were headed.** When a teleport
+  fails, recovery names the
+  destination asked for and offers
+  retry there or stay put, with
+  focus back on the control it
+  started from — never a fresh
+  guess at the intended place.
+- **Missing coordinates stay
+  missing.** A destination without
+  coordinates says so and asks,
+  instead of quietly substituting
+  the region centre or 0,0.
+- **One retry at a time.** A
+  pending retry is the only one:
+  starting another replaces it,
+  Escape cancels it, and nothing
+  auto-retries in a stack while
+  the person is deciding.
+- **Queued chat keeps its
+  region.** Chat queued while
+  moving flushes only to the
+  region it was written for,
+  tagged as such; landing
+  somewhere new never spills it
+  into the wrong room.
+- **Defects, not patterns.** A
+  fabricated offline or full
+  verdict, a silently defaulted
+  coordinate, stacked
+  auto-retries, and queued chat
+  flushed into the wrong region
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name the failed
+destination and restore focus to
+its trigger, keep missing
+coordinates visibly missing, run
+one cancellable retry at a time
+with no stacked auto-retry, and
+flush queued chat only to its
+tagged region; re-queue drift.
+Status at D842: iOS/Linux
+teleport recovery landed,
+Android and pc deltas landed on
+their lines, macOS gated,
+Windows spec-queued — adoption
+is **unverified in-app**, and
+the live HUD/AO session remains
+queued for Joe's PC/Android run.

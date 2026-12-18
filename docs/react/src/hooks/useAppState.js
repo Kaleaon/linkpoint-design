@@ -1034,6 +1034,14 @@ export function useAppState() {
       f.mode === "found" ? "broken" : f.mode === "broken" ? "region"
       : f.mode === "region" ? "ack" : f.mode === "ack" ? "defects" : "found" }));
   }, []);
+  // D842: teleport-recovery / no-silent-defaults sample (mirror 692).
+  // recovery / coords / retry / flush / defects.
+  const [teleportRecovery, setTeleportRecovery] = useState({ mode: "recovery" });
+  const cycleTeleportRecovery = useCallback(() => {
+    setTeleportRecovery((f) => ({ mode:
+      f.mode === "recovery" ? "coords" : f.mode === "coords" ? "retry"
+      : f.mode === "retry" ? "flush" : f.mode === "flush" ? "defects" : "recovery" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5115,6 +5123,7 @@ export function useAppState() {
       bannerMute,
       buttonState,
       findOriginal,
+      teleportRecovery,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5472,6 +5481,7 @@ export function useAppState() {
       cycleBannerMute,
       cycleButtonState,
       cycleFindOriginal,
+      cycleTeleportRecovery,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

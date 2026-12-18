@@ -1300,6 +1300,21 @@ export default function Settings() {
             "A broken link that silently does nothing, an offline or full verdict nobody gave, an acknowledge banner that dismisses itself, and a jump that lands without naming where are defects."],
         };
 
+  // D842 (mirror 692): teleport-recovery readout — same copy as vanilla.
+  const teleportRecoveryMode = (state.teleportRecovery || {}).mode || "recovery";
+        const TELEPORTRECOVERY_COPY = {
+          recovery: ["RECOVERY NAMES WHERE YOU WERE HEADED",
+            "When a teleport fails, recovery names the destination you asked for and offers retry there or stay put, with focus back on the control you started from \u2014 never a fresh guess at where you meant to go."],
+          coords: ["MISSING COORDINATES STAY MISSING",
+            "If a destination arrives without coordinates, the surface says they are missing and asks, instead of quietly substituting the region centre or 0,0 and sending you somewhere you never chose."],
+          retry: ["ONE RETRY AT A TIME",
+            "A pending retry is the only one: starting another replaces it, Escape cancels it, and nothing auto-retries in a stack behind your back while you are deciding."],
+          flush: ["QUEUED CHAT KEEPS ITS REGION",
+            "Chat queued while you move flushes only to the region it was written for, tagged as such; landing somewhere new never spills it into the wrong room."],
+          defects: ["TELEPORT \u00b7 DEFECTS NAMED",
+            "A fabricated offline or full verdict, a silently defaulted coordinate, stacked auto-retries, and queued chat flushed into the wrong region are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5359,6 +5374,42 @@ export default function Settings() {
               data-find-original-cycle="true"
               aria-label="Show next find original and honest verdict state"
               onClick={() => actions.cycleFindOriginal()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D842: teleport-recovery readout, cyclable states. */}
+          <div
+            data-teleport-recovery={teleportRecoveryMode}
+            role="region"
+            aria-label={"Teleport recovery and no silent defaults: " + TELEPORTRECOVERY_COPY[teleportRecoveryMode][0] + ". " + TELEPORTRECOVERY_COPY[teleportRecoveryMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TELEPORTRECOVERY_COPY[teleportRecoveryMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TELEPORTRECOVERY_COPY[teleportRecoveryMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Recover in the open, or not at all.
+            </div>
+            <button
+              type="button"
+              data-teleport-recovery-cycle="true"
+              aria-label="Show next teleport recovery state"
+              onClick={() => actions.cycleTeleportRecovery()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
