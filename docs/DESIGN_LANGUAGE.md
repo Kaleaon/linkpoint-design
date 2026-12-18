@@ -12199,3 +12199,87 @@ adoption is **unverified in-
 app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+
+### C.121 Bounded switchers,
+honest overflow
+(D854)
+
+Source: mirror cycle 698 —
+bounded switcher / action-row
+overflow #1563 mirrored iOS
+a1d2d067 / Linux 7ccc6e08,
+macOS staged gated, Windows
+T1133–T1142 spec, Android
+verified-already with zero
+unmigrated sites. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: responsive-row — a
+row reflows by wrapping with
+true gaps rather than
+clipping; its Flutter
+machinery set aside).
+
+- **Cap, don't squeeze.** A
+bounded switcher shows at
+most six entries inline;
+everything beyond the cap
+lives behind an ALL overflow
+menu, and the labels that
+remain stay whole.
+
+- **Active is never evicted.**
+Pinned entries and the
+currently selected entry both
+keep their inline seat; an
+unpinned unselected entry
+yields first, so selection is
+never hidden behind the
+overflow it created.
+
+- **Wrap, then scroll once.**
+Action rows flow-wrap onto a
+second line with true gaps
+rather than clipping, and the
+panel around them owns the
+single scroll — no nested
+scroll trap inside a
+scrolling sheet.
+
+- **More (n), counted and
+localized.** The overflow
+trigger says how many, in the
+reader's language — More (3),
+never a bare ellipsis — and
+appears only when something
+actually overflowed.
+
+- **Defects, not patterns.**
+Ellipsized or clipped labels,
+the selected entry evicted by
+a pinned one, nested scroll
+traps, and an overflow
+trigger with nothing behind
+it are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells cap switchers
+at six with ALL overflow,
+keep pinned and active
+entries inline, wrap action
+strips with a single panel
+scroll, and localize counted
+More (n) triggers that never
+appear empty; re-queue drift.
+Status at D854: iOS/Linux
+mirrored, macOS gated,
+Windows spec-queued, Android
+verified-already — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

@@ -1390,6 +1390,21 @@ export default function Settings() {
             "A scoped clear reverting a just-saved edit, hardcoded slot, item or nil labels with English fallbacks, partly worn shown as worn, and success announced before the base confirms are defects."],
         };
 
+  // D854 (mirror 698): bounded-overflow readout \u2014 same copy as vanilla.
+  const boundedOverflowMode = (state.boundedOverflow || {}).mode || "cap";
+        const BOUNDEDOVERFLOW_COPY = {
+          cap: ["SIX SHOWN, THE REST BEHIND ALL",
+            "A bounded switcher shows at most six entries inline; everything beyond the cap lives behind an ALL overflow menu instead of squeezing, shrinking or ellipsizing the labels that remain."],
+          pinned: ["THE ACTIVE ENTRY IS NEVER EVICTED",
+            "Pinned entries and the currently selected entry both keep their inline seat: when the cap bites, an unpinned unselected entry yields first, so selection is never hidden behind the overflow it created."],
+          wrap: ["ACTION STRIPS WRAP, PANELS SCROLL ONCE",
+            "Action rows flow-wrap onto a second line with true gaps rather than clipping, and the panel around them owns the single scroll \u2014 no nested scroll trap inside a scrolling sheet."],
+          more: ["MORE (N) SAYS HOW MANY, IN YOUR LANGUAGE",
+            "The overflow trigger is localized and counted \u2014 More (3), never a bare ellipsis \u2014 and it appears only when something actually overflowed; an empty overflow shows no trigger at all."],
+          defects: ["OVERFLOW \u00b7 DEFECTS NAMED",
+            "Ellipsized or clipped labels, the selected entry evicted by a pinned one, nested scroll traps, and an overflow trigger with nothing behind it are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5667,6 +5682,41 @@ export default function Settings() {
               data-worn-mirror-cycle="true"
               aria-label="Show next worn mirror state"
               onClick={() => actions.cycleWornMirror()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D854: bounded-overflow readout, cyclable states. */}
+          <div
+            data-bounded-overflow={boundedOverflowMode}
+            role="region"
+            aria-label={"Bounded switcher and overflow states: " + BOUNDEDOVERFLOW_COPY[boundedOverflowMode][0] + ". " + BOUNDEDOVERFLOW_COPY[boundedOverflowMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BOUNDEDOVERFLOW_COPY[boundedOverflowMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BOUNDEDOVERFLOW_COPY[boundedOverflowMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Cap the row, keep the labels whole \u2014 overflow is a door, not a squeeze.
+            </div>
+            <button
+              data-bounded-overflow-cycle="true"
+              onClick={state.cycleBoundedOverflow}
+              aria-label="Show next bounded overflow state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

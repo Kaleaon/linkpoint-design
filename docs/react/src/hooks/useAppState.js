@@ -1082,6 +1082,14 @@ export function useAppState() {
       f.mode === "parcel" ? "wearable" : f.mode === "wearable" ? "lookbook"
       : f.mode === "lookbook" ? "parity" : f.mode === "parity" ? "defects" : "parcel" }));
   }, []);
+  // D854: bounded-switcher / overflow sample (mirror 698).
+  // cap / pinned / wrap / more / defects.
+  const [boundedOverflow, setBoundedOverflow] = useState({ mode: "cap" });
+  const cycleBoundedOverflow = useCallback(() => {
+    setBoundedOverflow((f) => ({ mode:
+      f.mode === "cap" ? "pinned" : f.mode === "pinned" ? "wrap"
+      : f.mode === "wrap" ? "more" : f.mode === "more" ? "defects" : "cap" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5169,6 +5177,7 @@ export function useAppState() {
       announcerExit,
       parcelDraft,
       wornMirror,
+      boundedOverflow,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5532,6 +5541,7 @@ export function useAppState() {
       cycleAnnouncerExit,
       cycleParcelDraft,
       cycleWornMirror,
+      cycleBoundedOverflow,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
