@@ -1120,6 +1120,21 @@ export default function Settings() {
             "A saver degrading the world with no visible state, a reminder firing at start time or in an unnamed timezone, an outfit removal that does not name its outfit, and one mute switch silencing every notification kind are defects."],
         };
 
+  // D818 (mirror 679): texture-safety/reminders readout — same copy as vanilla.
+  const tsMode = (state.textureSafety || {}).mode || "siz";
+        const TS_COPY = {
+          siz: ["TEXTURE SIZE IS CHECKED BEFORE DECODE",
+            "A JPEG2000 header is read and its declared size judged before any decoder touches the pixels \u2014 an oversized or malformed claim is refused at the door, so a hostile texture never gets to spend the viewer's memory."],
+          placeholder: ["A REFUSED TEXTURE KEEPS ITS PLACE",
+            "When a texture is turned away, its surface keeps the same outline and seat with a plain placeholder in the same bounds \u2014 no pop, no collapse, no silhouette shift while the rest of the scene carries on."],
+          cap: ["A CAPPED TEXTURE RE-DECODES, NOT STRETCHES",
+            "A texture over the size cap is decoded again at the cap rather than stretched or smeared from a thumbnail, and the capped result is what every later frame reuses."],
+          reminders: ["REMINDER NOTIFICATIONS ARRIVE AS THEMSELVES",
+            "An event reminder posts as its own notification kind with the event named, so it can be seen, dismissed or muted without touching message or system notices."],
+          defects: ["TEXTURE SAFETY \u00b7 DEFECTS NAMED",
+            "Decoding before the size check, a refused texture collapsing or shifting its surface, a capped texture stretched from a thumbnail, and a reminder buried inside another notification kind are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4747,6 +4762,42 @@ export default function Settings() {
               data-data-saver-cycle="true"
               aria-label="Show next data saver and reminders state"
               onClick={() => actions.cycleDataSaver()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D818: texture-safety/reminders readout, cyclable states. */}
+          <div
+            data-texture-safety={tsMode}
+            role="region"
+            aria-label={"Texture safety state: " + TS_COPY[tsMode][0] + ". " + TS_COPY[tsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TS_COPY[tsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TS_COPY[tsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Checked first, place kept, reminders their own kind.
+            </div>
+            <button
+              type="button"
+              data-texture-safety-cycle="true"
+              aria-label="Show next texture safety state"
+              onClick={() => actions.cycleTextureSafety()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

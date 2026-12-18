@@ -10733,3 +10733,75 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.103 Texture-decode safety and
+reminder notifications (D818)
+
+Source: mirror cycle 679 — Android
+PR #1196 J2K hardening / cap
+re-decode, mirrored as iOS
+J2kSizValidationPolicy d755a055 and
+Linux J2kSizGuardPolicy a146632a,
+with macOS event-reminder
+notifications 3be4a43a; Android and
+Windows spec-only, app follow-ups
+G-679-1 (iOS CI/Appetize) and
+G-679-mac-1 (delegate/Teleport
+action) owed. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Texture-state lens applied (skill:
+texture-state-animation — register
+states to one bounds, keep the
+silhouette stable, no popping; its
+Blender machinery set aside).
+
+- **Judge the header first.** A
+  JPEG2000 texture's declared size
+  (SIZ) is validated before any
+  decoder runs, and decoder failures
+  are contained — a hostile or
+  malformed texture is refused
+  before it can spend memory or
+  take the viewer down with it.
+- **Refusal keeps its place.** A
+  turned-away texture leaves a
+  plain placeholder in the same
+  bounds and outline; the surface
+  does not collapse, shift or pop
+  while neighbouring surfaces
+  render normally.
+- **Cap means re-decode.** A
+  texture over the size cap is
+  decoded again at the cap, not
+  stretched from a thumbnail, and
+  the capped decode is the one
+  reused thereafter.
+- **Reminders post as themselves.**
+  An event reminder is its own
+  notification kind naming the
+  event, independently visible,
+  dismissible and mutable — never
+  folded into message or system
+  notices.
+- **Defects, not patterns.**
+  Decoding before the size check,
+  a refused texture collapsing its
+  surface, a capped texture
+  stretched from a thumbnail, and
+  a reminder buried in another
+  notification kind are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells validate
+texture size before decode with
+contained failures, keep refused
+textures as same-bounds placeholders,
+re-decode at the cap, and post event
+reminders as their own kind; re-queue
+drift. Status at D818: iOS, macOS and
+Linux landed slices, Android and
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

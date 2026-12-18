@@ -938,6 +938,14 @@ export function useAppState() {
       f.mode === "saver" ? "reminders" : f.mode === "reminders" ? "outfit"
       : f.mode === "outfit" ? "channels" : f.mode === "channels" ? "defects" : "saver" }));
   }, []);
+  // D818: texture-safety/reminders sample (mirror 679).
+  // siz / placeholder / cap / reminders / defects.
+  const [textureSafety, setTextureSafety] = useState({ mode: "siz" });
+  const cycleTextureSafety = useCallback(() => {
+    setTextureSafety((f) => ({ mode:
+      f.mode === "siz" ? "placeholder" : f.mode === "placeholder" ? "cap"
+      : f.mode === "cap" ? "reminders" : f.mode === "reminders" ? "defects" : "siz" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5007,6 +5015,7 @@ export function useAppState() {
       settingsSearch,
       sharePicker,
       dataSaver,
+      textureSafety,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5352,6 +5361,7 @@ export function useAppState() {
       cycleSettingsSearch,
       cycleSharePicker,
       cycleDataSaver,
+      cycleTextureSafety,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
