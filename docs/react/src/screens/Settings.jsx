@@ -1180,6 +1180,21 @@ export default function Settings() {
             "Protocol jargon in user copy, a message shown in a fallback language without saying so, and selling switched on with an invalid price or hours are defects."],
         };
 
+  // D826 (mirror 684): ledger/wording/sale-guard readout — same copy as vanilla.
+  const lwMode = (state.ledgerWords || {}).mode || "ledger";
+        const LW_COPY = {
+          ledger: ["ONE LEDGER FEEDS THE PANE, THE SETTINGS AND THE EXPORT",
+            "Balance, history, ledger settings and the CSV export all read the same store, so the numbers cannot disagree between screens. Dates and amounts follow your locale's formats, and the export names its date range and row count before it writes."],
+          wording: ["EVERY SCREEN ASKS FOR WORDS BY THE SAME KEY",
+            "Call sites request wording by one canonical key form with context for translators, and whole sentences carry their values — fragments are never glued together, so word order and plurals stay correct in every language."],
+          guards: ["AN ITEM THAT CANNOT BE SOLD SAYS WHY",
+            "Inventory properties check permissions before sale or transfer controls turn on. When next-owner permissions forbid it, the control stays off and names the permission that blocks it instead of failing after the tap."],
+          empty: ["AN EMPTY EXPORT SAYS SO, A STALE WORDING IS MARKED",
+            "Exporting a range with no entries says the range is empty instead of writing a silent blank file. A translation whose source changed is marked needs-review, and a missing one names its fallback — neither passes as current."],
+          defects: ["LEDGER, WORDING & SALE GUARDS · DEFECTS NAMED",
+            "A second ledger copy that can drift from the pane, a raw message key shown to the person, sentence fragments concatenated across languages, and a sale control enabled despite blocking permissions are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4951,6 +4966,42 @@ export default function Settings() {
               data-plain-words-cycle="true"
               aria-label="Show next plain words state"
               onClick={() => actions.cyclePlainWords()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D826: ledger/wording/sale-guard readout, cyclable states. */}
+          <div
+            data-ledger-words={lwMode}
+            role="region"
+            aria-label={"Ledger and wording state: " + LW_COPY[lwMode][0] + ". " + LW_COPY[lwMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LW_COPY[lwMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LW_COPY[lwMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One store, one key form, guards before the tap.
+            </div>
+            <button
+              type="button"
+              data-ledger-words-cycle="true"
+              aria-label="Show next ledger and wording state"
+              onClick={() => actions.cycleLedgerWords()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

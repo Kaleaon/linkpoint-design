@@ -970,6 +970,14 @@ export function useAppState() {
       f.mode === "code" ? "plain" : f.mode === "plain" ? "selling"
       : f.mode === "selling" ? "invalid" : f.mode === "invalid" ? "defects" : "code" }));
   }, []);
+  // D826: ledger/wording/sale-guard sample (mirror 684).
+  // ledger / wording / guards / empty / defects.
+  const [ledgerWords, setLedgerWords] = useState({ mode: "ledger" });
+  const cycleLedgerWords = useCallback(() => {
+    setLedgerWords((f) => ({ mode:
+      f.mode === "ledger" ? "wording" : f.mode === "wording" ? "guards"
+      : f.mode === "guards" ? "empty" : f.mode === "empty" ? "defects" : "ledger" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5043,6 +5051,7 @@ export function useAppState() {
       outfitLink,
       spendGuard,
       plainWords,
+      ledgerWords,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5392,6 +5401,7 @@ export function useAppState() {
       cycleOutfitLink,
       cycleSpendGuard,
       cyclePlainWords,
+      cycleLedgerWords,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

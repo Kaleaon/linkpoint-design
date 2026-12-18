@@ -2462,6 +2462,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-plain-words-cycle="true" onClick="{{ c.plainWords.cycle }}" onKeyDown="{{ c.plainWords.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next plain words state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D826: ledger/wording/sale-guard readout (mirror 684) -->
+                  <sc-if value="{{ c.ledgerWords }}" hint-placeholder-val="{{ false }}">
+                    <div data-ledger-words="{{ c.ledgerWords.mode }}" role="region" aria-label="{{ c.ledgerWords.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.ledgerWords.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.ledgerWords.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.ledgerWords.note }}</div>
+                      <div data-ledger-words-cycle="true" onClick="{{ c.ledgerWords.cycle }}" onKeyDown="{{ c.ledgerWords.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next ledger and wording state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6226,6 +6235,9 @@ class Component extends DCLogic {
     // D824: plain-words/entry-pass sample (mirror 682).
     // Modes: code / plain / selling / invalid / defects.
     plainWords: { mode: "code" },
+    // D826: ledger/wording/sale-guard sample (mirror 684).
+    // Modes: ledger / wording / guards / empty / defects.
+    ledgerWords: { mode: "ledger" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9605,6 +9617,7 @@ class Component extends DCLogic {
         { icon: "shirt", title: "Outfit links & reminder teleport", right: "unlink only, travel by choice", body: "Removing an item from a saved outfit only unlinks it, overflow menus never open empty, and a reminder tap opens the event — Teleport is its own labelled action.", outfitLink: true },
         { icon: "shield", title: "Spend guardrails & Lost and Found", right: "ask, block, never guess", body: "Large L$ payments ask with the numbers shown, payments past the hard cap stop outright, repeat payments warn without forbidding, and emptying Lost and Found touches only that folder.", spendGuard: true },
         { icon: "shield", title: "Plain words & entry passes", right: "coded, clear, priced", body: "Messages are worded in your language from stable codes, user copy stays jargon-free, and parcel entry passes show price and hours before selling can turn on.", plainWords: true },
+        { icon: "shield", title: "Ledger, wording & sale guards", right: "one store, guarded", body: "One ledger feeds the pane, settings and CSV export, every screen asks for words by the same key, and an item that cannot be sold says which permission blocks it.", ledgerWords: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11770,6 +11783,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Clear words, honest terms, nothing sent invalid.",
           aria: "Plain words state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D826 (mirror 684): ledger/wording/sale-guard wiring.
+      ledgerWords: !c.ledgerWords ? null : (() => {
+        const mode = (s.ledgerWords || {}).mode || "ledger";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ ledgerWords: { mode:
+          mode === "ledger" ? "wording" : mode === "wording" ? "guards"
+          : mode === "guards" ? "empty" : mode === "empty" ? "defects" : "ledger" } });
+        const COPY = {
+          ledger: ["ONE LEDGER FEEDS THE PANE, THE SETTINGS AND THE EXPORT",
+            "Balance, history, ledger settings and the CSV export all read the same store, so the numbers cannot disagree between screens. Dates and amounts follow your locale's formats, and the export names its date range and row count before it writes."],
+          wording: ["EVERY SCREEN ASKS FOR WORDS BY THE SAME KEY",
+            "Call sites request wording by one canonical key form with context for translators, and whole sentences carry their values — fragments are never glued together, so word order and plurals stay correct in every language."],
+          guards: ["AN ITEM THAT CANNOT BE SOLD SAYS WHY",
+            "Inventory properties check permissions before sale or transfer controls turn on. When next-owner permissions forbid it, the control stays off and names the permission that blocks it instead of failing after the tap."],
+          empty: ["AN EMPTY EXPORT SAYS SO, A STALE WORDING IS MARKED",
+            "Exporting a range with no entries says the range is empty instead of writing a silent blank file. A translation whose source changed is marked needs-review, and a missing one names its fallback — neither passes as current."],
+          defects: ["LEDGER, WORDING & SALE GUARDS · DEFECTS NAMED",
+            "A second ledger copy that can drift from the pane, a raw message key shown to the person, sentence fragments concatenated across languages, and a sale control enabled despite blocking permissions are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One store, one key form, guards before the tap.",
+          aria: "Ledger and wording state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

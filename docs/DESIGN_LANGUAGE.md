@@ -11024,3 +11024,84 @@ Android spec — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.107 One ledger, one key
+form, guards before the tap (D826)
+
+Source: mirror cycle 684 —
+LocalizedMessage call-site adoption
+staged on iOS ca3c1a31 with an
+Android landing plan, L$ ledger
+settings/CSV staged on macOS with
+the ledger store on Linux c1ff4117,
+Windows inventory-properties guards
+spec T803–T812. (D824 already
+covered the combined 682–683
+intake, so this cycle takes 684.)
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. Localization
+lens applied (skill:
+axiom-localization — canonical
+keys with translator context,
+whole-sentence values, plural and
+word-order safety, locale-aware
+date/amount formatting, stale and
+missing translations marked, never
+passed as current).
+
+- **One ledger store.** Balance,
+  history, ledger settings and the
+  CSV export read the same store,
+  so no two screens can disagree.
+  Dates and amounts use the
+  locale's formats, never a
+  hardcoded pattern, and the export
+  names its date range and row
+  count before it writes.
+- **One key form.** Call sites ask
+  for wording by one canonical key
+  with translator context. Whole
+  sentences carry their values;
+  fragments are never concatenated,
+  so word order and plurals survive
+  translation.
+- **Guards before the tap.**
+  Inventory properties check
+  permissions before sale or
+  transfer controls turn on. A
+  blocking next-owner permission
+  keeps the control off and is
+  named, instead of the failure
+  arriving after the tap.
+- **Empty and stale are stated.**
+  An export range with no entries
+  says so rather than writing a
+  silent blank file. A translation
+  whose source changed is marked
+  needs-review; a missing one names
+  its fallback.
+- **Defects, not patterns.** A
+  second ledger copy that can
+  drift, a raw message key shown to
+  the person, concatenated sentence
+  fragments, and a sale control
+  enabled despite blocking
+  permissions are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+read ledger pane/settings/CSV from
+one store with locale-formatted
+dates and amounts, adopt wording
+call sites on one canonical key
+form with whole-sentence values,
+and gate sale/transfer controls on
+named permissions before the tap;
+re-queue drift. Status at D826:
+iOS/macOS staged, Linux ledger
+store landed, Windows spec-only,
+Android landing plan — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
