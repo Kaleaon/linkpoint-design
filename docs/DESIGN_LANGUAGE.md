@@ -10805,3 +10805,71 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.104 Outfit link-only removal
+and reminder Teleport (D820)
+
+Source: mirror cycle 680 — Android
+saved-outfit link-only removal
+285b678f, mirrored as iOS 514dde99
+and Linux eb7b9e05, Windows spec
+T683–T692, macOS queued with no
+host; notification Teleport action
+243bfd4b. App follow-ups G-680-1 /
+G-680-mac-1 owed. The readout sits
+in Settings in both renderers, five
+states, cyclable for review.
+Deep-link lens applied (skill:
+deep-linking — a notification entry
+validates its destination and keeps
+a fallback; its universal-link /
+app-link machinery set aside).
+
+- **Removal unlinks, never deletes.**
+  Taking an item out of a saved
+  outfit removes only the outfit's
+  link to it; the original item
+  stays in inventory untouched. A
+  remove affordance whose reach
+  extends to the original is a
+  data-loss defect, however it is
+  labelled.
+- **No empty overflow.** The outfit
+  overflow button exists only when
+  at least one action applies to
+  that outfit. Nothing to offer
+  means no button, never a menu
+  that opens onto blank space.
+- **Teleport is chosen, not tapped
+  into.** A reminder notification
+  tap opens the event; travelling
+  is a separate, labelled Teleport
+  action naming its destination. A
+  stray tap must never move the
+  user somewhere unchosen.
+- **Stale destinations fail
+  honestly.** An ended event or a
+  vanished region is stated plainly
+  with a landmark/search fallback —
+  never a silent teleport into
+  nowhere, never silence.
+- **Defects, not patterns.** Outfit
+  removal deleting originals, an
+  overflow menu opening empty,
+  silent teleport on notification
+  tap, and a stale reminder failing
+  without a word are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells remove
+outfit items link-only, suppress
+empty overflow menus, open the event
+on reminder tap with Teleport as its
+own named action, and state stale
+destinations with a fallback; re-queue
+drift. Status at D820: Android, iOS
+and Linux landed slices, Windows
+spec-only, macOS queued — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

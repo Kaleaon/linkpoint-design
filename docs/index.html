@@ -2435,6 +2435,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-texture-safety-cycle="true" onClick="{{ c.textureSafety.cycle }}" onKeyDown="{{ c.textureSafety.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next texture safety state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D820: outfit-link/reminder-teleport readout (mirror 680) -->
+                  <sc-if value="{{ c.outfitLink }}" hint-placeholder-val="{{ false }}">
+                    <div data-outfit-link="{{ c.outfitLink.mode }}" role="region" aria-label="{{ c.outfitLink.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.outfitLink.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.outfitLink.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.outfitLink.note }}</div>
+                      <div data-outfit-link-cycle="true" onClick="{{ c.outfitLink.cycle }}" onKeyDown="{{ c.outfitLink.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next outfit link state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6190,6 +6199,9 @@ class Component extends DCLogic {
     // D818: texture-safety/reminders sample (mirror 679).
     // Modes: siz / placeholder / cap / reminders / defects.
     textureSafety: { mode: "siz" },
+    // D820: outfit-link/reminder-teleport sample (mirror 680).
+    // Modes: unlink / overflow / teleport / stale / defects.
+    outfitLink: { mode: "unlink" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9566,6 +9578,7 @@ class Component extends DCLogic {
         { icon: "send", title: "Inventory share picker", right: "who first, leaving asks", body: "Sharing starts with the recipient, a blocked item says why it cannot go, and a no-copy item asks before it leaves for good \u2014 a routine copyable share asks nothing extra.", sharePicker: true },
         { icon: "bell-ring", title: "Data saver, reminders & channels", right: "costs named, kinds split", body: "Cellular saver says what it holds back, event reminders land with lead time to spare, saved-outfit actions sit on the outfit, and each notification kind mutes on its own channel.", dataSaver: true },
         { icon: "shield", title: "Texture safety & reminders", right: "checked first, place kept", body: "Texture size is judged before decode, a refused texture keeps its place as a placeholder, capped textures re-decode at the cap, and event reminders post as their own kind.", textureSafety: true },
+        { icon: "shirt", title: "Outfit links & reminder teleport", right: "unlink only, travel by choice", body: "Removing an item from a saved outfit only unlinks it, overflow menus never open empty, and a reminder tap opens the event — Teleport is its own labelled action.", outfitLink: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -11659,6 +11672,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Checked first, place kept, reminders their own kind.",
           aria: "Texture safety state: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D820 (mirror 680): outfit-link/reminder-teleport wiring.
+      outfitLink: !c.outfitLink ? null : (() => {
+        const mode = (s.outfitLink || {}).mode || "unlink";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ outfitLink: { mode:
+          mode === "unlink" ? "overflow" : mode === "overflow" ? "teleport"
+          : mode === "teleport" ? "stale" : mode === "stale" ? "defects" : "unlink" } });
+        const COPY = {
+          unlink: ["REMOVING FROM AN OUTFIT ONLY UNLINKS",
+            "Taking an item out of a saved outfit removes the outfit's link to it and nothing else — the original stays in inventory untouched, and the outfit simply no longer points at it."],
+          overflow: ["AN OVERFLOW MENU NEVER OPENS EMPTY",
+            "The outfit overflow button appears only when it holds at least one action that applies to this outfit; with nothing to offer there is no button to tap, not a menu that opens onto blank space."],
+          teleport: ["TELEPORT IS A BUTTON, NOT A TAP SIDE-EFFECT",
+            "Tapping an event reminder opens the event first; travelling is its own labelled Teleport action naming the destination, so a stray tap can never move you somewhere you did not choose."],
+          stale: ["A STALE REMINDER SAYS SO",
+            "If the event has ended or its region is gone, the reminder says that plainly and offers the landmark or a search instead — it never teleports into nowhere or fails in silence."],
+          defects: ["OUTFIT LINKS & REMINDER TELEPORT \u00b7 DEFECTS NAMED",
+            "Outfit removal deleting the original item, an overflow menu opening empty, a notification tap teleporting without a chosen action, and a stale reminder failing silently are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Unlink only, menus with contents, travel by choice.",
+          aria: "Outfit link state: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

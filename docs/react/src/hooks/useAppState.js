@@ -946,6 +946,14 @@ export function useAppState() {
       f.mode === "siz" ? "placeholder" : f.mode === "placeholder" ? "cap"
       : f.mode === "cap" ? "reminders" : f.mode === "reminders" ? "defects" : "siz" }));
   }, []);
+  // D820: outfit-link/reminder-teleport sample (mirror 680).
+  // unlink / overflow / teleport / stale / defects.
+  const [outfitLink, setOutfitLink] = useState({ mode: "unlink" });
+  const cycleOutfitLink = useCallback(() => {
+    setOutfitLink((f) => ({ mode:
+      f.mode === "unlink" ? "overflow" : f.mode === "overflow" ? "teleport"
+      : f.mode === "teleport" ? "stale" : f.mode === "stale" ? "defects" : "unlink" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5016,6 +5024,7 @@ export function useAppState() {
       sharePicker,
       dataSaver,
       textureSafety,
+      outfitLink,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5362,6 +5371,7 @@ export function useAppState() {
       cycleSharePicker,
       cycleDataSaver,
       cycleTextureSafety,
+      cycleOutfitLink,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

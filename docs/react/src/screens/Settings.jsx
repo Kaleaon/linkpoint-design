@@ -1135,6 +1135,21 @@ export default function Settings() {
             "Decoding before the size check, a refused texture collapsing or shifting its surface, a capped texture stretched from a thumbnail, and a reminder buried inside another notification kind are defects."],
         };
 
+  // D820 (mirror 680): outfit-link/reminder-teleport readout — same copy as vanilla.
+  const olMode = (state.outfitLink || {}).mode || "unlink";
+        const OL_COPY = {
+          unlink: ["REMOVING FROM AN OUTFIT ONLY UNLINKS",
+            "Taking an item out of a saved outfit removes the outfit's link to it and nothing else — the original stays in inventory untouched, and the outfit simply no longer points at it."],
+          overflow: ["AN OVERFLOW MENU NEVER OPENS EMPTY",
+            "The outfit overflow button appears only when it holds at least one action that applies to this outfit; with nothing to offer there is no button to tap, not a menu that opens onto blank space."],
+          teleport: ["TELEPORT IS A BUTTON, NOT A TAP SIDE-EFFECT",
+            "Tapping an event reminder opens the event first; travelling is its own labelled Teleport action naming the destination, so a stray tap can never move you somewhere you did not choose."],
+          stale: ["A STALE REMINDER SAYS SO",
+            "If the event has ended or its region is gone, the reminder says that plainly and offers the landmark or a search instead — it never teleports into nowhere or fails in silence."],
+          defects: ["OUTFIT LINKS & REMINDER TELEPORT \u00b7 DEFECTS NAMED",
+            "Outfit removal deleting the original item, an overflow menu opening empty, a notification tap teleporting without a chosen action, and a stale reminder failing silently are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -4798,6 +4813,42 @@ export default function Settings() {
               data-texture-safety-cycle="true"
               aria-label="Show next texture safety state"
               onClick={() => actions.cycleTextureSafety()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D820: outfit-link/reminder-teleport readout, cyclable states. */}
+          <div
+            data-outfit-link={olMode}
+            role="region"
+            aria-label={"Outfit link state: " + OL_COPY[olMode][0] + ". " + OL_COPY[olMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {OL_COPY[olMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {OL_COPY[olMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Unlink only, menus with contents, travel by choice.
+            </div>
+            <button
+              type="button"
+              data-outfit-link-cycle="true"
+              aria-label="Show next outfit link state"
+              onClick={() => actions.cycleOutfitLink()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
