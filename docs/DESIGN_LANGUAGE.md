@@ -11264,3 +11264,84 @@ ledger landed — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.110 DM sync merges,
+peers verify by identity (D832)
+
+Source: mirror cycle 687 —
+server DM history protocol
+verified (PersistentChat caps,
+paging/dedup, local logs
+preserved), iOS LocalizedMessage
+presentation landed 3a5bd0e2,
+Linux verifiedPeer landed
+d40c371d, macOS HUD shared-media
+staged gated, Windows VRAM LRU
+spec T853–T862. The readout sits
+in Settings in both renderers,
+five states, cyclable for review.
+Offline-first lens applied
+(skill: offline-first — cached
+data shows first and survives a
+failed fetch, sync merges rather
+than replaces, failures stay
+visible; its Android/iOS
+machinery set aside). This
+supersedes C.109's "withhold
+until verified" for DM history:
+the protocol is now verified, so
+history merges — the labelling
+and repeats rules of C.109 stand.
+
+- **Merge, never replace.**
+  Verified server history merges
+  into the conversation by
+  message identity; device-kept
+  local logs are preserved, and a
+  failed sync leaves the local
+  conversation exactly as it was.
+- **Paging keeps its place.**
+  Older history loads a page at
+  a time from the verified caps,
+  deduplicated against what is
+  already shown — no repeats, no
+  drops, no reading-position jump.
+- **Presented whole, in your
+  language.** Localized
+  presentation has landed; no
+  surface falls back to a
+  hard-coded English literal.
+- **Identity, not address.**
+  Peer verification checks proven
+  identity, never a raw endpoint
+  string; unverified peers read
+  as unverified, and a broken
+  timestamp reads as unknown,
+  never NaN.
+- **Defects, not patterns.**
+  History wiping local logs, a
+  NaN timestamp shown to the
+  reader, identity decided by raw
+  endpoint comparison, and English
+  literals bypassing localized
+  presentation are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+merge verified DM history without
+wiping local logs, page older
+history deduplicated and in
+order, present messages through
+localized presentation with no
+English literals, and verify
+peers by identity with unknown —
+never NaN — for broken
+timestamps; re-queue drift.
+Status at D832: protocol verified,
+iOS presentation landed, Linux
+verifiedPeer landed, Windows
+spec-only, macOS gated —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

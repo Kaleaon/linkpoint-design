@@ -994,6 +994,14 @@ export function useAppState() {
       f.mode === "history" ? "repeats" : f.mode === "repeats" ? "sound"
       : f.mode === "sound" ? "wording" : f.mode === "wording" ? "defects" : "history" }));
   }, []);
+  // D832: DM-sync/peer sample (mirror 687).
+  // merge / paging / presented / peer / defects.
+  const [dmSync, setDmSync] = useState({ mode: "merge" });
+  const cycleDmSync = useCallback(() => {
+    setDmSync((f) => ({ mode:
+      f.mode === "merge" ? "paging" : f.mode === "paging" ? "presented"
+      : f.mode === "presented" ? "peer" : f.mode === "peer" ? "defects" : "merge" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5070,6 +5078,7 @@ export function useAppState() {
       ledgerWords,
       shareGive,
       dmSound,
+      dmSync,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5422,6 +5431,7 @@ export function useAppState() {
       cycleLedgerWords,
       cycleShareGive,
       cycleDmSound,
+      cycleDmSync,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

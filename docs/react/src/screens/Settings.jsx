@@ -1225,6 +1225,21 @@ export default function Settings() {
             "Presenting unverified server history as fact, deduplication that swallows genuine repeats, a preview that silently selects, English-only strings shipped unmarked, and positional format strings are defects."],
         };
 
+  // D832 (mirror 687): DM-sync/peer readout — same copy as vanilla.
+  const dmSyncMode = (state.dmSync || {}).mode || "merge";
+        const DMSYNC_COPY = {
+          merge: ["SERVER HISTORY JOINS, LOCAL LOGS STAY",
+            "Verified PersistentChat history merges into the conversation by message identity; what this device kept locally is preserved, never wiped or replaced by the server copy. A sync that fails leaves the local conversation exactly as it was."],
+          paging: ["OLDER HISTORY PAGES IN, IN ORDER",
+            "History loads a page at a time from the verified caps, deduplicated against what is already shown, so scrolling back never repeats a message, drops one, or jumps the reading position."],
+          presented: ["PRESENTED IN YOUR LANGUAGE, WHOLE",
+            "Localized presentation has landed: each message is worded as a whole sentence in the chosen language with its values named, and no surface falls back to a hard-coded English literal."],
+          peer: ["A PEER IS VERIFIED, NOT GUESSED FROM AN ADDRESS",
+            "Peer verification checks the peer\u2019s proven identity, never a raw endpoint string. An unverified or mismatched peer is shown as unverified, and a broken timestamp reads as unknown \u2014 never NaN."],
+          defects: ["DM SYNC & PEER CHECKS \u00b7 DEFECTS NAMED",
+            "Server history wiping local logs, a NaN timestamp shown to the reader, identity decided by comparing raw endpoints, and English literals bypassing localized presentation are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5104,6 +5119,42 @@ export default function Settings() {
               data-dm-sound-cycle="true"
               aria-label="Show next DM history, sound and wording state"
               onClick={() => actions.cycleDmSound()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D832: DM-sync/peer readout, cyclable states. */}
+          <div
+            data-dm-sync={dmSyncMode}
+            role="region"
+            aria-label={"DM sync and peer verification state: " + DMSYNC_COPY[dmSyncMode][0] + ". " + DMSYNC_COPY[dmSyncMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DMSYNC_COPY[dmSyncMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DMSYNC_COPY[dmSyncMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Merge, don’t replace; verify identity, not address.
+            </div>
+            <button
+              type="button"
+              data-dm-sync-cycle="true"
+              aria-label="Show next DM sync and peer verification state"
+              onClick={() => actions.cycleDmSync()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
