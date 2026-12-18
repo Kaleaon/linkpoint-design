@@ -12107,3 +12107,95 @@ spec-queued — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+
+### C.120 Parcel mirror,
+wearable lock, worn state
+(D852)
+
+Source: mirror cycle 697 —
+parcel edit draft #1558
+mirrored iOS b97db7e6 /
+Linux 50f94097, wearable
+save-switch #1498 macOS
+staged gated, lookbook /
+outfit #1486 Windows
+T1103–T1112 spec, Android
+verified-already. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: cross-platform-
+design — preserve state
+coverage and the product job
+while translating each
+surface into the host idiom,
+never pixel-cloning; its
+framework machinery set
+aside).
+
+- **Same draft, every
+shell.** The parcel-edit
+draft restores the same
+named draft after a switch
+on each shell, the conflict
+banner names the real change
+underneath, and no shell
+invents its own wording for
+slot, item or empty values.
+
+- **Gated means gated.**
+Where the wearable save-
+switch is still gated, the
+surface says so instead of
+half-applying; the save
+locks only when the whole
+snapshot can lock, and
+success waits for the base
+outfit to confirm.
+
+- **Partly worn says so.** A
+lookbook outfit with some
+pieces on and some missing
+reads partly worn with the
+missing pieces named; shared
+outfit actions fit the state
+actually present.
+
+- **Parity states are
+named.** Verified-already,
+spec-queued and gated are
+recorded states, not skips —
+parity is the same contract
+in each shell's own idiom,
+not identical pixels.
+
+- **Defects, not patterns.**
+A scoped clear reverting a
+just-saved edit, hardcoded
+slot, item or nil labels
+with English fallbacks,
+partly worn shown as worn,
+and success before the base
+confirms are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells restore the
+parcel draft identically
+with real conflicts only,
+keep gated wearable saves
+unapplied until the gate
+lifts, name partly-worn
+outfits with missing pieces,
+and record verified / spec /
+gated parity per shell; re-
+queue drift. Status at D852:
+iOS/Linux mirrored, macOS
+gated, Windows spec-queued,
+Android verified-already —
+adoption is **unverified in-
+app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

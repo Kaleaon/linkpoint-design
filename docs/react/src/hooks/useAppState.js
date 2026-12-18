@@ -1074,6 +1074,14 @@ export function useAppState() {
       f.mode === "draft" ? "wearable" : f.mode === "wearable" ? "presence"
       : f.mode === "presence" ? "outfit" : f.mode === "outfit" ? "defects" : "draft" }));
   }, []);
+  // D852: parcel-mirror / wearable-lock / worn-state sample (mirror 697).
+  // parcel / wearable / lookbook / parity / defects.
+  const [wornMirror, setWornMirror] = useState({ mode: "parcel" });
+  const cycleWornMirror = useCallback(() => {
+    setWornMirror((f) => ({ mode:
+      f.mode === "parcel" ? "wearable" : f.mode === "wearable" ? "lookbook"
+      : f.mode === "lookbook" ? "parity" : f.mode === "parity" ? "defects" : "parcel" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5160,6 +5168,7 @@ export function useAppState() {
       cacheClear,
       announcerExit,
       parcelDraft,
+      wornMirror,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5522,6 +5531,7 @@ export function useAppState() {
       cycleCacheClear,
       cycleAnnouncerExit,
       cycleParcelDraft,
+      cycleWornMirror,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

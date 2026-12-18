@@ -1375,6 +1375,21 @@ export default function Settings() {
             "Hardcoded English success, success announced on request, a scoped clear reverting a just-saved edit, a phantom pass-price conflict, a wearable snapshot shared by reference, and unthemed HUD dropdowns are defects."],
         };
 
+  // D852 (mirror 697): worn-mirror readout — same copy as vanilla.
+  const wornMirrorMode = (state.wornMirror || {}).mode || "parcel";
+        const WORNMIRROR_COPY = {
+          parcel: ["PARCEL DRAFT, SAME ON EVERY SHELL",
+            "The parcel-edit draft behaves identically wherever it lands: switching away and back restores the same named draft, the conflict banner names the real change underneath, and no shell invents its own wording for slot, item or empty values."],
+          wearable: ["WEARABLE LOCK WAITS FOR ITS GATE",
+            "Where the wearable save-switch is still gated, the surface says so plainly instead of half-applying: the save locks only when the whole snapshot can lock, and success waits for the base outfit to confirm."],
+          lookbook: ["PARTLY WORN NEVER READS AS WORN",
+            "A lookbook outfit with some pieces on and some missing reads partly worn, with the missing pieces named; shared outfit actions offer wear, remove and share only for the state actually present."],
+          parity: ["VERIFIED-ALREADY IS A STATE, NOT A SKIP",
+            "A shell that already carries the behaviour is recorded as verified, a spec-only shell as spec-queued, and a gated shell as gated \u2014 parity is the same contract in each shell's own idiom, not identical pixels."],
+          defects: ["MIRROR \u00b7 DEFECTS NAMED",
+            "A scoped clear reverting a just-saved edit, hardcoded slot, item or nil labels with English fallbacks, partly worn shown as worn, and success announced before the base confirms are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5616,6 +5631,42 @@ export default function Settings() {
               data-parcel-draft-cycle="true"
               aria-label="Show next parcel draft state"
               onClick={() => actions.cycleParcelDraft()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D852: worn-mirror readout, cyclable states. */}
+          <div
+            data-worn-mirror={wornMirrorMode}
+            role="region"
+            aria-label={"Parcel mirror and worn states: " + WORNMIRROR_COPY[wornMirrorMode][0] + ". " + WORNMIRROR_COPY[wornMirrorMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {WORNMIRROR_COPY[wornMirrorMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {WORNMIRROR_COPY[wornMirrorMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Same contract, each shell's own idiom — parity is behaviour, not pixels.
+            </div>
+            <button
+              type="button"
+              data-worn-mirror-cycle="true"
+              aria-label="Show next worn mirror state"
+              onClick={() => actions.cycleWornMirror()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
