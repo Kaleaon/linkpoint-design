@@ -12368,3 +12368,87 @@ spec-queued — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.123 Commerce hold,
+reconnect memory
+(D858)
+
+Source: mirror cycle 700 —
+commerce confirmation shell
+(#1474) mirrored iOS
+73af03a0, macOS staged;
+reconnect transient
+preservation (#1546) Linux
+4872b370, Windows
+T1183–T1192 spec. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill:
+forgiveness-confirmation-
+and-prevention — friction
+matched to stakes, a summary
+before an irreversible
+commit, structural prevention
+over another dialog).
+
+- **Ledger before commit.** A
+commerce confirmation names
+the item in the user's
+language and itemizes Amount,
+Current balance, and
+Projected balance before
+Confirm — never a bare
+yes/no for an irreversible
+spend.
+
+- **Locked while submitting.**
+Once Confirm is pressed the
+sheet cannot be dismissed —
+Escape, backdrop, close and
+Back do nothing until the
+result lands, so a payment
+is never left half-known.
+
+- **Reconnect keeps your
+place.** Transient state —
+drafts, scroll, open panels —
+survives an automatic
+reconnect to the same grid
+and account, restored as it
+was, not reset cold.
+
+- **Identity-bound.** A
+different account or grid, or
+an unknown one, never
+inherits the previous
+session's transient state;
+preservation on an unknown
+identity is forbidden.
+
+- **Defects, not patterns.** A
+dismissible mid-submit
+confirmation, an unlocalized
+commerce title, a missing
+ledger, and preserving state
+across an unknown identity
+are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells itemize the
+ledger with localized titles,
+lock dismissal while
+submitting, preserve
+transient state only across
+same-identity auto-reconnect,
+and start clean otherwise;
+re-queue drift. Status at
+D858: iOS/Linux mirrored,
+macOS staged, Windows
+spec-queued — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

@@ -2606,6 +2606,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-pane-title-cycle="true" onClick="{{ c.paneTitle.cycle }}" onKeyDown="{{ c.paneTitle.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next pane title state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D858: commerce-hold / reconnect readout (mirror 700) -->
+                  <sc-if value="{{ c.commerceHold }}" hint-placeholder-val="{{ false }}">
+                    <div data-commerce-hold="{{ c.commerceHold.mode }}" role="region" aria-label="{{ c.commerceHold.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.commerceHold.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.commerceHold.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.commerceHold.note }}</div>
+                      <div data-commerce-hold-cycle="true" onClick="{{ c.commerceHold.cycle }}" onKeyDown="{{ c.commerceHold.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next commerce hold state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6418,6 +6427,9 @@ class Component extends DCLogic {
     // D856: pane-title / lookbook sample (mirror 699).
     // Modes: title / announce / blank / lookbook / defects.
     paneTitle: { mode: "title" },
+    // D858: commerce-hold / reconnect sample (mirror 700).
+    // Modes: ledger / submitting / reconnect / identity / defects.
+    commerceHold: { mode: "ledger" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9813,6 +9825,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Parcel mirror, wearable lock, worn state", right: "partly worn says so", body: "The parcel draft behaves the same on every shell, the wearable lock waits for its gate, and partly worn never reads as worn.", wornMirror: true },
         { icon: "shield", title: "Bounded switchers, honest overflow", right: "six shown, rest behind ALL", body: "Switchers cap at six with the active entry pinned in place, action strips wrap instead of clipping, and More (n) counts what overflowed.", boundedOverflow: true },
         { icon: "shield", title: "Pane titles, pinned lookbooks", right: "title follows the header", body: "A sheet's pane title matches its localized header and is announced once, blank titles keep a named fallback, and pinned or offline lookbook entries say so.", paneTitle: true },
+        { icon: "shield", title: "Commerce hold, reconnect memory", right: "locked while submitting", body: "Commerce confirms show the ledger and lock while submitting; auto-reconnect keeps your place only for the same identity.", commerceHold: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12362,6 +12375,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Name the pane for the page inside it \u2014 the header and the announcement never disagree.",
           aria: "Pane title and lookbook states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D858 (mirror 700): commerce-hold / reconnect wiring.
+      commerceHold: !c.commerceHold ? null : (() => {
+        const mode = (s.commerceHold || {}).mode || "ledger";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ commerceHold: { mode:
+          mode === "ledger" ? "submitting" : mode === "submitting" ? "reconnect"
+          : mode === "reconnect" ? "identity" : mode === "identity" ? "defects" : "ledger" } });
+        const COPY = {
+          ledger: ["THE LEDGER SHOWS BEFORE YOU COMMIT",
+            "A commerce confirmation names the item in your language and itemizes Amount, Current balance, and Projected balance before Confirm \u2014 friction matched to an irreversible spend, never a bare yes/no."],
+          submitting: ["WHILE IT SUBMITS, IT CANNOT BE DISMISSED",
+            "Once Confirm is pressed the sheet locks: Escape, backdrop, close and Back do nothing until the result lands, so a stray tap can never leave a payment half-known."],
+          reconnect: ["AUTO-RECONNECT KEEPS YOUR PLACE",
+            "Transient state \u2014 drafts, scroll, open panels \u2014 survives an automatic reconnect to the same grid and account, restored as it was rather than reset to a cold start."],
+          identity: ["A DIFFERENT IDENTITY STARTS CLEAN",
+            "Preservation is bound to identity: a different account or grid, or an unknown one, never inherits the previous session's transient state."],
+          defects: ["COMMERCE HOLD \u00b7 DEFECTS NAMED",
+            "A dismissible mid-submit confirmation, an unlocalized commerce title, a missing ledger, and preserving state across an unknown identity are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Confirm with the numbers in front of you \u2014 then the sheet holds until the answer arrives.",
+          aria: "Commerce hold and reconnect states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

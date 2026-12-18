@@ -1420,6 +1420,21 @@ export default function Settings() {
             "A static subpage pane title, a blank title silently dropping semantics, repeated announcements, focus lost on close, and zero-UUID lookbook rows are defects."],
         };
 
+  // D858 (mirror 700): commerce-hold / reconnect readout — same copy as vanilla.
+  const commerceHoldMode = (state.commerceHold || {}).mode || "ledger";
+        const COMMERCEHOLD_COPY = {
+          ledger: ["THE LEDGER SHOWS BEFORE YOU COMMIT",
+            "A commerce confirmation names the item in your language and itemizes Amount, Current balance, and Projected balance before Confirm \u2014 friction matched to an irreversible spend, never a bare yes/no."],
+          submitting: ["WHILE IT SUBMITS, IT CANNOT BE DISMISSED",
+            "Once Confirm is pressed the sheet locks: Escape, backdrop, close and Back do nothing until the result lands, so a stray tap can never leave a payment half-known."],
+          reconnect: ["AUTO-RECONNECT KEEPS YOUR PLACE",
+            "Transient state \u2014 drafts, scroll, open panels \u2014 survives an automatic reconnect to the same grid and account, restored as it was rather than reset to a cold start."],
+          identity: ["A DIFFERENT IDENTITY STARTS CLEAN",
+            "Preservation is bound to identity: a different account or grid, or an unknown one, never inherits the previous session's transient state."],
+          defects: ["COMMERCE HOLD \u00b7 DEFECTS NAMED",
+            "A dismissible mid-submit confirmation, an unlocalized commerce title, a missing ledger, and preserving state across an unknown identity are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5767,6 +5782,41 @@ export default function Settings() {
               data-pane-title-cycle="true"
               onClick={state.cyclePaneTitle}
               aria-label="Show next pane title state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D858: commerce-hold / reconnect readout, cyclable states. */}
+          <div
+            data-commerce-hold={commerceHoldMode}
+            role="region"
+            aria-label={"Commerce hold and reconnect states: " + COMMERCEHOLD_COPY[commerceHoldMode][0] + ". " + COMMERCEHOLD_COPY[commerceHoldMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {COMMERCEHOLD_COPY[commerceHoldMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {COMMERCEHOLD_COPY[commerceHoldMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Confirm with the numbers in front of you \u2014 then the sheet holds until the answer arrives.
+            </div>
+            <button
+              data-commerce-hold-cycle="true"
+              onClick={state.cycleCommerceHold}
+              aria-label="Show next commerce hold state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

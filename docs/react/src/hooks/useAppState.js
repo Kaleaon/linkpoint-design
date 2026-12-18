@@ -1098,6 +1098,14 @@ export function useAppState() {
       f.mode === "title" ? "announce" : f.mode === "announce" ? "blank"
       : f.mode === "blank" ? "lookbook" : f.mode === "lookbook" ? "defects" : "title" }));
   }, []);
+  // D858: commerce-hold / reconnect sample (mirror 700).
+  // ledger / submitting / reconnect / identity / defects.
+  const [commerceHold, setCommerceHold] = useState({ mode: "ledger" });
+  const cycleCommerceHold = useCallback(() => {
+    setCommerceHold((f) => ({ mode:
+      f.mode === "ledger" ? "submitting" : f.mode === "submitting" ? "reconnect"
+      : f.mode === "reconnect" ? "identity" : f.mode === "identity" ? "defects" : "ledger" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5187,6 +5195,7 @@ export function useAppState() {
       wornMirror,
       boundedOverflow,
       paneTitle,
+      commerceHold,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5552,6 +5561,7 @@ export function useAppState() {
       cycleWornMirror,
       cycleBoundedOverflow,
       cyclePaneTitle,
+      cycleCommerceHold,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
