@@ -11105,3 +11105,78 @@ Android landing plan — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.108 Offers name their
+sender, shares name their
+blocker (D828)
+
+Source: mirror cycle 685 —
+LocalizedMessage call sites landed
+on iOS a4d5180d (canonical
+inventory.offer_received), Android
+chunk A generation-ready spec,
+Windows inventory share/give guards
+spec T823–T832, macOS ledger
+settings stage gated, Linux ledger
+store push transport-failed staged.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. Permission-UX
+lens applied (skill:
+auditing-permission-ux — explain
+in context before the action, a
+denial names its reason and a
+recovery path, never a dead end;
+its notification-prompt machinery
+set aside).
+
+- **An offer names who sent what.**
+  Inventory offers are worded from
+  the canonical message in the
+  chosen language, naming sender
+  and item before any choice.
+  Accept and Decline are separate
+  labelled choices; neither is a
+  silent default.
+- **Give is offered only when the
+  whole item can go.** The menu
+  predicate is the same check the
+  give action enforces, over the
+  item and everything inside it —
+  never a weaker menu check that
+  fails after the tap.
+- **A blocked share names the
+  blocker.** The descendant that
+  cannot be shared and the
+  permission holding it are named,
+  with a way forward: fix its
+  permissions, take it out, or
+  cancel. Nothing is sent half-way.
+- **No copy means the original
+  moves, said first.** Sharing a
+  no-copy item moves the original
+  and the confirmation says so
+  before anything leaves. Removing
+  or declining an offer never reads
+  as accepting it.
+- **Defects, not patterns.** A
+  weaker canGiveItem menu predicate,
+  an unnamed blocking descendant,
+  and a no-copy removal implying
+  acceptance are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+word offers from the canonical
+message naming sender and item,
+gate Give on the whole-item check
+the action enforces, name blocking
+descendants with a recovery path,
+and state no-copy moves before
+confirming; re-queue drift. Status
+at D828: iOS call sites landed,
+Android spec, Windows spec-only,
+macOS gated, Linux staged —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.

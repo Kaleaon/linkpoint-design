@@ -1195,6 +1195,21 @@ export default function Settings() {
             "A second ledger copy that can drift from the pane, a raw message key shown to the person, sentence fragments concatenated across languages, and a sale control enabled despite blocking permissions are defects."],
         };
 
+  // D828 (mirror 685): offer-wording/share-guard readout — same copy as vanilla.
+  const shMode = (state.shareGive || {}).mode || "offer";
+        const SH_COPY = {
+          offer: ["AN OFFER SAYS WHO SENT WHAT, IN YOUR LANGUAGE",
+            "An inventory offer is worded from its canonical message in the language you chose, naming the sender and the item before you choose. Accept and Decline stay separate, labelled choices — neither is the silent default."],
+          give: ["GIVE IS OFFERED ONLY WHEN THE WHOLE ITEM CAN GO",
+            "The menu uses the same check as the give action itself, across the item and everything inside it. If any part cannot be transferred, Give does not appear as an available choice and then fail after the tap."],
+          blocked: ["A BLOCKED SHARE NAMES THE PART THAT BLOCKS IT",
+            "When a folder or item inside cannot be shared, the readout names that descendant and the permission holding it back, with a way forward: fix its permissions, take it out, or cancel — the rest is not sent half-way."],
+          nocopy: ["NO COPY LEFT MEANS THE ORIGINAL MOVES — SAID FIRST",
+            "Sharing an item with no copy permission moves your original, and the confirmation says so before anything leaves. Removing or declining an offer never reads as accepting it; the item's state is stated plainly either way."],
+          defects: ["OFFER WORDING & SHARE GUARDS \u00b7 DEFECTS NAMED",
+            "A menu that offers Give on a weaker check than the action enforces, a blocked share that never names the blocking descendant, and a no-copy removal that implies acceptance are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5002,6 +5017,42 @@ export default function Settings() {
               data-ledger-words-cycle="true"
               aria-label="Show next ledger and wording state"
               onClick={() => actions.cycleLedgerWords()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D828: offer-wording/share-guard readout, cyclable states. */}
+          <div
+            data-share-give={shMode}
+            role="region"
+            aria-label={"Offer and share guard state: " + SH_COPY[shMode][0] + ". " + SH_COPY[shMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SH_COPY[shMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SH_COPY[shMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Named sender, whole-item check, no silent move.
+            </div>
+            <button
+              type="button"
+              data-share-give-cycle="true"
+              aria-label="Show next offer and share guard state"
+              onClick={() => actions.cycleShareGive()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

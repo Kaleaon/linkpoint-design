@@ -978,6 +978,14 @@ export function useAppState() {
       f.mode === "ledger" ? "wording" : f.mode === "wording" ? "guards"
       : f.mode === "guards" ? "empty" : f.mode === "empty" ? "defects" : "ledger" }));
   }, []);
+  // D828: offer-wording/share-guard sample (mirror 685).
+  // offer / give / blocked / nocopy / defects.
+  const [shareGive, setShareGive] = useState({ mode: "offer" });
+  const cycleShareGive = useCallback(() => {
+    setShareGive((f) => ({ mode:
+      f.mode === "offer" ? "give" : f.mode === "give" ? "blocked"
+      : f.mode === "blocked" ? "nocopy" : f.mode === "nocopy" ? "defects" : "offer" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5052,6 +5060,7 @@ export function useAppState() {
       spendGuard,
       plainWords,
       ledgerWords,
+      shareGive,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5402,6 +5411,7 @@ export function useAppState() {
       cycleSpendGuard,
       cyclePlainWords,
       cycleLedgerWords,
+      cycleShareGive,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
