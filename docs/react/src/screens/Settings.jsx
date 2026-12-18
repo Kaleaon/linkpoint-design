@@ -1315,6 +1315,21 @@ export default function Settings() {
             "A fabricated offline or full verdict, a silently defaulted coordinate, stacked auto-retries, and queued chat flushed into the wrong region are defects."],
         };
 
+  // D844 (mirror 693): HUD disclosure readout — same copy as vanilla.
+  const hudDisclosureMode = (state.hudDisclosure || {}).mode || "disclose";
+        const HUDDISCLOSURE_COPY = {
+          disclose: ["HUD SHOWS THE FIRST LAYER FIRST",
+            "A HUD opens on the controls used most; the rest wait behind one named More affordance, reversible in place, and the choice is remembered \u2014 depth is offered, never dumped on the scene."],
+          collapse: ["COLLAPSED PANELS KEEP THEIR NAME",
+            "Radar, People and Area each fold on their own: the header stays visible with its name and count, expanding restores the same list and scroll, and folding one never folds its neighbours."],
+          atomic: ["OUTFITS SWAP WHOLE, NEVER EMPTY",
+            "Refreshing an outfit swaps the whole set at once; the old look stays on until the new one is ready, so there is no empty flash, no half-dressed frame, and no folder matched by a look-alike name."],
+          guard: ["DESTRUCTIVE ACTIONS ASK FIRST",
+            "A destructive HUD action names its target and waits for confirmation, and a transparent highlight releases its priority when it ends instead of sticking over everything after it."],
+          defects: ["DISCLOSURE \u00b7 DEFECTS NAMED",
+            "An empty-flash outfit swap, a personal folder matched to the Library by name, a transparent highlight stuck at top priority, and a destructive HUD action with no confirmation are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5410,6 +5425,42 @@ export default function Settings() {
               data-teleport-recovery-cycle="true"
               aria-label="Show next teleport recovery state"
               onClick={() => actions.cycleTeleportRecovery()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D844: HUD disclosure readout, cyclable states. */}
+          <div
+            data-hud-disclosure={hudDisclosureMode}
+            role="region"
+            aria-label={"HUD disclosure and atomic swaps: " + HUDDISCLOSURE_COPY[hudDisclosureMode][0] + ". " + HUDDISCLOSURE_COPY[hudDisclosureMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HUDDISCLOSURE_COPY[hudDisclosureMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HUDDISCLOSURE_COPY[hudDisclosureMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Less on screen, nothing lost.
+            </div>
+            <button
+              type="button"
+              data-hud-disclosure-cycle="true"
+              aria-label="Show next HUD disclosure state"
+              onClick={() => actions.cycleHudDisclosure()}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

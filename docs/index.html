@@ -2543,6 +2543,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-teleport-recovery-cycle="true" onClick="{{ c.teleportRecovery.cycle }}" onKeyDown="{{ c.teleportRecovery.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next teleport recovery state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D844: HUD disclosure / atomic-swap readout (mirror 693) -->
+                  <sc-if value="{{ c.hudDisclosure }}" hint-placeholder-val="{{ false }}">
+                    <div data-hud-disclosure="{{ c.hudDisclosure.mode }}" role="region" aria-label="{{ c.hudDisclosure.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.hudDisclosure.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hudDisclosure.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hudDisclosure.note }}</div>
+                      <div data-hud-disclosure-cycle="true" onClick="{{ c.hudDisclosure.cycle }}" onKeyDown="{{ c.hudDisclosure.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next HUD disclosure state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6334,6 +6343,9 @@ class Component extends DCLogic {
     // D842: teleport-recovery / no-silent-defaults sample (mirror 692).
     // Modes: recovery / coords / retry / flush / defects.
     teleportRecovery: { mode: "recovery" },
+    // D844: HUD disclosure / atomic-swap sample (mirror 693).
+    // Modes: disclose / collapse / atomic / guard / defects.
+    hudDisclosure: { mode: "disclose" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9722,6 +9734,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Button state, spoken plainly", right: "one state word", body: "Toggles say on or off once, selected means chosen among peers, and icon toggles show and speak their state.", buttonState: true },
         { icon: "shield", title: "Find original, honest verdicts", right: "no silent failures", body: "Broken links say so with a next step, region verdicts wait for a real answer, and acknowledge banners wait for you.", findOriginal: true },
         { icon: "shield", title: "Teleport recovery, no silent defaults", right: "one retry, named place", body: "Failed teleports name the destination, missing coordinates stay missing, and queued chat keeps its region.", teleportRecovery: true },
+        { icon: "shield", title: "HUD disclosure, atomic swaps", right: "first layer first", body: "HUDs open on the first layer, panels fold by name, outfits swap whole, and destructive actions ask first.", hudDisclosure: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12103,6 +12116,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Recover in the open, or not at all.",
           aria: "Teleport recovery and no silent defaults: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D844 (mirror 693): HUD disclosure / atomic-swap wiring.
+      hudDisclosure: !c.hudDisclosure ? null : (() => {
+        const mode = (s.hudDisclosure || {}).mode || "disclose";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ hudDisclosure: { mode:
+          mode === "disclose" ? "collapse" : mode === "collapse" ? "atomic"
+          : mode === "atomic" ? "guard" : mode === "guard" ? "defects" : "disclose" } });
+        const COPY = {
+          disclose: ["HUD SHOWS THE FIRST LAYER FIRST",
+            "A HUD opens on the controls used most; the rest wait behind one named More affordance, reversible in place, and the choice is remembered \u2014 depth is offered, never dumped on the scene."],
+          collapse: ["COLLAPSED PANELS KEEP THEIR NAME",
+            "Radar, People and Area each fold on their own: the header stays visible with its name and count, expanding restores the same list and scroll, and folding one never folds its neighbours."],
+          atomic: ["OUTFITS SWAP WHOLE, NEVER EMPTY",
+            "Refreshing an outfit swaps the whole set at once; the old look stays on until the new one is ready, so there is no empty flash, no half-dressed frame, and no folder matched by a look-alike name."],
+          guard: ["DESTRUCTIVE ACTIONS ASK FIRST",
+            "A destructive HUD action names its target and waits for confirmation, and a transparent highlight releases its priority when it ends instead of sticking over everything after it."],
+          defects: ["DISCLOSURE \u00b7 DEFECTS NAMED",
+            "An empty-flash outfit swap, a personal folder matched to the Library by name, a transparent highlight stuck at top priority, and a destructive HUD action with no confirmation are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Less on screen, nothing lost.",
+          aria: "HUD disclosure and atomic swaps: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

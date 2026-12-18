@@ -11760,3 +11760,91 @@ Windows spec-queued — adoption
 is **unverified in-app**, and
 the live HUD/AO session remains
 queued for Joe's PC/Android run.
+### C.116 HUD disclosure,
+atomic swaps (D844)
+
+Source: mirror cycle 693 —
+Android burst to 3bbd333c (HUD
+progressive disclosure #1472,
+collapsible radar/People/Area
+#1550, group-notice attachment
+#1348, outfit atomic refresh
+#1482, personal-folder #1295,
+MoaP VRAM #1369, transparent
+highlight #1443, terrain PBR
+#1342), iOS highlight and Linux
+VRAM landed, macOS notice-picker
+staged gated, Windows specs
+T1003–T1012 queued. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill:
+progressive-disclosure — primary
+layer for the common case, one
+explicit reversible affordance
+for the rest, disclosure state
+remembered, never hide the
+required or the primary action).
+
+- **HUD shows the first layer
+  first.** A HUD opens on the
+  controls used most; the rest
+  wait behind one named More
+  affordance, reversible in
+  place, and the choice is
+  remembered — depth is offered,
+  never dumped on the scene.
+- **Collapsed panels keep their
+  name.** Radar, People and Area
+  each fold on their own: the
+  header stays visible with its
+  name and count, expanding
+  restores the same list and
+  scroll, and folding one never
+  folds its neighbours.
+- **Outfits swap whole, never
+  empty.** Refreshing an outfit
+  swaps the whole set at once;
+  the old look stays on until the
+  new one is ready, so there is
+  no empty flash, no half-dressed
+  frame, and no folder matched
+  by a look-alike name.
+- **Destructive actions ask
+  first.** A destructive HUD
+  action names its target and
+  waits for confirmation, and a
+  transparent highlight releases
+  its priority when it ends
+  instead of sticking over
+  everything after it.
+- **Defects, not patterns.** An
+  empty-flash outfit swap, a
+  personal folder matched to the
+  Library by name, a transparent
+  highlight stuck at top
+  priority, and a destructive
+  HUD action with no
+  confirmation are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells open HUDs on the first
+layer with a remembered More
+affordance, fold radar/People/
+Area independently under named
+counted headers, swap outfits
+atomically with no empty flash
+or look-alike folder match,
+confirm destructive HUD actions
+by name, and release transparent
+highlight priority on end;
+re-queue drift. Status at D844:
+Android burst landed on its
+line, iOS/Linux pieces landed,
+macOS gated, Windows
+spec-queued — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

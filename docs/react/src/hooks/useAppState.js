@@ -1042,6 +1042,14 @@ export function useAppState() {
       f.mode === "recovery" ? "coords" : f.mode === "coords" ? "retry"
       : f.mode === "retry" ? "flush" : f.mode === "flush" ? "defects" : "recovery" }));
   }, []);
+  // D844: HUD disclosure / atomic-swap sample (mirror 693).
+  // disclose / collapse / atomic / guard / defects.
+  const [hudDisclosure, setHudDisclosure] = useState({ mode: "disclose" });
+  const cycleHudDisclosure = useCallback(() => {
+    setHudDisclosure((f) => ({ mode:
+      f.mode === "disclose" ? "collapse" : f.mode === "collapse" ? "atomic"
+      : f.mode === "atomic" ? "guard" : f.mode === "guard" ? "defects" : "disclose" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5124,6 +5132,7 @@ export function useAppState() {
       buttonState,
       findOriginal,
       teleportRecovery,
+      hudDisclosure,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5482,6 +5491,7 @@ export function useAppState() {
       cycleButtonState,
       cycleFindOriginal,
       cycleTeleportRecovery,
+      cycleHudDisclosure,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
