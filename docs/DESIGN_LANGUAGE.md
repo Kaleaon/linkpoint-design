@@ -11848,3 +11848,82 @@ spec-queued — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+### C.117 Cache clear,
+honest states (D846)
+
+Source: mirror cycle 694 —
+Android PR #1354 (await
+staged-sound deletion, duplicate
+clear removal), mirrored iOS
+bdc437cd / Linux c39788a8,
+macOS staged gated, Windows
+spec T1023–T1032 queued. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: feedback-loop-states-
+and-latency — idle / pending /
+success / error each visible,
+pending disables its trigger,
+success shown in place, error
+in context and actionable).
+
+- **Clearing, and it says so.**
+  While staged sounds and cache
+  entries are still deleting,
+  the clear control stays
+  disabled with its pending
+  state named — a second tap
+  cannot restart, duplicate, or
+  abort the deletion already in
+  flight.
+- **Done means deleted, not
+  started.** The success state
+  waits for the deletion itself
+  to finish; starting the work,
+  queueing it, or firing it off
+  in the background never counts
+  as cleared.
+- **Zero is measured, not
+  assumed.** After the clear,
+  the overview is read again and
+  shows what actually remains —
+  zero only when zero was
+  measured, and any survivors
+  named instead of rounded away.
+- **A failed clear names what
+  remains.** If part of the
+  clear fails, the error sits
+  with the control, says what is
+  still there, and offers a
+  retry — the interface stays
+  responsive while it works,
+  never frozen waiting.
+- **Defects, not patterns.** A
+  duplicate clear aborting a
+  pending deletion, an overview
+  refreshed before the deletion
+  lands, a swallowed failure,
+  and an await that blocks the
+  interface are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells disable a duplicate
+clear while deletion is
+pending, report success only
+after the awaited deletion
+finishes, re-read the overview
+before showing zero, surface
+failures in context with what
+remains, and never block the
+interface on the await;
+re-queue drift. Status at D846:
+Android PR #1354 landed on its
+line, iOS/Linux mirrored,
+macOS gated, Windows
+spec-queued — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

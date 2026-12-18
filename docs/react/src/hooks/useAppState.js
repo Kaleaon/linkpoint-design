@@ -1050,6 +1050,14 @@ export function useAppState() {
       f.mode === "disclose" ? "collapse" : f.mode === "collapse" ? "atomic"
       : f.mode === "atomic" ? "guard" : f.mode === "guard" ? "defects" : "disclose" }));
   }, []);
+  // D846: cache-clear honest-states sample (mirror 694).
+  // pending / awaited / overview / failure / defects.
+  const [cacheClear, setCacheClear] = useState({ mode: "pending" });
+  const cycleCacheClear = useCallback(() => {
+    setCacheClear((f) => ({ mode:
+      f.mode === "pending" ? "awaited" : f.mode === "awaited" ? "overview"
+      : f.mode === "overview" ? "failure" : f.mode === "failure" ? "defects" : "pending" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5133,6 +5141,7 @@ export function useAppState() {
       findOriginal,
       teleportRecovery,
       hudDisclosure,
+      cacheClear,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5492,6 +5501,7 @@ export function useAppState() {
       cycleFindOriginal,
       cycleTeleportRecovery,
       cycleHudDisclosure,
+      cycleCacheClear,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

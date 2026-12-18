@@ -1330,6 +1330,21 @@ export default function Settings() {
             "An empty-flash outfit swap, a personal folder matched to the Library by name, a transparent highlight stuck at top priority, and a destructive HUD action with no confirmation are defects."],
         };
 
+  // D846 (mirror 694): cache-clear readout — same copy as vanilla.
+  const cacheClearMode = (state.cacheClear || {}).mode || "pending";
+        const CACHECLEAR_COPY = {
+          pending: ["CLEARING, AND IT SAYS SO",
+            "While staged sounds and cache entries are still deleting, the clear control stays disabled with its pending state named \u2014 a second tap cannot restart, duplicate, or abort the deletion already in flight."],
+          awaited: ["DONE MEANS DELETED, NOT STARTED",
+            "The success state waits for the deletion itself to finish; starting the work, queueing it, or firing it off in the background never counts as cleared."],
+          overview: ["ZERO IS MEASURED, NOT ASSUMED",
+            "After the clear, the overview is read again and shows what actually remains \u2014 zero only when zero was measured, and any survivors named instead of rounded away."],
+          failure: ["A FAILED CLEAR NAMES WHAT REMAINS",
+            "If part of the clear fails, the error sits with the control, says what is still there, and offers a retry \u2014 the interface stays responsive while it works, never frozen waiting."],
+          defects: ["CACHE CLEAR \u00b7 DEFECTS NAMED",
+            "A duplicate clear aborting a pending deletion, an overview refreshed before the deletion lands, a swallowed failure, and an await that blocks the interface are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5472,6 +5487,44 @@ export default function Settings() {
               NEXT STATE
             </button>
           </div>
+          </div>
+          {/* D846: cache-clear readout, cyclable states. */}
+          <div
+            data-cache-clear={cacheClearMode}
+            role="region"
+            aria-label={"Cache clear states: " + CACHECLEAR_COPY[cacheClearMode][0] + ". " + CACHECLEAR_COPY[cacheClearMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CACHECLEAR_COPY[cacheClearMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CACHECLEAR_COPY[cacheClearMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pending, done, or failed — never guessed.
+            </div>
+            <button
+              type="button"
+              data-cache-clear-cycle="true"
+              aria-label="Show next cache clear state"
+              onClick={() => actions.cycleCacheClear()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div>
             <button
               type="button"
               data-locale-decimal-cycle="true"
