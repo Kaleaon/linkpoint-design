@@ -1570,6 +1570,21 @@ export default function Settings() {
             "A hover name announced twice or in fragments, a decorative reticle read aloud, health carried by colour alone, a gate host on without its toggle, and reading order that jumps against the eye are defects."],
         };
 
+  // D878 (mirror 710): kicked banner readout — same copy as vanilla.
+  const kickedBannerMode = (state.kickedBanner || {}).mode || "kicked";
+        const KICKEDBANNER_COPY = {
+          kicked: ["KICKED, SAID PLAINLY",
+            "When the grid kicks the session, the banner names what happened in plain words at the top of the disconnected state — not a generic connection error, and not buried in chat history."],
+          acknowledge: ["ONE BUTTON: ACKNOWLEDGE",
+            "The banner offers exactly one action, Acknowledge, and focus lands on it when the banner appears. Escape means the same explicit acknowledgement, never a silent dismissal, and focus returns to the login or grid picker afterwards."],
+          withheld: ["NO FALSE EXITS",
+            "There is no Reconnect, no dismiss cross and no View Chat on a kicked banner: reconnecting into a kick, hiding it unread, or wandering back into a dead session are exits the design does not pretend exist."],
+          clamp: ["THRESHOLD CLAMPED BOTH WAYS",
+            "The biometric save threshold is clamped when it is read and when it is written, so an out-of-range value is never stored, shown or acted on — the number on screen is always a number the gate can honour."],
+          defects: ["KICKED BANNER · DEFECTS NAMED",
+            "A Reconnect or dismiss or View Chat action on a kicked banner, focus left behind the banner, Escape hiding it without acknowledgement, and a biometric threshold stored or shown outside its clamped range are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6267,6 +6282,41 @@ export default function Settings() {
               data-hover-health-cycle="true"
               onClick={state.cycleHoverHealth}
               aria-label="Show next hover and health state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D878: kicked banner readout, cyclable states. */}
+          <div
+            data-kicked-banner={kickedBannerMode}
+            role="region"
+            aria-label={"Kicked banner states: " + KICKEDBANNER_COPY[kickedBannerMode][0] + ". " + KICKEDBANNER_COPY[kickedBannerMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {KICKEDBANNER_COPY[kickedBannerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {KICKEDBANNER_COPY[kickedBannerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One honest exit — acknowledge, then choose where to go.
+            </div>
+            <button
+              data-kicked-banner-cycle="true"
+              onClick={state.cycleKickedBanner}
+              aria-label="Show next kicked banner state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

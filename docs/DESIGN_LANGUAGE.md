@@ -13051,3 +13051,48 @@ D876: Android and Apple origins, iOS and Linux gate host landed,
 mac staged gated, Windows specced — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.133 One honest exit (D878)
+
+Source: mirror cycle 710 — Android kicked-disconnect banner
+9235d34d as origin (Acknowledge-only: no Reconnect, no dismiss, no
+View Chat) with the Apple biometric save seam verified already
+clamping on get and set; iOS 17e5b573 and Linux 8cba394b landed the
+banner, mac staged hover/health settings gated, Windows
+T1463-T1472 spec (banner + clamp-on-write). The readout sits in
+Settings in both renderers, five states, cyclable for review.
+Verification lens applied (skill: modal-accessibility — focus lands
+inside the interrupting surface, Escape is deliberate, focus
+returns to where the person goes next).
+
+- **Kicked, said plainly.** The banner names the kick in plain
+  words in the disconnected state — not a generic connection
+  error, and not buried in chat history.
+
+- **One button: Acknowledge.** Focus lands on Acknowledge when
+  the banner appears. Escape means that same explicit
+  acknowledgement, never a silent dismissal, and focus returns
+  to the login or grid picker afterwards.
+
+- **No false exits.** No Reconnect into a kick, no dismiss cross
+  hiding it unread, no View Chat back into a dead session — the
+  design does not pretend those exits exist.
+
+- **Threshold clamped both ways.** The biometric save threshold
+  is clamped when read and when written, so an out-of-range
+  value is never stored, shown or acted on.
+
+- **Defects, not patterns.** A Reconnect, dismiss or View Chat
+  action on a kicked banner, focus left behind the banner,
+  Escape hiding it without acknowledgement, and a biometric
+  threshold stored or shown outside its clamped range are
+  defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+show the kicked banner Acknowledge-only with focus on that button,
+Escape as explicit acknowledgement with focus returning to
+login/grid picker, no Reconnect/dismiss/View Chat, and the
+biometric threshold clamped on read and write; re-queue drift.
+Status at D878: Android origin, iOS and Linux landed, mac staged
+gated, Windows specced — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's PC/Android run.

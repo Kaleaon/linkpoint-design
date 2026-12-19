@@ -1178,6 +1178,14 @@ export function useAppState() {
       f.mode === "hover" ? "health" : f.mode === "health" ? "toggle"
       : f.mode === "toggle" ? "order" : f.mode === "order" ? "defects" : "hover" }));
   }, []);
+  // D878: kicked banner sample (mirror 710).
+  // kicked / acknowledge / withheld / clamp / defects.
+  const [kickedBanner, setKickedBanner] = useState({ mode: "kicked" });
+  const cycleKickedBanner = useCallback(() => {
+    setKickedBanner((f) => ({ mode:
+      f.mode === "kicked" ? "acknowledge" : f.mode === "acknowledge" ? "withheld"
+      : f.mode === "withheld" ? "clamp" : f.mode === "clamp" ? "defects" : "kicked" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5277,6 +5285,7 @@ export function useAppState() {
       inThreadStrip,
       conferenceGate,
       hoverHealth,
+      kickedBanner,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5652,6 +5661,7 @@ export function useAppState() {
       cycleInThreadStrip,
       cycleConferenceGate,
       cycleHoverHealth,
+      cycleKickedBanner,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
