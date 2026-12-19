@@ -1690,6 +1690,21 @@ export default function Settings() {
             "Re-wrapping an already-isolated name, merged accessibility descendants swallowing a nested action, state text that changes with locale, recents silently promoted, and history with no clear are defects."],
         };
 
+  // D894 (mirror 718): spoken-values readout — same copy as vanilla.
+  const spokenValuesMode = (state.spokenValues || {}).mode || "finite";
+                const SPOKENVALUES_COPY = {
+          finite: ["VALUES ARE SPOKEN AS MEASURED",
+            "A distance, balance or percentage is announced from the real value, formatted in your locale, in the same order it is shown. What you hear is what the screen says — never a rounded stand-in for a different number."],
+          nonfinite: ["NO VALUE IS SPOKEN AS A NUMBER",
+            "A reading that is not a number, or has run to infinity, never reaches the announcement as a spoken NaN and never crashes the formatter. It is named unknown where it sits, and the rest of the readout carries on."],
+          saturate: ["TOO LARGE SATURATES, NEVER WRAPS",
+            "A value too large for its spoken form stops at the limit instead of wrapping round to a small or negative number. Even the smallest possible balance formats cleanly, sign intact."],
+          decimals: ["DECIMAL PLACES STAY IN RANGE",
+            "Requested decimal places are held between none and nine, so spoken precision always matches shown precision. The announcement never invents digits the display does not carry."],
+          defects: ["SPOKEN VALUES · DEFECTS NAMED",
+            "A formatter that throws on NaN, speaks infinity as a number, wraps a huge value to a small one, flips a balance sign at the limit, or announces more precision than is shown are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6667,6 +6682,41 @@ export default function Settings() {
               data-name-sound-dest-cycle="true"
               aria-label="Show next names sound destinations state"
               onClick={state.cycleNameSoundDest}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D894: spoken-values readout, cyclable states. */}
+          <div
+            data-spoken-values={spokenValuesMode}
+            role="region"
+            aria-label={"Spoken values states: " + SPOKENVALUES_COPY[spokenValuesMode][0] + ". " + SPOKENVALUES_COPY[spokenValuesMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SPOKENVALUES_COPY[spokenValuesMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SPOKENVALUES_COPY[spokenValuesMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Heard in place — unknown is a word, not a number.
+            </div>
+            <button
+              data-spoken-values-cycle="true"
+              aria-label="Show next spoken values state"
+              onClick={state.cycleSpokenValues}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

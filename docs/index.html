@@ -2768,6 +2768,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-name-sound-dest-cycle="true" onClick="{{ c.nameSoundDest.cycle }}" onKeyDown="{{ c.nameSoundDest.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next names sound destinations state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D894: spoken-values readout (mirror 718) -->
+                  <sc-if value="{{ c.spokenValues }}" hint-placeholder-val="{{ false }}">
+                    <div data-spoken-values="{{ c.spokenValues.mode }}" role="region" aria-label="{{ c.spokenValues.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.spokenValues.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.spokenValues.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.spokenValues.note }}</div>
+                      <div data-spoken-values-cycle="true" onClick="{{ c.spokenValues.cycle }}" onKeyDown="{{ c.spokenValues.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next spoken values state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6634,6 +6643,9 @@ class Component extends DCLogic {
     // D892: names/sound/destinations sample (mirror 717).
     // Modes: isolate / sound / destinations / privacy / defects.
     nameSoundDest: { mode: "isolate" },
+    // D894: spoken-values sample (mirror 718).
+    // Modes: finite / nonfinite / saturate / decimals / defects.
+    spokenValues: { mode: "finite" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10047,6 +10059,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Active grid, cache and fog", right: "selected ≠ effective", body: "Selecting a grid is not switching to it — the coordinator defers while connected, awaits the per-grid cache, and fog defaults on with a stored opt-out.", activeGrid: true },
         { icon: "shield", title: "Sealed reasons, grading, biometric", right: "code sealed, words local", body: "Failures carry a sealed reason the shell renders in your language; grading rebuilds only when dirty, ULTRA shows its pending state, and biometric unlock names its outcome.", sealedReasons: true },
         { icon: "shield", title: "Names, sound explorer, destinations", right: "isolated, layered, private", body: "Names keep their direction without being rewritten, the Sound Explorer discloses in layers, and login favourites, recents and starters stay separate and clearable.", nameSoundDest: true },
+        { icon: "shield", title: "Spoken values, finite and honest", right: "unknown, never NaN", body: "Values a screen reader announces are formatted from the real reading \u2014 a non-finite value is named unknown, a huge one saturates instead of wrapping, and spoken precision matches shown precision.", spokenValues: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13028,6 +13041,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Shown in place \u2014 never rewritten underneath.",
           aria: "Names sound destinations states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D894 (mirror 718): spoken-values wiring.
+      spokenValues: !c.spokenValues ? null : (() => {
+        const mode = (s.spokenValues || {}).mode || "finite";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ spokenValues: { mode:
+          mode === "finite" ? "nonfinite" : mode === "nonfinite" ? "saturate"
+          : mode === "saturate" ? "decimals" : mode === "decimals" ? "defects" : "finite" } });
+        const COPY = {
+          finite: ["VALUES ARE SPOKEN AS MEASURED",
+            "A distance, balance or percentage is announced from the real value, formatted in your locale, in the same order it is shown. What you hear is what the screen says \u2014 never a rounded stand-in for a different number."],
+          nonfinite: ["NO VALUE IS SPOKEN AS A NUMBER",
+            "A reading that is not a number, or has run to infinity, never reaches the announcement as a spoken NaN and never crashes the formatter. It is named unknown where it sits, and the rest of the readout carries on."],
+          saturate: ["TOO LARGE SATURATES, NEVER WRAPS",
+            "A value too large for its spoken form stops at the limit instead of wrapping round to a small or negative number. Even the smallest possible balance formats cleanly, sign intact."],
+          decimals: ["DECIMAL PLACES STAY IN RANGE",
+            "Requested decimal places are held between none and nine, so spoken precision always matches shown precision. The announcement never invents digits the display does not carry."],
+          defects: ["SPOKEN VALUES \u00b7 DEFECTS NAMED",
+            "A formatter that throws on NaN, speaks infinity as a number, wraps a huge value to a small one, flips a balance sign at the limit, or announces more precision than is shown are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Heard in place \u2014 unknown is a word, not a number.",
+          aria: "Spoken values states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

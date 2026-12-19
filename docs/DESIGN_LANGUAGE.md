@@ -13422,3 +13422,53 @@ with a working clear; re-queue drift.
 Status at D892: Android origin, iOS staged, Windows specced,
 mac staged gated — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.141 Spoken values stay finite and honest (D894)
+
+Source: mirror cycle 718 — non-finite accessible formatters
+(Apple 9296a0a8 origin, Linux AccessibleValueFormatterPolicy
+landed, iOS formatLinden Int.min fix landed, Android NaN
+roundToInt spec, Windows SaturatingRoundedInt32 spec; mac
+URI-router stage from the same cycle is not part of this
+readout). The readout sits in Settings in both renderers,
+five states, cyclable for review.
+Verification lens applied (skill: screen-reader — reading
+order matches visual order, announcements managed, accessible
+content; its NVDA/VoiceOver tooling set aside, no such
+runtime in this sandbox).
+
+- **Values are spoken as measured.** A distance, balance or
+  percentage is announced from the real value, formatted in
+  the resident's locale, in the order it is shown. The
+  spoken form is never a rounded stand-in for a different
+  number.
+
+- **No value is spoken as a number.** A non-finite reading
+  (NaN or infinity) never reaches the announcement as a
+  spoken NaN and never crashes the formatter; it is named
+  unknown where it sits and the rest of the readout carries
+  on.
+
+- **Too large saturates, never wraps.** A value beyond its
+  spoken form stops at the limit instead of wrapping to a
+  small or negative number; the minimum balance formats
+  cleanly with its sign intact.
+
+- **Decimal places stay in range.** Requested places are
+  held between none and nine, so spoken precision matches
+  shown precision and no digits are invented.
+
+- **Defects, not patterns.** A formatter throwing on NaN,
+  infinity spoken as a number, a huge value wrapping small,
+  a sign flip at the limit, and announced precision beyond
+  the display are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells announce finite values as measured, name non-finite
+readings unknown without crashing, saturate rather than wrap,
+and clamp spoken decimal places to the shown precision;
+re-queue drift.
+Status at D894: Apple/iOS/Linux landed, Android/Windows
+specced, mac staged gated on other work — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

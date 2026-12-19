@@ -1242,6 +1242,14 @@ export function useAppState() {
       f.mode === "isolate" ? "sound" : f.mode === "sound" ? "destinations"
       : f.mode === "destinations" ? "privacy" : f.mode === "privacy" ? "defects" : "isolate" }));
   }, []);
+  // D894: spoken-values sample (mirror 718).
+  // finite / nonfinite / saturate / decimals / defects.
+  const [spokenValues, setSpokenValues] = useState({ mode: "finite" });
+  const cycleSpokenValues = useCallback(() => {
+    setSpokenValues((f) => ({ mode:
+      f.mode === "finite" ? "nonfinite" : f.mode === "nonfinite" ? "saturate"
+      : f.mode === "saturate" ? "decimals" : f.mode === "decimals" ? "defects" : "finite" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5349,6 +5357,7 @@ export function useAppState() {
       activeGrid,
       sealedReasons,
       nameSoundDest,
+      spokenValues,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5732,6 +5741,7 @@ export function useAppState() {
       cycleActiveGrid,
       cycleSealedReasons,
       cycleNameSoundDest,
+      cycleSpokenValues,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
