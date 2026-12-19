@@ -1234,6 +1234,14 @@ export function useAppState() {
       f.mode === "sealed" ? "grading" : f.mode === "grading" ? "ultra"
       : f.mode === "ultra" ? "biometric" : f.mode === "biometric" ? "defects" : "sealed" }));
   }, []);
+  // D892: names/sound/destinations sample (mirror 717).
+  // isolate / sound / destinations / privacy / defects.
+  const [nameSoundDest, setNameSoundDest] = useState({ mode: "isolate" });
+  const cycleNameSoundDest = useCallback(() => {
+    setNameSoundDest((f) => ({ mode:
+      f.mode === "isolate" ? "sound" : f.mode === "sound" ? "destinations"
+      : f.mode === "destinations" ? "privacy" : f.mode === "privacy" ? "defects" : "isolate" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5340,6 +5348,7 @@ export function useAppState() {
       onboardingGate,
       activeGrid,
       sealedReasons,
+      nameSoundDest,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5722,6 +5731,7 @@ export function useAppState() {
       cycleOnboardingGate,
       cycleActiveGrid,
       cycleSealedReasons,
+      cycleNameSoundDest,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

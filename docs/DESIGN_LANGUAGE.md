@@ -13370,3 +13370,55 @@ biometric outcomes with an immediate fallback; re-queue drift.
 Status at D890: Android and Linux landed, iOS and mac staged
 gated — adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.140 Isolated names, layered sound, private destinations (D892)
+
+Source: mirror cycle 717 — BiDi isolation (Android #1582, iOS
+staged), Sound Explorer disclosure semantics (Android #1587,
+Windows T1673-T1682 spec), login favourites/recents/starters
+(Apple #290, mac staged gated). Sealed reasons from the same
+cycle already landed as C.139/D890 and are not repeated. The
+readout sits in Settings in both renderers, five states,
+cyclable for review.
+Verification lens applied (skill: progressive-disclosure —
+primary layer first, one explicit affordance for the deeper
+layer, disclosure state remembered; its marketing/FAQ examples
+set aside).
+
+- **Names keep their direction.** A name in another script is
+  isolated where it is shown so surrounding punctuation and
+  numbers stay put. Isolation is presentation only: the stored
+  name, search key and spoken form are never rewritten with
+  control marks, and an already-isolated name is never
+  re-wrapped.
+
+- **Sound Explorer opens in layers.** What is playing now is
+  the primary layer; sources, ranges and per-sound controls
+  sit behind one explicit disclosure whose expanded/collapsed
+  state is spoken and remembered, with state text that does
+  not change meaning by locale. Merged accessibility
+  descendants must not swallow a nested action.
+
+- **Favourites, recents, starters stay separate.** Pinned
+  places, places actually visited, and starter suggestions
+  are three honest lists; a recent is never promoted by
+  itself and clearing recents leaves pins untouched.
+
+- **Destination history is private and clearable.** Recents
+  are not shared, synced as favourites, or used to rank
+  starters without saying so; one clear removes them
+  everywhere they are shown.
+
+- **Defects, not patterns.** FSI re-wrap asymmetry, merged
+  descendants swallowing nested actions, locale-dependent
+  state text, silently promoted recents, and history with no
+  clear are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells isolate names presentation-only, speak and remember
+Sound Explorer disclosure state without swallowing nested
+actions, and keep login favourites/recents/starters separate
+with a working clear; re-queue drift.
+Status at D892: Android origin, iOS staged, Windows specced,
+mac staged gated — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's PC/Android run.

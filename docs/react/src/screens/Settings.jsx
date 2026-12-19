@@ -1675,6 +1675,21 @@ export default function Settings() {
             "Raw-English detail shown as the primary message, an empty legacy value misclassified as a real choice, -0.0 or NaN used as a grading key, a deferred tier with no pending state, and a biometric failure with no spoken outcome are defects."],
         };
 
+  // D892 (mirror 717): names/sound/destinations readout — same copy as vanilla.
+  const nameSoundDestMode = (state.nameSoundDest || {}).mode || "isolate";
+        const NAMESOUNDDEST_COPY = {
+          isolate: ["NAMES KEEP THEIR DIRECTION",
+            "A resident, parcel or object name in another script is isolated where it is shown, so the punctuation and numbers around it stay put. Isolation is presentation only — the stored name, its search key and its spoken form are never rewritten with control marks."],
+          sound: ["SOUND EXPLORER OPENS IN LAYERS",
+            "What is playing now comes first; sources, ranges and per-sound controls sit behind one explicit disclosure. Its expanded or collapsed state is spoken, remembered, and never reset by a locale change."],
+          destinations: ["FAVOURITES, RECENTS, STARTERS STAY SEPARATE",
+            "Login destinations keep three honest lists: places you pinned, places you actually went, and starter suggestions. A recent never becomes a favourite by itself, and clearing recents leaves your pins untouched."],
+          privacy: ["DESTINATION HISTORY IS YOURS TO CLEAR",
+            "Recents are private history: not shared, not synced as favourites, and not used to rank starters without saying so. One clear removes them everywhere they are shown."],
+          defects: ["NAMES, SOUND, DESTINATIONS · DEFECTS NAMED",
+            "Re-wrapping an already-isolated name, merged accessibility descendants swallowing a nested action, state text that changes with locale, recents silently promoted, and history with no clear are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6617,6 +6632,41 @@ export default function Settings() {
               data-sealed-reasons-cycle="true"
               aria-label="Show next sealed reasons state"
               onClick={state.cycleSealedReasons}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D892: names/sound/destinations readout, cyclable states. */}
+          <div
+            data-name-sound-dest={nameSoundDestMode}
+            role="region"
+            aria-label={"Names sound destinations states: " + NAMESOUNDDEST_COPY[nameSoundDestMode][0] + ". " + NAMESOUNDDEST_COPY[nameSoundDestMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NAMESOUNDDEST_COPY[nameSoundDestMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NAMESOUNDDEST_COPY[nameSoundDestMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Shown in place — never rewritten underneath.
+            </div>
+            <button
+              data-name-sound-dest-cycle="true"
+              aria-label="Show next names sound destinations state"
+              onClick={state.cycleNameSoundDest}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

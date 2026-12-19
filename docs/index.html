@@ -2759,6 +2759,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-sealed-reasons-cycle="true" onClick="{{ c.sealedReasons.cycle }}" onKeyDown="{{ c.sealedReasons.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next sealed reasons state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D892: names/sound/destinations readout (mirror 717) -->
+                  <sc-if value="{{ c.nameSoundDest }}" hint-placeholder-val="{{ false }}">
+                    <div data-name-sound-dest="{{ c.nameSoundDest.mode }}" role="region" aria-label="{{ c.nameSoundDest.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.nameSoundDest.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.nameSoundDest.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.nameSoundDest.note }}</div>
+                      <div data-name-sound-dest-cycle="true" onClick="{{ c.nameSoundDest.cycle }}" onKeyDown="{{ c.nameSoundDest.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next names sound destinations state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6622,6 +6631,9 @@ class Component extends DCLogic {
     // D890: sealed reasons sample (mirror 716).
     // Modes: sealed / grading / ultra / biometric / defects.
     sealedReasons: { mode: "sealed" },
+    // D892: names/sound/destinations sample (mirror 717).
+    // Modes: isolate / sound / destinations / privacy / defects.
+    nameSoundDest: { mode: "isolate" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10034,6 +10046,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Onboarding gate, first run", right: "gate, not a tour", body: "First run asks only what the first session needs \u2014 progress shown, optional steps skippable, the rest deferred \u2014 and returning residents get re-orientation, not a replay.", onboardingGate: true },
         { icon: "shield", title: "Active grid, cache and fog", right: "selected ≠ effective", body: "Selecting a grid is not switching to it — the coordinator defers while connected, awaits the per-grid cache, and fog defaults on with a stored opt-out.", activeGrid: true },
         { icon: "shield", title: "Sealed reasons, grading, biometric", right: "code sealed, words local", body: "Failures carry a sealed reason the shell renders in your language; grading rebuilds only when dirty, ULTRA shows its pending state, and biometric unlock names its outcome.", sealedReasons: true },
+        { icon: "shield", title: "Names, sound explorer, destinations", right: "isolated, layered, private", body: "Names keep their direction without being rewritten, the Sound Explorer discloses in layers, and login favourites, recents and starters stay separate and clearable.", nameSoundDest: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12991,6 +13004,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One sealed reason \u2014 spoken locally, acted on once.",
           aria: "Sealed reasons states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D892 (mirror 717): names/sound/destinations wiring.
+      nameSoundDest: !c.nameSoundDest ? null : (() => {
+        const mode = (s.nameSoundDest || {}).mode || "isolate";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ nameSoundDest: { mode:
+          mode === "isolate" ? "sound" : mode === "sound" ? "destinations"
+          : mode === "destinations" ? "privacy" : mode === "privacy" ? "defects" : "isolate" } });
+        const COPY = {
+          isolate: ["NAMES KEEP THEIR DIRECTION",
+            "A resident, parcel or object name in another script is isolated where it is shown, so the punctuation and numbers around it stay put. Isolation is presentation only \u2014 the stored name, its search key and its spoken form are never rewritten with control marks."],
+          sound: ["SOUND EXPLORER OPENS IN LAYERS",
+            "What is playing now comes first; sources, ranges and per-sound controls sit behind one explicit disclosure. Its expanded or collapsed state is spoken, remembered, and never reset by a locale change."],
+          destinations: ["FAVOURITES, RECENTS, STARTERS STAY SEPARATE",
+            "Login destinations keep three honest lists: places you pinned, places you actually went, and starter suggestions. A recent never becomes a favourite by itself, and clearing recents leaves your pins untouched."],
+          privacy: ["DESTINATION HISTORY IS YOURS TO CLEAR",
+            "Recents are private history: not shared, not synced as favourites, and not used to rank starters without saying so. One clear removes them everywhere they are shown."],
+          defects: ["NAMES, SOUND, DESTINATIONS \u00b7 DEFECTS NAMED",
+            "Re-wrapping an already-isolated name, merged accessibility descendants swallowing a nested action, state text that changes with locale, recents silently promoted, and history with no clear are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Shown in place \u2014 never rewritten underneath.",
+          aria: "Names sound destinations states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
