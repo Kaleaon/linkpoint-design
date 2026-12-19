@@ -13192,3 +13192,46 @@ the stored biometric preference; re-queue drift.
 Status at D882: Android and iOS and Linux landed, mac staged
 gated, Windows specced — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.136 Heard once, where it sits (D884)
+
+Source: mirror cycle 713 — Android 36038b74 landed the health
+badge with clearAndSetSemantics (one accessibility node,
+localized Online/Offline once, UNKNOWN renders nothing), iOS
+3fd145ad folded the proven verdict into the history row's
+VoiceOver label exactly once where it had been zero, Linux
+5556ade4 landed BadgeA11yExactlyOncePolicy, mac staged gated,
+Windows T1563-T1572 spec (single UIA element, descendants Raw).
+The readout sits in Settings in both renderers, five states,
+cyclable for review. Verification lens applied (skill:
+screen-reader — reading order matches visual order, announcements
+handled deliberately).
+
+- **One node, one word.** Dot and word merge into a single
+  accessibility node; the localized Online or Offline is spoken
+  exactly once and the pieces inside are not separate stops.
+
+- **Folded into the row.** Where the badge lives inside a
+  history row, the verdict folds into that row's spoken label
+  exactly once — not a second stop, never dropped altogether.
+
+- **Unknown stays silent.** An unknown verdict renders no
+  badge and no node: no placeholder word, no empty stop.
+
+- **Heard where it sits.** Reading order matches the eye, the
+  coloured dot is decorative only, and no live-region echo
+  repeats the verdict after the row.
+
+- **Defects, not patterns.** The word announced twice, the dot
+  as its own stop, a proven verdict missing from its row's
+  label, an unknown state announcing a placeholder, and an echo
+  after the row are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells speak the badge as one node exactly once (folded into
+the row label where it lives in a row), keep UNKNOWN silent,
+and keep reading order where the badge sits; re-queue drift.
+Status at D884: Android and iOS and Linux landed, mac staged
+gated, Windows specced — adoption is **unverified in-app**
+(TalkBack/VoiceOver device checks still owed), and the live
+HUD/AO session remains queued for Joe's PC/Android run.

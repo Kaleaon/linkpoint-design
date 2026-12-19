@@ -2723,6 +2723,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-layout-health-cycle="true" onClick="{{ c.layoutHealth.cycle }}" onKeyDown="{{ c.layoutHealth.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next layout parity state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D884: badge voice readout (mirror 713) -->
+                  <sc-if value="{{ c.badgeVoice }}" hint-placeholder-val="{{ false }}">
+                    <div data-badge-voice="{{ c.badgeVoice.mode }}" role="region" aria-label="{{ c.badgeVoice.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.badgeVoice.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.badgeVoice.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.badgeVoice.note }}</div>
+                      <div data-badge-voice-cycle="true" onClick="{{ c.badgeVoice.cycle }}" onKeyDown="{{ c.badgeVoice.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next badge voice state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6574,6 +6583,9 @@ class Component extends DCLogic {
     // D882: layout parity sample (mirror 712).
     // Modes: spacing / aliases / tristate / biometric / defects.
     layoutHealth: { mode: "spacing" },
+    // D884: badge voice sample (mirror 713).
+    // Modes: onenode / folded / unknown / order / defects.
+    badgeVoice: { mode: "onenode" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9982,6 +9994,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Kicked banner, one exit", right: "acknowledge only", body: "A kicked session says so plainly and offers only Acknowledge \u2014 no Reconnect, dismiss or View Chat \u2014 and the biometric threshold is clamped on read and write.", kickedBanner: true },
         { icon: "shield", title: "Destination health badge", right: "known, fresh, once", body: "A destination badge appears only when held map data is known and fresh \u2014 Online or Offline in words, heard exactly once \u2014 and new string keys land in catalog order in every locale.", destinationHealth: true },
         { icon: "shield", title: "Layout pack parity, health lifecycle", right: "same pack, same measure", body: "A layout pack spaces identically on every shell, old pack names land on the canonical pack, the health verdict is keyed by handle plus grid, and biometric follows the saved choice.", layoutHealth: true },
+        { icon: "shield", title: "Health badge, heard exactly once", right: "one node, one word", body: "The destination badge speaks as a single accessibility node — localized Online or Offline once, folded into its row where it lives in one, and silent when the verdict is unknown.", badgeVoice: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12843,6 +12856,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One pack, one measure \u2014 wherever it renders.",
           aria: "Layout parity states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D884 (mirror 713): badge voice wiring.
+      badgeVoice: !c.badgeVoice ? null : (() => {
+        const mode = (s.badgeVoice || {}).mode || "onenode";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ badgeVoice: { mode:
+          mode === "onenode" ? "folded" : mode === "folded" ? "unknown"
+          : mode === "unknown" ? "order" : mode === "order" ? "defects" : "onenode" } });
+        const COPY = {
+          onenode: ["ONE NODE, ONE WORD",
+            "The badge merges dot and word into a single accessibility node: the localized Online or Offline is spoken exactly once, and the pieces inside are not separate stops a screen reader can land on."],
+          folded: ["FOLDED INTO THE ROW",
+            "Where the badge lives inside a history row, its verdict folds into that row's spoken label exactly once — not a second stop, and never dropped from the label altogether."],
+          unknown: ["UNKNOWN STAYS SILENT",
+            "An unknown verdict renders no badge and no accessibility node at all: no placeholder word, no empty stop, nothing announced for a state nobody has proven."],
+          order: ["HEARD WHERE IT SITS",
+            "Reading order matches the eye: the verdict is heard at the place the badge is seen, the coloured dot is decorative only, and no live-region echo repeats it afterwards."],
+          defects: ["BADGE VOICE \u00b7 DEFECTS NAMED",
+            "The word announced twice, the dot as its own stop, a proven verdict missing from its row's label, an unknown state announcing a placeholder, and an echo after the row are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Heard once, where it sits \u2014 never twice, never not at all.",
+          aria: "Badge voice states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

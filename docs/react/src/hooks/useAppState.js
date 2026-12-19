@@ -1202,6 +1202,14 @@ export function useAppState() {
       f.mode === "spacing" ? "aliases" : f.mode === "aliases" ? "tristate"
       : f.mode === "tristate" ? "biometric" : f.mode === "biometric" ? "defects" : "spacing" }));
   }, []);
+  // D884: badge voice sample (mirror 713).
+  // onenode / folded / unknown / order / defects.
+  const [badgeVoice, setBadgeVoice] = useState({ mode: "onenode" });
+  const cycleBadgeVoice = useCallback(() => {
+    setBadgeVoice((f) => ({ mode:
+      f.mode === "onenode" ? "folded" : f.mode === "folded" ? "unknown"
+      : f.mode === "unknown" ? "order" : f.mode === "order" ? "defects" : "onenode" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5304,6 +5312,7 @@ export function useAppState() {
       kickedBanner,
       destinationHealth,
       layoutHealth,
+      badgeVoice,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5682,6 +5691,7 @@ export function useAppState() {
       cycleKickedBanner,
       cycleDestinationHealth,
       cycleLayoutHealth,
+      cycleBadgeVoice,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -1615,6 +1615,21 @@ export default function Settings() {
             "A pack spacing differently per shell, an alias forking its own geometry, a verdict keyed by name alone or surviving a grid change, and biometric enabling itself against the saved preference are defects."],
         };
 
+  // D884 (mirror 713): badge voice readout — same copy as vanilla.
+  const badgeVoiceMode = (state.badgeVoice || {}).mode || "onenode";
+        const BADGEVOICE_COPY = {
+          onenode: ["ONE NODE, ONE WORD",
+            "The badge merges dot and word into a single accessibility node: the localized Online or Offline is spoken exactly once, and the pieces inside are not separate stops a screen reader can land on."],
+          folded: ["FOLDED INTO THE ROW",
+            "Where the badge lives inside a history row, its verdict folds into that row's spoken label exactly once — not a second stop, and never dropped from the label altogether."],
+          unknown: ["UNKNOWN STAYS SILENT",
+            "An unknown verdict renders no badge and no accessibility node at all: no placeholder word, no empty stop, nothing announced for a state nobody has proven."],
+          order: ["HEARD WHERE IT SITS",
+            "Reading order matches the eye: the verdict is heard at the place the badge is seen, the coloured dot is decorative only, and no live-region echo repeats it afterwards."],
+          defects: ["BADGE VOICE · DEFECTS NAMED",
+            "The word announced twice, the dot as its own stop, a proven verdict missing from its row's label, an unknown state announcing a placeholder, and an echo after the row are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6417,6 +6432,41 @@ export default function Settings() {
               data-layout-health-cycle="true"
               aria-label="Show next layout parity state"
               onClick={state.cycleLayoutHealth}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D884: badge voice readout, cyclable states. */}
+          <div
+            data-badge-voice={badgeVoiceMode}
+            role="region"
+            aria-label={"Badge voice states: " + BADGEVOICE_COPY[badgeVoiceMode][0] + ". " + BADGEVOICE_COPY[badgeVoiceMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BADGEVOICE_COPY[badgeVoiceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BADGEVOICE_COPY[badgeVoiceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Heard once, where it sits — never twice, never not at all.
+            </div>
+            <button
+              data-badge-voice-cycle="true"
+              aria-label="Show next badge voice state"
+              onClick={state.cycleBadgeVoice}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
