@@ -1274,6 +1274,14 @@ export function useAppState() {
       f.mode === "water" ? "chrome" : f.mode === "chrome" ? "composite"
       : f.mode === "composite" ? "badge" : f.mode === "badge" ? "defects" : "water" }));
   }, []);
+  // D902: hud-stack sample (mirror 723).
+  // stack / alpha / gates / radar / defects.
+  const [hudStack, setHudStack] = useState({ mode: "stack" });
+  const cycleHudStack = useCallback(() => {
+    setHudStack((f) => ({ mode:
+      f.mode === "stack" ? "alpha" : f.mode === "alpha" ? "gates"
+      : f.mode === "gates" ? "radar" : f.mode === "radar" ? "defects" : "stack" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5385,6 +5393,7 @@ export function useAppState() {
       bodyCloseGuard,
       localeOrder,
       cartoMap,
+      hudStack,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5772,6 +5781,7 @@ export function useAppState() {
       cycleBodyCloseGuard,
       cycleLocaleOrder,
       cycleCartoMap,
+      cycleHudStack,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

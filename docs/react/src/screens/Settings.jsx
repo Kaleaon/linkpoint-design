@@ -1750,6 +1750,21 @@ export default function Settings() {
             "A per-shell water colour, chrome hardcoded outside the palette, AA claimed against an opaque scrim while labels render translucent over tiles, and a badge exempted from the floor are defects."],
         };
 
+  // D902 (mirror 723): hud-stack readout — same copy as vanilla.
+  const hudStackMode = (state.hudStack || {}).mode || "stack";
+                const HUDSTACK_COPY = {
+          stack: ["HUD CONTRAST IS PROVEN ON THE STACK",
+            "A HUD label sits over panel, scrim and the 3D scene at once, so its contrast is proven against that composited stack — never against the panel token alone."],
+          alpha: ["ALPHA IS PINNED, CLAMP IS MEASURED",
+            "Where a translucent HUD surface cannot clear the floor at every scene brightness, its minimum alpha is pinned and the clamp is measured on the rendered composite, not assumed."],
+          gates: ["HIDDEN AND TOUCH-LOCKED ARE DIFFERENT GATES",
+            "RLVa canShowHud and canTouchHud decide separately: a hidden HUD paints nothing, a touch-locked HUD still paints but takes no input — one gate never implies the other."],
+          radar: ["RADAR VALUES SATURATE, NEVER WRAP",
+            "Distance and heading conversions saturate at their bounds; a non-finite reading reads unknown — never North, never zero, never a crash."],
+          defects: ["HUD STACK · DEFECTS NAMED",
+            "Contrast proven on an opaque token while rendering translucent, an unpinned alpha, hidden conflated with touch-locked, and a NaN heading shown as North are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6878,6 +6893,40 @@ export default function Settings() {
               NEXT STATE
             </button>
           </div>
+          {/* D902: hud-stack readout, cyclable states. */}
+          <div
+            data-hud-stack={hudStackMode}
+            role="region"
+            aria-label={"HUD stack states: " + HUDSTACK_COPY[hudStackMode][0] + ". " + HUDSTACK_COPY[hudStackMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HUDSTACK_COPY[hudStackMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HUDSTACK_COPY[hudStackMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Prove it where it lands — panel, scrim and scene together.
+            </div>
+            <button
+              data-hud-stack-cycle="true"
+              aria-label="Show next HUD stack state"
+              onClick={state.cycleHudStack}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
           <div>
             <button
               type="button"

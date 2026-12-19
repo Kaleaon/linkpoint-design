@@ -13611,3 +13611,58 @@ origin, iOS synced, scrim-composite AA defect open on
 the origin — adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.145 HUD stack contrast, RLVa gates, radar bounds (D902)
+
+Source: mirror cycle 723 — Android burst HUD-contrast
+origin (6b82d5ec/41e5722e, composited-stack contrast,
+pinned alpha, measured clamp; the C.144 map-scrim AA
+defect stays open on the origin), Apple s1470 radar
+saturation, RLVa canShowHud/canTouchHud gates landed
+iOS 787a0768 + Linux 6a3316ae, Windows specced
+(T1833-T1842), mac staged. The readout sits in Settings
+in both renderers, five states, cyclable for review.
+Verification lens applied (skill:
+color-contrast-checker — contrast validated against
+the standard where it renders; its generic frontend
+machinery set aside for the repo harness).
+
+- **Contrast is proven on the stack.** A HUD label
+  sits over panel, scrim and the 3D scene at once;
+  the proof is against that composited stack, never
+  the panel token alone (extends C.144's composite
+  rule from map tiles to the live scene).
+
+- **Alpha is pinned, clamp is measured.** Where a
+  translucent HUD surface cannot clear the floor at
+  every scene brightness, minimum alpha is pinned
+  and the clamp is measured on the rendered
+  composite, not assumed from the token.
+
+- **Hidden and touch-locked are different gates.**
+  RLVa canShowHud and canTouchHud decide separately:
+  hidden paints nothing, touch-locked paints but
+  takes no input. One gate never implies the other,
+  and the HUD host must consume both decisions.
+
+- **Radar values saturate, never wrap.** Distance
+  and heading conversions saturate at their bounds;
+  a non-finite reading reads unknown — never North,
+  never zero, never a crash (the NaN-to-0 / NaN-to-
+  North shapes are defects, not defaults).
+
+- **Defects, not patterns.** Contrast proven opaque
+  while rendering translucent, an unpinned alpha,
+  hidden conflated with touch-locked, and a NaN
+  heading shown as North are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells prove HUD contrast on the composited
+stack with pinned alpha, consume canShowHud and
+canTouchHud separately in the HUD host, and saturate
+radar conversions with unknown for non-finite
+readings; re-queue drift. Status at D902: Android
+origin, iOS/Linux gates landed, Windows specced, mac
+staged gated — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's
+PC/Android run.
