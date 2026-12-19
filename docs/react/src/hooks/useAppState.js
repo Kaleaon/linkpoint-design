@@ -1130,6 +1130,14 @@ export function useAppState() {
       f.mode === "bounded" ? "selected" : f.mode === "selected" ? "overflow"
       : f.mode === "overflow" ? "verbgate" : f.mode === "verbgate" ? "defects" : "bounded" }));
   }, []);
+  // D866: state-semantics sample (mirror 704).
+  // semantics / announcer / confirmshare / identity / defects.
+  const [stateSemantics, setStateSemantics] = useState({ mode: "semantics" });
+  const cycleStateSemantics = useCallback(() => {
+    setStateSemantics((f) => ({ mode:
+      f.mode === "semantics" ? "announcer" : f.mode === "announcer" ? "confirmshare"
+      : f.mode === "confirmshare" ? "identity" : f.mode === "identity" ? "defects" : "semantics" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5223,6 +5231,7 @@ export function useAppState() {
       dragStylus,
       englishRatchet,
       threadSwitcher,
+      stateSemantics,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5592,6 +5601,7 @@ export function useAppState() {
       cycleDragStylus,
       cycleEnglishRatchet,
       cycleThreadSwitcher,
+      cycleStateSemantics,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

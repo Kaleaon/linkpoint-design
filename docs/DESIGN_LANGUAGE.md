@@ -12702,3 +12702,81 @@ gated — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.127 State you can
+hear (D866)
+
+Source: mirror cycle 704 —
+toggle/selection semantics
+(Android c72c68c5, Linux
+86403b75, Windows
+T1303-T1312 spec), the
+per-conversation announcer
+host (G-695-1, Android spec,
+IM absent), and confirm-share
+(iOS 4768984d, mac staged
+gated). The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: aria — roles
+carry states, selected and
+checked are properties not
+paint, live regions announce
+politely and atomically).
+
+- **Semantics mirror sight.**
+Every toggle and selection
+carries its visible state in
+semantics — switch checked,
+tab selected, chip pressed —
+derived from the same value
+that paints it. Colour is
+never the only witness.
+
+- **One announcer per
+conversation.** The announcer
+is created with its
+conversation and retired with
+it, polite and atomic; no
+global group voice leaks one
+thread's news into another.
+
+- **Sharing asks first.**
+Confirm-share names the item
+and the recipient before
+anything moves; the payload
+describes the share but never
+authorizes it, and cancelling
+leaves nothing sent.
+
+- **Optional identity speaks.**
+When an optional identity is
+absent, the surface says so
+and names the fallback in
+use — never a silent send as
+someone, or no one.
+
+- **Defects, not patterns.**
+Visual-only state, a global
+group announcer,
+payload-as-authority, and
+silent optional-identity loss
+are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells expose toggle
+and selection state in
+semantics, scope announcers
+per conversation, confirm
+shares by item and recipient,
+and name any identity
+fallback; re-queue drift.
+Status at D866: Android and
+Linux landed, Windows specced,
+mac staged gated — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

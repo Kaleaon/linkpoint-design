@@ -2642,6 +2642,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-thread-switcher-cycle="true" onClick="{{ c.threadSwitcher.cycle }}" onKeyDown="{{ c.threadSwitcher.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next thread switcher state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D866: state-semantics readout (mirror 704) -->
+                  <sc-if value="{{ c.stateSemantics }}" hint-placeholder-val="{{ false }}">
+                    <div data-state-semantics="{{ c.stateSemantics.mode }}" role="region" aria-label="{{ c.stateSemantics.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.stateSemantics.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.stateSemantics.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.stateSemantics.note }}</div>
+                      <div data-state-semantics-cycle="true" onClick="{{ c.stateSemantics.cycle }}" onKeyDown="{{ c.stateSemantics.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next state semantics state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6466,6 +6475,9 @@ class Component extends DCLogic {
     // D864: thread-switcher sample (mirror 703).
     // Modes: bounded / selected / overflow / verbgate / defects.
     threadSwitcher: { mode: "bounded" },
+    // D866: state-semantics sample (mirror 704).
+    // Modes: semantics / announcer / confirmshare / identity / defects.
+    stateSemantics: { mode: "semantics" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9865,6 +9877,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Drag payload, stylus reticle", right: "router re-derives on drop", body: "A typed drag payload never carries authority \u2014 the router re-derives the move on drop, hover previews the landing, and the pen reticle names its surface.", dragStylus: true },
         { icon: "shield", title: "English ratchet, zero means zero", right: "no helper-default hiding", body: "Hardcoded English sits at zero on every surface \u2014 helper defaults and fallback titles count too, and allowlist entries carry a checkable reason.", englishRatchet: true },
         { icon: "shield", title: "Thread switcher, six at most", right: "selected stays inline", body: "The IM switcher caps at six threads with the open one marked inline and a localized overflow \u2014 and a drop earns its verb only after the host re-checks it.", threadSwitcher: true },
+        { icon: "shield", title: "Toggle state, spoken plainly", right: "selected says so aloud", body: "Toggles and selections carry their state in semantics, each conversation announces for itself, and sharing asks before it sends \u2014 optional identity is never silently dropped.", stateSemantics: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12510,6 +12523,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Six in sight, the rest one honest tap away.",
           aria: "Thread switcher states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D866 (mirror 704): state-semantics wiring.
+      stateSemantics: !c.stateSemantics ? null : (() => {
+        const mode = (s.stateSemantics || {}).mode || "semantics";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ stateSemantics: { mode:
+          mode === "semantics" ? "announcer" : mode === "announcer" ? "confirmshare"
+          : mode === "confirmshare" ? "identity" : mode === "identity" ? "defects" : "semantics" } });
+        const COPY = {
+          semantics: ["STATE YOU CAN HEAR, NOT JUST SEE",
+            "Every toggle and selection carries its visible state in semantics \u2014 switch checked, tab selected, chip pressed \u2014 derived from the same value that paints it, so colour is never the only witness."],
+          announcer: ["EACH CONVERSATION ANNOUNCES FOR ITSELF",
+            "The announcer belongs to one conversation: created with it, retired with it, polite and atomic \u2014 never a global group voice leaking one thread's news into another."],
+          confirmshare: ["SHARING ASKS BEFORE IT SENDS",
+            "Confirm-share names the item and the recipient before anything moves; the payload describes the share but never authorizes it, and cancelling leaves nothing sent."],
+          identity: ["OPTIONAL IDENTITY, NEVER SILENTLY DROPPED",
+            "When an optional identity is absent, the surface says so and names the fallback in use \u2014 it never quietly sends as someone, or no one, without telling you."],
+          defects: ["SEMANTICS \u00b7 DEFECTS NAMED",
+            "Visual-only state, a global group announcer, payload-as-authority, and silent optional-identity loss are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Heard as well as seen \u2014 and sharing still asks first.",
+          aria: "State semantics states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

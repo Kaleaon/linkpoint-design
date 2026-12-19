@@ -1480,6 +1480,21 @@ export default function Settings() {
             "A strip hidden while a thread is open, selected hardcoded false, a theme removing navigation, and silent no-op drag defaults are defects."],
         };
 
+  // D866 (mirror 704): state-semantics readout — same copy as vanilla.
+  const stateSemanticsMode = (state.stateSemantics || {}).mode || "semantics";
+        const STATESEMANTICS_COPY = {
+          semantics: ["STATE YOU CAN HEAR, NOT JUST SEE",
+            "Every toggle and selection carries its visible state in semantics \u2014 switch checked, tab selected, chip pressed \u2014 derived from the same value that paints it, so colour is never the only witness."],
+          announcer: ["EACH CONVERSATION ANNOUNCES FOR ITSELF",
+            "The announcer belongs to one conversation: created with it, retired with it, polite and atomic \u2014 never a global group voice leaking one thread's news into another."],
+          confirmshare: ["SHARING ASKS BEFORE IT SENDS",
+            "Confirm-share names the item and the recipient before anything moves; the payload describes the share but never authorizes it, and cancelling leaves nothing sent."],
+          identity: ["OPTIONAL IDENTITY, NEVER SILENTLY DROPPED",
+            "When an optional identity is absent, the surface says so and names the fallback in use \u2014 it never quietly sends as someone, or no one, without telling you."],
+          defects: ["SEMANTICS \u00b7 DEFECTS NAMED",
+            "Visual-only state, a global group announcer, payload-as-authority, and silent optional-identity loss are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5967,6 +5982,41 @@ export default function Settings() {
               data-thread-switcher-cycle="true"
               onClick={state.cycleThreadSwitcher}
               aria-label="Show next thread switcher state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D866: state-semantics readout, cyclable states. */}
+          <div
+            data-state-semantics={stateSemanticsMode}
+            role="region"
+            aria-label={"State semantics states: " + STATESEMANTICS_COPY[stateSemanticsMode][0] + ". " + STATESEMANTICS_COPY[stateSemanticsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {STATESEMANTICS_COPY[stateSemanticsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {STATESEMANTICS_COPY[stateSemanticsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Heard as well as seen — and sharing still asks first.
+            </div>
+            <button
+              data-state-semantics-cycle="true"
+              onClick={state.cycleStateSemantics}
+              aria-label="Show next state semantics state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
