@@ -1258,6 +1258,14 @@ export function useAppState() {
       f.mode === "bounded" ? "sync" : f.mode === "sync" ? "close"
       : f.mode === "close" ? "reminder" : f.mode === "reminder" ? "defects" : "bounded" }));
   }, []);
+  // D898: locale-order sample (mirror 720).
+  // collation / format / polarity / guide / defects.
+  const [localeOrder, setLocaleOrder] = useState({ mode: "collation" });
+  const cycleLocaleOrder = useCallback(() => {
+    setLocaleOrder((f) => ({ mode:
+      f.mode === "collation" ? "format" : f.mode === "format" ? "polarity"
+      : f.mode === "polarity" ? "guide" : f.mode === "guide" ? "defects" : "collation" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5367,6 +5375,7 @@ export function useAppState() {
       nameSoundDest,
       spokenValues,
       bodyCloseGuard,
+      localeOrder,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5752,6 +5761,7 @@ export function useAppState() {
       cycleNameSoundDest,
       cycleSpokenValues,
       cycleBodyCloseGuard,
+      cycleLocaleOrder,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

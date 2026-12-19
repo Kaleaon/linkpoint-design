@@ -13519,3 +13519,48 @@ Status at D896: Android origin, iOS/Linux landed, mac staged
 gated, Windows/Android specced — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.143 Locale order, theme polarity, guide feed (D898)
+
+Source: mirror cycle 720 — locale collation/formatters
+(Android origin audit, Linux LocaleCollationSortPolicy
+landed), theme polarity + contrast audit widened 18 to 27
+pairs (iOS landed 5a875a44), DestinationGuide feed
+(Windows spec T1743-T1752, mac staged gated). The readout
+sits in Settings in both renderers, five states, cyclable
+for review. Verification lens applied (skill:
+axiom-localization — locale-aware sorting and formatting,
+never hardcoded patterns, plural/RTL awareness; its Xcode
+String Catalog machinery set aside for the repo harness).
+
+- **Sorting follows the locale.** Names and places sort by
+  the chosen locale's collation, not raw code points;
+  accented letters land where that language expects them
+  and ties stay stable.
+
+- **Numbers and dates speak locale.** Decimals, grouping,
+  dates and currency use locale formatters with bounded
+  precision — no hardcoded pattern, no invented precision.
+
+- **Polarity is audited pair by pair.** Light and dark
+  polarity are checked across the full contrast-pair set;
+  every pair clears its floor in the polarity it renders
+  in, not only in the other mode.
+
+- **The guide feed stays honest.** Destination guide
+  entries name their source; a stale or empty feed says so
+  in place rather than presenting old entries as current.
+
+- **Defects, not patterns.** Code-point sorting, a
+  bypassable guardrail pattern, unbounded decimal
+  formatting, a polarity pair audited only in the other
+  mode, and a guide feed hiding staleness are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells sort and format by locale with bounded precision,
+audit theme polarity across the full pair set in both
+modes, and name guide-feed source and staleness; re-queue
+drift. Status at D898: Linux/iOS landed, Android origin
+audit, Windows specced, mac staged gated — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

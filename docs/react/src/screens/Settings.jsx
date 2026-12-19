@@ -1720,6 +1720,21 @@ export default function Settings() {
             "An unbounded loader, unchecked count arithmetic, a sync indicator that outlives its work, a close or Escape that discards live shape work unasked, and a reminder wrapping into the past are defects."],
         };
 
+  // D898 (mirror 720): locale-order readout — same copy as vanilla.
+  const localeOrderMode = (state.localeOrder || {}).mode || "collation";
+                const LOCALEORDER_COPY = {
+          collation: ["SORTING FOLLOWS YOUR LOCALE",
+            "Names and places sort by the collation of the chosen locale, not raw code points — accented letters land where that language expects them, and the order stays stable when names tie."],
+          format: ["NUMBERS AND DATES SPEAK LOCALE",
+            "Decimal places, grouping, dates and currency follow the locale formatters with bounded precision — never a hardcoded pattern, and never precision the value does not carry."],
+          polarity: ["THEME POLARITY IS AUDITED, PAIR BY PAIR",
+            "Light and dark polarity is checked across the full contrast-pair set, not a sample: every text, badge and chrome pair clears its floor in the polarity it actually renders in."],
+          guide: ["DESTINATION GUIDE FEED STAYS HONEST",
+            "Guide entries arrive as a feed with their source named; a stale or empty feed says so in place instead of presenting old destinations as current."],
+          defects: ["LOCALE ORDER · DEFECTS NAMED",
+            "Code-point sorting, a guardrail pattern that can be bypassed, unbounded decimal formatting, a polarity pair audited only in the other mode, and a guide feed hiding its staleness are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6767,6 +6782,41 @@ export default function Settings() {
               data-body-close-guard-cycle="true"
               aria-label="Show next body close guard state"
               onClick={state.cycleBodyCloseGuard}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D898: locale-order readout, cyclable states. */}
+          <div
+            data-locale-order={localeOrderMode}
+            role="region"
+            aria-label={"Locale order states: " + LOCALEORDER_COPY[localeOrderMode][0] + ". " + LOCALEORDER_COPY[localeOrderMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LOCALEORDER_COPY[localeOrderMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LOCALEORDER_COPY[localeOrderMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Your language orders the list — the theme proves both polarities.
+            </div>
+            <button
+              data-locale-order-cycle="true"
+              aria-label="Show next locale order state"
+              onClick={state.cycleLocaleOrder}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
