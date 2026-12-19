@@ -1540,6 +1540,21 @@ export default function Settings() {
             "Chips styling that hides in-thread navigation, a lone chip shown for one thread, a blank-title label, kind aliased from a bare UUID, Escape swallowed before blocked feedback, a biometric window dismissible mid-transmission, and a hidden 0×0 Escape button are defects."],
         };
 
+  // D874 (mirror 708): conference gate readout — same copy as vanilla.
+  const conferenceGateMode = (state.conferenceGate || {}).mode || "announcer";
+        const CONFERENCEGATE_COPY = {
+          announcer: ["THE CONFERENCE SPEAKS FOR ITSELF",
+            "Conference updates announce under the conference's own name, politely and briefly — joins, leaves and topic changes coalesce instead of interrupting, and a conference with no identity stays silent rather than borrowing a global voice."],
+          dismissal: ["THE GATE HOLDS WHILE IT CHECKS",
+            "While biometric authentication is running, the prompt cannot be dismissed — canDismiss is simply not-authenticating, so a stray tap or Escape never cancels a check mid-flight and leaves the person guessing whether it counted."],
+          generation: ["STALE ANSWERS NEVER LAND",
+            "Each authentication attempt carries a generation; a late callback from a superseded attempt is dropped, never applied to the current prompt. Only the newest attempt can open or close the gate."],
+          escape: ["ESCAPE IS ANSWERED, NOT SWALLOWED",
+            "Escape routes to the gate first: while authenticating it answers with the blocked reason in place, and once idle it dismisses cleanly. The person always hears why, in the moment they asked."],
+          defects: ["CONFERENCE GATE · DEFECTS NAMED",
+            "A conference announced under a borrowed identity, assertive routine updates, a biometric prompt dismissible mid-check, a stale callback applied to a newer attempt, and Escape swallowed without its blocked reason are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6167,6 +6182,41 @@ export default function Settings() {
               data-in-thread-strip-cycle="true"
               onClick={state.cycleInThreadStrip}
               aria-label="Show next in-thread strip state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D874: conference gate readout, cyclable states. */}
+          <div
+            data-conference-gate={conferenceGateMode}
+            role="region"
+            aria-label={"Conference gate states: " + CONFERENCEGATE_COPY[conferenceGateMode][0] + ". " + CONFERENCEGATE_COPY[conferenceGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CONFERENCEGATE_COPY[conferenceGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CONFERENCEGATE_COPY[conferenceGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Can dismiss means not authenticating — nothing else.
+            </div>
+            <button
+              data-conference-gate-cycle="true"
+              onClick={state.cycleConferenceGate}
+              aria-label="Show next conference gate state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

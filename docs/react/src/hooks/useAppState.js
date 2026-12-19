@@ -1162,6 +1162,14 @@ export function useAppState() {
       f.mode === "strip" ? "lone" : f.mode === "lone" ? "escape"
       : f.mode === "escape" ? "pencil" : f.mode === "pencil" ? "defects" : "strip" }));
   }, []);
+  // D874: conference gate sample (mirror 708).
+  // announcer / dismissal / generation / escape / defects.
+  const [conferenceGate, setConferenceGate] = useState({ mode: "announcer" });
+  const cycleConferenceGate = useCallback(() => {
+    setConferenceGate((f) => ({ mode:
+      f.mode === "announcer" ? "dismissal" : f.mode === "dismissal" ? "generation"
+      : f.mode === "generation" ? "escape" : f.mode === "escape" ? "defects" : "announcer" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5259,6 +5267,7 @@ export function useAppState() {
       rlvaGate,
       threadAnnouncer,
       inThreadStrip,
+      conferenceGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5632,6 +5641,7 @@ export function useAppState() {
       cycleRlvaGate,
       cycleThreadAnnouncer,
       cycleInThreadStrip,
+      cycleConferenceGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

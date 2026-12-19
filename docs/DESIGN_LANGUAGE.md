@@ -12961,3 +12961,46 @@ re-queue drift. Status at D872: Android and Linux landed, iOS
 already had the strip, mac staged gated, Windows specced —
 adoption is **unverified in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.131 The gate holds while it checks (D874)
+
+Source: mirror cycle 708 — Android conference announcer 9f106df2 and
+biometric dismissal gate 10b9dccd as origin, mirrored as Linux
+163c4dce and iOS 32f10124, mac staged gated, Windows T1413-T1422
+spec. The readout sits in Settings in both renderers, five states,
+cyclable for review. Verification lens applied (skill:
+authentication — biometric prompts via LAContext-class system UI,
+credential state checked rather than assumed).
+
+- **The conference speaks for itself.** Conference updates announce
+  under the conference's own identity, politely, briefly and
+  coalesced; a conference with no identity stays silent instead of
+  borrowing a global voice.
+
+- **Dismissal follows the check, not the tap.** While biometric
+  authentication is running the prompt cannot be dismissed —
+  canDismiss is exactly not-authenticating — so no stray tap or
+  Escape cancels a check mid-flight.
+
+- **Stale answers never land.** Each attempt carries a generation;
+  a late callback from a superseded attempt is dropped, never
+  applied to the current prompt.
+
+- **Escape is answered.** Escape routes to the gate first: blocked
+  while authenticating, with the reason shown in place; clean
+  dismissal once idle.
+
+- **Defects, not patterns.** A borrowed announcer identity,
+  assertive routine updates, a prompt dismissible mid-check, a
+  stale callback applied to a newer attempt, and Escape swallowed
+  without its blocked reason are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+announce conferences under their own identity politely, hold the
+biometric prompt while authenticating (canDismiss =
+not-authenticating), drop stale-generation callbacks, and answer
+Escape with its blocked reason before any dismissal; re-queue
+drift. Status at D874: Android origin, iOS and Linux landed, mac
+staged gated, Windows specced — adoption is **unverified in-app**,
+and the live HUD/AO session remains queued for Joe's PC/Android
+run.

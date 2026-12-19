@@ -2678,6 +2678,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-in-thread-strip-cycle="true" onClick="{{ c.inThreadStrip.cycle }}" onKeyDown="{{ c.inThreadStrip.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next in-thread strip state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D874: conference gate readout (mirror 708) -->
+                  <sc-if value="{{ c.conferenceGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-conference-gate="{{ c.conferenceGate.mode }}" role="region" aria-label="{{ c.conferenceGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.conferenceGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.conferenceGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.conferenceGate.note }}</div>
+                      <div data-conference-gate-cycle="true" onClick="{{ c.conferenceGate.cycle }}" onKeyDown="{{ c.conferenceGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next conference gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6514,6 +6523,9 @@ class Component extends DCLogic {
     // D872: in-thread strip sample (mirror 707).
     // Modes: strip / lone / escape / pencil / defects.
     inThreadStrip: { mode: "strip" },
+    // D874: conference gate sample (mirror 708).
+    // Modes: announcer / dismissal / generation / escape / defects.
+    conferenceGate: { mode: "announcer" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9917,6 +9929,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "RLVa gate, checked live", right: "a block explains itself", body: "Restrictions are projected live into chat and world drop hosts, confirm re-checks at the moment of the act, and a disabled store allows all \u2014 said aloud, never guessed.", rlvaGate: true },
         { icon: "shield", title: "Announcements know their thread", right: "polite, never borrowed", body: "The IM announcer speaks only for its own conversation, routine updates wait their turn, and a blocked share explains itself in place \u2014 the hover reticle is seen, never announced.", threadAnnouncer: true },
         { icon: "shield", title: "In-thread strip, always reachable", right: "selected is open", body: "The IM/conference chips stay inside the thread, conferences first, and hide when only one conversation is open \u2014 Escape in commerce answers with its reason, and Pencil double-tap does what was chosen.", inThreadStrip: true },
+        { icon: "shield", title: "Conference voice, biometric gate", right: "holds while it checks", body: "Conferences announce under their own name, politely; the biometric prompt cannot be dismissed while it is checking, stale answers never land, and Escape always gets its reason.", conferenceGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12658,6 +12671,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Selected is the open thread \u2014 and one thread, no strip at all.",
           aria: "In-thread strip states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D874 (mirror 708): conference gate wiring.
+      conferenceGate: !c.conferenceGate ? null : (() => {
+        const mode = (s.conferenceGate || {}).mode || "announcer";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ conferenceGate: { mode:
+          mode === "announcer" ? "dismissal" : mode === "dismissal" ? "generation"
+          : mode === "generation" ? "escape" : mode === "escape" ? "defects" : "announcer" } });
+        const COPY = {
+          announcer: ["THE CONFERENCE SPEAKS FOR ITSELF",
+            "Conference updates announce under the conference's own name, politely and briefly \u2014 joins, leaves and topic changes coalesce instead of interrupting, and a conference with no identity stays silent rather than borrowing a global voice."],
+          dismissal: ["THE GATE HOLDS WHILE IT CHECKS",
+            "While biometric authentication is running, the prompt cannot be dismissed \u2014 canDismiss is simply not-authenticating, so a stray tap or Escape never cancels a check mid-flight and leaves the person guessing whether it counted."],
+          generation: ["STALE ANSWERS NEVER LAND",
+            "Each authentication attempt carries a generation; a late callback from a superseded attempt is dropped, never applied to the current prompt. Only the newest attempt can open or close the gate."],
+          escape: ["ESCAPE IS ANSWERED, NOT SWALLOWED",
+            "Escape routes to the gate first: while authenticating it answers with the blocked reason in place, and once idle it dismisses cleanly. The person always hears why, in the moment they asked."],
+          defects: ["CONFERENCE GATE \u00b7 DEFECTS NAMED",
+            "A conference announced under a borrowed identity, assertive routine updates, a biometric prompt dismissible mid-check, a stale callback applied to a newer attempt, and Escape swallowed without its blocked reason are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Can dismiss means not authenticating \u2014 nothing else.",
+          aria: "Conference gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
