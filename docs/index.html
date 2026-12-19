@@ -2687,6 +2687,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-conference-gate-cycle="true" onClick="{{ c.conferenceGate.cycle }}" onKeyDown="{{ c.conferenceGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next conference gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D876: hover & health readout (mirror 709) -->
+                  <sc-if value="{{ c.hoverHealth }}" hint-placeholder-val="{{ false }}">
+                    <div data-hover-health="{{ c.hoverHealth.mode }}" role="region" aria-label="{{ c.hoverHealth.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.hoverHealth.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hoverHealth.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hoverHealth.note }}</div>
+                      <div data-hover-health-cycle="true" onClick="{{ c.hoverHealth.cycle }}" onKeyDown="{{ c.hoverHealth.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next hover and health state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6526,6 +6535,9 @@ class Component extends DCLogic {
     // D874: conference gate sample (mirror 708).
     // Modes: announcer / dismissal / generation / escape / defects.
     conferenceGate: { mode: "announcer" },
+    // D876: hover & health sample (mirror 709).
+    // Modes: hover / health / toggle / order / defects.
+    hoverHealth: { mode: "hover" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9930,6 +9942,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Announcements know their thread", right: "polite, never borrowed", body: "The IM announcer speaks only for its own conversation, routine updates wait their turn, and a blocked share explains itself in place \u2014 the hover reticle is seen, never announced.", threadAnnouncer: true },
         { icon: "shield", title: "In-thread strip, always reachable", right: "selected is open", body: "The IM/conference chips stay inside the thread, conferences first, and hide when only one conversation is open \u2014 Escape in commerce answers with its reason, and Pencil double-tap does what was chosen.", inThreadStrip: true },
         { icon: "shield", title: "Conference voice, biometric gate", right: "holds while it checks", body: "Conferences announce under their own name, politely; the biometric prompt cannot be dismissed while it is checking, stale answers never land, and Escape always gets its reason.", conferenceGate: true },
+        { icon: "shield", title: "Hover name, region health", right: "heard once, in words", body: "The hover chip names what you point at once for a screen reader, the region-health badge says its state in text not colour alone, and the biometric gate host stays off until its toggle is chosen.", hoverHealth: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12695,6 +12708,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Can dismiss means not authenticating \u2014 nothing else.",
           aria: "Conference gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D876 (mirror 709): hover & health wiring.
+      hoverHealth: !c.hoverHealth ? null : (() => {
+        const mode = (s.hoverHealth || {}).mode || "hover";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ hoverHealth: { mode:
+          mode === "hover" ? "health" : mode === "health" ? "toggle"
+          : mode === "toggle" ? "order" : mode === "order" ? "defects" : "hover" } });
+        const COPY = {
+          hover: ["HOVER NAME, HEARD ONCE",
+            "The hover chip shows the object's name where the eye lands, and its semantics are set as one clear label \u2014 a screen reader hears that name once, in place, instead of fragments stitched from decorative pieces. The reticle itself stays seen, never announced."],
+          health: ["REGION HEALTH, IN WORDS",
+            "The region-health badge says its state in text beside its colour, so a glance and a screen reader get the same answer. Colour supports the words; it never carries the meaning alone."],
+          toggle: ["GATE HOST, OFF UNTIL CHOSEN",
+            "The biometric dismissal gate ships hosted but off by default, with its settings toggle named for what it holds \u2014 the prompt while a check runs. Turning it on is a choice the person makes, not a surprise."],
+          order: ["READING ORDER MATCHES THE EYE",
+            "Hover name, health badge and gate toggle sit in the order they are read: what you point at, how the region is doing, then the control that changes it. DOM order and visual order agree."],
+          defects: ["HOVER & HEALTH \u00b7 DEFECTS NAMED",
+            "A hover name announced twice or in fragments, a decorative reticle read aloud, health carried by colour alone, a gate host on without its toggle, and reading order that jumps against the eye are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One name, heard once \u2014 colour never speaks alone.",
+          aria: "Hover and health states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

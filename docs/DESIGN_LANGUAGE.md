@@ -13004,3 +13004,50 @@ drift. Status at D874: Android origin, iOS and Linux landed, mac
 staged gated, Windows specced — adoption is **unverified in-app**,
 and the live HUD/AO session remains queued for Joe's PC/Android
 run.
+
+### C.132 Heard once, said in words (D876)
+
+Source: mirror cycle 709 — Android hover-label semantics 1d748ee8
+(clearAndSetSemantics on the hover chip) and Apple region-health
+badge 09a704a1 as origins; iOS 81e809e6 and Linux 91fa8228 landed
+the biometric dismissal-gate host (default off, settings toggle
+owed), mac staged gated, Windows T1433-T1442 spec (health badge +
+pen hover). The readout sits in Settings in both renderers, five
+states, cyclable for review. Verification lens applied (skill:
+screen-reader — reading order matching visual order, announcements
+handled deliberately, decorative pieces kept out of the spoken
+stream).
+
+- **The hover name is heard once.** The chip shows the object's
+  name where the eye lands and its semantics are one clear label;
+  a screen reader hears that name once, in place. The reticle is
+  decorative — seen, never announced.
+
+- **Health is said in words.** The region-health badge carries
+  its state as text beside its colour, so glance and screen
+  reader agree; colour supports the words and never carries the
+  meaning alone.
+
+- **The gate host waits to be chosen.** The dismissal gate ships
+  hosted but off by default; its settings toggle is named for
+  what it holds — the prompt while a check runs — and enabling
+  it is the person's choice.
+
+- **Order agrees.** Hover name, health badge and gate toggle read
+  in the order they appear: what you point at, how the region is
+  doing, then the control that changes it.
+
+- **Defects, not patterns.** A hover name announced twice or in
+  fragments, a decorative reticle read aloud, health carried by
+  colour alone, a gate host on without its toggle, and reading
+  order jumping against the eye are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+announce the hover name exactly once with the reticle hidden from
+assistive tech, show region health in text as well as colour,
+ship the gate host off with a named settings toggle, and keep
+reading order matching visual order; re-queue drift. Status at
+D876: Android and Apple origins, iOS and Linux gate host landed,
+mac staged gated, Windows specced — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued for Joe's
+PC/Android run.

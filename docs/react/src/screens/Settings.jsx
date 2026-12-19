@@ -1555,6 +1555,21 @@ export default function Settings() {
             "A conference announced under a borrowed identity, assertive routine updates, a biometric prompt dismissible mid-check, a stale callback applied to a newer attempt, and Escape swallowed without its blocked reason are defects."],
         };
 
+  // D876 (mirror 709): hover & health readout — same copy as vanilla.
+  const hoverHealthMode = (state.hoverHealth || {}).mode || "hover";
+        const HOVERHEALTH_COPY = {
+          hover: ["HOVER NAME, HEARD ONCE",
+            "The hover chip shows the object's name where the eye lands, and its semantics are set as one clear label — a screen reader hears that name once, in place, instead of fragments stitched from decorative pieces. The reticle itself stays seen, never announced."],
+          health: ["REGION HEALTH, IN WORDS",
+            "The region-health badge says its state in text beside its colour, so a glance and a screen reader get the same answer. Colour supports the words; it never carries the meaning alone."],
+          toggle: ["GATE HOST, OFF UNTIL CHOSEN",
+            "The biometric dismissal gate ships hosted but off by default, with its settings toggle named for what it holds — the prompt while a check runs. Turning it on is a choice the person makes, not a surprise."],
+          order: ["READING ORDER MATCHES THE EYE",
+            "Hover name, health badge and gate toggle sit in the order they are read: what you point at, how the region is doing, then the control that changes it. DOM order and visual order agree."],
+          defects: ["HOVER & HEALTH · DEFECTS NAMED",
+            "A hover name announced twice or in fragments, a decorative reticle read aloud, health carried by colour alone, a gate host on without its toggle, and reading order that jumps against the eye are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6217,6 +6232,41 @@ export default function Settings() {
               data-conference-gate-cycle="true"
               onClick={state.cycleConferenceGate}
               aria-label="Show next conference gate state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D876: hover & health readout, cyclable states. */}
+          <div
+            data-hover-health={hoverHealthMode}
+            role="region"
+            aria-label={"Hover and health states: " + HOVERHEALTH_COPY[hoverHealthMode][0] + ". " + HOVERHEALTH_COPY[hoverHealthMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HOVERHEALTH_COPY[hoverHealthMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HOVERHEALTH_COPY[hoverHealthMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One name, heard once — colour never speaks alone.
+            </div>
+            <button
+              data-hover-health-cycle="true"
+              onClick={state.cycleHoverHealth}
+              aria-label="Show next hover and health state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -1170,6 +1170,14 @@ export function useAppState() {
       f.mode === "announcer" ? "dismissal" : f.mode === "dismissal" ? "generation"
       : f.mode === "generation" ? "escape" : f.mode === "escape" ? "defects" : "announcer" }));
   }, []);
+  // D876: hover & health sample (mirror 709).
+  // hover / health / toggle / order / defects.
+  const [hoverHealth, setHoverHealth] = useState({ mode: "hover" });
+  const cycleHoverHealth = useCallback(() => {
+    setHoverHealth((f) => ({ mode:
+      f.mode === "hover" ? "health" : f.mode === "health" ? "toggle"
+      : f.mode === "toggle" ? "order" : f.mode === "order" ? "defects" : "hover" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5268,6 +5276,7 @@ export function useAppState() {
       threadAnnouncer,
       inThreadStrip,
       conferenceGate,
+      hoverHealth,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5642,6 +5651,7 @@ export function useAppState() {
       cycleThreadAnnouncer,
       cycleInThreadStrip,
       cycleConferenceGate,
+      cycleHoverHealth,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
