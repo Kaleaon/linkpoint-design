@@ -1266,6 +1266,14 @@ export function useAppState() {
       f.mode === "collation" ? "format" : f.mode === "format" ? "polarity"
       : f.mode === "polarity" ? "guide" : f.mode === "guide" ? "defects" : "collation" }));
   }, []);
+  // D900: cartographic-map sample (mirror 722).
+  // water / chrome / composite / badge / defects.
+  const [cartoMap, setCartoMap] = useState({ mode: "water" });
+  const cycleCartoMap = useCallback(() => {
+    setCartoMap((f) => ({ mode:
+      f.mode === "water" ? "chrome" : f.mode === "chrome" ? "composite"
+      : f.mode === "composite" ? "badge" : f.mode === "badge" ? "defects" : "water" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5376,6 +5384,7 @@ export function useAppState() {
       spokenValues,
       bodyCloseGuard,
       localeOrder,
+      cartoMap,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5762,6 +5771,7 @@ export function useAppState() {
       cycleSpokenValues,
       cycleBodyCloseGuard,
       cycleLocaleOrder,
+      cycleCartoMap,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

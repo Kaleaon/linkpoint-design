@@ -1735,6 +1735,21 @@ export default function Settings() {
             "Code-point sorting, a guardrail pattern that can be bypassed, unbounded decimal formatting, a polarity pair audited only in the other mode, and a guide feed hiding its staleness are defects."],
         };
 
+  // D900 (mirror 722): cartographic-map readout — same copy as vanilla.
+  const cartoMapMode = (state.cartoMap || {}).mode || "water";
+                const CARTOMAP_COPY = {
+          water: ["WATER IS A BLEND, NOT A NEW COLOUR",
+            "Map water is derived from the palette itself — sky2 blended toward info at 0.35 — so every colour pack carries its own water and no shell invents a separate blue."],
+          chrome: ["MAP CHROME INHERITS THE PALETTE",
+            "Labels, badges and overlay chrome take their accent and scrim from the same shared cartographic tokens on every shell; a palette change re-tints the map with the rest of the interface."],
+          composite: ["CONTRAST IS PROVEN ON THE COMPOSITE",
+            "A scrim at partial alpha over map tiles is not the opaque colour it was audited as: contrast is proven against the worst-case composite, or the minimum alpha is pinned so the proof holds."],
+          badge: ["BADGES CLEAR THE SAME FLOOR",
+            "Map badges and chrome text clear the same AA floor as body text, measured on the surface they actually sit on — tile, scrim and label together, never the token alone."],
+          defects: ["CARTOGRAPHIC MAP · DEFECTS NAMED",
+            "A per-shell water colour, chrome hardcoded outside the palette, AA claimed against an opaque scrim while labels render translucent over tiles, and a badge exempted from the floor are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6817,6 +6832,41 @@ export default function Settings() {
               data-locale-order-cycle="true"
               aria-label="Show next locale order state"
               onClick={state.cycleLocaleOrder}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D900: cartographic-map readout, cyclable states. */}
+          <div
+            data-carto-map={cartoMapMode}
+            role="region"
+            aria-label={"Cartographic map states: " + CARTOMAP_COPY[cartoMapMode][0] + ". " + CARTOMAP_COPY[cartoMapMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CARTOMAP_COPY[cartoMapMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CARTOMAP_COPY[cartoMapMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One water token, every shell — contrast proven where it lands.
+            </div>
+            <button
+              data-carto-map-cycle="true"
+              aria-label="Show next cartographic map state"
+              onClick={state.cycleCartoMap}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -2795,6 +2795,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-locale-order-cycle="true" onClick="{{ c.localeOrder.cycle }}" onKeyDown="{{ c.localeOrder.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next locale order state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D900: cartographic-map readout (mirror 722) -->
+                  <sc-if value="{{ c.cartoMap }}" hint-placeholder-val="{{ false }}">
+                    <div data-carto-map="{{ c.cartoMap.mode }}" role="region" aria-label="{{ c.cartoMap.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.cartoMap.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cartoMap.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cartoMap.note }}</div>
+                      <div data-carto-map-cycle="true" onClick="{{ c.cartoMap.cycle }}" onKeyDown="{{ c.cartoMap.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cartographic map state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6670,6 +6679,9 @@ class Component extends DCLogic {
     // D898: locale-order sample (mirror 720).
     // Modes: collation / format / polarity / guide / defects.
     localeOrder: { mode: "collation" },
+    // D900: cartographic-map sample (mirror 722).
+    // Modes: water / chrome / composite / badge / defects.
+    cartoMap: { mode: "water" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10086,6 +10098,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Spoken values, finite and honest", right: "unknown, never NaN", body: "Values a screen reader announces are formatted from the real reading \u2014 a non-finite value is named unknown, a huge one saturates instead of wrapping, and spoken precision matches shown precision.", spokenValues: true },
         { icon: "shield", title: "Body shape, bounded and guarded", right: "close asks first", body: "Body-shape loading stops at a declared bound with checked arithmetic, sync state is shown while it runs, and closing over live work asks before anything is discarded.", bodyCloseGuard: true },
         { icon: "shield", title: "Locale order, polarity, guide", right: "sorted your way", body: "Lists sort and format by your locale, theme polarity is audited pair by pair in both modes, and the destination guide feed names its source and its staleness.", localeOrder: true },
+        { icon: "shield", title: "Cartographic map palette", right: "water from the palette", body: "Map water blends sky2 toward info, chrome and badges inherit the shared tokens, and contrast is proven on the scrim-over-tile composite, not the opaque token.", cartoMap: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13139,6 +13152,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Your language orders the list \u2014 the theme proves both polarities.",
           aria: "Locale order states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D900 (mirror 722): cartographic-map wiring.
+      cartoMap: !c.cartoMap ? null : (() => {
+        const mode = (s.cartoMap || {}).mode || "water";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ cartoMap: { mode:
+          mode === "water" ? "chrome" : mode === "chrome" ? "composite"
+          : mode === "composite" ? "badge" : mode === "badge" ? "defects" : "water" } });
+        const COPY = {
+          water: ["WATER IS A BLEND, NOT A NEW COLOUR",
+            "Map water is derived from the palette itself \u2014 sky2 blended toward info at 0.35 \u2014 so every colour pack carries its own water and no shell invents a separate blue."],
+          chrome: ["MAP CHROME INHERITS THE PALETTE",
+            "Labels, badges and overlay chrome take their accent and scrim from the same shared cartographic tokens on every shell; a palette change re-tints the map with the rest of the interface."],
+          composite: ["CONTRAST IS PROVEN ON THE COMPOSITE",
+            "A scrim at partial alpha over map tiles is not the opaque colour it was audited as: contrast is proven against the worst-case composite, or the minimum alpha is pinned so the proof holds."],
+          badge: ["BADGES CLEAR THE SAME FLOOR",
+            "Map badges and chrome text clear the same AA floor as body text, measured on the surface they actually sit on \u2014 tile, scrim and label together, never the token alone."],
+          defects: ["CARTOGRAPHIC MAP · DEFECTS NAMED",
+            "A per-shell water colour, chrome hardcoded outside the palette, AA claimed against an opaque scrim while labels render translucent over tiles, and a badge exempted from the floor are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One water token, every shell \u2014 contrast proven where it lands.",
+          aria: "Cartographic map states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

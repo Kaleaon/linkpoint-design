@@ -13564,3 +13564,50 @@ drift. Status at D898: Linux/iOS landed, Android origin
 audit, Windows specced, mac staged gated — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.144 Cartographic map palette, composite contrast (D900)
+
+Source: mirror cycle 722 (cycle 721 folded into it, no
+separate intake) — shared cartographic map palette
+(Android e1ec2cc6, water = blend(sky2, info, 0.35),
+AA-enforced chrome/badge, synced to iOS aba67c7e). The
+readout sits in Settings in both renderers, five states,
+cyclable for review. Verification lens applied (skill:
+design-system-validator — tokens over hardcoded values,
+compliance checked where the token is consumed; its
+lint machinery set aside for the repo harness).
+
+- **Water is derived, not authored.** Map water blends
+  sky2 toward info at 0.35, so each palette carries its
+  own water and no shell invents a separate blue.
+
+- **Chrome inherits the palette.** Map labels, badges
+  and overlay chrome take accent and scrim from the
+  shared cartographic tokens; a palette change re-tints
+  the map with the rest of the interface.
+
+- **Contrast is proven on the composite.** A scrim at
+  partial alpha over tiles is not its opaque token:
+  labels at 0.78 and minimap at 0.42 collapsed a 6.89:1
+  opaque proof to 3.54/1.01:1. Prove the worst-case
+  composite, or pin a minimum alpha so the proof holds.
+
+- **Badges clear the same floor.** Badge and chrome
+  text meet the body-text AA floor on the surface they
+  sit on — tile, scrim and label together.
+
+- **Defects, not patterns.** A per-shell water colour,
+  chrome hardcoded outside the palette, AA claimed
+  against an opaque scrim while rendering translucent
+  over tiles, and a badge exempted from the floor are
+  defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells derive water by the sky2/info blend,
+take map chrome from the shared tokens, and prove
+contrast on the scrim-over-tile composite (or pin the
+minimum alpha); re-queue drift. Status at D900: Android
+origin, iOS synced, scrim-composite AA defect open on
+the origin — adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's
+PC/Android run.
