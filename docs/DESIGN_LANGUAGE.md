@@ -12864,3 +12864,49 @@ specced — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.129 An announcement knows its thread (D870)
+
+Source: mirror cycle 706 — Android RLVa confirm re-check + IM
+announcer landed db400e9c, mirrored as iOS 0fe9bcfd blocked-reason
+feedback and Linux 4246728a open-thread announcer policy, mac
+announcer staged gated, Windows T1353-T1362 world-drop verb spec;
+Android Pencil hover verified already at/above Apple a0d7bff4.
+The readout sits in Settings in both renderers, five states,
+cyclable for review. Verification lens applied (skill:
+live-region-controller — a region that exists before it changes,
+polite for routine news, assertive reserved for genuine urgency,
+announcements short and never focus-stealing).
+
+- **Bound to its thread.** The open-thread announcer carries that
+  conversation's identity: a message speaks for its own thread
+  only, and with no identity bound it says nothing rather than
+  borrowing a global voice.
+
+- **Routine news waits its turn.** The live region exists before
+  anything changes, speaks politely and briefly, and coalesces a
+  burst into one short update. Routine IM never interrupts, steals
+  focus, or vanishes before it can be read.
+
+- **A blocked share answers in place.** When a share confirm is
+  stopped, the reason appears inline where the action was
+  attempted and stays put — no silent return, no disappearing
+  toast, and the dialog keeps the person's place.
+
+- **The reticle is seen, not announced.** Hover shows its reticle
+  only past a small movement threshold, and the overlay stays out
+  of semantics — a pointing aid is never read aloud as content,
+  and assistive gating decides who hears about it.
+
+- **Defects, not patterns.** A nil-identity announcer, a silent
+  confirm block, assertive routine messages, focus stolen by an
+  update, and a hover reticle exposed to semantics are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+bind each announcer to its thread identity (nil identity stays
+silent), keep routine announcements polite/coalesced/focus-safe,
+answer blocked confirms inline with the reason, and keep hover
+overlays out of semantics; re-queue drift. Status at D870: iOS and
+Linux landed, mac staged gated, Android verified-already and
+Windows specced — adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android run.

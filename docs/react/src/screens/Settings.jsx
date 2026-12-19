@@ -1510,6 +1510,21 @@ export default function Settings() {
             "A silent confirm block, cached or empty restrictions read as allow, cross-gate leakage, and a guessed targetCanModify are defects."],
         };
 
+  // D870 (mirror 706): thread-announcer readout — same copy as vanilla.
+  const threadAnnouncerMode = (state.threadAnnouncer || {}).mode || "identity";
+        const THREADANNOUNCER_COPY = {
+          identity: ["AN ANNOUNCEMENT KNOWS ITS THREAD",
+            "The open-thread announcer is bound to that conversation's identity: a message speaks for its own thread only, and with no identity bound it says nothing rather than borrowing a global voice."],
+          polite: ["ROUTINE NEWS WAITS ITS TURN",
+            "The live region exists before anything changes, speaks politely and briefly, and coalesces a burst into one short update — routine IM never interrupts, steals focus, or vanishes before it can be read."],
+          blocked: ["A BLOCKED SHARE ANSWERS IN PLACE",
+            "When a share confirm is stopped, the reason appears inline where the action was attempted and stays put — no silent return, no disappearing toast, and the dialog keeps the person's place."],
+          hover: ["THE RETICLE IS SEEN, NOT ANNOUNCED",
+            "Hover shows its reticle only past a small movement threshold, and the overlay stays out of semantics — a pointing aid is never read aloud as content, and assistive gating decides who hears about it."],
+          defects: ["ANNOUNCER · DEFECTS NAMED",
+            "A nil-identity announcer, a silent confirm block, assertive routine messages, focus stolen by an update, and a hover reticle exposed to semantics are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6067,6 +6082,41 @@ export default function Settings() {
               data-rlva-gate-cycle="true"
               onClick={state.cycleRlvaGate}
               aria-label="Show next RLVa gate state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D870: thread-announcer readout, cyclable states. */}
+          <div
+            data-thread-announcer={threadAnnouncerMode}
+            role="region"
+            aria-label={"Thread announcer states: " + THREADANNOUNCER_COPY[threadAnnouncerMode][0] + ". " + THREADANNOUNCER_COPY[threadAnnouncerMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {THREADANNOUNCER_COPY[threadAnnouncerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {THREADANNOUNCER_COPY[threadAnnouncerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Bound to its thread, polite by default — and a block answers where it happened.
+            </div>
+            <button
+              data-thread-announcer-cycle="true"
+              onClick={state.cycleThreadAnnouncer}
+              aria-label="Show next thread announcer state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

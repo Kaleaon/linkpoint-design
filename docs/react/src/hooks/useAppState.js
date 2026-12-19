@@ -1146,6 +1146,14 @@ export function useAppState() {
       f.mode === "projection" ? "confirm" : f.mode === "confirm" ? "disabled"
       : f.mode === "disabled" ? "hosts" : f.mode === "hosts" ? "defects" : "projection" }));
   }, []);
+  // D870: thread-announcer sample (mirror 706).
+  // identity / polite / blocked / hover / defects.
+  const [threadAnnouncer, setThreadAnnouncer] = useState({ mode: "identity" });
+  const cycleThreadAnnouncer = useCallback(() => {
+    setThreadAnnouncer((f) => ({ mode:
+      f.mode === "identity" ? "polite" : f.mode === "polite" ? "blocked"
+      : f.mode === "blocked" ? "hover" : f.mode === "hover" ? "defects" : "identity" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5240,6 +5248,8 @@ export function useAppState() {
       englishRatchet,
       threadSwitcher,
       stateSemantics,
+      rlvaGate,
+      threadAnnouncer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5611,6 +5621,7 @@ export function useAppState() {
       cycleThreadSwitcher,
       cycleStateSemantics,
       cycleRlvaGate,
+      cycleThreadAnnouncer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
