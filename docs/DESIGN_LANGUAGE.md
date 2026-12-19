@@ -13472,3 +13472,50 @@ Status at D894: Apple/iOS/Linux landed, Android/Windows
 specced, mac staged gated on other work — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.142 Body-shape loads bounded, close guarded (D896)
+
+Source: mirror cycle 719 — bounded BodyShape loaders + live
+close guard (Android ffd685ee origin, iOS closeDecision /
+bounded sync indicator landed, Linux
+BoundedLoaderCloseGuardPolicy landed, mac staged gated,
+Windows checked-arithmetic / close-guard spec, Android
+reminder Long-wrap saturation spec). The readout sits in
+Settings in both renderers, five states, cyclable for review.
+Verification lens applied (skill: modal-accessibility —
+dialog role, focus held in the question, Escape on the same
+path as close, focus returned on staying; its browser-tooling
+machinery set aside for the repo harness).
+
+- **Loads are bounded, arithmetic checked.** A body-shape
+  file is read only up to a declared bound; counts and
+  offsets use checked arithmetic, and past the bound the
+  load stops and says so instead of wrapping.
+
+- **Sync state is shown, not guessed.** A bounded indicator
+  names syncing while shape work runs and clears when it
+  settles; it never outlives the result.
+
+- **Closing over live work asks first.** The close decision
+  is one guarded path: button and Escape ask alike, focus
+  stays in the question, and staying returns focus to where
+  the resident was.
+
+- **Reminder times saturate.** A time beyond its form stops
+  at the limit rather than wrapping into the past, and its
+  coordinates are carried as given.
+
+- **Defects, not patterns.** An unbounded loader, unchecked
+  arithmetic, a sync indicator outliving its work, an
+  unasked discard on close or Escape, and a wrapping
+  reminder are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells bound body-shape loads with checked arithmetic, show
+and clear the sync indicator with the work, guard close and
+Escape alike with focus return, and saturate reminder times
+without moving their coordinates; re-queue drift.
+Status at D896: Android origin, iOS/Linux landed, mac staged
+gated, Windows/Android specced — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

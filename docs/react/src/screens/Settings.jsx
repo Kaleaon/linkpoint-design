@@ -1705,6 +1705,21 @@ export default function Settings() {
             "A formatter that throws on NaN, speaks infinity as a number, wraps a huge value to a small one, flips a balance sign at the limit, or announces more precision than is shown are defects."],
         };
 
+  // D896 (mirror 719): body-close-guard readout — same copy as vanilla.
+  const bodyCloseGuardMode = (state.bodyCloseGuard || {}).mode || "bounded";
+                const BODYCLOSEGUARD_COPY = {
+          bounded: ["BODY-SHAPE LOADS ARE BOUNDED",
+            "A body-shape file is read only up to a declared bound, with checked arithmetic on every count and offset. Past the bound the load stops and says so — it never wraps round and reads the wrong bytes as shape."],
+          sync: ["SYNC STATE IS SHOWN, NOT GUESSED",
+            "While shape work is syncing, a bounded indicator names that state in place. It appears with the work, clears when the work settles, and never spins on after the result is already known."],
+          close: ["CLOSING OVER LIVE WORK ASKS FIRST",
+            "Closing while shape work is live asks before anything is discarded, and Escape takes the same guarded path as the close button. Focus stays in the question and returns to where you were if you stay."],
+          reminder: ["REMINDER TIMES SATURATE, PLACES STAY PUT",
+            "A reminder time too large for its form stops at the limit instead of wrapping to the past, and its coordinates are carried as given — never silently moved by overflow."],
+          defects: ["BODY CLOSE GUARD · DEFECTS NAMED",
+            "An unbounded loader, unchecked count arithmetic, a sync indicator that outlives its work, a close or Escape that discards live shape work unasked, and a reminder wrapping into the past are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6717,6 +6732,41 @@ export default function Settings() {
               data-spoken-values-cycle="true"
               aria-label="Show next spoken values state"
               onClick={state.cycleSpokenValues}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D896: body-close-guard readout, cyclable states. */}
+          <div
+            data-body-close-guard={bodyCloseGuardMode}
+            role="region"
+            aria-label={"Body close guard states: " + BODYCLOSEGUARD_COPY[bodyCloseGuardMode][0] + ". " + BODYCLOSEGUARD_COPY[bodyCloseGuardMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BODYCLOSEGUARD_COPY[bodyCloseGuardMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BODYCLOSEGUARD_COPY[bodyCloseGuardMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Bounded on the way in — asked on the way out.
+            </div>
+            <button
+              data-body-close-guard-cycle="true"
+              aria-label="Show next body close guard state"
+              onClick={state.cycleBodyCloseGuard}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

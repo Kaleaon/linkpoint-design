@@ -2777,6 +2777,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-spoken-values-cycle="true" onClick="{{ c.spokenValues.cycle }}" onKeyDown="{{ c.spokenValues.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next spoken values state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D896: body-close-guard readout (mirror 719) -->
+                  <sc-if value="{{ c.bodyCloseGuard }}" hint-placeholder-val="{{ false }}">
+                    <div data-body-close-guard="{{ c.bodyCloseGuard.mode }}" role="region" aria-label="{{ c.bodyCloseGuard.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.bodyCloseGuard.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bodyCloseGuard.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bodyCloseGuard.note }}</div>
+                      <div data-body-close-guard-cycle="true" onClick="{{ c.bodyCloseGuard.cycle }}" onKeyDown="{{ c.bodyCloseGuard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next body close guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6646,6 +6655,9 @@ class Component extends DCLogic {
     // D894: spoken-values sample (mirror 718).
     // Modes: finite / nonfinite / saturate / decimals / defects.
     spokenValues: { mode: "finite" },
+    // D896: body-close-guard sample (mirror 719).
+    // Modes: bounded / sync / close / reminder / defects.
+    bodyCloseGuard: { mode: "bounded" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10060,6 +10072,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Sealed reasons, grading, biometric", right: "code sealed, words local", body: "Failures carry a sealed reason the shell renders in your language; grading rebuilds only when dirty, ULTRA shows its pending state, and biometric unlock names its outcome.", sealedReasons: true },
         { icon: "shield", title: "Names, sound explorer, destinations", right: "isolated, layered, private", body: "Names keep their direction without being rewritten, the Sound Explorer discloses in layers, and login favourites, recents and starters stay separate and clearable.", nameSoundDest: true },
         { icon: "shield", title: "Spoken values, finite and honest", right: "unknown, never NaN", body: "Values a screen reader announces are formatted from the real reading \u2014 a non-finite value is named unknown, a huge one saturates instead of wrapping, and spoken precision matches shown precision.", spokenValues: true },
+        { icon: "shield", title: "Body shape, bounded and guarded", right: "close asks first", body: "Body-shape loading stops at a declared bound with checked arithmetic, sync state is shown while it runs, and closing over live work asks before anything is discarded.", bodyCloseGuard: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13065,6 +13078,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Heard in place \u2014 unknown is a word, not a number.",
           aria: "Spoken values states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D896 (mirror 719): body-close-guard wiring.
+      bodyCloseGuard: !c.bodyCloseGuard ? null : (() => {
+        const mode = (s.bodyCloseGuard || {}).mode || "bounded";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ bodyCloseGuard: { mode:
+          mode === "bounded" ? "sync" : mode === "sync" ? "close"
+          : mode === "close" ? "reminder" : mode === "reminder" ? "defects" : "bounded" } });
+        const COPY = {
+          bounded: ["BODY-SHAPE LOADS ARE BOUNDED",
+            "A body-shape file is read only up to a declared bound, with checked arithmetic on every count and offset. Past the bound the load stops and says so \u2014 it never wraps round and reads the wrong bytes as shape."],
+          sync: ["SYNC STATE IS SHOWN, NOT GUESSED",
+            "While shape work is syncing, a bounded indicator names that state in place. It appears with the work, clears when the work settles, and never spins on after the result is already known."],
+          close: ["CLOSING OVER LIVE WORK ASKS FIRST",
+            "Closing while shape work is live asks before anything is discarded, and Escape takes the same guarded path as the close button. Focus stays in the question and returns to where you were if you stay."],
+          reminder: ["REMINDER TIMES SATURATE, PLACES STAY PUT",
+            "A reminder time too large for its form stops at the limit instead of wrapping to the past, and its coordinates are carried as given \u2014 never silently moved by overflow."],
+          defects: ["BODY CLOSE GUARD \u00b7 DEFECTS NAMED",
+            "An unbounded loader, unchecked count arithmetic, a sync indicator that outlives its work, a close or Escape that discards live shape work unasked, and a reminder wrapping into the past are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Bounded on the way in \u2014 asked on the way out.",
+          aria: "Body close guard states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -1250,6 +1250,14 @@ export function useAppState() {
       f.mode === "finite" ? "nonfinite" : f.mode === "nonfinite" ? "saturate"
       : f.mode === "saturate" ? "decimals" : f.mode === "decimals" ? "defects" : "finite" }));
   }, []);
+  // D896: body-close-guard sample (mirror 719).
+  // bounded / sync / close / reminder / defects.
+  const [bodyCloseGuard, setBodyCloseGuard] = useState({ mode: "bounded" });
+  const cycleBodyCloseGuard = useCallback(() => {
+    setBodyCloseGuard((f) => ({ mode:
+      f.mode === "bounded" ? "sync" : f.mode === "sync" ? "close"
+      : f.mode === "close" ? "reminder" : f.mode === "reminder" ? "defects" : "bounded" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5358,6 +5366,7 @@ export function useAppState() {
       sealedReasons,
       nameSoundDest,
       spokenValues,
+      bodyCloseGuard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5742,6 +5751,7 @@ export function useAppState() {
       cycleSealedReasons,
       cycleNameSoundDest,
       cycleSpokenValues,
+      cycleBodyCloseGuard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
