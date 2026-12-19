@@ -2813,6 +2813,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-hud-stack-cycle="true" onClick="{{ c.hudStack.cycle }}" onKeyDown="{{ c.hudStack.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next HUD stack state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D904: notecard-draft readout (mirror 724) -->
+                  <sc-if value="{{ c.notecardDraft }}" hint-placeholder-val="{{ false }}">
+                    <div data-notecard-draft="{{ c.notecardDraft.mode }}" role="region" aria-label="{{ c.notecardDraft.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.notecardDraft.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.notecardDraft.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.notecardDraft.note }}</div>
+                      <div data-notecard-draft-cycle="true" onClick="{{ c.notecardDraft.cycle }}" onKeyDown="{{ c.notecardDraft.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notecard draft state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6694,6 +6703,9 @@ class Component extends DCLogic {
     // D902: hud-stack sample (mirror 723).
     // Modes: stack / alpha / gates / radar / defects.
     hudStack: { mode: "stack" },
+    // D904: notecard-draft sample (mirror 724).
+    // Modes: draft / bytes / connection / dirty / defects.
+    notecardDraft: { mode: "draft" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10112,6 +10124,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Locale order, polarity, guide", right: "sorted your way", body: "Lists sort and format by your locale, theme polarity is audited pair by pair in both modes, and the destination guide feed names its source and its staleness.", localeOrder: true },
         { icon: "shield", title: "Cartographic map palette", right: "water from the palette", body: "Map water blends sky2 toward info, chrome and badges inherit the shared tokens, and contrast is proven on the scrim-over-tile composite, not the opaque token.", cartoMap: true },
         { icon: "shield", title: "HUD stack, gates, radar bounds", right: "proven on the composite", body: "HUD contrast is proven on the composited stack with alpha pinned, hidden and touch-locked stay separate RLVa gates, and radar values saturate instead of wrapping.", hudStack: true },
+        { icon: "shield", title: "Notecard draft, kept and counted", right: "survives the process", body: "Drafts restore after rotation or process death, the 65,536-byte UTF-8 limit is counted where you type, and Save waits for a live connection re-checked at the tap.", notecardDraft: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13213,6 +13226,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Prove it where it lands \u2014 panel, scrim and scene together.",
           aria: "HUD stack states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D904 (mirror 724): notecard-draft wiring.
+      notecardDraft: !c.notecardDraft ? null : (() => {
+        const mode = (s.notecardDraft || {}).mode || "draft";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ notecardDraft: { mode:
+          mode === "draft" ? "bytes" : mode === "bytes" ? "connection"
+          : mode === "connection" ? "dirty" : mode === "dirty" ? "defects" : "draft" } });
+        const COPY = {
+          draft: ["THE DRAFT OUTLIVES THE PROCESS",
+            "A notecard draft survives rotation and process death, keyed to its folder or item; on restore the item is re-resolved by id, and a deleted item restores to nothing cleanly \u2014 never a half-draft."],
+          bytes: ["65,536 BYTES, COUNTED IN UTF-8",
+            "The body limit is bytes, not characters, enforced in the parser, the session and the editor counter alike; over the limit the counter names the overage politely and Save stays gated."],
+          connection: ["SAVE WAITS FOR A LIVE CONNECTION",
+            "While disconnected the editor shows its reconnecting banner and Save is disabled; at click time the live connection is re-checked and a localized notice explains a refusal \u2014 state at the tap, not at render."],
+          dirty: ["UNSAVED IS SAID IN YOUR LANGUAGE",
+            "Loading, saving, unsaved and save-failed read in the chosen locale across all eleven; dirty is judged against the localized default title, and discarding asks first."],
+          defects: ["NOTECARD DRAFT \u00b7 DEFECTS NAMED",
+            "A silently truncated restore, an unbounded draft payload, save guards that default to passing, two connection truths, and a byte count that disagrees with the wire body are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Keep the words; say plainly when you cannot.",
+          aria: "Notecard draft states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

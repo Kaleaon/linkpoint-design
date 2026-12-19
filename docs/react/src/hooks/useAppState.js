@@ -1282,6 +1282,14 @@ export function useAppState() {
       f.mode === "stack" ? "alpha" : f.mode === "alpha" ? "gates"
       : f.mode === "gates" ? "radar" : f.mode === "radar" ? "defects" : "stack" }));
   }, []);
+  // D904: notecard-draft sample (mirror 724).
+  // draft / bytes / connection / dirty / defects.
+  const [notecardDraft, setNotecardDraft] = useState({ mode: "draft" });
+  const cycleNotecardDraft = useCallback(() => {
+    setNotecardDraft((f) => ({ mode:
+      f.mode === "draft" ? "bytes" : f.mode === "bytes" ? "connection"
+      : f.mode === "connection" ? "dirty" : f.mode === "dirty" ? "defects" : "draft" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5394,6 +5402,7 @@ export function useAppState() {
       localeOrder,
       cartoMap,
       hudStack,
+      notecardDraft,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5782,6 +5791,7 @@ export function useAppState() {
       cycleLocaleOrder,
       cycleCartoMap,
       cycleHudStack,
+      cycleNotecardDraft,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

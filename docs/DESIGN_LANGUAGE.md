@@ -13666,3 +13666,73 @@ origin, iOS/Linux gates landed, Windows specced, mac
 staged gated — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.146 Notecard draft persistence and save guards (D904)
+
+Source: mirror cycle 724 — Android notecard draft
+persistence origin (937ba33d, PR #1738: draft survives
+process death/rotation, 65,536-byte UTF-8 body limit,
+connection-gated save, editor strings in eleven
+locales); Windows specced the draft contract in cycle
+725 (T1913-T1922) and Linux landed its draft policy in
+cycle 726, iOS residue owed. The readout sits in
+Settings in both renderers, five states, cyclable for
+review. Verification lens applied (skill:
+draft-patterns — do/don't by severity, platform
+context first; its CLI/report machinery set aside for
+the repo harness).
+
+- **The draft outlives the process.** Title, body,
+  attachments and the discard confirmation survive
+  rotation and process death, keyed to the folder
+  being created in or the item being edited. On
+  restore the item is re-resolved by id; a deleted
+  item restores to nothing cleanly, and a malformed
+  saved payload restores empty — never a half-draft
+  presented as whole. The saved payload is bounded
+  and id-based, so restoring cannot blow the
+  platform's state bundle.
+
+- **65,536 bytes, counted in UTF-8.** The body limit
+  is bytes, not characters (32,768 two-byte characters
+  pass; 32,769 fail), enforced in the parser, again
+  in the session before upload, and shown where the
+  person types as a live counter. Over the limit,
+  the counter takes the error colour, a polite status
+  names the overage, and Save stays gated — the
+  refusal is explained before the tap, not after it.
+
+- **Save waits for a live connection.** While not
+  connected, Save is disabled and the editor carries
+  its reconnecting banner; at click time the live
+  connection is re-checked and a localized notice
+  explains any refusal. The deciding state is the
+  state at the tap, never the state at render, and
+  render and click read one connection truth.
+
+- **Unsaved is said in your language.** Loading,
+  saving, create/save, new/edit title, ready,
+  unsaved and save-failed read in the chosen locale
+  across all eleven; dirty is judged against the
+  localized default title, and discarding a dirty
+  draft asks first.
+
+- **Defects, not patterns.** A restore that silently
+  truncates text or drops embedded items with no
+  signal, an unbounded body in the saved payload,
+  save guards whose defaults pass (byte count zero,
+  connected true) when a caller forgets them, two
+  disagreeing connection truths, and a UI byte count
+  that can disagree with the serialized wire body
+  are defects.
+
+App follow-up recorded for the mirror loop: verify
+shipped shells restore drafts whole or say what was
+lost, enforce 65,536 UTF-8 bytes on the wire body in
+core and counter alike, require both save-guard
+inputs, and gate Save on one live connection truth
+re-checked at the tap; re-queue drift. Status at
+D904: Android origin, Windows specced, Linux policy
+landed, iOS residue owed — adoption is **unverified
+in-app**, and the live HUD/AO session remains queued
+for Joe's PC/Android run.

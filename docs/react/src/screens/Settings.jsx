@@ -1765,6 +1765,21 @@ export default function Settings() {
             "Contrast proven on an opaque token while rendering translucent, an unpinned alpha, hidden conflated with touch-locked, and a NaN heading shown as North are defects."],
         };
 
+  // D904 (mirror 724): notecard-draft readout — same copy as vanilla.
+  const notecardDraftMode = (state.notecardDraft || {}).mode || "draft";
+                const NOTECARDDRAFT_COPY = {
+          draft: ["THE DRAFT OUTLIVES THE PROCESS",
+            "A notecard draft survives rotation and process death, keyed to its folder or item; on restore the item is re-resolved by id, and a deleted item restores to nothing cleanly — never a half-draft."],
+          bytes: ["65,536 BYTES, COUNTED IN UTF-8",
+            "The body limit is bytes, not characters, enforced in the parser, the session and the editor counter alike; over the limit the counter names the overage politely and Save stays gated."],
+          connection: ["SAVE WAITS FOR A LIVE CONNECTION",
+            "While disconnected the editor shows its reconnecting banner and Save is disabled; at click time the live connection is re-checked and a localized notice explains a refusal — state at the tap, not at render."],
+          dirty: ["UNSAVED IS SAID IN YOUR LANGUAGE",
+            "Loading, saving, unsaved and save-failed read in the chosen locale across all eleven; dirty is judged against the localized default title, and discarding asks first."],
+          defects: ["NOTECARD DRAFT · DEFECTS NAMED",
+            "A silently truncated restore, an unbounded draft payload, save guards that default to passing, two connection truths, and a byte count that disagrees with the wire body are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6927,6 +6942,41 @@ export default function Settings() {
             >
               NEXT STATE
             </button>
+          {/* D904: notecard-draft readout, cyclable states. */}
+          <div
+            data-notecard-draft={notecardDraftMode}
+            role="region"
+            aria-label={"Notecard draft states: " + NOTECARDDRAFT_COPY[notecardDraftMode][0] + ". " + NOTECARDDRAFT_COPY[notecardDraftMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NOTECARDDRAFT_COPY[notecardDraftMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NOTECARDDRAFT_COPY[notecardDraftMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Keep the words; say plainly when you cannot.
+            </div>
+            <button
+              data-notecard-draft-cycle="true"
+              aria-label="Show next notecard draft state"
+              onClick={state.cycleNotecardDraft}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
           <div>
             <button
               type="button"
