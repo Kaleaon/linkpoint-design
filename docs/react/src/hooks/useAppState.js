@@ -1218,6 +1218,14 @@ export function useAppState() {
       f.mode === "gate" ? "orient" : f.mode === "orient" ? "defer"
       : f.mode === "defer" ? "returning" : f.mode === "returning" ? "defects" : "gate" }));
   }, []);
+  // D888: active grid sample (mirror 715).
+  // selected / deferred / awaited / fog / defects.
+  const [activeGrid, setActiveGrid] = useState({ mode: "selected" });
+  const cycleActiveGrid = useCallback(() => {
+    setActiveGrid((f) => ({ mode:
+      f.mode === "selected" ? "deferred" : f.mode === "deferred" ? "awaited"
+      : f.mode === "awaited" ? "fog" : f.mode === "fog" ? "defects" : "selected" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5322,6 +5330,7 @@ export function useAppState() {
       layoutHealth,
       badgeVoice,
       onboardingGate,
+      activeGrid,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5702,6 +5711,7 @@ export function useAppState() {
       cycleLayoutHealth,
       cycleBadgeVoice,
       cycleOnboardingGate,
+      cycleActiveGrid,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

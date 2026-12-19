@@ -2741,6 +2741,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-onboarding-gate-cycle="true" onClick="{{ c.onboardingGate.cycle }}" onKeyDown="{{ c.onboardingGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next onboarding gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D888: active grid readout (mirror 715) -->
+                  <sc-if value="{{ c.activeGrid }}" hint-placeholder-val="{{ false }}">
+                    <div data-active-grid="{{ c.activeGrid.mode }}" role="region" aria-label="{{ c.activeGrid.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.activeGrid.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.activeGrid.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.activeGrid.note }}</div>
+                      <div data-active-grid-cycle="true" onClick="{{ c.activeGrid.cycle }}" onKeyDown="{{ c.activeGrid.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next active grid state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6598,6 +6607,9 @@ class Component extends DCLogic {
     // D886: onboarding gate sample (mirror 714).
     // Modes: gate / orient / defer / returning / defects.
     onboardingGate: { mode: "gate" },
+    // D888: active grid sample (mirror 715).
+    // Modes: selected / deferred / awaited / fog / defects.
+    activeGrid: { mode: "selected" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10008,6 +10020,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Layout pack parity, health lifecycle", right: "same pack, same measure", body: "A layout pack spaces identically on every shell, old pack names land on the canonical pack, the health verdict is keyed by handle plus grid, and biometric follows the saved choice.", layoutHealth: true },
         { icon: "shield", title: "Health badge, heard exactly once", right: "one node, one word", body: "The destination badge speaks as a single accessibility node — localized Online or Offline once, folded into its row where it lives in one, and silent when the verdict is unknown.", badgeVoice: true },
         { icon: "shield", title: "Onboarding gate, first run", right: "gate, not a tour", body: "First run asks only what the first session needs \u2014 progress shown, optional steps skippable, the rest deferred \u2014 and returning residents get re-orientation, not a replay.", onboardingGate: true },
+        { icon: "shield", title: "Active grid, cache and fog", right: "selected ≠ effective", body: "Selecting a grid is not switching to it — the coordinator defers while connected, awaits the per-grid cache, and fog defaults on with a stored opt-out.", activeGrid: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12917,6 +12930,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "To the world first \u2014 everything else can wait its turn.",
           aria: "Onboarding gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D888 (mirror 715): active grid wiring.
+      activeGrid: !c.activeGrid ? null : (() => {
+        const mode = (s.activeGrid || {}).mode || "selected";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ activeGrid: { mode:
+          mode === "selected" ? "deferred" : mode === "deferred" ? "awaited"
+          : mode === "awaited" ? "fog" : mode === "fog" ? "defects" : "selected" } });
+        const COPY = {
+          selected: ["SELECTED IS NOT EFFECTIVE",
+            "Picking a grid in a list only selects it. The effective grid — the one whose cache, login and world are live — changes through one coordinator, and the UI names both until they match."],
+          deferred: ["SWITCH WAITS FOR DISCONNECT",
+            "While connected, a grid switch is deferred, not forced: the request is held, shown as pending, and applied on disconnect — the live session and its cache are never swapped underneath the resident."],
+          awaited: ["CACHE SWITCH IS AWAITED",
+            "Each grid keeps its own cache namespace, keyed by grid identity. Switching awaits the old namespace closing and the new one opening; entering the world cannot bypass that order."],
+          fog: ["FOG ON BY DEFAULT, OPT-OUT STICKS",
+            "Distance fog ships on by default so horizons read as distance, not pop-in. Turning it off is a stored opt-out that survives relaunch, and the summary states the live setting, never a hardcoded one."],
+          defects: ["ACTIVE GRID \u00b7 DEFECTS NAMED",
+            "A fire-and-forget cache switch, entering the world around the coordinator, a fog summary that disagrees with the setting, fog applied twice, and a selected grid shown as effective are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One grid, one cache, one fog \u2014 named, not assumed.",
+          aria: "Active grid states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -13281,3 +13281,48 @@ Status at D886: Apple origin, Android specced, mac staged
 gated, Windows remainder queued — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.138 Selected is not effective (D888)
+
+Source: mirror cycle 715 — centralized active-grid/cache
+switching (Android #1572 origin, Linux a21d597e landed,
+Windows T1613-T1622 specced, mac staged gated) plus Filament
+fog default-on (iOS 5bf65462). The readout sits in Settings
+in both renderers, five states, cyclable for review.
+Verification lens applied (skill: cache-design — namespace
+key design and explicit invalidation over shared stores;
+its Redis/TTL machinery set aside, the cache here is
+per-grid identity, not expiry).
+
+- **Selected is not effective.** Picking a grid only selects
+  it; the effective grid changes through one coordinator,
+  and the UI names both until they match.
+
+- **Switch waits for disconnect.** While connected, a switch
+  is held as pending and applied on disconnect; the live
+  session and its cache are never swapped underneath the
+  resident.
+
+- **Cache switch is awaited.** Each grid keeps its own cache
+  namespace keyed by grid identity; switching awaits the old
+  closing and the new opening, and entering the world cannot
+  bypass that order.
+
+- **Fog on by default, opt-out sticks.** Distance fog ships
+  on; turning it off is a stored opt-out surviving relaunch,
+  and any summary states the live setting.
+
+- **Defects, not patterns.** A fire-and-forget cache switch,
+  entering the world around the coordinator, a fog summary
+  disagreeing with the setting, fog applied twice, and a
+  selected grid shown as effective are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells name selected vs effective grid, defer switches while
+connected, await the per-grid cache namespace, and keep fog
+default-on with a persistent opt-out and a truthful summary;
+re-queue drift.
+Status at D888: Android origin, Linux and iOS landed,
+Windows specced, mac staged gated — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

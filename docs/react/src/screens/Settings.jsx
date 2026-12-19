@@ -1645,6 +1645,21 @@ export default function Settings() {
             "A tour before any context, data collected before value, an unskippable optional step, a gate that replays for returning residents, and an empty first screen with no first action are defects."],
         };
 
+  // D888 (mirror 715): active grid readout — same copy as vanilla.
+  const activeGridMode = (state.activeGrid || {}).mode || "selected";
+        const ACTIVEGRID_COPY = {
+          selected: ["SELECTED IS NOT EFFECTIVE",
+            "Picking a grid in a list only selects it. The effective grid — the one whose cache, login and world are live — changes through one coordinator, and the UI names both until they match."],
+          deferred: ["SWITCH WAITS FOR DISCONNECT",
+            "While connected, a grid switch is deferred, not forced: the request is held, shown as pending, and applied on disconnect — the live session and its cache are never swapped underneath the resident."],
+          awaited: ["CACHE SWITCH IS AWAITED",
+            "Each grid keeps its own cache namespace, keyed by grid identity. Switching awaits the old namespace closing and the new one opening; entering the world cannot bypass that order."],
+          fog: ["FOG ON BY DEFAULT, OPT-OUT STICKS",
+            "Distance fog ships on by default so horizons read as distance, not pop-in. Turning it off is a stored opt-out that survives relaunch, and the summary states the live setting, never a hardcoded one."],
+          defects: ["ACTIVE GRID · DEFECTS NAMED",
+            "A fire-and-forget cache switch, entering the world around the coordinator, a fog summary that disagrees with the setting, fog applied twice, and a selected grid shown as effective are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6517,6 +6532,41 @@ export default function Settings() {
               data-onboarding-gate-cycle="true"
               aria-label="Show next onboarding gate state"
               onClick={state.cycleOnboardingGate}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D888: active grid readout, cyclable states. */}
+          <div
+            data-active-grid={activeGridMode}
+            role="region"
+            aria-label={"Active grid states: " + ACTIVEGRID_COPY[activeGridMode][0] + ". " + ACTIVEGRID_COPY[activeGridMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ACTIVEGRID_COPY[activeGridMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ACTIVEGRID_COPY[activeGridMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One grid, one cache, one fog — named, not assumed.
+            </div>
+            <button
+              data-active-grid-cycle="true"
+              aria-label="Show next active grid state"
+              onClick={state.cycleActiveGrid}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
