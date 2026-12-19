@@ -1465,6 +1465,21 @@ export default function Settings() {
             "English helper defaults evading the scanner, a ratchet that covers only named surfaces, supplied titles passed off as translated, and an allowlist grown without review are defects."],
         };
 
+  // D864 (mirror 703): thread-switcher readout — same copy as vanilla.
+  const threadSwitcherMode = (state.threadSwitcher || {}).mode || "bounded";
+        const THREADSWITCHER_COPY = {
+          bounded: ["SIX THREADS, NEVER A WALL",
+            "The IM switcher strip shows at most six threads inline \u2014 enough to hop between live conversations without the strip eating the thread it serves; the rest wait behind overflow, not off-screen."],
+          selected: ["THE OPEN THREAD SAYS SO",
+            "Selected is derived from the thread actually open, shown and announced inline \u2014 never hardcoded false \u2014 and a theme may restyle the strip but never remove the navigation."],
+          overflow: ["OVERFLOW SPEAKS YOUR LANGUAGE",
+            "Past the cap, a localized overflow label counts what is hidden and opens the full list; names truncate only as a last resort, with the full name still reachable."],
+          verbgate: ["A DROP EARNS ITS VERB",
+            "A dragged payload names its kind only \u2014 the host re-checks target and permission before any verb is offered, and a refused drop says why instead of silently doing nothing."],
+          defects: ["THREAD SWITCHER \u00b7 DEFECTS NAMED",
+            "A strip hidden while a thread is open, selected hardcoded false, a theme removing navigation, and silent no-op drag defaults are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5917,6 +5932,41 @@ export default function Settings() {
               data-english-ratchet-cycle="true"
               onClick={state.cycleEnglishRatchet}
               aria-label="Show next english ratchet state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D864: thread-switcher readout, cyclable states. */}
+          <div
+            data-thread-switcher={threadSwitcherMode}
+            role="region"
+            aria-label={"Thread switcher states: " + THREADSWITCHER_COPY[threadSwitcherMode][0] + ". " + THREADSWITCHER_COPY[threadSwitcherMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {THREADSWITCHER_COPY[threadSwitcherMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {THREADSWITCHER_COPY[threadSwitcherMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Six in sight, the rest one honest tap away.
+            </div>
+            <button
+              data-thread-switcher-cycle="true"
+              onClick={state.cycleThreadSwitcher}
+              aria-label="Show next thread switcher state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -12619,3 +12619,86 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.126 Thread switcher,
+six at most
+(D864)
+
+Source: mirror cycle 703 —
+IM thread switcher strip
+(Apple bd9ba42a G-698-1,
+Android/Windows T1283-T1292
+spec, mac staged gated) and
+the drag-drop host/policy
+(iOS c7091990, Linux
+6008f58d). The readout sits
+in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: overflow-repair —
+least-invasive fix first,
+overflow handled explicitly,
+truncation last resort with
+the full text reachable;
+its LaTeX machinery set
+aside).
+
+- **Bounded strip.** The IM
+switcher shows at most six
+threads inline; the rest
+wait behind overflow, not
+off-screen, and the strip
+never eats the thread it
+serves.
+
+- **Selected says so.**
+Selected is derived from
+the thread actually open,
+shown and announced inline,
+never hardcoded false; a
+theme may restyle the strip
+but never remove the
+navigation.
+
+- **Localized overflow.**
+Past the cap, an overflow
+label in the user's
+language counts what is
+hidden and opens the full
+list; names truncate only
+as a last resort with the
+full name reachable.
+
+- **A drop earns its verb.**
+A dragged payload names
+its kind only; the host
+re-checks target and
+permission before any verb
+is offered, and a refused
+drop says why.
+
+- **Defects, not patterns.**
+A strip hidden while a
+thread is open, selected
+hardcoded false, a theme
+removing navigation, and
+silent no-op drag defaults
+are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells cap the
+strip at six with selected
+inline and localized
+overflow, and gate drag
+verbs host-side with a
+spoken refusal; re-queue
+drift. Status at D864:
+Apple landed, Android/
+Windows specced, mac staged
+gated — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

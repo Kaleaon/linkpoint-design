@@ -1122,6 +1122,14 @@ export function useAppState() {
       f.mode === "zero" ? "scanner" : f.mode === "scanner" ? "allowlist"
       : f.mode === "allowlist" ? "expansion" : f.mode === "expansion" ? "defects" : "zero" }));
   }, []);
+  // D864: thread-switcher sample (mirror 703).
+  // bounded / selected / overflow / verbgate / defects.
+  const [threadSwitcher, setThreadSwitcher] = useState({ mode: "bounded" });
+  const cycleThreadSwitcher = useCallback(() => {
+    setThreadSwitcher((f) => ({ mode:
+      f.mode === "bounded" ? "selected" : f.mode === "selected" ? "overflow"
+      : f.mode === "overflow" ? "verbgate" : f.mode === "verbgate" ? "defects" : "bounded" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5214,6 +5222,7 @@ export function useAppState() {
       commerceHold,
       dragStylus,
       englishRatchet,
+      threadSwitcher,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5582,6 +5591,7 @@ export function useAppState() {
       cycleCommerceHold,
       cycleDragStylus,
       cycleEnglishRatchet,
+      cycleThreadSwitcher,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
