@@ -1495,6 +1495,21 @@ export default function Settings() {
             "Visual-only state, a global group announcer, payload-as-authority, and silent optional-identity loss are defects."],
         };
 
+  // D868 (mirror 705): RLVa live-gate readout — same copy as vanilla.
+  const rlvaGateMode = (state.rlvaGate || {}).mode || "projection";
+        const RLVAGATE_COPY = {
+          projection: ["RESTRICTIONS READ LIVE, NOT REMEMBERED",
+            "The gate projects the restrictions in force right now into every drop host — chat and world alike. A cached or empty list is never read as permission."],
+          confirm: ["CONFIRM RE-CHECKS, AND SAYS WHY",
+            "Confirming re-checks the gate at that moment: if a restriction arrived while the dialog sat open, the action stops and the dialog names the restriction — never a silent block."],
+          disabled: ["STORE OFF MEANS ALLOW-ALL, SAID ALOUD",
+            "With the RLVa store disabled the gate allows everything and says so as a named state — distinct from an empty restriction list, and re-enabling re-projects at once."],
+          hosts: ["EACH HOST ASKS FOR ITS OWN VERB",
+            "Chat drop and world drop each ask the gate for their own verb and target; no verdict leaks across hosts, and whether the target can be modified is asked, never guessed."],
+          defects: ["RLVA GATE · DEFECTS NAMED",
+            "A silent confirm block, cached or empty restrictions read as allow, cross-gate leakage, and a guessed targetCanModify are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6017,6 +6032,41 @@ export default function Settings() {
               data-state-semantics-cycle="true"
               onClick={state.cycleStateSemantics}
               aria-label="Show next state semantics state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D868: RLVa live-gate readout, cyclable states. */}
+          <div
+            data-rlva-gate={rlvaGateMode}
+            role="region"
+            aria-label={"RLVa gate states: " + RLVAGATE_COPY[rlvaGateMode][0] + ". " + RLVAGATE_COPY[rlvaGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RLVAGATE_COPY[rlvaGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RLVAGATE_COPY[rlvaGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Checked at the moment of the act — and a block always explains itself.
+            </div>
+            <button
+              data-rlva-gate-cycle="true"
+              onClick={state.cycleRlvaGate}
+              aria-label="Show next RLVa gate state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

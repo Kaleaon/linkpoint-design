@@ -2651,6 +2651,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-state-semantics-cycle="true" onClick="{{ c.stateSemantics.cycle }}" onKeyDown="{{ c.stateSemantics.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next state semantics state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D868: RLVa live-gate readout (mirror 705) -->
+                  <sc-if value="{{ c.rlvaGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-rlva-gate="{{ c.rlvaGate.mode }}" role="region" aria-label="{{ c.rlvaGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.rlvaGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.rlvaGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.rlvaGate.note }}</div>
+                      <div data-rlva-gate-cycle="true" onClick="{{ c.rlvaGate.cycle }}" onKeyDown="{{ c.rlvaGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next RLVa gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6478,6 +6487,9 @@ class Component extends DCLogic {
     // D866: state-semantics sample (mirror 704).
     // Modes: semantics / announcer / confirmshare / identity / defects.
     stateSemantics: { mode: "semantics" },
+    // D868: RLVa live-gate sample (mirror 705).
+    // Modes: projection / confirm / disabled / hosts / defects.
+    rlvaGate: { mode: "projection" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9878,6 +9890,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "English ratchet, zero means zero", right: "no helper-default hiding", body: "Hardcoded English sits at zero on every surface \u2014 helper defaults and fallback titles count too, and allowlist entries carry a checkable reason.", englishRatchet: true },
         { icon: "shield", title: "Thread switcher, six at most", right: "selected stays inline", body: "The IM switcher caps at six threads with the open one marked inline and a localized overflow \u2014 and a drop earns its verb only after the host re-checks it.", threadSwitcher: true },
         { icon: "shield", title: "Toggle state, spoken plainly", right: "selected says so aloud", body: "Toggles and selections carry their state in semantics, each conversation announces for itself, and sharing asks before it sends \u2014 optional identity is never silently dropped.", stateSemantics: true },
+        { icon: "shield", title: "RLVa gate, checked live", right: "a block explains itself", body: "Restrictions are projected live into chat and world drop hosts, confirm re-checks at the moment of the act, and a disabled store allows all \u2014 said aloud, never guessed.", rlvaGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12547,6 +12560,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Heard as well as seen \u2014 and sharing still asks first.",
           aria: "State semantics states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D868 (mirror 705): RLVa live-gate wiring.
+      rlvaGate: !c.rlvaGate ? null : (() => {
+        const mode = (s.rlvaGate || {}).mode || "projection";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ rlvaGate: { mode:
+          mode === "projection" ? "confirm" : mode === "confirm" ? "disabled"
+          : mode === "disabled" ? "hosts" : mode === "hosts" ? "defects" : "projection" } });
+        const COPY = {
+          projection: ["RESTRICTIONS READ LIVE, NOT REMEMBERED",
+            "The gate projects the restrictions in force right now into every drop host — chat and world alike. A cached or empty list is never read as permission."],
+          confirm: ["CONFIRM RE-CHECKS, AND SAYS WHY",
+            "Confirming re-checks the gate at that moment: if a restriction arrived while the dialog sat open, the action stops and the dialog names the restriction — never a silent block."],
+          disabled: ["STORE OFF MEANS ALLOW-ALL, SAID ALOUD",
+            "With the RLVa store disabled the gate allows everything and says so as a named state — distinct from an empty restriction list, and re-enabling re-projects at once."],
+          hosts: ["EACH HOST ASKS FOR ITS OWN VERB",
+            "Chat drop and world drop each ask the gate for their own verb and target; no verdict leaks across hosts, and whether the target can be modified is asked, never guessed."],
+          defects: ["RLVA GATE · DEFECTS NAMED",
+            "A silent confirm block, cached or empty restrictions read as allow, cross-gate leakage, and a guessed targetCanModify are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Checked at the moment of the act — and a block always explains itself.",
+          aria: "RLVa gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

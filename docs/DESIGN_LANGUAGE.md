@@ -12780,3 +12780,87 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.128 The gate
+checks live (D868)
+
+Source: mirror cycle 705 —
+the G-702-1 RLVa live gate
+into chat/world drop hosts
+(Apple 2ffeeeb0 origin),
+mirrored iOS 24e656b0 /
+Linux 8349fa86, mac staged
+gated, Android confirm
+re-check + Windows
+T1323-T1332 specs. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: forgiveness through
+confirmation and prevention
+— structural prevention
+first; where an action is
+blocked, the surface explains
+itself inline rather than
+failing silently).
+
+- **Restrictions are read
+live.** The gate projects the
+restrictions in force at the
+moment of the act into every
+drop host, chat and world
+alike. A cached or empty
+list is never read as
+permission.
+
+- **Confirm re-checks.**
+Confirming re-checks the
+gate at that moment; a
+restriction that arrived
+while the dialog sat open
+stops the action and the
+dialog names it. No silent
+confirm block.
+
+- **Disabled is a named
+state.** With the RLVa store
+disabled the gate allows
+everything and says so —
+distinct from an empty
+restriction list — and
+re-enabling re-projects at
+once.
+
+- **Each host asks for its
+own verb.** Chat drop and
+world drop ask separately;
+no verdict leaks across
+hosts, and whether the
+target can be modified is
+asked, never guessed.
+
+- **Defects, not patterns.**
+A silent confirm block,
+cached or empty restrictions
+read as allow, cross-gate
+leakage, and a guessed
+targetCanModify are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells project live
+restrictions into both drop
+hosts, re-check at confirm
+with a named reason, treat a
+disabled store as named
+allow-all, and never guess
+targetCanModify; re-queue
+drift. Status at D868: iOS
+and Linux landed, mac staged
+gated, Android and Windows
+specced — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

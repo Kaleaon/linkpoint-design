@@ -1138,6 +1138,14 @@ export function useAppState() {
       f.mode === "semantics" ? "announcer" : f.mode === "announcer" ? "confirmshare"
       : f.mode === "confirmshare" ? "identity" : f.mode === "identity" ? "defects" : "semantics" }));
   }, []);
+  // D868: RLVa live-gate sample (mirror 705).
+  // projection / confirm / disabled / hosts / defects.
+  const [rlvaGate, setRlvaGate] = useState({ mode: "projection" });
+  const cycleRlvaGate = useCallback(() => {
+    setRlvaGate((f) => ({ mode:
+      f.mode === "projection" ? "confirm" : f.mode === "confirm" ? "disabled"
+      : f.mode === "disabled" ? "hosts" : f.mode === "hosts" ? "defects" : "projection" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5602,6 +5610,7 @@ export function useAppState() {
       cycleEnglishRatchet,
       cycleThreadSwitcher,
       cycleStateSemantics,
+      cycleRlvaGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
