@@ -12537,3 +12537,85 @@ spec-queued — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.125 English ratchet,
+zero means zero
+(D862)
+
+Source: mirror cycle 702 —
+localization zero-ratchet
+contract (#1554) specced
+Android/mac staged; the
+drag-drop/stylus half of
+c702 already landed as
+D860. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+localization-design — never
+size containers to English,
+pseudo-localization proves
+expansion room, truncation
+last resort with full text
+reachable).
+
+- **Zero on every surface.**
+The hardcoded-English count
+sits at zero across every
+user-facing surface, not a
+named subset, and holds
+there: new words join the
+catalog before they ship.
+
+- **Helper defaults count.**
+An English string in a
+helper default, a fallback
+title, or a code-chosen
+branch counts the same as
+one on screen; the scanner
+reads those places too.
+
+- **Allowlist earns its
+place.** Every allowlisted
+string carries a checkable
+reason — a proper name, a
+grid-supplied title shown
+as supplied, never passed
+off as translated — and
+growth is re-read, never
+waved through in bulk.
+
+- **Room for longer words.**
+Containers are not sized
+to English: labels wrap or
+grow, pseudo-localized text
+proves the room before
+translations exist, and
+truncation keeps the full
+words reachable.
+
+- **Defects, not patterns.**
+English helper defaults
+evading the scanner, a
+ratchet covering only named
+surfaces, supplied titles
+passed off as translated,
+and an allowlist grown
+without review are defects.
+
+App follow-up recorded for
+the mirror loop: verify
+shipped shells hold the
+count at zero on every
+surface, scanner included
+helper defaults, allowlist
+growth reviewed entry by
+entry; re-queue drift.
+Status at D862:
+Android/mac spec-queued —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

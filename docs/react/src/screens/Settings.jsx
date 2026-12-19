@@ -1450,6 +1450,21 @@ export default function Settings() {
             "Hardcoded router labels, a landmark that bypasses the trash check, a negative asset type or blank name accepted, and a reticle with no semantics are defects."],
         };
 
+  // D862 (mirror 702): english-ratchet readout — same copy as vanilla.
+  const englishRatchetMode = (state.englishRatchet || {}).mode || "zero";
+        const ENGLISHRATCHET_COPY = {
+          zero: ["ZERO MEANS ZERO, ON EVERY SURFACE",
+            "The hardcoded-English count sits at zero across every user-facing surface \u2014 not a named subset \u2014 and the ratchet only holds there: new words join the catalog before they ship, never after."],
+          scanner: ["A HELPER DEFAULT IS STILL ENGLISH",
+            "An English string hiding in a helper default, a fallback title, or a branch chosen in code counts the same as one on screen; the scanner reads those places too, so nothing evades it by moving house."],
+          allowlist: ["ALLOWLIST ENTRIES EARN THEIR PLACE",
+            "Every allowlisted string carries a reason a reviewer can check \u2014 a proper name, a grid-supplied title shown as supplied \u2014 and the list is re-read when it grows, never waved through in bulk."],
+          expansion: ["ROOM FOR LONGER WORDS",
+            "Containers are not sized to English: labels wrap or grow for longer languages, pseudo-localized text proves the room before translations exist, and truncation is a last resort with the full words still reachable."],
+          defects: ["ENGLISH RATCHET \u00b7 DEFECTS NAMED",
+            "English helper defaults evading the scanner, a ratchet that covers only named surfaces, supplied titles passed off as translated, and an allowlist grown without review are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -5867,6 +5882,41 @@ export default function Settings() {
               data-drag-stylus-cycle="true"
               onClick={state.cycleDragStylus}
               aria-label="Show next drag and stylus state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D862: english-ratchet readout, cyclable states. */}
+          <div
+            data-english-ratchet={englishRatchetMode}
+            role="region"
+            aria-label={"English ratchet states: " + ENGLISHRATCHET_COPY[englishRatchetMode][0] + ". " + ENGLISHRATCHET_COPY[englishRatchetMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ENGLISHRATCHET_COPY[englishRatchetMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ENGLISHRATCHET_COPY[englishRatchetMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              If it reads in English, it came from the catalog \u2014 or it is counted.
+            </div>
+            <button
+              data-english-ratchet-cycle="true"
+              onClick={state.cycleEnglishRatchet}
+              aria-label="Show next english ratchet state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

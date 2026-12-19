@@ -1114,6 +1114,14 @@ export function useAppState() {
       f.mode === "payload" ? "hover" : f.mode === "hover" ? "stylus"
       : f.mode === "stylus" ? "keyboard" : f.mode === "keyboard" ? "defects" : "payload" }));
   }, []);
+  // D862: english-ratchet sample (mirror 702).
+  // zero / scanner / allowlist / expansion / defects.
+  const [englishRatchet, setEnglishRatchet] = useState({ mode: "zero" });
+  const cycleEnglishRatchet = useCallback(() => {
+    setEnglishRatchet((f) => ({ mode:
+      f.mode === "zero" ? "scanner" : f.mode === "scanner" ? "allowlist"
+      : f.mode === "allowlist" ? "expansion" : f.mode === "expansion" ? "defects" : "zero" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5205,6 +5213,7 @@ export function useAppState() {
       paneTitle,
       commerceHold,
       dragStylus,
+      englishRatchet,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5572,6 +5581,7 @@ export function useAppState() {
       cyclePaneTitle,
       cycleCommerceHold,
       cycleDragStylus,
+      cycleEnglishRatchet,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
