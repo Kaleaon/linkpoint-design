@@ -1186,6 +1186,14 @@ export function useAppState() {
       f.mode === "kicked" ? "acknowledge" : f.mode === "acknowledge" ? "withheld"
       : f.mode === "withheld" ? "clamp" : f.mode === "clamp" ? "defects" : "kicked" }));
   }, []);
+  // D880: destination health sample (mirror 711).
+  // badge / freshness / spoken / catalog / defects.
+  const [destinationHealth, setDestinationHealth] = useState({ mode: "badge" });
+  const cycleDestinationHealth = useCallback(() => {
+    setDestinationHealth((f) => ({ mode:
+      f.mode === "badge" ? "freshness" : f.mode === "freshness" ? "spoken"
+      : f.mode === "spoken" ? "catalog" : f.mode === "catalog" ? "defects" : "badge" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5286,6 +5294,7 @@ export function useAppState() {
       conferenceGate,
       hoverHealth,
       kickedBanner,
+      destinationHealth,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5662,6 +5671,7 @@ export function useAppState() {
       cycleConferenceGate,
       cycleHoverHealth,
       cycleKickedBanner,
+      cycleDestinationHealth,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

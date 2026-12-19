@@ -13096,3 +13096,54 @@ biometric threshold clamped on read and write; re-queue drift.
 Status at D878: Android origin, iOS and Linux landed, mac staged
 gated, Windows specced — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.134 Known, fresh, heard once (D880)
+
+Source: mirror cycle 711 — Android b8da91cc sorted the c710
+acknowledge string into alphabetical catalog order in base plus
+ten locale catalogs (content unchanged, no new user-facing
+contract), and the queued destination health badge was audited
+against the c709/c710 contract: Linux 28d92eec landed
+DestinationHealthBadgePolicy, iOS 48285d42 landed its inline
+transcript host, mac staged the kicked banner gated, Windows
+T1493-T1502 spec. The readout sits in Settings in both
+renderers, five states, cyclable for review. Verification lens
+applied (skill: live-region-controller — routine status is
+polite and short, announced once, never focus-stealing).
+
+- **Badge only when known.** A destination row shows Online or
+  Offline as a dot beside the word, never colour alone.
+  Unknown renders nothing, and Full is never claimed from held
+  map data that never held capacity.
+
+- **Stale means unknown.** No fetch timestamp, or data older
+  than 120 seconds, reads Unknown and the badge disappears
+  rather than guessing; exactly 120 seconds is still fresh,
+  and checking fires no new network probe. Water, nonexistent
+  and blank-name blocks never fabricate Online.
+
+- **Heard exactly once.** The badge is one merged spoken
+  label; the dot is decorative and the word carries the
+  meaning, so a screen reader hears the state a single time,
+  not the row label and then the child text again.
+
+- **Catalog in order, every locale.** A new string key lands
+  in alphabetical catalog order in every locale in the same
+  commit, content unchanged by any later sort move; the
+  preflight check fails a misplaced key before release.
+
+- **Defects, not patterns.** Online fabricated from water, a
+  blank name or stale data, a Full claim without capacity,
+  colour carrying the state alone, the label announced twice,
+  and a string key out of catalog order in any locale are
+  defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells badge destinations only from known, fresh (<=120 s) held
+data with dot-plus-word, Unknown rendering nothing, Full never
+claimed, the label announced exactly once, and new string keys
+landing in catalog order in every locale; re-queue drift.
+Status at D880: Linux landed, Android badge audited with the
+TalkBack exactly-once fix still owed at landing, mac staged
+gated, Windows specced — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's PC/Android run.

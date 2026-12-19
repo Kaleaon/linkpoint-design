@@ -1585,6 +1585,21 @@ export default function Settings() {
             "A Reconnect or dismiss or View Chat action on a kicked banner, focus left behind the banner, Escape hiding it without acknowledgement, and a biometric threshold stored or shown outside its clamped range are defects."],
         };
 
+  // D880 (mirror 711): destination health readout — same copy as vanilla.
+  const destinationHealthMode = (state.destinationHealth || {}).mode || "badge";
+        const DESTINATIONHEALTH_COPY = {
+          badge: ["BADGE ONLY WHEN KNOWN",
+            "A destination row shows its health badge only when the held map data actually knows: Online or Offline as a dot beside the word, never colour alone. Unknown renders nothing at all, and Full is never claimed from map data that never held capacity."],
+          freshness: ["STALE MEANS UNKNOWN",
+            "Freshness is part of the verdict: no fetch timestamp, or data older than 120 seconds, reads Unknown and the badge disappears rather than guessing. Exactly 120 seconds is still fresh, and checking never fires a new network probe."],
+          spoken: ["HEARD EXACTLY ONCE",
+            "The badge speaks as one merged label, once. The dot is decorative and the word carries the meaning, so a screen reader hears Online or Offline a single time — never the row label and then the child text again."],
+          catalog: ["CATALOG IN ORDER, EVERY LOCALE",
+            "A new string key lands in alphabetical catalog order in every locale in the same commit, with its content unchanged by the move. Sort order is checked before release, so a misplaced key fails early instead of shipping quietly."],
+          defects: ["DESTINATION HEALTH · DEFECTS NAMED",
+            "An Online badge fabricated from water, a blank name or stale data, a Full claim without capacity, colour carrying the state alone, the label announced twice, and a string key out of catalog order in any locale are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6317,6 +6332,41 @@ export default function Settings() {
               data-kicked-banner-cycle="true"
               onClick={state.cycleKickedBanner}
               aria-label="Show next kicked banner state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D880: destination health readout, cyclable states. */}
+          <div
+            data-destination-health={destinationHealthMode}
+            role="region"
+            aria-label={"Destination health states: " + DESTINATIONHEALTH_COPY[destinationHealthMode][0] + ". " + DESTINATIONHEALTH_COPY[destinationHealthMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DESTINATIONHEALTH_COPY[destinationHealthMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DESTINATIONHEALTH_COPY[destinationHealthMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Known and fresh, or no badge — silence beats a guess.
+            </div>
+            <button
+              data-destination-health-cycle="true"
+              aria-label="Show next destination health state"
+              onClick={state.cycleDestinationHealth}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
