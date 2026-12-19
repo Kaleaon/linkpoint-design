@@ -1298,6 +1298,14 @@ export function useAppState() {
       f.mode === "tiers" ? "paging" : f.mode === "paging" ? "scrim"
       : f.mode === "scrim" ? "stand" : f.mode === "stand" ? "defects" : "tiers" }));
   }, []);
+  // D908: unlock-gate sample (mirror 726).
+  // closed / generation / announce / ratchet / defects.
+  const [unlockGate, setUnlockGate] = useState({ mode: "closed" });
+  const cycleUnlockGate = useCallback(() => {
+    setUnlockGate((f) => ({ mode:
+      f.mode === "closed" ? "generation" : f.mode === "generation" ? "announce"
+      : f.mode === "announce" ? "ratchet" : f.mode === "ratchet" ? "defects" : "closed" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5412,6 +5420,7 @@ export function useAppState() {
       hudStack,
       notecardDraft,
       dmCapScrim,
+      unlockGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5802,6 +5811,7 @@ export function useAppState() {
       cycleHudStack,
       cycleNotecardDraft,
       cycleDmCapScrim,
+      cycleUnlockGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

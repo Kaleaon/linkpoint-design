@@ -13815,3 +13815,68 @@ staged gated, Linux stand-teleport landed —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.148 Biometric fail-closed, size ratchet (D908)
+
+Source: mirror cycle 726 — Android decompose +
+600-line composable ratchet (e4d53fec, PR #1680;
+Windows T1933-T1942 specced, mac staged gated)
+and the biometric audit remainder (fail-open
+fallback, no generation guard, TalkBack
+exactly-once gaps); iOS minimap scrim
+single-alpha (3940ed13) was already taken in
+D906 / C.147 and the Linux notecard draft
+(62d833e9) in D904 / C.146. The readout sits in
+Settings in both renderers, five states,
+cyclable for review. Verification lens applied
+(skill: authentication — check credential state
+on launch, never assume it; user cancel is
+quiet, failure is surfaced; secrets live in the
+keychain, not defaults).
+
+- **Unlock fails closed, and says why.**
+  Unavailable, cancelled or errored biometrics
+  never fill the saved password. A failure
+  notice names what happened and manual entry
+  stays open; a user cancel stays quiet rather
+  than shouting an error they chose.
+
+- **Stale callbacks cannot act.** Each unlock
+  attempt carries a generation; a superseded or
+  late result cannot fill, unlock or announce.
+  Credential state is re-checked on launch —
+  revoked or missing means locked, not assumed
+  still-authorized from a stored flag.
+
+- **One outcome, one announcement.** TalkBack
+  hears each unlock outcome exactly once, and
+  the spoken state matches the visible state.
+  The same honesty rule covers RLVa distance:
+  unknown reads as unknown, never as 0 m.
+
+- **The size ratchet only tightens.** The
+  600-line composable ceiling and its baselines
+  only ever lower. Decomposition preserves
+  behaviour (audited, not assumed); new code
+  lands under the ceiling instead of raising a
+  baseline to go green.
+
+- **Defects, not patterns.** Fail-open password
+  fill, a stale async callback acting, a double
+  announcement, unknown distance shown as zero,
+  and a ratchet baseline raised to pass are
+  defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells fail biometric unlock
+closed with a named notice and manual entry
+open, generation-guard every callback,
+announce each outcome exactly once, show
+unknown RLVa distance as unknown, and only
+ever lower size-ratchet baselines; re-queue
+drift. Status at D908: Android origin/audit,
+Windows specced, mac staged gated, iOS scrim
+and Linux notecard already in D906/D904 —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's
+PC/Android run.

@@ -1795,6 +1795,21 @@ export default function Settings() {
             "An older page dropped while its cursor advances, a mild trim harsher than a moderate one, unbounded companion sets, an opaque-only scrim AA claim, and a silent stand/teleport refusal are defects."],
         };
 
+  // D908 (mirror 726): unlock-gate readout — same copy as vanilla.
+  const unlockGateMode = (state.unlockGate || {}).mode || "closed";
+                const UNLOCKGATE_COPY = {
+          closed: ["BIOMETRIC UNLOCK FAILS CLOSED",
+            "Unavailable, cancelled or errored biometrics never fill the saved password; the notice names what happened and manual entry stays open — cancel stays quiet, failure speaks."],
+          generation: ["STALE CALLBACKS CANNOT UNLOCK",
+            "A generation guard ties each result to its attempt: a superseded or late callback cannot fill, unlock or announce, and credential state is re-checked on launch, not assumed."],
+          announce: ["ONE OUTCOME, ONE ANNOUNCEMENT",
+            "TalkBack hears each unlock outcome exactly once, the spoken state matches the visible state, and an unknown RLVa distance reads as unknown — never as 0 m."],
+          ratchet: ["THE SIZE RATCHET ONLY TIGHTENS",
+            "The 600-line composable ceiling and its baselines only ever lower; decomposition preserves behaviour, and new code lands under the ceiling instead of raising it to pass."],
+          defects: ["UNLOCK GATE · DEFECTS NAMED",
+            "Fail-open password fill, a stale async callback acting, a double announcement, unknown distance shown as zero, and a ratchet baseline raised to go green are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7016,6 +7031,41 @@ export default function Settings() {
               data-dm-cap-scrim-cycle="true"
               aria-label="Show next DM cap and scrim state"
               onClick={state.cycleDmCapScrim}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D908: unlock-gate readout, cyclable states. */}
+          <div
+            data-unlock-gate={unlockGateMode}
+            role="region"
+            aria-label={"Biometric unlock gate states: " + UNLOCKGATE_COPY[unlockGateMode][0] + ". " + UNLOCKGATE_COPY[unlockGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UNLOCKGATE_COPY[unlockGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UNLOCKGATE_COPY[unlockGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Fail closed; speak once; tighten only.
+            </div>
+            <button
+              data-unlock-gate-cycle="true"
+              aria-label="Show next biometric unlock gate state"
+              onClick={state.cycleUnlockGate}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
