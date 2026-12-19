@@ -13736,3 +13736,82 @@ D904: Android origin, Windows specced, Linux policy
 landed, iOS residue owed — adoption is **unverified
 in-app**, and the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+### C.147 Tier DM caps, map-scrim composite, RLVa stand (D906)
+
+Source: mirror cycle 725 — Android tier-aware
+server-DM history caps (9e8b49f7, PR #1727) and
+map label scrim composite AA (28f2ea74; iOS
+3532c88d landed, mac staged gated), Linux RLVa
+stand-teleport policy landed (229d036b); the
+notecard piece of that cycle was already taken
+in D904 / C.146. The readout sits in Settings
+in both renderers, five states, cyclable for
+review. Verification lens applied (skill:
+legibility-contrast-and-spacing — contrast is
+proven where the text renders, 4.5:1 for normal
+text, and text over imagery needs its scrim
+proven on the composite, not assumed).
+
+- **Tier sets the cap, eviction is honest.**
+  Server-DM history is bounded by device tier:
+  retained peers 8 / 24 / 48, messages per peer
+  60 / 200 / 400, total messages 300 / 2,000 /
+  4,000 (constrained / standard / high-end; the
+  total binds first at every tier). Caps are
+  enforced on every page apply and again on
+  tier downgrade, not only at fetch time. An
+  evicted peer loses its pagination cursor,
+  terminal mark and has-more entry with it, so
+  it can reload cleanly later; in-flight page
+  fetches are protected from eviction.
+
+- **The cursor follows what is kept.** Paging
+  older history must never advance the cursor
+  past messages the per-peer cap then drops —
+  the cursor reflects the retained range, not
+  the fetched range, or history becomes
+  unreachable while has-more stays true. Memory
+  trims are monotone in severity: a mild trim
+  never removes more than a moderate one, and
+  companion sets (cursors, terminal marks) are
+  bounded independently of retained history.
+
+- **Map labels are proven on the tile.** Label
+  contrast is measured on the scrim composited
+  over black and white map tiles at the pinned
+  alpha (0.78), ink against opaque and both
+  composites — never on the opaque token alone.
+  White at alpha 0.42 measured 3.04:1 over the
+  tile and fails AA for normal text; the same
+  label at 0.78 clears it. One alpha, single
+  sourced, every label site.
+
+- **Stand and teleport say who decided.** An
+  RLVa forced stand or blocked teleport names
+  the restriction that decided it in the
+  surface where the verb was attempted;
+  lifting the restriction restores the verb.
+  A silent no-op is not an answer.
+
+- **Defects, not patterns.** An older page
+  dropped while its cursor advances, a mild
+  trim harsher than a moderate one, unbounded
+  companion sets, protection rules that differ
+  between cap enforcement and memory trim, an
+  opaque-only scrim AA claim, and a silent
+  stand/teleport refusal are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells cap DM history by tier
+with eviction removing companion state, keep
+the paging cursor on the retained range, prove
+map-label contrast on the scrim-over-tile
+composite at the pinned alpha, and name the
+RLVa restriction behind any forced stand or
+blocked teleport; re-queue drift. Status at
+D906: Android origin, iOS scrim landed, mac
+staged gated, Linux stand-teleport landed —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for Joe's
+PC/Android run.

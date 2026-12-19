@@ -2822,6 +2822,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-notecard-draft-cycle="true" onClick="{{ c.notecardDraft.cycle }}" onKeyDown="{{ c.notecardDraft.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notecard draft state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D906: dm-cap-scrim readout (mirror 725) -->
+                  <sc-if value="{{ c.dmCapScrim }}" hint-placeholder-val="{{ false }}">
+                    <div data-dm-cap-scrim="{{ c.dmCapScrim.mode }}" role="region" aria-label="{{ c.dmCapScrim.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.dmCapScrim.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.dmCapScrim.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.dmCapScrim.note }}</div>
+                      <div data-dm-cap-scrim-cycle="true" onClick="{{ c.dmCapScrim.cycle }}" onKeyDown="{{ c.dmCapScrim.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next DM cap and scrim state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6706,6 +6715,9 @@ class Component extends DCLogic {
     // D904: notecard-draft sample (mirror 724).
     // Modes: draft / bytes / connection / dirty / defects.
     notecardDraft: { mode: "draft" },
+    // D906: dm-cap-scrim sample (mirror 725).
+    // Modes: tiers / paging / scrim / stand / defects.
+    dmCapScrim: { mode: "tiers" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10125,6 +10137,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Cartographic map palette", right: "water from the palette", body: "Map water blends sky2 toward info, chrome and badges inherit the shared tokens, and contrast is proven on the scrim-over-tile composite, not the opaque token.", cartoMap: true },
         { icon: "shield", title: "HUD stack, gates, radar bounds", right: "proven on the composite", body: "HUD contrast is proven on the composited stack with alpha pinned, hidden and touch-locked stay separate RLVa gates, and radar values saturate instead of wrapping.", hudStack: true },
         { icon: "shield", title: "Notecard draft, kept and counted", right: "survives the process", body: "Drafts restore after rotation or process death, the 65,536-byte UTF-8 limit is counted where you type, and Save waits for a live connection re-checked at the tap.", notecardDraft: true },
+        { icon: "shield", title: "DM caps, map scrim, RLVa stand", right: "tiered and proven", body: "Server-DM history is capped by device tier with honest eviction, map labels are proven on the scrim-over-tile composite, and a forced stand or blocked teleport names its restriction.", dmCapScrim: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13250,6 +13263,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Keep the words; say plainly when you cannot.",
           aria: "Notecard draft states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D906 (mirror 725): dm-cap-scrim wiring.
+      dmCapScrim: !c.dmCapScrim ? null : (() => {
+        const mode = (s.dmCapScrim || {}).mode || "tiers";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ dmCapScrim: { mode:
+          mode === "tiers" ? "paging" : mode === "paging" ? "scrim"
+          : mode === "scrim" ? "stand" : mode === "stand" ? "defects" : "tiers" } });
+        const COPY = {
+          tiers: ["TIER SETS THE DM HISTORY CAP",
+            "Server-DM history is capped by device tier \u2014 peers, messages per peer and total messages \u2014 enforced on every page apply and on tier downgrade, with the evicted peer's cursor and marks removed so it can reload cleanly."],
+          paging: ["CURSOR FOLLOWS WHAT IS KEPT",
+            "Paging older history never advances the cursor past messages the cap then drops; the cursor reflects the retained range, and a mild memory trim never removes more than a moderate one."],
+          scrim: ["MAP LABELS PROVEN ON THE TILE",
+            "Map label contrast is proven on the scrim composited over black and white tiles at the pinned 0.78 alpha \u2014 never on the opaque token alone; white at 0.42 measured 3.04:1 and fails."],
+          stand: ["STAND AND TELEPORT SAY WHO DECIDED",
+            "An RLVa forced stand or blocked teleport names the restriction that decided it; lifting the restriction restores the verb, and no silent no-op stands in for an answer."],
+          defects: ["DM CAPS AND SCRIM \u00b7 DEFECTS NAMED",
+            "An older page dropped while its cursor advances, a mild trim harsher than a moderate one, unbounded companion sets, an opaque-only scrim AA claim, and a silent stand/teleport refusal are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Bound the cache; keep the map readable; name the gate.",
+          aria: "DM cap and scrim states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

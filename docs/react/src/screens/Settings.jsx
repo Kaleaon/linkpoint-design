@@ -1780,6 +1780,21 @@ export default function Settings() {
             "A silently truncated restore, an unbounded draft payload, save guards that default to passing, two connection truths, and a byte count that disagrees with the wire body are defects."],
         };
 
+  // D906 (mirror 725): dm-cap-scrim readout — same copy as vanilla.
+  const dmCapScrimMode = (state.dmCapScrim || {}).mode || "tiers";
+                const DMCAPSCRIM_COPY = {
+          tiers: ["TIER SETS THE DM HISTORY CAP",
+            "Server-DM history is capped by device tier — peers, messages per peer and total messages — enforced on every page apply and on tier downgrade, with the evicted peer's cursor and marks removed so it can reload cleanly."],
+          paging: ["CURSOR FOLLOWS WHAT IS KEPT",
+            "Paging older history never advances the cursor past messages the cap then drops; the cursor reflects the retained range, and a mild memory trim never removes more than a moderate one."],
+          scrim: ["MAP LABELS PROVEN ON THE TILE",
+            "Map label contrast is proven on the scrim composited over black and white tiles at the pinned 0.78 alpha — never on the opaque token alone; white at 0.42 measured 3.04:1 and fails."],
+          stand: ["STAND AND TELEPORT SAY WHO DECIDED",
+            "An RLVa forced stand or blocked teleport names the restriction that decided it; lifting the restriction restores the verb, and no silent no-op stands in for an answer."],
+          defects: ["DM CAPS AND SCRIM · DEFECTS NAMED",
+            "An older page dropped while its cursor advances, a mild trim harsher than a moderate one, unbounded companion sets, an opaque-only scrim AA claim, and a silent stand/teleport refusal are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6966,6 +6981,41 @@ export default function Settings() {
               data-notecard-draft-cycle="true"
               aria-label="Show next notecard draft state"
               onClick={state.cycleNotecardDraft}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D906: dm-cap-scrim readout, cyclable states. */}
+          <div
+            data-dm-cap-scrim={dmCapScrimMode}
+            role="region"
+            aria-label={"DM cap and scrim states: " + DMCAPSCRIM_COPY[dmCapScrimMode][0] + ". " + DMCAPSCRIM_COPY[dmCapScrimMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DMCAPSCRIM_COPY[dmCapScrimMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DMCAPSCRIM_COPY[dmCapScrimMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Bound the cache; keep the map readable; name the gate.
+            </div>
+            <button
+              data-dm-cap-scrim-cycle="true"
+              aria-label="Show next DM cap and scrim state"
+              onClick={state.cycleDmCapScrim}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

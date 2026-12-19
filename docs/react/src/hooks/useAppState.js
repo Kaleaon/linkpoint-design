@@ -1290,6 +1290,14 @@ export function useAppState() {
       f.mode === "draft" ? "bytes" : f.mode === "bytes" ? "connection"
       : f.mode === "connection" ? "dirty" : f.mode === "dirty" ? "defects" : "draft" }));
   }, []);
+  // D906: dm-cap-scrim sample (mirror 725).
+  // tiers / paging / scrim / stand / defects.
+  const [dmCapScrim, setDmCapScrim] = useState({ mode: "tiers" });
+  const cycleDmCapScrim = useCallback(() => {
+    setDmCapScrim((f) => ({ mode:
+      f.mode === "tiers" ? "paging" : f.mode === "paging" ? "scrim"
+      : f.mode === "scrim" ? "stand" : f.mode === "stand" ? "defects" : "tiers" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5403,6 +5411,7 @@ export function useAppState() {
       cartoMap,
       hudStack,
       notecardDraft,
+      dmCapScrim,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5792,6 +5801,7 @@ export function useAppState() {
       cycleCartoMap,
       cycleHudStack,
       cycleNotecardDraft,
+      cycleDmCapScrim,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
