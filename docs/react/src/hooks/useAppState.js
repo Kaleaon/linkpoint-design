@@ -1194,6 +1194,14 @@ export function useAppState() {
       f.mode === "badge" ? "freshness" : f.mode === "freshness" ? "spoken"
       : f.mode === "spoken" ? "catalog" : f.mode === "catalog" ? "defects" : "badge" }));
   }, []);
+  // D882: layout parity sample (mirror 712).
+  // spacing / aliases / tristate / biometric / defects.
+  const [layoutHealth, setLayoutHealth] = useState({ mode: "spacing" });
+  const cycleLayoutHealth = useCallback(() => {
+    setLayoutHealth((f) => ({ mode:
+      f.mode === "spacing" ? "aliases" : f.mode === "aliases" ? "tristate"
+      : f.mode === "tristate" ? "biometric" : f.mode === "biometric" ? "defects" : "spacing" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5295,6 +5303,7 @@ export function useAppState() {
       hoverHealth,
       kickedBanner,
       destinationHealth,
+      layoutHealth,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5672,6 +5681,7 @@ export function useAppState() {
       cycleHoverHealth,
       cycleKickedBanner,
       cycleDestinationHealth,
+      cycleLayoutHealth,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -1600,6 +1600,21 @@ export default function Settings() {
             "An Online badge fabricated from water, a blank name or stale data, a Full claim without capacity, colour carrying the state alone, the label announced twice, and a string key out of catalog order in any locale are defects."],
         };
 
+  // D882 (mirror 712): layout parity readout — same copy as vanilla.
+  const layoutHealthMode = (state.layoutHealth || {}).mode || "spacing";
+        const LAYOUTHEALTH_COPY = {
+          spacing: ["SAME PACK, SAME SPACING",
+            "A layout pack measures the same on every shell: the pad and gap tokens a pack name carries here are the ones the app renders, so choosing a pack never quietly re-spaces the screen on one platform."],
+          aliases: ["OLD NAMES LAND ON THE CANONICAL PACK",
+            "A retired pack name resolves to its canonical successor instead of forking a second geometry. Saved choices keep working, and the picker shows the canonical name the alias landed on."],
+          tristate: ["HEALTH VERDICT, KEYED AND RESET",
+            "The destination verdict is tri-state and keyed by handle plus grid, never by name alone. Freshness resets when data is re-fetched or the grid changes, and the boundary counts are proven, not approximated."],
+          biometric: ["BIOMETRIC IS A STORED CHOICE",
+            "Biometric unlock follows the saved preference: it never enables itself, declining it leaves the other unlock path standing, and turning it off takes effect without a restart."],
+          defects: ["LAYOUT PARITY · DEFECTS NAMED",
+            "A pack spacing differently per shell, an alias forking its own geometry, a verdict keyed by name alone or surviving a grid change, and biometric enabling itself against the saved preference are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6367,6 +6382,41 @@ export default function Settings() {
               data-destination-health-cycle="true"
               aria-label="Show next destination health state"
               onClick={state.cycleDestinationHealth}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D882: layout parity readout, cyclable states. */}
+          <div
+            data-layout-health={layoutHealthMode}
+            role="region"
+            aria-label={"Layout parity states: " + LAYOUTHEALTH_COPY[layoutHealthMode][0] + ". " + LAYOUTHEALTH_COPY[layoutHealthMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LAYOUTHEALTH_COPY[layoutHealthMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LAYOUTHEALTH_COPY[layoutHealthMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One pack, one measure — wherever it renders.
+            </div>
+            <button
+              data-layout-health-cycle="true"
+              aria-label="Show next layout parity state"
+              onClick={state.cycleLayoutHealth}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

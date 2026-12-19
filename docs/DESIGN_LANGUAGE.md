@@ -13147,3 +13147,48 @@ Status at D880: Linux landed, Android badge audited with the
 TalkBack exactly-once fix still owed at landing, mac staged
 gated, Windows specced — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.135 Same pack, same measure (D882)
+
+Source: mirror cycle 712 — Android 0b99ce42 landed the
+destination health badge plus LayoutPack spacing/alias parity,
+iOS c4f5c936 landed the tri-state verdict with handle-plus-grid
+keying and freshness reset, Linux 6feee945 landed
+BiometricPreferencePolicy, mac staged gated, Windows
+T1533-T1542 spec. The readout sits in Settings in both
+renderers, five states, cyclable for review. Verification lens
+applied (skill: designing-layouts — spacing is a token system
+applied systematically, not per-screen improvisation).
+
+- **Same pack, same spacing.** The pad and gap tokens a pack
+  name carries in this repo are the ones every shell renders;
+  choosing a pack never quietly re-spaces one platform.
+
+- **Old names land on the canonical pack.** A retired pack
+  name resolves to its canonical successor instead of forking
+  a second geometry; saved choices keep working and the picker
+  shows the canonical name the alias landed on.
+
+- **Health verdict, keyed and reset.** The destination verdict
+  is tri-state, keyed by handle plus grid and never by name
+  alone; freshness resets on re-fetch or grid change, and the
+  boundary counts are proven rather than approximated.
+
+- **Biometric is a stored choice.** Biometric unlock follows
+  the saved preference, never enables itself, declining it
+  leaves the other unlock path standing, and turning it off
+  takes effect without a restart.
+
+- **Defects, not patterns.** A pack spacing differently per
+  shell, an alias forking its own geometry, a verdict keyed by
+  name alone or surviving a grid change, and biometric enabling
+  itself against the saved preference are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells render each pack at the repo spacing tokens, resolve
+retired pack names to the canonical pack, key the health
+verdict by handle plus grid with freshness reset, and honour
+the stored biometric preference; re-queue drift.
+Status at D882: Android and iOS and Linux landed, mac staged
+gated, Windows specced — adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for Joe's PC/Android run.
