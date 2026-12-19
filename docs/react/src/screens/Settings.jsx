@@ -1660,6 +1660,21 @@ export default function Settings() {
             "A fire-and-forget cache switch, entering the world around the coordinator, a fog summary that disagrees with the setting, fog applied twice, and a selected grid shown as effective are defects."],
         };
 
+  // D890 (mirror 716): sealed reasons readout — same copy as vanilla.
+  const sealedReasonsMode = (state.sealedReasons || {}).mode || "sealed";
+        const SEALEDREASONS_COPY = {
+          sealed: ["REASON IS SEALED, WORDS ARE LOCAL",
+            "A failure carries a sealed reason code from the core; the shell renders it in the resident's language with the next action. Raw English detail from below is diagnostic context, never the primary message."],
+          grading: ["GRADING REBUILDS ONLY WHEN DIRTY",
+            "Post-process colour grading keys on its real inputs: an unchanged key reuses the built chain, a changed value marks it dirty and rebuilds once. Negative zero and NaN are normalised before keying, so equal looks never rebuild forever."],
+          ultra: ["ULTRA WAITS ITS TURN",
+            "The heaviest grading tier is deferred until the scene can carry it, and the setting says so plainly while it waits — chosen, pending, then live, never silently dropped or silently applied."],
+          biometric: ["BIOMETRIC SAYS WHAT HAPPENED",
+            "Unlock feedback names the outcome in place — recognised, not recognised, unavailable, cancelled — with the fallback offered at once. A silent failure that just returns to the password field is not feedback."],
+          defects: ["SEALED REASONS · DEFECTS NAMED",
+            "Raw-English detail shown as the primary message, an empty legacy value misclassified as a real choice, -0.0 or NaN used as a grading key, a deferred tier with no pending state, and a biometric failure with no spoken outcome are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6567,6 +6582,41 @@ export default function Settings() {
               data-active-grid-cycle="true"
               aria-label="Show next active grid state"
               onClick={state.cycleActiveGrid}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D890: sealed reasons readout, cyclable states. */}
+          <div
+            data-sealed-reasons={sealedReasonsMode}
+            role="region"
+            aria-label={"Sealed reasons states: " + SEALEDREASONS_COPY[sealedReasonsMode][0] + ". " + SEALEDREASONS_COPY[sealedReasonsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SEALEDREASONS_COPY[sealedReasonsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SEALEDREASONS_COPY[sealedReasonsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One sealed reason — spoken locally, acted on once.
+            </div>
+            <button
+              data-sealed-reasons-cycle="true"
+              aria-label="Show next sealed reasons state"
+              onClick={state.cycleSealedReasons}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

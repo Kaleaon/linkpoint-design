@@ -1226,6 +1226,14 @@ export function useAppState() {
       f.mode === "selected" ? "deferred" : f.mode === "deferred" ? "awaited"
       : f.mode === "awaited" ? "fog" : f.mode === "fog" ? "defects" : "selected" }));
   }, []);
+  // D890: sealed reasons sample (mirror 716).
+  // sealed / grading / ultra / biometric / defects.
+  const [sealedReasons, setSealedReasons] = useState({ mode: "sealed" });
+  const cycleSealedReasons = useCallback(() => {
+    setSealedReasons((f) => ({ mode:
+      f.mode === "sealed" ? "grading" : f.mode === "grading" ? "ultra"
+      : f.mode === "ultra" ? "biometric" : f.mode === "biometric" ? "defects" : "sealed" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5331,6 +5339,7 @@ export function useAppState() {
       badgeVoice,
       onboardingGate,
       activeGrid,
+      sealedReasons,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5712,6 +5721,7 @@ export function useAppState() {
       cycleBadgeVoice,
       cycleOnboardingGate,
       cycleActiveGrid,
+      cycleSealedReasons,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

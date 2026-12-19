@@ -13326,3 +13326,47 @@ Status at D888: Android origin, Linux and iOS landed,
 Windows specced, mac staged gated — adoption is
 **unverified in-app**, and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.139 Sealed reason, local words (D890)
+
+Source: mirror cycle 716 — sealed core reasons with shell-side
+localization (Android #1579), post-process dirty-key with
+deferred ULTRA (Android #1581, Linux 11f12c31 landed, iOS
+staged), biometric unlock feedback (Apple #288, mac staged
+gated). The readout sits in Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill: error-messages — clear,
+actionable, one message not a cascade, machine-readable code
+kept apart from the human words; its compiler-diagnostic
+machinery set aside).
+
+- **Reason sealed, words local.** The core emits a sealed
+  reason code; the shell renders it in the resident's language
+  with the next action. Raw English detail is diagnostic
+  context, never the primary message.
+
+- **Grading rebuilds only when dirty.** The post-process chain
+  keys on its real inputs; an unchanged key reuses the chain,
+  a changed value rebuilds once. -0.0 and NaN are normalised
+  before keying.
+
+- **ULTRA waits visibly.** The heaviest tier may defer until
+  the scene can carry it; chosen, pending and live are named
+  states, never a silent drop or silent apply.
+
+- **Biometric names its outcome.** Recognised, not recognised,
+  unavailable and cancelled are spoken in place with the
+  fallback offered at once.
+
+- **Defects, not patterns.** Raw-English detail as the primary
+  message, an empty legacy value misclassified as a real
+  choice, -0.0/NaN grading keys, a deferred tier with no
+  pending state, and silent biometric failure are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells render sealed reasons locally with raw detail demoted,
+normalise grading keys and show ULTRA pending, and speak
+biometric outcomes with an immediate fallback; re-queue drift.
+Status at D890: Android and Linux landed, iOS and mac staged
+gated — adoption is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's PC/Android run.

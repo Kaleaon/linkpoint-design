@@ -2750,6 +2750,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-active-grid-cycle="true" onClick="{{ c.activeGrid.cycle }}" onKeyDown="{{ c.activeGrid.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next active grid state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D890: sealed reasons readout (mirror 716) -->
+                  <sc-if value="{{ c.sealedReasons }}" hint-placeholder-val="{{ false }}">
+                    <div data-sealed-reasons="{{ c.sealedReasons.mode }}" role="region" aria-label="{{ c.sealedReasons.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.sealedReasons.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sealedReasons.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sealedReasons.note }}</div>
+                      <div data-sealed-reasons-cycle="true" onClick="{{ c.sealedReasons.cycle }}" onKeyDown="{{ c.sealedReasons.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next sealed reasons state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6610,6 +6619,9 @@ class Component extends DCLogic {
     // D888: active grid sample (mirror 715).
     // Modes: selected / deferred / awaited / fog / defects.
     activeGrid: { mode: "selected" },
+    // D890: sealed reasons sample (mirror 716).
+    // Modes: sealed / grading / ultra / biometric / defects.
+    sealedReasons: { mode: "sealed" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10021,6 +10033,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Health badge, heard exactly once", right: "one node, one word", body: "The destination badge speaks as a single accessibility node — localized Online or Offline once, folded into its row where it lives in one, and silent when the verdict is unknown.", badgeVoice: true },
         { icon: "shield", title: "Onboarding gate, first run", right: "gate, not a tour", body: "First run asks only what the first session needs \u2014 progress shown, optional steps skippable, the rest deferred \u2014 and returning residents get re-orientation, not a replay.", onboardingGate: true },
         { icon: "shield", title: "Active grid, cache and fog", right: "selected ≠ effective", body: "Selecting a grid is not switching to it — the coordinator defers while connected, awaits the per-grid cache, and fog defaults on with a stored opt-out.", activeGrid: true },
+        { icon: "shield", title: "Sealed reasons, grading, biometric", right: "code sealed, words local", body: "Failures carry a sealed reason the shell renders in your language; grading rebuilds only when dirty, ULTRA shows its pending state, and biometric unlock names its outcome.", sealedReasons: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12954,6 +12967,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One grid, one cache, one fog \u2014 named, not assumed.",
           aria: "Active grid states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D890 (mirror 716): sealed reasons wiring.
+      sealedReasons: !c.sealedReasons ? null : (() => {
+        const mode = (s.sealedReasons || {}).mode || "sealed";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ sealedReasons: { mode:
+          mode === "sealed" ? "grading" : mode === "grading" ? "ultra"
+          : mode === "ultra" ? "biometric" : mode === "biometric" ? "defects" : "sealed" } });
+        const COPY = {
+          sealed: ["REASON IS SEALED, WORDS ARE LOCAL",
+            "A failure carries a sealed reason code from the core; the shell renders it in the resident's language with the next action. Raw English detail from below is diagnostic context, never the primary message."],
+          grading: ["GRADING REBUILDS ONLY WHEN DIRTY",
+            "Post-process colour grading keys on its real inputs: an unchanged key reuses the built chain, a changed value marks it dirty and rebuilds once. Negative zero and NaN are normalised before keying, so equal looks never rebuild forever."],
+          ultra: ["ULTRA WAITS ITS TURN",
+            "The heaviest grading tier is deferred until the scene can carry it, and the setting says so plainly while it waits \u2014 chosen, pending, then live, never silently dropped or silently applied."],
+          biometric: ["BIOMETRIC SAYS WHAT HAPPENED",
+            "Unlock feedback names the outcome in place \u2014 recognised, not recognised, unavailable, cancelled \u2014 with the fallback offered at once. A silent failure that just returns to the password field is not feedback."],
+          defects: ["SEALED REASONS \u00b7 DEFECTS NAMED",
+            "Raw-English detail shown as the primary message, an empty legacy value misclassified as a real choice, -0.0 or NaN used as a grading key, a deferred tier with no pending state, and a biometric failure with no spoken outcome are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One sealed reason \u2014 spoken locally, acted on once.",
+          aria: "Sealed reasons states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
