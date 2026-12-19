@@ -1210,6 +1210,14 @@ export function useAppState() {
       f.mode === "onenode" ? "folded" : f.mode === "folded" ? "unknown"
       : f.mode === "unknown" ? "order" : f.mode === "order" ? "defects" : "onenode" }));
   }, []);
+  // D886: onboarding gate sample (mirror 714).
+  // gate / orient / defer / returning / defects.
+  const [onboardingGate, setOnboardingGate] = useState({ mode: "gate" });
+  const cycleOnboardingGate = useCallback(() => {
+    setOnboardingGate((f) => ({ mode:
+      f.mode === "gate" ? "orient" : f.mode === "orient" ? "defer"
+      : f.mode === "defer" ? "returning" : f.mode === "returning" ? "defects" : "gate" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5313,6 +5321,7 @@ export function useAppState() {
       destinationHealth,
       layoutHealth,
       badgeVoice,
+      onboardingGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5692,6 +5701,7 @@ export function useAppState() {
       cycleDestinationHealth,
       cycleLayoutHealth,
       cycleBadgeVoice,
+      cycleOnboardingGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

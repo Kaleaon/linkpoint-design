@@ -2732,6 +2732,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-badge-voice-cycle="true" onClick="{{ c.badgeVoice.cycle }}" onKeyDown="{{ c.badgeVoice.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next badge voice state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D886: onboarding gate readout (mirror 714) -->
+                  <sc-if value="{{ c.onboardingGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-onboarding-gate="{{ c.onboardingGate.mode }}" role="region" aria-label="{{ c.onboardingGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.onboardingGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.onboardingGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.onboardingGate.note }}</div>
+                      <div data-onboarding-gate-cycle="true" onClick="{{ c.onboardingGate.cycle }}" onKeyDown="{{ c.onboardingGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next onboarding gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6586,6 +6595,9 @@ class Component extends DCLogic {
     // D884: badge voice sample (mirror 713).
     // Modes: onenode / folded / unknown / order / defects.
     badgeVoice: { mode: "onenode" },
+    // D886: onboarding gate sample (mirror 714).
+    // Modes: gate / orient / defer / returning / defects.
+    onboardingGate: { mode: "gate" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9995,6 +10007,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Destination health badge", right: "known, fresh, once", body: "A destination badge appears only when held map data is known and fresh \u2014 Online or Offline in words, heard exactly once \u2014 and new string keys land in catalog order in every locale.", destinationHealth: true },
         { icon: "shield", title: "Layout pack parity, health lifecycle", right: "same pack, same measure", body: "A layout pack spaces identically on every shell, old pack names land on the canonical pack, the health verdict is keyed by handle plus grid, and biometric follows the saved choice.", layoutHealth: true },
         { icon: "shield", title: "Health badge, heard exactly once", right: "one node, one word", body: "The destination badge speaks as a single accessibility node — localized Online or Offline once, folded into its row where it lives in one, and silent when the verdict is unknown.", badgeVoice: true },
+        { icon: "shield", title: "Onboarding gate, first run", right: "gate, not a tour", body: "First run asks only what the first session needs \u2014 progress shown, optional steps skippable, the rest deferred \u2014 and returning residents get re-orientation, not a replay.", onboardingGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12880,6 +12893,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Heard once, where it sits \u2014 never twice, never not at all.",
           aria: "Badge voice states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D886 (mirror 714): onboarding gate wiring.
+      onboardingGate: !c.onboardingGate ? null : (() => {
+        const mode = (s.onboardingGate || {}).mode || "gate";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ onboardingGate: { mode:
+          mode === "gate" ? "orient" : mode === "orient" ? "defer"
+          : mode === "defer" ? "returning" : mode === "returning" ? "defects" : "gate" } });
+        const COPY = {
+          gate: ["GATE, NOT A TOUR",
+            "First run is a gate, not a feature tour: the few things needed before the world can open, shown with progress, and every optional step skippable — nothing locks a new resident out of reaching the grid."],
+          orient: ["ORIENT, THEN VALUE",
+            "Orient, do not educate: name where they are and the one next action that gets them into the world, then teach each feature in context at the moment it first matters."],
+          defer: ["DEFER THE REST",
+            "Collect only what the first session needs and defer profile, preferences and polish until after first value; sensible defaults carry the rest so setup never front-loads friction."],
+          returning: ["RETURNING, RE-ORIENTED",
+            "Onboarding is not one-time: a resident returning after a gap, or one who skipped it, gets brief re-orientation in place — never the full first-run gate replayed at them."],
+          defects: ["ONBOARDING GATE \u00b7 DEFECTS NAMED",
+            "A tour before any context, data collected before value, an unskippable optional step, a gate that replays for returning residents, and an empty first screen with no first action are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "To the world first \u2014 everything else can wait its turn.",
+          aria: "Onboarding gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

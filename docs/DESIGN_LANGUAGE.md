@@ -13235,3 +13235,49 @@ Status at D884: Android and iOS and Linux landed, mac staged
 gated, Windows specced — adoption is **unverified in-app**
 (TalkBack/VoiceOver device checks still owed), and the live
 HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.137 A gate, not a tour (D886)
+
+Source: mirror cycle 714 — the Apple burst carried the
+onboarding gate as origin, Android specced its replica
+(gate replica 18/18, landing still owed there), mac staged
+MacOnboardingGate714 gated (36 checks, replica 21/21), and
+Windows queued the burst remainder as intake. The readout
+sits in Settings in both renderers, five states, cyclable
+for review. Verification lens applied (skill:
+onboarding-design — get to value fast, orient rather than
+educate, defer collection, re-orient returning users).
+The same cycle's object-mute actions and landmark-favorites
+unbound-mutation rule are not in this readout; they stay
+queued as their own intake items.
+
+- **Gate, not a tour.** First run asks only what the first
+  session needs before the world can open, progress is
+  shown, and every optional step is skippable.
+
+- **Orient, then value.** Name where the resident is and
+  the one next action into the world; teach each feature
+  in context when it first matters, not up front.
+
+- **Defer the rest.** Profile, preferences and polish wait
+  until after first value; sensible defaults carry the
+  rest so setup never front-loads friction.
+
+- **Returning, re-oriented.** A resident back after a gap,
+  or one who skipped first run, gets brief re-orientation
+  in place — never the full gate replayed.
+
+- **Defects, not patterns.** A tour before context, data
+  collected before value, an unskippable optional step, a
+  replayed gate, and an empty first screen with no first
+  action are defects.
+
+App follow-up recorded for the mirror loop: verify shipped
+shells gate first run to the essentials with progress and
+skippable optionals, defer the rest past first value, and
+re-orient returning residents without replaying the gate;
+re-queue drift.
+Status at D886: Apple origin, Android specced, mac staged
+gated, Windows remainder queued — adoption is
+**unverified in-app**, and the live HUD/AO session remains
+queued for Joe's PC/Android run.

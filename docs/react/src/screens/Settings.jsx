@@ -1630,6 +1630,21 @@ export default function Settings() {
             "The word announced twice, the dot as its own stop, a proven verdict missing from its row's label, an unknown state announcing a placeholder, and an echo after the row are defects."],
         };
 
+  // D886 (mirror 714): onboarding gate readout — same copy as vanilla.
+  const onboardingGateMode = (state.onboardingGate || {}).mode || "gate";
+        const ONBOARDINGGATE_COPY = {
+          gate: ["GATE, NOT A TOUR",
+            "First run is a gate, not a feature tour: the few things needed before the world can open, shown with progress, and every optional step skippable — nothing locks a new resident out of reaching the grid."],
+          orient: ["ORIENT, THEN VALUE",
+            "Orient, do not educate: name where they are and the one next action that gets them into the world, then teach each feature in context at the moment it first matters."],
+          defer: ["DEFER THE REST",
+            "Collect only what the first session needs and defer profile, preferences and polish until after first value; sensible defaults carry the rest so setup never front-loads friction."],
+          returning: ["RETURNING, RE-ORIENTED",
+            "Onboarding is not one-time: a resident returning after a gap, or one who skipped it, gets brief re-orientation in place — never the full first-run gate replayed at them."],
+          defects: ["ONBOARDING GATE · DEFECTS NAMED",
+            "A tour before any context, data collected before value, an unskippable optional step, a gate that replays for returning residents, and an empty first screen with no first action are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6467,6 +6482,41 @@ export default function Settings() {
               data-badge-voice-cycle="true"
               aria-label="Show next badge voice state"
               onClick={state.cycleBadgeVoice}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D886: onboarding gate readout, cyclable states. */}
+          <div
+            data-onboarding-gate={onboardingGateMode}
+            role="region"
+            aria-label={"Onboarding gate states: " + ONBOARDINGGATE_COPY[onboardingGateMode][0] + ". " + ONBOARDINGGATE_COPY[onboardingGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ONBOARDINGGATE_COPY[onboardingGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ONBOARDINGGATE_COPY[onboardingGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              To the world first — everything else can wait its turn.
+            </div>
+            <button
+              data-onboarding-gate-cycle="true"
+              aria-label="Show next onboarding gate state"
+              onClick={state.cycleOnboardingGate}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
