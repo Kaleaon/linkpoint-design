@@ -1154,6 +1154,14 @@ export function useAppState() {
       f.mode === "identity" ? "polite" : f.mode === "polite" ? "blocked"
       : f.mode === "blocked" ? "hover" : f.mode === "hover" ? "defects" : "identity" }));
   }, []);
+  // D872: in-thread strip sample (mirror 707).
+  // strip / lone / escape / pencil / defects.
+  const [inThreadStrip, setInThreadStrip] = useState({ mode: "strip" });
+  const cycleInThreadStrip = useCallback(() => {
+    setInThreadStrip((f) => ({ mode:
+      f.mode === "strip" ? "lone" : f.mode === "lone" ? "escape"
+      : f.mode === "escape" ? "pencil" : f.mode === "pencil" ? "defects" : "strip" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5250,6 +5258,7 @@ export function useAppState() {
       stateSemantics,
       rlvaGate,
       threadAnnouncer,
+      inThreadStrip,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5622,6 +5631,7 @@ export function useAppState() {
       cycleStateSemantics,
       cycleRlvaGate,
       cycleThreadAnnouncer,
+      cycleInThreadStrip,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

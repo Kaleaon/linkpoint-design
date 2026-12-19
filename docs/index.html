@@ -2669,6 +2669,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-thread-announcer-cycle="true" onClick="{{ c.threadAnnouncer.cycle }}" onKeyDown="{{ c.threadAnnouncer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next thread announcer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D872: in-thread strip readout (mirror 707) -->
+                  <sc-if value="{{ c.inThreadStrip }}" hint-placeholder-val="{{ false }}">
+                    <div data-in-thread-strip="{{ c.inThreadStrip.mode }}" role="region" aria-label="{{ c.inThreadStrip.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.inThreadStrip.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.inThreadStrip.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.inThreadStrip.note }}</div>
+                      <div data-in-thread-strip-cycle="true" onClick="{{ c.inThreadStrip.cycle }}" onKeyDown="{{ c.inThreadStrip.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next in-thread strip state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6502,6 +6511,9 @@ class Component extends DCLogic {
     // D870: thread-announcer sample (mirror 706).
     // Modes: identity / polite / blocked / hover / defects.
     threadAnnouncer: { mode: "identity" },
+    // D872: in-thread strip sample (mirror 707).
+    // Modes: strip / lone / escape / pencil / defects.
+    inThreadStrip: { mode: "strip" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -9904,6 +9916,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Toggle state, spoken plainly", right: "selected says so aloud", body: "Toggles and selections carry their state in semantics, each conversation announces for itself, and sharing asks before it sends \u2014 optional identity is never silently dropped.", stateSemantics: true },
         { icon: "shield", title: "RLVa gate, checked live", right: "a block explains itself", body: "Restrictions are projected live into chat and world drop hosts, confirm re-checks at the moment of the act, and a disabled store allows all \u2014 said aloud, never guessed.", rlvaGate: true },
         { icon: "shield", title: "Announcements know their thread", right: "polite, never borrowed", body: "The IM announcer speaks only for its own conversation, routine updates wait their turn, and a blocked share explains itself in place \u2014 the hover reticle is seen, never announced.", threadAnnouncer: true },
+        { icon: "shield", title: "In-thread strip, always reachable", right: "selected is open", body: "The IM/conference chips stay inside the thread, conferences first, and hide when only one conversation is open \u2014 Escape in commerce answers with its reason, and Pencil double-tap does what was chosen.", inThreadStrip: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -12621,6 +12634,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Bound to its thread, polite by default \u2014 and a block answers where it happened.",
           aria: "Thread announcer states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D872 (mirror 707): in-thread strip wiring.
+      inThreadStrip: !c.inThreadStrip ? null : (() => {
+        const mode = (s.inThreadStrip || {}).mode || "strip";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ inThreadStrip: { mode:
+          mode === "strip" ? "lone" : mode === "lone" ? "escape"
+          : mode === "escape" ? "pencil" : mode === "pencil" ? "defects" : "strip" } });
+        const COPY = {
+          strip: ["THE STRIP STAYS IN THE THREAD",
+            "Inside an open conversation the switcher chips stay visible \u2014 a chips look never hides in-thread navigation. Conferences come first, then one-to-one threads, and the selected chip is always the open thread, highlighted so current state reads at a glance."],
+          lone: ["ONE THREAD NEEDS NO STRIP",
+            "With a single conversation open the strip hides entirely rather than showing a lone chip. A blank title still gets a readable fallback label, and a thread's kind comes from its typed identity \u2014 never guessed from a bare UUID."],
+          escape: ["ESCAPE ANSWERS, NEVER VANISHES",
+            "In commerce confirms Escape is answered in the open: if dismissal is blocked, the reason shows before anything closes. The biometric window cannot be dismissed while its auth callback is transmitting, and the Escape control is a real focusable button \u2014 never a hidden 0\u00d70 target."],
+          pencil: ["DOUBLE-TAP DOES WHAT WAS CHOSEN",
+            "Pencil double-tap follows the person's stored preference \u2014 switch tool, switch to eraser, or do nothing \u2014 and the setting names the current choice plainly, so the gesture never surprises."],
+          defects: ["IN-THREAD STRIP \u00b7 DEFECTS NAMED",
+            "Chips styling that hides in-thread navigation, a lone chip shown for one thread, a blank-title label, kind aliased from a bare UUID, Escape swallowed before blocked feedback, a biometric window dismissible mid-transmission, and a hidden 0\u00d70 Escape button are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Selected is the open thread \u2014 and one thread, no strip at all.",
+          aria: "In-thread strip states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

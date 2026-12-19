@@ -1525,6 +1525,21 @@ export default function Settings() {
             "A nil-identity announcer, a silent confirm block, assertive routine messages, focus stolen by an update, and a hover reticle exposed to semantics are defects."],
         };
 
+  // D872 (mirror 707): in-thread strip readout — same copy as vanilla.
+  const inThreadStripMode = (state.inThreadStrip || {}).mode || "strip";
+        const INTHREADSTRIP_COPY = {
+          strip: ["THE STRIP STAYS IN THE THREAD",
+            "Inside an open conversation the switcher chips stay visible — a chips look never hides in-thread navigation. Conferences come first, then one-to-one threads, and the selected chip is always the open thread, highlighted so current state reads at a glance."],
+          lone: ["ONE THREAD NEEDS NO STRIP",
+            "With a single conversation open the strip hides entirely rather than showing a lone chip. A blank title still gets a readable fallback label, and a thread's kind comes from its typed identity — never guessed from a bare UUID."],
+          escape: ["ESCAPE ANSWERS, NEVER VANISHES",
+            "In commerce confirms Escape is answered in the open: if dismissal is blocked, the reason shows before anything closes. The biometric window cannot be dismissed while its auth callback is transmitting, and the Escape control is a real focusable button — never a hidden 0×0 target."],
+          pencil: ["DOUBLE-TAP DOES WHAT WAS CHOSEN",
+            "Pencil double-tap follows the person's stored preference — switch tool, switch to eraser, or do nothing — and the setting names the current choice plainly, so the gesture never surprises."],
+          defects: ["IN-THREAD STRIP · DEFECTS NAMED",
+            "Chips styling that hides in-thread navigation, a lone chip shown for one thread, a blank-title label, kind aliased from a bare UUID, Escape swallowed before blocked feedback, a biometric window dismissible mid-transmission, and a hidden 0×0 Escape button are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -6117,6 +6132,41 @@ export default function Settings() {
               data-thread-announcer-cycle="true"
               onClick={state.cycleThreadAnnouncer}
               aria-label="Show next thread announcer state"
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D872: in-thread strip readout, cyclable states. */}
+          <div
+            data-in-thread-strip={inThreadStripMode}
+            role="region"
+            aria-label={"In-thread strip states: " + INTHREADSTRIP_COPY[inThreadStripMode][0] + ". " + INTHREADSTRIP_COPY[inThreadStripMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {INTHREADSTRIP_COPY[inThreadStripMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {INTHREADSTRIP_COPY[inThreadStripMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Selected is the open thread — and one thread, no strip at all.
+            </div>
+            <button
+              data-in-thread-strip-cycle="true"
+              onClick={state.cycleInThreadStrip}
+              aria-label="Show next in-thread strip state"
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -12910,3 +12910,54 @@ overlays out of semantics; re-queue drift. Status at D870: iOS and
 Linux landed, mac staged gated, Android verified-already and
 Windows specced — adoption is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.130 The strip stays in the thread (D872)
+
+Source: mirror cycle 707 — Android in-thread IM/conference switcher
+strip landed b7d4350c (closing c703), mirrored as Linux d22657f6,
+mac staged gated, Windows T1383-T1392 spec, iOS already had the
+strip and landed Pencil double-tap 57a2b7db; commerce Escape host
+Apple 0eed4124. The readout sits in Settings in both renderers,
+five states, cyclable for review. Verification lens applied
+(skill: hig-components-controls — current state must read at a
+glance, the active segment highlighted, standard controls over
+custom ones that break assistive features).
+
+- **Chips never hide the way out.** Inside an open conversation
+  the switcher strip stays visible whatever look is applied —
+  styling the chips must not remove in-thread navigation.
+  Conferences come first, then one-to-one threads, and the
+  selected chip is always the open thread, highlighted so the
+  current state is plain.
+
+- **One thread needs no strip.** A single open conversation hides
+  the strip rather than showing a lone chip. A blank title still
+  gets a readable fallback label, and a thread's kind comes from
+  its typed identity, never aliased from a bare UUID.
+
+- **Escape answers in the open.** In commerce confirms, Escape
+  is answered before anything closes: a blocked dismissal shows
+  its reason first. The biometric window cannot be dismissed
+  while its auth callback is transmitting, and the Escape control
+  is a real focusable button, never a hidden 0×0 target.
+
+- **Double-tap does what was chosen.** Pencil double-tap follows
+  the stored preference — switch tool, switch to eraser, or do
+  nothing — and the setting names the current choice plainly.
+
+- **Defects, not patterns.** Chips styling that hides in-thread
+  navigation, a lone chip for one thread, a blank-title label,
+  kind aliased from a bare UUID, Escape swallowed before blocked
+  feedback, a biometric window dismissible mid-transmission, and
+  a hidden 0×0 Escape button are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells
+keep the strip visible in-thread with conferences first and
+selected = open, hide it for a lone thread with fallback labels
+and typed kind, answer commerce Escape with blocked feedback
+before closing (biometric window held mid-transmission, no hidden
+Escape target), and honour the Pencil double-tap preference;
+re-queue drift. Status at D872: Android and Linux landed, iOS
+already had the strip, mac staged gated, Windows specced —
+adoption is **unverified in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.
