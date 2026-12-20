@@ -1458,6 +1458,14 @@ export function useAppState() {
       f.mode === "queue" ? "tls" : f.mode === "tls" ? "budget"
       : f.mode === "budget" ? "retry" : f.mode === "retry" ? "defects" : "queue" }));
   }, []);
+  // D949: touch-distance sample (mirror 747).
+  // known / zero / unknown / scope / defects.
+  const [touchDistance, setTouchDistance] = useState({ mode: "known" });
+  const cycleTouchDistance = useCallback(() => {
+    setTouchDistance((f) => ({ mode:
+      f.mode === "known" ? "zero" : f.mode === "zero" ? "unknown"
+      : f.mode === "unknown" ? "scope" : f.mode === "scope" ? "defects" : "known" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5592,6 +5600,7 @@ export function useAppState() {
       cueEpoch,
       queuedChat,
       httpDeadline,
+      touchDistance,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6002,6 +6011,7 @@ export function useAppState() {
       cycleCueEpoch,
       cycleQueuedChat,
       cycleHttpDeadline,
+      cycleTouchDistance,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

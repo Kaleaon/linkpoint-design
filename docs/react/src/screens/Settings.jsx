@@ -2095,6 +2095,21 @@ export default function Settings() {
             "Starting the clock only when the socket opens, treating queue wait as free, building TLS lazily inside the first secure request, each nested step resetting the deadline, and silently extending or retrying an expired attempt are defects."],
         };
 
+  // D949 (mirror 747): touch-distance readout — same copy as vanilla.
+  const touchDistanceMode = (state.touchDistance || {}).mode || "known";
+  const TOUCHDISTANCE_COPY = {
+          known: ["SHOW THE LIMIT ONLY WHEN IT IS KNOWN",
+            "A blocked-touch notice names the RLVa distance only when that limit is a known, finite, non-negative number, so the figure a person reads is a measured restriction and not a placeholder dressed as one."],
+          zero: ["ZERO IS A REAL LIMIT",
+            "A genuine limit of zero still renders as 0. It is a known answer with its own meaning, never folded into the unknown case just because it looks like an empty value."],
+          unknown: ["UNKNOWN GETS NO INVENTED NUMBER",
+            "When the limit is missing, not a number, infinite or negative, the notice says touch is blocked without naming a distance at all; unknown is never coerced to 0 to fill the sentence."],
+          scope: ["THE SAME RULE IN EVERY LANGUAGE",
+            "The distance-free wording ships in all 11 locales alongside the numbered one, and the unknown-is-not-zero rule governs every numeric-limit notice, not only this touch surface; omitting the figure changes the wording, never the restriction itself."],
+          defects: ["TOUCH DISTANCE · DEFECTS NAMED",
+            "Coercing an unknown limit to 0, hiding a genuine zero, printing a missing, infinite or negative distance, letting the distance-free wording imply touch is allowed, and translating only the numbered variant are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8033,6 +8048,41 @@ export default function Settings() {
               data-http-deadline-cycle="true"
               aria-label="Show next HTTP deadline state"
               onClick={state.cycleHttpDeadline}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D949: touch-distance readout, cyclable states. */}
+          <div
+            data-touch-distance={touchDistanceMode}
+            role="region"
+            aria-label={"Touch distance states: " + TOUCHDISTANCE_COPY[touchDistanceMode][0] + ". " + TOUCHDISTANCE_COPY[touchDistanceMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TOUCHDISTANCE_COPY[touchDistanceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TOUCHDISTANCE_COPY[touchDistanceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Unknown is not zero, and it is not permission either.
+            </div>
+            <button
+              data-touch-distance-cycle="true"
+              aria-label="Show next touch distance state"
+              onClick={state.cycleTouchDistance}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

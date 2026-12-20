@@ -15623,3 +15623,75 @@ mac staged — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+
+
+### C.168 Touch distance (D949)
+
+Source: mirror cycle 747 — Android
+unknown RLVa touch distance distinct
+from zero landed 4e9eea69 (65a426f4
+stress-worker bounds and dce03e55
+determinism hardening alongside), Apple
+s1512/s1513 keyword router and settings
+UI with Android verified already richer,
+iOS SharedMediaTouchNoticePolicy staged,
+Windows T2483-T2492 spec, mac staged.
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: permissions — what the interface
+shows and what the system enforces are
+separate layers; hiding a figure must
+never read as lifting the restriction,
+and its commerce role machinery is set
+aside).
+
+- **Show The Limit Only When It Is Known** A blocked-touch notice names the RLVa
+distance only when that limit is a
+known, finite, non-negative number, so
+the figure a person reads is a measured
+restriction and not a placeholder
+dressed as one.
+
+- **Zero Is A Real Limit** A genuine limit of zero still renders as
+0. It is a known answer with its own
+meaning, never folded into the unknown
+case just because it looks like an empty
+value.
+
+- **Unknown Gets No Invented Number** When the limit is missing, not a number,
+infinite or negative, the notice says
+touch is blocked without naming a
+distance at all; unknown is never
+coerced to 0 to fill the sentence.
+
+- **The Same Rule In Every Language** The distance-free wording ships in all
+11 locales alongside the numbered one,
+and the unknown-is-not-zero rule governs
+every numeric-limit notice, not only
+this touch surface; omitting the figure
+changes the wording, never the
+restriction itself.
+
+- **Touch Distance — Defects Named** Coercing an unknown limit to 0, hiding a
+genuine zero, printing a missing,
+infinite or negative distance, letting
+the distance-free wording imply touch is
+allowed, and translating only the
+numbered variant are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells show a touch
+distance only for a known finite non-
+negative limit, render a genuine zero as
+0, use distance-free wording for
+missing, non-numeric, infinite or
+negative limits in every locale, and
+never let that wording imply touch is
+allowed; re-queue drift. Status at D949:
+Android landed, iOS and mac staged,
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.
