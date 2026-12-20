@@ -1474,6 +1474,14 @@ export function useAppState() {
       f.mode === "highlight" ? "badge" : f.mode === "badge" ? "clear"
       : f.mode === "clear" ? "scope" : f.mode === "scope" ? "defects" : "highlight" }));
   }, []);
+  // D953: nearby-name-identity sample (mirror 749).
+  // identity / blank / link / mention / defects.
+  const [nearbyNameIdentity, setNearbyNameIdentity] = useState({ mode: "identity" });
+  const cycleNearbyNameIdentity = useCallback(() => {
+    setNearbyNameIdentity((f) => ({ mode:
+      f.mode === "identity" ? "blank" : f.mode === "blank" ? "link"
+      : f.mode === "link" ? "mention" : f.mode === "mention" ? "defects" : "identity" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5610,6 +5618,7 @@ export function useAppState() {
       httpDeadline,
       touchDistance,
       keywordHighlight,
+      nearbyNameIdentity,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6022,6 +6031,7 @@ export function useAppState() {
       cycleHttpDeadline,
       cycleTouchDistance,
       cycleKeywordHighlight,
+      cycleNearbyNameIdentity,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

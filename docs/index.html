@@ -3029,6 +3029,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-keyword-highlight-cycle="true" onClick="{{ c.keywordHighlight.cycle }}" onKeyDown="{{ c.keywordHighlight.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next keyword highlight state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D953: nearby-name-identity readout (mirror 749) -->
+                  <sc-if value="{{ c.nearbyNameIdentity }}" hint-placeholder-val="{{ false }}">
+                    <div data-nearby-name-identity="{{ c.nearbyNameIdentity.mode }}" role="region" aria-label="{{ c.nearbyNameIdentity.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.nearbyNameIdentity.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.nearbyNameIdentity.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.nearbyNameIdentity.note }}</div>
+                      <div data-nearby-name-identity-cycle="true" onClick="{{ c.nearbyNameIdentity.cycle }}" onKeyDown="{{ c.nearbyNameIdentity.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next nearby name identity state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6982,6 +6991,9 @@ class Component extends DCLogic {
     // D951: keyword-highlight sample (mirror 748).
     // Modes: highlight / badge / clear / scope / defects.
     keywordHighlight: { mode: "highlight" },
+    // D953: nearby-name-identity sample (mirror 749).
+    // Modes: identity / blank / link / mention / defects.
+    nearbyNameIdentity: { mode: "identity" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10424,6 +10436,7 @@ class Component extends DCLogic {
         { icon: "clock", title: "HTTP deadline", right: "queueing counts, TLS ready", body: "A request deadline covers its time waiting in the IO queue as well as on the wire, secure setup is built before it is needed, and an expired attempt is never quietly extended.", httpDeadline: true },
         { icon: "hand", title: "Touch distance", right: "unknown is not zero", body: "A blocked-touch notice names its distance only when the limit is known; a genuine zero still shows, and an unknown limit gets wording with no invented number.", touchDistance: true },
         { icon: "highlighter", title: "Keyword highlight", right: "marked in line, badged unseen", body: "A keyword match in local chat is marked in the line itself and badged while unseen; seeing it clears the count, never the mark.", keywordHighlight: true },
+        { icon: "eye-off", title: "Nearby name identity", right: "self by id, no fallback link", body: "Under @shownames, your own echo and objects stay named by identity, blank names fall back first, and hidden residents get no link or mention candidates.", nearbyNameIdentity: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14101,6 +14114,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Seen clears the count; the mark stays findable.",
           aria: "Keyword highlight states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D953 (mirror 749): nearby-name-identity wiring.
+      nearbyNameIdentity: !c.nearbyNameIdentity ? null : (() => {
+        const mode = (s.nearbyNameIdentity || {}).mode || "identity";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ nearbyNameIdentity: { mode:
+          mode === "identity" ? "blank" : mode === "blank" ? "link"
+          : mode === "link" ? "mention" : mode === "mention" ? "defects" : "identity" } });
+        const COPY = {
+          identity: ["SELF IS WHO SENT IT, NOT WHICH WAY IT TRAVELLED",
+            "Exemption follows identity: an incoming echo whose sender id is yours stays named, object senders stay named, and other residents collapse to the localized fallback while @shownames hides names; an alias cannot bypass the gate, and the announcer and accessible controls read the same decision."],
+          blank: ["A BLANK NAME FALLS BACK FIRST",
+            "A blank, missing or whitespace-only name uses the localized fallback before any exemption is considered, even for yourself or an object, so no empty header appears and no name is invented to fill it."],
+          link: ["NO FALLBACK-NAMED LINK",
+            "While names are hidden, another resident gets no inline-link attribution at all, so there is no clickable fallback name, tooltip or context menu to leak or misattribute the sender; the message body is untouched."],
+          mention: ["MENTION COMPLETION GOES QUIET",
+            "While names are hidden, mention completion returns no candidates on any surface; the mask is display-only, so transcript, ids and bodies stay as stored and lifting @shownames restores names on the next render."],
+          defects: ["NEARBY NAME IDENTITY \u00b7 DEFECTS NAMED",
+            "Exempting by outgoing direction so your own echo is masked, letting an alias bypass the gate, showing a blank self or object header, offering a fallback-named link or tooltip, suggesting mention candidates while hidden, rewriting the transcript, and letting the nearby rule change IM, group or conference names are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Hidden names stay hidden; identity decides the exceptions.",
+          aria: "Nearby name identity states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

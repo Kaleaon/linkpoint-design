@@ -15757,3 +15757,85 @@ spec-only, iOS and mac staged — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's PC/Android
 run.
+
+
+
+### C.170 Nearby name identity (D953)
+
+Source: mirror cycle 749 — Android
+230e827f hides nearby-chat sender names
+under @shownames with self and objects
+exempt, an alias unable to bypass, and a
+localized fallback, IM/group/conference
+unchanged and the transcript untouched;
+mac staged MacNearbyChatName749 as the
+identity form (replica 60/60, gated),
+Windows searchable Preferences specced
+alongside. The readout sits in Settings
+in both renderers, five states, cyclable
+for review. Verification lens applied
+(skill: privacy-by-design — show the
+least identity the gate allows, never
+rewrite the stored record to hide a
+name; its GDPR/CCPA machinery set
+aside). This refines C.151/C.152: the
+exemption is decided by who sent it,
+not by which way the message travelled.
+
+- **Self Is Who Sent It** Exemption follows identity: an incoming
+echo whose sender id is yours stays
+named, object senders stay named, and
+other residents collapse to the
+localized fallback while @shownames
+hides names; an alias cannot bypass
+the gate, and the announcer and
+accessible controls read the same
+decision.
+
+- **A Blank Name Falls Back First** A blank, missing or whitespace-only
+name uses the localized fallback before
+any exemption is considered, even for
+yourself or an object, so no empty
+header appears and no name is invented
+to fill it.
+
+- **No Fallback-Named Link** While names are hidden, another
+resident gets no inline-link
+attribution at all, so there is no
+clickable fallback name, tooltip or
+context menu to leak or misattribute
+the sender; the message body is
+untouched.
+
+- **Mention Completion Goes Quiet** While names are hidden, mention
+completion returns no candidates on
+any surface; the mask is display-only,
+so transcript, ids and bodies stay as
+stored and lifting @shownames restores
+names on the next render.
+
+- **Nearby Name Identity — Defects Named** Exempting by outgoing direction so
+your own echo is masked, letting an
+alias bypass the gate, showing a blank
+self or object header, offering a
+fallback-named link or tooltip,
+suggesting mention candidates while
+hidden, rewriting the transcript, and
+letting the nearby rule change IM,
+group or conference names are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells exempt self
+by sender id (incoming echo included)
+and objects, fall back first on blank
+names, offer no fallback-named link,
+tooltip or mention candidates while
+hidden, keep announcer and accessible
+controls on the same decision, and
+leave transcript and IM/group/
+conference names untouched; re-queue
+drift. Status at D953: Android origin,
+mac staged gated, Windows spec-only —
+adoption is **unverified in-app**, and
+the live HUD/AO session remains queued
+for Joe's PC/Android run.

@@ -2125,6 +2125,21 @@ export default function Settings() {
             "Marking by colour alone, a badge number that disagrees with the marked lines, counting one match twice on reload, your own words triggering the badge, rewriting the message text to show the mark, and clearing the in-line mark when the badge clears are defects."],
         };
 
+  // D953 (mirror 749): nearby-name-identity readout — same copy as vanilla.
+  const nearbyNameIdentityMode = (state.nearbyNameIdentity || {}).mode || "identity";
+        const NEARBYNAMEIDENTITY_COPY = {
+          identity: ["SELF IS WHO SENT IT, NOT WHICH WAY IT TRAVELLED",
+            "Exemption follows identity: an incoming echo whose sender id is yours stays named, object senders stay named, and other residents collapse to the localized fallback while @shownames hides names; an alias cannot bypass the gate, and the announcer and accessible controls read the same decision."],
+          blank: ["A BLANK NAME FALLS BACK FIRST",
+            "A blank, missing or whitespace-only name uses the localized fallback before any exemption is considered, even for yourself or an object, so no empty header appears and no name is invented to fill it."],
+          link: ["NO FALLBACK-NAMED LINK",
+            "While names are hidden, another resident gets no inline-link attribution at all, so there is no clickable fallback name, tooltip or context menu to leak or misattribute the sender; the message body is untouched."],
+          mention: ["MENTION COMPLETION GOES QUIET",
+            "While names are hidden, mention completion returns no candidates on any surface; the mask is display-only, so transcript, ids and bodies stay as stored and lifting @shownames restores names on the next render."],
+          defects: ["NEARBY NAME IDENTITY \u00b7 DEFECTS NAMED",
+            "Exempting by outgoing direction so your own echo is masked, letting an alias bypass the gate, showing a blank self or object header, offering a fallback-named link or tooltip, suggesting mention candidates while hidden, rewriting the transcript, and letting the nearby rule change IM, group or conference names are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8133,6 +8148,41 @@ export default function Settings() {
               data-keyword-highlight-cycle="true"
               aria-label="Show next keyword highlight state"
               onClick={state.cycleKeywordHighlight}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D953: nearby-name-identity readout, cyclable states. */}
+          <div
+            data-nearby-name-identity={nearbyNameIdentityMode}
+            role="region"
+            aria-label={"Nearby name identity states: " + NEARBYNAMEIDENTITY_COPY[nearbyNameIdentityMode][0] + ". " + NEARBYNAMEIDENTITY_COPY[nearbyNameIdentityMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NEARBYNAMEIDENTITY_COPY[nearbyNameIdentityMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NEARBYNAMEIDENTITY_COPY[nearbyNameIdentityMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Hidden names stay hidden; identity decides the exceptions.
+            </div>
+            <button
+              data-nearby-name-identity-cycle="true"
+              aria-label="Show next nearby name identity state"
+              onClick={state.cycleNearbyNameIdentity}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
