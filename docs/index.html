@@ -2948,6 +2948,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-persisted-crumbs-cycle="true" onClick="{{ c.persistedCrumbs.cycle }}" onKeyDown="{{ c.persistedCrumbs.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next persisted breadcrumbs state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D934: ui-sound-effects readout (mirror 740) -->
+                  <sc-if value="{{ c.uiSoundFx }}" hint-placeholder-val="{{ false }}">
+                    <div data-ui-sound-fx="{{ c.uiSoundFx.mode }}" role="region" aria-label="{{ c.uiSoundFx.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.uiSoundFx.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uiSoundFx.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uiSoundFx.note }}</div>
+                      <div data-ui-sound-fx-cycle="true" onClick="{{ c.uiSoundFx.cycle }}" onKeyDown="{{ c.uiSoundFx.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next UI-sound effects state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6874,6 +6883,9 @@ class Component extends DCLogic {
     // D932: persisted-breadcrumbs sample (mirror 739).
     // Modes: persisted / provider / snapshot / fingerprint / defects.
     persistedCrumbs: { mode: "persisted" },
+    // D934: ui-sound-effects sample (mirror 740).
+    // Modes: effects / synth / gate / pool / defects.
+    uiSoundFx: { mode: "effects" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10307,6 +10319,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Storage contributors, reclaim priority", right: "registered, ordered, counted once", body: "Stores outside the managed buckets register with a reclaim priority, surrender regenerable bytes before user history, and report their bytes beside — never inside — the bucket total.", storageContributor: true },
         { icon: "shield", title: "Compiled material store", right: "lazy, atomic, least-recently-used", body: "The filamat store creates its directory only on first write, stores whole-or-absent through a temporary rename, evicts least-recently-used under its tier cap, and prunes stale markers and leftovers first.", filamatStore: true },
         { icon: "shield", title: "Persisted breadcrumbs", right: "survives, attached once, grouped", body: "Breadcrumbs and session context are written through as they happen so a native crash leaves a readable trail, the host provider attaches once, an absent host snapshot is marked absent, and one fault keeps one fingerprint.", persistedCrumbs: true },
+        { icon: "volume-2", title: "UI-sound effects", right: "eleven cues, gated, pooled", body: "Eleven synthesised interface effects, each event its own cue, cached whole, repeats dropped by a cooldown gate, and playback through a bounded player pool that stops in the background.", uiSoundFx: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13768,6 +13781,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Structured fields, one provider, honest absence.",
           aria: "Persisted breadcrumbs states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D934 (mirror 740): ui-sound-effects wiring.
+      uiSoundFx: !c.uiSoundFx ? null : (() => {
+        const mode = (s.uiSoundFx || {}).mode || "effects";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ uiSoundFx: { mode:
+          mode === "effects" ? "synth" : mode === "synth" ? "gate"
+          : mode === "gate" ? "pool" : mode === "pool" ? "defects" : "effects" } });
+        const COPY = {
+          effects: ["ELEVEN EFFECTS, EACH ITS OWN CUE",
+            "Eleven interface effects cover the shell's own moments, and each visible event gets its own cue at its own moment — no filler sound that no action made, no one merged cue standing in for several actions, and no cue reused for a different meaning elsewhere."],
+          synth: ["SYNTHESISED ONCE, CACHED WHOLE",
+            "Each effect is synthesised once into the cache store and then played from there, whole or not at all: a half-written entry is never loadable, the top of the cue stays soft rather than shrill, and a cache miss regenerates the same cue instead of substituting a different one."],
+          gate: ["A COOLDOWN GATE, NOT A MACHINE GUN",
+            "A per-effect cooldown gate drops repeats that arrive faster than a person could mean them, so a burst of identical events sounds once and settles. The gate never swallows a different effect, and the user's own volume and mute settings still govern every cue that passes."],
+          pool: ["A BOUNDED PLAYER POOL",
+            "Playback runs through a bounded player pool: overlapping cues reuse a fixed set of players instead of spawning unbounded voices, a finished player returns to the pool, and leaving the foreground stops what is playing rather than letting interface cues trail into another app."],
+          defects: ["UI-SOUND EFFECTS · DEFECTS NAMED",
+            "A filler cue with no event behind it, one cue reused for two meanings, a half-written cache entry that loads, repeats machine-gunning past the cooldown, unbounded players stacking up, a cue ignoring mute, and interface sound trailing after the app leaves the foreground are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Own cue, cached whole, gated repeats.",
+          aria: "UI-sound effects states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

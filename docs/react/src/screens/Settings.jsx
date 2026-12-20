@@ -1990,6 +1990,21 @@ export default function Settings() {
             "Breadcrumbs kept only in memory, a provider attached twice doubling the trail, an absent host snapshot shown as a blank, two different crashes sharing one fingerprint, one crash splitting across fingerprints per launch, and personal content in a breadcrumb are defects."],
         };
 
+  // D934 (mirror 740): ui-sound-effects readout — same copy as vanilla.
+  const uiSoundFxMode = (state.uiSoundFx || {}).mode || "effects";
+                        const UISOUNDFX_COPY = {
+          effects: ["ELEVEN EFFECTS, EACH ITS OWN CUE",
+            "Eleven interface effects cover the shell's own moments, and each visible event gets its own cue at its own moment — no filler sound that no action made, no one merged cue standing in for several actions, and no cue reused for a different meaning elsewhere."],
+          synth: ["SYNTHESISED ONCE, CACHED WHOLE",
+            "Each effect is synthesised once into the cache store and then played from there, whole or not at all: a half-written entry is never loadable, the top of the cue stays soft rather than shrill, and a cache miss regenerates the same cue instead of substituting a different one."],
+          gate: ["A COOLDOWN GATE, NOT A MACHINE GUN",
+            "A per-effect cooldown gate drops repeats that arrive faster than a person could mean them, so a burst of identical events sounds once and settles. The gate never swallows a different effect, and the user's own volume and mute settings still govern every cue that passes."],
+          pool: ["A BOUNDED PLAYER POOL",
+            "Playback runs through a bounded player pool: overlapping cues reuse a fixed set of players instead of spawning unbounded voices, a finished player returns to the pool, and leaving the foreground stops what is playing rather than letting interface cues trail into another app."],
+          defects: ["UI-SOUND EFFECTS · DEFECTS NAMED",
+            "A filler cue with no event behind it, one cue reused for two meanings, a half-written cache entry that loads, repeats machine-gunning past the cooldown, unbounded players stacking up, a cue ignoring mute, and interface sound trailing after the app leaves the foreground are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7683,6 +7698,41 @@ export default function Settings() {
               data-persisted-crumbs-cycle="true"
               aria-label="Show next persisted breadcrumbs state"
               onClick={state.cyclePersistedCrumbs}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D934: ui-sound-effects readout, cyclable states. */}
+          <div
+            data-ui-sound-fx={uiSoundFxMode}
+            role="region"
+            aria-label={"UI-sound effects states: " + UISOUNDFX_COPY[uiSoundFxMode][0] + ". " + UISOUNDFX_COPY[uiSoundFxMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UISOUNDFX_COPY[uiSoundFxMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UISOUNDFX_COPY[uiSoundFxMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Own cue, cached whole, gated repeats.
+            </div>
+            <button
+              data-ui-sound-fx-cycle="true"
+              aria-label="Show next UI-sound effects state"
+              onClick={state.cycleUiSoundFx}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

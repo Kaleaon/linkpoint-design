@@ -1402,6 +1402,14 @@ export function useAppState() {
       f.mode === "persisted" ? "provider" : f.mode === "provider" ? "snapshot"
       : f.mode === "snapshot" ? "fingerprint" : f.mode === "fingerprint" ? "defects" : "persisted" }));
   }, []);
+  // D934: ui-sound-effects sample (mirror 740).
+  // effects / synth / gate / pool / defects.
+  const [uiSoundFx, setUiSoundFx] = useState({ mode: "effects" });
+  const cycleUiSoundFx = useCallback(() => {
+    setUiSoundFx((f) => ({ mode:
+      f.mode === "effects" ? "synth" : f.mode === "synth" ? "gate"
+      : f.mode === "gate" ? "pool" : f.mode === "pool" ? "defects" : "effects" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5529,6 +5537,7 @@ export function useAppState() {
       storageContributor,
       filamatStore,
       persistedCrumbs,
+      uiSoundFx,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5932,6 +5941,7 @@ export function useAppState() {
       cycleStorageContributor,
       cycleFilamatStore,
       cyclePersistedCrumbs,
+      cycleUiSoundFx,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

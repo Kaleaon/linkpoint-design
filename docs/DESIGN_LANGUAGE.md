@@ -14881,3 +14881,106 @@ adoption is **unverified in-app**,
 and the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.161 UI-sound effects, synthesiser, gate, pool (D934)
+
+Source: mirror cycle 740 —
+UI-sound effects (11 effects,
+synthesiser + cooldown gate,
+cache store; Android
+LocalUiSounds heritage, Apple
+s1499/s1500 013d2b48; iOS
+player-pool host wiring 0e5d1b39
+landed, Linux host store
+5c179c70 landed, Windows spec
+T2303-T2312
+UNVERIFIED-ON-WINDOWS, mac
+staged, Android verified-already).
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. Verification
+lens applied (skill: design-sound
+— every visible event gets its
+own sound at its own moment, no
+filler, no shared recording
+between cues, top of the mix kept
+soft; its film-foley and library
+machinery set aside, these are
+synthesised interface cues).
+
+- **Eleven effects, each its own
+  cue.** The eleven interface
+  effects cover the shell's own
+  moments, and each visible event
+  gets its own cue at its own
+  moment — no filler sound that no
+  action made, no one merged cue
+  standing in for several actions,
+  and no cue reused for a
+  different meaning elsewhere.
+
+- **Synthesised once, cached
+  whole.** Each effect is
+  synthesised once into the cache
+  store and then played from
+  there, whole or not at all: a
+  half-written entry is never
+  loadable, the top of the cue
+  stays soft rather than shrill,
+  and a cache miss regenerates the
+  same cue instead of substituting
+  a different one.
+
+- **A cooldown gate, not a machine
+  gun.** A per-effect cooldown gate
+  drops repeats that arrive faster
+  than a person could mean them,
+  so a burst of identical events
+  sounds once and settles. The
+  gate never swallows a different
+  effect, and the user's own
+  volume and mute settings still
+  govern every cue that passes.
+
+- **A bounded player pool.**
+  Playback runs through a bounded
+  player pool: overlapping cues
+  reuse a fixed set of players
+  instead of spawning unbounded
+  voices, a finished player
+  returns to the pool, and leaving
+  the foreground stops what is
+  playing rather than letting
+  interface cues trail into
+  another app.
+
+- **Defects, not patterns.** A
+  filler cue with no event behind
+  it, one cue reused for two
+  meanings, a half-written cache
+  entry that loads, repeats
+  machine-gunning past the
+  cooldown, unbounded players
+  stacking up, a cue ignoring
+  mute, and interface sound
+  trailing after the app leaves
+  the foreground are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+keep eleven effects each with its
+own cue, synthesise once and cache
+whole, drop repeats at the
+cooldown gate without swallowing
+different effects or ignoring
+mute, and play through a bounded
+pool that stops in the
+background; re-queue drift.
+Status at D934: iOS player-pool
+host wiring and Linux host store
+landed, Android verified-already,
+Windows spec-only, mac staged —
+adoption is **unverified in-app**,
+and the live HUD/AO session
+remains queued for Joe's
+PC/Android run.
