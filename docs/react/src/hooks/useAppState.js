@@ -1346,6 +1346,14 @@ export function useAppState() {
       f.mode === "bounds" ? "reclaim" : f.mode === "reclaim" ? "biometric"
       : f.mode === "biometric" ? "links" : f.mode === "links" ? "defects" : "bounds" }));
   }, []);
+  // D920: diagnostic-gate sample (mirror 733).
+  // gate / regate / isolation / live / defects.
+  const [diagGate, setDiagGate] = useState({ mode: "gate" });
+  const cycleDiagGate = useCallback(() => {
+    setDiagGate((f) => ({ mode:
+      f.mode === "gate" ? "regate" : f.mode === "regate" ? "isolation"
+      : f.mode === "isolation" ? "live" : f.mode === "live" ? "defects" : "gate" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5466,6 +5474,7 @@ export function useAppState() {
       nameLocGate,
       senderMask,
       storeBounds,
+      diagGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5862,6 +5871,7 @@ export function useAppState() {
       cycleNameLocGate,
       cycleSenderMask,
       cycleStoreBounds,
+      cycleDiagGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

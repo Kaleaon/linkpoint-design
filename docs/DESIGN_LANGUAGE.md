@@ -14216,3 +14216,78 @@ staged gated — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.154 Diagnostic gate, isolated failures (D920)
+
+Source: mirror cycle 733 — @showloc=n
+diagnostics/help telemetry (Apple
+12730988; Linux d0fb22d3 landed, mac
+staged gated, Windows T2123-T2132
+specced), Android failure-isolation /
+authoritative-action / CONSERVE /
+plurals / single-toggle contracts
+(31b2cb6e, spec-only), bounded Outfit
+Lookbook store (iOS 9b4b46b0 landed).
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: privacy-by-design — collect
+only what is necessary, purpose
+limitation, safe logging; its GDPR
+machinery set aside).
+
+- **Blank stays blank.** With
+  @showloc=n, diagnostics and help
+  telemetry leave the location empty
+  rather than filling it in. A locked
+  real name shows an explicit localized
+  hidden marker, and coordinates are
+  never included at all.
+
+- **Re-gated at click time.** The gate
+  is checked again when the action is
+  taken, not only when the screen was
+  drawn, so a lock applied in between
+  still holds. The user-sent bug report
+  is the one named exemption; no other
+  surface inherits it.
+
+- **Failure stays in its emission.** A
+  telemetry emission that fails is
+  isolated to itself: the collector
+  keeps running and later emissions
+  still go out.
+
+- **Live state, cheap tier.** Actions
+  read current state when they run,
+  counts take plural form from the live
+  number, one toggle owns each setting,
+  the lowest CONSERVE tier forces the
+  cheap path, and the Lookbook store
+  stays bounded.
+
+- **Defects, not patterns.** Filling a
+  blank location in, leaking
+  coordinates, gating only at draw
+  time, spreading the bug-report
+  exemption, a collector dying on one
+  bad emission, acting on stale
+  captured state, and an unbounded
+  Lookbook are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep
+diagnostics/help blank under @showloc=n
+with coordinates excluded and the
+hidden marker localized, re-gate at
+click time with only the bug report
+exempt, isolate per-emission failure,
+read live state with plural and
+single-toggle discipline, force the
+cheap path at CONSERVE, and keep the
+Lookbook bounded; re-queue drift.
+Status at D920: iOS/Linux landed,
+Android/Windows spec-only, mac staged
+gated — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

@@ -1885,6 +1885,21 @@ export default function Settings() {
             "An unbounded app-private store, a ceiling nobody can read, reclaiming a partial or the newest line, a silent biometric failure, and hardcoded link copy are defects."],
         };
 
+  // D920 (mirror 733): diagnostic-gate readout — same copy as vanilla.
+  const diagGateMode = (state.diagGate || {}).mode || "gate";
+                        const DIAGGATE_COPY = {
+          gate: ["HIDDEN LOCATION STAYS OUT OF DIAGNOSTICS",
+            "With @showloc=n, diagnostics and help telemetry leave the location blank rather than filling it in — a locked real name shows an explicit localized hidden marker, and coordinates are never included at all."],
+          regate: ["THE GATE IS CHECKED AT CLICK TIME",
+            "The location gate is re-checked when the action is taken, not when the screen was drawn, so a lock applied in between still holds — the user-sent bug report is the one named exemption, and no other surface inherits it."],
+          isolation: ["ONE BAD EMISSION DOES NOT KILL THE COLLECTOR",
+            "A telemetry emission that fails is isolated to itself — the collector keeps running, later emissions still go out, and the failure never takes the screen or the session down with it."],
+          live: ["ACTIONS READ LIVE STATE, TIERS STAY CHEAP",
+            "An action reads the current state when it runs instead of a captured copy, counts take their plural form from the live number, one toggle owns each setting, the lowest CONSERVE tier forces the cheap path, and the Lookbook store stays bounded."],
+          defects: ["DIAGNOSTIC GATE · DEFECTS NAMED",
+            "Filling a blank location in, leaking coordinates, gating only at draw time, letting the bug-report exemption spread, a collector dying on one bad emission, acting on stale captured state, and an unbounded Lookbook are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7316,6 +7331,41 @@ export default function Settings() {
               data-store-bounds-cycle="true"
               aria-label="Show next bounded store and biometric failure state"
               onClick={state.cycleStoreBounds}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D920: diagnostic-gate readout, cyclable states. */}
+          <div
+            data-diag-gate={diagGateMode}
+            role="region"
+            aria-label={"Diagnostic gate and failure isolation states: " + DIAGGATE_COPY[diagGateMode][0] + ". " + DIAGGATE_COPY[diagGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DIAGGATE_COPY[diagGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DIAGGATE_COPY[diagGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Blank stays blank; re-gated at click; failure isolated.
+            </div>
+            <button
+              data-diag-gate-cycle="true"
+              aria-label="Show next diagnostic gate and failure isolation state"
+              onClick={state.cycleDiagGate}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
