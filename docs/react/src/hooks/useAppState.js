@@ -1466,6 +1466,14 @@ export function useAppState() {
       f.mode === "known" ? "zero" : f.mode === "zero" ? "unknown"
       : f.mode === "unknown" ? "scope" : f.mode === "scope" ? "defects" : "known" }));
   }, []);
+  // D951: keyword-highlight sample (mirror 748).
+  // highlight / badge / clear / scope / defects.
+  const [keywordHighlight, setKeywordHighlight] = useState({ mode: "highlight" });
+  const cycleKeywordHighlight = useCallback(() => {
+    setKeywordHighlight((f) => ({ mode:
+      f.mode === "highlight" ? "badge" : f.mode === "badge" ? "clear"
+      : f.mode === "clear" ? "scope" : f.mode === "scope" ? "defects" : "highlight" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5601,6 +5609,7 @@ export function useAppState() {
       queuedChat,
       httpDeadline,
       touchDistance,
+      keywordHighlight,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6012,6 +6021,7 @@ export function useAppState() {
       cycleQueuedChat,
       cycleHttpDeadline,
       cycleTouchDistance,
+      cycleKeywordHighlight,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3020,6 +3020,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-touch-distance-cycle="true" onClick="{{ c.touchDistance.cycle }}" onKeyDown="{{ c.touchDistance.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next touch distance state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D951: keyword-highlight readout (mirror 748) -->
+                  <sc-if value="{{ c.keywordHighlight }}" hint-placeholder-val="{{ false }}">
+                    <div data-keyword-highlight="{{ c.keywordHighlight.mode }}" role="region" aria-label="{{ c.keywordHighlight.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.keywordHighlight.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.keywordHighlight.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.keywordHighlight.note }}</div>
+                      <div data-keyword-highlight-cycle="true" onClick="{{ c.keywordHighlight.cycle }}" onKeyDown="{{ c.keywordHighlight.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next keyword highlight state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6970,6 +6979,9 @@ class Component extends DCLogic {
     // D949: touch-distance sample (mirror 747).
     // Modes: known / zero / unknown / scope / defects.
     touchDistance: { mode: "known" },
+    // D951: keyword-highlight sample (mirror 748).
+    // Modes: highlight / badge / clear / scope / defects.
+    keywordHighlight: { mode: "highlight" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10411,6 +10423,7 @@ class Component extends DCLogic {
         { icon: "message-square", title: "Queued chat and alert cues", right: "held, ordered, own cues", body: "Only the session that queued a chat entry may remove it, unknown scope waits instead of discarding, the queue flushes only while connected, and alerts and keyword hits each sound like themselves.", queuedChat: true },
         { icon: "clock", title: "HTTP deadline", right: "queueing counts, TLS ready", body: "A request deadline covers its time waiting in the IO queue as well as on the wire, secure setup is built before it is needed, and an expired attempt is never quietly extended.", httpDeadline: true },
         { icon: "hand", title: "Touch distance", right: "unknown is not zero", body: "A blocked-touch notice names its distance only when the limit is known; a genuine zero still shows, and an unknown limit gets wording with no invented number.", touchDistance: true },
+        { icon: "highlighter", title: "Keyword highlight", right: "marked in line, badged unseen", body: "A keyword match in local chat is marked in the line itself and badged while unseen; seeing it clears the count, never the mark.", keywordHighlight: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14064,6 +14077,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Unknown is not zero, and it is not permission either.",
           aria: "Touch distance states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D951 (mirror 748): keyword-highlight wiring.
+      keywordHighlight: !c.keywordHighlight ? null : (() => {
+        const mode = (s.keywordHighlight || {}).mode || "highlight";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ keywordHighlight: { mode:
+          mode === "highlight" ? "badge" : mode === "badge" ? "clear"
+          : mode === "clear" ? "scope" : mode === "scope" ? "defects" : "highlight" } });
+        const COPY = {
+          highlight: ["THE MATCH STANDS OUT IN THE LINE",
+            "A keyword match in local chat is marked where it sits in the message, with weight and a ground shift together, so it reads at a glance in any palette and never by colour alone; the words themselves are left exactly as sent."],
+          badge: ["THE BADGE COUNTS WHAT IS UNSEEN",
+            "While local chat is off screen, its badge counts the keyword matches not yet seen, and that number agrees with the marked lines waiting in the transcript; re-rendering or reloading history never counts the same match twice."],
+          clear: ["SEEING IT CLEARS THE BADGE, NOT THE MARK",
+            "Opening local chat and seeing the matched lines clears the badge, but the in-line mark stays in the transcript so the match can still be found when scrolling back."],
+          scope: ["LOCAL CHAT, OTHER PEOPLE'S WORDS",
+            "The highlight and badge belong to incoming local-chat lines: your own messages never trigger them, and a match in another surface is handled by that surface's own cue, not double-counted here."],
+          defects: ["KEYWORD HIGHLIGHT · DEFECTS NAMED",
+            "Marking by colour alone, a badge number that disagrees with the marked lines, counting one match twice on reload, your own words triggering the badge, rewriting the message text to show the mark, and clearing the in-line mark when the badge clears are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Seen clears the count; the mark stays findable.",
+          aria: "Keyword highlight states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

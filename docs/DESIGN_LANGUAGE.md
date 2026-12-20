@@ -15695,3 +15695,65 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+
+
+### C.169 Keyword highlight (D951)
+
+Source: mirror cycle 748 — Apple s1514/s1515
+local-chat keyword highlight and badge
+landed as the origin, Windows T2503-T2512
+spec, Linux RLVa touch-distance landed
+850bd871 alongside, mac and iOS staged. The
+readout sits in Settings in both renderers,
+five states, cyclable for review.
+Verification lens applied (skill:
+refactoring-ui — hierarchy through weight
+and ground together, never colour alone; its
+Tailwind machinery set aside).
+
+- **The Match Stands Out In The Line** A keyword match in local chat is marked
+where it sits in the message, with weight
+and a ground shift together, so it reads at
+a glance in any palette and never by colour
+alone; the words themselves are left exactly
+as sent.
+
+- **The Badge Counts What Is Unseen** While local chat is off screen, its badge
+counts the keyword matches not yet seen, and
+that number agrees with the marked lines
+waiting in the transcript; re-rendering or
+reloading history never counts the same
+match twice.
+
+- **Seeing It Clears The Badge, Not The Mark** Opening local chat and seeing the matched
+lines clears the badge, but the in-line mark
+stays in the transcript so the match can
+still be found when scrolling back.
+
+- **Local Chat, Other People's Words** The highlight and badge belong to incoming
+local-chat lines: your own messages never
+trigger them, and a match in another surface
+is handled by that surface's own cue, not
+double-counted here.
+
+- **Keyword Highlight — Defects Named** Marking by colour alone, a badge number that
+disagrees with the marked lines, counting
+one match twice on reload, your own words
+triggering the badge, rewriting the message
+text to show the mark, and clearing the in-
+line mark when the badge clears are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells mark a local-chat
+keyword match in the line with weight and
+ground together, badge unseen matches with a
+count that agrees with the marked lines and
+never double-counts on reload, clear the
+badge on seeing while keeping the mark, and
+never trigger on your own words; re-queue
+drift. Status at D951: Apple landed, Windows
+spec-only, iOS and mac staged — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's PC/Android
+run.

@@ -2110,6 +2110,21 @@ export default function Settings() {
             "Coercing an unknown limit to 0, hiding a genuine zero, printing a missing, infinite or negative distance, letting the distance-free wording imply touch is allowed, and translating only the numbered variant are defects."],
         };
 
+  // D951 (mirror 748): keyword-highlight readout — same copy as vanilla.
+  const keywordHighlightMode = (state.keywordHighlight || {}).mode || "highlight";
+  const KEYWORDHIGHLIGHT_COPY = {
+          highlight: ["THE MATCH STANDS OUT IN THE LINE",
+            "A keyword match in local chat is marked where it sits in the message, with weight and a ground shift together, so it reads at a glance in any palette and never by colour alone; the words themselves are left exactly as sent."],
+          badge: ["THE BADGE COUNTS WHAT IS UNSEEN",
+            "While local chat is off screen, its badge counts the keyword matches not yet seen, and that number agrees with the marked lines waiting in the transcript; re-rendering or reloading history never counts the same match twice."],
+          clear: ["SEEING IT CLEARS THE BADGE, NOT THE MARK",
+            "Opening local chat and seeing the matched lines clears the badge, but the in-line mark stays in the transcript so the match can still be found when scrolling back."],
+          scope: ["LOCAL CHAT, OTHER PEOPLE'S WORDS",
+            "The highlight and badge belong to incoming local-chat lines: your own messages never trigger them, and a match in another surface is handled by that surface's own cue, not double-counted here."],
+          defects: ["KEYWORD HIGHLIGHT · DEFECTS NAMED",
+            "Marking by colour alone, a badge number that disagrees with the marked lines, counting one match twice on reload, your own words triggering the badge, rewriting the message text to show the mark, and clearing the in-line mark when the badge clears are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8083,6 +8098,41 @@ export default function Settings() {
               data-touch-distance-cycle="true"
               aria-label="Show next touch distance state"
               onClick={state.cycleTouchDistance}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D951: keyword-highlight readout, cyclable states. */}
+          <div
+            data-keyword-highlight={keywordHighlightMode}
+            role="region"
+            aria-label={"Keyword highlight states: " + KEYWORDHIGHLIGHT_COPY[keywordHighlightMode][0] + ". " + KEYWORDHIGHLIGHT_COPY[keywordHighlightMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {KEYWORDHIGHLIGHT_COPY[keywordHighlightMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {KEYWORDHIGHLIGHT_COPY[keywordHighlightMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Seen clears the count; the mark stays findable.
+            </div>
+            <button
+              data-keyword-highlight-cycle="true"
+              aria-label="Show next keyword highlight state"
+              onClick={state.cycleKeywordHighlight}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
