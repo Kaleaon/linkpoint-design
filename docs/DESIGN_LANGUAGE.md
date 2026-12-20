@@ -14581,3 +14581,90 @@ landed UNVERIFIED-ON-APPLE —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.158 Storage contributors, reclaim priority (D928)
+
+Source: mirror cycle 737 —
+contributor registration specced
+from Apple range 66234efd..8941dc71
+(s1495, f81cedb6; Windows spec
+T2243-T2252, UNVERIFIED-ON-WINDOWS),
+Android origin 5726655a
+(ExternalStorageContributor in
+DiskByteCache.kt, verified-already
+at 7d639daf). The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+crash-instrumentation — bounded,
+named context; nothing unbounded
+or unaccounted attached; its SDK
+machinery set aside).
+
+- **Registered stores answer to
+  the cap.** Every store holding
+  bytes outside the managed buckets
+  registers as a contributor with a
+  name and a reclaim priority. No
+  cache, lookbook or log grows
+  outside the storage cap merely
+  because another subsystem owns it.
+
+- **Priority names what goes
+  first.** The order is explicit:
+  compiled materials (filamat,
+  priority 2), then the lookbook
+  (3), then bug reports (4), then
+  chat logs (5). Regenerable bytes
+  are surrendered before anything
+  the user wrote or captured; a
+  shell adding a contributor picks
+  its place in that order by the
+  same test — how cheaply the bytes
+  come back.
+
+- **Contributors reclaim before
+  buckets.** When space must come
+  back, registered contributors
+  reclaim in priority order ahead
+  of the managed buckets, and each
+  reports what it actually freed.
+  The cap never assumes a reclaim
+  request was honoured in full.
+
+- **Bytes sit beside the bucket
+  total.** Contributor bytes are
+  reported beside the managed-
+  bucket total, never inside it.
+  The storage readout shows both
+  figures plainly, so no byte is
+  counted twice and the total the
+  user sees is the total on disk.
+
+- **Defects, not patterns.** An
+  unregistered store escaping the
+  cap, reclaim reaching user
+  history before regenerable
+  material, contributor bytes
+  folded into the bucket total,
+  and a freed figure nobody
+  measured are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+register every external store with
+a named reclaim priority in the
+filamat/lookbook/bug-report/
+chat-log order, reclaim
+contributors ahead of managed
+buckets with measured freed bytes,
+and report contributor bytes
+beside — never inside — the bucket
+total; re-queue drift. Status at
+D928: Android origin verified-
+already, Apple landed
+UNVERIFIED-ON-APPLE, Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

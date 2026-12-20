@@ -2921,6 +2921,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-tier-link-cycle="true" onClick="{{ c.tierLink.cycle }}" onKeyDown="{{ c.tierLink.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next tier propagation, link verification and bounded store state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D928: storage-contributor readout (mirror 737) -->
+                  <sc-if value="{{ c.storageContributor }}" hint-placeholder-val="{{ false }}">
+                    <div data-storage-contributor="{{ c.storageContributor.mode }}" role="region" aria-label="{{ c.storageContributor.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.storageContributor.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.storageContributor.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.storageContributor.note }}</div>
+                      <div data-storage-contributor-cycle="true" onClick="{{ c.storageContributor.cycle }}" onKeyDown="{{ c.storageContributor.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next storage contributor and reclaim priority state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6838,6 +6847,9 @@ class Component extends DCLogic {
     // D926: tier/link/bounded-store sample (mirror 736).
     // Modes: tierorder / userset / deeplink / bounded / defects.
     tierLink: { mode: "tierorder" },
+    // D928: storage-contributor sample (mirror 737).
+    // Modes: register / priorities / reclaim / accounting / defects.
+    storageContributor: { mode: "register" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10268,6 +10280,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Biometric reasons, plurals, sheet width", right: "categorized, counted, window-sized", body: "Biometric failures name their reason in localized copy with the fallback counted as cancelling, count-bearing strings carry plural forms in every locale, and bottom sheets size to their window rather than the device.", bioPlural: true },
         { icon: "shield", title: "Region handoff, sound cache, receive banner", right: "reversed, atomic, explained", body: "Crossing back during a region handoff starts instead of reading as a duplicate, UI-sound cache prune and publish share one lock, and a blocked-receive lock explains itself with global and per-partner banners.", handoffBanner: true },
         { icon: "shield", title: "Tier propagation, link verification, bounded stores", right: "ordered, per-shell, capped", body: "On a device-tier change the unset-key values land before any async side effect, a value the user set is never re-tiered, link verification is each shell's own mechanism, and tier caps reach every bounded store.", tierLink: true },
+        { icon: "shield", title: "Storage contributors, reclaim priority", right: "registered, ordered, counted once", body: "Stores outside the managed buckets register with a reclaim priority, surrender regenerable bytes before user history, and report their bytes beside — never inside — the bucket total.", storageContributor: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13657,6 +13670,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Values first; user choice kept; proof per shell.",
           aria: "Tier propagation, link verification and bounded store states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D928 (mirror 737): storage-contributor wiring.
+      storageContributor: !c.storageContributor ? null : (() => {
+        const mode = (s.storageContributor || {}).mode || "register";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ storageContributor: { mode:
+          mode === "register" ? "priorities" : mode === "priorities" ? "reclaim"
+          : mode === "reclaim" ? "accounting" : mode === "accounting" ? "defects" : "register" } });
+        const COPY = {
+          register: ["REGISTERED STORES ANSWER TO THE CAP",
+            "Every store that holds bytes outside the managed buckets registers as a contributor with a name and a reclaim priority, so no cache, lookbook or log grows outside the storage cap simply because another subsystem owns it."],
+          priorities: ["PRIORITY NAMES WHAT GOES FIRST",
+            "Reclaim priority is explicit and ordered — compiled materials first, then the lookbook, then bug reports, then chat logs — so regenerable bytes are surrendered before anything the user wrote or captured."],
+          reclaim: ["CONTRIBUTORS RECLAIM BEFORE BUCKETS",
+            "When space must come back, registered contributors reclaim in priority order ahead of the managed buckets, and each contributor reports what it actually freed rather than the cap assuming the request was honoured."],
+          accounting: ["BYTES SIT BESIDE THE BUCKET TOTAL",
+            "Contributor bytes are reported beside the managed-bucket total, never inside it: the storage readout shows both figures plainly, so the same bytes are never counted twice and the total the user sees is the total on disk."],
+          defects: ["STORAGE CONTRIBUTORS · DEFECTS NAMED",
+            "An unregistered store escaping the cap, reclaim that reaches user history before regenerable material, contributor bytes folded into the bucket total, and a freed figure nobody measured are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Named, ordered, counted once.",
+          aria: "Storage contributor and reclaim priority states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

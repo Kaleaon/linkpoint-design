@@ -1378,6 +1378,14 @@ export function useAppState() {
       f.mode === "tierorder" ? "userset" : f.mode === "userset" ? "deeplink"
       : f.mode === "deeplink" ? "bounded" : f.mode === "bounded" ? "defects" : "tierorder" }));
   }, []);
+  // D928: storage-contributor sample (mirror 737).
+  // register / priorities / reclaim / accounting / defects.
+  const [storageContributor, setStorageContributor] = useState({ mode: "register" });
+  const cycleStorageContributor = useCallback(() => {
+    setStorageContributor((f) => ({ mode:
+      f.mode === "register" ? "priorities" : f.mode === "priorities" ? "reclaim"
+      : f.mode === "reclaim" ? "accounting" : f.mode === "accounting" ? "defects" : "register" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5502,6 +5510,7 @@ export function useAppState() {
       bioPlural,
       handoffBanner,
       tierLink,
+      storageContributor,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5902,6 +5911,7 @@ export function useAppState() {
       cycleBioPlural,
       cycleHandoffBanner,
       cycleTierLink,
+      cycleStorageContributor,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

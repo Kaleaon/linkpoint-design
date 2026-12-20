@@ -1945,6 +1945,21 @@ export default function Settings() {
             "Async side effects ahead of tier propagation, a tier overwriting a user-set value, a copied link-verification entry on a shell that cannot honour it, claiming a domain with no verification or fallback, and a bounded store the tier never reaches are defects."],
         };
 
+  // D928 (mirror 737): storage-contributor readout — same copy as vanilla.
+  const storageContributorMode = (state.storageContributor || {}).mode || "register";
+                        const STORAGECONTRIBUTOR_COPY = {
+          register: ["REGISTERED STORES ANSWER TO THE CAP",
+            "Every store that holds bytes outside the managed buckets registers as a contributor with a name and a reclaim priority, so no cache, lookbook or log grows outside the storage cap simply because another subsystem owns it."],
+          priorities: ["PRIORITY NAMES WHAT GOES FIRST",
+            "Reclaim priority is explicit and ordered — compiled materials first, then the lookbook, then bug reports, then chat logs — so regenerable bytes are surrendered before anything the user wrote or captured."],
+          reclaim: ["CONTRIBUTORS RECLAIM BEFORE BUCKETS",
+            "When space must come back, registered contributors reclaim in priority order ahead of the managed buckets, and each contributor reports what it actually freed rather than the cap assuming the request was honoured."],
+          accounting: ["BYTES SIT BESIDE THE BUCKET TOTAL",
+            "Contributor bytes are reported beside the managed-bucket total, never inside it: the storage readout shows both figures plainly, so the same bytes are never counted twice and the total the user sees is the total on disk."],
+          defects: ["STORAGE CONTRIBUTORS · DEFECTS NAMED",
+            "An unregistered store escaping the cap, reclaim that reaches user history before regenerable material, contributor bytes folded into the bucket total, and a freed figure nobody measured are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7533,6 +7548,41 @@ export default function Settings() {
               data-locale-decimal-cycle="true"
               aria-label="Show next locale decimal state"
               onClick={() => actions.cycleLocaleDecimal()}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D928: storage-contributor readout, cyclable states. */}
+          <div
+            data-storage-contributor={storageContributorMode}
+            role="region"
+            aria-label={"Storage contributor and reclaim priority states: " + STORAGECONTRIBUTOR_COPY[storageContributorMode][0] + ". " + STORAGECONTRIBUTOR_COPY[storageContributorMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {STORAGECONTRIBUTOR_COPY[storageContributorMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {STORAGECONTRIBUTOR_COPY[storageContributorMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Named, ordered, counted once.
+            </div>
+            <button
+              data-storage-contributor-cycle="true"
+              aria-label="Show next storage contributor and reclaim priority state"
+              onClick={state.cycleStorageContributor}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
