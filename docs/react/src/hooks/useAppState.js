@@ -1354,6 +1354,14 @@ export function useAppState() {
       f.mode === "gate" ? "regate" : f.mode === "regate" ? "isolation"
       : f.mode === "isolation" ? "live" : f.mode === "live" ? "defects" : "gate" }));
   }, []);
+  // D922: biometric/plural/sheet sample (mirror 734).
+  // biometric / plurals / sheet / dead / defects.
+  const [bioPlural, setBioPlural] = useState({ mode: "biometric" });
+  const cycleBioPlural = useCallback(() => {
+    setBioPlural((f) => ({ mode:
+      f.mode === "biometric" ? "plurals" : f.mode === "plurals" ? "sheet"
+      : f.mode === "sheet" ? "dead" : f.mode === "dead" ? "defects" : "biometric" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5475,6 +5483,7 @@ export function useAppState() {
       senderMask,
       storeBounds,
       diagGate,
+      bioPlural,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5872,6 +5881,7 @@ export function useAppState() {
       cycleSenderMask,
       cycleStoreBounds,
       cycleDiagGate,
+      cycleBioPlural,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

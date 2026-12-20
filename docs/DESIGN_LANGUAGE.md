@@ -14291,3 +14291,87 @@ Android/Windows spec-only, mac staged
 gated — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+### C.155 Biometric reasons, plurals, sheet width (D922)
+
+Source: mirror cycle 734 — Apple
+biometric failure-reason categories
+(5ffc38f4, all 11 locales; Android
+already at/above it via BiometricGate
+3c2d6b85), Android plurals round 2
+and bottom-sheet window geometry
+(53f74b7b in e9dc65ec, spec-only leg),
+iOS/Linux landed, mac staged gated,
+Windows biometric spec T2153-T2162.
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: i18n-localization — plural
+forms per locale, no hardcoded count
+strings, fallback discipline; its
+framework machinery set aside).
+
+- **Failure names its reason.** Lockout,
+  mismatch, timeout, hardware and
+  generic biometric failures each carry
+  their own localized message; vendor
+  text is diagnostics-only and never
+  reaches the screen. Choosing the
+  fallback is cancellation, not error,
+  and where a platform's mismatch is
+  non-terminal the prompt stays open —
+  no invented terminal message.
+
+- **A count means a plural form.**
+  Twenty more count-bearing strings
+  carry per-locale plural forms in all
+  eleven catalogs, the governing count
+  passed as selector and format
+  argument alike. Selectors clamp
+  instead of wrapping past their range,
+  and a selector that differs from the
+  lead displayed count is chosen
+  deliberately per string.
+
+- **The sheet sizes to its window.**
+  Bottom-sheet width derives from the
+  actual window container, not device
+  configuration, so multi-window,
+  foldable and freeform layouts size
+  correctly. A momentary zero width is
+  clamped and tolerated, never a
+  collapsed sheet.
+
+- **Dead strings leave together.**
+  Unused strings are deleted from every
+  locale at once, dynamic lookups
+  grepped first, and the passthrough
+  allowlist only shrinks.
+  Machine-translated wording still owes
+  native review; it is not reviewed
+  copy.
+
+- **Defects, not patterns.** Vendor text
+  on screen, a fallback treated as
+  failure, an invented terminal
+  mismatch, a hardcoded singular, a
+  wrapping selector, a sheet collapsed
+  at zero width, and dead strings kept
+  in one locale are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells show
+localized biometric reason categories
+with vendor text withheld and fallback
+as cancellation, plural forms for every
+count-bearing string in all tier-1
+locales with clamped selectors, sheet
+geometry keyed to the window container
+with a zero-width guard, and dead
+strings deleted everywhere at once;
+re-queue drift. Status at D922:
+iOS/Linux landed, Android/Windows
+spec-only, mac staged gated — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

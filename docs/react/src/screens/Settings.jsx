@@ -1900,6 +1900,21 @@ export default function Settings() {
             "Filling a blank location in, leaking coordinates, gating only at draw time, letting the bug-report exemption spread, a collector dying on one bad emission, acting on stale captured state, and an unbounded Lookbook are defects."],
         };
 
+  // D922 (mirror 734): biometric/plural/sheet readout — same copy as vanilla.
+  const bioPluralMode = (state.bioPlural || {}).mode || "biometric";
+                        const BIOPLURAL_COPY = {
+          biometric: ["BIOMETRIC FAILURE NAMES ITS REASON",
+            "Lockout, mismatch, timeout, hardware and generic failures each get their own localized message in all eleven locales — the vendor's raw text never reaches the screen, and choosing the fallback counts as cancelling, not as an error."],
+          plurals: ["A COUNT IN THE TEXT MEANS A PLURAL FORM",
+            "Twenty more count-bearing strings now carry per-locale plural forms in every catalog, with the governing count passed as both selector and format argument — a large count clamps its selector instead of wrapping to the wrong form."],
+          sheet: ["THE SHEET SIZES TO ITS WINDOW, NOT THE DEVICE",
+            "A bottom sheet takes its width from the actual window container, so multi-window, foldable and freeform layouts size correctly — a momentary zero width is clamped and tolerated, never a collapsed sheet."],
+          dead: ["DEAD STRINGS LEAVE EVERY LOCALE AT ONCE",
+            "Nineteen unused commerce strings were deleted from all eleven catalogs together and the passthrough allowlist only shrinks — dynamic lookups are grepped first, and machine-translated wording still owes native review."],
+          defects: ["BIOMETRIC, PLURAL, SHEET · DEFECTS NAMED",
+            "Vendor text on screen, a fallback treated as failure, an invented terminal mismatch where the prompt stays open, a hardcoded singular, a wrapping selector, a sheet collapsed at zero width, and dead strings kept in one locale are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7366,6 +7381,41 @@ export default function Settings() {
               data-diag-gate-cycle="true"
               aria-label="Show next diagnostic gate and failure isolation state"
               onClick={state.cycleDiagGate}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D922: biometric/plural/sheet readout, cyclable states. */}
+          <div
+            data-bio-plural={bioPluralMode}
+            role="region"
+            aria-label={"Biometric reason, plural and sheet width states: " + BIOPLURAL_COPY[bioPluralMode][0] + ". " + BIOPLURAL_COPY[bioPluralMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BIOPLURAL_COPY[bioPluralMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BIOPLURAL_COPY[bioPluralMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Reason named; count governs form; window sizes sheet.
+            </div>
+            <button
+              data-bio-plural-cycle="true"
+              aria-label="Show next biometric reason, plural and sheet width state"
+              onClick={state.cycleBioPlural}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
