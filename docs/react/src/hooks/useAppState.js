@@ -1330,6 +1330,14 @@ export function useAppState() {
       f.mode === "names" ? "location" : f.mode === "location" ? "everywhere"
       : f.mode === "everywhere" ? "queue" : f.mode === "queue" ? "defects" : "names" }));
   }, []);
+  // D916: sender-mask sample (mirror 731).
+  // mask / exempt / queue / merge / defects.
+  const [senderMask, setSenderMask] = useState({ mode: "mask" });
+  const cycleSenderMask = useCallback(() => {
+    setSenderMask((f) => ({ mode:
+      f.mode === "mask" ? "exempt" : f.mode === "exempt" ? "queue"
+      : f.mode === "queue" ? "merge" : f.mode === "merge" ? "defects" : "mask" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5448,6 +5456,7 @@ export function useAppState() {
       announceOnce,
       restartEvac,
       nameLocGate,
+      senderMask,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5842,6 +5851,7 @@ export function useAppState() {
       cycleAnnounceOnce,
       cycleRestartEvac,
       cycleNameLocGate,
+      cycleSenderMask,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

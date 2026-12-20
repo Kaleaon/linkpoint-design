@@ -1855,6 +1855,21 @@ export default function Settings() {
             "A name leaking in nearby chat while hidden on radar, a location label that still reveals place, surfaces disagreeing on the gate, and a prefetch queue that blocks wearing or stalls on one failure are defects."],
         };
 
+  // D916 (mirror 731): sender-mask readout — same copy as vanilla.
+  const senderMaskMode = (state.senderMask || {}).mode || "mask";
+                        const SENDERMASK_COPY = {
+          mask: ["MASK THE SENDER, KEEP THE MESSAGE",
+            "With @shownames off, nearby chat shows a localized fallback instead of the sender — the message still reads, and the stored transcript is never rewritten to hide a name."],
+          exempt: ["SELF AND OBJECTS STAY NAMED",
+            "Your own messages and object senders are exempt from the mask — only other people's names hide, so you can still tell your words and scripted objects from the crowd."],
+          queue: ["BUSY FETCHES QUEUE IN ORDER",
+            "A wearable fetch asked for while busy and still unloaded queues and coalesces with its duplicates, then drains first-in first-out; asking again for one already resolved fails fast instead of queueing a second copy."],
+          merge: ["SERVER DMS MERGE ONCE",
+            "Server direct messages merge incrementally into the thread — new lines append, lines already present do not duplicate, and a disconnect mid-merge leaves the thread guarded rather than half-merged."],
+          defects: ["SENDER MASK · DEFECTS NAMED",
+            "Masking your own or an object's name, rewriting the transcript to hide a sender, queueing a resolved fetch, draining out of order, and duplicating or half-merging server DMs on disconnect are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7216,6 +7231,41 @@ export default function Settings() {
               data-name-loc-gate-cycle="true"
               aria-label="Show next RLVa name and location gate state"
               onClick={state.cycleNameLocGate}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D916: sender-mask readout, cyclable states. */}
+          <div
+            data-sender-mask={senderMaskMode}
+            role="region"
+            aria-label={"Sender mask and fetch queue states: " + SENDERMASK_COPY[senderMaskMode][0] + ". " + SENDERMASK_COPY[senderMaskMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SENDERMASK_COPY[senderMaskMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SENDERMASK_COPY[senderMaskMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Mask at display; queue in order; merge once.
+            </div>
+            <button
+              data-sender-mask-cycle="true"
+              aria-label="Show next sender mask and fetch queue state"
+              onClick={state.cycleSenderMask}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

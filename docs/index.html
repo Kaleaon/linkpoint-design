@@ -2867,6 +2867,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-name-loc-gate-cycle="true" onClick="{{ c.nameLocGate.cycle }}" onKeyDown="{{ c.nameLocGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next RLVa name and location gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D916: sender-mask readout (mirror 731) -->
+                  <sc-if value="{{ c.senderMask }}" hint-placeholder-val="{{ false }}">
+                    <div data-sender-mask="{{ c.senderMask.mode }}" role="region" aria-label="{{ c.senderMask.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.senderMask.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.senderMask.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.senderMask.note }}</div>
+                      <div data-sender-mask-cycle="true" onClick="{{ c.senderMask.cycle }}" onKeyDown="{{ c.senderMask.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next sender mask and fetch queue state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6766,6 +6775,9 @@ class Component extends DCLogic {
     // D914: name-loc-gate sample (mirror 730).
     // Modes: names / location / everywhere / queue / defects.
     nameLocGate: { mode: "names" },
+    // D916: sender-mask sample (mirror 731).
+    // Modes: mask / exempt / queue / merge / defects.
+    senderMask: { mode: "mask" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10190,6 +10202,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Announce-once feedback, restart origin", right: "restore quiet, repeat speaks", body: "Restored unlock feedback renders without speaking again, an identical repeat re-announces, an unknown message id shows nothing, and a region restart names its origin.", announceOnce: true },
         { icon: "shield", title: "Restart evacuation, landmark choice", right: "matched, thresholded, deduped", body: "The region parameter names the restart, cancel matches its region, thresholds announce instead of every second, and evacuation landmarks are favorites-first without duplicates.", restartEvac: true },
         { icon: "shield", title: "RLVa name/location gate, outfit queue", right: "hidden means hidden", body: "With @shownames or @showloc off, names and location stay hidden on every surface including nearby chat, and outfit links prefetch in a bounded queue that never blocks wearing.", nameLocGate: true },
+        { icon: "shield", title: "Sender mask, fetch queue, DM merge", right: "masked, queued, merged once", body: "Nearby-chat senders mask to a localized fallback with self and objects exempt and the transcript untouched, busy wearable fetches queue in order, and server DMs merge incrementally without duplicates.", senderMask: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13435,6 +13448,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Hidden means hidden everywhere; queue bounded.",
           aria: "RLVa name and location gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D916 (mirror 731): sender-mask wiring.
+      senderMask: !c.senderMask ? null : (() => {
+        const mode = (s.senderMask || {}).mode || "mask";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ senderMask: { mode:
+          mode === "mask" ? "exempt" : mode === "exempt" ? "queue"
+          : mode === "queue" ? "merge" : mode === "merge" ? "defects" : "mask" } });
+        const COPY = {
+          mask: ["MASK THE SENDER, KEEP THE MESSAGE",
+            "With @shownames off, nearby chat shows a localized fallback instead of the sender — the message still reads, and the stored transcript is never rewritten to hide a name."],
+          exempt: ["SELF AND OBJECTS STAY NAMED",
+            "Your own messages and object senders are exempt from the mask — only other people's names hide, so you can still tell your words and scripted objects from the crowd."],
+          queue: ["BUSY FETCHES QUEUE IN ORDER",
+            "A wearable fetch asked for while busy and still unloaded queues and coalesces with its duplicates, then drains first-in first-out; asking again for one already resolved fails fast instead of queueing a second copy."],
+          merge: ["SERVER DMS MERGE ONCE",
+            "Server direct messages merge incrementally into the thread — new lines append, lines already present do not duplicate, and a disconnect mid-merge leaves the thread guarded rather than half-merged."],
+          defects: ["SENDER MASK · DEFECTS NAMED",
+            "Masking your own or an object's name, rewriting the transcript to hide a sender, queueing a resolved fetch, draining out of order, and duplicating or half-merging server DMs on disconnect are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Mask at display; queue in order; merge once.",
+          aria: "Sender mask and fetch queue states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

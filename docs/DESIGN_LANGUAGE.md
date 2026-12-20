@@ -14074,3 +14074,75 @@ gated, Windows specced — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+
+### C.152 Sender mask, fetch queue, DM merge (D916)
+
+Source: mirror cycle 731 — nearby-chat
+@shownames sender transform (Android
+spec-only, replica 20/20; Linux
+RlvaNameLocationHostPolicy landed
+21860f76), WearableLinkFetchPolicy host
+wiring (iOS db9b3efc landed, mac staged
+gated), server-DM incremental merge +
+disconnect guard (Windows T2073-T2082
+specced). The readout sits in Settings
+in both renderers, five states, cyclable
+for review. Verification lens applied
+(skill: privacy-by-design — minimize
+what is shown, privacy as the default,
+never rewrite the stored record to
+hide a name; its GDPR/CCPA machinery
+set aside).
+
+- **Mask the sender, keep the message.**
+  With @shownames off, nearby chat shows
+  a localized fallback instead of the
+  sender. The message still reads, and
+  the stored transcript is never
+  rewritten to hide a name — masking
+  happens at display, not in the record.
+
+- **Self and objects stay named.** Your
+  own messages and object senders are
+  exempt. Only other people's names
+  hide, so your words and scripted
+  objects stay tellable from the crowd.
+
+- **Busy fetches queue in order.** A
+  wearable fetch asked for while busy
+  and still unloaded queues and
+  coalesces with its duplicates, then
+  drains first-in first-out. Asking
+  again for one already resolved fails
+  fast instead of queueing a second copy.
+
+- **Server DMs merge once.** Server
+  direct messages merge incrementally:
+  new lines append, lines already
+  present do not duplicate, and a
+  disconnect mid-merge leaves the
+  thread guarded rather than half-merged.
+
+- **Defects, not patterns.** Masking
+  your own or an object's name, rewriting
+  the transcript to hide a sender,
+  queueing a resolved fetch, draining
+  out of order, and duplicating or
+  half-merging server DMs on disconnect
+  are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells mask nearby-chat
+senders to a localized fallback with self
+and objects exempt and the transcript
+untouched, queue busy wearable fetches
+coalesced in FIFO order with resolved
+requests failing fast, and merge server
+DMs incrementally without duplicates or
+half-merged disconnects; re-queue drift.
+Status at D916: Android/Windows specced,
+iOS/Linux landed, mac staged gated —
+adoption is **unverified in-app**, and
+the live HUD/AO session remains queued
+for Joe's PC/Android run.
