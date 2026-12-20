@@ -14785,3 +14785,99 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.160 Persisted breadcrumbs, crash fingerprint (D932)
+
+Source: mirror cycle 739 —
+persisted breadcrumbs + session
+context and native-crash
+fingerprint (Android
+d9ea7928/44541f07, Apple
+s1497/s1498 08dff965; iOS host
+wiring d606c2f3 landed, Windows
+spec T2273-T2282
+UNVERIFIED-ON-WINDOWS, mac
+staged, Linux UiSound cache
+publish atomicity 10cdc848).
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. Verification
+lens applied (skill:
+telemetry-essentials — structured
+fields over interpolated strings,
+correlation attached once, no
+personal content in diagnostics;
+its Elixir/Phoenix machinery set
+aside).
+
+- **Breadcrumbs outlive the
+  process.** Breadcrumbs and
+  session context are persisted
+  as they happen, not assembled
+  after a crash: each note is a
+  structured category/message
+  pair naming the current tab or
+  screen, written through so the
+  trail a native crash interrupts
+  is readable next launch, in
+  order, nothing reconstructed
+  from memory.
+
+- **One provider, attached once.**
+  The host attaches its
+  breadcrumb provider exactly
+  once; re-attaching per screen,
+  login or resume would double
+  every note and split the trail.
+  A second attach is a no-op, and
+  tab changes add screen notes to
+  the one trail.
+
+- **Absent is a marker, not a
+  blank.** With no host snapshot
+  to give, the report carries an
+  explicit absent marker, so
+  "host never wired" reads
+  differently from "host reported
+  nothing". A blank that could
+  mean either is not evidence.
+
+- **Same crash, same fingerprint.**
+  A native crash is fingerprinted
+  from its stable signature:
+  repeats of one fault group
+  together across launches and
+  builds, different faults never
+  collide. The fingerprint names
+  the fault, never the person —
+  no account, chat or location
+  content rides in breadcrumbs,
+  context or fingerprint.
+
+- **Defects, not patterns.**
+  Memory-only breadcrumbs, a
+  twice-attached provider
+  doubling the trail, an absent
+  snapshot shown as a blank, two
+  crashes sharing one fingerprint,
+  one crash splitting per launch,
+  and personal content in a
+  breadcrumb are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+persist breadcrumbs/session
+context write-through with tab
+screen notes, attach the host
+provider once, mark an absent
+host snapshot explicitly, and
+fingerprint native crashes
+stably without collisions or
+personal content; re-queue drift.
+Status at D932: iOS host wiring
+landed UNVERIFIED-ON-APPLE,
+Windows spec-only, mac staged —
+adoption is **unverified in-app**,
+and the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

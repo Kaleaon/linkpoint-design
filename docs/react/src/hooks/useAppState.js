@@ -1394,6 +1394,14 @@ export function useAppState() {
       f.mode === "lazy" ? "atomic" : f.mode === "atomic" ? "lru"
       : f.mode === "lru" ? "prune" : f.mode === "prune" ? "defects" : "lazy" }));
   }, []);
+  // D932: persisted-breadcrumbs sample (mirror 739).
+  // persisted / provider / snapshot / fingerprint / defects.
+  const [persistedCrumbs, setPersistedCrumbs] = useState({ mode: "persisted" });
+  const cyclePersistedCrumbs = useCallback(() => {
+    setPersistedCrumbs((f) => ({ mode:
+      f.mode === "persisted" ? "provider" : f.mode === "provider" ? "snapshot"
+      : f.mode === "snapshot" ? "fingerprint" : f.mode === "fingerprint" ? "defects" : "persisted" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5520,6 +5528,7 @@ export function useAppState() {
       tierLink,
       storageContributor,
       filamatStore,
+      persistedCrumbs,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5922,6 +5931,7 @@ export function useAppState() {
       cycleTierLink,
       cycleStorageContributor,
       cycleFilamatStore,
+      cyclePersistedCrumbs,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -1975,6 +1975,21 @@ export default function Settings() {
             "A directory created by a read, a torn binary loadable after a crash, eviction that ignores recent reads, a zero cap that deletes everything, stale-marker binaries kept, reclaim past the requested bytes, and file names shown in the interface or logs are defects."],
         };
 
+  // D932 (mirror 739): persisted-breadcrumbs readout — same copy as vanilla.
+  const persistedCrumbsMode = (state.persistedCrumbs || {}).mode || "persisted";
+                        const PERSISTEDCRUMBS_COPY = {
+          persisted: ["BREADCRUMBS OUTLIVE THE PROCESS",
+            "Breadcrumbs and session context are persisted as they happen, not assembled after a crash: each note is a structured field pair — category and message, with the current tab or screen named — written through so the trail a native crash interrupts is still readable on the next launch, in order, with nothing reconstructed from memory."],
+          provider: ["ONE PROVIDER, ATTACHED ONCE",
+            "The host attaches its breadcrumb provider exactly once. Re-attaching on every screen change, login or resume would double every note and split the trail across providers; a second attach is a no-op, and tab changes add screen notes to the one trail instead of starting new ones."],
+          snapshot: ["ABSENT IS A MARKER, NOT A BLANK",
+            "When the host has no snapshot to give, the report carries an explicit absent marker rather than an empty field — a reader can tell 'the host was never wired' from 'the host reported nothing happening'. A blank that could mean either is not evidence."],
+          fingerprint: ["SAME CRASH, SAME FINGERPRINT",
+            "A native crash is fingerprinted from its stable signature so repeats of one fault group together across launches and builds, while different faults never collide into one group. The fingerprint names the fault, never the person: no account, chat or location content rides in breadcrumbs, context or fingerprint."],
+          defects: ["PERSISTED BREADCRUMBS · DEFECTS NAMED",
+            "Breadcrumbs kept only in memory, a provider attached twice doubling the trail, an absent host snapshot shown as a blank, two different crashes sharing one fingerprint, one crash splitting across fingerprints per launch, and personal content in a breadcrumb are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7633,6 +7648,41 @@ export default function Settings() {
               data-filamat-store-cycle="true"
               aria-label="Show next compiled material store state"
               onClick={state.cycleFilamatStore}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D932: persisted-breadcrumbs readout, cyclable states. */}
+          <div
+            data-persisted-crumbs={persistedCrumbsMode}
+            role="region"
+            aria-label={"Persisted breadcrumbs states: " + PERSISTEDCRUMBS_COPY[persistedCrumbsMode][0] + ". " + PERSISTEDCRUMBS_COPY[persistedCrumbsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PERSISTEDCRUMBS_COPY[persistedCrumbsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PERSISTEDCRUMBS_COPY[persistedCrumbsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Structured fields, one provider, honest absence.
+            </div>
+            <button
+              data-persisted-crumbs-cycle="true"
+              aria-label="Show next persisted breadcrumbs state"
+              onClick={state.cyclePersistedCrumbs}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
