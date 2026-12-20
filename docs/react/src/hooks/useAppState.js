@@ -1386,6 +1386,14 @@ export function useAppState() {
       f.mode === "register" ? "priorities" : f.mode === "priorities" ? "reclaim"
       : f.mode === "reclaim" ? "accounting" : f.mode === "accounting" ? "defects" : "register" }));
   }, []);
+  // D930: filamat-store sample (mirror 738).
+  // lazy / atomic / lru / prune / defects.
+  const [filamatStore, setFilamatStore] = useState({ mode: "lazy" });
+  const cycleFilamatStore = useCallback(() => {
+    setFilamatStore((f) => ({ mode:
+      f.mode === "lazy" ? "atomic" : f.mode === "atomic" ? "lru"
+      : f.mode === "lru" ? "prune" : f.mode === "prune" ? "defects" : "lazy" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5511,6 +5519,7 @@ export function useAppState() {
       handoffBanner,
       tierLink,
       storageContributor,
+      filamatStore,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5912,6 +5921,7 @@ export function useAppState() {
       cycleHandoffBanner,
       cycleTierLink,
       cycleStorageContributor,
+      cycleFilamatStore,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

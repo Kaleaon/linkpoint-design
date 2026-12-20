@@ -2930,6 +2930,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-storage-contributor-cycle="true" onClick="{{ c.storageContributor.cycle }}" onKeyDown="{{ c.storageContributor.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next storage contributor and reclaim priority state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D930: filamat-store readout (mirror 738) -->
+                  <sc-if value="{{ c.filamatStore }}" hint-placeholder-val="{{ false }}">
+                    <div data-filamat-store="{{ c.filamatStore.mode }}" role="region" aria-label="{{ c.filamatStore.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.filamatStore.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.filamatStore.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.filamatStore.note }}</div>
+                      <div data-filamat-store-cycle="true" onClick="{{ c.filamatStore.cycle }}" onKeyDown="{{ c.filamatStore.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next compiled material store state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6850,6 +6859,9 @@ class Component extends DCLogic {
     // D928: storage-contributor sample (mirror 737).
     // Modes: register / priorities / reclaim / accounting / defects.
     storageContributor: { mode: "register" },
+    // D930: filamat-store sample (mirror 738).
+    // Modes: lazy / atomic / lru / prune / defects.
+    filamatStore: { mode: "lazy" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10281,6 +10293,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Region handoff, sound cache, receive banner", right: "reversed, atomic, explained", body: "Crossing back during a region handoff starts instead of reading as a duplicate, UI-sound cache prune and publish share one lock, and a blocked-receive lock explains itself with global and per-partner banners.", handoffBanner: true },
         { icon: "shield", title: "Tier propagation, link verification, bounded stores", right: "ordered, per-shell, capped", body: "On a device-tier change the unset-key values land before any async side effect, a value the user set is never re-tiered, link verification is each shell's own mechanism, and tier caps reach every bounded store.", tierLink: true },
         { icon: "shield", title: "Storage contributors, reclaim priority", right: "registered, ordered, counted once", body: "Stores outside the managed buckets register with a reclaim priority, surrender regenerable bytes before user history, and report their bytes beside — never inside — the bucket total.", storageContributor: true },
+        { icon: "shield", title: "Compiled material store", right: "lazy, atomic, least-recently-used", body: "The filamat store creates its directory only on first write, stores whole-or-absent through a temporary rename, evicts least-recently-used under its tier cap, and prunes stale markers and leftovers first.", filamatStore: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13694,6 +13707,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Named, ordered, counted once.",
           aria: "Storage contributor and reclaim priority states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D930 (mirror 738): filamat-store wiring.
+      filamatStore: !c.filamatStore ? null : (() => {
+        const mode = (s.filamatStore || {}).mode || "lazy";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ filamatStore: { mode:
+          mode === "lazy" ? "atomic" : mode === "atomic" ? "lru"
+          : mode === "lru" ? "prune" : mode === "prune" ? "defects" : "lazy" } });
+        const COPY = {
+          lazy: ["NO WRITER, NO DIRECTORY, ZERO BYTES",
+            "The compiled-material store is writer-agnostic: its app-private directory is created only on the first write, and until a writer lands it reports zero bytes — reads, enforcement, reclaim, prune and clear on an absent directory are quiet no-ops that never throw and never create it."],
+          atomic: ["A STORE IS WHOLE OR ABSENT",
+            "A material is stored atomically through a unique temporary file renamed into place, so a crash mid-store leaves only a leftover for prune — never a torn binary a later read could load — and the just-written file is protected from its own enforcement pass. Names are validated before any path is joined: one plain .filamat component, no separators or traversal."],
+          lru: ["READS KEEP MATERIALS ALIVE",
+            "Reading a material touches its modification time, so eviction is least-recently-used rather than oldest-born. The tier cap (6 or 16 MiB) enforces oldest-modified first; a zero cap disables enforcement instead of deleting everything, and raising the cap is a no-op pass that cannot trim twice."],
+          prune: ["STALE MARKERS AND LEFTOVERS GO FIRST",
+            "Pruning removes temporary leftovers and binaries lacking the current target-and-version marker, keeping current-marker materials. Reclaim takes leftovers oldest-first, then the oldest materials, stops at the requested bytes and reports an honest shortfall; file names are deterministic — name, target, version and hash — so the same inputs always name the same file."],
+          defects: ["FILAMAT STORE · DEFECTS NAMED",
+            "A directory created by a read, a torn binary loadable after a crash, eviction that ignores recent reads, a zero cap that deletes everything, stale-marker binaries kept, reclaim past the requested bytes, and file names shown in the interface or logs are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Deterministic names, measured bytes, honest shortfall.",
+          aria: "Compiled material store states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

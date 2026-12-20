@@ -1960,6 +1960,21 @@ export default function Settings() {
             "An unregistered store escaping the cap, reclaim that reaches user history before regenerable material, contributor bytes folded into the bucket total, and a freed figure nobody measured are defects."],
         };
 
+  // D930 (mirror 738): filamat-store readout — same copy as vanilla.
+  const filamatStoreMode = (state.filamatStore || {}).mode || "lazy";
+                        const FILAMATSTORE_COPY = {
+          lazy: ["NO WRITER, NO DIRECTORY, ZERO BYTES",
+            "The compiled-material store is writer-agnostic: its app-private directory is created only on the first write, and until a writer lands it reports zero bytes — reads, enforcement, reclaim, prune and clear on an absent directory are quiet no-ops that never throw and never create it."],
+          atomic: ["A STORE IS WHOLE OR ABSENT",
+            "A material is stored atomically through a unique temporary file renamed into place, so a crash mid-store leaves only a leftover for prune — never a torn binary a later read could load — and the just-written file is protected from its own enforcement pass. Names are validated before any path is joined: one plain .filamat component, no separators or traversal."],
+          lru: ["READS KEEP MATERIALS ALIVE",
+            "Reading a material touches its modification time, so eviction is least-recently-used rather than oldest-born. The tier cap (6 or 16 MiB) enforces oldest-modified first; a zero cap disables enforcement instead of deleting everything, and raising the cap is a no-op pass that cannot trim twice."],
+          prune: ["STALE MARKERS AND LEFTOVERS GO FIRST",
+            "Pruning removes temporary leftovers and binaries lacking the current target-and-version marker, keeping current-marker materials. Reclaim takes leftovers oldest-first, then the oldest materials, stops at the requested bytes and reports an honest shortfall; file names are deterministic — name, target, version and hash — so the same inputs always name the same file."],
+          defects: ["FILAMAT STORE · DEFECTS NAMED",
+            "A directory created by a read, a torn binary loadable after a crash, eviction that ignores recent reads, a zero cap that deletes everything, stale-marker binaries kept, reclaim past the requested bytes, and file names shown in the interface or logs are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7583,6 +7598,41 @@ export default function Settings() {
               data-storage-contributor-cycle="true"
               aria-label="Show next storage contributor and reclaim priority state"
               onClick={state.cycleStorageContributor}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D930: filamat-store readout, cyclable states. */}
+          <div
+            data-filamat-store={filamatStoreMode}
+            role="region"
+            aria-label={"Compiled material store states: " + FILAMATSTORE_COPY[filamatStoreMode][0] + ". " + FILAMATSTORE_COPY[filamatStoreMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {FILAMATSTORE_COPY[filamatStoreMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {FILAMATSTORE_COPY[filamatStoreMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Deterministic names, measured bytes, honest shortfall.
+            </div>
+            <button
+              data-filamat-store-cycle="true"
+              aria-label="Show next compiled material store state"
+              onClick={state.cycleFilamatStore}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

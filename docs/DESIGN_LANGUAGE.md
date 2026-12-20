@@ -14668,3 +14668,120 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.159 Compiled material store (D930)
+
+Source: mirror cycle 738 —
+filamat store mechanics from
+Apple range 8941dc71..e92e3c01
+(s1496, bounded store plus
+priority-2 contributor; Windows
+spec T2253-T2262,
+UNVERIFIED-ON-WINDOWS), Android
+origin 5726655a. Owner, caps and
+contributor registration are
+C.157/C.158; this section is the
+store's own behaviour. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill: cache-design —
+pattern, key naming and eviction
+policy named explicitly, tradeoffs
+quantified; its Redis/TTL
+machinery set aside, this store
+has no expiry clock).
+
+- **No writer, no directory, zero
+  bytes.** The store is writer-
+  agnostic: its app-private
+  directory is created only on the
+  first write, and until a writer
+  lands it reports zero. Reads,
+  enforcement, reclaim, prune and
+  clear on an absent directory are
+  quiet no-ops — they never throw
+  and never create it. The
+  settings row reads zero on a
+  never-written install.
+
+- **A store is whole or absent.**
+  A material lands atomically
+  through a unique temporary file
+  renamed into place, so a crash
+  mid-store leaves only a leftover
+  for prune, never a torn binary a
+  later read could load; the
+  just-written file is protected
+  from its own enforcement pass.
+  Names are validated before any
+  path is joined — one plain
+  .filamat component, no
+  separators, traversal or other
+  extensions — and rejected names
+  never touch disk.
+
+- **Reads keep materials alive.**
+  A successful read touches the
+  file's modification time, so
+  eviction is least-recently-used,
+  not oldest-born. The tier cap
+  (6 or 16 MiB) enforces
+  oldest-modified first; a zero
+  cap disables enforcement rather
+  than deleting everything, a
+  negative cap clamps to zero, and
+  raising the cap always re-checks
+  as a no-op pass that cannot trim
+  twice at launch.
+
+- **Stale markers and leftovers go
+  first.** Pruning removes
+  temporary leftovers and binaries
+  lacking the current
+  _<target>_v<version>_ marker,
+  keeping current-marker
+  materials. Reclaim takes
+  leftovers oldest-first, then the
+  oldest materials, stops at the
+  requested bytes and reports an
+  honest shortfall. File names are
+  deterministic — sanitised name,
+  target, version and hash — so
+  the same inputs always name the
+  same file, and a hostile name
+  cannot escape the directory.
+  Diagnostics show id and bytes
+  only; file names never appear in
+  the interface or logs.
+
+- **Defects, not patterns.** A
+  directory created by a read, a
+  torn binary loadable after a
+  crash, eviction that ignores
+  recent reads, a zero cap that
+  deletes everything, stale-marker
+  binaries kept, reclaim past the
+  requested bytes, and file names
+  in the interface or logs are
+  defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+create the store directory only on
+first write and read zero until a
+writer lands, store atomically
+with the just-written file
+protected, touch on read so
+eviction is least-recently-used
+under the 6/16 MiB tier cap with
+zero disabling enforcement, prune
+leftovers and stale markers, and
+reclaim leftovers-first with an
+honest shortfall; re-queue drift.
+Status at D930: Apple landed
+UNVERIFIED-ON-APPLE, Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
