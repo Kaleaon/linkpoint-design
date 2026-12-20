@@ -2140,6 +2140,21 @@ export default function Settings() {
             "Exempting by outgoing direction so your own echo is masked, letting an alias bypass the gate, showing a blank self or object header, offering a fallback-named link or tooltip, suggesting mention candidates while hidden, rewriting the transcript, and letting the nearby rule change IM, group or conference names are defects."],
         };
 
+  // D955 (mirror 750): poser-anim-upload readout — same copy as vanilla.
+  const poserAnimUploadMode = (state.poserAnimUpload || {}).mode || "validate";
+        const POSERANIMUPLOAD_COPY = {
+          validate: ["CHECK THE FILE BEFORE ANY L$ MOVES",
+            "A poser .anim is parsed and checked locally first \u2014 structure, joints, duration and finite values, never the filename or extension alone \u2014 and a file that fails never reaches the paid upload step."],
+          cost: ["THE PRICE IS NAMED BEFORE IT IS TAKEN",
+            "Only a validated animation shows its upload cost and asks for confirmation; cancelling there costs nothing, and no charge is taken for checking, rejecting or re-checking a file."],
+          reject: ["A REJECTION SAYS WHAT FAILED",
+            "A failed check names the actual problem in plain words \u2014 truncated data, an unknown joint, a non-finite value \u2014 leaves the file and the pose untouched, and re-checking after a fix is free."],
+          preserve: ["YOUR POSE SURVIVES A FAILED UPLOAD",
+            "Whether validation or the upload itself fails, the posed joints and the local file stay as they were, so retrying never means re-posing, and a retry never charges twice for one animation."],
+          defects: ["POSER ANIMATION UPLOAD \u00b7 DEFECTS NAMED",
+            "Charging before validation, trusting the .anim extension instead of the contents, a generic failure with no named cause, losing the pose or file on failure, uploading despite a failed check, and charging again on retry are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8183,6 +8198,62 @@ export default function Settings() {
               data-nearby-name-identity-cycle="true"
               aria-label="Show next nearby name identity state"
               onClick={state.cycleNearbyNameIdentity}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              POSER ANIMATION UPLOAD
+            </div>
+          </div>
+          {/* D955: poser-anim-upload readout, cyclable states. */}
+          <div
+            data-poser-anim-upload={poserAnimUploadMode}
+            role="region"
+            aria-label={"Poser animation upload states: " + POSERANIMUPLOAD_COPY[poserAnimUploadMode][0] + ". " + POSERANIMUPLOAD_COPY[poserAnimUploadMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {POSERANIMUPLOAD_COPY[poserAnimUploadMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {POSERANIMUPLOAD_COPY[poserAnimUploadMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Validation is free; only a checked file can cost anything.
+            </div>
+            <button
+              data-poser-anim-upload-cycle="true"
+              aria-label="Show next poser animation upload state"
+              onClick={state.cyclePoserAnimUpload}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

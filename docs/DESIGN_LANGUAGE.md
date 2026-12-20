@@ -15839,3 +15839,50 @@ mac staged gated, Windows spec-only —
 adoption is **unverified in-app**, and
 the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+
+
+### C.171 Poser animation upload (D955)
+
+Source: mirror cycle 750 — the poser
+.anim validate-before-paid-upload
+contract (Android c491b909 hardening,
+Windows spec T2543–T2552, mac staged
+MacPoserAnimUpload750, 24 checks);
+settings search from the same cycle is
+already C.100, and the Linux
+keyword-alert cue refines C.169. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: file-uploads — never trust a
+file extension or client type claim,
+validate the contents; its
+S3/presigned-URL machinery set aside).
+Money moves last: checking a file is
+always free, and only a file that
+passed can be charged for.
+
+- **Check The File Before Any L$ Moves** A poser .anim is parsed and checked locally first — structure, joints, duration and finite values, never the filename or extension alone — and a file that fails never reaches the paid upload step.
+
+- **The Price Is Named Before It Is Taken** Only a validated animation shows its upload cost and asks for confirmation; cancelling there costs nothing, and no charge is taken for checking, rejecting or re-checking a file.
+
+- **A Rejection Says What Failed** A failed check names the actual problem in plain words — truncated data, an unknown joint, a non-finite value — leaves the file and the pose untouched, and re-checking after a fix is free.
+
+- **Your Pose Survives A Failed Upload** Whether validation or the upload itself fails, the posed joints and the local file stay as they were, so retrying never means re-posing, and a retry never charges twice for one animation.
+
+- **Poser Animation Upload — Defects Named** Charging before validation, trusting the .anim extension instead of the contents, a generic failure with no named cause, losing the pose or file on failure, uploading despite a failed check, and charging again on retry are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells validate
+.anim contents locally before any
+charge, name the price only after
+validation, give plain-word rejection
+causes, preserve pose and file through
+failure, and never double-charge a
+retry; re-queue drift. Status at D955:
+Android origin, Windows spec-only, mac
+staged gated — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

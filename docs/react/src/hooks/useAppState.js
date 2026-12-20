@@ -1482,6 +1482,14 @@ export function useAppState() {
       f.mode === "identity" ? "blank" : f.mode === "blank" ? "link"
       : f.mode === "link" ? "mention" : f.mode === "mention" ? "defects" : "identity" }));
   }, []);
+  // D955: poser-anim-upload sample (mirror 750).
+  // validate / cost / reject / preserve / defects.
+  const [poserAnimUpload, setPoserAnimUpload] = useState({ mode: "validate" });
+  const cyclePoserAnimUpload = useCallback(() => {
+    setPoserAnimUpload((f) => ({ mode:
+      f.mode === "validate" ? "cost" : f.mode === "cost" ? "reject"
+      : f.mode === "reject" ? "preserve" : f.mode === "preserve" ? "defects" : "validate" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5619,6 +5627,7 @@ export function useAppState() {
       touchDistance,
       keywordHighlight,
       nearbyNameIdentity,
+      poserAnimUpload,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6032,6 +6041,7 @@ export function useAppState() {
       cycleTouchDistance,
       cycleKeywordHighlight,
       cycleNearbyNameIdentity,
+      cyclePoserAnimUpload,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
