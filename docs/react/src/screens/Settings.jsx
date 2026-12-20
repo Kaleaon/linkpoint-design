@@ -2065,6 +2065,21 @@ export default function Settings() {
             "Publishing the translation epoch before clearing, clearing outside the lock, a group notice or unpacked inventory announced by a borrowed or silent cue, a shutter sound for a capture that never happened, and the same completion cue doubled across windows are defects."],
         };
 
+  // D945 (mirror 745): queued-chat / alert-cue readout — same copy as vanilla.
+  const queuedChatMode = (state.queuedChat || {}).mode || "session";
+                                const QUEUEDCHAT_COPY = {
+          session: ["ONLY THE SESSION THAT QUEUED IT MAY REMOVE IT",
+            "A queued chat entry can be taken out of the outbound queue only by the session that put it there; a later login, a reconnect, or another window sees the entry and leaves it standing, so unsent words are never quietly dropped by a session that did not write them."],
+          defer: ["UNKNOWN SCOPE WAITS, IT NEVER DISCARDS",
+            "When the queue cannot tell which conversation or grid an entry belongs to, it holds the entry and waits for the scope to become known instead of guessing a destination or throwing the message away; waiting is visible, loss is not an option."],
+          flush: ["THE QUEUE FLUSHES ONLY WHILE CONNECTED",
+            "Queued chat drains only over a live connection, in the order it was written; a disconnect that has already been superseded by a newer session drains nothing and starts no competing reconnect, so one queue never speaks through two connections at once."],
+          alert: ["ALERTS AND KEYWORD HITS SOUND LIKE THEMSELVES",
+            "A general alert sounds the alert cue and a keyword match in incoming chat sounds the keyword-alert cue \u2014 two distinct sounds, each with its readable surface still in place, so the ear can tell an alert from a keyword hit without looking."],
+          defects: ["QUEUED CHAT \u00b7 DEFECTS NAMED",
+            "Removing another session's queued entry, discarding a message whose scope is merely unknown, flushing over a dead or superseded connection, a superseded disconnect starting its own reconnect, and alert or keyword hits sharing one borrowed cue are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7933,6 +7948,41 @@ export default function Settings() {
               data-cue-epoch-cycle="true"
               aria-label="Show next translation epoch and event cue state"
               onClick={state.cycleCueEpoch}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D945: queued-chat / alert-cue readout, cyclable states. */}
+          <div
+            data-queued-chat={queuedChatMode}
+            role="region"
+            aria-label={"Queued chat and alert cue states: " + QUEUEDCHAT_COPY[queuedChatMode][0] + ". " + QUEUEDCHAT_COPY[queuedChatMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {QUEUEDCHAT_COPY[queuedChatMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {QUEUEDCHAT_COPY[queuedChatMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Held, not lost; sent in order, once connected.
+            </div>
+            <button
+              data-queued-chat-cycle="true"
+              aria-label="Show next queued chat and alert cue state"
+              onClick={state.cycleQueuedChat}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

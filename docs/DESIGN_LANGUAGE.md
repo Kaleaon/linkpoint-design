@@ -15423,3 +15423,106 @@ adoption is **unverified in-
 app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+
+### C.166 Queued chat and alert cues (D945)
+
+Source: mirror cycle 745 —
+Android queued chat only the
+current session may remove
+landed 33059635, Linux
+OutboundChatQueuePolicy landed
+770d6128, Windows T2423-T2432
+spec, iOS queued-chat policy
+spec with no outbound surface
+yet, mac staged groupNotice;
+Apple s1509 alert cue a11b8a61
+and s1510 keywordAlert 5f392bd9
+landed mid-leg. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: queue-design — ordering
+and removal ownership named
+explicitly, retry/flush policy
+stated, tradeoffs quantified;
+its streaming/DLQ machinery set
+aside, this queue holds a
+person's unsent words).
+
+- **Only The Session That Queued
+  It May Remove It** A queued
+  chat entry can be taken out of
+  the outbound queue only by the
+  session that put it there; a
+  later login, a reconnect, or
+  another window sees the entry
+  and leaves it standing, so
+  unsent words are never quietly
+  dropped by a session that did
+  not write them.
+
+- **Unknown Scope Waits, It
+  Never Discards** When the queue
+  cannot tell which conversation
+  or grid an entry belongs to,
+  it holds the entry and waits
+  for the scope to become known
+  instead of guessing a
+  destination or throwing the
+  message away; waiting is
+  visible, loss is not an option.
+
+- **The Queue Flushes Only While
+  Connected** Queued chat drains
+  only over a live connection,
+  in the order it was written; a
+  disconnect that has already
+  been superseded by a newer
+  session drains nothing and
+  starts no competing reconnect,
+  so one queue never speaks
+  through two connections at once.
+
+- **Alerts And Keyword Hits
+  Sound Like Themselves** A
+  general alert sounds the alert
+  cue and a keyword match in
+  incoming chat sounds the
+  keyword-alert cue — two
+  distinct sounds, each with its
+  readable surface still in
+  place, so the ear can tell an
+  alert from a keyword hit
+  without looking.
+
+- **Queued Chat — Defects Named**
+  Removing another session's
+  queued entry, discarding a
+  message whose scope is merely
+  unknown, flushing over a dead
+  or superseded connection, a
+  superseded disconnect starting
+  its own reconnect, and alert or
+  keyword hits sharing one
+  borrowed cue are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells let only the owning
+session remove queued entries,
+defer rather than discard on
+unknown scope, flush only while
+connected with a superseded
+disconnect draining nothing and
+starting no competing reconnect,
+and sound distinct alert and
+keyword-alert cues; re-queue
+drift. Status at D945: Android
+and Linux landed, Apple cues
+landed, Windows/iOS spec-only,
+mac staged — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

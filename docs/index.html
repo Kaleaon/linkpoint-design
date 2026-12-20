@@ -2993,6 +2993,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-cue-epoch-cycle="true" onClick="{{ c.cueEpoch.cycle }}" onKeyDown="{{ c.cueEpoch.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next translation epoch and event cue state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D945: queued-chat and alert-cue readout (mirror 745) -->
+                  <sc-if value="{{ c.queuedChat }}" hint-placeholder-val="{{ false }}">
+                    <div data-queued-chat="{{ c.queuedChat.mode }}" role="region" aria-label="{{ c.queuedChat.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.queuedChat.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.queuedChat.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.queuedChat.note }}</div>
+                      <div data-queued-chat-cycle="true" onClick="{{ c.queuedChat.cycle }}" onKeyDown="{{ c.queuedChat.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next queued chat and alert cue state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6934,6 +6943,9 @@ class Component extends DCLogic {
     // D943: translation-epoch / event-cue sample (mirror 744).
     // Modes: epoch / group / snapshot / unpacked / defects.
     cueEpoch: { mode: "epoch" },
+    // D945: queued-chat / alert-cue sample (mirror 745).
+    // Modes: session / defer / flush / alert / defects.
+    queuedChat: { mode: "session" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10372,6 +10384,7 @@ class Component extends DCLogic {
         { icon: "volume-2", title: "Event cues and lifecycle", right: "named, stopped, kept", body: "Each interface event names its own cue, background and disconnect stop every cue at once, a merely inactive moment does not, and the repeat cooldown survives the stop.", cueStop: true },
         { icon: "volume-2", title: "Payment cue", right: "new once, keyed, bounded", body: "A payment newly appearing in the transaction history sounds its own cue exactly once, keyed by the payment's own content, with the seen set kept bounded.", paymentCue: true },
         { icon: "volume-2", title: "Translation epoch and event cues", right: "epoch last, named cues", body: "Chat-translation reset clears its state before publishing the new epoch, and group notices, snapshots and unpacked inventory each sound their own cue.", cueEpoch: true },
+        { icon: "message-square", title: "Queued chat and alert cues", right: "held, ordered, own cues", body: "Only the session that queued a chat entry may remove it, unknown scope waits instead of discarding, the queue flushes only while connected, and alerts and keyword hits each sound like themselves.", queuedChat: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13953,6 +13966,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Clear first, epoch last; every event its own cue.",
           aria: "Translation epoch and event cue states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D945 (mirror 745): queued-chat / alert-cue wiring.
+      queuedChat: !c.queuedChat ? null : (() => {
+        const mode = (s.queuedChat || {}).mode || "session";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ queuedChat: { mode:
+          mode === "session" ? "defer" : mode === "defer" ? "flush"
+          : mode === "flush" ? "alert" : mode === "alert" ? "defects" : "session" } });
+        const COPY = {
+          session: ["ONLY THE SESSION THAT QUEUED IT MAY REMOVE IT",
+            "A queued chat entry can be taken out of the outbound queue only by the session that put it there; a later login, a reconnect, or another window sees the entry and leaves it standing, so unsent words are never quietly dropped by a session that did not write them."],
+          defer: ["UNKNOWN SCOPE WAITS, IT NEVER DISCARDS",
+            "When the queue cannot tell which conversation or grid an entry belongs to, it holds the entry and waits for the scope to become known instead of guessing a destination or throwing the message away; waiting is visible, loss is not an option."],
+          flush: ["THE QUEUE FLUSHES ONLY WHILE CONNECTED",
+            "Queued chat drains only over a live connection, in the order it was written; a disconnect that has already been superseded by a newer session drains nothing and starts no competing reconnect, so one queue never speaks through two connections at once."],
+          alert: ["ALERTS AND KEYWORD HITS SOUND LIKE THEMSELVES",
+            "A general alert sounds the alert cue and a keyword match in incoming chat sounds the keyword-alert cue \u2014 two distinct sounds, each with its readable surface still in place, so the ear can tell an alert from a keyword hit without looking."],
+          defects: ["QUEUED CHAT \u00b7 DEFECTS NAMED",
+            "Removing another session's queued entry, discarding a message whose scope is merely unknown, flushing over a dead or superseded connection, a superseded disconnect starting its own reconnect, and alert or keyword hits sharing one borrowed cue are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Held, not lost; sent in order, once connected.",
+          aria: "Queued chat and alert cue states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

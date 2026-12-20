@@ -1442,6 +1442,14 @@ export function useAppState() {
       f.mode === "epoch" ? "group" : f.mode === "group" ? "snapshot"
       : f.mode === "snapshot" ? "unpacked" : f.mode === "unpacked" ? "defects" : "epoch" }));
   }, []);
+  // D945: queued-chat / alert-cue sample (mirror 745).
+  // session / defer / flush / alert / defects.
+  const [queuedChat, setQueuedChat] = useState({ mode: "session" });
+  const cycleQueuedChat = useCallback(() => {
+    setQueuedChat((f) => ({ mode:
+      f.mode === "session" ? "defer" : f.mode === "defer" ? "flush"
+      : f.mode === "flush" ? "alert" : f.mode === "alert" ? "defects" : "session" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5574,6 +5582,7 @@ export function useAppState() {
       cueStop,
       paymentCue,
       cueEpoch,
+      queuedChat,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5982,6 +5991,7 @@ export function useAppState() {
       cycleCueStop,
       cyclePaymentCue,
       cycleCueEpoch,
+      cycleQueuedChat,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
