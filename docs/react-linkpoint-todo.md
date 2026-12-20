@@ -14,8 +14,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-17T06:12:35Z — upstream read through [`0bb92e0`](https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508)
-- **Open:** 572 · **Completed:** 3
+- **Last change:** 2026-12-20T06:10:48Z — upstream read through [`e61b2e7`](https://github.com/Kaleaon/react-linkpoint/commit/e61b2e717b96861007ef327baf1a5a8a94aa0e12)
+- **Open:** 576 · **Completed:** 3
 
 ## Open
 
@@ -274,6 +274,9 @@ Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `do
   - 2026-11-24 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/f2eea0b623d6019d1b970f9ffd11985bd5517a9f)
   - 3 files: `src/components/AssetContainer.jsx`, `src/components/BuildingToolbar.tsx`, `src/linkpoint/inventory.ts`
   - also touches: Viewer & protocol features
+- [ ] **`d4cd240`** fix(building): bind derez confirmation modal colors to ThemeContext tokens
+  - 2026-11-24 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/d4cd240268aa66ad4ebf809571b447cfae230768)
+  - 1 file: `src/components/BuildingToolbar.tsx`
 - [ ] **`5510006`** fix(inspector): bind BuildingToolbar derez modal colors to ThemeContext tokens
   - 2026-11-24 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/5510006cbe51b8c27b93c4bfc7cf13cb662198d5)
   - 1 file: `src/components/BuildingToolbar.tsx`
@@ -1641,9 +1644,19 @@ Mirror into: usually no design change — confirm `docs/react/` still builds the
 - [ ] **`8202820`** ci: include setup-android-kotlin action in kotlin path filter
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/8202820b3eace80928b099583254cd811a727502)
   - 1 file: `.github/workflows/ci.yml`
+- [ ] **`7f40cce`** ci(fly): expand backend deployment and PR path filters
+  - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/7f40cce246a545b71c64d291b2f509a6c4ffa72f)
+  - 1 file: `.github/workflows/fly-deploy.yml`
+- [ ] **`7db7e70`** ci(design): add design system verification to CI workflow and check scripts
+  - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/7db7e70ddf26b9e3c678d11a29540a64c3343169)
+  - 4 files: `.github/workflows/ci.yml`, `AGENTS.md`, `package.json`, `scripts/codex-setup.sh`
+  - also touches: Docs & specs
 - [ ] **`66f90ca`** Expand live grid workflow pull_request path filters for Gradle configs and setup action
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/66f90ca124a1a1f942dac05fad218798859a7926)
   - 1 file: `.github/workflows/live.yml`
+- [ ] **`4df8d8a`** ci: pin actions/cache to immutable commit hash in ci.yml
+  - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/4df8d8aee85aff54b22a2e0f7fc9dc40c87b515f)
+  - 1 file: `.github/workflows/ci.yml`
 - [ ] **`28f8598`** ci(setup): add esbuild server bundle check to codex-setup.sh
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/28f8598bfd153e2705a22c47be367186b34c25e2)
   - 4 files: `bun.lock`, `package.json`, `scripts/codex-setup.sh`, `src/linkpoint/__tests__/codex-setup.test.ts`
@@ -2120,7 +2133,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-12-17T06:12:35Z",
+ "generated": "2026-12-20T06:10:48Z",
  "items": [
   {
    "also": [
@@ -14910,9 +14923,70 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
    "short": "0bb92e0",
    "subject": "build(android-kotlin): bump Filament to 1.81.0, rebuild materials, migrate Scene.removeEntity",
    "url": "https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508"
+  },
+  {
+   "also": [],
+   "area": "platform",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-11-23",
+   "done": false,
+   "files": [
+    ".github/workflows/ci.yml"
+   ],
+   "sha": "4df8d8aee85aff54b22a2e0f7fc9dc40c87b515f",
+   "short": "4df8d8a",
+   "subject": "ci: pin actions/cache to immutable commit hash in ci.yml",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/4df8d8aee85aff54b22a2e0f7fc9dc40c87b515f"
+  },
+  {
+   "also": [
+    "docs"
+   ],
+   "area": "platform",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-11-23",
+   "done": false,
+   "files": [
+    ".github/workflows/ci.yml",
+    "AGENTS.md",
+    "package.json",
+    "scripts/codex-setup.sh"
+   ],
+   "sha": "7db7e70ddf26b9e3c678d11a29540a64c3343169",
+   "short": "7db7e70",
+   "subject": "ci(design): add design system verification to CI workflow and check scripts",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/7db7e70ddf26b9e3c678d11a29540a64c3343169"
+  },
+  {
+   "also": [],
+   "area": "platform",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-11-23",
+   "done": false,
+   "files": [
+    ".github/workflows/fly-deploy.yml"
+   ],
+   "sha": "7f40cce246a545b71c64d291b2f509a6c4ffa72f",
+   "short": "7f40cce",
+   "subject": "ci(fly): expand backend deployment and PR path filters",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/7f40cce246a545b71c64d291b2f509a6c4ffa72f"
+  },
+  {
+   "also": [],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-11-24",
+   "done": false,
+   "files": [
+    "src/components/BuildingToolbar.tsx"
+   ],
+   "sha": "d4cd240268aa66ad4ebf809571b447cfae230768",
+   "short": "d4cd240",
+   "subject": "fix(building): bind derez confirmation modal colors to ThemeContext tokens",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/d4cd240268aa66ad4ebf809571b447cfae230768"
   }
  ],
- "last_sha": "0bb92e0b303885e153201a8850a2571cf1f85508",
+ "last_sha": "e61b2e717b96861007ef327baf1a5a8a94aa0e12",
  "upstream": {
   "branch": "main",
   "url": "https://github.com/Kaleaon/react-linkpoint"
