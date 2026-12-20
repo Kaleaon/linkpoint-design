@@ -2080,6 +2080,21 @@ export default function Settings() {
             "Removing another session's queued entry, discarding a message whose scope is merely unknown, flushing over a dead or superseded connection, a superseded disconnect starting its own reconnect, and alert or keyword hits sharing one borrowed cue are defects."],
         };
 
+  // D947 (mirror 746): HTTP-deadline readout — same copy as vanilla.
+  const httpDeadlineMode = (state.httpDeadline || {}).mode || "queue";
+                                const HTTPDEADLINE_COPY = {
+          queue: ["THE CLOCK STARTS WHEN THE REQUEST IS QUEUED",
+            "An HTTP deadline covers the whole wait, including the time a request spends queued for an IO slot before anything reaches the wire; a request that has already waited out most of its budget fails on time instead of starting late and pretending the wait never happened."],
+          tls: ["SECURE SETUP IS READY BEFORE IT IS NEEDED",
+            "The TLS factory is built eagerly, ahead of the first secure request, so connection security setup is never constructed inside a live request's deadline; the first HTTPS call spends its budget on the grid, not on building its own plumbing."],
+          budget: ["ONE DEADLINE, NAMED IN THE FAILURE",
+            "Nested steps share the one deadline they were handed instead of each restarting the clock, and when it expires the failure names the operation and how long it actually waited against its limit, so a timeout reads as a measured fact rather than a shrug."],
+          retry: ["AN EXPIRED ATTEMPT GETS NO SILENT SECOND LIFE",
+            "When a deadline expires that attempt is over; any retry is a new, visible attempt with its own fresh budget, never a quiet extension of the old one, so the wait a person sees is the wait that was promised."],
+          defects: ["HTTP DEADLINE · DEFECTS NAMED",
+            "Starting the clock only when the socket opens, treating queue wait as free, building TLS lazily inside the first secure request, each nested step resetting the deadline, and silently extending or retrying an expired attempt are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7983,6 +7998,41 @@ export default function Settings() {
               data-queued-chat-cycle="true"
               aria-label="Show next queued chat and alert cue state"
               onClick={state.cycleQueuedChat}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D947: HTTP-deadline readout, cyclable states. */}
+          <div
+            data-http-deadline={httpDeadlineMode}
+            role="region"
+            aria-label={"HTTP deadline states: " + HTTPDEADLINE_COPY[httpDeadlineMode][0] + ". " + HTTPDEADLINE_COPY[httpDeadlineMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HTTPDEADLINE_COPY[httpDeadlineMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HTTPDEADLINE_COPY[httpDeadlineMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Waiting counts. The deadline is the whole wait.
+            </div>
+            <button
+              data-http-deadline-cycle="true"
+              aria-label="Show next HTTP deadline state"
+              onClick={state.cycleHttpDeadline}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

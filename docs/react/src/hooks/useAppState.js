@@ -1450,6 +1450,14 @@ export function useAppState() {
       f.mode === "session" ? "defer" : f.mode === "defer" ? "flush"
       : f.mode === "flush" ? "alert" : f.mode === "alert" ? "defects" : "session" }));
   }, []);
+  // D947: HTTP-deadline sample (mirror 746).
+  // queue / tls / budget / retry / defects.
+  const [httpDeadline, setHttpDeadline] = useState({ mode: "queue" });
+  const cycleHttpDeadline = useCallback(() => {
+    setHttpDeadline((f) => ({ mode:
+      f.mode === "queue" ? "tls" : f.mode === "tls" ? "budget"
+      : f.mode === "budget" ? "retry" : f.mode === "retry" ? "defects" : "queue" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5583,6 +5591,7 @@ export function useAppState() {
       paymentCue,
       cueEpoch,
       queuedChat,
+      httpDeadline,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5992,6 +6001,7 @@ export function useAppState() {
       cyclePaymentCue,
       cycleCueEpoch,
       cycleQueuedChat,
+      cycleHttpDeadline,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

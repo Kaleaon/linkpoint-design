@@ -3002,6 +3002,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-queued-chat-cycle="true" onClick="{{ c.queuedChat.cycle }}" onKeyDown="{{ c.queuedChat.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next queued chat and alert cue state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D947: HTTP-deadline readout (mirror 746) -->
+                  <sc-if value="{{ c.httpDeadline }}" hint-placeholder-val="{{ false }}">
+                    <div data-http-deadline="{{ c.httpDeadline.mode }}" role="region" aria-label="{{ c.httpDeadline.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.httpDeadline.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.httpDeadline.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.httpDeadline.note }}</div>
+                      <div data-http-deadline-cycle="true" onClick="{{ c.httpDeadline.cycle }}" onKeyDown="{{ c.httpDeadline.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next HTTP deadline state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6946,6 +6955,9 @@ class Component extends DCLogic {
     // D945: queued-chat / alert-cue sample (mirror 745).
     // Modes: session / defer / flush / alert / defects.
     queuedChat: { mode: "session" },
+    // D947: HTTP-deadline sample (mirror 746).
+    // Modes: queue / tls / budget / retry / defects.
+    httpDeadline: { mode: "queue" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10385,6 +10397,7 @@ class Component extends DCLogic {
         { icon: "volume-2", title: "Payment cue", right: "new once, keyed, bounded", body: "A payment newly appearing in the transaction history sounds its own cue exactly once, keyed by the payment's own content, with the seen set kept bounded.", paymentCue: true },
         { icon: "volume-2", title: "Translation epoch and event cues", right: "epoch last, named cues", body: "Chat-translation reset clears its state before publishing the new epoch, and group notices, snapshots and unpacked inventory each sound their own cue.", cueEpoch: true },
         { icon: "message-square", title: "Queued chat and alert cues", right: "held, ordered, own cues", body: "Only the session that queued a chat entry may remove it, unknown scope waits instead of discarding, the queue flushes only while connected, and alerts and keyword hits each sound like themselves.", queuedChat: true },
+        { icon: "clock", title: "HTTP deadline", right: "queueing counts, TLS ready", body: "A request deadline covers its time waiting in the IO queue as well as on the wire, secure setup is built before it is needed, and an expired attempt is never quietly extended.", httpDeadline: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13990,6 +14003,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Held, not lost; sent in order, once connected.",
           aria: "Queued chat and alert cue states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D947 (mirror 746): HTTP-deadline wiring.
+      httpDeadline: !c.httpDeadline ? null : (() => {
+        const mode = (s.httpDeadline || {}).mode || "queue";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ httpDeadline: { mode:
+          mode === "queue" ? "tls" : mode === "tls" ? "budget"
+          : mode === "budget" ? "retry" : mode === "retry" ? "defects" : "queue" } });
+        const COPY = {
+          queue: ["THE CLOCK STARTS WHEN THE REQUEST IS QUEUED",
+            "An HTTP deadline covers the whole wait, including the time a request spends queued for an IO slot before anything reaches the wire; a request that has already waited out most of its budget fails on time instead of starting late and pretending the wait never happened."],
+          tls: ["SECURE SETUP IS READY BEFORE IT IS NEEDED",
+            "The TLS factory is built eagerly, ahead of the first secure request, so connection security setup is never constructed inside a live request's deadline; the first HTTPS call spends its budget on the grid, not on building its own plumbing."],
+          budget: ["ONE DEADLINE, NAMED IN THE FAILURE",
+            "Nested steps share the one deadline they were handed instead of each restarting the clock, and when it expires the failure names the operation and how long it actually waited against its limit, so a timeout reads as a measured fact rather than a shrug."],
+          retry: ["AN EXPIRED ATTEMPT GETS NO SILENT SECOND LIFE",
+            "When a deadline expires that attempt is over; any retry is a new, visible attempt with its own fresh budget, never a quiet extension of the old one, so the wait a person sees is the wait that was promised."],
+          defects: ["HTTP DEADLINE · DEFECTS NAMED",
+            "Starting the clock only when the socket opens, treating queue wait as free, building TLS lazily inside the first secure request, each nested step resetting the deadline, and silently extending or retrying an expired attempt are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Waiting counts. The deadline is the whole wait.",
+          aria: "HTTP deadline states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -15526,3 +15526,100 @@ mac staged — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+
+### C.167 HTTP deadline (D947)
+
+Source: mirror cycle 746 — Android
+HTTP deadline counts IO queueing
+plus eager TLS factory landed
+16c53341 (4d898205 deterministic
+waits, test-only), iOS
+HttpDeadlinePolicy landed
+223487b1, Linux finished its
+timed-out c746 chunk in cycle 747
+(4b6f2bf4), Windows T2443-T2452
+spec, mac staged
+MacHttpDeadline746. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill: create-timeout —
+one explicit budget per operation,
+nested budgets coordinated rather
+than restarted, the failure
+carrying elapsed time and
+operation name; its PHP component
+machinery set aside, the budget
+discipline is what carries).
+
+- **The Clock Starts When The
+Request Is Queued** An HTTP
+deadline covers the whole wait,
+including the time a request
+spends queued for an IO slot
+before anything reaches the wire;
+a request that has already waited
+out most of its budget fails on
+time instead of starting late and
+pretending the wait never
+happened.
+
+- **Secure Setup Is Ready Before
+It Is Needed** The TLS factory is
+built eagerly, ahead of the first
+secure request, so connection
+security setup is never
+constructed inside a live
+request's deadline; the first
+HTTPS call spends its budget on
+the grid, not on building its own
+plumbing.
+
+- **One Deadline, Named In The
+Failure** Nested steps share the
+one deadline they were handed
+instead of each restarting the
+clock, and when it expires the
+failure names the operation and
+how long it actually waited
+against its limit, so a timeout
+reads as a measured fact rather
+than a shrug.
+
+- **An Expired Attempt Gets No
+Silent Second Life** When a
+deadline expires that attempt is
+over; any retry is a new, visible
+attempt with its own fresh budget,
+never a quiet extension of the old
+one, so the wait a person sees is
+the wait that was promised.
+
+- **HTTP Deadline — Defects
+Named** Starting the clock only
+when the socket opens, treating
+queue wait as free, building TLS
+lazily inside the first secure
+request, each nested step
+resetting the deadline, and
+silently extending or retrying an
+expired attempt are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped shells
+start the HTTP deadline at
+queueing rather than socket-open,
+build TLS eagerly ahead of the
+first secure request, share one
+budget across nested steps with
+the failure naming operation and
+elapsed-versus-limit, and never
+silently extend or retry an
+expired attempt; re-queue drift.
+Status at D947: Android, iOS and
+Linux landed, Windows spec-only,
+mac staged — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains queued
+for Joe's PC/Android run.
