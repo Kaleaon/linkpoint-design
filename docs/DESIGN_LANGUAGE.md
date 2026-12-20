@@ -15108,3 +15108,109 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+
+### C.163 Event cues and lifecycle stop (D938)
+
+Source: mirror cycle 742 —
+Apple s1503 UiSound event cues
+origin; iOS scenePhase
+background/disconnect stopAll
+landed 8913d969 (never
+inactive, cooldown survives),
+Linux group-chat flush landed
+(already recorded at C.162),
+mac event cues staged (37
+checks), Android delta CI-
+only, Windows spec conn652
+UNVERIFIED-ON-WINDOWS. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: app-lifecycle —
+active, inactive and
+background are distinct scene
+phases; inactive is visible-
+but-not-interactive,
+background is departure).
+
+- **Each Event Names Its Own Cue**
+  Every interface event that
+  makes a sound names its cue
+  at the call site, and each
+  cue means one thing: the
+  sound a person hears maps
+  back to the event that
+  caused it, never to a
+  generic filler played
+  because something,
+  somewhere, happened.
+
+- **Background And Disconnect Stop Every Cue**
+  When the app moves to the
+  background or the session
+  disconnects, all interface
+  cues stop at once — nothing
+  trails, loops, or finishes
+  its phrase from behind
+  another app. Stopping is the
+  host's job, done on the
+  lifecycle transition itself,
+  not left to each screen to
+  remember.
+
+- **Inactive Is Not Background**
+  A briefly inactive app —
+  visible but not interactive,
+  under a system prompt, call
+  banner, or multitasking peek
+  — does not stop its cues.
+  Inactive is a pause in
+  attention, not a departure;
+  only a real move to the
+  background, or a disconnect,
+  silences the interface.
+
+- **The Cooldown Survives The Stop**
+  Stopping every cue does not
+  reset the repeat-cooldown
+  gate. When the app returns
+  to the foreground, cues that
+  were cooling down stay
+  cooling down, so returning
+  never unleashes the burst
+  the gate had already decided
+  to drop.
+
+- **Event Cues And Lifecycle — Defects Named**
+  A filler cue with no named
+  event, one cue reused for
+  two meanings, interface
+  sound trailing into the
+  background or past a
+  disconnect, cues cut by a
+  merely inactive moment, a
+  cooldown reset by stopping,
+  and per-screen stop logic
+  that some screen forgets are
+  defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name each interface cue
+at its event, stop every cue
+on background and on
+disconnect through the one
+host, never stop on a merely
+inactive moment, and keep the
+repeat cooldown intact across
+the stop; re-queue drift.
+Status at D938: iOS lifecycle
+stop and Linux flush landed,
+mac staged, Android CI-
+only/spec, Windows spec-only —
+adoption is **unverified in-
+app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

@@ -1418,6 +1418,14 @@ export function useAppState() {
       f.mode === "picker" ? "flush" : f.mode === "flush" ? "reporter"
       : f.mode === "reporter" ? "host" : f.mode === "host" ? "defects" : "picker" }));
   }, []);
+  // D938: cue-stop sample (mirror 742).
+  // cues / background / inactive / cooldown / defects.
+  const [cueStop, setCueStop] = useState({ mode: "cues" });
+  const cycleCueStop = useCallback(() => {
+    setCueStop((f) => ({ mode:
+      f.mode === "cues" ? "background" : f.mode === "background" ? "inactive"
+      : f.mode === "inactive" ? "cooldown" : f.mode === "cooldown" ? "defects" : "cues" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5547,6 +5555,7 @@ export function useAppState() {
       persistedCrumbs,
       uiSoundFx,
       pickerHost,
+      cueStop,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5952,6 +5961,7 @@ export function useAppState() {
       cyclePersistedCrumbs,
       cycleUiSoundFx,
       cyclePickerHost,
+      cycleCueStop,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

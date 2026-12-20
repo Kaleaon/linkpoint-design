@@ -2020,6 +2020,21 @@ export default function Settings() {
             "An empty state flashed before the first filter result, a skeleton that does not match the list it stands in for, queued group messages waiting on an edge that already passed, disk work inside a constructor, a context failure that blocks the whole report, per-screen sound or handoff instances, and a coordinator with no host owner are defects."],
         };
 
+  // D938 (mirror 742): cue-stop readout — same copy as vanilla.
+  const cueStopMode = (state.cueStop || {}).mode || "cues";
+                        const CUESTOP_COPY = {
+          cues: ["EACH EVENT NAMES ITS OWN CUE",
+            "Every interface event that makes a sound names its cue at the call site, and each cue means one thing: the sound a person hears maps back to the event that caused it, never to a generic filler played because something, somewhere, happened."],
+          background: ["BACKGROUND AND DISCONNECT STOP EVERY CUE",
+            "When the app moves to the background or the session disconnects, all interface cues stop at once — nothing trails, loops, or finishes its phrase from behind another app. Stopping is the host's job, done on the lifecycle transition itself, not left to each screen to remember."],
+          inactive: ["INACTIVE IS NOT BACKGROUND",
+            "A briefly inactive app — visible but not interactive, under a system prompt, call banner, or multitasking peek — does not stop its cues. Inactive is a pause in attention, not a departure; only a real move to the background, or a disconnect, silences the interface."],
+          cooldown: ["THE COOLDOWN SURVIVES THE STOP",
+            "Stopping every cue does not reset the repeat-cooldown gate. When the app returns to the foreground, cues that were cooling down stay cooling down, so returning never unleashes the burst the gate had already decided to drop."],
+          defects: ["EVENT CUES AND LIFECYCLE · DEFECTS NAMED",
+            "A filler cue with no named event, one cue reused for two meanings, interface sound trailing into the background or past a disconnect, cues cut by a merely inactive moment, a cooldown reset by stopping, and per-screen stop logic that some screen forgets are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7783,6 +7798,41 @@ export default function Settings() {
               data-picker-host-cycle="true"
               aria-label="Show next picker, flush and host state"
               onClick={state.cyclePickerHost}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D938: cue-stop readout, cyclable states. */}
+          <div
+            data-cue-stop={cueStopMode}
+            role="region"
+            aria-label={"Event cue and lifecycle states: " + CUESTOP_COPY[cueStopMode][0] + ". " + CUESTOP_COPY[cueStopMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CUESTOP_COPY[cueStopMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CUESTOP_COPY[cueStopMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Named cues; background stops, inactive does not.
+            </div>
+            <button
+              data-cue-stop-cycle="true"
+              aria-label="Show next event cue and lifecycle state"
+              onClick={state.cycleCueStop}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
