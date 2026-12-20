@@ -1840,6 +1840,21 @@ export default function Settings() {
             "Free text overriding the region parameter, a mismatched cancel clearing the countdown, per-second announcements, and duplicated landmarks are defects."],
         };
 
+  // D914 (mirror 730): name-loc-gate readout — same copy as vanilla.
+  const nameLocGateMode = (state.nameLocGate || {}).mode || "names";
+                const NAMELOCGATE_COPY = {
+          names: ["HIDDEN NAMES STAY HIDDEN",
+            "With @shownames off, nearby chat carries no sender name — the message still reads, the identity does not leak through the one surface that forgot the gate."],
+          location: ["HIDDEN LOCATION STAYS HIDDEN",
+            "With @showloc off, no region or coordinate is shown or hinted — precise place is never traded for a coarse-looking label that still gives it away."],
+          everywhere: ["ONE GATE, EVERY SURFACE",
+            "The host consumes @shownames and @showloc once and every surface obeys — chat, radar, map and profile agree, so hidden in one place means hidden in all of them."],
+          queue: ["OUTFIT LINKS PREFETCH IN ORDER",
+            "Wearable links prefetch through a bounded queue in order; wearing is never blocked waiting on the queue, and one failed fetch does not stall the rest."],
+          defects: ["RLVA GATE · DEFECTS NAMED",
+            "A name leaking in nearby chat while hidden on radar, a location label that still reveals place, surfaces disagreeing on the gate, and a prefetch queue that blocks wearing or stalls on one failure are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7166,6 +7181,41 @@ export default function Settings() {
               data-restart-evac-cycle="true"
               aria-label="Show next restart evacuation state"
               onClick={state.cycleRestartEvac}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D914: name-loc-gate readout, cyclable states. */}
+          <div
+            data-name-loc-gate={nameLocGateMode}
+            role="region"
+            aria-label={"RLVa name and location gate states: " + NAMELOCGATE_COPY[nameLocGateMode][0] + ". " + NAMELOCGATE_COPY[nameLocGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NAMELOCGATE_COPY[nameLocGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NAMELOCGATE_COPY[nameLocGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Hidden means hidden everywhere; queue bounded.
+            </div>
+            <button
+              data-name-loc-gate-cycle="true"
+              aria-label="Show next RLVa name and location gate state"
+              onClick={state.cycleNameLocGate}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

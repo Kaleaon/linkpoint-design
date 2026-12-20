@@ -14011,3 +14011,66 @@ mac staged gated, Windows specced —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.151 RLVa name/location gate, outfit queue (D914)
+
+Source: mirror cycle 730 — @shownames /
+@showloc host consumption + outfit-prefetch
+queue (Android 9924e50a..99550b9d origin,
+nearby-chat sender gap specced with radar /
+location already ahead; iOS 6bac1c3c and
+Linux 527385aa landed the prefetch queue,
+mac staged gated, Windows T2053-T2062
+specced). The readout sits in Settings in
+both renderers, five states, cyclable for
+review. Verification lens applied (skill:
+privacy-ux — reveal only what the gate
+allows, explain the value plainly, never
+dead-end the person; its Apple manifest
+machinery set aside).
+
+- **Hidden names stay hidden.** With
+  @shownames off, nearby chat carries no
+  sender name. The message still reads;
+  identity does not leak through the one
+  surface that forgot the gate.
+
+- **Hidden location stays hidden.** With
+  @showloc off, no region or coordinate
+  is shown or hinted. Precise place is
+  never traded for a coarse-looking label
+  that still gives it away.
+
+- **One gate, every surface.** The host
+  consumes @shownames and @showloc once
+  and every surface obeys — chat, radar,
+  map and profile agree, so hidden in one
+  place means hidden in all of them.
+
+- **Outfit links prefetch in order.**
+  Wearable links prefetch through a
+  bounded queue in order; wearing is
+  never blocked waiting on the queue, and
+  one failed fetch does not stall the rest.
+
+- **Defects, not patterns.** A name
+  leaking in nearby chat while hidden on
+  radar, a location label that still
+  reveals place, surfaces disagreeing on
+  the gate, and a prefetch queue that
+  blocks wearing or stalls on one failure
+  are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells hide names in nearby
+chat and location everywhere under the
+RLVa gate, keep every surface in agreement,
+and prefetch outfit links in a bounded
+order without blocking wearing; re-queue
+drift. Status at D914: Android origin
+specced, iOS/Linux landed, mac staged
+gated, Windows specced — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

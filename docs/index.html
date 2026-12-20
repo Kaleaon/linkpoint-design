@@ -2858,6 +2858,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-restart-evac-cycle="true" onClick="{{ c.restartEvac.cycle }}" onKeyDown="{{ c.restartEvac.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next restart evacuation state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D914: name-loc-gate readout (mirror 730) -->
+                  <sc-if value="{{ c.nameLocGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-name-loc-gate="{{ c.nameLocGate.mode }}" role="region" aria-label="{{ c.nameLocGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.nameLocGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.nameLocGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.nameLocGate.note }}</div>
+                      <div data-name-loc-gate-cycle="true" onClick="{{ c.nameLocGate.cycle }}" onKeyDown="{{ c.nameLocGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next RLVa name and location gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6754,6 +6763,9 @@ class Component extends DCLogic {
     // D912: restart-evacuation sample (mirror 729).
     // Modes: name / cancel / thresholds / landmark / defects.
     restartEvac: { mode: "name" },
+    // D914: name-loc-gate sample (mirror 730).
+    // Modes: names / location / everywhere / queue / defects.
+    nameLocGate: { mode: "names" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10177,6 +10189,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Biometric unlock, size ratchet", right: "closed, not open", body: "Biometric unlock fails closed with a named notice, stale callbacks cannot fill or announce, unknown distance stays unknown, and the 600-line ratchet only tightens.", unlockGate: true },
         { icon: "shield", title: "Announce-once feedback, restart origin", right: "restore quiet, repeat speaks", body: "Restored unlock feedback renders without speaking again, an identical repeat re-announces, an unknown message id shows nothing, and a region restart names its origin.", announceOnce: true },
         { icon: "shield", title: "Restart evacuation, landmark choice", right: "matched, thresholded, deduped", body: "The region parameter names the restart, cancel matches its region, thresholds announce instead of every second, and evacuation landmarks are favorites-first without duplicates.", restartEvac: true },
+        { icon: "shield", title: "RLVa name/location gate, outfit queue", right: "hidden means hidden", body: "With @shownames or @showloc off, names and location stay hidden on every surface including nearby chat, and outfit links prefetch in a bounded queue that never blocks wearing.", nameLocGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13398,6 +13411,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Name from parameter; cancel matched; favorites first.",
           aria: "Restart evacuation states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D914 (mirror 730): name-loc-gate wiring.
+      nameLocGate: !c.nameLocGate ? null : (() => {
+        const mode = (s.nameLocGate || {}).mode || "names";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ nameLocGate: { mode:
+          mode === "names" ? "location" : mode === "location" ? "everywhere"
+          : mode === "everywhere" ? "queue" : mode === "queue" ? "defects" : "names" } });
+        const COPY = {
+          names: ["HIDDEN NAMES STAY HIDDEN",
+            "With @shownames off, nearby chat carries no sender name — the message still reads, the identity does not leak through the one surface that forgot the gate."],
+          location: ["HIDDEN LOCATION STAYS HIDDEN",
+            "With @showloc off, no region or coordinate is shown or hinted — precise place is never traded for a coarse-looking label that still gives it away."],
+          everywhere: ["ONE GATE, EVERY SURFACE",
+            "The host consumes @shownames and @showloc once and every surface obeys — chat, radar, map and profile agree, so hidden in one place means hidden in all of them."],
+          queue: ["OUTFIT LINKS PREFETCH IN ORDER",
+            "Wearable links prefetch through a bounded queue in order; wearing is never blocked waiting on the queue, and one failed fetch does not stall the rest."],
+          defects: ["RLVA GATE · DEFECTS NAMED",
+            "A name leaking in nearby chat while hidden on radar, a location label that still reveals place, surfaces disagreeing on the gate, and a prefetch queue that blocks wearing or stalls on one failure are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Hidden means hidden everywhere; queue bounded.",
+          aria: "RLVa name and location gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

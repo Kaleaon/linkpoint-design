@@ -1322,6 +1322,14 @@ export function useAppState() {
       f.mode === "name" ? "cancel" : f.mode === "cancel" ? "thresholds"
       : f.mode === "thresholds" ? "landmark" : f.mode === "landmark" ? "defects" : "name" }));
   }, []);
+  // D914: name-loc-gate sample (mirror 730).
+  // names / location / everywhere / queue / defects.
+  const [nameLocGate, setNameLocGate] = useState({ mode: "names" });
+  const cycleNameLocGate = useCallback(() => {
+    setNameLocGate((f) => ({ mode:
+      f.mode === "names" ? "location" : f.mode === "location" ? "everywhere"
+      : f.mode === "everywhere" ? "queue" : f.mode === "queue" ? "defects" : "names" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5439,6 +5447,7 @@ export function useAppState() {
       unlockGate,
       announceOnce,
       restartEvac,
+      nameLocGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5832,6 +5841,7 @@ export function useAppState() {
       cycleUnlockGate,
       cycleAnnounceOnce,
       cycleRestartEvac,
+      cycleNameLocGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
