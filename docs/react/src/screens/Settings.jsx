@@ -2005,6 +2005,21 @@ export default function Settings() {
             "A filler cue with no event behind it, one cue reused for two meanings, a half-written cache entry that loads, repeats machine-gunning past the cooldown, unbounded players stacking up, a cue ignoring mute, and interface sound trailing after the app leaves the foreground are defects."],
         };
 
+  // D936 (mirror 741): picker-flush-host readout — same copy as vanilla.
+  const pickerHostMode = (state.pickerHost || {}).mode || "picker";
+                        const PICKERHOST_COPY = {
+          picker: ["LOADING UNTIL THE FIRST FILTER LANDS",
+            "The gesture picker stays in its loading state until the first filter result arrives: skeleton rows in the shape of the final list, never a flashed 'no gestures' empty state for a library that simply has not loaded yet. Empty is shown only after loading finishes and the filter truly matches nothing, and then it offers clearing the filter as the next action."],
+          flush: ["GROUP FLUSH FOLLOWS THE LEVEL, NOT THE EDGE",
+            "Queued group-chat messages flush whenever the send condition holds, not only on the moment it flips: reconnecting, returning to the foreground, or a retry timer re-checks the level and drains what is waiting, so no message sits stranded until the next one happens to arrive."],
+          reporter: ["THE REPORTER CONSTRUCTOR TOUCHES NO DISK",
+            "Constructing the bug reporter does no disk work at all. Previous-run context loads lazily, off the construction path, so opening the reporter is instant and a slow or missing context file degrades only that context — the report itself still opens, editable and sendable."],
+          host: ["THE HOST OWNS SOUND AND HANDOFF",
+            "UI-sound playback and region handoff each have one host owner for the whole app, not a per-screen instance: the host starts and stops them with the app lifecycle (interface cues stop in the background), and a handoff coordinator without a host owner is an unfinished wiring, named as such rather than left to chance."],
+          defects: ["PICKER, FLUSH AND HOST · DEFECTS NAMED",
+            "An empty state flashed before the first filter result, a skeleton that does not match the list it stands in for, queued group messages waiting on an edge that already passed, disk work inside a constructor, a context failure that blocks the whole report, per-screen sound or handoff instances, and a coordinator with no host owner are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7733,6 +7748,41 @@ export default function Settings() {
               data-ui-sound-fx-cycle="true"
               aria-label="Show next UI-sound effects state"
               onClick={state.cycleUiSoundFx}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D936: picker-flush-host readout, cyclable states. */}
+          <div
+            data-picker-host={pickerHostMode}
+            role="region"
+            aria-label={"Picker, flush and host states: " + PICKERHOST_COPY[pickerHostMode][0] + ". " + PICKERHOST_COPY[pickerHostMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PICKERHOST_COPY[pickerHostMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PICKERHOST_COPY[pickerHostMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Loading is not empty; level, lazy, owned.
+            </div>
+            <button
+              data-picker-host-cycle="true"
+              aria-label="Show next picker, flush and host state"
+              onClick={state.cyclePickerHost}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

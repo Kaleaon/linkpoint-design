@@ -14984,3 +14984,127 @@ adoption is **unverified in-app**,
 and the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.162 Gesture-picker loading, level flush, lazy reporter, host wiring (D936)
+
+Source: mirror cycle 741 —
+Android gesture-picker
+loading-until-first-filter,
+group-chat level-triggered
+flush, bug-reporter
+constructor no disk IO,
+Telecom mic-hold; Apple s1501
+UI-sound host / s1502
+RegionHandoff host (iOS
+bug-reporter IO deferral
+11f02dcb + Linux gesture-picker
+policy c5392f62 landed,
+Windows spec T2333-T2342
+UNVERIFIED-ON-WINDOWS, mac
+UI-sound host staged, Android
+spec/verified-already with the
+RegionHandoff host-owner gap
+named). The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: ux-feedback —
+loading, empty, error and
+success are distinct states;
+skeletons match the final
+layout; empty carries a next
+action; failure stays local to
+the affected section).
+
+- **Loading until the first
+  filter lands.** The gesture
+  picker stays in its loading
+  state until the first filter
+  result arrives: skeleton rows
+  in the shape of the final
+  list, never a flashed "no
+  gestures" empty state for a
+  library that simply has not
+  loaded yet. Empty is shown
+  only after loading finishes
+  and the filter truly matches
+  nothing, and then it offers
+  clearing the filter as the
+  next action.
+
+- **Group flush follows the
+  level, not the edge.** Queued
+  group-chat messages flush
+  whenever the send condition
+  holds, not only on the moment
+  it flips: reconnecting,
+  returning to the foreground,
+  or a retry timer re-checks
+  the level and drains what is
+  waiting, so no message sits
+  stranded until the next one
+  happens to arrive.
+
+- **The reporter constructor
+  touches no disk.**
+  Constructing the bug reporter
+  does no disk work at all.
+  Previous-run context loads
+  lazily, off the construction
+  path, so opening the reporter
+  is instant and a slow or
+  missing context file degrades
+  only that context — the
+  report itself still opens,
+  editable and sendable.
+
+- **The host owns sound and
+  handoff.** UI-sound playback
+  and region handoff each have
+  one host owner for the whole
+  app, not a per-screen
+  instance: the host starts and
+  stops them with the app
+  lifecycle (interface cues stop
+  in the background), and a
+  handoff coordinator without a
+  host owner is an unfinished
+  wiring, named as such rather
+  than left to chance.
+
+- **Defects, not patterns.** An
+  empty state flashed before
+  the first filter result, a
+  skeleton that does not match
+  the list it stands in for,
+  queued group messages waiting
+  on an edge that already
+  passed, disk work inside a
+  constructor, a context failure
+  that blocks the whole report,
+  per-screen sound or handoff
+  instances, and a coordinator
+  with no host owner are
+  defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep the gesture picker
+loading until its first filter
+result (empty only after load,
+with a next action), flush
+group queues on the level,
+construct the bug reporter with
+no disk IO and lazy context,
+and give UI-sound and region
+handoff one host owner each;
+re-queue drift. Status at D936:
+iOS bug-reporter deferral and
+Linux picker policy landed,
+Android spec/verified-already
+(host-owner gap named),
+Windows spec-only, mac staged —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

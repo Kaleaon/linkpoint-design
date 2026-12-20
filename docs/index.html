@@ -2957,6 +2957,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ui-sound-fx-cycle="true" onClick="{{ c.uiSoundFx.cycle }}" onKeyDown="{{ c.uiSoundFx.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next UI-sound effects state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D936: picker-flush-host readout (mirror 741) -->
+                  <sc-if value="{{ c.pickerHost }}" hint-placeholder-val="{{ false }}">
+                    <div data-picker-host="{{ c.pickerHost.mode }}" role="region" aria-label="{{ c.pickerHost.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.pickerHost.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.pickerHost.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.pickerHost.note }}</div>
+                      <div data-picker-host-cycle="true" onClick="{{ c.pickerHost.cycle }}" onKeyDown="{{ c.pickerHost.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next picker, flush and host state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6886,6 +6895,9 @@ class Component extends DCLogic {
     // D934: ui-sound-effects sample (mirror 740).
     // Modes: effects / synth / gate / pool / defects.
     uiSoundFx: { mode: "effects" },
+    // D936: picker-flush-host sample (mirror 741).
+    // Modes: picker / flush / reporter / host / defects.
+    pickerHost: { mode: "picker" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10320,6 +10332,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Compiled material store", right: "lazy, atomic, least-recently-used", body: "The filamat store creates its directory only on first write, stores whole-or-absent through a temporary rename, evicts least-recently-used under its tier cap, and prunes stale markers and leftovers first.", filamatStore: true },
         { icon: "shield", title: "Persisted breadcrumbs", right: "survives, attached once, grouped", body: "Breadcrumbs and session context are written through as they happen so a native crash leaves a readable trail, the host provider attaches once, an absent host snapshot is marked absent, and one fault keeps one fingerprint.", persistedCrumbs: true },
         { icon: "volume-2", title: "UI-sound effects", right: "eleven cues, gated, pooled", body: "Eleven synthesised interface effects, each event its own cue, cached whole, repeats dropped by a cooldown gate, and playback through a bounded player pool that stops in the background.", uiSoundFx: true },
+        { icon: "hand", title: "Picker, flush and host wiring", right: "loading, level, lazy, owned", body: "The gesture picker loads until its first filter result, group-chat queues flush on the level not the edge, the bug reporter constructor touches no disk, and one host owns UI-sound and region handoff.", pickerHost: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13805,6 +13818,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Own cue, cached whole, gated repeats.",
           aria: "UI-sound effects states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D936 (mirror 741): picker-flush-host wiring.
+      pickerHost: !c.pickerHost ? null : (() => {
+        const mode = (s.pickerHost || {}).mode || "picker";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ pickerHost: { mode:
+          mode === "picker" ? "flush" : mode === "flush" ? "reporter"
+          : mode === "reporter" ? "host" : mode === "host" ? "defects" : "picker" } });
+        const COPY = {
+          picker: ["LOADING UNTIL THE FIRST FILTER LANDS",
+            "The gesture picker stays in its loading state until the first filter result arrives: skeleton rows in the shape of the final list, never a flashed 'no gestures' empty state for a library that simply has not loaded yet. Empty is shown only after loading finishes and the filter truly matches nothing, and then it offers clearing the filter as the next action."],
+          flush: ["GROUP FLUSH FOLLOWS THE LEVEL, NOT THE EDGE",
+            "Queued group-chat messages flush whenever the send condition holds, not only on the moment it flips: reconnecting, returning to the foreground, or a retry timer re-checks the level and drains what is waiting, so no message sits stranded until the next one happens to arrive."],
+          reporter: ["THE REPORTER CONSTRUCTOR TOUCHES NO DISK",
+            "Constructing the bug reporter does no disk work at all. Previous-run context loads lazily, off the construction path, so opening the reporter is instant and a slow or missing context file degrades only that context — the report itself still opens, editable and sendable."],
+          host: ["THE HOST OWNS SOUND AND HANDOFF",
+            "UI-sound playback and region handoff each have one host owner for the whole app, not a per-screen instance: the host starts and stops them with the app lifecycle (interface cues stop in the background), and a handoff coordinator without a host owner is an unfinished wiring, named as such rather than left to chance."],
+          defects: ["PICKER, FLUSH AND HOST · DEFECTS NAMED",
+            "An empty state flashed before the first filter result, a skeleton that does not match the list it stands in for, queued group messages waiting on an edge that already passed, disk work inside a constructor, a context failure that blocks the whole report, per-screen sound or handoff instances, and a coordinator with no host owner are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Loading is not empty; level, lazy, owned.",
+          aria: "Picker, flush and host states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

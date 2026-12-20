@@ -1410,6 +1410,14 @@ export function useAppState() {
       f.mode === "effects" ? "synth" : f.mode === "synth" ? "gate"
       : f.mode === "gate" ? "pool" : f.mode === "pool" ? "defects" : "effects" }));
   }, []);
+  // D936: picker-flush-host sample (mirror 741).
+  // picker / flush / reporter / host / defects.
+  const [pickerHost, setPickerHost] = useState({ mode: "picker" });
+  const cyclePickerHost = useCallback(() => {
+    setPickerHost((f) => ({ mode:
+      f.mode === "picker" ? "flush" : f.mode === "flush" ? "reporter"
+      : f.mode === "reporter" ? "host" : f.mode === "host" ? "defects" : "picker" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5538,6 +5546,7 @@ export function useAppState() {
       filamatStore,
       persistedCrumbs,
       uiSoundFx,
+      pickerHost,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5942,6 +5951,7 @@ export function useAppState() {
       cycleFilamatStore,
       cyclePersistedCrumbs,
       cycleUiSoundFx,
+      cyclePickerHost,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
