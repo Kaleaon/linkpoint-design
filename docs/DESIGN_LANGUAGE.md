@@ -15214,3 +15214,104 @@ adoption is **unverified in-
 app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+
+### C.164 Payment cue (D941)
+
+Source: mirror cycle 743 —
+Apple s1505 payment UiSound cue
+landed 80b05631
+(effectForNewPayment plus
+transaction-history wiring,
+content-derived keys, bounded
+seen set), Linux
+UiSoundEventCuePolicy
+D-C743-1..4 landed c5701ba2 /
+814f2017 finishing the cycle,
+Android/Windows/iOS spec-only,
+mac staged. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: ui-a11y — no
+information by sound alone
+without a labelled, keyboard-
+reachable surface; 44px-plus
+targets, visible focus).
+
+- **A New Payment Gets Its Own Cue**
+  When a payment newly appears
+  in the transaction history,
+  it is announced by the
+  payment cue — its own sound,
+  distinct from every other
+  interface cue, so money
+  arriving in the record is
+  recognisable by ear alone
+  and never mistaken for a
+  chat, notice, or error.
+
+- **The Same Payment Sounds Once**
+  Re-reading, re-fetching, or
+  re-rendering the same
+  transaction history does not
+  replay the cue. A payment
+  already seen stays silent;
+  only a payment that is
+  genuinely new to the record
+  sounds, however many times
+  the list is rebuilt around
+  it.
+
+- **Keys Come From The Payment Itself**
+  Whether a payment has been
+  seen is decided by a key
+  derived from the payment's
+  own content, not from its
+  position in the list or the
+  order it arrived in. The
+  same payment therefore keeps
+  the same identity across
+  refreshes, reordering, and
+  relaunch.
+
+- **The Seen Set Stays Bounded**
+  Remembering which payments
+  have sounded is kept in a
+  bounded set, so a long-lived
+  account's history cannot
+  grow the memory without
+  limit. The bound is part of
+  the design, not an
+  afterthought: old keys make
+  way, and the set never
+  becomes a second copy of the
+  ledger.
+
+- **Payment Cue — Defects Named**
+  A cue replayed by a history
+  refresh, a key taken from
+  list position, an unbounded
+  seen set, a payment
+  announced by a generic or
+  borrowed cue, and a new
+  payment that arrives in the
+  record with no cue at all
+  are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells sound the payment cue
+once per genuinely new payment
+in the transaction history,
+key seen payments by their own
+content, keep the seen set
+bounded, and never replay on a
+history refresh; re-queue
+drift. Status at D941: Apple
+and Linux landed, mac staged,
+Android/Windows/iOS spec-only —
+adoption is **unverified in-
+app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

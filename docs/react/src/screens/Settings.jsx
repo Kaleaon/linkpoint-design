@@ -2035,6 +2035,21 @@ export default function Settings() {
             "A filler cue with no named event, one cue reused for two meanings, interface sound trailing into the background or past a disconnect, cues cut by a merely inactive moment, a cooldown reset by stopping, and per-screen stop logic that some screen forgets are defects."],
         };
 
+  // D941 (mirror 743): payment-cue readout — same copy as vanilla.
+  const paymentCueMode = (state.paymentCue || {}).mode || "new";
+                        const PAYMENTCUE_COPY = {
+          new: ["A NEW PAYMENT GETS ITS OWN CUE",
+            "When a payment newly appears in the transaction history, it is announced by the payment cue \u2014 its own sound, distinct from every other interface cue, so money arriving in the record is recognisable by ear alone and never mistaken for a chat, notice, or error."],
+          once: ["THE SAME PAYMENT SOUNDS ONCE",
+            "Re-reading, re-fetching, or re-rendering the same transaction history does not replay the cue. A payment already seen stays silent; only a payment that is genuinely new to the record sounds, however many times the list is rebuilt around it."],
+          keys: ["KEYS COME FROM THE PAYMENT ITSELF",
+            "Whether a payment has been seen is decided by a key derived from the payment's own content, not from its position in the list or the order it arrived in. The same payment therefore keeps the same identity across refreshes, reordering, and relaunch."],
+          bounded: ["THE SEEN SET STAYS BOUNDED",
+            "Remembering which payments have sounded is kept in a bounded set, so a long-lived account's history cannot grow the memory without limit. The bound is part of the design, not an afterthought: old keys make way, and the set never becomes a second copy of the ledger."],
+          defects: ["PAYMENT CUE \u00b7 DEFECTS NAMED",
+            "A cue replayed by a history refresh, a key taken from list position, an unbounded seen set, a payment announced by a generic or borrowed cue, and a new payment that arrives in the record with no cue at all are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7833,6 +7848,41 @@ export default function Settings() {
               data-cue-stop-cycle="true"
               aria-label="Show next event cue and lifecycle state"
               onClick={state.cycleCueStop}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D941: payment-cue readout, cyclable states. */}
+          <div
+            data-payment-cue={paymentCueMode}
+            role="region"
+            aria-label={"Payment cue states: " + PAYMENTCUE_COPY[paymentCueMode][0] + ". " + PAYMENTCUE_COPY[paymentCueMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PAYMENTCUE_COPY[paymentCueMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PAYMENTCUE_COPY[paymentCueMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              New payment, one cue; same payment, silence.
+            </div>
+            <button
+              data-payment-cue-cycle="true"
+              aria-label="Show next payment cue state"
+              onClick={state.cyclePaymentCue}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

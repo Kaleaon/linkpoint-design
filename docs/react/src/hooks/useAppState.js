@@ -1426,6 +1426,14 @@ export function useAppState() {
       f.mode === "cues" ? "background" : f.mode === "background" ? "inactive"
       : f.mode === "inactive" ? "cooldown" : f.mode === "cooldown" ? "defects" : "cues" }));
   }, []);
+  // D941: payment-cue sample (mirror 743).
+  // new / once / keys / bounded / defects.
+  const [paymentCue, setPaymentCue] = useState({ mode: "new" });
+  const cyclePaymentCue = useCallback(() => {
+    setPaymentCue((f) => ({ mode:
+      f.mode === "new" ? "once" : f.mode === "once" ? "keys"
+      : f.mode === "keys" ? "bounded" : f.mode === "bounded" ? "defects" : "new" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5556,6 +5564,7 @@ export function useAppState() {
       uiSoundFx,
       pickerHost,
       cueStop,
+      paymentCue,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5962,6 +5971,7 @@ export function useAppState() {
       cycleUiSoundFx,
       cyclePickerHost,
       cycleCueStop,
+      cyclePaymentCue,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

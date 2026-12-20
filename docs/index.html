@@ -2975,6 +2975,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-cue-stop-cycle="true" onClick="{{ c.cueStop.cycle }}" onKeyDown="{{ c.cueStop.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next event cue and lifecycle state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D941: payment-cue readout (mirror 743) -->
+                  <sc-if value="{{ c.paymentCue }}" hint-placeholder-val="{{ false }}">
+                    <div data-payment-cue="{{ c.paymentCue.mode }}" role="region" aria-label="{{ c.paymentCue.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.paymentCue.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.paymentCue.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.paymentCue.note }}</div>
+                      <div data-payment-cue-cycle="true" onClick="{{ c.paymentCue.cycle }}" onKeyDown="{{ c.paymentCue.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next payment cue state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6910,6 +6919,9 @@ class Component extends DCLogic {
     // D938: cue-stop sample (mirror 742).
     // Modes: cues / background / inactive / cooldown / defects.
     cueStop: { mode: "cues" },
+    // D941: payment-cue sample (mirror 743).
+    // Modes: new / once / keys / bounded / defects.
+    paymentCue: { mode: "new" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10346,6 +10358,7 @@ class Component extends DCLogic {
         { icon: "volume-2", title: "UI-sound effects", right: "eleven cues, gated, pooled", body: "Eleven synthesised interface effects, each event its own cue, cached whole, repeats dropped by a cooldown gate, and playback through a bounded player pool that stops in the background.", uiSoundFx: true },
         { icon: "hand", title: "Picker, flush and host wiring", right: "loading, level, lazy, owned", body: "The gesture picker loads until its first filter result, group-chat queues flush on the level not the edge, the bug reporter constructor touches no disk, and one host owns UI-sound and region handoff.", pickerHost: true },
         { icon: "volume-2", title: "Event cues and lifecycle", right: "named, stopped, kept", body: "Each interface event names its own cue, background and disconnect stop every cue at once, a merely inactive moment does not, and the repeat cooldown survives the stop.", cueStop: true },
+        { icon: "volume-2", title: "Payment cue", right: "new once, keyed, bounded", body: "A payment newly appearing in the transaction history sounds its own cue exactly once, keyed by the payment's own content, with the seen set kept bounded.", paymentCue: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13879,6 +13892,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Named cues; background stops, inactive does not.",
           aria: "Event cue and lifecycle states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D941 (mirror 743): payment-cue wiring.
+      paymentCue: !c.paymentCue ? null : (() => {
+        const mode = (s.paymentCue || {}).mode || "new";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ paymentCue: { mode:
+          mode === "new" ? "once" : mode === "once" ? "keys"
+          : mode === "keys" ? "bounded" : mode === "bounded" ? "defects" : "new" } });
+        const COPY = {
+          new: ["A NEW PAYMENT GETS ITS OWN CUE",
+            "When a payment newly appears in the transaction history, it is announced by the payment cue \u2014 its own sound, distinct from every other interface cue, so money arriving in the record is recognisable by ear alone and never mistaken for a chat, notice, or error."],
+          once: ["THE SAME PAYMENT SOUNDS ONCE",
+            "Re-reading, re-fetching, or re-rendering the same transaction history does not replay the cue. A payment already seen stays silent; only a payment that is genuinely new to the record sounds, however many times the list is rebuilt around it."],
+          keys: ["KEYS COME FROM THE PAYMENT ITSELF",
+            "Whether a payment has been seen is decided by a key derived from the payment's own content, not from its position in the list or the order it arrived in. The same payment therefore keeps the same identity across refreshes, reordering, and relaunch."],
+          bounded: ["THE SEEN SET STAYS BOUNDED",
+            "Remembering which payments have sounded is kept in a bounded set, so a long-lived account's history cannot grow the memory without limit. The bound is part of the design, not an afterthought: old keys make way, and the set never becomes a second copy of the ledger."],
+          defects: ["PAYMENT CUE \u00b7 DEFECTS NAMED",
+            "A cue replayed by a history refresh, a key taken from list position, an unbounded seen set, a payment announced by a generic or borrowed cue, and a new payment that arrives in the record with no cue at all are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "New payment, one cue; same payment, silence.",
+          aria: "Payment cue states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
