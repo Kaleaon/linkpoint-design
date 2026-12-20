@@ -1338,6 +1338,14 @@ export function useAppState() {
       f.mode === "mask" ? "exempt" : f.mode === "exempt" ? "queue"
       : f.mode === "queue" ? "merge" : f.mode === "merge" ? "defects" : "mask" }));
   }, []);
+  // D918: store-bounds sample (mirror 732).
+  // bounds / reclaim / biometric / links / defects.
+  const [storeBounds, setStoreBounds] = useState({ mode: "bounds" });
+  const cycleStoreBounds = useCallback(() => {
+    setStoreBounds((f) => ({ mode:
+      f.mode === "bounds" ? "reclaim" : f.mode === "reclaim" ? "biometric"
+      : f.mode === "biometric" ? "links" : f.mode === "links" ? "defects" : "bounds" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5457,6 +5465,7 @@ export function useAppState() {
       restartEvac,
       nameLocGate,
       senderMask,
+      storeBounds,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5852,6 +5861,7 @@ export function useAppState() {
       cycleRestartEvac,
       cycleNameLocGate,
       cycleSenderMask,
+      cycleStoreBounds,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

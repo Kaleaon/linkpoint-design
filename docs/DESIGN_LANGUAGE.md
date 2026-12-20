@@ -14146,3 +14146,73 @@ iOS/Linux landed, mac staged gated —
 adoption is **unverified in-app**, and
 the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+
+### C.153 Bounded stores, biometric failure (D918)
+
+Source: mirror cycle 732 — bounded
+app-private stores (Android PR #1737,
+74aa0cfc..ca35162c, 59 link strings
+x10 locales; Windows T2093-T2102
+specced, mac staged gated), chat-log
+global ceiling with line-wise reclaim
+(iOS dbd5271b landed), biometric
+failure announcement (Linux 717e657e
+landed). The readout sits in Settings
+in both renderers, five states, cyclable
+for review. Verification lens applied
+(skill: cache-evict — name the eviction
+trigger and quantify the bound rather
+than warning vaguely; its thundering-
+herd machinery set aside).
+
+- **Every store has a named ceiling.**
+  Each app-private store carries a
+  stated bound, and the readout names
+  the ceiling rather than a vague
+  storage-full warning. Growth stops
+  at the cap instead of running
+  unbounded until the device complains.
+
+- **Chat log reclaims whole lines.**
+  At the chat log's global ceiling the
+  oldest lines are reclaimed first,
+  whole lines only — never a line cut
+  mid-sentence, and never the newest
+  conversation to make room for itself.
+
+- **A failed unlock says so.** When
+  biometric unlock fails, the failure
+  is announced plainly with the next
+  step offered. It never passes
+  silently, and it is never dressed up
+  as a success the user did not get.
+
+- **Link copy from one table.** Link
+  labels and their surrounding copy
+  come from one localized table in
+  every locale, placeholders intact.
+  No screen hardcodes its own wording
+  for the same link.
+
+- **Defects, not patterns.** An
+  unbounded app-private store, a
+  ceiling nobody can read, reclaiming
+  a partial or the newest line, a
+  silent biometric failure, and
+  hardcoded link copy are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells cap every
+app-private store at a readable bound,
+reclaim the chat log oldest-whole-line
+first at its global ceiling, announce
+biometric failure with a next step, and
+draw link copy from one localized table;
+re-queue drift.
+Status at D918: Android spec-only origin,
+Windows specced, iOS/Linux landed, mac
+staged gated — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

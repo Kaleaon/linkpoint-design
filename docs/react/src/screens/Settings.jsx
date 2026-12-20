@@ -1870,6 +1870,21 @@ export default function Settings() {
             "Masking your own or an object's name, rewriting the transcript to hide a sender, queueing a resolved fetch, draining out of order, and duplicating or half-merging server DMs on disconnect are defects."],
         };
 
+  // D918 (mirror 732): store-bounds readout — same copy as vanilla.
+  const storeBoundsMode = (state.storeBounds || {}).mode || "bounds";
+                        const STOREBOUNDS_COPY = {
+          bounds: ["EVERY STORE HAS A NAMED CEILING",
+            "Each app-private store carries a stated bound, and the readout names the ceiling rather than a vague storage-full warning — growth stops at the cap instead of running unbounded until the device complains."],
+          reclaim: ["CHAT LOG RECLAIMS WHOLE LINES",
+            "At the chat log's global ceiling the oldest lines are reclaimed first, whole lines only — never a line cut mid-sentence, and never the newest conversation to make room for itself."],
+          biometric: ["A FAILED UNLOCK SAYS SO",
+            "When biometric unlock fails, the failure is announced plainly with the next step offered — it never passes silently, and it is never dressed up as a success the user did not get."],
+          links: ["LINK COPY FROM ONE TABLE",
+            "Link labels and their surrounding copy come from one localized table in every locale, placeholders intact — no screen hardcodes its own wording for the same link."],
+          defects: ["BOUNDED STORES · DEFECTS NAMED",
+            "An unbounded app-private store, a ceiling nobody can read, reclaiming a partial or the newest line, a silent biometric failure, and hardcoded link copy are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7266,6 +7281,41 @@ export default function Settings() {
               data-sender-mask-cycle="true"
               aria-label="Show next sender mask and fetch queue state"
               onClick={state.cycleSenderMask}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D918: store-bounds readout, cyclable states. */}
+          <div
+            data-store-bounds={storeBoundsMode}
+            role="region"
+            aria-label={"Bounded store and biometric failure states: " + STOREBOUNDS_COPY[storeBoundsMode][0] + ". " + STOREBOUNDS_COPY[storeBoundsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {STOREBOUNDS_COPY[storeBoundsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {STOREBOUNDS_COPY[storeBoundsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Cap named; oldest lines first; failure spoken.
+            </div>
+            <button
+              data-store-bounds-cycle="true"
+              aria-label="Show next bounded store and biometric failure state"
+              onClick={state.cycleStoreBounds}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

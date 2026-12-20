@@ -2876,6 +2876,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-sender-mask-cycle="true" onClick="{{ c.senderMask.cycle }}" onKeyDown="{{ c.senderMask.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next sender mask and fetch queue state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D918: store-bounds readout (mirror 732) -->
+                  <sc-if value="{{ c.storeBounds }}" hint-placeholder-val="{{ false }}">
+                    <div data-store-bounds="{{ c.storeBounds.mode }}" role="region" aria-label="{{ c.storeBounds.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.storeBounds.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.storeBounds.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.storeBounds.note }}</div>
+                      <div data-store-bounds-cycle="true" onClick="{{ c.storeBounds.cycle }}" onKeyDown="{{ c.storeBounds.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next bounded store and biometric failure state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -6778,6 +6787,9 @@ class Component extends DCLogic {
     // D916: sender-mask sample (mirror 731).
     // Modes: mask / exempt / queue / merge / defects.
     senderMask: { mode: "mask" },
+    // D918: store-bounds sample (mirror 732).
+    // Modes: bounds / reclaim / biometric / links / defects.
+    storeBounds: { mode: "bounds" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10203,6 +10215,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Restart evacuation, landmark choice", right: "matched, thresholded, deduped", body: "The region parameter names the restart, cancel matches its region, thresholds announce instead of every second, and evacuation landmarks are favorites-first without duplicates.", restartEvac: true },
         { icon: "shield", title: "RLVa name/location gate, outfit queue", right: "hidden means hidden", body: "With @shownames or @showloc off, names and location stay hidden on every surface including nearby chat, and outfit links prefetch in a bounded queue that never blocks wearing.", nameLocGate: true },
         { icon: "shield", title: "Sender mask, fetch queue, DM merge", right: "masked, queued, merged once", body: "Nearby-chat senders mask to a localized fallback with self and objects exempt and the transcript untouched, busy wearable fetches queue in order, and server DMs merge incrementally without duplicates.", senderMask: true },
+        { icon: "shield", title: "Bounded stores, biometric failure", right: "capped, reclaimed, announced", body: "App-private stores carry named ceilings, the chat log reclaims oldest whole lines at its global cap, a biometric failure is announced plainly instead of passing silently, and link copy comes from one localized table.", storeBounds: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -13472,6 +13485,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Mask at display; queue in order; merge once.",
           aria: "Sender mask and fetch queue states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D918 (mirror 732): store-bounds wiring.
+      storeBounds: !c.storeBounds ? null : (() => {
+        const mode = (s.storeBounds || {}).mode || "bounds";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ storeBounds: { mode:
+          mode === "bounds" ? "reclaim" : mode === "reclaim" ? "biometric"
+          : mode === "biometric" ? "links" : mode === "links" ? "defects" : "bounds" } });
+        const COPY = {
+          bounds: ["EVERY STORE HAS A NAMED CEILING",
+            "Each app-private store carries a stated bound, and the readout names the ceiling rather than a vague storage-full warning — growth stops at the cap instead of running unbounded until the device complains."],
+          reclaim: ["CHAT LOG RECLAIMS WHOLE LINES",
+            "At the chat log's global ceiling the oldest lines are reclaimed first, whole lines only — never a line cut mid-sentence, and never the newest conversation to make room for itself."],
+          biometric: ["A FAILED UNLOCK SAYS SO",
+            "When biometric unlock fails, the failure is announced plainly with the next step offered — it never passes silently, and it is never dressed up as a success the user did not get."],
+          links: ["LINK COPY FROM ONE TABLE",
+            "Link labels and their surrounding copy come from one localized table in every locale, placeholders intact — no screen hardcodes its own wording for the same link."],
+          defects: ["BOUNDED STORES · DEFECTS NAMED",
+            "An unbounded app-private store, a ceiling nobody can read, reclaiming a partial or the newest line, a silent biometric failure, and hardcoded link copy are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Cap named; oldest lines first; failure spoken.",
+          aria: "Bounded store and biometric failure states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
