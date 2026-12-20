@@ -13950,3 +13950,64 @@ specced, Linux fail-closed remainder
 landed — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+
+### C.150 Restart evacuation, landmark choice (D912)
+
+Source: mirror cycle 729 — region-restart
+countdown + landmark evacuation (Android
+#1762 / 9924e50a; iOS d8817aa6 and Linux
+7ed20c66 landed, mac staged gated, Windows
+T2023-T2032 specced). D910 (C.149) already
+carried the restart-names-its-origin half;
+this entry closes the remaining c729
+contract. The readout sits in Settings in
+both renderers, five states, cyclable for
+review. Verification lens applied (skill:
+axiom-accessibility — announcements and
+touch targets are foundational, not polish;
+a countdown must be readable without
+flooding assistive tech).
+
+- **Parameter name wins.** When a restart
+  message carries both a region parameter
+  and free text, the parameter names the
+  region in the countdown. Text never
+  overrides the structured name.
+
+- **Cancel matches its region.** A cancel
+  clears only the restart for the same
+  region, or an unnamed restart. A cancel
+  for another region leaves this countdown
+  standing; an unknown duration still
+  invents no countdown (C.149).
+
+- **Thresholds speak, seconds don't.**
+  Countdown announcements fire at
+  meaningful thresholds, not every second.
+  The remaining time stays readable on
+  screen without flooding the live region.
+
+- **Favorites first, no duplicates.**
+  Evacuation landmarks list favorites first
+  and de-duplicate repeats, so the nearest
+  safe place is one clear choice, not the
+  same entry twice.
+
+- **Defects, not patterns.** Free text
+  overriding the region parameter, a
+  mismatched cancel clearing the countdown,
+  per-second announcements, and duplicated
+  landmarks are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells name restarts from
+the parameter, match cancels to their
+region, announce at thresholds only, and
+list evacuation landmarks favorites-first
+without duplicates; re-queue drift. Status
+at D912: Android origin, iOS/Linux landed,
+mac staged gated, Windows specced —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for
+Joe's PC/Android run.

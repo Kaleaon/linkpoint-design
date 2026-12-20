@@ -1314,6 +1314,14 @@ export function useAppState() {
       f.mode === "restored" ? "repeat" : f.mode === "repeat" ? "unknown"
       : f.mode === "unknown" ? "restart" : f.mode === "restart" ? "defects" : "restored" }));
   }, []);
+  // D912: restart-evacuation sample (mirror 729).
+  // name / cancel / thresholds / landmark / defects.
+  const [restartEvac, setRestartEvac] = useState({ mode: "name" });
+  const cycleRestartEvac = useCallback(() => {
+    setRestartEvac((f) => ({ mode:
+      f.mode === "name" ? "cancel" : f.mode === "cancel" ? "thresholds"
+      : f.mode === "thresholds" ? "landmark" : f.mode === "landmark" ? "defects" : "name" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5430,6 +5438,7 @@ export function useAppState() {
       dmCapScrim,
       unlockGate,
       announceOnce,
+      restartEvac,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5822,6 +5831,7 @@ export function useAppState() {
       cycleDmCapScrim,
       cycleUnlockGate,
       cycleAnnounceOnce,
+      cycleRestartEvac,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

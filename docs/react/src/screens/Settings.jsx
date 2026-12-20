@@ -1825,6 +1825,21 @@ export default function Settings() {
             "Re-announcing on restore, swallowing an identical repeat, guessing at an unknown message id, and a countdown with no named region are defects."],
         };
 
+  // D912 (mirror 729): restart-evacuation readout — same copy as vanilla.
+  const restartEvacMode = (state.restartEvac || {}).mode || "name";
+                const RESTARTEVAC_COPY = {
+          name: ["PARAMETER NAME WINS",
+            "When a restart message carries both a region parameter and free text, the parameter names the region in the countdown — text never overrides the structured name."],
+          cancel: ["CANCEL MATCHES ITS REGION",
+            "A cancel clears only the restart for the same region, or an unnamed restart; a cancel for another region leaves this countdown standing."],
+          thresholds: ["THRESHOLDS SPEAK, SECONDS DON'T",
+            "Countdown announcements fire at meaningful thresholds, not every second — the remaining time stays readable without flooding the live region."],
+          landmark: ["FAVORITES FIRST, NO DUPLICATES",
+            "Evacuation landmarks list favorites first and de-duplicate repeats, so the nearest safe place is one clear choice, not the same entry twice."],
+          defects: ["RESTART EVACUATION · DEFECTS NAMED",
+            "Free text overriding the region parameter, a mismatched cancel clearing the countdown, per-second announcements, and duplicated landmarks are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7116,6 +7131,41 @@ export default function Settings() {
               data-announce-once-cycle="true"
               aria-label="Show next announce-once feedback state"
               onClick={state.cycleAnnounceOnce}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D912: restart-evacuation readout, cyclable states. */}
+          <div
+            data-restart-evac={restartEvacMode}
+            role="region"
+            aria-label={"Restart evacuation states: " + RESTARTEVAC_COPY[restartEvacMode][0] + ". " + RESTARTEVAC_COPY[restartEvacMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RESTARTEVAC_COPY[restartEvacMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RESTARTEVAC_COPY[restartEvacMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Name from parameter; cancel matched; favorites first.
+            </div>
+            <button
+              data-restart-evac-cycle="true"
+              aria-label="Show next restart evacuation state"
+              onClick={state.cycleRestartEvac}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
