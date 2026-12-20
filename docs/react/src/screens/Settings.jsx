@@ -1930,6 +1930,21 @@ export default function Settings() {
             "Suppressing a cross-back as already active, stranding the viewer in a region it was told to leave, pruning outside the publish lock, releasing the chosen pool instance, a banner without suppression behind it, a banner on an exception partner, and colour alone carrying the blocked state are defects."],
         };
 
+  // D926 (mirror 736): tier/link/bounded-store readout — same copy as vanilla.
+  const tierLinkMode = (state.tierLink || {}).mode || "tierorder";
+                        const TIERLINK_COPY = {
+          tierorder: ["TIER VALUES LAND BEFORE SIDE EFFECTS",
+            "When the device tier is reclassified, every pure in-memory unset-key propagation lands first, in one block — predictive preload, cache-limit and other async or IO side effects run after, so a failure there cannot leave a value stale at the old tier."],
+          userset: ["A VALUE THE USER SET IS NEVER RE-TIERED",
+            "Tier defaults fill only keys that were never persisted: an unset aurora or god-rays key follows the tier, a value the user chose stays theirs across reclassification, thermal pressure and relaunch."],
+          deeplink: ["LINK VERIFICATION IS PER-SHELL, NOT COPIED",
+            "Claiming secondlife.com links means proving it in the shell's own mechanism — Android asset statements including the well-known assetlinks file, iOS associated domains, desktop protocol-handler registration — with a web fallback when verification or the app is absent, never a copied manifest entry."],
+          bounded: ["TIER CAPS REACH EVERY BOUNDED STORE",
+            "Caps propagate at launch, before session work, to the bounded stores they govern — bug-report bytes reclaim past their ceiling rather than growing without bound — and a shell may classify in memory only, with thermal or Low Power never lowering caps it did not set."],
+          defects: ["TIER, LINK, BOUNDED STORES · DEFECTS NAMED",
+            "Async side effects ahead of tier propagation, a tier overwriting a user-set value, a copied link-verification entry on a shell that cannot honour it, claiming a domain with no verification or fallback, and a bounded store the tier never reaches are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7466,6 +7481,41 @@ export default function Settings() {
               data-handoff-banner-cycle="true"
               aria-label="Show next region handoff, UI-sound cache and blocked-receive banner state"
               onClick={state.cycleHandoffBanner}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D926: tier/link/bounded-store readout, cyclable states. */}
+          <div
+            data-tier-link={tierLinkMode}
+            role="region"
+            aria-label={"Tier propagation, link verification and bounded store states: " + TIERLINK_COPY[tierLinkMode][0] + ". " + TIERLINK_COPY[tierLinkMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TIERLINK_COPY[tierLinkMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TIERLINK_COPY[tierLinkMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Values first; user choice kept; proof per shell.
+            </div>
+            <button
+              data-tier-link-cycle="true"
+              aria-label="Show next tier propagation, link verification and bounded store state"
+              onClick={state.cycleTierLink}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

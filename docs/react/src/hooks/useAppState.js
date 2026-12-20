@@ -1370,6 +1370,14 @@ export function useAppState() {
       f.mode === "crossback" ? "soundcache" : f.mode === "soundcache" ? "recvbanners"
       : f.mode === "recvbanners" ? "exception" : f.mode === "exception" ? "defects" : "crossback" }));
   }, []);
+  // D926: tier/link/bounded-store sample (mirror 736).
+  // tierorder / userset / deeplink / bounded / defects.
+  const [tierLink, setTierLink] = useState({ mode: "tierorder" });
+  const cycleTierLink = useCallback(() => {
+    setTierLink((f) => ({ mode:
+      f.mode === "tierorder" ? "userset" : f.mode === "userset" ? "deeplink"
+      : f.mode === "deeplink" ? "bounded" : f.mode === "bounded" ? "defects" : "tierorder" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5493,6 +5501,7 @@ export function useAppState() {
       diagGate,
       bioPlural,
       handoffBanner,
+      tierLink,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5892,6 +5901,7 @@ export function useAppState() {
       cycleDiagGate,
       cycleBioPlural,
       cycleHandoffBanner,
+      cycleTierLink,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

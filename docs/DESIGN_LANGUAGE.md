@@ -14480,3 +14480,104 @@ banners landed UNVERIFIED-ON-APPLE —
 adoption is **unverified in-app**, and
 the live HUD/AO session remains queued
 for Joe's PC/Android run.
+
+### C.157 Tier propagation, link verification, bounded stores (D926)
+
+Source: mirror cycle 736 — Android
+range 4fb2c978..30f6f459 (tier
+reclassification ordering in
+b515fbfd, asset_statements manifest
+declaration; the rest lint and test
+harness, not behaviour), Apple range
+3e97291b..66234efd (bug-report byte
+bound a87f76da, DeviceTier
+propagation to bounded stores
+a9de813d, host launch wiring
+66234efd, UNVERIFIED-ON-APPLE).
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: deep-linking — per-platform
+verification files, associated
+domains vs asset links, fallback
+when verification or the app is
+absent; its deferred-linking
+machinery set aside).
+
+- **Tier values land before side
+  effects.** On device-tier
+  reclassification, all pure
+  in-memory unset-key propagations
+  apply first, in one block; async
+  and IO side effects (predictive
+  preload, cache-limit apply) run
+  after. A side-effect failure must
+  not leave a value stale at the old
+  tier. Launch wiring follows the
+  same order: caps before session
+  work.
+
+- **A user-set value is never
+  re-tiered.** Tier defaults fill
+  only keys never persisted — an
+  unset aurora or god-rays key
+  follows the tier, a chosen value
+  stays the user's. A shell may
+  classify in memory only, with no
+  persisted tier, and thermal or Low
+  Power pressure never lowers caps
+  it did not set; those are shell
+  parameters, not gaps.
+
+- **Link verification is per-shell,
+  not copied.** Claiming
+  secondlife.com links is proved in
+  each shell's own mechanism:
+  Android asset statements including
+  the well-known assetlinks file,
+  iOS associated domains, desktop
+  protocol-handler registration —
+  only where the shell claims those
+  links, and with a web fallback
+  when verification or the app is
+  absent. Copying another shell's
+  declaration proves nothing.
+
+- **Tier caps reach every bounded
+  store.** A cap that stops at the
+  settings surface is decoration:
+  propagation reaches the stores it
+  governs, and bug-report bytes
+  reclaim past their ceiling rather
+  than growing without bound.
+
+- **Defects, not patterns.** Async
+  side effects ahead of tier
+  propagation, a tier overwriting a
+  user-set value, a copied
+  link-verification entry on a shell
+  that cannot honour it, claiming a
+  domain with no verification or
+  fallback, and a bounded store the
+  tier never reaches are defects.
+  Test-harness waits that do not
+  pump the paused looper, and
+  completion callbacks read as
+  quiescence, are harness lessons,
+  not product behaviour.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells apply
+unset-key tier propagation before
+async side effects and never
+overwrite user-set values, prove any
+secondlife.com link claim in each
+shell's own verification mechanism
+with a fallback, and propagate tier
+caps to every bounded store at
+launch; re-queue drift. Status at
+D926: Android spec-only leg, Apple
+landed UNVERIFIED-ON-APPLE —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.
