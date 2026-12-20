@@ -1362,6 +1362,14 @@ export function useAppState() {
       f.mode === "biometric" ? "plurals" : f.mode === "plurals" ? "sheet"
       : f.mode === "sheet" ? "dead" : f.mode === "dead" ? "defects" : "biometric" }));
   }, []);
+  // D924: handoff/sound-cache/recv-banner sample (mirror 735).
+  // crossback / soundcache / recvbanners / exception / defects.
+  const [handoffBanner, setHandoffBanner] = useState({ mode: "crossback" });
+  const cycleHandoffBanner = useCallback(() => {
+    setHandoffBanner((f) => ({ mode:
+      f.mode === "crossback" ? "soundcache" : f.mode === "soundcache" ? "recvbanners"
+      : f.mode === "recvbanners" ? "exception" : f.mode === "exception" ? "defects" : "crossback" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5484,6 +5492,7 @@ export function useAppState() {
       storeBounds,
       diagGate,
       bioPlural,
+      handoffBanner,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5882,6 +5891,7 @@ export function useAppState() {
       cycleStoreBounds,
       cycleDiagGate,
       cycleBioPlural,
+      cycleHandoffBanner,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

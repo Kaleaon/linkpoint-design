@@ -1915,6 +1915,21 @@ export default function Settings() {
             "Vendor text on screen, a fallback treated as failure, an invented terminal mismatch where the prompt stays open, a hardcoded singular, a wrapping selector, a sheet collapsed at zero width, and dead strings kept in one locale are defects."],
         };
 
+  // D924 (mirror 735): handoff/sound-cache/recv-banner readout — same copy as vanilla.
+  const handoffBannerMode = (state.handoffBanner || {}).mode || "crossback";
+                        const HANDOFFBANNER_COPY = {
+          crossback: ["CROSSING BACK IS NOT A DUPLICATE",
+            "While a region handoff away is still in flight, crossing back to the recorded region starts a new handoff and cancels the superseded one — an already-there record must not swallow a genuine reversal, because the acked crossing packet is never redelivered to retry it."],
+          soundcache: ["UI-SOUND CACHE PUBLISHES AS ONE UNIT",
+            "Effect sounds are synthesized outside the lock, then prune, temporary write and rename publish under one lock so a concurrent prune cannot delete a half-written or just-renamed entry — and a duplicate pool instance is never released when it is the one just chosen."],
+          recvbanners: ["BLOCKED RECEIVE IS EXPLAINED, NOT SILENT",
+            "When @recvim=n blocks incoming one-to-one messages, a localized lock banner sits atop the conversation list and a per-partner banner above the composer in thread and detached sheet — display only, at least 48px tall where tappable, group and conference untouched."],
+          exception: ["THE EXCEPTION PARTNER SEES NO BANNER",
+            "A per-sender exception receives normally and shows no per-partner banner, while the global lock banner stays — silence with explanation presupposes the suppression itself, wired at first sight of a one-to-one message."],
+          defects: ["HANDOFF, SOUND CACHE, RECEIVE BANNER · DEFECTS NAMED",
+            "Suppressing a cross-back as already active, stranding the viewer in a region it was told to leave, pruning outside the publish lock, releasing the chosen pool instance, a banner without suppression behind it, a banner on an exception partner, and colour alone carrying the blocked state are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7416,6 +7431,41 @@ export default function Settings() {
               data-bio-plural-cycle="true"
               aria-label="Show next biometric reason, plural and sheet width state"
               onClick={state.cycleBioPlural}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D924: handoff/sound-cache/recv-banner readout, cyclable states. */}
+          <div
+            data-handoff-banner={handoffBannerMode}
+            role="region"
+            aria-label={"Region handoff, UI-sound cache and blocked-receive banner states: " + HANDOFFBANNER_COPY[handoffBannerMode][0] + ". " + HANDOFFBANNER_COPY[handoffBannerMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HANDOFFBANNER_COPY[handoffBannerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HANDOFFBANNER_COPY[handoffBannerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Reversal honoured; publish atomic; block explained.
+            </div>
+            <button
+              data-handoff-banner-cycle="true"
+              aria-label="Show next region handoff, UI-sound cache and blocked-receive banner state"
+              onClick={state.cycleHandoffBanner}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -14375,3 +14375,108 @@ spec-only, mac staged gated — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.156 Handoff cross-back, sound cache, receive banner (D924)
+
+Source: mirror cycle 735 — Android
+region-handoff cross-back fix and
+UI-sound cache atomicity (range
+e9dc65ec..4fb2c978, spec-only leg;
+contracts A and B in
+mirror-c735-android.md), Apple
+@recvim=n notice host banners
+(3e97291b, UNVERIFIED-ON-APPLE), with
+Android's suppression host and notice
+recorded as a genuine gap, not parity.
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: ui-a11y — touch targets,
+keyboard reachability, no information
+by colour alone, semantics before
+ARIA; its StyleSeed machinery set
+aside).
+
+- **Crossing back is not a duplicate.**
+  An already-there record is stale
+  while a transition away is in
+  flight. A cross-back starts and
+  cancels the superseded handoff;
+  in-flight duplicate suppression and
+  late-duplicate already-active stay
+  as they were. Dedupe keyed on
+  recorded state must never swallow a
+  genuine reversal when the transport
+  acks and dedupes, so nothing
+  retries. The cancelled handoff's
+  side effects must themselves be
+  cancellable or idempotent.
+
+- **Cache publish is one unit.**
+  Synthesis stays outside the lock;
+  prune, temporary write and rename
+  share it, so a concurrent prune
+  cannot delete a half-written or
+  just-renamed entry. A duplicate pool
+  instance is released only when it is
+  not, by identity, the instance just
+  chosen. Duplicate synthesis under
+  contention is the accepted trade,
+  pinned deliberately.
+
+- **Blocked receive explains itself.**
+  Where @recvim=n suppresses incoming
+  one-to-one messages at first sight,
+  a localized global lock banner sits
+  atop the conversation list and a
+  per-partner banner above the
+  composer in thread and detached
+  sheet. Display only, group and
+  conference untouched, at least 48px
+  where tappable, and the blocked
+  state is named in words — never
+  colour alone. A banner without
+  suppression behind it is not parity:
+  silence with explanation presupposes
+  silence.
+
+- **The exception sees no banner.** A
+  per-sender exception receives
+  normally and its per-partner banner
+  is absent, while the global lock
+  banner remains. Themed components
+  only; no raw platform widgets where
+  a themed equivalent exists, and app
+  start does not eagerly pull in
+  heavy native compilers before first
+  use.
+
+- **Defects, not patterns.**
+  Suppressing a cross-back as already
+  active, stranding the viewer in a
+  region it was told to leave, pruning
+  outside the publish lock, releasing
+  the chosen pool instance, a banner
+  with no suppression host, a banner
+  on an exception partner, and colour
+  alone carrying the blocked state are
+  defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells honour a
+cross-back during an in-flight region
+handoff (and audit teleport/login
+retries for the same dedupe shape),
+publish UI-sound cache entries
+atomically under one prune/write lock
+with the identity pool guard, and show
+localized global plus per-partner
+@recvim=n banners over real first-sight
+suppression with the exception partner
+banner-free; re-queue drift. Status at
+D924: Android spec-only with the
+@recvim=n host still a gap, Apple
+banners landed UNVERIFIED-ON-APPLE —
+adoption is **unverified in-app**, and
+the live HUD/AO session remains queued
+for Joe's PC/Android run.
