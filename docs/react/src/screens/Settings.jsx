@@ -1810,6 +1810,21 @@ export default function Settings() {
             "Fail-open password fill, a stale async callback acting, a double announcement, unknown distance shown as zero, and a ratchet baseline raised to go green are defects."],
         };
 
+  // D910 (mirror 728): announce-once readout — same copy as vanilla.
+  const announceOnceMode = (state.announceOnce || {}).mode || "restored";
+                const ANNOUNCEONCE_COPY = {
+          restored: ["RESTORED FEEDBACK STAYS QUIET",
+            "Unlock feedback restored after relaunch renders where it was left, without speaking again — a restore is not a new event, so the live region stays silent."],
+          repeat: ["AN IDENTICAL REPEAT SPEAKS AGAIN",
+            "When the same outcome genuinely happens again it re-announces, even though the words match — each attempt is a new event, so identical text never swallows a fresh result."],
+          unknown: ["UNKNOWN MESSAGE SHOWS NOTHING",
+            "A feedback id this build does not recognise renders no banner and speaks nothing — never a guessed string, never a raw key, never the previous message left standing."],
+          restart: ["REGION RESTART NAMES ITS ORIGIN",
+            "A restart countdown names the region it came from and evacuates to a landmark; cancelling matches that region, and an unknown duration invents no countdown."],
+          defects: ["ANNOUNCE-ONCE · DEFECTS NAMED",
+            "Re-announcing on restore, swallowing an identical repeat, guessing at an unknown message id, and a countdown with no named region are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7066,6 +7081,41 @@ export default function Settings() {
               data-unlock-gate-cycle="true"
               aria-label="Show next biometric unlock gate state"
               onClick={state.cycleUnlockGate}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D910: announce-once readout, cyclable states. */}
+          <div
+            data-announce-once={announceOnceMode}
+            role="region"
+            aria-label={"Announce-once feedback states: " + ANNOUNCEONCE_COPY[announceOnceMode][0] + ". " + ANNOUNCEONCE_COPY[announceOnceMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ANNOUNCEONCE_COPY[announceOnceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ANNOUNCEONCE_COPY[announceOnceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Restore quiet; repeat speaks; unknown silent.
+            </div>
+            <button
+              data-announce-once-cycle="true"
+              aria-label="Show next announce-once feedback state"
+              onClick={state.cycleAnnounceOnce}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

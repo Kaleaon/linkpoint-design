@@ -1306,6 +1306,14 @@ export function useAppState() {
       f.mode === "closed" ? "generation" : f.mode === "generation" ? "announce"
       : f.mode === "announce" ? "ratchet" : f.mode === "ratchet" ? "defects" : "closed" }));
   }, []);
+  // D910: announce-once sample (mirror 728).
+  // restored / repeat / unknown / restart / defects.
+  const [announceOnce, setAnnounceOnce] = useState({ mode: "restored" });
+  const cycleAnnounceOnce = useCallback(() => {
+    setAnnounceOnce((f) => ({ mode:
+      f.mode === "restored" ? "repeat" : f.mode === "repeat" ? "unknown"
+      : f.mode === "unknown" ? "restart" : f.mode === "restart" ? "defects" : "restored" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5421,6 +5429,7 @@ export function useAppState() {
       notecardDraft,
       dmCapScrim,
       unlockGate,
+      announceOnce,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5812,6 +5821,7 @@ export function useAppState() {
       cycleNotecardDraft,
       cycleDmCapScrim,
       cycleUnlockGate,
+      cycleAnnounceOnce,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

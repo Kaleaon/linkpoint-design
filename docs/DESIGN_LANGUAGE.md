@@ -13880,3 +13880,73 @@ and Linux notecard already in D906/D904 —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.149 Announce-once feedback, restart origin (D910)
+
+Source: mirror cycle 728 — biometric unlock
+feedback announce-once persistence (Android
+9924e50a; iOS 8b7ebf58 landed, mac staged,
+Windows T2003-T2012 specced) plus the
+region-restart countdown / landmark
+evacuation origin (Android #1762). Mirror
+cycle 727 never completed; it was treated
+incomplete/superseded and its remainder
+(Linux fail-closed unlock, 399bbea9) folded
+into 728, so there is no separate 727
+intake — this entry closes both numbers.
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied (skill:
+live-region-controller — the region exists
+before content changes, polite for routine
+status, assertive only for genuine alerts,
+and identical text needs an explicit
+re-trigger to speak again).
+
+- **Restored feedback stays quiet.** Unlock
+  feedback restored after relaunch renders
+  where it was left without speaking again.
+  A restore is not a new event; announcing
+  it would tell the user something just
+  happened when nothing did.
+
+- **An identical repeat speaks again.** When
+  the same outcome genuinely happens again
+  it re-announces, even though the words
+  match. Each attempt is a new event, so
+  de-duplication by identical text must
+  never swallow a fresh result.
+
+- **Unknown message shows nothing.** A
+  feedback id this build does not recognise
+  renders no banner and speaks nothing —
+  never a guessed string, never a raw key,
+  never the previous message left standing
+  as if it were current.
+
+- **Region restart names its origin.** A
+  restart countdown names the region it
+  came from and evacuates to a landmark;
+  cancelling matches that region (or an
+  unnamed restart), and an unknown duration
+  invents no countdown. Threshold crossings
+  announce; every second does not.
+
+- **Defects, not patterns.** Re-announcing
+  on restore, swallowing an identical
+  repeat, guessing at an unknown message
+  id, and a countdown with no named region
+  are defects.
+
+App follow-up recorded for the mirror loop:
+verify shipped shells restore unlock
+feedback silently, re-announce identical
+repeats, show nothing for unknown feedback
+ids, and name the origin region on restart
+countdowns with landmark evacuation;
+re-queue drift. Status at D910: Android
+origin, iOS landed, mac staged, Windows
+specced, Linux fail-closed remainder
+landed — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.
