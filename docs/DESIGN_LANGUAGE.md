@@ -15315,3 +15315,111 @@ adoption is **unverified in-
 app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+
+### C.165 Translation epoch and event cues (D943)
+
+Source: mirror cycle 744 —
+Android chat-translation
+epoch-last reset/close landed
+d2f6a13b (clear jobs, ids,
+states, languages and prompt
+inside the lock, publish the
+epoch last), Apple s1506
+group-notice, s1507 snapshot
+and s1508 inventory-unpacked
+cues landed 24bfdda7, mac
+staged the unpacked tracker
+(app-wide, window closed or
+hidden, multi-window dedupe),
+Windows/iOS spec-only, Android
+cue parity unverified at head.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: accessibility-audit —
+WCAG 2.2: status messages
+announced without a focus
+change, no information by
+sound alone, 44px-plus targets,
+keyboard reachable).
+
+- **Translation Reset Publishes
+  The Epoch Last** Resetting or
+  closing chat translation
+  clears its jobs, message ids,
+  states, languages and prompt
+  first, inside the lock, and
+  only then publishes the new
+  epoch — so no observer ever
+  sees a fresh epoch sitting on
+  stale translation state, and
+  nothing from the old session
+  can land after the reset.
+
+- **A Group Notice Gets Its Own
+  Cue** A group notice arriving
+  sounds the group-notice cue —
+  its own sound, distinct from
+  chat, payment and error — and
+  the notice itself stays
+  readable in its labelled
+  surface, so the cue is a
+  pointer, never the only copy
+  of the news.
+
+- **The Snapshot Shutter Sounds
+  Like A Shutter** Taking a
+  snapshot sounds the snapshot
+  cue at the moment of capture,
+  confirming the shot was taken
+  without needing to watch the
+  screen; a failed or cancelled
+  capture does not borrow the
+  shutter sound.
+
+- **Unpacked Inventory Announces
+  Itself Once** When inventory
+  finishes unpacking, its cue
+  sounds once from an app-wide
+  tracker — even with the
+  inventory window closed or
+  hidden, and never doubled
+  when several windows are open
+  — so completion is known
+  without keeping the window in
+  front.
+
+- **Epoch And Cues — Defects
+  Named** Publishing the
+  translation epoch before
+  clearing, clearing outside
+  the lock, a group notice or
+  unpacked inventory announced
+  by a borrowed or silent cue,
+  a shutter sound for a capture
+  that never happened, and the
+  same completion cue doubled
+  across windows are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells clear translation state
+inside the lock and publish
+the epoch last on reset and
+close, and sound distinct
+group-notice, snapshot and
+inventory-unpacked cues, the
+unpacked cue once app-wide
+with windows closed or hidden
+and no multi-window doubling;
+re-queue drift. Status at
+D943: Android epoch and Apple
+cues landed, mac staged,
+Windows/iOS spec-only, Android
+cue parity unverified —
+adoption is **unverified in-
+app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

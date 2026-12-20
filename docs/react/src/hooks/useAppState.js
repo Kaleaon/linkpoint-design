@@ -1434,6 +1434,14 @@ export function useAppState() {
       f.mode === "new" ? "once" : f.mode === "once" ? "keys"
       : f.mode === "keys" ? "bounded" : f.mode === "bounded" ? "defects" : "new" }));
   }, []);
+  // D943: translation-epoch / event-cue sample (mirror 744).
+  // epoch / group / snapshot / unpacked / defects.
+  const [cueEpoch, setCueEpoch] = useState({ mode: "epoch" });
+  const cycleCueEpoch = useCallback(() => {
+    setCueEpoch((f) => ({ mode:
+      f.mode === "epoch" ? "group" : f.mode === "group" ? "snapshot"
+      : f.mode === "snapshot" ? "unpacked" : f.mode === "unpacked" ? "defects" : "epoch" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5565,6 +5573,7 @@ export function useAppState() {
       pickerHost,
       cueStop,
       paymentCue,
+      cueEpoch,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -5972,6 +5981,7 @@ export function useAppState() {
       cyclePickerHost,
       cycleCueStop,
       cyclePaymentCue,
+      cycleCueEpoch,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

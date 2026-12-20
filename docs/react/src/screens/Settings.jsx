@@ -2050,6 +2050,21 @@ export default function Settings() {
             "A cue replayed by a history refresh, a key taken from list position, an unbounded seen set, a payment announced by a generic or borrowed cue, and a new payment that arrives in the record with no cue at all are defects."],
         };
 
+  // D943 (mirror 744): translation-epoch / event-cue readout — same copy as vanilla.
+  const cueEpochMode = (state.cueEpoch || {}).mode || "epoch";
+                                const CUEEPOCH_COPY = {
+          epoch: ["TRANSLATION RESET PUBLISHES THE EPOCH LAST",
+            "Resetting or closing chat translation clears its jobs, message ids, states, languages and prompt first, inside the lock, and only then publishes the new epoch \u2014 so no observer ever sees a fresh epoch sitting on stale translation state, and nothing from the old session can land after the reset."],
+          group: ["A GROUP NOTICE GETS ITS OWN CUE",
+            "A group notice arriving sounds the group-notice cue \u2014 its own sound, distinct from chat, payment and error \u2014 and the notice itself stays readable in its labelled surface, so the cue is a pointer, never the only copy of the news."],
+          snapshot: ["THE SNAPSHOT SHUTTER SOUNDS LIKE A SHUTTER",
+            "Taking a snapshot sounds the snapshot cue at the moment of capture, confirming the shot was taken without needing to watch the screen; a failed or cancelled capture does not borrow the shutter sound."],
+          unpacked: ["UNPACKED INVENTORY ANNOUNCES ITSELF ONCE",
+            "When inventory finishes unpacking, its cue sounds once from an app-wide tracker \u2014 even with the inventory window closed or hidden, and never doubled when several windows are open \u2014 so completion is known without keeping the window in front."],
+          defects: ["EPOCH AND CUES \u00b7 DEFECTS NAMED",
+            "Publishing the translation epoch before clearing, clearing outside the lock, a group notice or unpacked inventory announced by a borrowed or silent cue, a shutter sound for a capture that never happened, and the same completion cue doubled across windows are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -7883,6 +7898,41 @@ export default function Settings() {
               data-payment-cue-cycle="true"
               aria-label="Show next payment cue state"
               onClick={state.cyclePaymentCue}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          {/* D943: translation-epoch / event-cue readout, cyclable states. */}
+          <div
+            data-cue-epoch={cueEpochMode}
+            role="region"
+            aria-label={"Translation epoch and event cue states: " + CUEEPOCH_COPY[cueEpochMode][0] + ". " + CUEEPOCH_COPY[cueEpochMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CUEEPOCH_COPY[cueEpochMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CUEEPOCH_COPY[cueEpochMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Clear first, epoch last; every event its own cue.
+            </div>
+            <button
+              data-cue-epoch-cycle="true"
+              aria-label="Show next translation epoch and event cue state"
+              onClick={state.cycleCueEpoch}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
