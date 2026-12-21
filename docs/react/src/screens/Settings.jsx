@@ -2351,6 +2351,21 @@ export default function Settings() {
             "An English-only direction, an unknown bearing shown as north, a summary glued from fragments, a compass flipped by a right-to-left layout, and a snapshot error with no named message are defects."],
         };
 
+  // D985 (mirror 765): radar detail & relay gate readout — same copy as vanilla.
+  const radarDetailMode = (state.radarDetail || {}).mode || "sixteen";
+        const RADARDETAIL_COPY = {
+          sixteen: ["SIXTEEN POINTS, YOUR LANGUAGE",
+            "Radar bearings now resolve to sixteen compass points — north-northeast, east-northeast and the rest of the in-between headings included — each named in your language, so a finer heading is never rounded back to eight points or spelled as an English abbreviation."],
+          roles: ["AVATAR ROLES NAMED, NOT GUESSED",
+            "A person's role label comes from a typed value and is spoken in your language beside their name. When no role is known the label is simply absent — never inferred from a name, a group tag, or English fallback text."],
+          relay: ["RELAY FRAMES NEED THE TOKEN",
+            "An MCP relay frame that arrives without its envelope and token is refused whole, before any tool runs. The gate fails closed: a missing, malformed or mismatched token means nothing executes, however well-formed the request inside looks."],
+          refusal: ["A REFUSAL THAT LEAKS NOTHING",
+            "The refusal says plainly that the frame was not accepted and how to reconnect with a fresh block. It never echoes the token, never confirms which part failed, and the token itself is never logged or shown on screen."],
+          defects: ["RADAR DETAIL · DEFECTS NAMED",
+            "A sixteen-point heading rounded to eight, an English abbreviation fallback, a role guessed from a name, an unenveloped relay frame executed anyway, and a refusal that echoes or logs the token are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9132,6 +9147,53 @@ export default function Settings() {
               data-radar-bearing-cycle="true"
               aria-label="Show next radar bearing state"
               onClick={state.cycleRadarBearing}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RADAR DETAIL & RELAY GATE
+            </div>
+          </div>
+          {/* D985: radar detail & relay gate readout, cyclable states. */}
+          <div
+            data-radar-detail={radarDetailMode}
+            role="region"
+            aria-label={"Radar detail states: " + RADARDETAIL_COPY[radarDetailMode][0] + ". " + RADARDETAIL_COPY[radarDetailMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RADARDETAIL_COPY[radarDetailMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RADARDETAIL_COPY[radarDetailMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Finer detail, same honesty; no token, no run.
+            </div>
+            <button
+              data-radar-detail-cycle="true"
+              aria-label="Show next radar detail state"
+              onClick={state.cycleRadarDetail}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

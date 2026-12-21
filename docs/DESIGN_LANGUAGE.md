@@ -16509,3 +16509,47 @@ staged, Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+
+### C.185 Radar detail & relay gate (D985)
+
+Source: mirror cycle 765 — Android landed
+localized 16-point radar bearings plus
+avatar role labels (261c7255) and the MCP
+relay unenveloped-frame token gate
+(42e385c5); Linux landed 315a1e74, iOS/mac
+staged, Windows spec T2993–T3002. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied (skill:
+validating-authentication-implementations
+— validate the credential before the
+privileged act, fail closed, never log
+or echo the secret). Finer detail, same
+honesty; no token, no run.
+
+- **Sixteen Points, Your Language** Radar bearings now resolve to sixteen compass points — north-northeast, east-northeast and the rest of the in-between headings included — each named in your language, so a finer heading is never rounded back to eight points or spelled as an English abbreviation.
+
+- **Avatar Roles Named, Not Guessed** A person's role label comes from a typed value and is spoken in your language beside their name. When no role is known the label is simply absent — never inferred from a name, a group tag, or English fallback text.
+
+- **Relay Frames Need The Token** An MCP relay frame that arrives without its envelope and token is refused whole, before any tool runs. The gate fails closed: a missing, malformed or mismatched token means nothing executes, however well-formed the request inside looks.
+
+- **A Refusal That Leaks Nothing** The refusal says plainly that the frame was not accepted and how to reconnect with a fresh block. It never echoes the token, never confirms which part failed, and the token itself is never logged or shown on screen.
+
+- **Radar Detail · Defects Named** A sixteen-point heading rounded to eight, an English abbreviation fallback, a role guessed from a name, an unenveloped relay frame executed anyway, and a refusal that echoes or logs the token are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells resolve radar
+headings to sixteen localized compass
+points without abbreviation fallback,
+name avatar roles from typed values with
+absent-when-unknown labels, refuse
+unenveloped or token-mismatched MCP relay
+frames whole before any tool runs, and
+keep refusals plain without echoing,
+confirming, logging or showing the token;
+re-queue drift. Status at D985: Android
+and Linux landed, iOS/mac staged, Windows
+spec-only — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

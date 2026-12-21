@@ -1594,6 +1594,14 @@ export function useAppState() {
       f.mode === "directions" ? "unknown" : f.mode === "unknown" ? "spoken"
       : f.mode === "spoken" ? "snapshot" : f.mode === "snapshot" ? "defects" : "directions" }));
   }, []);
+  // D985: radar detail & relay gate sample (mirror 765).
+  // sixteen / roles / relay / refusal / defects.
+  const [radarDetail, setRadarDetail] = useState({ mode: "sixteen" });
+  const cycleRadarDetail = useCallback(() => {
+    setRadarDetail((f) => ({ mode:
+      f.mode === "sixteen" ? "roles" : f.mode === "roles" ? "relay"
+      : f.mode === "relay" ? "refusal" : f.mode === "refusal" ? "defects" : "sixteen" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5745,6 +5753,7 @@ export function useAppState() {
       rlvaReach,
       radarUnknown,
       radarBearing,
+      radarDetail,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6172,6 +6181,7 @@ export function useAppState() {
       cycleRlvaReach,
       cycleRadarUnknown,
       cycleRadarBearing,
+      cycleRadarDetail,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
