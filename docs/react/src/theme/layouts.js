@@ -216,7 +216,7 @@ export const LAYOUTS = {
       gap: "0px",
       measure: null,
     },
-    note: "Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing.",
+    note: "Deco discipline: hairline rules instead of fills, sharp corners, 0.35em tracking, compact scale, rail nav.",
   },
   press: {
     id: "press",
