@@ -168,7 +168,7 @@ export const LAYOUTS = {
       gap: "2px",
       measure: null,
     },
-    note: "High-contrast Windows Phone Metro layout with flat tiles, zero corner radii, lowercase pivot headers, and live tile badges.",
+    note: "Metro: zero radius, light-weight pivot titles, spacious 1.25 scale, lowercase tile nav.",
   },
   frutiger_aero: {
     id: "frutiger_aero",
