@@ -16161,3 +16161,47 @@ still open, Windows spec-only — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+
+### C.178 Typing, toasts and far touch (D970)
+
+Source: mirror cycle 758 — Android landed
+IM typing-peer expiry and toast coalesce
+identity, Apple localised the @fartouch
+blocked-touch notice across eleven
+languages, Linux landed its mirror
+(ee4f6b9a), iOS and macOS staged the same
+contract, Windows spec'd it (T2793-T2802).
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied (skill:
+aria — status is a polite, atomic live
+region, never a focus move; its widget
+recipes set aside). A hint that outlives
+its moment stops being a hint.
+
+- **Typing Fades On Its Own** A typing hint belongs to the moment it was sent: if no fresh typing signal arrives within twenty seconds, the hint clears by itself, so nobody waits on a reply that was abandoned mid-thought, and the message itself arriving clears it at once.
+
+- **Same Toast, Folded Into One** A repeat notice folds into the toast already on screen only when it is the same kind from the same source and that toast is still visible; anything else earns its own toast, and a folded repeat refreshes the one showing instead of stacking a twin beside it.
+
+- **Too Far To Touch, Said Plainly** When a touch is blocked because the object is out of reach, the notice says so in the reader's own language: every shell carries the same wording in all eleven languages, and the refusal names distance as the reason rather than failing in silence.
+
+- **Spoken Once, Never Stealing Focus** Typing hints, toasts and blocked-touch notices are status, not interruptions: each is announced politely and whole, a folded repeat is not announced again, and none of them moves focus away from what the reader is doing.
+
+- **Typing & Toasts · Defects Named** A typing hint still showing long after the last signal, twin toasts for one repeated notice, folding across different kinds or sources, announcing a folded repeat again, a far-touch refusal in the wrong language or in silence, and any of these stealing focus are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells clear a typing
+hint twenty seconds after the last signal
+(and at once when the message lands), fold
+a repeat toast only on matching kind and
+source against a still-visible toast,
+carry the far-touch refusal in all eleven
+languages naming distance as the reason,
+and announce each of these once, politely,
+without moving focus; re-queue drift.
+Status at D970: Android, Apple and Linux
+landed, iOS and macOS staged, Windows
+spec-only — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

@@ -3101,6 +3101,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-notecard-embed-cycle="true" onClick="{{ c.notecardEmbed.cycle }}" onKeyDown="{{ c.notecardEmbed.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notecard embed state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D970: typing-toast readout (mirror 758) -->
+                  <sc-if value="{{ c.typingToast }}" hint-placeholder-val="{{ false }}">
+                    <div data-typing-toast="{{ c.typingToast.mode }}" role="region" aria-label="{{ c.typingToast.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.typingToast.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.typingToast.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.typingToast.note }}</div>
+                      <div data-typing-toast-cycle="true" onClick="{{ c.typingToast.cycle }}" onKeyDown="{{ c.typingToast.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next typing and toast state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7078,6 +7087,9 @@ class Component extends DCLogic {
     // D968: notecard-embed sample (mirror 757).
     // Modes: own / append / identity / orphan / defects.
     notecardEmbed: { mode: "own" },
+    // D970: typing-toast sample (mirror 758).
+    // Modes: typing / coalesce / fartouch / announce / defects.
+    typingToast: { mode: "typing" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10528,6 +10540,7 @@ class Component extends DCLogic {
         { icon: "hand", title: "Gesture load & touch notice", right: "whole or not at all", body: "A gesture loads only when item and asset agree, reloading merges without doubling, and shared media says when it can be touched.", gestureLoad: true },
         { icon: "audio-lines", title: "Stream metadata & settings search", right: "no stale titles", body: "A stream title clears when its stream ends, a reopened stream waits for fresh words, and settings search reads subtitles and categories.", streamMeta: true },
         { icon: "file-text", title: "Notecard embedded items", right: "marker and item as one", body: "An embedded marker belongs to its item: adding or removing moves both together, every shell reads the same marker, and a broken embed says so instead of vanishing.", notecardEmbed: true },
+        { icon: "bell-ring", title: "Typing, toasts & far touch", right: "fresh, folded, spoken once", body: "A typing hint fades after twenty quiet seconds, a repeat notice folds into the toast already showing, and a touch blocked by distance says so in your own language.", typingToast: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14397,6 +14410,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The marker and its item are one thing, everywhere.",
           aria: "Notecard embed states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D970 (mirror 758): typing-toast wiring.
+      typingToast: !c.typingToast ? null : (() => {
+        const mode = (s.typingToast || {}).mode || "typing";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ typingToast: { mode:
+          mode === "typing" ? "coalesce" : mode === "coalesce" ? "fartouch"
+          : mode === "fartouch" ? "announce" : mode === "announce" ? "defects" : "typing" } });
+        const COPY = {
+          typing: ["TYPING FADES ON ITS OWN",
+            "A typing hint belongs to the moment it was sent: if no fresh typing signal arrives within twenty seconds, the hint clears by itself, so nobody waits on a reply that was abandoned mid-thought, and the message itself arriving clears it at once."],
+          coalesce: ["SAME TOAST, FOLDED INTO ONE",
+            "A repeat notice folds into the toast already on screen only when it is the same kind from the same source and that toast is still visible; anything else earns its own toast, and a folded repeat refreshes the one showing instead of stacking a twin beside it."],
+          fartouch: ["TOO FAR TO TOUCH, SAID PLAINLY",
+            "When a touch is blocked because the object is out of reach, the notice says so in the reader's own language: every shell carries the same wording in all eleven languages, and the refusal names distance as the reason rather than failing in silence."],
+          announce: ["SPOKEN ONCE, NEVER STEALING FOCUS",
+            "Typing hints, toasts and blocked-touch notices are status, not interruptions: each is announced politely and whole, a folded repeat is not announced again, and none of them moves focus away from what the reader is doing."],
+          defects: ["TYPING & TOASTS · DEFECTS NAMED",
+            "A typing hint still showing long after the last signal, twin toasts for one repeated notice, folding across different kinds or sources, announcing a folded repeat again, a far-touch refusal in the wrong language or in silence, and any of these stealing focus are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A hint that outlives its moment stops being a hint.",
+          aria: "Typing and toast states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -2246,6 +2246,21 @@ export default function Settings() {
             "A marker editable as plain text, an append or remove that moves only half the pair, shells writing marker encodings the others cannot read, a missing item vanishing without a word, and a save that silently drops an embedded item are defects."],
         };
 
+  // D970 (mirror 758): typing-toast readout — same copy as vanilla.
+  const typingToastMode = (state.typingToast || {}).mode || "typing";
+        const TYPINGTOAST_COPY = {
+          typing: ["TYPING FADES ON ITS OWN",
+            "A typing hint belongs to the moment it was sent: if no fresh typing signal arrives within twenty seconds, the hint clears by itself, so nobody waits on a reply that was abandoned mid-thought, and the message itself arriving clears it at once."],
+          coalesce: ["SAME TOAST, FOLDED INTO ONE",
+            "A repeat notice folds into the toast already on screen only when it is the same kind from the same source and that toast is still visible; anything else earns its own toast, and a folded repeat refreshes the one showing instead of stacking a twin beside it."],
+          fartouch: ["TOO FAR TO TOUCH, SAID PLAINLY",
+            "When a touch is blocked because the object is out of reach, the notice says so in the reader's own language: every shell carries the same wording in all eleven languages, and the refusal names distance as the reason rather than failing in silence."],
+          announce: ["SPOKEN ONCE, NEVER STEALING FOCUS",
+            "Typing hints, toasts and blocked-touch notices are status, not interruptions: each is announced politely and whole, a folded repeat is not announced again, and none of them moves focus away from what the reader is doing."],
+          defects: ["TYPING & TOASTS · DEFECTS NAMED",
+            "A typing hint still showing long after the last signal, twin toasts for one repeated notice, folding across different kinds or sources, announcing a folded repeat again, a far-touch refusal in the wrong language or in silence, and any of these stealing focus are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8681,6 +8696,62 @@ export default function Settings() {
               data-notecard-embed-cycle="true"
               aria-label="Show next notecard embed state"
               onClick={state.cycleNotecardEmbed}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              TYPING, TOASTS & FAR TOUCH
+            </div>
+          </div>
+          {/* D970: typing-toast readout, cyclable states. */}
+          <div
+            data-typing-toast={typingToastMode}
+            role="region"
+            aria-label={"Typing and toast states: " + TYPINGTOAST_COPY[typingToastMode][0] + ". " + TYPINGTOAST_COPY[typingToastMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TYPINGTOAST_COPY[typingToastMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TYPINGTOAST_COPY[typingToastMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A hint that outlives its moment stops being a hint.
+            </div>
+            <button
+              data-typing-toast-cycle="true"
+              aria-label="Show next typing and toast state"
+              onClick={state.cycleTypingToast}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

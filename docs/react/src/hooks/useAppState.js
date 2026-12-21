@@ -1538,6 +1538,14 @@ export function useAppState() {
       f.mode === "own" ? "append" : f.mode === "append" ? "identity"
       : f.mode === "identity" ? "orphan" : f.mode === "orphan" ? "defects" : "own" }));
   }, []);
+  // D970: typing-toast sample (mirror 758).
+  // typing / coalesce / fartouch / announce / defects.
+  const [typingToast, setTypingToast] = useState({ mode: "typing" });
+  const cycleTypingToast = useCallback(() => {
+    setTypingToast((f) => ({ mode:
+      f.mode === "typing" ? "coalesce" : f.mode === "coalesce" ? "fartouch"
+      : f.mode === "fartouch" ? "announce" : f.mode === "announce" ? "defects" : "typing" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5682,6 +5690,7 @@ export function useAppState() {
       gestureLoad,
       streamMeta,
       notecardEmbed,
+      typingToast,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6102,6 +6111,7 @@ export function useAppState() {
       cycleGestureLoad,
       cycleStreamMeta,
       cycleNotecardEmbed,
+      cycleTypingToast,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
