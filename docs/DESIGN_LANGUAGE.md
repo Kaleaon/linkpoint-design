@@ -16593,3 +16593,49 @@ landed, iOS/mac staged, Windows spec-only
 — adoption is **unverified in-app**, and
 the live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.187 Offline guards (D989)
+
+Source: mirror cycle 767 — Android
+609e42cc landed the disconnected
+group-notice draft-preserving guard, the
+parcel-search disconnected guard, and the
+LiquidGlass software-canvas fallback, and
+the cycle named the group-ban power-bit
+defect (official 1<<51 vs Android 47 /
+Apple 54 at the time); Linux landed
+settings search 8862b51c, iOS/mac staged
+the notice guard, Windows spec
+T3043–T3052. The readout sits in Settings
+in both renderers, five states, cyclable
+for review. Verification lens applied
+(skill: offline-first — pending writes
+persist locally and survive, connectivity
+state is shown honestly, and cached or
+stale data is never presented as fresh;
+its sync-queue machinery set aside).
+Losing the connection should not lose your words.
+
+- **Disconnected, Draft Kept** Sending a group notice while disconnected is refused in plain words and the draft you wrote is kept exactly as it is — never cleared, never silently queued as if it had been sent, ready to send when the connection returns.
+
+- **Parcel Search Waits** A parcel search while disconnected does not run and does not dress old results up as fresh ones; your search words stay put and the surface says plainly that it is waiting for a connection.
+
+- **Glass Falls Back, Still Legible** When the hardware canvas behind Liquid Glass is unavailable, the software-canvas fallback takes over with the same content and readable contrast — a plainer surface, never a blank or unreadable one.
+
+- **Ban Power, One Bit** Group-ban power is the one official permission bit (1<<51) on every shell, so the admin surface shows Ban to exactly the people who hold it — a neighbouring bit neither grants it to the wrong people nor hides it from the right ones.
+
+- **Offline Guards · Defects Named** A notice draft cleared or marked sent while disconnected, stale parcel results shown as fresh, a blank Liquid Glass surface with no software fallback, and a group-ban check on any bit other than 1<<51 are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep a
+disconnected group-notice draft intact
+and unsent, hold parcel search without
+faking fresh results, fall back to a
+legible software canvas for Liquid Glass,
+and check group-ban power on 1<<51 only;
+re-queue drift. Status at D989: Android
+and Linux landed, iOS/mac staged, Windows
+spec-only — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.

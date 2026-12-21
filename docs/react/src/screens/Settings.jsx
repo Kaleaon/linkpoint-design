@@ -2381,6 +2381,21 @@ export default function Settings() {
             "A blank or identifier-only row, English fallback text, the hidden-name phrase reused for a merely unknown name (or the reverse), an untranslated Unfriend, and a duplicated Add Friend string are defects."],
         };
 
+  // D989 (mirror 767): offline guard readout — same copy as vanilla.
+  const noticeDraftMode = (state.noticeDraft || {}).mode || "draft";
+        const NOTICEDRAFT_COPY = {
+          draft: ["DISCONNECTED, DRAFT KEPT",
+            "Sending a group notice while disconnected is refused in plain words and the draft you wrote is kept exactly as it is — never cleared, never silently queued as if it had been sent, ready to send when the connection returns."],
+          parcel: ["PARCEL SEARCH WAITS",
+            "A parcel search while disconnected does not run and does not dress old results up as fresh ones; your search words stay put and the surface says plainly that it is waiting for a connection."],
+          glass: ["GLASS FALLS BACK, STILL LEGIBLE",
+            "When the hardware canvas behind Liquid Glass is unavailable, the software-canvas fallback takes over with the same content and readable contrast — a plainer surface, never a blank or unreadable one."],
+          banbit: ["BAN POWER, ONE BIT",
+            "Group-ban power is the one official permission bit (1<<51) on every shell, so the admin surface shows Ban to exactly the people who hold it — a neighbouring bit neither grants it to the wrong people nor hides it from the right ones."],
+          defects: ["OFFLINE GUARDS · DEFECTS NAMED",
+            "A notice draft cleared or marked sent while disconnected, stale parcel results shown as fresh, a blank Liquid Glass surface with no software fallback, and a group-ban check on any bit other than 1<<51 are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9256,6 +9271,53 @@ export default function Settings() {
               data-resident-fallback-cycle="true"
               aria-label="Show next people fallback state"
               onClick={state.cycleResidentFallback}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              OFFLINE GUARDS
+            </div>
+          </div>
+          {/* D989: offline guard readout, cyclable states. */}
+          <div
+            data-notice-draft={noticeDraftMode}
+            role="region"
+            aria-label={"Offline guard states: " + NOTICEDRAFT_COPY[noticeDraftMode][0] + ". " + NOTICEDRAFT_COPY[noticeDraftMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NOTICEDRAFT_COPY[noticeDraftMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NOTICEDRAFT_COPY[noticeDraftMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Losing the connection should not lose your words.
+            </div>
+            <button
+              data-notice-draft-cycle="true"
+              aria-label="Show next offline guard state"
+              onClick={state.cycleNoticeDraft}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

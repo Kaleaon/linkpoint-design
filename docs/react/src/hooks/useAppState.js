@@ -1610,6 +1610,14 @@ export function useAppState() {
       f.mode === "bare" ? "hidden" : f.mode === "hidden" ? "unfriend"
       : f.mode === "unfriend" ? "reuse" : f.mode === "reuse" ? "defects" : "bare" }));
   }, []);
+  // D989: offline guard sample (mirror 767).
+  // draft / parcel / glass / banbit / defects.
+  const [noticeDraft, setNoticeDraft] = useState({ mode: "draft" });
+  const cycleNoticeDraft = useCallback(() => {
+    setNoticeDraft((f) => ({ mode:
+      f.mode === "draft" ? "parcel" : f.mode === "parcel" ? "glass"
+      : f.mode === "glass" ? "banbit" : f.mode === "banbit" ? "defects" : "draft" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5763,6 +5771,7 @@ export function useAppState() {
       radarBearing,
       radarDetail,
       residentFallback,
+      noticeDraft,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6192,6 +6201,7 @@ export function useAppState() {
       cycleRadarBearing,
       cycleRadarDetail,
       cycleResidentFallback,
+      cycleNoticeDraft,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
