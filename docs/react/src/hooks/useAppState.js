@@ -1651,6 +1651,14 @@ export function useAppState() {
       f.mode === "slice" ? "known" : f.mode === "known" ? "unknown"
       : f.mode === "unknown" ? "spoken" : f.mode === "spoken" ? "defects" : "slice" }));
   }, []);
+  // D999: bearing & queued-sit sample (mirror 772).
+  // same / north / queued / glgate / defects.
+  const [bearingSit, setBearingSit] = useState({ mode: "same" });
+  const cycleBearingSit = useCallback(() => {
+    setBearingSit((f) => ({ mode:
+      f.mode === "same" ? "north" : f.mode === "north" ? "queued"
+      : f.mode === "queued" ? "glgate" : f.mode === "glgate" ? "defects" : "same" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5809,6 +5817,7 @@ export function useAppState() {
       touchGate,
       textureHandoff,
       radialReach,
+      bearingSit,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6243,6 +6252,7 @@ export function useAppState() {
       cycleTouchGate,
       cycleTextureHandoff,
       cycleRadialReach,
+      cycleBearingSit,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

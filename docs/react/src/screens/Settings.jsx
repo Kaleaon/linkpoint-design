@@ -2458,6 +2458,21 @@ export default function Settings() {
             "A blocked slice that greys out silently, a known limit withheld, an unknown limit dressed as 0m, and a refusal carried by colour alone are defects."],
         };
 
+  // D999 (mirror 772): bearing & queued-sit readout — same copy as vanilla.
+  const bearingSitMode = (state.bearingSit || {}).mode || "same";
+        const BEARINGSIT_COPY = {
+          same: ["SAME SPOT, NO BEARING",
+            "When a target sits at your exact position there is no direction to it, so the bearing reads unknown — never North, never 0°, because zero is a real heading."],
+          north: ["NORTH ONLY WHEN NORTH",
+            "A target genuinely due north of you still reads North at 0°; unknown and north are different states and are never shown as each other."],
+          queued: ["SIT WAITS OUT THE TELEPORT",
+            "A ground-sit asked for mid-teleport is queued and named as waiting, then taken on arrival — not dropped, and not attempted while you are between places."],
+          glgate: ["SOFTWARE GL GATE IS NAMED",
+            "When post-processing is gated off on a software-GL path, the surface says the gate is why, instead of leaving a silently missing effect."],
+          defects: ["BEARING & QUEUED SIT · DEFECTS NAMED",
+            "Same-position shown as North, unknown collapsed into 0°, a queued sit dropped or fired mid-teleport, and a software-GL gate with no named reason are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9568,6 +9583,62 @@ export default function Settings() {
               data-radial-reach-cycle="true"
               aria-label="Show next radial reach state"
               onClick={state.cycleRadialReach}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BEARING & QUEUED SIT
+            </div>
+          </div>
+          {/* D999: bearing & queued-sit readout, cyclable states. */}
+          <div
+            data-bearing-sit={bearingSitMode}
+            role="region"
+            aria-label={"Bearing and queued sit states: " + BEARINGSIT_COPY[bearingSitMode][0] + ". " + BEARINGSIT_COPY[bearingSitMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BEARINGSIT_COPY[bearingSitMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BEARINGSIT_COPY[bearingSitMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Unknown is a state of its own, never a zero in disguise.
+            </div>
+            <button
+              data-bearing-sit-cycle="true"
+              aria-label="Show next bearing and queued sit state"
+              onClick={state.cycleBearingSit}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

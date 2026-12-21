@@ -16844,3 +16844,49 @@ spec-only, iOS ban-bit staged — adoption
 is **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.192 Bearing & queued sit (D999)
+
+Source: mirror cycle 772 — Android
+66bcaac7 made a same-position bearing
+unknown, never North; af0bbf05 queued a
+ground-sit asked for during teleport;
+403ffa68 gated post-processing on the
+software-GL path. Linux landed the
+bearing contract (d8080a58,
+SamePositionBearingPolicy), iOS/mac
+staged it, Windows spec'd the queued
+sit (T3193–T3202), Android is origin.
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: state-machine — every state and
+transition named explicitly, no implicit
+fallthrough; its Godot machinery set
+aside). Unknown is a state of its own,
+never a zero in disguise.
+
+- **Same Spot, No Bearing** When a target sits at your exact position there is no direction to it, so the bearing reads unknown — never North, never 0°, because zero is a real heading.
+
+- **North Only When North** A target genuinely due north of you still reads North at 0°; unknown and north are different states and are never shown as each other.
+
+- **Sit Waits Out The Teleport** A ground-sit asked for mid-teleport is queued and named as waiting, then taken on arrival — not dropped, and not attempted while you are between places.
+
+- **Software GL Gate Is Named** When post-processing is gated off on a software-GL path, the surface says the gate is why, instead of leaving a silently missing effect.
+
+- **Bearing & Queued Sit · Defects Named** Same-position shown as North, unknown collapsed into 0°, a queued sit dropped or fired mid-teleport, and a software-GL gate with no named reason are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells read a
+same-position bearing as unknown (never
+North/0°) while genuine north still
+reads North, queue and name a
+mid-teleport ground-sit and take it on
+arrival, and name the software-GL post
+gate where it applies; re-queue drift.
+Status at D999: Android origin, Linux
+landed (bearing), iOS/mac staged,
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.
