@@ -1618,6 +1618,15 @@ export function useAppState() {
       f.mode === "draft" ? "parcel" : f.mode === "parcel" ? "glass"
       : f.mode === "glass" ? "banbit" : f.mode === "banbit" ? "defects" : "draft" }));
   }, []);
+  // D991: recovery-order sample (mirror 768).
+  // park / publish / teardown / overlay / plurals / defects.
+  const [voicePark, setVoicePark] = useState({ mode: "park" });
+  const cycleVoicePark = useCallback(() => {
+    setVoicePark((f) => ({ mode:
+      f.mode === "park" ? "publish" : f.mode === "publish" ? "teardown"
+      : f.mode === "teardown" ? "overlay" : f.mode === "overlay" ? "plurals"
+      : f.mode === "plurals" ? "defects" : "park" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5772,6 +5781,7 @@ export function useAppState() {
       radarDetail,
       residentFallback,
       noticeDraft,
+      voicePark,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6202,6 +6212,7 @@ export function useAppState() {
       cycleRadarDetail,
       cycleResidentFallback,
       cycleNoticeDraft,
+      cycleVoicePark,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

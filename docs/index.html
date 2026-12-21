@@ -3191,6 +3191,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-notice-draft-cycle="true" onClick="{{ c.noticeDraft.cycle }}" onKeyDown="{{ c.noticeDraft.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next offline guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D991: recovery-order readout (mirror 768) -->
+                  <sc-if value="{{ c.voicePark }}" hint-placeholder-val="{{ false }}">
+                    <div data-voice-park="{{ c.voicePark.mode }}" role="region" aria-label="{{ c.voicePark.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.voicePark.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.voicePark.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.voicePark.note }}</div>
+                      <div data-voice-park-cycle="true" onClick="{{ c.voicePark.cycle }}" onKeyDown="{{ c.voicePark.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next recovery order state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7198,6 +7207,9 @@ class Component extends DCLogic {
     // D989: offline guard sample (mirror 767).
     // Modes: draft / parcel / glass / banbit / defects.
     noticeDraft: { mode: "draft" },
+    // D991: recovery-order sample (mirror 768).
+    // Modes: park / publish / teardown / overlay / plurals / defects.
+    voicePark: { mode: "park" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10658,6 +10670,7 @@ class Component extends DCLogic {
         { icon: "compass", title: "Radar detail & relay gate", right: "sixteen points, token or nothing", body: "Radar headings resolve to sixteen localized compass points with avatar roles named from typed values, and an MCP relay frame without its envelope and token is refused whole before anything runs.", radarDetail: true },
         { icon: "users", title: "People fallbacks", right: "unknown is not hidden", body: "An unknown name reads as a plain localized resident, a hidden name uses a deliberately different phrase, Unfriend is translated, and Add Friend keeps one shared wording.", residentFallback: true },
         { icon: "wifi-off", title: "Offline guards", right: "draft kept, nothing faked", body: "A group notice written while disconnected keeps its draft, parcel search waits instead of faking fresh results, Liquid Glass falls back to a legible software canvas, and group-ban power is the one official bit.", noticeDraft: true },
+        { icon: "refresh-ccw", title: "Recovery order", right: "park, publish, close, gate", body: "Voice recovery parks offline then rechecks, derived flags refresh before capabilities publish, closing wins over queued index work, an open overlay gates locomotion, and counts follow plural rules.", voicePark: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14767,6 +14780,33 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Losing the connection should not lose your words.",
           aria: "Offline guard states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D991 (mirror 768): recovery-order wiring.
+      voicePark: !c.voicePark ? null : (() => {
+        const mode = (s.voicePark || {}).mode || "park";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ voicePark: { mode:
+          mode === "park" ? "publish" : mode === "publish" ? "teardown"
+          : mode === "teardown" ? "overlay" : mode === "overlay" ? "plurals"
+          : mode === "plurals" ? "defects" : "park" } });
+        const COPY = {
+          park: ["VOICE PARKS, THEN RECHECKS",
+            "When voice connection setup fails while you are offline, recovery parks instead of spinning — and the moment connectivity returns it rechecks under the same lock, so a connection that came back mid-park goes straight to online recovery and never waits forever."],
+          publish: ["DERIVED FLAGS BEFORE CAPABILITIES",
+            "Account maturity and experience flags refresh before new grid capabilities are published, so no surface ever reads fresh capabilities beside stale derived flags."],
+          teardown: ["CLOSE WINS OVER QUEUED WORK",
+            "Closing the search index bumps a generation that queued work must match, so a job scheduled before a memory trim cannot reopen what was just closed; cache snapshots likewise tolerate entries vanishing mid-read instead of failing."],
+          overlay: ["OVERLAY OPEN, FEET STILL",
+            "While the radial menu, camera lens, or quick-buy overlay is open it owns the foreground and locomotion input is gated — you cannot walk, turn, or fly underneath an overlay you are still reading; closing it returns movement cleanly."],
+          plurals: ["COUNTS FOLLOW THE LANGUAGE",
+            "Count-bearing copy uses your language's plural rules — every quantity form the language actually has, chosen by the count itself, never a singular/plural pair picked by count equals one where the language needs more."],
+          defects: ["RECOVERY ORDER · DEFECTS NAMED",
+            "Voice recovery parked after connectivity returned, capabilities published ahead of their derived flags, queued index work reopening a closed index, a cache snapshot failing on concurrent removal, locomotion moving you under an open overlay, and count copy ignoring plural rules are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Order is part of the interface: what the user sees must never race what the session knows.",
+          aria: "Recovery order states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

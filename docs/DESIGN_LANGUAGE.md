@@ -16639,3 +16639,57 @@ and Linux landed, iOS/mac staged, Windows
 spec-only — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+
+### C.188 Recovery order (D991)
+
+Source: mirror cycle 768 — Android
+a56dea42 landed voice ICE-failure
+ordering (failure hook before the FAILED
+state publishes; offline park re-checks
+connectivity under its lock) and
+capability publish ordering (derived
+maturity/experience flags refresh before
+capabilities publish); c700cbdd landed
+search-index close generation, concurrent
+cache-snapshot tolerance, and CLDR plural
+resources (20 count strings, 11 locales);
+Linux landed the overlay gate 4816a207
+(radial/lens/quick-buy block locomotion),
+iOS/mac staged voice-ICE recovery, Windows
+cache-snapshot spec T3083–T3092. The
+readout sits in Settings in both
+renderers, six states, cyclable for
+review. Verification lens applied (skill:
+figure-ground-overlays-and-modals — an
+open overlay is figure, the world beneath
+is ground, and input follows that sorting;
+its scrim/elevation recipes set aside).
+Order is part of the interface: what the user sees must never race what the session knows.
+
+- **Voice Parks, Then Rechecks** When voice connection setup fails while you are offline, recovery parks instead of spinning — and the moment connectivity returns it rechecks under the same lock, so a connection that came back mid-park goes straight to online recovery and never waits forever.
+
+- **Derived Flags Before Capabilities** Account maturity and experience flags refresh before new grid capabilities are published, so no surface ever reads fresh capabilities beside stale derived flags.
+
+- **Close Wins Over Queued Work** Closing the search index bumps a generation that queued work must match, so a job scheduled before a memory trim cannot reopen what was just closed; cache snapshots likewise tolerate entries vanishing mid-read instead of failing.
+
+- **Overlay Open, Feet Still** While the radial menu, camera lens, or quick-buy overlay is open it owns the foreground and locomotion input is gated — you cannot walk, turn, or fly underneath an overlay you are still reading; closing it returns movement cleanly.
+
+- **Counts Follow The Language** Count-bearing copy uses your language's plural rules — every quantity form the language actually has, chosen by the count itself, never a singular/plural pair picked by count equals one where the language needs more.
+
+- **Recovery Order · Defects Named** Voice recovery parked after connectivity returned, capabilities published ahead of their derived flags, queued index work reopening a closed index, a cache snapshot failing on concurrent removal, locomotion moving you under an open overlay, and count copy ignoring plural rules are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells park voice
+recovery offline with a connectivity
+re-check, refresh derived flags before
+publishing capabilities, generation-guard
+queued index work against close, tolerate
+concurrent cache removal, gate locomotion
+under radial/lens/quick-buy overlays, and
+use CLDR plural forms for count copy;
+re-queue drift. Status at D991: Android
+and Linux landed, iOS/mac staged, Windows
+spec-only — adoption is **unverified
+in-app**, and the live HUD/AO session
+remains queued for Joe's PC/Android run.
