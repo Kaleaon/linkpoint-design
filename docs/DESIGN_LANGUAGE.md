@@ -16362,3 +16362,57 @@ neighbouring slices — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+
+### C.182 Unknown RLVa reach (D979)
+
+Source: mirror cycle 762 — Android landed
+unknown RLVa reach is not zero (a95f8c19):
+the action sheet and object dialog route
+their four touch/sit sites through shared
+notice helpers, a known finite limit
+(genuine 0 included) shows its localized
+maximum distance, and a missing, negative
+or non-finite limit uses the distance-free
+localized notice instead of a fabricated
+"max 0 m"; the sheet's hardcoded English
+sit notice was localized in the same pass.
+The same cycle's experience-owner backfill
+race and spoken-readout preference registry
+carry no separate design surface yet — the
+registry rule (every persisted preference
+registered, or backup silently drops it)
+rides the app follow-up below. The readout
+sits in Settings in both renderers, five
+states, cyclable for review. Verification
+lens applied (skill: plain-language — short
+sentences, active voice, no jargon without
+explanation). Say the number only when you
+actually know it.
+
+- **A Known Limit Says Its Number** When RLVa gives a real reach limit and blocks your touch or sit, the notice names that maximum distance in your own language, so you know how close you must get.
+
+- **Zero Means Zero** A genuine limit of zero is a real limit, and the notice says so plainly. Zero is never quietly treated as unknown, and unknown is never dressed up as zero.
+
+- **Unknown Never Becomes Zero** If the limit is missing, negative, or not a usable number, the notice drops the distance and says only that RLVa blocked the action. It never invents a maximum of 0 m.
+
+- **Touch And Sit Speak The Same Way** The action sheet and the object dialog use the same words for touch and for sit, in your language every time — no surface keeps its own hardcoded English version.
+
+- **Unknown RLVa Reach · Defects Named** Showing max 0 m for an unknown limit, hiding a genuine zero, naming a distance the viewer does not know, and one surface speaking a different language or rule from the others are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells name a known
+finite RLVa reach limit (genuine 0 included)
+in the user's language on every touch/sit
+surface, drop the distance entirely when
+the limit is missing, negative or
+non-finite, never show a fabricated
+"max 0 m", keep no hardcoded-English
+notice, and register every persisted
+preference so backup/restore/reset cannot
+silently skip it; re-queue drift. Status
+at D979: Android landed, other shells
+spec/staged on neighbouring slices —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for
+Joe's PC/Android run.

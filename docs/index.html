@@ -3137,6 +3137,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-local-texture-cycle="true" onClick="{{ c.localTexture.cycle }}" onKeyDown="{{ c.localTexture.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next local texture preview state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D979: unknown RLVa reach readout (mirror 762) -->
+                  <sc-if value="{{ c.rlvaReach }}" hint-placeholder-val="{{ false }}">
+                    <div data-rlva-reach="{{ c.rlvaReach.mode }}" role="region" aria-label="{{ c.rlvaReach.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.rlvaReach.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.rlvaReach.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.rlvaReach.note }}</div>
+                      <div data-rlva-reach-cycle="true" onClick="{{ c.rlvaReach.cycle }}" onKeyDown="{{ c.rlvaReach.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next unknown RLVa reach state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7126,6 +7135,9 @@ class Component extends DCLogic {
     // D977: local-texture preview sample (mirror 761).
     // Modes: preview / never / session / apply / defects.
     localTexture: { mode: "preview" },
+    // D979: unknown-RLVa-reach sample (mirror 762).
+    // Modes: known / zero / unknown / both / defects.
+    rlvaReach: { mode: "known" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10580,6 +10592,7 @@ class Component extends DCLogic {
         { icon: "messages-square", title: "Quick-reply toasts", right: "earned, folded, capped", body: "A quick-reply toast shows only for a fresh message in a conversation you are not already reading, folds repeats by conversation, and never stands more than two deep.", quickReply: true },
         { icon: "plug-zap", title: "MCP connection block", right: "one paste, honest readiness", body: "One copy-paste block carries everything an agent needs to connect, says NOT READY YET with every problem named until it truly is ready, and never carries account credentials.", mcpBlock: true },
         { icon: "image", title: "Local texture preview", right: "yours only, never sent", body: "A texture from this device previews on a prim face for zero L$, labelled as yours only; its local id never reaches the simulator, and applying for real stays a separate, confirmed act.", localTexture: true },
+        { icon: "ruler", title: "Unknown RLVa reach", right: "no number, no invention", body: "When RLVa blocks a touch or a sit, a known reach limit says its number in your language; an unknown limit says only that it is blocked, and never pretends the limit was zero.", rlvaReach: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14545,6 +14558,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A preview that only you can see should say so before you trust it.",
           aria: "Local texture preview states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D979 (mirror 762): unknown-RLVa-reach wiring.
+      rlvaReach: !c.rlvaReach ? null : (() => {
+        const mode = (s.rlvaReach || {}).mode || "known";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ rlvaReach: { mode:
+          mode === "known" ? "zero" : mode === "zero" ? "unknown"
+          : mode === "unknown" ? "both" : mode === "both" ? "defects" : "known" } });
+        const COPY = {
+          known: ["A KNOWN LIMIT SAYS ITS NUMBER",
+            "When RLVa gives a real reach limit and blocks your touch or sit, the notice names that maximum distance in your own language, so you know how close you must get."],
+          zero: ["ZERO MEANS ZERO",
+            "A genuine limit of zero is a real limit, and the notice says so plainly. Zero is never quietly treated as unknown, and unknown is never dressed up as zero."],
+          unknown: ["UNKNOWN NEVER BECOMES ZERO",
+            "If the limit is missing, negative, or not a usable number, the notice drops the distance and says only that RLVa blocked the action. It never invents a maximum of 0 m."],
+          both: ["TOUCH AND SIT SPEAK THE SAME WAY",
+            "The action sheet and the object dialog use the same words for touch and for sit, in your language every time — no surface keeps its own hardcoded English version."],
+          defects: ["UNKNOWN RLVa REACH · DEFECTS NAMED",
+            "Showing max 0 m for an unknown limit, hiding a genuine zero, naming a distance the viewer does not know, and one surface speaking a different language or rule from the others are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Say the number only when you actually know it.",
+          aria: "Unknown RLVa reach states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -2306,6 +2306,21 @@ export default function Settings() {
             "A local id sent to the simulator, a preview presented as if others could see it, an unbounded registry, a preview surviving its session as a real texture, a charge for a zero-L$ preview, and applying for real without its own confirmation are defects."],
         };
 
+  // D979 (mirror 762): unknown-RLVa-reach readout — same copy as vanilla.
+  const rlvaReachMode = (state.rlvaReach || {}).mode || "known";
+        const RLVAREACH_COPY = {
+          known: ["A KNOWN LIMIT SAYS ITS NUMBER",
+            "When RLVa gives a real reach limit and blocks your touch or sit, the notice names that maximum distance in your own language, so you know how close you must get."],
+          zero: ["ZERO MEANS ZERO",
+            "A genuine limit of zero is a real limit, and the notice says so plainly. Zero is never quietly treated as unknown, and unknown is never dressed up as zero."],
+          unknown: ["UNKNOWN NEVER BECOMES ZERO",
+            "If the limit is missing, negative, or not a usable number, the notice drops the distance and says only that RLVa blocked the action. It never invents a maximum of 0 m."],
+          both: ["TOUCH AND SIT SPEAK THE SAME WAY",
+            "The action sheet and the object dialog use the same words for touch and for sit, in your language every time — no surface keeps its own hardcoded English version."],
+          defects: ["UNKNOWN RLVa REACH · DEFECTS NAMED",
+            "Showing max 0 m for an unknown limit, hiding a genuine zero, naming a distance the viewer does not know, and one surface speaking a different language or rule from the others are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8947,6 +8962,53 @@ export default function Settings() {
               data-local-texture-cycle="true"
               aria-label="Show next local texture preview state"
               onClick={state.cycleLocalTexture}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              UNKNOWN RLVa REACH
+            </div>
+          </div>
+          {/* D979: unknown RLVa reach readout, cyclable states. */}
+          <div
+            data-rlva-reach={rlvaReachMode}
+            role="region"
+            aria-label={"Unknown RLVa reach states: " + RLVAREACH_COPY[rlvaReachMode][0] + ". " + RLVAREACH_COPY[rlvaReachMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RLVAREACH_COPY[rlvaReachMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RLVAREACH_COPY[rlvaReachMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Say the number only when you actually know it.
+            </div>
+            <button
+              data-rlva-reach-cycle="true"
+              aria-label="Show next unknown RLVa reach state"
+              onClick={state.cycleRlvaReach}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

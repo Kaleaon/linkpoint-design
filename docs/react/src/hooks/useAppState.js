@@ -1570,6 +1570,14 @@ export function useAppState() {
       f.mode === "preview" ? "never" : f.mode === "never" ? "session"
       : f.mode === "session" ? "apply" : f.mode === "apply" ? "defects" : "preview" }));
   }, []);
+  // D979: unknown-RLVa-reach sample (mirror 762).
+  // known / zero / unknown / both / defects.
+  const [rlvaReach, setRlvaReach] = useState({ mode: "known" });
+  const cycleRlvaReach = useCallback(() => {
+    setRlvaReach((f) => ({ mode:
+      f.mode === "known" ? "zero" : f.mode === "zero" ? "unknown"
+      : f.mode === "unknown" ? "both" : f.mode === "both" ? "defects" : "known" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5718,6 +5726,7 @@ export function useAppState() {
       quickReply,
       mcpBlock,
       localTexture,
+      rlvaReach,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6142,6 +6151,7 @@ export function useAppState() {
       cycleQuickReply,
       cycleMcpBlock,
       cycleLocalTexture,
+      cycleRlvaReach,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
