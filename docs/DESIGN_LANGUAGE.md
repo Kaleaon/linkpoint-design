@@ -16462,3 +16462,50 @@ on the radar slice, Windows spec-only —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.184 Radar bearing (D983)
+
+Source: mirror cycle 764 — Android landed
+localized radar compass bearings
+(8abded91: eight directions in eleven
+locales, a non-finite bearing is null,
+never north) and Apple landed the
+snapshot-upload error exhaustive switch
+(95f17191). The readout sits in Settings
+in both renderers, five states, cyclable
+for review. Verification lens applied
+(skill: axiom-localization — one
+localizable sentence with substitutions,
+never glued fragments; semantic layout
+mirrors for RTL, absolute compass
+directions do not). Direction is spoken,
+not assumed.
+
+- **Eight Directions, Your Language** North, northeast, east, southeast, south, southwest, west and northwest are each named in your language — all eight directions in all eleven locales — so a radar summary never falls back to English abbreviations.
+
+- **Unknown Bearing Is Not North** A missing or non-finite bearing drops the direction from the summary. It never defaults to north or 0°, and the person stays listed without a made-up heading.
+
+- **One Sentence, Not Glued Fragments** The spoken summary is one localizable sentence carrying name, distance and bearing, so word order belongs to the translator. The layout may mirror for right-to-left languages; the compass does not — north stays north.
+
+- **Every Snapshot Error Has A Name** Each snapshot-upload failure kind maps to its own plain message and next step, exhaustively. A kind the viewer does not know gets an honest generic failure, never a raw code, silence, or the wrong reason.
+
+- **Radar Bearing · Defects Named** An English-only direction, an unknown bearing shown as north, a summary glued from fragments, a compass flipped by a right-to-left layout, and a snapshot error with no named message are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells name all
+eight compass directions in the user's
+language on radar and accessibility
+summaries, drop a missing or non-finite
+bearing instead of defaulting to north,
+carry name/distance/bearing in one
+localizable sentence (compass absolute
+under RTL layout mirroring), and map
+every snapshot-upload error kind to its
+own plain message with an honest generic
+fallback; re-queue drift. Status at
+D983: Android and Linux landed, mac
+staged, Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

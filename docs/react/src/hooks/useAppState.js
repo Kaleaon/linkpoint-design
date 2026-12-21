@@ -1586,6 +1586,14 @@ export function useAppState() {
       f.mode === "unknown" ? "zero" : f.mode === "zero" ? "chips"
       : f.mode === "chips" ? "wearables" : f.mode === "wearables" ? "defects" : "unknown" }));
   }, []);
+  // D983: radar bearing sample (mirror 764).
+  // directions / unknown / spoken / snapshot / defects.
+  const [radarBearing, setRadarBearing] = useState({ mode: "directions" });
+  const cycleRadarBearing = useCallback(() => {
+    setRadarBearing((f) => ({ mode:
+      f.mode === "directions" ? "unknown" : f.mode === "unknown" ? "spoken"
+      : f.mode === "spoken" ? "snapshot" : f.mode === "snapshot" ? "defects" : "directions" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5736,6 +5744,7 @@ export function useAppState() {
       localTexture,
       rlvaReach,
       radarUnknown,
+      radarBearing,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6162,6 +6171,7 @@ export function useAppState() {
       cycleLocalTexture,
       cycleRlvaReach,
       cycleRadarUnknown,
+      cycleRadarBearing,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

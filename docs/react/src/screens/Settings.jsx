@@ -2336,6 +2336,21 @@ export default function Settings() {
             "An unknown distance counted as in chat range, a '-5m' or 'NaNm' chip, a genuine zero hidden, the 20 m boundary dropped, and wearables published before sync completes are defects."],
         };
 
+  // D983 (mirror 764): radar bearing readout — same copy as vanilla.
+  const radarBearingMode = (state.radarBearing || {}).mode || "directions";
+        const RADARBEARING_COPY = {
+          directions: ["EIGHT DIRECTIONS, YOUR LANGUAGE",
+            "North, northeast, east, southeast, south, southwest, west and northwest are each named in your language — all eight directions in all eleven locales — so a radar summary never falls back to English abbreviations."],
+          unknown: ["UNKNOWN BEARING IS NOT NORTH",
+            "A missing or non-finite bearing drops the direction from the summary. It never defaults to north or 0°, and the person stays listed without a made-up heading."],
+          spoken: ["ONE SENTENCE, NOT GLUED FRAGMENTS",
+            "The spoken summary is one localizable sentence carrying name, distance and bearing, so word order belongs to the translator. The layout may mirror for right-to-left languages; the compass does not — north stays north."],
+          snapshot: ["EVERY SNAPSHOT ERROR HAS A NAME",
+            "Each snapshot-upload failure kind maps to its own plain message and next step, exhaustively. A kind the viewer does not know gets an honest generic failure, never a raw code, silence, or the wrong reason."],
+          defects: ["RADAR BEARING · DEFECTS NAMED",
+            "An English-only direction, an unknown bearing shown as north, a summary glued from fragments, a compass flipped by a right-to-left layout, and a snapshot error with no named message are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9081,6 +9096,53 @@ export default function Settings() {
             >
               NEXT STATE
             </button>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RADAR BEARING
+            </div>
+          </div>
+          {/* D983: radar bearing readout, cyclable states. */}
+          <div
+            data-radar-bearing={radarBearingMode}
+            role="region"
+            aria-label={"Radar bearing states: " + RADARBEARING_COPY[radarBearingMode][0] + ". " + RADARBEARING_COPY[radarBearingMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RADARBEARING_COPY[radarBearingMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RADARBEARING_COPY[radarBearingMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Direction is spoken, not assumed.
+            </div>
+            <button
+              data-radar-bearing-cycle="true"
+              aria-label="Show next radar bearing state"
+              onClick={state.cycleRadarBearing}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
           <div
             style={{
               padding: pad,
