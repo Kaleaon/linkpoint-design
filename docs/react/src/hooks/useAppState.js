@@ -1643,6 +1643,14 @@ export function useAppState() {
       f.mode === "retained" ? "placeholder" : f.mode === "placeholder" ? "release"
       : f.mode === "release" ? "failure" : f.mode === "failure" ? "defects" : "retained" }));
   }, []);
+  // D997: radial RLVa reach sample (mirror 771).
+  // slice / known / unknown / spoken / defects.
+  const [radialReach, setRadialReach] = useState({ mode: "slice" });
+  const cycleRadialReach = useCallback(() => {
+    setRadialReach((f) => ({ mode:
+      f.mode === "slice" ? "known" : f.mode === "known" ? "unknown"
+      : f.mode === "unknown" ? "spoken" : f.mode === "spoken" ? "defects" : "slice" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5800,6 +5808,7 @@ export function useAppState() {
       voicePark,
       touchGate,
       textureHandoff,
+      radialReach,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6233,6 +6242,7 @@ export function useAppState() {
       cycleVoicePark,
       cycleTouchGate,
       cycleTextureHandoff,
+      cycleRadialReach,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

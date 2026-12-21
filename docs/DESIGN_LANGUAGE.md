@@ -16800,3 +16800,47 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+### C.191 Radial reach (D997)
+
+Source: mirror cycle 771 — Android
+c8428a69 announced the RLVa max distance
+on radial TOUCH/SIT slices (unknown limit
+distance-free, never 0m); Linux landed
+the same contract (12665507,
+RadialPieSlicePolicy); mac staged it
+gated, Windows spec'd it (T3163–T3172),
+iOS staged the cycle's ban-bit flip
+(54->51), already recorded at C.187/C.189
+and not repeated here. The readout sits
+in Settings in both renderers, five
+states, cyclable for review. Verification
+lens applied (skill: ui-a11y — no
+information by colour alone, visible
+labels, keyboard reachability, targets
+at least 44px; its StyleSeed machinery
+set aside).
+A greyed slice owes you the reason, in words you can hear.
+
+- **Blocked Slice Names The Action** When RLVa blocks a radial TOUCH or SIT slice, the slice says which action is blocked instead of silently greying out, so the refusal is never a mystery.
+
+- **Known Limit Says Its Number** When the reach limit is known, the announcement names the maximum distance, so you know how much closer you need to be.
+
+- **Unknown Limit Says No Number** When the limit is unknown, the announcement stays distance-free and never invents a figure or pretends the limit was 0m.
+
+- **Announced, Not Just Dimmed** The blocked state is announced in words a screen reader can speak, not carried by dimming or colour alone, and the slice stays reachable to hear why.
+
+- **Radial Reach · Defects Named** A blocked slice that greys out silently, a known limit withheld, an unknown limit dressed as 0m, and a refusal carried by colour alone are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells name the
+blocked radial action, announce the max
+distance when known, stay distance-free
+(never 0m) when unknown, and announce in
+words rather than dimming alone; re-queue
+drift. Status at D997: Android origin,
+Linux landed, mac staged, Windows
+spec-only, iOS ban-bit staged — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

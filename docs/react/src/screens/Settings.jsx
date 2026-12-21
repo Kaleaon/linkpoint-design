@@ -2443,6 +2443,21 @@ export default function Settings() {
             "Raw bytes dropped across the handoff and refetched, a blank flash while decoding, raw copies retained without end, and a failed decode dressed as endless loading are defects."],
         };
 
+  // D997 (mirror 771): radial RLVa reach readout — same copy as vanilla.
+  const radialReachMode = (state.radialReach || {}).mode || "slice";
+        const RADIALREACH_COPY = {
+          slice: ["BLOCKED SLICE NAMES THE ACTION",
+            "When RLVa blocks a radial TOUCH or SIT slice, the slice says which action is blocked instead of silently greying out, so the refusal is never a mystery."],
+          known: ["KNOWN LIMIT SAYS ITS NUMBER",
+            "When the reach limit is known, the announcement names the maximum distance, so you know how much closer you need to be."],
+          unknown: ["UNKNOWN LIMIT SAYS NO NUMBER",
+            "When the limit is unknown, the announcement stays distance-free and never invents a figure or pretends the limit was 0m."],
+          spoken: ["ANNOUNCED, NOT JUST DIMMED",
+            "The blocked state is announced in words a screen reader can speak, not carried by dimming or colour alone, and the slice stays reachable to hear why."],
+          defects: ["RADIAL REACH · DEFECTS NAMED",
+            "A blocked slice that greys out silently, a known limit withheld, an unknown limit dressed as 0m, and a refusal carried by colour alone are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9506,6 +9521,53 @@ export default function Settings() {
               data-texture-handoff-cycle="true"
               aria-label="Show next texture handoff state"
               onClick={state.cycleTextureHandoff}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RADIAL REACH
+            </div>
+          </div>
+          {/* D997: radial RLVa reach readout, cyclable states. */}
+          <div
+            data-radial-reach={radialReachMode}
+            role="region"
+            aria-label={"Radial reach states: " + RADIALREACH_COPY[radialReachMode][0] + ". " + RADIALREACH_COPY[radialReachMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RADIALREACH_COPY[radialReachMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RADIALREACH_COPY[radialReachMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A greyed slice owes you the reason, in words you can hear.
+            </div>
+            <button
+              data-radial-reach-cycle="true"
+              aria-label="Show next radial reach state"
+              onClick={state.cycleRadialReach}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
