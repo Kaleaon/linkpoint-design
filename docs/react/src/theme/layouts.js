@@ -192,7 +192,7 @@ export const LAYOUTS = {
       gap: "11px",
       measure: null,
     },
-    note: "Glossy Frutiger Aero layout with 12-18px curved corners, comfortable padding, soft translucent panels, and sky/grass horizons.",
+    note: "Glossy Aero: 12-18px rounding, comfortable 1.1 spacing, soft panels, rounded duotone icons.",
   },
   art_deco: {
     id: "art_deco",
