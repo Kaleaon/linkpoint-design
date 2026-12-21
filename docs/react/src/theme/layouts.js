@@ -144,7 +144,7 @@ export const LAYOUTS = {
       gap: "6px",
       measure: null,
     },
-    note: "Authentic Star Trek LCARS console layout with swept elbow rail frames, flush button segments, and rounded pill caps.",
+    note: "LCARS-rule console: the swept elbow is the frame, rail segments ARE the buttons, thickness changes at every turn, rounded caps terminate bars, title-bar grammar (cap → bar → title → end cap), one font at three sizes, two text colours, fills only.",
   },
   metro: {
     id: "metro",
