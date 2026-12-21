@@ -1562,6 +1562,14 @@ export function useAppState() {
       f.mode === "ready" ? "notready" : f.mode === "notready" ? "transport"
       : f.mode === "transport" ? "secrets" : f.mode === "secrets" ? "defects" : "ready" }));
   }, []);
+  // D977: local-texture preview sample (mirror 761).
+  // preview / never / session / apply / defects.
+  const [localTexture, setLocalTexture] = useState({ mode: "preview" });
+  const cycleLocalTexture = useCallback(() => {
+    setLocalTexture((f) => ({ mode:
+      f.mode === "preview" ? "never" : f.mode === "never" ? "session"
+      : f.mode === "session" ? "apply" : f.mode === "apply" ? "defects" : "preview" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5709,6 +5717,7 @@ export function useAppState() {
       typingToast,
       quickReply,
       mcpBlock,
+      localTexture,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6132,6 +6141,7 @@ export function useAppState() {
       cycleTypingToast,
       cycleQuickReply,
       cycleMcpBlock,
+      cycleLocalTexture,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

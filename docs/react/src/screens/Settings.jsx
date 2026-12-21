@@ -2291,6 +2291,21 @@ export default function Settings() {
             "READY over a placeholder endpoint, a missing token or a stopped server, a problem left unnamed, configured values withheld from a not-ready block, a relay token on a direct connection, an invented fingerprint, another transport's instructions, an account credential in the block, and a copy that skips the sensitive clipboard are defects."],
         };
 
+  // D977 (mirror 761): local-texture preview readout — same copy as vanilla.
+  const localTextureMode = (state.localTexture || {}).mode || "preview";
+        const LOCALTEXTURE_COPY = {
+          preview: ["PREVIEW ON YOUR SCREEN ONLY",
+            "A texture picked from this device, or captured with its camera, can dress a prim face in your own view for zero L$ — it is labelled a local preview, so you never mistake what only you see for what the region shows everyone else."],
+          never: ["THE LOCAL ID NEVER LEAVES",
+            "The preview carries a synthetic id from a reserved local namespace, and that id is never transmitted to the simulator in an object-image or material message; the wire keeps the real texture, or none, exactly as it was."],
+          session: ["BOUNDED AND SESSION-SCOPED",
+            "Local previews live in a bounded registry for this session only: the cap is enforced before memory grows, ending the session ends the previews, and nothing local is silently promoted into your inventory or a saved outfit."],
+          apply: ["APPLYING FOR REAL IS A SEPARATE ACT",
+            "Making the texture real is its own deliberate step — upload or choose an inventory asset, see any cost, and confirm — never a side effect of previewing, closing the picker, or the preview expiring."],
+          defects: ["LOCAL TEXTURE PREVIEW · DEFECTS NAMED",
+            "A local id sent to the simulator, a preview presented as if others could see it, an unbounded registry, a preview surviving its session as a real texture, a charge for a zero-L$ preview, and applying for real without its own confirmation are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8885,6 +8900,53 @@ export default function Settings() {
               data-mcp-block-cycle="true"
               aria-label="Show next MCP connection block state"
               onClick={state.cycleMcpBlock}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              LOCAL TEXTURE PREVIEW
+            </div>
+          </div>
+          {/* D977: local texture preview readout, cyclable states. */}
+          <div
+            data-local-texture={localTextureMode}
+            role="region"
+            aria-label={"Local texture preview states: " + LOCALTEXTURE_COPY[localTextureMode][0] + ". " + LOCALTEXTURE_COPY[localTextureMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LOCALTEXTURE_COPY[localTextureMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LOCALTEXTURE_COPY[localTextureMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A preview that only you can see should say so before you trust it.
+            </div>
+            <button
+              data-local-texture-cycle="true"
+              aria-label="Show next local texture preview state"
+              onClick={state.cycleLocalTexture}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

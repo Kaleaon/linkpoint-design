@@ -3128,6 +3128,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-mcp-block-cycle="true" onClick="{{ c.mcpBlock.cycle }}" onKeyDown="{{ c.mcpBlock.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next MCP connection block state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D977: local texture preview readout (mirror 761) -->
+                  <sc-if value="{{ c.localTexture }}" hint-placeholder-val="{{ false }}">
+                    <div data-local-texture="{{ c.localTexture.mode }}" role="region" aria-label="{{ c.localTexture.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.localTexture.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.localTexture.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.localTexture.note }}</div>
+                      <div data-local-texture-cycle="true" onClick="{{ c.localTexture.cycle }}" onKeyDown="{{ c.localTexture.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next local texture preview state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7114,6 +7123,9 @@ class Component extends DCLogic {
     // D975: MCP connection block sample (mirror 760).
     // Modes: ready / notready / transport / secrets / defects.
     mcpBlock: { mode: "ready" },
+    // D977: local-texture preview sample (mirror 761).
+    // Modes: preview / never / session / apply / defects.
+    localTexture: { mode: "preview" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10567,6 +10579,7 @@ class Component extends DCLogic {
         { icon: "bell-ring", title: "Typing, toasts & far touch", right: "fresh, folded, spoken once", body: "A typing hint fades after twenty quiet seconds, a repeat notice folds into the toast already showing, and a touch blocked by distance says so in your own language.", typingToast: true },
         { icon: "messages-square", title: "Quick-reply toasts", right: "earned, folded, capped", body: "A quick-reply toast shows only for a fresh message in a conversation you are not already reading, folds repeats by conversation, and never stands more than two deep.", quickReply: true },
         { icon: "plug-zap", title: "MCP connection block", right: "one paste, honest readiness", body: "One copy-paste block carries everything an agent needs to connect, says NOT READY YET with every problem named until it truly is ready, and never carries account credentials.", mcpBlock: true },
+        { icon: "image", title: "Local texture preview", right: "yours only, never sent", body: "A texture from this device previews on a prim face for zero L$, labelled as yours only; its local id never reaches the simulator, and applying for real stays a separate, confirmed act.", localTexture: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14508,6 +14521,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A connection block should tell the truth before it asks to be trusted.",
           aria: "MCP connection block states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D977 (mirror 761): local-texture preview wiring.
+      localTexture: !c.localTexture ? null : (() => {
+        const mode = (s.localTexture || {}).mode || "preview";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ localTexture: { mode:
+          mode === "preview" ? "never" : mode === "never" ? "session"
+          : mode === "session" ? "apply" : mode === "apply" ? "defects" : "preview" } });
+        const COPY = {
+          preview: ["PREVIEW ON YOUR SCREEN ONLY",
+            "A texture picked from this device, or captured with its camera, can dress a prim face in your own view for zero L$ — it is labelled a local preview, so you never mistake what only you see for what the region shows everyone else."],
+          never: ["THE LOCAL ID NEVER LEAVES",
+            "The preview carries a synthetic id from a reserved local namespace, and that id is never transmitted to the simulator in an object-image or material message; the wire keeps the real texture, or none, exactly as it was."],
+          session: ["BOUNDED AND SESSION-SCOPED",
+            "Local previews live in a bounded registry for this session only: the cap is enforced before memory grows, ending the session ends the previews, and nothing local is silently promoted into your inventory or a saved outfit."],
+          apply: ["APPLYING FOR REAL IS A SEPARATE ACT",
+            "Making the texture real is its own deliberate step — upload or choose an inventory asset, see any cost, and confirm — never a side effect of previewing, closing the picker, or the preview expiring."],
+          defects: ["LOCAL TEXTURE PREVIEW · DEFECTS NAMED",
+            "A local id sent to the simulator, a preview presented as if others could see it, an unbounded registry, a preview surviving its session as a real texture, a charge for a zero-L$ preview, and applying for real without its own confirmation are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A preview that only you can see should say so before you trust it.",
+          aria: "Local texture preview states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -16312,3 +16312,53 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+
+### C.181 Local texture preview (D977)
+
+Source: mirror cycle 761 — Android landed
+camera/mic capture with local prim textures
+(63fe0cde): a bounded, session-scoped,
+client-only registry whose synthetic ids
+sit in a reserved namespace and must never
+be transmitted to the simulator in
+ObjectImage or ModifyMaterialParams, a
+zero-L$ face preview only. The same cycle's
+quick-reply name gate is already C.179, its
+MCP relay block extends C.180, and its
+backup allowlist, motion-photo caps and
+a11y localization carry no separate design
+surface yet. The readout sits in Settings
+in both renderers, five states, cyclable
+for review. Verification lens applied
+(skill: privacy-by-design — data
+minimization, purpose limitation, privacy
+as the default; its legal-framework
+machinery set aside). A preview that only you can see should say so before you trust it.
+
+- **Preview On Your Screen Only** A texture picked from this device, or captured with its camera, can dress a prim face in your own view for zero L$ — it is labelled a local preview, so you never mistake what only you see for what the region shows everyone else.
+
+- **The Local Id Never Leaves** The preview carries a synthetic id from a reserved local namespace, and that id is never transmitted to the simulator in an object-image or material message; the wire keeps the real texture, or none, exactly as it was.
+
+- **Bounded And Session-Scoped** Local previews live in a bounded registry for this session only: the cap is enforced before memory grows, ending the session ends the previews, and nothing local is silently promoted into your inventory or a saved outfit.
+
+- **Applying For Real Is A Separate Act** Making the texture real is its own deliberate step — upload or choose an inventory asset, see any cost, and confirm — never a side effect of previewing, closing the picker, or the preview expiring.
+
+- **Local Texture Preview · Defects Named** A local id sent to the simulator, a preview presented as if others could see it, an unbounded registry, a preview surviving its session as a real texture, a charge for a zero-L$ preview, and applying for real without its own confirmation are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells label a local
+texture as a preview only its owner sees,
+never transmit its reserved local id in
+any object-image or material message, keep
+the registry bounded and session-scoped
+with no silent promotion to inventory or
+outfit, charge nothing for the preview,
+and make applying for real a separate
+confirmed act with any cost shown;
+re-queue drift. Status at D977: Android
+landed, other shells spec/staged on
+neighbouring slices — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.
