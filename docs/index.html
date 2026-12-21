@@ -3056,6 +3056,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-external-link-launch-cycle="true" onClick="{{ c.externalLinkLaunch.cycle }}" onKeyDown="{{ c.externalLinkLaunch.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next external link launch state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D960: minimap-labels readout (mirror 752) -->
+                  <sc-if value="{{ c.minimapLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-minimap-labels="{{ c.minimapLabels.mode }}" role="region" aria-label="{{ c.minimapLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.minimapLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.minimapLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.minimapLabels.note }}</div>
+                      <div data-minimap-labels-cycle="true" onClick="{{ c.minimapLabels.cycle }}" onKeyDown="{{ c.minimapLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next minimap labels state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7018,6 +7027,9 @@ class Component extends DCLogic {
     // D957: external-link-launch sample (mirror 751).
     // Modes: allow / confirm / consume / dedupe / defects.
     externalLinkLaunch: { mode: "allow" },
+    // D960: minimap-labels sample (mirror 752).
+    // Modes: zoom / kind / ring / locale / defects.
+    minimapLabels: { mode: "zoom" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10463,6 +10475,7 @@ class Component extends DCLogic {
         { icon: "eye-off", title: "Nearby name identity", right: "self by id, no fallback link", body: "Under @shownames, your own echo and objects stay named by identity, blank names fall back first, and hidden residents get no link or mention candidates.", nearbyNameIdentity: true },
         { icon: "upload", title: "Poser animation upload", right: "validate before paying", body: "A poser .anim is checked locally before any upload charge, a rejection names what failed, and your pose survives a failed upload.", poserAnimUpload: true },
         { icon: "external-link", title: "External link launch", right: "allowlist, shown, once", body: "Only allowlisted schemes leave the viewer, the destination is shown before you go, a failed open keeps the request, and one link prompts once across windows.", externalLinkLaunch: true },
+        { icon: "map", title: "Minimap labels", right: "by identity, spoken too", body: "Zoom, marker-kind and range-ring words localize by identity, custom rings keep their label, and switching language moves nothing else.", minimapLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14212,6 +14225,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Leaving the viewer is a decision, never a side effect.",
           aria: "External link launch states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D960 (mirror 752): minimap-labels wiring.
+      minimapLabels: !c.minimapLabels ? null : (() => {
+        const mode = (s.minimapLabels || {}).mode || "zoom";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ minimapLabels: { mode:
+          mode === "zoom" ? "kind" : mode === "kind" ? "ring"
+          : mode === "ring" ? "locale" : mode === "locale" ? "defects" : "zoom" } });
+        const COPY = {
+          zoom: ["ZOOM WORDS FOLLOW THE LANGUAGE",
+            "Close, Medium and Far resolve from the zoom identity at render time, so the picker, arrow-key selection and the spoken name all use the same localized word; the default stays Medium and no English model label reaches any surface."],
+          kind: ["EVERY MARKER KIND HAS A WORD",
+            "You, friend, resident, party, ping and waypoint each carry a localized kind word in the marker's spoken label, so markers differ by more than colour; the kind word never leaks a name that name-hiding has withheld."],
+          ring: ["RINGS ARE NAMED BY WHO THEY ARE, NOT HOW FAR",
+            "Whisper, chat and shout resolve by ring identity, never by matching a distance: a custom or rescaled ring keeps the label it was given and never inherits Chat just for sitting at twenty metres."],
+          locale: ["SWITCHING LANGUAGE MOVES NOTHING ELSE",
+            "A locale change re-renders picker, ring and marker labels in place while zoom, waypoint, markers and focus stay put, with no announcement flood; a missing translation falls back cleanly and never shows a raw key."],
+          defects: ["MINIMAP LABELS \u00b7 DEFECTS NAMED",
+            "An English label on any surface, a kind told by colour alone, a ring named by distance matching, a custom ring relabelled, a hidden name leaked by its kind word, identity derived from localized text, and a raw key shown on fallback are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A label you can read is a label you can hear.",
+          aria: "Minimap labels states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

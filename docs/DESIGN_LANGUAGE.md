@@ -15933,3 +15933,47 @@ origin, mac staged gated — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.173 Minimap labels (D960)
+
+Source: mirror cycle 752 — minimap
+zoom/kind/ring model labels localized
+(Apple s1520 7a24e974 origin, 12 keys
+x11 locales; Windows spec T2593-T2602,
+UNVERIFIED-ON-WINDOWS; the same cycle's
+Android contracts remain queued). The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied
+(skill: axiom-accessibility — spoken
+labels match visible labels, meaning
+never carried by colour alone, stable
+identity under relabelling; its
+Apple-platform tooling set aside).
+A label you can read is a label you
+can hear.
+
+- **Zoom Words Follow The Language** Close, Medium and Far resolve from the zoom identity at render time, so the picker, arrow-key selection and the spoken name all use the same localized word; the default stays Medium and no English model label reaches any surface.
+
+- **Every Marker Kind Has A Word** You, friend, resident, party, ping and waypoint each carry a localized kind word in the marker's spoken label, so markers differ by more than colour; the kind word never leaks a name that name-hiding has withheld.
+
+- **Rings Are Named By Who They Are, Not How Far** Whisper, chat and shout resolve by ring identity, never by matching a distance: a custom or rescaled ring keeps the label it was given and never inherits Chat just for sitting at twenty metres.
+
+- **Switching Language Moves Nothing Else** A locale change re-renders picker, ring and marker labels in place while zoom, waypoint, markers and focus stay put, with no announcement flood; a missing translation falls back cleanly and never shows a raw key.
+
+- **Minimap Labels \U00B7 Defects Named** An English label on any surface, a kind told by colour alone, a ring named by distance matching, a custom ring relabelled, a hidden name leaked by its kind word, identity derived from localized text, and a raw key shown on fallback are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells localize
+zoom/kind/ring labels by identity with
+spoken and visible words agreeing,
+custom rings keep their supplied label,
+kind words leak no hidden name, locale
+switch preserves zoom/waypoint/focus
+with clean fallback and no raw key;
+re-queue drift. Status at D960: Apple
+origin, Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

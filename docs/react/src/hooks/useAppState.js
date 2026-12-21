@@ -1498,6 +1498,14 @@ export function useAppState() {
       f.mode === "allow" ? "confirm" : f.mode === "confirm" ? "consume"
       : f.mode === "consume" ? "dedupe" : f.mode === "dedupe" ? "defects" : "allow" }));
   }, []);
+  // D960: minimap-labels sample (mirror 752).
+  // zoom / kind / ring / locale / defects.
+  const [minimapLabels, setMinimapLabels] = useState({ mode: "zoom" });
+  const cycleMinimapLabels = useCallback(() => {
+    setMinimapLabels((f) => ({ mode:
+      f.mode === "zoom" ? "kind" : f.mode === "kind" ? "ring"
+      : f.mode === "ring" ? "locale" : f.mode === "locale" ? "defects" : "zoom" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5637,6 +5645,7 @@ export function useAppState() {
       nearbyNameIdentity,
       poserAnimUpload,
       externalLinkLaunch,
+      minimapLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6052,6 +6061,7 @@ export function useAppState() {
       cycleNearbyNameIdentity,
       cyclePoserAnimUpload,
       cycleExternalLinkLaunch,
+      cycleMinimapLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

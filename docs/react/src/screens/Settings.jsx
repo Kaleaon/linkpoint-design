@@ -2171,6 +2171,21 @@ export default function Settings() {
             "Opening a non-allowlisted scheme, hiding the destination behind link text, pre-selecting the open action, consuming the request on a failed open, and prompting or opening once per window are defects."],
         };
 
+  // D960 (mirror 752): minimap-labels readout — same copy as vanilla.
+  const minimapLabelsMode = (state.minimapLabels || {}).mode || "zoom";
+        const MINIMAPLABELS_COPY = {
+          zoom: ["ZOOM WORDS FOLLOW THE LANGUAGE",
+            "Close, Medium and Far resolve from the zoom identity at render time, so the picker, arrow-key selection and the spoken name all use the same localized word; the default stays Medium and no English model label reaches any surface."],
+          kind: ["EVERY MARKER KIND HAS A WORD",
+            "You, friend, resident, party, ping and waypoint each carry a localized kind word in the marker's spoken label, so markers differ by more than colour; the kind word never leaks a name that name-hiding has withheld."],
+          ring: ["RINGS ARE NAMED BY WHO THEY ARE, NOT HOW FAR",
+            "Whisper, chat and shout resolve by ring identity, never by matching a distance: a custom or rescaled ring keeps the label it was given and never inherits Chat just for sitting at twenty metres."],
+          locale: ["SWITCHING LANGUAGE MOVES NOTHING ELSE",
+            "A locale change re-renders picker, ring and marker labels in place while zoom, waypoint, markers and focus stay put, with no announcement flood; a missing translation falls back cleanly and never shows a raw key."],
+          defects: ["MINIMAP LABELS \u00b7 DEFECTS NAMED",
+            "An English label on any surface, a kind told by colour alone, a ring named by distance matching, a custom ring relabelled, a hidden name leaked by its kind word, identity derived from localized text, and a raw key shown on fallback are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8326,6 +8341,62 @@ export default function Settings() {
               data-external-link-launch-cycle="true"
               aria-label="Show next external link launch state"
               onClick={state.cycleExternalLinkLaunch}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              MINIMAP LABELS
+            </div>
+          </div>
+          {/* D960: minimap-labels readout, cyclable states. */}
+          <div
+            data-minimap-labels={minimapLabelsMode}
+            role="region"
+            aria-label={"Minimap labels states: " + MINIMAPLABELS_COPY[minimapLabelsMode][0] + ". " + MINIMAPLABELS_COPY[minimapLabelsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MINIMAPLABELS_COPY[minimapLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MINIMAPLABELS_COPY[minimapLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A label you can read is a label you can hear.
+            </div>
+            <button
+              data-minimap-labels-cycle="true"
+              aria-label="Show next minimap labels state"
+              onClick={state.cycleMinimapLabels}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
