@@ -1659,6 +1659,14 @@ export function useAppState() {
       f.mode === "same" ? "north" : f.mode === "north" ? "queued"
       : f.mode === "queued" ? "glgate" : f.mode === "glgate" ? "defects" : "same" }));
   }, []);
+  // D1001: land powers & PiP sample (mirror 773).
+  // land / pip / sit / skin / defects.
+  const [landPip, setLandPip] = useState({ mode: "land" });
+  const cycleLandPip = useCallback(() => {
+    setLandPip((f) => ({ mode:
+      f.mode === "land" ? "pip" : f.mode === "pip" ? "sit"
+      : f.mode === "sit" ? "skin" : f.mode === "skin" ? "defects" : "land" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5818,6 +5826,7 @@ export function useAppState() {
       textureHandoff,
       radialReach,
       bearingSit,
+      landPip,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6253,6 +6262,7 @@ export function useAppState() {
       cycleTextureHandoff,
       cycleRadialReach,
       cycleBearingSit,
+      cycleLandPip,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

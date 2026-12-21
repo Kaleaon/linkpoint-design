@@ -2473,6 +2473,21 @@ export default function Settings() {
             "Same-position shown as North, unknown collapsed into 0°, a queued sit dropped or fired mid-teleport, and a software-GL gate with no named reason are defects."],
         };
 
+  // D1001 (mirror 773): land powers & PiP readout — same copy as vanilla.
+  const landPipMode = (state.landPip || {}).mode || "land";
+        const LANDPIP_COPY = {
+          land: ["LAND POWERS FOLLOW THE OFFICIAL BITS",
+            "Each land action is enabled only when its own official GP_LAND_* power bit is set; a missing bit leaves the control visible but locked with the reason named, never silently hidden and never enabled on a neighbouring bit."],
+          pip: ["PIP LIVES IN WORLD TOOLS",
+            "The picture-in-picture toggle has one home, in World Tools beside the other world controls; it is not duplicated in Settings, so its state can never disagree with itself."],
+          sit: ["GROUND SIT, REFINED IN PLACE",
+            "The refined ground-sit keeps the same control and seat; the refinement changes how the sit is taken, not where you ask for it, and standing back up stays one action."],
+          skin: ["CPU SKINNING IS NAMED, NOT SILENT",
+            "On a software-GLES path where GPU skinning is unavailable, avatars skin on the CPU and the surface names that path, instead of quietly degrading with no reason given."],
+          defects: ["LAND & PIP \u00b7 DEFECTS NAMED",
+            "A land action enabled without its bit, a locked control with no reason, a second PiP toggle that can disagree, and silent CPU skinning are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9639,6 +9654,62 @@ export default function Settings() {
               data-bearing-sit-cycle="true"
               aria-label="Show next bearing and queued sit state"
               onClick={state.cycleBearingSit}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              LAND POWERS & PIP
+            </div>
+          </div>
+          {/* D1001: land powers & PiP readout, cyclable states. */}
+          <div
+            data-land-pip={landPipMode}
+            role="region"
+            aria-label={"Land powers and PiP states: " + LANDPIP_COPY[landPipMode][0] + ". " + LANDPIP_COPY[landPipMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LANDPIP_COPY[landPipMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LANDPIP_COPY[landPipMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A locked control you can see and question beats one that vanished.
+            </div>
+            <button
+              data-land-pip-cycle="true"
+              aria-label="Show next land powers and PiP state"
+              onClick={state.cycleLandPip}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -16890,3 +16890,54 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for Joe's
 PC/Android run.
+
+### C.193 Land powers & PiP (D1001)
+
+Source: mirror cycle 773 — Android
+db170a0e put land powers on the
+official GP_LAND_* bits, b0c590f1
+refined the ground-sit, 66fab065
+added CPU skinning on software GLES,
+and 03008bcd moved the PiP toggle to
+World Tools. iOS landed ban/parcel
+bits (cbe871a8), Linux the ban bit
+(bebb8c34), mac staged parcel powers,
+Windows spec'd AO reconnect
+(T3223–T3232). The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+permissions — a UI lock is cosmetic
+unless the real permission agrees,
+and read-only-visible is a different
+choice from hidden; its Crystallize
+machinery set aside). A locked
+control you can see and question
+beats one that vanished.
+
+- **Land Powers Follow The Official Bits** Each land action is enabled only when its own official GP_LAND_* power bit is set; a missing bit leaves the control visible but locked with the reason named, never silently hidden and never enabled on a neighbouring bit.
+
+- **PiP Lives In World Tools** The picture-in-picture toggle has one home, in World Tools beside the other world controls; it is not duplicated in Settings, so its state can never disagree with itself.
+
+- **Ground Sit, Refined In Place** The refined ground-sit keeps the same control and seat; the refinement changes how the sit is taken, not where you ask for it, and standing back up stays one action.
+
+- **CPU Skinning Is Named, Not Silent** On a software-GLES path where GPU skinning is unavailable, avatars skin on the CPU and the surface names that path, instead of quietly degrading with no reason given.
+
+- **Land & PiP · Defects Named** A land action enabled without its bit, a locked control with no reason, a second PiP toggle that can disagree, and silent CPU skinning are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells enable
+each land action only on its own
+GP_LAND_* bit with locked controls
+visible and reasoned, keep the PiP
+toggle solely in World Tools, keep
+the refined ground-sit on its
+existing control, and name CPU
+skinning on software-GLES paths;
+re-queue drift. Status at D1001:
+Android origin, iOS/Linux landed
+(bits), mac staged, Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
