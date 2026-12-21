@@ -2216,6 +2216,21 @@ export default function Settings() {
             "A gesture listed ready with its asset missing, a batch aborted by one bad item, duplicates after a reload, a count that disagrees with what plays, shared media becoming touchable silently, a blocked tap with no named reason, and a notice or control below the touch floor are defects."],
         };
 
+  // D966 (mirror 756): stream-metadata readout — same copy as vanilla.
+  const streamMetaMode = (state.streamMeta || {}).mode || "clear";
+        const STREAMMETA_COPY = {
+          clear: ["WHEN A STREAM ENDS, ITS WORDS GO WITH IT",
+            "Stopping a parcel stream, leaving its parcel, or switching to another stream clears the title, artist and now-playing words at once, so the previous place's song never sits under the new place's name."],
+          reopen: ["A REOPENED STREAM STARTS HONEST",
+            "Reopening a stream waits for fresh metadata and says it is connecting, or that no title has arrived yet, instead of resurrecting the last title; a stream that cannot reopen names the failure and offers a retry."],
+          search: ["SETTINGS SEARCH READS THE SMALL PRINT",
+            "Settings search matches the subtitle and the category as well as the title, so a setting can be found by what it does or where it lives, and every result names its category so two similar settings are never confused."],
+          focus: ["SEARCH KEEPS YOUR PLACE",
+            "Clearing a settings search, switching language, or following a result keeps focus and scroll where you left them; the search field and its clear control keep the 44px touch floor, carry a spoken label, and an empty result is named in words, never left blank or shown as a raw key."],
+          defects: ["STREAM METADATA / SETTINGS SEARCH · DEFECTS NAMED",
+            "A stale title surviving a stop, parcel change or stream switch, a reopened stream resurrecting old metadata, search that matches titles only, a result with no category, focus or scroll lost on clear or language switch, a sub-floor search control, and a blank or raw-key empty result are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8539,6 +8554,62 @@ export default function Settings() {
               data-gesture-load-cycle="true"
               aria-label="Show next gesture load state"
               onClick={state.cycleGestureLoad}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              STREAM METADATA & SETTINGS SEARCH
+            </div>
+          </div>
+          {/* D966: stream-metadata readout, cyclable states. */}
+          <div
+            data-stream-meta={streamMetaMode}
+            role="region"
+            aria-label={"Stream metadata states: " + STREAMMETA_COPY[streamMetaMode][0] + ". " + STREAMMETA_COPY[streamMetaMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {STREAMMETA_COPY[streamMetaMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {STREAMMETA_COPY[streamMetaMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Old words never outlive the stream they describe.
+            </div>
+            <button
+              data-stream-meta-cycle="true"
+              aria-label="Show next stream metadata state"
+              onClick={state.cycleStreamMeta}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

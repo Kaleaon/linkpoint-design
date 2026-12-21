@@ -1522,6 +1522,14 @@ export function useAppState() {
       f.mode === "guard" ? "merge" : f.mode === "merge" ? "touch"
       : f.mode === "touch" ? "targets" : f.mode === "targets" ? "defects" : "guard" }));
   }, []);
+  // D966: stream-metadata sample (mirror 756).
+  // clear / reopen / search / focus / defects.
+  const [streamMeta, setStreamMeta] = useState({ mode: "clear" });
+  const cycleStreamMeta = useCallback(() => {
+    setStreamMeta((f) => ({ mode:
+      f.mode === "clear" ? "reopen" : f.mode === "reopen" ? "search"
+      : f.mode === "search" ? "focus" : f.mode === "focus" ? "defects" : "clear" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5664,6 +5672,7 @@ export function useAppState() {
       minimapLabels,
       hudAnchorFreeze,
       gestureLoad,
+      streamMeta,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6082,6 +6091,7 @@ export function useAppState() {
       cycleMinimapLabels,
       cycleHudAnchorFreeze,
       cycleGestureLoad,
+      cycleStreamMeta,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

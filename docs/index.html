@@ -3083,6 +3083,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-gesture-load-cycle="true" onClick="{{ c.gestureLoad.cycle }}" onKeyDown="{{ c.gestureLoad.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next gesture load state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D966: stream-metadata readout (mirror 756) -->
+                  <sc-if value="{{ c.streamMeta }}" hint-placeholder-val="{{ false }}">
+                    <div data-stream-meta="{{ c.streamMeta.mode }}" role="region" aria-label="{{ c.streamMeta.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.streamMeta.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.streamMeta.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.streamMeta.note }}</div>
+                      <div data-stream-meta-cycle="true" onClick="{{ c.streamMeta.cycle }}" onKeyDown="{{ c.streamMeta.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next stream metadata state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7054,6 +7063,9 @@ class Component extends DCLogic {
     // D964: gesture-load sample (mirror 754).
     // Modes: guard / merge / touch / targets / defects.
     gestureLoad: { mode: "guard" },
+    // D966: stream-metadata sample (mirror 756).
+    // Modes: clear / reopen / search / focus / defects.
+    streamMeta: { mode: "clear" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10502,6 +10514,7 @@ class Component extends DCLogic {
         { icon: "map", title: "Minimap labels", right: "by identity, spoken too", body: "Zoom, marker-kind and range-ring words localize by identity, custom rings keep their label, and switching language moves nothing else.", minimapLabels: true },
         { icon: "crosshair", title: "HUD anchor, freeze & search", right: "touch lands where it looks", body: "HUD touches map through anchor and aspect, Freeze Frame stills only the scene, and transcript search finds without rewriting.", hudAnchorFreeze: true },
         { icon: "hand", title: "Gesture load & touch notice", right: "whole or not at all", body: "A gesture loads only when item and asset agree, reloading merges without doubling, and shared media says when it can be touched.", gestureLoad: true },
+        { icon: "audio-lines", title: "Stream metadata & settings search", right: "no stale titles", body: "A stream title clears when its stream ends, a reopened stream waits for fresh words, and settings search reads subtitles and categories.", streamMeta: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14323,6 +14336,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A gesture is ready only when its item and asset agree.",
           aria: "Gesture load states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D966 (mirror 756): stream-metadata wiring.
+      streamMeta: !c.streamMeta ? null : (() => {
+        const mode = (s.streamMeta || {}).mode || "clear";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ streamMeta: { mode:
+          mode === "clear" ? "reopen" : mode === "reopen" ? "search"
+          : mode === "search" ? "focus" : mode === "focus" ? "defects" : "clear" } });
+        const COPY = {
+          clear: ["WHEN A STREAM ENDS, ITS WORDS GO WITH IT",
+            "Stopping a parcel stream, leaving its parcel, or switching to another stream clears the title, artist and now-playing words at once, so the previous place's song never sits under the new place's name."],
+          reopen: ["A REOPENED STREAM STARTS HONEST",
+            "Reopening a stream waits for fresh metadata and says it is connecting, or that no title has arrived yet, instead of resurrecting the last title; a stream that cannot reopen names the failure and offers a retry."],
+          search: ["SETTINGS SEARCH READS THE SMALL PRINT",
+            "Settings search matches the subtitle and the category as well as the title, so a setting can be found by what it does or where it lives, and every result names its category so two similar settings are never confused."],
+          focus: ["SEARCH KEEPS YOUR PLACE",
+            "Clearing a settings search, switching language, or following a result keeps focus and scroll where you left them; the search field and its clear control keep the 44px touch floor, carry a spoken label, and an empty result is named in words, never left blank or shown as a raw key."],
+          defects: ["STREAM METADATA / SETTINGS SEARCH · DEFECTS NAMED",
+            "A stale title surviving a stop, parcel change or stream switch, a reopened stream resurrecting old metadata, search that matches titles only, a result with no category, focus or scroll lost on clear or language switch, a sub-floor search control, and a blank or raw-key empty result are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Old words never outlive the stream they describe.",
+          aria: "Stream metadata states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

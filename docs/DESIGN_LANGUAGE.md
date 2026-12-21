@@ -16067,3 +16067,51 @@ staged or spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.176 Stream metadata and settings search (D966)
+
+Source: mirror cycle 756 — Android landed
+stream stale-metadata clearing (0e41149a),
+Linux landed its StreamMetaStalePolicy,
+iOS/macOS staged the parcel-audio reopen
+policy, Windows spec'd it; Apple s1528/s1529
+settings catalog/subtitle localisation was
+audited with the Android subtitle/category
+search gap spec'd. The readout sits in
+Settings in both renderers, five states,
+cyclable for review. Verification lens
+applied (skill: ui-a11y — 44px touch
+targets, keyboard reachability, clear
+labels, no information by colour alone;
+its StyleSeed machinery set aside). Old
+words never outlive the stream they
+describe.
+
+- **When A Stream Ends, Its Words Go With It** Stopping a parcel stream, leaving its parcel, or switching to another stream clears the title, artist and now-playing words at once, so the previous place's song never sits under the new place's name.
+
+- **A Reopened Stream Starts Honest** Reopening a stream waits for fresh metadata and says it is connecting, or that no title has arrived yet, instead of resurrecting the last title; a stream that cannot reopen names the failure and offers a retry.
+
+- **Settings Search Reads The Small Print** Settings search matches the subtitle and the category as well as the title, so a setting can be found by what it does or where it lives, and every result names its category so two similar settings are never confused.
+
+- **Search Keeps Your Place** Clearing a settings search, switching language, or following a result keeps focus and scroll where you left them; the search field and its clear control keep the 44px touch floor, carry a spoken label, and an empty result is named in words, never left blank or shown as a raw key.
+
+- **Stream Metadata / Settings Search · Defects Named** A stale title surviving a stop, parcel change or stream switch, a reopened stream resurrecting old metadata, search that matches titles only, a result with no category, focus or scroll lost on clear or language switch, a sub-floor search control, and a blank or raw-key empty result are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells clear stream
+metadata on stop, parcel change and stream
+switch, reopen without resurrecting stale
+titles and name failures with a retry, match
+settings search on subtitle and category
+with the category named on results, and keep
+focus, scroll and the 44px floor through
+clear and language switch; re-queue drift.
+Status at D966: Android and Linux landed
+for stale-metadata clearing, iOS/macOS
+staged, Windows spec-only, settings
+subtitle/category search still a gap on
+some shells — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
