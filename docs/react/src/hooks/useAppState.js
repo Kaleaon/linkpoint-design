@@ -1514,6 +1514,14 @@ export function useAppState() {
       f.mode === "anchor" ? "freeze" : f.mode === "freeze" ? "transcript"
       : f.mode === "transcript" ? "presets" : f.mode === "presets" ? "defects" : "anchor" }));
   }, []);
+  // D964: gesture-load sample (mirror 754).
+  // guard / merge / touch / targets / defects.
+  const [gestureLoad, setGestureLoad] = useState({ mode: "guard" });
+  const cycleGestureLoad = useCallback(() => {
+    setGestureLoad((f) => ({ mode:
+      f.mode === "guard" ? "merge" : f.mode === "merge" ? "touch"
+      : f.mode === "touch" ? "targets" : f.mode === "targets" ? "defects" : "guard" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5655,6 +5663,7 @@ export function useAppState() {
       externalLinkLaunch,
       minimapLabels,
       hudAnchorFreeze,
+      gestureLoad,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6072,6 +6081,7 @@ export function useAppState() {
       cycleExternalLinkLaunch,
       cycleMinimapLabels,
       cycleHudAnchorFreeze,
+      cycleGestureLoad,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

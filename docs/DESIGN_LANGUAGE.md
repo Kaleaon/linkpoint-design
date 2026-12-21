@@ -16024,3 +16024,46 @@ spec-only for the rest — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.175 Gesture load and touch notice (D964)
+
+Source: mirror cycle 754 — Android landed the
+gesture batch-load item+asset guard
+(4e5eec5d); Windows spec'd it, macOS staged
+the merge policy, Linux catch-up; iOS landed
+the queued shared-media touch notice
+(afaa2cbb). The readout sits in Settings in
+both renderers, five states, cyclable for
+review. Verification lens applied (skill:
+touch-ui — 44pt iOS / 48dp Android touch
+floors, never hover-dependent on touch;
+its CLI/report machinery set aside). A
+gesture is ready only when its item and
+asset agree.
+
+- **A Gesture Loads Whole Or Not At All** A gesture batch-load checks the inventory item and its animation asset together before anything becomes playable, so a missing or mismatched asset never leaves a half-loaded gesture that lists as ready and then fails when triggered; what could not load is named, and the rest of the batch still arrives.
+
+- **Reloading Merges, It Never Doubles** Loading gestures again merges by identity instead of stacking duplicates: a gesture already loaded keeps its seat and its trigger, a changed one replaces its own entry, and the count shown is the count that will actually play.
+
+- **Shared Media Says When It Can Be Touched** When shared media becomes touchable, the notice says so in plain words at the surface it affects, before the first tap lands somewhere unexpected; when touch is blocked or withdrawn, that is named too, so a dead tap never reads as the viewer ignoring you.
+
+- **Notice And Controls Keep Their Touch Size** The touch notice and every control it offers keep the platform touch floor — 44pt on iOS, 48dp on Android — and never depend on hover, so the state can be read and acted on with a finger on every form factor, flip keypad included.
+
+- **Gesture Load / Touch Notice · Defects Named** A gesture listed ready with its asset missing, a batch aborted by one bad item, duplicates after a reload, a count that disagrees with what plays, shared media becoming touchable silently, a blocked tap with no named reason, and a notice or control below the touch floor are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells guard gesture
+batch-load on item+asset together with
+failures named and the rest of the batch
+arriving, merge reloads by identity without
+duplicates, name shared-media touchability
+changes at the affected surface, and keep
+the notice and its controls at the platform
+touch floor; re-queue drift. Status at
+D964: Android origin for the guard, iOS
+landed for the touch notice, other shells
+staged or spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

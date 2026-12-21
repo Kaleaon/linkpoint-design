@@ -3074,6 +3074,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-hud-anchor-freeze-cycle="true" onClick="{{ c.hudAnchorFreeze.cycle }}" onKeyDown="{{ c.hudAnchorFreeze.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next HUD anchor freeze state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D964: gesture-load readout (mirror 754) -->
+                  <sc-if value="{{ c.gestureLoad }}" hint-placeholder-val="{{ false }}">
+                    <div data-gesture-load="{{ c.gestureLoad.mode }}" role="region" aria-label="{{ c.gestureLoad.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.gestureLoad.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureLoad.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureLoad.note }}</div>
+                      <div data-gesture-load-cycle="true" onClick="{{ c.gestureLoad.cycle }}" onKeyDown="{{ c.gestureLoad.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next gesture load state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7042,6 +7051,9 @@ class Component extends DCLogic {
     // D962: hud-anchor-freeze sample (mirror 753).
     // Modes: anchor / freeze / transcript / presets / defects.
     hudAnchorFreeze: { mode: "anchor" },
+    // D964: gesture-load sample (mirror 754).
+    // Modes: guard / merge / touch / targets / defects.
+    gestureLoad: { mode: "guard" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10489,6 +10501,7 @@ class Component extends DCLogic {
         { icon: "external-link", title: "External link launch", right: "allowlist, shown, once", body: "Only allowlisted schemes leave the viewer, the destination is shown before you go, a failed open keeps the request, and one link prompts once across windows.", externalLinkLaunch: true },
         { icon: "map", title: "Minimap labels", right: "by identity, spoken too", body: "Zoom, marker-kind and range-ring words localize by identity, custom rings keep their label, and switching language moves nothing else.", minimapLabels: true },
         { icon: "crosshair", title: "HUD anchor, freeze & search", right: "touch lands where it looks", body: "HUD touches map through anchor and aspect, Freeze Frame stills only the scene, and transcript search finds without rewriting.", hudAnchorFreeze: true },
+        { icon: "hand", title: "Gesture load & touch notice", right: "whole or not at all", body: "A gesture loads only when item and asset agree, reloading merges without doubling, and shared media says when it can be touched.", gestureLoad: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14286,6 +14299,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The HUD lives in screen space; the camera never moves it.",
           aria: "HUD anchor freeze states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D964 (mirror 754): gesture-load wiring.
+      gestureLoad: !c.gestureLoad ? null : (() => {
+        const mode = (s.gestureLoad || {}).mode || "guard";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ gestureLoad: { mode:
+          mode === "guard" ? "merge" : mode === "merge" ? "touch"
+          : mode === "touch" ? "targets" : mode === "targets" ? "defects" : "guard" } });
+        const COPY = {
+          guard: ["A GESTURE LOADS WHOLE OR NOT AT ALL",
+            "A gesture batch-load checks the inventory item and its animation asset together before anything becomes playable, so a missing or mismatched asset never leaves a half-loaded gesture that lists as ready and then fails when triggered; what could not load is named, and the rest of the batch still arrives."],
+          merge: ["RELOADING MERGES, IT NEVER DOUBLES",
+            "Loading gestures again merges by identity instead of stacking duplicates: a gesture already loaded keeps its seat and its trigger, a changed one replaces its own entry, and the count shown is the count that will actually play."],
+          touch: ["SHARED MEDIA SAYS WHEN IT CAN BE TOUCHED",
+            "When shared media becomes touchable, the notice says so in plain words at the surface it affects, before the first tap lands somewhere unexpected; when touch is blocked or withdrawn, that is named too, so a dead tap never reads as the viewer ignoring you."],
+          targets: ["NOTICE AND CONTROLS KEEP THEIR TOUCH SIZE",
+            "The touch notice and every control it offers keep the platform touch floor — 44pt on iOS, 48dp on Android — and never depend on hover, so the state can be read and acted on with a finger on every form factor, flip keypad included."],
+          defects: ["GESTURE LOAD / TOUCH NOTICE · DEFECTS NAMED",
+            "A gesture listed ready with its asset missing, a batch aborted by one bad item, duplicates after a reload, a count that disagrees with what plays, shared media becoming touchable silently, a blocked tap with no named reason, and a notice or control below the touch floor are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A gesture is ready only when its item and asset agree.",
+          aria: "Gesture load states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

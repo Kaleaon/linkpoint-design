@@ -2201,6 +2201,21 @@ export default function Settings() {
             "A HUD touch offset by aspect or letterboxing, a HUD drifting with the camera on resize, a frozen scene that also freezes chat or reads as a hang, a camera jump on resume, transcript search rewriting or losing your place, a preset changing unnamed settings, and a search tier silently claiming full coverage are defects."],
         };
 
+  // D964 (mirror 754): gesture-load readout — same copy as vanilla.
+  const gestureLoadMode = (state.gestureLoad || {}).mode || "guard";
+        const GESTURELOAD_COPY = {
+          guard: ["A GESTURE LOADS WHOLE OR NOT AT ALL",
+            "A gesture batch-load checks the inventory item and its animation asset together before anything becomes playable, so a missing or mismatched asset never leaves a half-loaded gesture that lists as ready and then fails when triggered; what could not load is named, and the rest of the batch still arrives."],
+          merge: ["RELOADING MERGES, IT NEVER DOUBLES",
+            "Loading gestures again merges by identity instead of stacking duplicates: a gesture already loaded keeps its seat and its trigger, a changed one replaces its own entry, and the count shown is the count that will actually play."],
+          touch: ["SHARED MEDIA SAYS WHEN IT CAN BE TOUCHED",
+            "When shared media becomes touchable, the notice says so in plain words at the surface it affects, before the first tap lands somewhere unexpected; when touch is blocked or withdrawn, that is named too, so a dead tap never reads as the viewer ignoring you."],
+          targets: ["NOTICE AND CONTROLS KEEP THEIR TOUCH SIZE",
+            "The touch notice and every control it offers keep the platform touch floor — 44pt on iOS, 48dp on Android — and never depend on hover, so the state can be read and acted on with a finger on every form factor, flip keypad included."],
+          defects: ["GESTURE LOAD / TOUCH NOTICE · DEFECTS NAMED",
+            "A gesture listed ready with its asset missing, a batch aborted by one bad item, duplicates after a reload, a count that disagrees with what plays, shared media becoming touchable silently, a blocked tap with no named reason, and a notice or control below the touch floor are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8468,6 +8483,62 @@ export default function Settings() {
               data-hud-anchor-freeze-cycle="true"
               aria-label="Show next HUD anchor freeze state"
               onClick={state.cycleHudAnchorFreeze}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              GESTURE LOAD & TOUCH NOTICE
+            </div>
+          </div>
+          {/* D964: gesture-load readout, cyclable states. */}
+          <div
+            data-gesture-load={gestureLoadMode}
+            role="region"
+            aria-label={"Gesture load states: " + GESTURELOAD_COPY[gestureLoadMode][0] + ". " + GESTURELOAD_COPY[gestureLoadMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GESTURELOAD_COPY[gestureLoadMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GESTURELOAD_COPY[gestureLoadMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A gesture is ready only when its item and asset agree.
+            </div>
+            <button
+              data-gesture-load-cycle="true"
+              aria-label="Show next gesture load state"
+              onClick={state.cycleGestureLoad}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
