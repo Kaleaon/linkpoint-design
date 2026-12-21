@@ -16747,3 +16747,56 @@ Android/Windows spec-only — adoption is
 **unverified in-app**, and the live HUD/AO
 session remains queued for Joe's
 PC/Android run.
+
+
+### C.190 Texture handoff (D995)
+
+Source: mirror cycle 770 — Android
+3251ceca retained a texture's raw data
+across the inFlightRaw handoff; Linux
+landed the same contract (e85b0182,
+RawTextureHandoffPolicy, ctest 328/328);
+iOS/mac staged it (TextureRawHandoffPolicy
+and MacTextureRawHandoff770, replicas
+24/24 and 119/119, UNVERIFIED-ON-APPLE);
+Windows already had it spec'd (s1423) and
+advanced its themed-surface queue
+T3133–T3142 instead; Apple s1556 was
+test-only, no gap. The cycle's ban-bit
+cite (official 1<<51) is already recorded
+at C.187/C.189 and is not repeated here.
+The readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied (skill:
+image-loading — every load carries a
+placeholder and a distinct error state,
+the placeholder holds until the decoded
+image paints, and caches are bounded and
+released under memory pressure; its
+Coil/SwiftUI machinery set aside).
+Keep the bytes until the picture is on the wall, then let them go.
+
+- **Raw Bytes Survive The Handoff** A texture's raw data is retained while it passes from download to decode, so bytes already fetched are never thrown away mid-flight and fetched a second time.
+
+- **Placeholder Holds Until It Paints** The surface keeps its placeholder — or the texture already showing — until the decoded texture is ready to paint, so the handoff never flashes blank.
+
+- **Retention Has An End** Once the handoff completes or fails, the retained raw copy is released; keeping every texture's raw bytes forever would grow memory without bound.
+
+- **Failure Looks Like Failure** If decoding fails, the surface shows its error state instead of holding a loading placeholder forever, so a broken texture never reads as a slow one.
+
+- **Texture Handoff · Defects Named** Raw bytes dropped across the handoff and refetched, a blank flash while decoding, raw copies retained without end, and a failed decode dressed as endless loading are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells retain raw
+texture bytes across the download-to-decode
+handoff without refetch, hold placeholder
+or prior texture until the decoded texture
+paints, release the raw copy when the
+handoff ends either way, and show a
+distinct error state on decode failure;
+re-queue drift. Status at D995: Android
+origin, Linux landed, iOS/mac staged,
+Windows spec-only — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

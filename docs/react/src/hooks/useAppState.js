@@ -1635,6 +1635,14 @@ export function useAppState() {
       f.mode === "far" ? "parcel" : f.mode === "parcel" ? "pill"
       : f.mode === "pill" ? "banbit" : f.mode === "banbit" ? "defects" : "far" }));
   }, []);
+  // D995: texture handoff sample (mirror 770).
+  // retained / placeholder / release / failure / defects.
+  const [textureHandoff, setTextureHandoff] = useState({ mode: "retained" });
+  const cycleTextureHandoff = useCallback(() => {
+    setTextureHandoff((f) => ({ mode:
+      f.mode === "retained" ? "placeholder" : f.mode === "placeholder" ? "release"
+      : f.mode === "release" ? "failure" : f.mode === "failure" ? "defects" : "retained" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5791,6 +5799,7 @@ export function useAppState() {
       noticeDraft,
       voicePark,
       touchGate,
+      textureHandoff,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6223,6 +6232,7 @@ export function useAppState() {
       cycleNoticeDraft,
       cycleVoicePark,
       cycleTouchGate,
+      cycleTextureHandoff,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

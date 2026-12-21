@@ -2428,6 +2428,21 @@ export default function Settings() {
             "A far touch failing silently or in English only, parcel resident search showing unready context as empty, an upload pill whose wording drifts when it moves, and ban power granted by bit 47 or 54 are defects."],
         };
 
+  // D995 (mirror 770): texture handoff readout — same copy as vanilla.
+  const textureHandoffMode = (state.textureHandoff || {}).mode || "retained";
+        const TEXTUREHANDOFF_COPY = {
+          retained: ["RAW BYTES SURVIVE THE HANDOFF",
+            "A texture's raw data is retained while it passes from download to decode, so bytes already fetched are never thrown away mid-flight and fetched a second time."],
+          placeholder: ["PLACEHOLDER HOLDS UNTIL IT PAINTS",
+            "The surface keeps its placeholder — or the texture already showing — until the decoded texture is ready to paint, so the handoff never flashes blank."],
+          release: ["RETENTION HAS AN END",
+            "Once the handoff completes or fails, the retained raw copy is released; keeping every texture's raw bytes forever would grow memory without bound."],
+          failure: ["FAILURE LOOKS LIKE FAILURE",
+            "If decoding fails, the surface shows its error state instead of holding a loading placeholder forever, so a broken texture never reads as a slow one."],
+          defects: ["TEXTURE HANDOFF · DEFECTS NAMED",
+            "Raw bytes dropped across the handoff and refetched, a blank flash while decoding, raw copies retained without end, and a failed decode dressed as endless loading are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9444,6 +9459,53 @@ export default function Settings() {
               data-touch-gate-cycle="true"
               aria-label="Show next reach and search guard state"
               onClick={state.cycleTouchGate}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              TEXTURE HANDOFF
+            </div>
+          </div>
+          {/* D995: texture handoff readout, cyclable states. */}
+          <div
+            data-texture-handoff={textureHandoffMode}
+            role="region"
+            aria-label={"Texture handoff states: " + TEXTUREHANDOFF_COPY[textureHandoffMode][0] + ". " + TEXTUREHANDOFF_COPY[textureHandoffMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TEXTUREHANDOFF_COPY[textureHandoffMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TEXTUREHANDOFF_COPY[textureHandoffMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Keep the bytes until the picture is on the wall, then let them go.
+            </div>
+            <button
+              data-texture-handoff-cycle="true"
+              aria-label="Show next texture handoff state"
+              onClick={state.cycleTextureHandoff}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

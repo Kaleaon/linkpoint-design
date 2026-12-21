@@ -3209,6 +3209,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-touch-gate-cycle="true" onClick="{{ c.touchGate.cycle }}" onKeyDown="{{ c.touchGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next reach and search guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D995: texture handoff readout (mirror 770) -->
+                  <sc-if value="{{ c.textureHandoff }}" hint-placeholder-val="{{ false }}">
+                    <div data-texture-handoff="{{ c.textureHandoff.mode }}" role="region" aria-label="{{ c.textureHandoff.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.textureHandoff.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.textureHandoff.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.textureHandoff.note }}</div>
+                      <div data-texture-handoff-cycle="true" onClick="{{ c.textureHandoff.cycle }}" onKeyDown="{{ c.textureHandoff.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next texture handoff state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7222,6 +7231,9 @@ class Component extends DCLogic {
     // D993: reach & search guards sample (mirror 769).
     // Modes: far / parcel / pill / banbit / defects.
     touchGate: { mode: "far" },
+    // D995: texture handoff sample (mirror 770).
+    // Modes: retained / placeholder / release / failure / defects.
+    textureHandoff: { mode: "retained" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10684,6 +10696,7 @@ class Component extends DCLogic {
         { icon: "wifi-off", title: "Offline guards", right: "draft kept, nothing faked", body: "A group notice written while disconnected keeps its draft, parcel search waits instead of faking fresh results, Liquid Glass falls back to a legible software canvas, and group-ban power is the one official bit.", noticeDraft: true },
         { icon: "refresh-ccw", title: "Recovery order", right: "park, publish, close, gate", body: "Voice recovery parks offline then rechecks, derived flags refresh before capabilities publish, closing wins over queued index work, an open overlay gates locomotion, and counts follow plural rules.", voicePark: true },
         { icon: "hand", title: "Reach & search guards", right: "gated, and says why", body: "Far touch is gated with the reason named, parcel resident search waits for its context, the upload pill names the grid capability, and ban power is bit 51 alone.", touchGate: true },
+        { icon: "image", title: "Texture handoff", right: "kept until it paints", body: "A texture's raw data is retained across the download-to-decode handoff, the placeholder holds until the decoded texture paints, and the raw copy is released once the handoff ends.", textureHandoff: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14844,6 +14857,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A gate you can read beats a tap that silently does nothing.",
           aria: "Reach and search guard states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D995 (mirror 770): texture handoff wiring.
+      textureHandoff: !c.textureHandoff ? null : (() => {
+        const mode = (s.textureHandoff || {}).mode || "retained";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ textureHandoff: { mode:
+          mode === "retained" ? "placeholder" : mode === "placeholder" ? "release"
+          : mode === "release" ? "failure" : mode === "failure" ? "defects" : "retained" } });
+        const COPY = {
+          retained: ["RAW BYTES SURVIVE THE HANDOFF",
+            "A texture's raw data is retained while it passes from download to decode, so bytes already fetched are never thrown away mid-flight and fetched a second time."],
+          placeholder: ["PLACEHOLDER HOLDS UNTIL IT PAINTS",
+            "The surface keeps its placeholder — or the texture already showing — until the decoded texture is ready to paint, so the handoff never flashes blank."],
+          release: ["RETENTION HAS AN END",
+            "Once the handoff completes or fails, the retained raw copy is released; keeping every texture's raw bytes forever would grow memory without bound."],
+          failure: ["FAILURE LOOKS LIKE FAILURE",
+            "If decoding fails, the surface shows its error state instead of holding a loading placeholder forever, so a broken texture never reads as a slow one."],
+          defects: ["TEXTURE HANDOFF · DEFECTS NAMED",
+            "Raw bytes dropped across the handoff and refetched, a blank flash while decoding, raw copies retained without end, and a failed decode dressed as endless loading are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Keep the bytes until the picture is on the wall, then let them go.",
+          aria: "Texture handoff states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
