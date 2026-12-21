@@ -3146,6 +3146,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-rlva-reach-cycle="true" onClick="{{ c.rlvaReach.cycle }}" onKeyDown="{{ c.rlvaReach.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next unknown RLVa reach state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D981: radar unknown-distance readout (mirror 763) -->
+                  <sc-if value="{{ c.radarUnknown }}" hint-placeholder-val="{{ false }}">
+                    <div data-radar-unknown="{{ c.radarUnknown.mode }}" role="region" aria-label="{{ c.radarUnknown.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.radarUnknown.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.radarUnknown.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.radarUnknown.note }}</div>
+                      <div data-radar-unknown-cycle="true" onClick="{{ c.radarUnknown.cycle }}" onKeyDown="{{ c.radarUnknown.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next radar unknown distance state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7138,6 +7147,9 @@ class Component extends DCLogic {
     // D979: unknown-RLVa-reach sample (mirror 762).
     // Modes: known / zero / unknown / both / defects.
     rlvaReach: { mode: "known" },
+    // D981: radar unknown-distance sample (mirror 763).
+    // Modes: unknown / zero / chips / wearables / defects.
+    radarUnknown: { mode: "unknown" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10593,6 +10605,7 @@ class Component extends DCLogic {
         { icon: "plug-zap", title: "MCP connection block", right: "one paste, honest readiness", body: "One copy-paste block carries everything an agent needs to connect, says NOT READY YET with every problem named until it truly is ready, and never carries account credentials.", mcpBlock: true },
         { icon: "image", title: "Local texture preview", right: "yours only, never sent", body: "A texture from this device previews on a prim face for zero L$, labelled as yours only; its local id never reaches the simulator, and applying for real stays a separate, confirmed act.", localTexture: true },
         { icon: "ruler", title: "Unknown RLVa reach", right: "no number, no invention", body: "When RLVa blocks a touch or a sit, a known reach limit says its number in your language; an unknown limit says only that it is blocked, and never pretends the limit was zero.", rlvaReach: true },
+        { icon: "radar", title: "Radar unknown distance", right: "unknown is not near", body: "A person whose distance cannot be measured is never shown in chat range or given a made-up distance chip; a genuine 0 m and the 20 m boundary still count, and wearables publish only after sync.", radarUnknown: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14582,6 +14595,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Say the number only when you actually know it.",
           aria: "Unknown RLVa reach states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D981 (mirror 763): radar unknown-distance wiring.
+      radarUnknown: !c.radarUnknown ? null : (() => {
+        const mode = (s.radarUnknown || {}).mode || "unknown";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ radarUnknown: { mode:
+          mode === "unknown" ? "zero" : mode === "zero" ? "chips"
+          : mode === "chips" ? "wearables" : mode === "wearables" ? "defects" : "unknown" } });
+        const COPY = {
+          unknown: ["UNKNOWN DISTANCE STAYS UNKNOWN",
+            "A person whose distance the viewer cannot measure is never shown as in chat range and never gets a distance chip. No number is better than a made-up one."],
+          zero: ["ZERO AND TWENTY STILL COUNT",
+            "A genuine 0 m is a real distance and stays 0 m, and someone exactly at the 20 m chat boundary is still in range. Guarding the unknown must not erase the known edges."],
+          chips: ["NO NEGATIVE CHIPS",
+            "A negative, missing or non-finite distance never renders as '-5m', 'NaNm' or 'Infinitym' on radar, nearby lists or the map. The chip is dropped, the person is not."],
+          wearables: ["WEARABLES WAIT FOR SYNC",
+            "Your worn items are published only after the outfit has actually synced. Until then the viewer says syncing, not worn — nobody is shown wearing a half-loaded outfit."],
+          defects: ["RADAR UNKNOWN DISTANCE · DEFECTS NAMED",
+            "An unknown distance counted as in chat range, a '-5m' or 'NaNm' chip, a genuine zero hidden, the 20 m boundary dropped, and wearables published before sync completes are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Unknown is a state, not a number.",
+          aria: "Radar unknown distance states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -16416,3 +16416,49 @@ spec/staged on neighbouring slices —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.183 Radar unknown distance (D981)
+
+Source: mirror cycle 763 — Android landed
+the radar unknown-distance contract
+(b03adaae: negative, NaN or infinite
+distances are never in chat range and
+never render as a distance chip, while a
+genuine 0 m and the 20 m boundary are
+preserved) and wearables publish only
+after sync (c0f38f8f). The same cycle's
+contrast containers and l10n pass carry
+no separate readout here. The readout
+sits in Settings in both renderers, five
+states, cyclable for review. Verification
+lens applied (skill: honesty — say plainly
+what is not known; never dress an unknown
+up as a measurement). Unknown is a state,
+not a number.
+
+- **Unknown Distance Stays Unknown** A person whose distance the viewer cannot measure is never shown as in chat range and never gets a distance chip. No number is better than a made-up one.
+
+- **Zero And Twenty Still Count** A genuine 0 m is a real distance and stays 0 m, and someone exactly at the 20 m chat boundary is still in range. Guarding the unknown must not erase the known edges.
+
+- **No Negative Chips** A negative, missing or non-finite distance never renders as '-5m', 'NaNm' or 'Infinitym' on radar, nearby lists or the map. The chip is dropped, the person is not.
+
+- **Wearables Wait For Sync** Your worn items are published only after the outfit has actually synced. Until then the viewer says syncing, not worn — nobody is shown wearing a half-loaded outfit.
+
+- **Radar Unknown Distance · Defects Named** An unknown distance counted as in chat range, a '-5m' or 'NaNm' chip, a genuine zero hidden, the 20 m boundary dropped, and wearables published before sync completes are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells never count a
+negative, missing or non-finite radar
+distance as in chat range, never render
+it as a '-5m'/'NaNm'/'Infinitym' chip on
+radar, nearby or map surfaces, preserve
+a genuine 0 m and the inclusive 20 m
+boundary, and publish wearables only
+after outfit sync completes (syncing is
+named until then); re-queue drift. Status
+at D981: Android landed, iOS/mac staged
+on the radar slice, Windows spec-only —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for
+Joe's PC/Android run.

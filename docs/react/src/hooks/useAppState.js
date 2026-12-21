@@ -1578,6 +1578,14 @@ export function useAppState() {
       f.mode === "known" ? "zero" : f.mode === "zero" ? "unknown"
       : f.mode === "unknown" ? "both" : f.mode === "both" ? "defects" : "known" }));
   }, []);
+  // D981: radar unknown-distance sample (mirror 763).
+  // unknown / zero / chips / wearables / defects.
+  const [radarUnknown, setRadarUnknown] = useState({ mode: "unknown" });
+  const cycleRadarUnknown = useCallback(() => {
+    setRadarUnknown((f) => ({ mode:
+      f.mode === "unknown" ? "zero" : f.mode === "zero" ? "chips"
+      : f.mode === "chips" ? "wearables" : f.mode === "wearables" ? "defects" : "unknown" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5727,6 +5735,7 @@ export function useAppState() {
       mcpBlock,
       localTexture,
       rlvaReach,
+      radarUnknown,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6152,6 +6161,7 @@ export function useAppState() {
       cycleMcpBlock,
       cycleLocalTexture,
       cycleRlvaReach,
+      cycleRadarUnknown,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

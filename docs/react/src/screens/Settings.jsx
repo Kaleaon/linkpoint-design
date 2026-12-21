@@ -2321,6 +2321,21 @@ export default function Settings() {
             "Showing max 0 m for an unknown limit, hiding a genuine zero, naming a distance the viewer does not know, and one surface speaking a different language or rule from the others are defects."],
         };
 
+  // D981 (mirror 763): radar unknown-distance readout — same copy as vanilla.
+  const radarUnknownMode = (state.radarUnknown || {}).mode || "unknown";
+        const RADARUNKNOWN_COPY = {
+          unknown: ["UNKNOWN DISTANCE STAYS UNKNOWN",
+            "A person whose distance the viewer cannot measure is never shown as in chat range and never gets a distance chip. No number is better than a made-up one."],
+          zero: ["ZERO AND TWENTY STILL COUNT",
+            "A genuine 0 m is a real distance and stays 0 m, and someone exactly at the 20 m chat boundary is still in range. Guarding the unknown must not erase the known edges."],
+          chips: ["NO NEGATIVE CHIPS",
+            "A negative, missing or non-finite distance never renders as '-5m', 'NaNm' or 'Infinitym' on radar, nearby lists or the map. The chip is dropped, the person is not."],
+          wearables: ["WEARABLES WAIT FOR SYNC",
+            "Your worn items are published only after the outfit has actually synced. Until then the viewer says syncing, not worn — nobody is shown wearing a half-loaded outfit."],
+          defects: ["RADAR UNKNOWN DISTANCE · DEFECTS NAMED",
+            "An unknown distance counted as in chat range, a '-5m' or 'NaNm' chip, a genuine zero hidden, the 20 m boundary dropped, and wearables published before sync completes are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9020,6 +9035,52 @@ export default function Settings() {
               NEXT STATE
             </button>
           </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              RADAR UNKNOWN DISTANCE
+            </div>
+          </div>
+          {/* D981: radar unknown distance readout, cyclable states. */}
+          <div
+            data-radar-unknown={radarUnknownMode}
+            role="region"
+            aria-label={"Radar unknown distance states: " + RADARUNKNOWN_COPY[radarUnknownMode][0] + ". " + RADARUNKNOWN_COPY[radarUnknownMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RADARUNKNOWN_COPY[radarUnknownMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RADARUNKNOWN_COPY[radarUnknownMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Unknown is a state, not a number.
+            </div>
+            <button
+              data-radar-unknown-cycle="true"
+              aria-label="Show next radar unknown distance state"
+              onClick={state.cycleRadarUnknown}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
           <div
             style={{
               padding: pad,
