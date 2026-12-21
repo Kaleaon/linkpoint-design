@@ -1667,6 +1667,14 @@ export function useAppState() {
       f.mode === "land" ? "pip" : f.mode === "pip" ? "sit"
       : f.mode === "sit" ? "skin" : f.mode === "skin" ? "defects" : "land" }));
   }, []);
+  // D1003: swim posture sample (mirror 774).
+  // swim / sit / pip / shadow / defects.
+  const [swimPosture, setSwimPosture] = useState({ mode: "swim" });
+  const cycleSwimPosture = useCallback(() => {
+    setSwimPosture((f) => ({ mode:
+      f.mode === "swim" ? "sit" : f.mode === "sit" ? "pip"
+      : f.mode === "pip" ? "shadow" : f.mode === "shadow" ? "defects" : "swim" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5827,6 +5835,7 @@ export function useAppState() {
       radialReach,
       bearingSit,
       landPip,
+      swimPosture,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6263,6 +6272,7 @@ export function useAppState() {
       cycleRadialReach,
       cycleBearingSit,
       cycleLandPip,
+      cycleSwimPosture,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

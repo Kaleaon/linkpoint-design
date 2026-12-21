@@ -16941,3 +16941,51 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.194 Swim posture (D1003)
+
+Source: mirror cycle 774 — Android
+11fbea72 fixed the swim TOCTOU (a
+stale writer must not resurrect
+swimming after a sit), 6313d525
+localized the PiP label, and
+b0a1c1b5 gated shadows on software
+GLES. Linux landed the shadow gate
+(7245e675), iOS/mac staged the swim
+guard, Windows spec'd the shadow
+gate (T3253–T3262). The readout sits
+in Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+compose-state-holder-ui-split — the
+state holder owns the value and its
+writers, the UI renders a plain
+immutable state; its Compose
+machinery set aside). One posture,
+one writer of record; the surface
+only renders it.
+
+- **Swimming Follows The Water** Posture is one value held in one place: entering water sets swimming, leaving clears it, and every surface renders that same value instead of keeping its own copy.
+
+- **Sitting Ends Swimming, And It Stays Ended** A stale writer that read the old posture must not resurrect swimming after you sit; the newest posture wins, so the AO, the HUD and the status line can never disagree about what your body is doing.
+
+- **PiP Labels Speak Your Language** The picture-in-picture label is localized like every other control, with the same wording wherever it appears, never a hardcoded English string left behind in one surface.
+
+- **Shadows Name The Software-GLES Gate** Where software GLES cannot carry shadows, the gate is named in the graphics surface with its reason, instead of shadows quietly vanishing with no explanation.
+
+- **Swim Posture · Defects Named** Swimming resurrected after a sit, two surfaces showing different postures, an unlocalized PiP label, and shadows dropped without a named gate are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells keep one
+posture value with the newest writer
+winning (no swimming resurrected
+after a sit), localize the PiP label
+everywhere it appears, and name the
+software-GLES shadow gate with its
+reason; re-queue drift. Status at
+D1003: Android origin, Linux landed
+(shadow gate), iOS/mac staged,
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

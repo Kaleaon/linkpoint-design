@@ -3245,6 +3245,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-land-pip-cycle="true" onClick="{{ c.landPip.cycle }}" onKeyDown="{{ c.landPip.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next land powers and PiP state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1003: swim posture readout (mirror 774) -->
+                  <sc-if value="{{ c.swimPosture }}" hint-placeholder-val="{{ false }}">
+                    <div data-swim-posture="{{ c.swimPosture.mode }}" role="region" aria-label="{{ c.swimPosture.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.swimPosture.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.swimPosture.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.swimPosture.note }}</div>
+                      <div data-swim-posture-cycle="true" onClick="{{ c.swimPosture.cycle }}" onKeyDown="{{ c.swimPosture.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next swim posture state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7270,6 +7279,9 @@ class Component extends DCLogic {
     // D1001: land powers & PiP sample (mirror 773).
     // Modes: land / pip / sit / skin / defects.
     landPip: { mode: "land" },
+    // D1003: swim posture sample (mirror 774).
+    // Modes: swim / sit / pip / shadow / defects.
+    swimPosture: { mode: "swim" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10736,6 +10748,7 @@ class Component extends DCLogic {
         { icon: "hand", title: "Radial reach", right: "blocked, and says how far", body: "A radial TOUCH or SIT slice blocked by RLVa names the action and, when known, the maximum distance; an unknown limit says no number and never pretends it was zero.", radialReach: true },
         { icon: "compass", title: "Bearing & queued sit", right: "unknown is not north", body: "A target at your exact position has no bearing and never reads as North; a ground-sit asked for mid-teleport queues and is named as waiting.", bearingSit: true },
         { icon: "flag", title: "Land powers & PiP", right: "locked, and says why", body: "Each land action follows its own official power bit and stays visible-but-locked without it; the PiP toggle lives in World Tools, in one place only.", landPip: true },
+        { icon: "droplets", title: "Swim posture", right: "one posture, one writer", body: "Sitting ends swimming and a stale writer cannot bring it back; PiP labels are localized, and the software-GLES shadow gate names itself.", swimPosture: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14992,6 +15005,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A locked control you can see and question beats one that vanished.",
           aria: "Land powers and PiP states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1003 (mirror 774): swim posture wiring.
+      swimPosture: !c.swimPosture ? null : (() => {
+        const mode = (s.swimPosture || {}).mode || "swim";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ swimPosture: { mode:
+          mode === "swim" ? "sit" : mode === "sit" ? "pip"
+          : mode === "pip" ? "shadow" : mode === "shadow" ? "defects" : "swim" } });
+        const COPY = {
+          swim: ["SWIMMING FOLLOWS THE WATER",
+            "Posture is one value held in one place: entering water sets swimming, leaving clears it, and every surface renders that same value instead of keeping its own copy."],
+          sit: ["SITTING ENDS SWIMMING, AND IT STAYS ENDED",
+            "A stale writer that read the old posture must not resurrect swimming after you sit; the newest posture wins, so the AO, the HUD and the status line can never disagree about what your body is doing."],
+          pip: ["PIP LABELS SPEAK YOUR LANGUAGE",
+            "The picture-in-picture label is localized like every other control, with the same wording wherever it appears, never a hardcoded English string left behind in one surface."],
+          shadow: ["SHADOWS NAME THE SOFTWARE-GLES GATE",
+            "Where software GLES cannot carry shadows, the gate is named in the graphics surface with its reason, instead of shadows quietly vanishing with no explanation."],
+          defects: ["SWIM POSTURE \u00b7 DEFECTS NAMED",
+            "Swimming resurrected after a sit, two surfaces showing different postures, an unlocalized PiP label, and shadows dropped without a named gate are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One posture, one writer of record; the surface only renders it.",
+          aria: "Swim posture states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

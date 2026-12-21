@@ -2488,6 +2488,21 @@ export default function Settings() {
             "A land action enabled without its bit, a locked control with no reason, a second PiP toggle that can disagree, and silent CPU skinning are defects."],
         };
 
+  // D1003 (mirror 774): swim posture readout — same copy as vanilla.
+  const swimPostureMode = (state.swimPosture || {}).mode || "swim";
+        const SWIMPOSTURE_COPY = {
+          swim: ["SWIMMING FOLLOWS THE WATER",
+            "Posture is one value held in one place: entering water sets swimming, leaving clears it, and every surface renders that same value instead of keeping its own copy."],
+          sit: ["SITTING ENDS SWIMMING, AND IT STAYS ENDED",
+            "A stale writer that read the old posture must not resurrect swimming after you sit; the newest posture wins, so the AO, the HUD and the status line can never disagree about what your body is doing."],
+          pip: ["PIP LABELS SPEAK YOUR LANGUAGE",
+            "The picture-in-picture label is localized like every other control, with the same wording wherever it appears, never a hardcoded English string left behind in one surface."],
+          shadow: ["SHADOWS NAME THE SOFTWARE-GLES GATE",
+            "Where software GLES cannot carry shadows, the gate is named in the graphics surface with its reason, instead of shadows quietly vanishing with no explanation."],
+          defects: ["SWIM POSTURE \u00b7 DEFECTS NAMED",
+            "Swimming resurrected after a sit, two surfaces showing different postures, an unlocalized PiP label, and shadows dropped without a named gate are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9710,6 +9725,62 @@ export default function Settings() {
               data-land-pip-cycle="true"
               aria-label="Show next land powers and PiP state"
               onClick={state.cycleLandPip}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SWIM POSTURE
+            </div>
+          </div>
+          {/* D1003: swim posture readout, cyclable states. */}
+          <div
+            data-swim-posture={swimPostureMode}
+            role="region"
+            aria-label={"Swim posture states: " + SWIMPOSTURE_COPY[swimPostureMode][0] + ". " + SWIMPOSTURE_COPY[swimPostureMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SWIMPOSTURE_COPY[swimPostureMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SWIMPOSTURE_COPY[swimPostureMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One posture, one writer of record; the surface only renders it.
+            </div>
+            <button
+              data-swim-posture-cycle="true"
+              aria-label="Show next swim posture state"
+              onClick={state.cycleSwimPosture}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
