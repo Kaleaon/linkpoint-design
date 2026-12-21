@@ -3200,6 +3200,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-voice-park-cycle="true" onClick="{{ c.voicePark.cycle }}" onKeyDown="{{ c.voicePark.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next recovery order state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D993: reach & search guards readout (mirror 769) -->
+                  <sc-if value="{{ c.touchGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-touch-gate="{{ c.touchGate.mode }}" role="region" aria-label="{{ c.touchGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.touchGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.touchGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.touchGate.note }}</div>
+                      <div data-touch-gate-cycle="true" onClick="{{ c.touchGate.cycle }}" onKeyDown="{{ c.touchGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next reach and search guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7210,6 +7219,9 @@ class Component extends DCLogic {
     // D991: recovery-order sample (mirror 768).
     // Modes: park / publish / teardown / overlay / plurals / defects.
     voicePark: { mode: "park" },
+    // D993: reach & search guards sample (mirror 769).
+    // Modes: far / parcel / pill / banbit / defects.
+    touchGate: { mode: "far" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10671,6 +10683,7 @@ class Component extends DCLogic {
         { icon: "users", title: "People fallbacks", right: "unknown is not hidden", body: "An unknown name reads as a plain localized resident, a hidden name uses a deliberately different phrase, Unfriend is translated, and Add Friend keeps one shared wording.", residentFallback: true },
         { icon: "wifi-off", title: "Offline guards", right: "draft kept, nothing faked", body: "A group notice written while disconnected keeps its draft, parcel search waits instead of faking fresh results, Liquid Glass falls back to a legible software canvas, and group-ban power is the one official bit.", noticeDraft: true },
         { icon: "refresh-ccw", title: "Recovery order", right: "park, publish, close, gate", body: "Voice recovery parks offline then rechecks, derived flags refresh before capabilities publish, closing wins over queued index work, an open overlay gates locomotion, and counts follow plural rules.", voicePark: true },
+        { icon: "hand", title: "Reach & search guards", right: "gated, and says why", body: "Far touch is gated with the reason named, parcel resident search waits for its context, the upload pill names the grid capability, and ban power is bit 51 alone.", touchGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14807,6 +14820,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Order is part of the interface: what the user sees must never race what the session knows.",
           aria: "Recovery order states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D993 (mirror 769): reach & search guards wiring.
+      touchGate: !c.touchGate ? null : (() => {
+        const mode = (s.touchGate || {}).mode || "far";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ touchGate: { mode:
+          mode === "far" ? "parcel" : mode === "parcel" ? "pill"
+          : mode === "pill" ? "banbit" : mode === "banbit" ? "defects" : "far" } });
+        const COPY = {
+          far: ["FAR TOUCH SAYS WHY",
+            "Touching something beyond your reach is gated before it acts, and the reason is named in your language — never a silent tap that does nothing, and never an English-only refusal."],
+          parcel: ["PARCEL SEARCH WAITS ITS TURN",
+            "Resident search on a parcel is guarded until its context is ready, so an unready search never presents itself as an empty parcel with nobody there."],
+          pill: ["UPLOAD PILL NAMES THE CAPABILITY",
+            "The upload capability pill says what this grid allows before you upload, and moving it into its own component changes neither its wording nor its meaning."],
+          banbit: ["BAN POWER, ONE BIT ONLY",
+            "Group-ban power is bit 51 alone: bit 47 only means visible in the directory and bit 54 is undefined, so neither grants a ban — and the production constant is cited before any shell flips."],
+          defects: ["REACH & SEARCH GUARDS · DEFECTS NAMED",
+            "A far touch failing silently or in English only, parcel resident search showing unready context as empty, an upload pill whose wording drifts when it moves, and ban power granted by bit 47 or 54 are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A gate you can read beats a tap that silently does nothing.",
+          aria: "Reach and search guard states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

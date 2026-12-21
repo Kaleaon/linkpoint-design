@@ -16693,3 +16693,57 @@ and Linux landed, iOS/mac staged, Windows
 spec-only — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+
+### C.189 Reach & search guards (D993)
+
+Source: mirror cycle 769 — the newest
+Android delta (9069e366) was refactor-only,
+extracting the upload grid capability pill
+with markup, test tag and strings unchanged,
+plus viewport test pins, so no new contract
+came from it; queued parity advanced
+instead. Linux landed the far-touch gate
+89d5d402 (FarTouchGatePolicy, ctest
+328/328); iOS/mac staged the parcel
+resident search guard policy (replicas
+8/8 and 132/132, UNVERIFIED-ON-APPLE);
+Windows specced the upload-capability pill
+T3103–T3112; Android re-verified the
+group-ban bit still at 47 against the
+official 51 (47 is visible-in-directory,
+54 undefined), with the production cite to
+re-check before any shell flips. The
+readout sits in Settings in both
+renderers, five states, cyclable for
+review. Verification lens applied (skill:
+fitts-law-touch-targets — the cycle control
+keeps a 48px hit area, above the 44px
+touch floor, and gated actions say why
+instead of failing under the finger; its
+thumb-reach recipes set aside).
+A gate you can read beats a tap that silently does nothing.
+
+- **Far Touch Says Why** Touching something beyond your reach is gated before it acts, and the reason is named in your language — never a silent tap that does nothing, and never an English-only refusal.
+
+- **Parcel Search Waits Its Turn** Resident search on a parcel is guarded until its context is ready, so an unready search never presents itself as an empty parcel with nobody there.
+
+- **Upload Pill Names The Capability** The upload capability pill says what this grid allows before you upload, and moving it into its own component changes neither its wording nor its meaning.
+
+- **Ban Power, One Bit Only** Group-ban power is bit 51 alone: bit 47 only means visible in the directory and bit 54 is undefined, so neither grants a ban — and the production constant is cited before any shell flips.
+
+- **Reach & Search Guards · Defects Named** A far touch failing silently or in English only, parcel resident search showing unready context as empty, an upload pill whose wording drifts when it moves, and ban power granted by bit 47 or 54 are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells gate far touch
+with a localized reason, guard parcel
+resident search until its context is
+ready, keep the upload pill wording stable
+through its extraction, and grant ban
+power on bit 51 only with the production
+cite checked; re-queue drift. Status at
+D993: Linux landed, iOS/mac staged,
+Android/Windows spec-only — adoption is
+**unverified in-app**, and the live HUD/AO
+session remains queued for Joe's
+PC/Android run.

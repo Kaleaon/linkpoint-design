@@ -2413,6 +2413,21 @@ export default function Settings() {
             "Voice recovery parked after connectivity returned, capabilities published ahead of their derived flags, queued index work reopening a closed index, a cache snapshot failing on concurrent removal, locomotion moving you under an open overlay, and count copy ignoring plural rules are defects."],
         };
 
+  // D993 (mirror 769): reach & search guards readout — same copy as vanilla.
+  const touchGateMode = (state.touchGate || {}).mode || "far";
+        const TOUCHGATE_COPY = {
+          far: ["FAR TOUCH SAYS WHY",
+            "Touching something beyond your reach is gated before it acts, and the reason is named in your language — never a silent tap that does nothing, and never an English-only refusal."],
+          parcel: ["PARCEL SEARCH WAITS ITS TURN",
+            "Resident search on a parcel is guarded until its context is ready, so an unready search never presents itself as an empty parcel with nobody there."],
+          pill: ["UPLOAD PILL NAMES THE CAPABILITY",
+            "The upload capability pill says what this grid allows before you upload, and moving it into its own component changes neither its wording nor its meaning."],
+          banbit: ["BAN POWER, ONE BIT ONLY",
+            "Group-ban power is bit 51 alone: bit 47 only means visible in the directory and bit 54 is undefined, so neither grants a ban — and the production constant is cited before any shell flips."],
+          defects: ["REACH & SEARCH GUARDS · DEFECTS NAMED",
+            "A far touch failing silently or in English only, parcel resident search showing unready context as empty, an upload pill whose wording drifts when it moves, and ban power granted by bit 47 or 54 are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9382,6 +9397,53 @@ export default function Settings() {
               data-voice-park-cycle="true"
               aria-label="Show next recovery order state"
               onClick={state.cycleVoicePark}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              REACH & SEARCH GUARDS
+            </div>
+          </div>
+          {/* D993: reach & search guards readout, cyclable states. */}
+          <div
+            data-touch-gate={touchGateMode}
+            role="region"
+            aria-label={"Reach and search guard states: " + TOUCHGATE_COPY[touchGateMode][0] + ". " + TOUCHGATE_COPY[touchGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TOUCHGATE_COPY[touchGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TOUCHGATE_COPY[touchGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A gate you can read beats a tap that silently does nothing.
+            </div>
+            <button
+              data-touch-gate-cycle="true"
+              aria-label="Show next reach and search guard state"
+              onClick={state.cycleTouchGate}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -1627,6 +1627,14 @@ export function useAppState() {
       : f.mode === "teardown" ? "overlay" : f.mode === "overlay" ? "plurals"
       : f.mode === "plurals" ? "defects" : "park" }));
   }, []);
+  // D993: reach & search guards sample (mirror 769).
+  // far / parcel / pill / banbit / defects.
+  const [touchGate, setTouchGate] = useState({ mode: "far" });
+  const cycleTouchGate = useCallback(() => {
+    setTouchGate((f) => ({ mode:
+      f.mode === "far" ? "parcel" : f.mode === "parcel" ? "pill"
+      : f.mode === "pill" ? "banbit" : f.mode === "banbit" ? "defects" : "far" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5782,6 +5790,7 @@ export function useAppState() {
       residentFallback,
       noticeDraft,
       voicePark,
+      touchGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6213,6 +6222,7 @@ export function useAppState() {
       cycleResidentFallback,
       cycleNoticeDraft,
       cycleVoicePark,
+      cycleTouchGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
