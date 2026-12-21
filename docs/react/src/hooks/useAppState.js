@@ -1602,6 +1602,14 @@ export function useAppState() {
       f.mode === "sixteen" ? "roles" : f.mode === "roles" ? "relay"
       : f.mode === "relay" ? "refusal" : f.mode === "refusal" ? "defects" : "sixteen" }));
   }, []);
+  // D987: people fallback sample (mirror 766).
+  // bare / hidden / unfriend / reuse / defects.
+  const [residentFallback, setResidentFallback] = useState({ mode: "bare" });
+  const cycleResidentFallback = useCallback(() => {
+    setResidentFallback((f) => ({ mode:
+      f.mode === "bare" ? "hidden" : f.mode === "hidden" ? "unfriend"
+      : f.mode === "unfriend" ? "reuse" : f.mode === "reuse" ? "defects" : "bare" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5754,6 +5762,7 @@ export function useAppState() {
       radarUnknown,
       radarBearing,
       radarDetail,
+      residentFallback,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6182,6 +6191,7 @@ export function useAppState() {
       cycleRadarUnknown,
       cycleRadarBearing,
       cycleRadarDetail,
+      cycleResidentFallback,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -2366,6 +2366,21 @@ export default function Settings() {
             "A sixteen-point heading rounded to eight, an English abbreviation fallback, a role guessed from a name, an unenveloped relay frame executed anyway, and a refusal that echoes or logs the token are defects."],
         };
 
+  // D987 (mirror 766): people fallback readout — same copy as vanilla.
+  const residentFallbackMode = (state.residentFallback || {}).mode || "bare";
+        const RESIDENTFALLBACK_COPY = {
+          bare: ["UNKNOWN NAME, PLAIN WORD",
+            "When a person's name has not loaded yet, People shows the plain localized word for a resident in your language — never a blank row, a raw identifier, or English text hardcoded into the screen."],
+          hidden: ["HIDDEN NAME, DIFFERENT WORD",
+            "When names are hidden on purpose, the fallback is a deliberately different localized phrase — the equivalent of 'a resident' — so a privacy choice never reads the same as a name that simply has not arrived."],
+          unfriend: ["UNFRIEND SAYS SO",
+            "Removing a friend is labelled Unfriend in your language, in the same plain words as the rest of People — the destructive action is never left in English while everything around it is translated."],
+          reuse: ["ADD FRIEND, ONE WORDING",
+            "Add Friend reuses the one existing localized string everywhere it appears, rather than a second copy that could drift — one key, one translation, the same words on every surface."],
+          defects: ["PEOPLE FALLBACKS · DEFECTS NAMED",
+            "A blank or identifier-only row, English fallback text, the hidden-name phrase reused for a merely unknown name (or the reverse), an untranslated Unfriend, and a duplicated Add Friend string are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9194,6 +9209,53 @@ export default function Settings() {
               data-radar-detail-cycle="true"
               aria-label="Show next radar detail state"
               onClick={state.cycleRadarDetail}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              PEOPLE FALLBACKS
+            </div>
+          </div>
+          {/* D987: people fallback readout, cyclable states. */}
+          <div
+            data-resident-fallback={residentFallbackMode}
+            role="region"
+            aria-label={"People fallback states: " + RESIDENTFALLBACK_COPY[residentFallbackMode][0] + ". " + RESIDENTFALLBACK_COPY[residentFallbackMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {RESIDENTFALLBACK_COPY[residentFallbackMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {RESIDENTFALLBACK_COPY[residentFallbackMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A name you don't know yet still reads like a person.
+            </div>
+            <button
+              data-resident-fallback-cycle="true"
+              aria-label="Show next people fallback state"
+              onClick={state.cycleResidentFallback}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

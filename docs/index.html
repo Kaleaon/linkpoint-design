@@ -3173,6 +3173,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-radar-detail-cycle="true" onClick="{{ c.radarDetail.cycle }}" onKeyDown="{{ c.radarDetail.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next radar detail state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D987: people fallback readout (mirror 766) -->
+                  <sc-if value="{{ c.residentFallback }}" hint-placeholder-val="{{ false }}">
+                    <div data-resident-fallback="{{ c.residentFallback.mode }}" role="region" aria-label="{{ c.residentFallback.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.residentFallback.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.residentFallback.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.residentFallback.note }}</div>
+                      <div data-resident-fallback-cycle="true" onClick="{{ c.residentFallback.cycle }}" onKeyDown="{{ c.residentFallback.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next people fallback state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7174,6 +7183,9 @@ class Component extends DCLogic {
     // D985: radar detail & relay gate sample (mirror 765).
     // Modes: sixteen / roles / relay / refusal / defects.
     radarDetail: { mode: "sixteen" },
+    // D987: people fallback sample (mirror 766).
+    // Modes: bare / hidden / unfriend / reuse / defects.
+    residentFallback: { mode: "bare" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10632,6 +10644,7 @@ class Component extends DCLogic {
         { icon: "radar", title: "Radar unknown distance", right: "unknown is not near", body: "A person whose distance cannot be measured is never shown in chat range or given a made-up distance chip; a genuine 0 m and the 20 m boundary still count, and wearables publish only after sync.", radarUnknown: true },
         { icon: "compass", title: "Radar bearing", right: "spoken in your language", body: "All eight compass directions are named in your language in radar summaries, an unknown bearing is never shown as north, and every snapshot-upload error has its own plain message.", radarBearing: true },
         { icon: "compass", title: "Radar detail & relay gate", right: "sixteen points, token or nothing", body: "Radar headings resolve to sixteen localized compass points with avatar roles named from typed values, and an MCP relay frame without its envelope and token is refused whole before anything runs.", radarDetail: true },
+        { icon: "users", title: "People fallbacks", right: "unknown is not hidden", body: "An unknown name reads as a plain localized resident, a hidden name uses a deliberately different phrase, Unfriend is translated, and Add Friend keeps one shared wording.", residentFallback: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14693,6 +14706,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Finer detail, same honesty; no token, no run.",
           aria: "Radar detail states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D987 (mirror 766): people fallback wiring.
+      residentFallback: !c.residentFallback ? null : (() => {
+        const mode = (s.residentFallback || {}).mode || "bare";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ residentFallback: { mode:
+          mode === "bare" ? "hidden" : mode === "hidden" ? "unfriend"
+          : mode === "unfriend" ? "reuse" : mode === "reuse" ? "defects" : "bare" } });
+        const COPY = {
+          bare: ["UNKNOWN NAME, PLAIN WORD",
+            "When a person's name has not loaded yet, People shows the plain localized word for a resident in your language — never a blank row, a raw identifier, or English text hardcoded into the screen."],
+          hidden: ["HIDDEN NAME, DIFFERENT WORD",
+            "When names are hidden on purpose, the fallback is a deliberately different localized phrase — the equivalent of 'a resident' — so a privacy choice never reads the same as a name that simply has not arrived."],
+          unfriend: ["UNFRIEND SAYS SO",
+            "Removing a friend is labelled Unfriend in your language, in the same plain words as the rest of People — the destructive action is never left in English while everything around it is translated."],
+          reuse: ["ADD FRIEND, ONE WORDING",
+            "Add Friend reuses the one existing localized string everywhere it appears, rather than a second copy that could drift — one key, one translation, the same words on every surface."],
+          defects: ["PEOPLE FALLBACKS · DEFECTS NAMED",
+            "A blank or identifier-only row, English fallback text, the hidden-name phrase reused for a merely unknown name (or the reverse), an untranslated Unfriend, and a duplicated Add Friend string are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A name you don't know yet still reads like a person.",
+          aria: "People fallback states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

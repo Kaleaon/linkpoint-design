@@ -16553,3 +16553,43 @@ and Linux landed, iOS/mac staged, Windows
 spec-only — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+
+### C.186 People fallbacks (D987)
+
+Source: mirror cycle 766 — Android landed
+localized resident fallbacks plus Unfriend
+in People screens (c719f72a, 3 keys × 11
+locales, Add Friend string reused); Linux
+landed 6885dfd5, iOS/mac staged, Windows
+spec T3013–T3022. The readout sits in
+Settings in both renderers, five states,
+cyclable for review. Verification lens
+applied (skill: i18n-localization — user-
+facing strings behind translation keys,
+never hardcoded, never concatenated, and
+fallback wording chosen per meaning, not
+per convenience). A name you don't know yet still reads like a person.
+
+- **Unknown Name, Plain Word** When a person's name has not loaded yet, People shows the plain localized word for a resident in your language — never a blank row, a raw identifier, or English text hardcoded into the screen.
+
+- **Hidden Name, Different Word** When names are hidden on purpose, the fallback is a deliberately different localized phrase — the equivalent of 'a resident' — so a privacy choice never reads the same as a name that simply has not arrived.
+
+- **Unfriend Says So** Removing a friend is labelled Unfriend in your language, in the same plain words as the rest of People — the destructive action is never left in English while everything around it is translated.
+
+- **Add Friend, One Wording** Add Friend reuses the one existing localized string everywhere it appears, rather than a second copy that could drift — one key, one translation, the same words on every surface.
+
+- **People Fallbacks · Defects Named** A blank or identifier-only row, English fallback text, the hidden-name phrase reused for a merely unknown name (or the reverse), an untranslated Unfriend, and a duplicated Add Friend string are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells show the bare
+localized resident word for an unknown
+name, the distinct hidden-name phrase
+when names are hidden, a translated
+Unfriend, and one shared Add Friend
+wording with no duplicate string; re-queue
+drift. Status at D987: Android and Linux
+landed, iOS/mac staged, Windows spec-only
+— adoption is **unverified in-app**, and
+the live HUD/AO session remains queued for
+Joe's PC/Android run.
