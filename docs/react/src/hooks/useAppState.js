@@ -1554,6 +1554,14 @@ export function useAppState() {
       f.mode === "decide" ? "suppress" : f.mode === "suppress" ? "fold"
       : f.mode === "fold" ? "cap" : f.mode === "cap" ? "defects" : "decide" }));
   }, []);
+  // D975: MCP connection block sample (mirror 760).
+  // ready / notready / transport / secrets / defects.
+  const [mcpBlock, setMcpBlock] = useState({ mode: "ready" });
+  const cycleMcpBlock = useCallback(() => {
+    setMcpBlock((f) => ({ mode:
+      f.mode === "ready" ? "notready" : f.mode === "notready" ? "transport"
+      : f.mode === "transport" ? "secrets" : f.mode === "secrets" ? "defects" : "ready" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5700,6 +5708,7 @@ export function useAppState() {
       notecardEmbed,
       typingToast,
       quickReply,
+      mcpBlock,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6122,6 +6131,7 @@ export function useAppState() {
       cycleNotecardEmbed,
       cycleTypingToast,
       cycleQuickReply,
+      cycleMcpBlock,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

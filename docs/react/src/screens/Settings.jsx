@@ -2276,6 +2276,21 @@ export default function Settings() {
             "A toast for your own message, one raised over do-not-disturb or a muted or open conversation, a background toast doubling the notification, folding by identical wording or across conversations, a repeat swallowed with nothing visible, a third toast stacking instead of evicting, and expiry running while a reply is being typed are defects."],
         };
 
+  // D975 (mirror 760): MCP connection block readout — same copy as vanilla.
+  const mcpBlockMode = (state.mcpBlock || {}).mode || "ready";
+        const MCPBLOCK_COPY = {
+          ready: ["ONE PASTE, EVERYTHING IN IT",
+            "One copy-paste connection block replaces five separate copy buttons: endpoint, Bearer token, relay details, fingerprint and the JSON an agent needs travel together, with how-to-connect steps written for whichever transport is live."],
+          notready: ["NOT READY NAMES EVERY PROBLEM",
+            "A placeholder endpoint (blank, example.com, <wifi-ip>, your-relay or your-tunnel, in any case), a missing Bearer token, a relay with no relay token, or a stopped server makes the block say NOT READY YET and name every problem, while still including the values that are configured; READY appears only when no problem remains."],
+          transport: ["ONLY WHAT THE TRANSPORT NEEDS",
+            "The relay token line appears only for relay transport and the TLS SHA-256 fingerprint only when one is present; relay instructions describe the WebSocket plus relay-header envelope, direct instructions describe Streamable HTTP POST, and neither borrows the other's steps."],
+          secrets: ["TOKENS ONLY, TREATED AS PASSWORDS",
+            "Only MCP tokens ever enter the block, never account or session credentials; its rules footer says MCP-enabled only, approval happens on the device, the kill switch revokes access, and the whole block is treated as a password, copied through the sensitive clipboard."],
+          defects: ["MCP CONNECTION BLOCK · DEFECTS NAMED",
+            "READY over a placeholder endpoint, a missing token or a stopped server, a problem left unnamed, configured values withheld from a not-ready block, a relay token on a direct connection, an invented fingerprint, another transport's instructions, an account credential in the block, and a copy that skips the sensitive clipboard are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8823,6 +8838,53 @@ export default function Settings() {
               data-quick-reply-cycle="true"
               aria-label="Show next quick-reply toast state"
               onClick={state.cycleQuickReply}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad, background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp, display: "flex",
+              flexDirection: "column", gap: "12px",
+            }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              MCP CONNECTION BLOCK
+            </div>
+          </div>
+          {/* D975: MCP connection block readout, cyclable states. */}
+          <div
+            data-mcp-block={mcpBlockMode}
+            role="region"
+            aria-label={"MCP connection block states: " + MCPBLOCK_COPY[mcpBlockMode][0] + ". " + MCPBLOCK_COPY[mcpBlockMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MCPBLOCK_COPY[mcpBlockMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MCPBLOCK_COPY[mcpBlockMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A connection block should tell the truth before it asks to be trusted.
+            </div>
+            <button
+              data-mcp-block-cycle="true"
+              aria-label="Show next MCP connection block state"
+              onClick={state.cycleMcpBlock}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

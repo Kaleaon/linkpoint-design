@@ -3119,6 +3119,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-quick-reply-cycle="true" onClick="{{ c.quickReply.cycle }}" onKeyDown="{{ c.quickReply.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next quick-reply toast state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D975: MCP connection block readout (mirror 760) -->
+                  <sc-if value="{{ c.mcpBlock }}" hint-placeholder-val="{{ false }}">
+                    <div data-mcp-block="{{ c.mcpBlock.mode }}" role="region" aria-label="{{ c.mcpBlock.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.mcpBlock.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.mcpBlock.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.mcpBlock.note }}</div>
+                      <div data-mcp-block-cycle="true" onClick="{{ c.mcpBlock.cycle }}" onKeyDown="{{ c.mcpBlock.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next MCP connection block state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7102,6 +7111,9 @@ class Component extends DCLogic {
     // D972: quick-reply toast sample (mirror 759).
     // Modes: decide / suppress / fold / cap / defects.
     quickReply: { mode: "decide" },
+    // D975: MCP connection block sample (mirror 760).
+    // Modes: ready / notready / transport / secrets / defects.
+    mcpBlock: { mode: "ready" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10554,6 +10566,7 @@ class Component extends DCLogic {
         { icon: "file-text", title: "Notecard embedded items", right: "marker and item as one", body: "An embedded marker belongs to its item: adding or removing moves both together, every shell reads the same marker, and a broken embed says so instead of vanishing.", notecardEmbed: true },
         { icon: "bell-ring", title: "Typing, toasts & far touch", right: "fresh, folded, spoken once", body: "A typing hint fades after twenty quiet seconds, a repeat notice folds into the toast already showing, and a touch blocked by distance says so in your own language.", typingToast: true },
         { icon: "messages-square", title: "Quick-reply toasts", right: "earned, folded, capped", body: "A quick-reply toast shows only for a fresh message in a conversation you are not already reading, folds repeats by conversation, and never stands more than two deep.", quickReply: true },
+        { icon: "plug-zap", title: "MCP connection block", right: "one paste, honest readiness", body: "One copy-paste block carries everything an agent needs to connect, says NOT READY YET with every problem named until it truly is ready, and never carries account credentials.", mcpBlock: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14471,6 +14484,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The fastest reply is the one that never needed a toast.",
           aria: "Quick-reply toast states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D975 (mirror 760): MCP connection block wiring.
+      mcpBlock: !c.mcpBlock ? null : (() => {
+        const mode = (s.mcpBlock || {}).mode || "ready";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ mcpBlock: { mode:
+          mode === "ready" ? "notready" : mode === "notready" ? "transport"
+          : mode === "transport" ? "secrets" : mode === "secrets" ? "defects" : "ready" } });
+        const COPY = {
+          ready: ["ONE PASTE, EVERYTHING IN IT",
+            "One copy-paste connection block replaces five separate copy buttons: endpoint, Bearer token, relay details, fingerprint and the JSON an agent needs travel together, with how-to-connect steps written for whichever transport is live."],
+          notready: ["NOT READY NAMES EVERY PROBLEM",
+            "A placeholder endpoint (blank, example.com, <wifi-ip>, your-relay or your-tunnel, in any case), a missing Bearer token, a relay with no relay token, or a stopped server makes the block say NOT READY YET and name every problem, while still including the values that are configured; READY appears only when no problem remains."],
+          transport: ["ONLY WHAT THE TRANSPORT NEEDS",
+            "The relay token line appears only for relay transport and the TLS SHA-256 fingerprint only when one is present; relay instructions describe the WebSocket plus relay-header envelope, direct instructions describe Streamable HTTP POST, and neither borrows the other's steps."],
+          secrets: ["TOKENS ONLY, TREATED AS PASSWORDS",
+            "Only MCP tokens ever enter the block, never account or session credentials; its rules footer says MCP-enabled only, approval happens on the device, the kill switch revokes access, and the whole block is treated as a password, copied through the sensitive clipboard."],
+          defects: ["MCP CONNECTION BLOCK · DEFECTS NAMED",
+            "READY over a placeholder endpoint, a missing token or a stopped server, a problem left unnamed, configured values withheld from a not-ready block, a relay token on a direct connection, an invented fingerprint, another transport's instructions, an account credential in the block, and a copy that skips the sensitive clipboard are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A connection block should tell the truth before it asks to be trusted.",
+          aria: "MCP connection block states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

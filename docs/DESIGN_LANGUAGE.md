@@ -16256,3 +16256,59 @@ Android host wiring still queued —
 adoption is **unverified in-app**, and the
 live HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+
+### C.180 MCP connection block (D975)
+
+Source: mirror cycle 760 — Android landed
+the one-paste MCP connection block
+(5070772f, replacing five separate copy
+buttons, sensitive clipboard, strings in
+eleven languages); Linux finished its
+mirror in cycle 761 (d98ecfa1), iOS staged
+the same policy, macOS staged the
+neighbouring quick-reply stack, Windows
+spec-only. The gesture-picker race fix in
+the same cycle is Android threading, and
+the quick-reply wiring is already C.179,
+so neither carries a design gap. The
+readout sits in Settings in both renderers,
+five states, cyclable for review.
+Verification lens applied (skill:
+auditing-permission-ux — explain before
+asking, name the denial reason, keep the
+recovery path discoverable; its
+notification-prompt machinery set aside).
+A connection block should tell the truth before it asks to be trusted.
+
+- **One Paste, Everything In It** One copy-paste connection block replaces five separate copy buttons: endpoint, Bearer token, relay details, fingerprint and the JSON an agent needs travel together, with how-to-connect steps written for whichever transport is live.
+
+- **Not Ready Names Every Problem** A placeholder endpoint (blank, example.com, <wifi-ip>, your-relay or your-tunnel, in any case), a missing Bearer token, a relay with no relay token, or a stopped server makes the block say NOT READY YET and name every problem, while still including the values that are configured; READY appears only when no problem remains.
+
+- **Only What The Transport Needs** The relay token line appears only for relay transport and the TLS SHA-256 fingerprint only when one is present; relay instructions describe the WebSocket plus relay-header envelope, direct instructions describe Streamable HTTP POST, and neither borrows the other's steps.
+
+- **Tokens Only, Treated As Passwords** Only MCP tokens ever enter the block, never account or session credentials; its rules footer says MCP-enabled only, approval happens on the device, the kill switch revokes access, and the whole block is treated as a password, copied through the sensitive clipboard.
+
+- **MCP Connection Block · Defects Named** READY over a placeholder endpoint, a missing token or a stopped server, a problem left unnamed, configured values withheld from a not-ready block, a relay token on a direct connection, an invented fingerprint, another transport's instructions, an account credential in the block, and a copy that skips the sensitive clipboard are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells with an MCP
+surface offer one paste block, say NOT
+READY YET naming every problem (placeholder
+endpoint in any case, missing Bearer,
+relay without its token, stopped server)
+while still including configured values,
+show READY only when none remain, include
+the relay token only for relay transport
+and the fingerprint only when present,
+match how-to-connect to the live
+transport, and never let account or
+session credentials enter the block;
+shells without an MCP surface invent
+none; re-queue drift. Status at D975:
+Android and Linux landed, iOS staged,
+Windows spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.
