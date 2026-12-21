@@ -2261,6 +2261,21 @@ export default function Settings() {
             "A typing hint still showing long after the last signal, twin toasts for one repeated notice, folding across different kinds or sources, announcing a folded repeat again, a far-touch refusal in the wrong language or in silence, and any of these stealing focus are defects."],
         };
 
+  // D972 (mirror 759): quick-reply toast readout — same copy as vanilla.
+  const quickReplyMode = (state.quickReply || {}).mode || "decide";
+        const QUICKREPLY_COPY = {
+          decide: ["A REPLY TOAST EARNS ITS PLACE",
+            "A quick-reply toast is decided the moment a private, group or conference message arrives, from the state sampled then: it shows only in the foreground, only for someone else's fresh message, and only when that conversation is not already open, in a bubble, or muted."],
+          suppress: ["QUIET WHEN QUIET IS RIGHT",
+            "Your own messages, do-not-disturb, notifications off, a muted or already-open conversation, and anything older than thirty seconds stay silent; in the background the notification path owns the alert, so a toast never double-alerts, and a slightly future timestamp is clock skew, not a reason to swallow a message."],
+          fold: ["SAME CONVERSATION, ONE TOAST",
+            "A repeat folds into the toast already showing only when kind and conversation both match and it arrived within three seconds while that toast is still visible; identity is the conversation, never the wording, so identical text elsewhere is its own toast, and a repeat with nothing visible to fold into is shown fresh, never swallowed."],
+          cap: ["TWO AT MOST, TEN SECONDS EACH",
+            "No more than two quick-reply toasts stand at once: a third evicts the oldest first, each lives ten seconds, and the clock pauses while the reply field has focus so a half-written answer is never timed out from under its writer."],
+          defects: ["QUICK-REPLY TOASTS · DEFECTS NAMED",
+            "A toast for your own message, one raised over do-not-disturb or a muted or open conversation, a background toast doubling the notification, folding by identical wording or across conversations, a repeat swallowed with nothing visible, a third toast stacking instead of evicting, and expiry running while a reply is being typed are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8752,6 +8767,62 @@ export default function Settings() {
               data-typing-toast-cycle="true"
               aria-label="Show next typing and toast state"
               onClick={state.cycleTypingToast}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              QUICK-REPLY TOASTS
+            </div>
+          </div>
+          {/* D972: quick-reply toast readout, cyclable states. */}
+          <div
+            data-quick-reply={quickReplyMode}
+            role="region"
+            aria-label={"Quick-reply toast states: " + QUICKREPLY_COPY[quickReplyMode][0] + ". " + QUICKREPLY_COPY[quickReplyMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {QUICKREPLY_COPY[quickReplyMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {QUICKREPLY_COPY[quickReplyMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The fastest reply is the one that never needed a toast.
+            </div>
+            <button
+              data-quick-reply-cycle="true"
+              aria-label="Show next quick-reply toast state"
+              onClick={state.cycleQuickReply}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -3110,6 +3110,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-typing-toast-cycle="true" onClick="{{ c.typingToast.cycle }}" onKeyDown="{{ c.typingToast.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next typing and toast state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D972: quick-reply toast readout (mirror 759) -->
+                  <sc-if value="{{ c.quickReply }}" hint-placeholder-val="{{ false }}">
+                    <div data-quick-reply="{{ c.quickReply.mode }}" role="region" aria-label="{{ c.quickReply.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.quickReply.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.quickReply.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.quickReply.note }}</div>
+                      <div data-quick-reply-cycle="true" onClick="{{ c.quickReply.cycle }}" onKeyDown="{{ c.quickReply.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next quick-reply toast state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7090,6 +7099,9 @@ class Component extends DCLogic {
     // D970: typing-toast sample (mirror 758).
     // Modes: typing / coalesce / fartouch / announce / defects.
     typingToast: { mode: "typing" },
+    // D972: quick-reply toast sample (mirror 759).
+    // Modes: decide / suppress / fold / cap / defects.
+    quickReply: { mode: "decide" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10541,6 +10553,7 @@ class Component extends DCLogic {
         { icon: "audio-lines", title: "Stream metadata & settings search", right: "no stale titles", body: "A stream title clears when its stream ends, a reopened stream waits for fresh words, and settings search reads subtitles and categories.", streamMeta: true },
         { icon: "file-text", title: "Notecard embedded items", right: "marker and item as one", body: "An embedded marker belongs to its item: adding or removing moves both together, every shell reads the same marker, and a broken embed says so instead of vanishing.", notecardEmbed: true },
         { icon: "bell-ring", title: "Typing, toasts & far touch", right: "fresh, folded, spoken once", body: "A typing hint fades after twenty quiet seconds, a repeat notice folds into the toast already showing, and a touch blocked by distance says so in your own language.", typingToast: true },
+        { icon: "messages-square", title: "Quick-reply toasts", right: "earned, folded, capped", body: "A quick-reply toast shows only for a fresh message in a conversation you are not already reading, folds repeats by conversation, and never stands more than two deep.", quickReply: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14434,6 +14447,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A hint that outlives its moment stops being a hint.",
           aria: "Typing and toast states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D972 (mirror 759): quick-reply toast wiring.
+      quickReply: !c.quickReply ? null : (() => {
+        const mode = (s.quickReply || {}).mode || "decide";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ quickReply: { mode:
+          mode === "decide" ? "suppress" : mode === "suppress" ? "fold"
+          : mode === "fold" ? "cap" : mode === "cap" ? "defects" : "decide" } });
+        const COPY = {
+          decide: ["A REPLY TOAST EARNS ITS PLACE",
+            "A quick-reply toast is decided the moment a private, group or conference message arrives, from the state sampled then: it shows only in the foreground, only for someone else's fresh message, and only when that conversation is not already open, in a bubble, or muted."],
+          suppress: ["QUIET WHEN QUIET IS RIGHT",
+            "Your own messages, do-not-disturb, notifications off, a muted or already-open conversation, and anything older than thirty seconds stay silent; in the background the notification path owns the alert, so a toast never double-alerts, and a slightly future timestamp is clock skew, not a reason to swallow a message."],
+          fold: ["SAME CONVERSATION, ONE TOAST",
+            "A repeat folds into the toast already showing only when kind and conversation both match and it arrived within three seconds while that toast is still visible; identity is the conversation, never the wording, so identical text elsewhere is its own toast, and a repeat with nothing visible to fold into is shown fresh, never swallowed."],
+          cap: ["TWO AT MOST, TEN SECONDS EACH",
+            "No more than two quick-reply toasts stand at once: a third evicts the oldest first, each lives ten seconds, and the clock pauses while the reply field has focus so a half-written answer is never timed out from under its writer."],
+          defects: ["QUICK-REPLY TOASTS · DEFECTS NAMED",
+            "A toast for your own message, one raised over do-not-disturb or a muted or open conversation, a background toast doubling the notification, folding by identical wording or across conversations, a repeat swallowed with nothing visible, a third toast stacking instead of evicting, and expiry running while a reply is being typed are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The fastest reply is the one that never needed a toast.",
+          aria: "Quick-reply toast states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

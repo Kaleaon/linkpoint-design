@@ -1546,6 +1546,14 @@ export function useAppState() {
       f.mode === "typing" ? "coalesce" : f.mode === "coalesce" ? "fartouch"
       : f.mode === "fartouch" ? "announce" : f.mode === "announce" ? "defects" : "typing" }));
   }, []);
+  // D972: quick-reply toast sample (mirror 759).
+  // decide / suppress / fold / cap / defects.
+  const [quickReply, setQuickReply] = useState({ mode: "decide" });
+  const cycleQuickReply = useCallback(() => {
+    setQuickReply((f) => ({ mode:
+      f.mode === "decide" ? "suppress" : f.mode === "suppress" ? "fold"
+      : f.mode === "fold" ? "cap" : f.mode === "cap" ? "defects" : "decide" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5691,6 +5699,7 @@ export function useAppState() {
       streamMeta,
       notecardEmbed,
       typingToast,
+      quickReply,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6112,6 +6121,7 @@ export function useAppState() {
       cycleStreamMeta,
       cycleNotecardEmbed,
       cycleTypingToast,
+      cycleQuickReply,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -16205,3 +16205,54 @@ landed, iOS and macOS staged, Windows
 spec-only — adoption is **unverified
 in-app**, and the live HUD/AO session
 remains queued for Joe's PC/Android run.
+
+
+### C.179 Quick-reply toasts (D972)
+
+Source: mirror cycle 759 — Android landed
+the quick-reply toast decision policy
+(ba92e5d2, pure decision layer, host wiring
+still queued there), Linux landed its mirror
+(222ee107), Windows spec'd the decision
+(T2823-T2832), iOS and macOS staged the
+neighbouring typing-expiry and toast-coalesce
+slices; Apple's RLVa always-run notice
+(e5c9e55c) was verified already covered on
+Android, so it carries no design gap. The
+readout sits in Settings in both renderers,
+five states, cyclable for review.
+Verification lens applied (skill:
+push-notifications — grouping and threading
+by conversation identity, never by display
+text; its APNs/FCM machinery set aside).
+The fastest reply is the one that never
+needed a toast.
+
+- **A Reply Toast Earns Its Place** A quick-reply toast is decided the moment a private, group or conference message arrives, from the state sampled then: it shows only in the foreground, only for someone else's fresh message, and only when that conversation is not already open, in a bubble, or muted.
+
+- **Quiet When Quiet Is Right** Your own messages, do-not-disturb, notifications off, a muted or already-open conversation, and anything older than thirty seconds stay silent; in the background the notification path owns the alert, so a toast never double-alerts, and a slightly future timestamp is clock skew, not a reason to swallow a message.
+
+- **Same Conversation, One Toast** A repeat folds into the toast already showing only when kind and conversation both match and it arrived within three seconds while that toast is still visible; identity is the conversation, never the wording, so identical text elsewhere is its own toast, and a repeat with nothing visible to fold into is shown fresh, never swallowed.
+
+- **Two At Most, Ten Seconds Each** No more than two quick-reply toasts stand at once: a third evicts the oldest first, each lives ten seconds, and the clock pauses while the reply field has focus so a half-written answer is never timed out from under its writer.
+
+- **Quick-Reply Toasts · Defects Named** A toast for your own message, one raised over do-not-disturb or a muted or open conversation, a background toast doubling the notification, folding by identical wording or across conversations, a repeat swallowed with nothing visible, a third toast stacking instead of evicting, and expiry running while a reply is being typed are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells decide a
+quick-reply toast at arrival (foreground
+only, never own/muted/open/bubble/stale,
+background left to notifications), fold a
+repeat only on matching kind and
+conversation within three seconds against
+a still-visible toast and re-show it
+otherwise, cap two visible with oldest
+evicted, and pause the ten-second expiry
+while the reply field is focused; re-queue
+drift. Status at D972: Android policy and
+Linux landed, Windows spec-only, iOS and
+macOS staged on neighbouring slices,
+Android host wiring still queued —
+adoption is **unverified in-app**, and the
+live HUD/AO session remains queued for
+Joe's PC/Android run.
