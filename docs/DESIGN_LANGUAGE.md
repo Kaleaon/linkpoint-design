@@ -16115,3 +16115,49 @@ some shells — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.177 Notecard embedded items (D968)
+
+Source: mirror cycle 757 — Android landed
+notecard embedded-marker ownership
+(157b9324), Linux landed its
+NotecardEmbeddedMarkerPolicy (6d0e54a8),
+macOS staged the same contract, iOS staged
+with append/remove unmirrored and a marker
+base divergence (0xF700.. vs Android
+0x100000) queued as its own slice, Windows
+spec'd it. The readout sits in Settings in
+both renderers, five states, cyclable for
+review. Verification lens applied (skill:
+ui-component-doc — document every variant
+and state, examples self-contained; its
+Medusa MDX machinery set aside). The marker
+and its item are one thing, everywhere.
+
+- **The Marker Belongs To The Item** An embedded marker in a notecard is the embedded item's place in the text, not a character to edit around: selecting, copying or deleting the marker acts on the item it stands for, and the item's name is what a reader sees and hears.
+
+- **Adding And Removing Move Together** Embedding an item inserts its marker and the item as one act, and removing either removes both, so the text never points at an item that is not there and an item never hides in a notecard with no marker naming it.
+
+- **One Marker, Every Shell** A marker resolves by the embedded item's identity, not by which shell wrote it: every shell writes the same marker encoding and reads markers written by the others, so a notecard opened anywhere shows the same embedded items in the same places.
+
+- **A Broken Marker Says So** A marker whose item is missing, or an embedded item with no marker, is named in place as unavailable instead of vanishing silently; the surrounding text stays readable and saving never quietly drops the item.
+
+- **Notecard Embeds · Defects Named** A marker editable as plain text, an append or remove that moves only half the pair, shells writing marker encodings the others cannot read, a missing item vanishing without a word, and a save that silently drops an embedded item are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells treat the
+marker as the item (select/copy/delete act
+on the item, its name spoken), move marker
+and item together on append and remove,
+write one shared marker encoding and read
+each other's markers — closing the iOS
+marker-base divergence — and name a missing
+item in place without a save dropping it;
+re-queue drift. Status at D968: Android
+and Linux landed, macOS staged, iOS staged
+with append/remove and the marker base
+still open, Windows spec-only — adoption
+is **unverified in-app**, and the live
+HUD/AO session remains queued for Joe's
+PC/Android run.

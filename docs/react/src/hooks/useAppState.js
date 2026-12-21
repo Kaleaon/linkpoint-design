@@ -1530,6 +1530,14 @@ export function useAppState() {
       f.mode === "clear" ? "reopen" : f.mode === "reopen" ? "search"
       : f.mode === "search" ? "focus" : f.mode === "focus" ? "defects" : "clear" }));
   }, []);
+  // D968: notecard-embed sample (mirror 757).
+  // own / append / identity / orphan / defects.
+  const [notecardEmbed, setNotecardEmbed] = useState({ mode: "own" });
+  const cycleNotecardEmbed = useCallback(() => {
+    setNotecardEmbed((f) => ({ mode:
+      f.mode === "own" ? "append" : f.mode === "append" ? "identity"
+      : f.mode === "identity" ? "orphan" : f.mode === "orphan" ? "defects" : "own" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5673,6 +5681,7 @@ export function useAppState() {
       hudAnchorFreeze,
       gestureLoad,
       streamMeta,
+      notecardEmbed,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6092,6 +6101,7 @@ export function useAppState() {
       cycleHudAnchorFreeze,
       cycleGestureLoad,
       cycleStreamMeta,
+      cycleNotecardEmbed,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

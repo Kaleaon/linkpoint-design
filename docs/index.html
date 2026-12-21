@@ -3092,6 +3092,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-stream-meta-cycle="true" onClick="{{ c.streamMeta.cycle }}" onKeyDown="{{ c.streamMeta.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next stream metadata state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D968: notecard-embed readout (mirror 757) -->
+                  <sc-if value="{{ c.notecardEmbed }}" hint-placeholder-val="{{ false }}">
+                    <div data-notecard-embed="{{ c.notecardEmbed.mode }}" role="region" aria-label="{{ c.notecardEmbed.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.notecardEmbed.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.notecardEmbed.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.notecardEmbed.note }}</div>
+                      <div data-notecard-embed-cycle="true" onClick="{{ c.notecardEmbed.cycle }}" onKeyDown="{{ c.notecardEmbed.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notecard embed state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7066,6 +7075,9 @@ class Component extends DCLogic {
     // D966: stream-metadata sample (mirror 756).
     // Modes: clear / reopen / search / focus / defects.
     streamMeta: { mode: "clear" },
+    // D968: notecard-embed sample (mirror 757).
+    // Modes: own / append / identity / orphan / defects.
+    notecardEmbed: { mode: "own" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10515,6 +10527,7 @@ class Component extends DCLogic {
         { icon: "crosshair", title: "HUD anchor, freeze & search", right: "touch lands where it looks", body: "HUD touches map through anchor and aspect, Freeze Frame stills only the scene, and transcript search finds without rewriting.", hudAnchorFreeze: true },
         { icon: "hand", title: "Gesture load & touch notice", right: "whole or not at all", body: "A gesture loads only when item and asset agree, reloading merges without doubling, and shared media says when it can be touched.", gestureLoad: true },
         { icon: "audio-lines", title: "Stream metadata & settings search", right: "no stale titles", body: "A stream title clears when its stream ends, a reopened stream waits for fresh words, and settings search reads subtitles and categories.", streamMeta: true },
+        { icon: "file-text", title: "Notecard embedded items", right: "marker and item as one", body: "An embedded marker belongs to its item: adding or removing moves both together, every shell reads the same marker, and a broken embed says so instead of vanishing.", notecardEmbed: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14360,6 +14373,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Old words never outlive the stream they describe.",
           aria: "Stream metadata states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D968 (mirror 757): notecard-embed wiring.
+      notecardEmbed: !c.notecardEmbed ? null : (() => {
+        const mode = (s.notecardEmbed || {}).mode || "own";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ notecardEmbed: { mode:
+          mode === "own" ? "append" : mode === "append" ? "identity"
+          : mode === "identity" ? "orphan" : mode === "orphan" ? "defects" : "own" } });
+        const COPY = {
+          own: ["THE MARKER BELONGS TO THE ITEM",
+            "An embedded marker in a notecard is the embedded item's place in the text, not a character to edit around: selecting, copying or deleting the marker acts on the item it stands for, and the item's name is what a reader sees and hears."],
+          append: ["ADDING AND REMOVING MOVE TOGETHER",
+            "Embedding an item inserts its marker and the item as one act, and removing either removes both, so the text never points at an item that is not there and an item never hides in a notecard with no marker naming it."],
+          identity: ["ONE MARKER, EVERY SHELL",
+            "A marker resolves by the embedded item's identity, not by which shell wrote it: every shell writes the same marker encoding and reads markers written by the others, so a notecard opened anywhere shows the same embedded items in the same places."],
+          orphan: ["A BROKEN MARKER SAYS SO",
+            "A marker whose item is missing, or an embedded item with no marker, is named in place as unavailable instead of vanishing silently; the surrounding text stays readable and saving never quietly drops the item."],
+          defects: ["NOTECARD EMBEDS · DEFECTS NAMED",
+            "A marker editable as plain text, an append or remove that moves only half the pair, shells writing marker encodings the others cannot read, a missing item vanishing without a word, and a save that silently drops an embedded item are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The marker and its item are one thing, everywhere.",
+          aria: "Notecard embed states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

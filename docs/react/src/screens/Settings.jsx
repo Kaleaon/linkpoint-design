@@ -2231,6 +2231,21 @@ export default function Settings() {
             "A stale title surviving a stop, parcel change or stream switch, a reopened stream resurrecting old metadata, search that matches titles only, a result with no category, focus or scroll lost on clear or language switch, a sub-floor search control, and a blank or raw-key empty result are defects."],
         };
 
+  // D968 (mirror 757): notecard-embed readout — same copy as vanilla.
+  const notecardEmbedMode = (state.notecardEmbed || {}).mode || "own";
+        const NOTECARDEMBED_COPY = {
+          own: ["THE MARKER BELONGS TO THE ITEM",
+            "An embedded marker in a notecard is the embedded item's place in the text, not a character to edit around: selecting, copying or deleting the marker acts on the item it stands for, and the item's name is what a reader sees and hears."],
+          append: ["ADDING AND REMOVING MOVE TOGETHER",
+            "Embedding an item inserts its marker and the item as one act, and removing either removes both, so the text never points at an item that is not there and an item never hides in a notecard with no marker naming it."],
+          identity: ["ONE MARKER, EVERY SHELL",
+            "A marker resolves by the embedded item's identity, not by which shell wrote it: every shell writes the same marker encoding and reads markers written by the others, so a notecard opened anywhere shows the same embedded items in the same places."],
+          orphan: ["A BROKEN MARKER SAYS SO",
+            "A marker whose item is missing, or an embedded item with no marker, is named in place as unavailable instead of vanishing silently; the surrounding text stays readable and saving never quietly drops the item."],
+          defects: ["NOTECARD EMBEDS · DEFECTS NAMED",
+            "A marker editable as plain text, an append or remove that moves only half the pair, shells writing marker encodings the others cannot read, a missing item vanishing without a word, and a save that silently drops an embedded item are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8610,6 +8625,62 @@ export default function Settings() {
               data-stream-meta-cycle="true"
               aria-label="Show next stream metadata state"
               onClick={state.cycleStreamMeta}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              NOTECARD EMBEDDED ITEMS
+            </div>
+          </div>
+          {/* D968: notecard-embed readout, cyclable states. */}
+          <div
+            data-notecard-embed={notecardEmbedMode}
+            role="region"
+            aria-label={"Notecard embed states: " + NOTECARDEMBED_COPY[notecardEmbedMode][0] + ". " + NOTECARDEMBED_COPY[notecardEmbedMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NOTECARDEMBED_COPY[notecardEmbedMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NOTECARDEMBED_COPY[notecardEmbedMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The marker and its item are one thing, everywhere.
+            </div>
+            <button
+              data-notecard-embed-cycle="true"
+              aria-label="Show next notecard embed state"
+              onClick={state.cycleNotecardEmbed}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
