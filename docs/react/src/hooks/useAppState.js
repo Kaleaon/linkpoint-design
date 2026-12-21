@@ -1506,6 +1506,14 @@ export function useAppState() {
       f.mode === "zoom" ? "kind" : f.mode === "kind" ? "ring"
       : f.mode === "ring" ? "locale" : f.mode === "locale" ? "defects" : "zoom" }));
   }, []);
+  // D962: hud-anchor-freeze sample (mirror 753).
+  // anchor / freeze / transcript / presets / defects.
+  const [hudAnchorFreeze, setHudAnchorFreeze] = useState({ mode: "anchor" });
+  const cycleHudAnchorFreeze = useCallback(() => {
+    setHudAnchorFreeze((f) => ({ mode:
+      f.mode === "anchor" ? "freeze" : f.mode === "freeze" ? "transcript"
+      : f.mode === "transcript" ? "presets" : f.mode === "presets" ? "defects" : "anchor" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5646,6 +5654,7 @@ export function useAppState() {
       poserAnimUpload,
       externalLinkLaunch,
       minimapLabels,
+      hudAnchorFreeze,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6062,6 +6071,7 @@ export function useAppState() {
       cyclePoserAnimUpload,
       cycleExternalLinkLaunch,
       cycleMinimapLabels,
+      cycleHudAnchorFreeze,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -2186,6 +2186,21 @@ export default function Settings() {
             "An English label on any surface, a kind told by colour alone, a ring named by distance matching, a custom ring relabelled, a hidden name leaked by its kind word, identity derived from localized text, and a raw key shown on fallback are defects."],
         };
 
+  // D962 (mirror 753): hud-anchor-freeze readout — same copy as vanilla.
+  const hudAnchorFreezeMode = (state.hudAnchorFreeze || {}).mode || "anchor";
+        const HUDANCHORFREEZE_COPY = {
+          anchor: ["A HUD TOUCH LANDS WHERE IT LOOKS",
+            "A touch on a worn HUD is mapped through the HUD's anchor and the viewport aspect before it is tested, so the button under the finger is the button that fires on phone, tablet, foldable and desktop; letterbox and pillarbox offsets are accounted for, and resizing or folding keeps the HUD seated by its anchor instead of drifting with the scene camera."],
+          freeze: ["FREEZE FRAME HOLDS THE SCENE, NOT THE VIEWER",
+            "Freeze Frame stills the 3D scene for framing while HUDs, chat and controls stay live and reachable; the frozen state is named on screen so it never reads as a hang, and leaving it resumes from the same camera and seat with no jump."],
+          transcript: ["TRANSCRIPT SEARCH FINDS WITHOUT REWRITING",
+            "Searching a chat transcript counts and highlights matches in place, next and previous step through them with wrap named, and a no-match result says so plainly; the transcript itself, your scroll position and your focus are never rewritten by looking."],
+          presets: ["PRESETS AND TIERS SAY WHAT THEY CHANGE",
+            "A water preset previews by name before it applies and changes only the water it names, with a way back; an AppSearch tier states what it can and cannot reach before you rely on it, so a limited tier never silently pretends to have searched everything."],
+          defects: ["HUD ANCHOR / FREEZE / SEARCH · DEFECTS NAMED",
+            "A HUD touch offset by aspect or letterboxing, a HUD drifting with the camera on resize, a frozen scene that also freezes chat or reads as a hang, a camera jump on resume, transcript search rewriting or losing your place, a preset changing unnamed settings, and a search tier silently claiming full coverage are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8397,6 +8412,62 @@ export default function Settings() {
               data-minimap-labels-cycle="true"
               aria-label="Show next minimap labels state"
               onClick={state.cycleMinimapLabels}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              HUD ANCHOR, FREEZE & SEARCH
+            </div>
+          </div>
+          {/* D962: hud-anchor-freeze readout, cyclable states. */}
+          <div
+            data-hud-anchor-freeze={hudAnchorFreezeMode}
+            role="region"
+            aria-label={"HUD anchor freeze states: " + HUDANCHORFREEZE_COPY[hudAnchorFreezeMode][0] + ". " + HUDANCHORFREEZE_COPY[hudAnchorFreezeMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HUDANCHORFREEZE_COPY[hudAnchorFreezeMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HUDANCHORFREEZE_COPY[hudAnchorFreezeMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The HUD lives in screen space; the camera never moves it.
+            </div>
+            <button
+              data-hud-anchor-freeze-cycle="true"
+              aria-label="Show next HUD anchor freeze state"
+              onClick={state.cycleHudAnchorFreeze}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

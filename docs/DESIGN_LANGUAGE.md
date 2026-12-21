@@ -15977,3 +15977,50 @@ origin, Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.174 HUD anchor, freeze frame and search (D962)
+
+Source: mirror cycle 753 — Linux landed
+HudTouchPositionPolicy (255e18d9, record
+ac456e95, D-C752-1..4); Android contracts
+extracted for Freeze Frame, AppSearch tier
+and water presets; macOS staged transcript
+search (26 checks); iOS staged settings
+search, already represented by the earlier
+settings-search readout. The readout sits
+in Settings in both renderers, five states,
+cyclable for review. Verification lens
+applied (skill: hud-system — the HUD lives
+in its own screen-space layer above the
+world, anchors independent of the camera;
+its Godot machinery set aside). The HUD
+lives in screen space; the camera never
+moves it.
+
+- **A HUD Touch Lands Where It Looks** A touch on a worn HUD is mapped through the HUD's anchor and the viewport aspect before it is tested, so the button under the finger is the button that fires on phone, tablet, foldable and desktop; letterbox and pillarbox offsets are accounted for, and resizing or folding keeps the HUD seated by its anchor instead of drifting with the scene camera.
+
+- **Freeze Frame Holds The Scene, Not The Viewer** Freeze Frame stills the 3D scene for framing while HUDs, chat and controls stay live and reachable; the frozen state is named on screen so it never reads as a hang, and leaving it resumes from the same camera and seat with no jump.
+
+- **Transcript Search Finds Without Rewriting** Searching a chat transcript counts and highlights matches in place, next and previous step through them with wrap named, and a no-match result says so plainly; the transcript itself, your scroll position and your focus are never rewritten by looking.
+
+- **Presets And Tiers Say What They Change** A water preset previews by name before it applies and changes only the water it names, with a way back; an AppSearch tier states what it can and cannot reach before you rely on it, so a limited tier never silently pretends to have searched everything.
+
+- **HUD Anchor / Freeze / Search · Defects Named** A HUD touch offset by aspect or letterboxing, a HUD drifting with the camera on resize, a frozen scene that also freezes chat or reads as a hang, a camera jump on resume, transcript search rewriting or losing your place, a preset changing unnamed settings, and a search tier silently claiming full coverage are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells map HUD touches
+through anchor and aspect with letterbox
+offsets accounted for on every form factor,
+Freeze Frame stills only the scene with the
+state named and resume jump-free, transcript
+search counts/highlights in place without
+rewriting or losing scroll/focus, presets
+preview and change only what they name, and
+search tiers state their reach; re-queue
+drift. Status at D962: Linux origin for the
+anchor policy, Android/macOS/iOS staged or
+spec-only for the rest — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
