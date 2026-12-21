@@ -2155,6 +2155,22 @@ export default function Settings() {
             "Charging before validation, trusting the .anim extension instead of the contents, a generic failure with no named cause, losing the pose or file on failure, uploading despite a failed check, and charging again on retry are defects."],
         };
 
+
+  // D957 (mirror 751): external-link-launch readout — same copy as vanilla.
+  const externalLinkLaunchMode = (state.externalLinkLaunch || {}).mode || "allow";
+        const EXTERNALLINKLAUNCH_COPY = {
+          allow: ["ONLY KNOWN SCHEMES LEAVE THE VIEWER",
+            "An external link opens outside the viewer only when its scheme is on the allowlist; anything else is refused in place with the scheme named, never handed to the operating system to guess at."],
+          confirm: ["THE DESTINATION IS SHOWN BEFORE YOU GO",
+            "Before leaving, the prompt names the full destination so the decision is about where you are actually going; cancelling is always offered, nothing is pre-selected, and Escape or backing out opens nothing."],
+          consume: ["A FAILED OPEN KEEPS THE REQUEST",
+            "The pending link is consumed only when the external open succeeds; if the browser cannot be reached the request stays put with the failure named, so retrying does not mean hunting the link down again."],
+          dedupe: ["ONE LINK, ONE PROMPT, EVERY WINDOW",
+            "The same external link arriving in several windows raises one prompt and opens once; answering it settles every copy, so no second window re-asks or double-opens behind the first."],
+          defects: ["EXTERNAL LINK LAUNCH \u00b7 DEFECTS NAMED",
+            "Opening a non-allowlisted scheme, hiding the destination behind link text, pre-selecting the open action, consuming the request on a failed open, and prompting or opening once per window are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -8254,6 +8270,62 @@ export default function Settings() {
               data-poser-anim-upload-cycle="true"
               aria-label="Show next poser animation upload state"
               onClick={state.cyclePoserAnimUpload}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              EXTERNAL LINK LAUNCH
+            </div>
+          </div>
+          {/* D957: external-link-launch readout, cyclable states. */}
+          <div
+            data-external-link-launch={externalLinkLaunchMode}
+            role="region"
+            aria-label={"External link launch states: " + EXTERNALLINKLAUNCH_COPY[externalLinkLaunchMode][0] + ". " + EXTERNALLINKLAUNCH_COPY[externalLinkLaunchMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EXTERNALLINKLAUNCH_COPY[externalLinkLaunchMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EXTERNALLINKLAUNCH_COPY[externalLinkLaunchMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Leaving the viewer is a decision, never a side effect.
+            </div>
+            <button
+              data-external-link-launch-cycle="true"
+              aria-label="Show next external link launch state"
+              onClick={state.cycleExternalLinkLaunch}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

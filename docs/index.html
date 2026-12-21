@@ -3047,6 +3047,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-poser-anim-upload-cycle="true" onClick="{{ c.poserAnimUpload.cycle }}" onKeyDown="{{ c.poserAnimUpload.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next poser animation upload state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D957: external-link-launch readout (mirror 751) -->
+                  <sc-if value="{{ c.externalLinkLaunch }}" hint-placeholder-val="{{ false }}">
+                    <div data-external-link-launch="{{ c.externalLinkLaunch.mode }}" role="region" aria-label="{{ c.externalLinkLaunch.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.externalLinkLaunch.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.externalLinkLaunch.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.externalLinkLaunch.note }}</div>
+                      <div data-external-link-launch-cycle="true" onClick="{{ c.externalLinkLaunch.cycle }}" onKeyDown="{{ c.externalLinkLaunch.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next external link launch state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7006,6 +7015,9 @@ class Component extends DCLogic {
     // D955: poser-anim-upload sample (mirror 750).
     // Modes: validate / cost / reject / preserve / defects.
     poserAnimUpload: { mode: "validate" },
+    // D957: external-link-launch sample (mirror 751).
+    // Modes: allow / confirm / consume / dedupe / defects.
+    externalLinkLaunch: { mode: "allow" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10450,6 +10462,7 @@ class Component extends DCLogic {
         { icon: "highlighter", title: "Keyword highlight", right: "marked in line, badged unseen", body: "A keyword match in local chat is marked in the line itself and badged while unseen; seeing it clears the count, never the mark.", keywordHighlight: true },
         { icon: "eye-off", title: "Nearby name identity", right: "self by id, no fallback link", body: "Under @shownames, your own echo and objects stay named by identity, blank names fall back first, and hidden residents get no link or mention candidates.", nearbyNameIdentity: true },
         { icon: "upload", title: "Poser animation upload", right: "validate before paying", body: "A poser .anim is checked locally before any upload charge, a rejection names what failed, and your pose survives a failed upload.", poserAnimUpload: true },
+        { icon: "external-link", title: "External link launch", right: "allowlist, shown, once", body: "Only allowlisted schemes leave the viewer, the destination is shown before you go, a failed open keeps the request, and one link prompts once across windows.", externalLinkLaunch: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -14175,6 +14188,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Validation is free; only a checked file can cost anything.",
           aria: "Poser animation upload states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D957 (mirror 751): external-link-launch wiring.
+      externalLinkLaunch: !c.externalLinkLaunch ? null : (() => {
+        const mode = (s.externalLinkLaunch || {}).mode || "allow";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ externalLinkLaunch: { mode:
+          mode === "allow" ? "confirm" : mode === "confirm" ? "consume"
+          : mode === "consume" ? "dedupe" : mode === "dedupe" ? "defects" : "allow" } });
+        const COPY = {
+          allow: ["ONLY KNOWN SCHEMES LEAVE THE VIEWER",
+            "An external link opens outside the viewer only when its scheme is on the allowlist; anything else is refused in place with the scheme named, never handed to the operating system to guess at."],
+          confirm: ["THE DESTINATION IS SHOWN BEFORE YOU GO",
+            "Before leaving, the prompt names the full destination so the decision is about where you are actually going; cancelling is always offered, nothing is pre-selected, and Escape or backing out opens nothing."],
+          consume: ["A FAILED OPEN KEEPS THE REQUEST",
+            "The pending link is consumed only when the external open succeeds; if the browser cannot be reached the request stays put with the failure named, so retrying does not mean hunting the link down again."],
+          dedupe: ["ONE LINK, ONE PROMPT, EVERY WINDOW",
+            "The same external link arriving in several windows raises one prompt and opens once; answering it settles every copy, so no second window re-asks or double-opens behind the first."],
+          defects: ["EXTERNAL LINK LAUNCH \u00b7 DEFECTS NAMED",
+            "Opening a non-allowlisted scheme, hiding the destination behind link text, pre-selecting the open action, consuming the request on a failed open, and prompting or opening once per window are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Leaving the viewer is a decision, never a side effect.",
+          aria: "External link launch states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

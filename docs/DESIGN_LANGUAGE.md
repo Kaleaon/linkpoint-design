@@ -15886,3 +15886,50 @@ staged gated — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.172 External link launch (D957)
+
+Source: mirror cycle 751 — the external
+URL launch allowlist contract (pc
+ExternalUrlPolicy origin, mac staged
+MacExternalUrlLaunch751, 41 checks,
+consume-only-on-success, multi-window
+dedupe; the same cycle's alert cue is
+already C.166 and region health is
+already recorded). The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+forgiveness-confirmation-and-prevention
+— match confirmation friction to
+stakes, show the summary, keep a real
+cancel path, never pre-select the
+consequential action; its
+type-to-confirm and re-authentication
+tiers set aside as too heavy for
+opening a link). Leaving the viewer is
+a decision, never a side effect.
+
+- **Only Known Schemes Leave The Viewer** An external link opens outside the viewer only when its scheme is on the allowlist; anything else is refused in place with the scheme named, never handed to the operating system to guess at.
+
+- **The Destination Is Shown Before You Go** Before leaving, the prompt names the full destination so the decision is about where you are actually going; cancelling is always offered, nothing is pre-selected, and Escape or backing out opens nothing.
+
+- **A Failed Open Keeps The Request** The pending link is consumed only when the external open succeeds; if the browser cannot be reached the request stays put with the failure named, so retrying does not mean hunting the link down again.
+
+- **One Link, One Prompt, Every Window** The same external link arriving in several windows raises one prompt and opens once; answering it settles every copy, so no second window re-asks or double-opens behind the first.
+
+- **External Link Launch — Defects Named** Opening a non-allowlisted scheme, hiding the destination behind link text, pre-selecting the open action, consuming the request on a failed open, and prompting or opening once per window are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells open only
+allowlisted schemes, show the full
+destination with a real cancel and no
+pre-selected open, consume the request
+only on a successful open, and dedupe
+one link to one prompt across windows;
+re-queue drift. Status at D957: pc
+origin, mac staged gated — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

@@ -1490,6 +1490,14 @@ export function useAppState() {
       f.mode === "validate" ? "cost" : f.mode === "cost" ? "reject"
       : f.mode === "reject" ? "preserve" : f.mode === "preserve" ? "defects" : "validate" }));
   }, []);
+  // D957: external-link-launch sample (mirror 751).
+  // allow / confirm / consume / dedupe / defects.
+  const [externalLinkLaunch, setExternalLinkLaunch] = useState({ mode: "allow" });
+  const cycleExternalLinkLaunch = useCallback(() => {
+    setExternalLinkLaunch((f) => ({ mode:
+      f.mode === "allow" ? "confirm" : f.mode === "confirm" ? "consume"
+      : f.mode === "consume" ? "dedupe" : f.mode === "dedupe" ? "defects" : "allow" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5628,6 +5636,7 @@ export function useAppState() {
       keywordHighlight,
       nearbyNameIdentity,
       poserAnimUpload,
+      externalLinkLaunch,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6042,6 +6051,7 @@ export function useAppState() {
       cycleKeywordHighlight,
       cycleNearbyNameIdentity,
       cyclePoserAnimUpload,
+      cycleExternalLinkLaunch,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
