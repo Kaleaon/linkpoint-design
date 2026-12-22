@@ -1747,6 +1747,14 @@ export function useAppState() {
       f.mode === "evict" ? "gates" : f.mode === "gates" ? "herd"
       : f.mode === "herd" ? "staged" : f.mode === "staged" ? "defects" : "evict" }));
   }, []);
+  // D1023: appearance sync superseding sample (mirror 787).
+  // supersede / epoch / empty / staged / defects.
+  const [appearanceSync, setAppearanceSync] = useState({ mode: "supersede" });
+  const cycleAppearanceSync = useCallback(() => {
+    setAppearanceSync((f) => ({ mode:
+      f.mode === "supersede" ? "epoch" : f.mode === "epoch" ? "empty"
+      : f.mode === "empty" ? "staged" : f.mode === "staged" ? "defects" : "supersede" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5917,6 +5925,7 @@ export function useAppState() {
       inventoryCallback,
       versionClipboard,
       capabilityEviction,
+      appearanceSync,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6363,6 +6372,7 @@ export function useAppState() {
       cycleInventoryCallback,
       cycleVersionClipboard,
       cycleCapabilityEviction,
+      cycleAppearanceSync,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

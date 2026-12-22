@@ -17502,3 +17502,55 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+
+### C.204 Appearance sync superseding (D1023)
+
+Source: mirror cycle 787 —
+Android immediate appearance
+sync superseding the in-flight
+mutation schedule via
+syncEpoch (95c03b42); Linux
+landed the mirror, macOS
+staged it, Windows was
+spec-only, and iOS was queued
+with no scheduler yet, though
+its MeshLod transient-
+capability eviction landed
+(54d5b3e8). The readout sits
+in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: stale-detector —
+classify by freshness, stale
+work is dropped rather than
+kept; its Yuque knowledge-base
+machinery set aside).
+
+- **An Immediate Sync Supersedes The Scheduled One** When appearance changes now, the immediate sync replaces the in-flight mutation schedule instead of queueing behind it, so the newest look is the one that goes out — once.
+
+- **The Epoch Decides What Is Stale** Every appearance sync carries its syncEpoch; work scheduled under an older epoch is stale on arrival and dropped, never applied over a newer look.
+
+- **No Duplicate Empty Sync Is Shown** The superseded schedule leaves nothing behind to announce: no second empty sync, no flicker of the old look, and no progress shown for work that will not run.
+
+- **Landed, Staged And Queued Stay Labelled** Android landed immediate-sync superseding and Linux mirrored it; macOS staged it, Windows was spec-only, and iOS was queued with no scheduler yet, though its MeshLod transient-capability eviction landed — named that way, never presented as shipped.
+
+- **Appearance Sync Superseding · Defects Named** A duplicate empty sync shown after superseding, a stale-epoch schedule applied over a newer look, the old appearance flickering back, and staged or queued work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells supersede an in-flight
+appearance schedule on an
+immediate sync by syncEpoch,
+show no duplicate empty sync,
+and never present staged or
+queued work as shipped;
+re-queue drift.
+Status at D1023: Android and
+Linux landed, macOS staged,
+iOS queued — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.

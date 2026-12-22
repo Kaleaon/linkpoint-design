@@ -2638,6 +2638,21 @@ export default function Settings() {
             "A permanent cached no, software GLES attempting gated mipmap or GGX work, an eviction that triggers a re-fetch storm, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1023 (mirror 787): appearance sync superseding — same copy as vanilla.
+  const appearanceSyncMode = (state.appearanceSync || {}).mode || "supersede";
+        const APPEARANCESYNC_COPY = {
+          supersede: ["AN IMMEDIATE SYNC SUPERSEDES THE SCHEDULED ONE",
+            "When appearance changes now, the immediate sync replaces the in-flight mutation schedule instead of queueing behind it, so the newest look is the one that goes out — once."],
+          epoch: ["THE EPOCH DECIDES WHAT IS STALE",
+            "Every appearance sync carries its syncEpoch; work scheduled under an older epoch is stale on arrival and dropped, never applied over a newer look."],
+          empty: ["NO DUPLICATE EMPTY SYNC IS SHOWN",
+            "The superseded schedule leaves nothing behind to announce: no second empty sync, no flicker of the old look, and no progress shown for work that will not run."],
+          staged: ["LANDED, STAGED AND QUEUED STAY LABELLED",
+            "Android landed immediate-sync superseding and Linux mirrored it; macOS staged it, Windows was spec-only, and iOS was queued with no scheduler yet, though its MeshLod transient-capability eviction landed — named that way, never presented as shipped."],
+          defects: ["APPEARANCE SYNC SUPERSEDING · DEFECTS NAMED",
+            "A duplicate empty sync shown after superseding, a stale-epoch schedule applied over a newer look, the old appearance flickering back, and staged or queued work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10413,6 +10428,38 @@ export default function Settings() {
               data-capability-eviction-cycle="true"
               aria-label="Show next capability eviction and software rendering gate state"
               onClick={state.cycleCapabilityEviction}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{ padding: pad, background: V.surf, border: bleed ? "none" : "1px solid " + V.outv, borderRadius: bleed ? 0 : V.rp, display: "flex", flexDirection: "column", gap: "12px" }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              APPEARANCE SYNC SUPERSEDING
+            </div>
+          </div>
+          {/* D1023: appearance sync superseding readout, cyclable states. */}
+          <div
+            data-appearance-sync={appearanceSyncMode}
+            role="region"
+            aria-label={"Appearance sync superseding states: " + APPEARANCESYNC_COPY[appearanceSyncMode][0] + ". " + APPEARANCESYNC_COPY[appearanceSyncMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {APPEARANCESYNC_COPY[appearanceSyncMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {APPEARANCESYNC_COPY[appearanceSyncMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The newest appearance syncs once; the schedule it replaced stays silent.
+            </div>
+            <button
+              data-appearance-sync-cycle="true"
+              aria-label="Show next appearance sync superseding state"
+              onClick={state.cycleAppearanceSync}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
