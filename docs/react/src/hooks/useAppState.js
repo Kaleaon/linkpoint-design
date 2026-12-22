@@ -1755,6 +1755,14 @@ export function useAppState() {
       f.mode === "supersede" ? "epoch" : f.mode === "epoch" ? "empty"
       : f.mode === "empty" ? "staged" : f.mode === "staged" ? "defects" : "supersede" }));
   }, []);
+  // D1025: EEP slider & local-region clipboard labels sample (mirror 788).
+  // slider / clipboard / invite / staged / defects.
+  const [eepClipboard, setEepClipboard] = useState({ mode: "slider" });
+  const cycleEepClipboard = useCallback(() => {
+    setEepClipboard((f) => ({ mode:
+      f.mode === "slider" ? "clipboard" : f.mode === "clipboard" ? "invite"
+      : f.mode === "invite" ? "staged" : f.mode === "staged" ? "defects" : "slider" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5926,6 +5934,7 @@ export function useAppState() {
       versionClipboard,
       capabilityEviction,
       appearanceSync,
+      eepClipboard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6373,6 +6382,7 @@ export function useAppState() {
       cycleVersionClipboard,
       cycleCapabilityEviction,
       cycleAppearanceSync,
+      cycleEepClipboard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

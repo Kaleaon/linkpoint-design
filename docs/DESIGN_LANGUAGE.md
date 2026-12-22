@@ -17554,3 +17554,56 @@ iOS queued — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.205 EEP slider & local-region clipboard labels (D1025)
+
+Source: mirror cycle 788 —
+Android EEP slider +
+local-region clipboard
+localisation, 34 keys across
+eleven locales (5cea9ecc);
+Linux landed the mirror
+(d774945a), iOS and macOS
+staged it, Windows was
+spec-only, and Apple's
+classified-detail identity
+was specced for Windows.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: intl — never hardcode
+user-facing text, locale
+comes from state, never
+concatenate fragments; its
+Astro/CMS machinery set
+aside).
+
+- **EEP Slider Labels Speak The User's Language** The EEP slider's labels are localised as whole strings in eleven locales — thirty-four keys in all — so the control reads in the user's language, never hardcoded English stitched around a value.
+
+- **Local-Region Clipboard Names What It Copies** Copying from the local region confirms what kind of thing was copied, in the same localised wording, so the confirmation is clear without showing the copied content itself.
+
+- **A Sensitive Invite Is Never Echoed Back** When the copied item is a sensitive invite, the notice names only that an invite was copied — the invite itself is never echoed into the confirmation, a log, or a label.
+
+- **Landed, Staged And Spec Stay Labelled** Android landed the EEP slider and local-region clipboard localisation and Linux mirrored it; iOS and macOS staged it, Windows was spec-only, and Apple's classified-detail identity was specced for Windows — named that way, never presented as shipped.
+
+- **EEP & Clipboard Labels · Defects Named** An English-only slider label, a raw localisation key, fragments concatenated in English word order, a sensitive invite echoed back, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells localise EEP slider and
+local-region clipboard labels
+as whole strings in eleven
+locales, never echo a
+sensitive invite, and never
+present staged or spec-only
+work as shipped; re-queue
+drift.
+Status at D1025: Android and
+Linux landed, iOS and macOS
+staged, Windows spec-only —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

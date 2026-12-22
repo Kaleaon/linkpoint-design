@@ -2653,6 +2653,21 @@ export default function Settings() {
             "A duplicate empty sync shown after superseding, a stale-epoch schedule applied over a newer look, the old appearance flickering back, and staged or queued work described as shipped are defects."],
         };
 
+  // D1025 (mirror 788): EEP slider & local-region clipboard labels — same copy as vanilla.
+  const eepClipboardMode = (state.eepClipboard || {}).mode || "slider";
+        const EEPCLIPBOARD_COPY = {
+          slider: ["EEP SLIDER LABELS SPEAK THE USER'S LANGUAGE",
+            "The EEP slider's labels are localised as whole strings in eleven locales — thirty-four keys in all — so the control reads in the user's language, never hardcoded English stitched around a value."],
+          clipboard: ["LOCAL-REGION CLIPBOARD NAMES WHAT IT COPIES",
+            "Copying from the local region confirms what kind of thing was copied, in the same localised wording, so the confirmation is clear without showing the copied content itself."],
+          invite: ["A SENSITIVE INVITE IS NEVER ECHOED BACK",
+            "When the copied item is a sensitive invite, the notice names only that an invite was copied — the invite itself is never echoed into the confirmation, a log, or a label."],
+          staged: ["LANDED, STAGED AND SPEC STAY LABELLED",
+            "Android landed the EEP slider and local-region clipboard localisation and Linux mirrored it; iOS and macOS staged it, Windows was spec-only, and Apple's classified-detail identity was specced for Windows — named that way, never presented as shipped."],
+          defects: ["EEP & CLIPBOARD LABELS · DEFECTS NAMED",
+            "An English-only slider label, a raw localisation key, fragments concatenated in English word order, a sensitive invite echoed back, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10460,6 +10475,38 @@ export default function Settings() {
               data-appearance-sync-cycle="true"
               aria-label="Show next appearance sync superseding state"
               onClick={state.cycleAppearanceSync}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{ padding: pad, background: V.surf, border: bleed ? "none" : "1px solid " + V.outv, borderRadius: bleed ? 0 : V.rp, display: "flex", flexDirection: "column", gap: "12px" }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              EEP & CLIPBOARD LABELS
+            </div>
+          </div>
+          {/* D1025: EEP slider & local-region clipboard labels readout, cyclable states. */}
+          <div
+            data-eep-clipboard={eepClipboardMode}
+            role="region"
+            aria-label={"EEP slider and local-region clipboard label states: " + EEPCLIPBOARD_COPY[eepClipboardMode][0] + ". " + EEPCLIPBOARD_COPY[eepClipboardMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EEPCLIPBOARD_COPY[eepClipboardMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EEPCLIPBOARD_COPY[eepClipboardMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Labels read in your language; a sensitive invite stays unshown.
+            </div>
+            <button
+              data-eep-clipboard-cycle="true"
+              aria-label="Show next EEP slider and local-region clipboard label state"
+              onClick={state.cycleEepClipboard}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
