@@ -17210,3 +17210,66 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.199 Cap parity, PiP & modal race (D1013)
+
+Source: mirror cycle 781 —
+Linux 09152159 landed the
+software-GL cap at 480,
+superseding its older 720
+(D-C781-1..4, ctest 328/328);
+iOS d193a3d4 wired the c777
+picture-in-picture placement
+(cap480 not applicable on
+Metal); macOS staged
+MacPipGroundSitCap781
+(PiP / ground-sit / cap480,
+27/27 replica) behind the
+G-685-mac-1 gate, zero push;
+Windows specced the s1574
+modal preemption / persist
+race (T3473-T3482) under its
+flag; Android was spec-only.
+This closes D1011's owed 480
+follow-up on Linux. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: gluestack-accessibility
+— status announced in words,
+never colour alone; labelled
+region and status role,
+keyboard-operable control,
+44px-plus target; its
+gluestack component machinery
+set aside).
+
+- **The Cap Agrees Everywhere It Is Named** Linux now caps the software-GL surface at 480 too, superseding its older 720, so every shell that names the limit names the same 480; a softer image is explained once, the same way, on each platform.
+
+- **Picture-In-Picture Lands Where It Was Placed** The iOS picture-in-picture placement is wired, so the small window opens in its placed seat instead of a default corner; where it sits is part of the design, not an accident of launch order.
+
+- **A Newer Modal Wins, And Stays Won** When a modal preempts another, the newer one owns the screen and the persisted state follows it; the preempted modal does not come back on relaunch as if it had never been replaced.
+
+- **Staged Is Not Shipped, And Says So** The macOS picture-in-picture, ground-sit and cap work is staged behind its gate, not landed; Settings and release notes must not claim it live until the gate clears and it actually ships.
+
+- **Cap Parity, PiP & Modal Race · Defects Named** A shell still naming 720 after the move to 480, picture-in-picture opening in a default seat instead of its placed one, a preempted modal resurrecting from persisted state, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name 480 (Linux
+included, no 720 survivor),
+open picture-in-picture in its
+placed seat, keep a preempted
+modal replaced across
+relaunch, and never describe
+staged macOS work as shipped;
+re-queue drift. Status at
+D1013: Linux and iOS landed,
+macOS staged, Windows and
+Android spec-only — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

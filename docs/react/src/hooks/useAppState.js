@@ -1707,6 +1707,14 @@ export function useAppState() {
       f.mode === "cap" ? "gridcache" : f.mode === "gridcache" ? "voiceleave"
       : f.mode === "voiceleave" ? "pacing" : f.mode === "pacing" ? "defects" : "cap" }));
   }, []);
+  // D1013: cap parity, PiP & modal race sample (mirror 781).
+  // parity / pip / modal / staged / defects.
+  const [capPipModal, setCapPipModal] = useState({ mode: "parity" });
+  const cycleCapPipModal = useCallback(() => {
+    setCapPipModal((f) => ({ mode:
+      f.mode === "parity" ? "pip" : f.mode === "pip" ? "modal"
+      : f.mode === "modal" ? "staged" : f.mode === "staged" ? "defects" : "parity" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5872,6 +5880,7 @@ export function useAppState() {
       effectiveGraphics,
       pendingApply,
       capLeaveGuard,
+      capPipModal,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6313,6 +6322,7 @@ export function useAppState() {
       cycleEffectiveGraphics,
       cyclePendingApply,
       cycleCapLeaveGuard,
+      cycleCapPipModal,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

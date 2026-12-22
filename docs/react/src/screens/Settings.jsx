@@ -2563,6 +2563,21 @@ export default function Settings() {
             "A stale 720 cap label after the move to 480, a custom grid reported deleted while its cache job still runs, a late voice-leave completion closing a newer call, and unnamed software-GL pacing are defects."],
         };
 
+  // D1013 (mirror 781): cap parity, PiP & modal race — same copy as vanilla.
+  const capPipModalMode = (state.capPipModal || {}).mode || "parity";
+        const CAPPIPMODAL_COPY = {
+          parity: ["THE CAP AGREES EVERYWHERE IT IS NAMED",
+            "Linux now caps the software-GL surface at 480 too, superseding its older 720, so every shell that names the limit names the same 480; a softer image is explained once, the same way, on each platform."],
+          pip: ["PICTURE-IN-PICTURE LANDS WHERE IT WAS PLACED",
+            "The iOS picture-in-picture placement is wired, so the small window opens in its placed seat instead of a default corner; where it sits is part of the design, not an accident of launch order."],
+          modal: ["A NEWER MODAL WINS, AND STAYS WON",
+            "When a modal preempts another, the newer one owns the screen and the persisted state follows it; the preempted modal does not come back on relaunch as if it had never been replaced."],
+          staged: ["STAGED IS NOT SHIPPED, AND SAYS SO",
+            "The macOS picture-in-picture, ground-sit and cap work is staged behind its gate, not landed; Settings and release notes must not claim it live until the gate clears and it actually ships."],
+          defects: ["CAP PARITY, PiP & MODAL RACE \u00b7 DEFECTS NAMED",
+            "A shell still naming 720 after the move to 480, picture-in-picture opening in a default seat instead of its placed one, a preempted modal resurrecting from persisted state, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10065,6 +10080,62 @@ export default function Settings() {
               data-cap-leave-guard-cycle="true"
               aria-label="Show next cap, cache and leave guard state"
               onClick={state.cycleCapLeaveGuard}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CAP PARITY, PiP & MODAL RACE
+            </div>
+          </div>
+          {/* D1013: cap parity, PiP & modal race readout, cyclable states. */}
+          <div
+            data-cap-pip-modal={capPipModalMode}
+            role="region"
+            aria-label={"Cap parity, picture-in-picture and modal race states: " + CAPPIPMODAL_COPY[capPipModalMode][0] + ". " + CAPPIPMODAL_COPY[capPipModalMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CAPPIPMODAL_COPY[capPipModalMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CAPPIPMODAL_COPY[capPipModalMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One named limit, a placed small window, and the newest modal owns both screen and saved state.
+            </div>
+            <button
+              data-cap-pip-modal-cycle="true"
+              aria-label="Show next cap parity, picture-in-picture and modal race state"
+              onClick={state.cycleCapPipModal}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

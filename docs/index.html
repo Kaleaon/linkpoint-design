@@ -3290,6 +3290,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-cap-leave-guard-cycle="true" onClick="{{ c.capLeaveGuard.cycle }}" onKeyDown="{{ c.capLeaveGuard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cap, cache and leave guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1013: cap parity, PiP & modal race readout (mirror 781) -->
+                  <sc-if value="{{ c.capPipModal }}" hint-placeholder-val="{{ false }}">
+                    <div data-cap-pip-modal="{{ c.capPipModal.mode }}" role="region" aria-label="{{ c.capPipModal.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.capPipModal.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capPipModal.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capPipModal.note }}</div>
+                      <div data-cap-pip-modal-cycle="true" onClick="{{ c.capPipModal.cycle }}" onKeyDown="{{ c.capPipModal.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cap parity, picture-in-picture and modal race state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7330,6 +7339,9 @@ class Component extends DCLogic {
     // D1011: cap, cache & leave guards sample (mirror 779-780).
     // Modes: cap / gridcache / voiceleave / pacing / defects.
     capLeaveGuard: { mode: "cap" },
+    // D1013: cap parity, PiP & modal race sample (mirror 781).
+    // Modes: parity / pip / modal / staged / defects.
+    capPipModal: { mode: "parity" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10801,6 +10813,7 @@ class Component extends DCLogic {
         { icon: "gauge", title: "Effective graphics & radar elevation", right: "gated, and says so", body: "Anisotropy and HDR show their gated effective value on software GLES; radar elevation reads in words, a missing resident keeps a name, and skinning fallbacks are named.", effectiveGraphics: true },
         { icon: "clock", title: "Pending applies & embedded names", right: "pending, in place", body: "The software-GL surface cap is named, notecard embedded names survive CRLF, an EEP apply shows its pending state with the trigger held, and a group notice sends once.", pendingApply: true },
         { icon: "shield", title: "Cap, cache & leave guards", right: "480, and says so", body: "The software-GL cap moved from 720 to 480 and is named as 480; deleting a custom grid waits for its cache job, and only the current call can finish leaving voice.", capLeaveGuard: true },
+        { icon: "layers", title: "Cap parity, PiP & modal race", right: "480 everywhere named", body: "Linux caps software GL at 480 like the other shells, iOS picture-in-picture opens in its placed seat, and a preempted modal stays replaced.", capPipModal: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15177,6 +15190,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Current limits are named in place; deletion and leaving finish only for the thing that started them.",
           aria: "Cap, cache and leave guard states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1013 (mirror 781): cap parity, PiP & modal race wiring.
+      capPipModal: !c.capPipModal ? null : (() => {
+        const mode = (s.capPipModal || {}).mode || "parity";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ capPipModal: { mode:
+          mode === "parity" ? "pip" : mode === "pip" ? "modal"
+          : mode === "modal" ? "staged" : mode === "staged" ? "defects" : "parity" } });
+        const COPY = {
+          parity: ["THE CAP AGREES EVERYWHERE IT IS NAMED",
+            "Linux now caps the software-GL surface at 480 too, superseding its older 720, so every shell that names the limit names the same 480; a softer image is explained once, the same way, on each platform."],
+          pip: ["PICTURE-IN-PICTURE LANDS WHERE IT WAS PLACED",
+            "The iOS picture-in-picture placement is wired, so the small window opens in its placed seat instead of a default corner; where it sits is part of the design, not an accident of launch order."],
+          modal: ["A NEWER MODAL WINS, AND STAYS WON",
+            "When a modal preempts another, the newer one owns the screen and the persisted state follows it; the preempted modal does not come back on relaunch as if it had never been replaced."],
+          staged: ["STAGED IS NOT SHIPPED, AND SAYS SO",
+            "The macOS picture-in-picture, ground-sit and cap work is staged behind its gate, not landed; Settings and release notes must not claim it live until the gate clears and it actually ships."],
+          defects: ["CAP PARITY, PiP & MODAL RACE \u00b7 DEFECTS NAMED",
+            "A shell still naming 720 after the move to 480, picture-in-picture opening in a default seat instead of its placed one, a preempted modal resurrecting from persisted state, and staged work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One named limit, a placed small window, and the newest modal owns both screen and saved state.",
+          aria: "Cap parity, picture-in-picture and modal race states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
