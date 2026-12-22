@@ -2803,6 +2803,21 @@ export default function Settings() {
             "History leaking across threads, an uncapped recall or suggestion list, focus stolen by an empty list, a translated or rewritten inserted name, hardcoded-English labels, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1045 (mirror 798): BiDi isolates + recorder words — same copy as vanilla.
+  const bidiRecorderMode = (state.bidiRecorder || {}).mode || "isolates";
+        const BIDIRECORDER_COPY = {
+          isolates: ["NAMES KEEP THEIR OWN DIRECTION",
+            "A name, number or link dropped into Arabic or other right-to-left text is wrapped in a BiDi isolate, so its punctuation and digits stay attached to it instead of jumping to the wrong end of the line."],
+          direction: ["THE LINE FOLLOWS ITS LANGUAGE",
+            "Right-to-left text aligns and reads right-to-left, while controls that mean forward and back keep their meaning — mirroring the words never swaps what a button does."],
+          recorder: ["RECORDER ERRORS SPEAK PLAINLY",
+            "Thirteen recorder-error notices read in the user's language across eleven locales from one source, naming what failed in plain words instead of surfacing a raw code or hardcoded English."],
+          queued: ["QUEUED IS NOT SHIPPED",
+            "Composer history landed on Linux and is staged on iOS with a Windows spec; creation-date, planar-UV HUD and parcel-video wording stay queued contracts, named as queued until a shell actually carries them."],
+          defects: ["BIDI + RECORDER · DEFECTS NAMED",
+            "An unisolated name reordering its neighbours, an isolate wrapped twice, direction mirroring that swaps forward and back, hardcoded-English recorder errors, and staged or queued work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10948,6 +10963,40 @@ export default function Settings() {
               data-composer-assist-cycle="true"
               aria-label="Show next composer assist state"
               onClick={state.cycleComposerAssist}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BIDI ISOLATES + RECORDER WORDS
+            </div>
+          {/* D1045: BiDi isolates + recorder words readout, cyclable states. */}
+          <div
+            data-bidi-recorder={bidiRecorderMode}
+            role="region"
+            aria-label={"BiDi isolate and recorder states: " + BIDIRECORDER_COPY[bidiRecorderMode][0] + ". " + BIDIRECORDER_COPY[bidiRecorderMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BIDIRECORDER_COPY[bidiRecorderMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BIDIRECORDER_COPY[bidiRecorderMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Direction is presentation, never identity: the name stays itself, whichever way the line runs.
+            </div>
+            <button
+              data-bidi-recorder-cycle="true"
+              aria-label="Show next BiDi and recorder state"
+              onClick={state.cycleBidiRecorder}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

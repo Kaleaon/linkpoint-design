@@ -3434,6 +3434,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-composer-assist-cycle="true" onClick="{{ c.composerAssist.cycle }}" onKeyDown="{{ c.composerAssist.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next composer assist state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1045: BiDi isolates + recorder words readout (mirror 798) -->
+                  <sc-if value="{{ c.bidiRecorder }}" hint-placeholder-val="{{ false }}">
+                    <div data-bidi-recorder="{{ c.bidiRecorder.mode }}" role="region" aria-label="{{ c.bidiRecorder.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.bidiRecorder.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bidiRecorder.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.bidiRecorder.note }}</div>
+                      <div data-bidi-recorder-cycle="true" onClick="{{ c.bidiRecorder.cycle }}" onKeyDown="{{ c.bidiRecorder.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next BiDi and recorder state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7522,6 +7531,9 @@ class Component extends DCLogic {
     // D1043: composer assist sample (mirror 797).
     // Modes: history / mention / locales / privacy / defects.
     composerAssist: { mode: "history" },
+    // D1045: BiDi isolates + recorder words sample (mirror 798).
+    // Modes: isolates / direction / recorder / queued / defects.
+    bidiRecorder: { mode: "isolates" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11009,6 +11021,7 @@ class Component extends DCLogic {
         { icon: "copy", title: "Outfit copy rollback", right: "FT_OUTFIT 47, purge then remove", body: "A failed outfit copy cleans up after itself; partial success keeps what landed.", outfitCopy: true },
         { icon: "radio", title: "Parcel stream trust", right: "public plays, grid encrypted", body: "Parcel streams keep playing from public hosts while grid and private addresses stay encrypted, and loading avatars are never frozen as blobs.", parcelStream: true },
         { icon: "history", title: "Composer assist", right: "50 per thread, 8 mentions", body: "History recall stays inside its thread and mention completion offers eight names at most, labelled in the user's language.", composerAssist: true },
+        { icon: "languages", title: "BiDi isolates + recorder words", right: "13 notices, eleven locales", body: "Names keep their own direction inside right-to-left text, and recorder errors read plainly in the user's language.", bidiRecorder: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15769,6 +15782,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Recall is memory with an address: this thread, this draft, nobody else's words.",
           aria: "Composer assist states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1045 (mirror 798): BiDi isolates + recorder words wiring.
+      bidiRecorder: !c.bidiRecorder ? null : (() => {
+        const mode = (s.bidiRecorder || {}).mode || "isolates";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ bidiRecorder: { mode:
+          mode === "isolates" ? "direction" : mode === "direction" ? "recorder"
+          : mode === "recorder" ? "queued" : mode === "queued" ? "defects" : "isolates" } });
+        const COPY = {
+          isolates: ["NAMES KEEP THEIR OWN DIRECTION",
+            "A name, number or link dropped into Arabic or other right-to-left text is wrapped in a BiDi isolate, so its punctuation and digits stay attached to it instead of jumping to the wrong end of the line."],
+          direction: ["THE LINE FOLLOWS ITS LANGUAGE",
+            "Right-to-left text aligns and reads right-to-left, while controls that mean forward and back keep their meaning — mirroring the words never swaps what a button does."],
+          recorder: ["RECORDER ERRORS SPEAK PLAINLY",
+            "Thirteen recorder-error notices read in the user's language across eleven locales from one source, naming what failed in plain words instead of surfacing a raw code or hardcoded English."],
+          queued: ["QUEUED IS NOT SHIPPED",
+            "Composer history landed on Linux and is staged on iOS with a Windows spec; creation-date, planar-UV HUD and parcel-video wording stay queued contracts, named as queued until a shell actually carries them."],
+          defects: ["BIDI + RECORDER · DEFECTS NAMED",
+            "An unisolated name reordering its neighbours, an isolate wrapped twice, direction mirroring that swaps forward and back, hardcoded-English recorder errors, and staged or queued work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Direction is presentation, never identity: the name stays itself, whichever way the line runs.",
+          aria: "BiDi isolate and recorder states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

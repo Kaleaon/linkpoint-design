@@ -18111,3 +18111,61 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.215 BiDi isolates + recorder words (D1045)
+
+Source: mirror cycle 798 —
+composer-assist mirrored
+(Linux landed, iOS staged
+history, Windows spec),
+macOS staged recorder-error
+i18n (13 keys × 11 locales),
+and Android's queued Arabic
+RTL/BiDi-isolate contract
+alongside creation-date,
+planar-UV HUD and
+parcel-video wording.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: internationalizing-
+websites — locale
+completeness, special-
+character validation and
+language/direction semantics;
+its Next.js routing and SEO
+machinery set aside).
+
+- **Names Keep Their Own Direction** A name, number or link dropped into Arabic or other right-to-left text is wrapped in a BiDi isolate, so its punctuation and digits stay attached to it instead of jumping to the wrong end of the line.
+
+- **The Line Follows Its Language** Right-to-left text aligns and reads right-to-left, while controls that mean forward and back keep their meaning — mirroring the words never swaps what a button does.
+
+- **Recorder Errors Speak Plainly** Thirteen recorder-error notices read in the user's language across eleven locales from one source, naming what failed in plain words instead of surfacing a raw code or hardcoded English.
+
+- **Queued Is Not Shipped** Composer history landed on Linux and is staged on iOS with a Windows spec; creation-date, planar-UV HUD and parcel-video wording stay queued contracts, named as queued until a shell actually carries them.
+
+- **BiDi + Recorder · Defects Named** An unisolated name reordering its neighbours, an isolate wrapped twice, direction mirroring that swaps forward and back, hardcoded-English recorder errors, and staged or queued work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells isolate embedded
+names, numbers and links
+exactly once inside
+right-to-left text, keep
+forward/back meaning under
+mirroring, and read all
+thirteen recorder-error
+notices in the user's
+language across eleven
+locales from one source;
+re-queue drift.
+Status at D1045: recorder
+wording was staged on macOS
+and the BiDi contract queued
+from Android that cycle
+— adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

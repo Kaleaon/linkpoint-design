@@ -1835,6 +1835,14 @@ export function useAppState() {
       f.mode === "history" ? "mention" : f.mode === "mention" ? "locales"
       : f.mode === "locales" ? "privacy" : f.mode === "privacy" ? "defects" : "history" }));
   }, []);
+  // D1045: BiDi isolates + recorder words sample (mirror 798).
+  // isolates / direction / recorder / queued / defects.
+  const [bidiRecorder, setBidiRecorder] = useState({ mode: "isolates" });
+  const cycleBidiRecorder = useCallback(() => {
+    setBidiRecorder((f) => ({ mode:
+      f.mode === "isolates" ? "direction" : f.mode === "direction" ? "recorder"
+      : f.mode === "recorder" ? "queued" : f.mode === "queued" ? "defects" : "isolates" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6016,6 +6024,7 @@ export function useAppState() {
       outfitCopy,
       parcelStream,
       composerAssist,
+      bidiRecorder,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6473,6 +6482,7 @@ export function useAppState() {
       cycleOutfitCopy,
       cycleParcelStream,
       cycleComposerAssist,
+      cycleBidiRecorder,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
