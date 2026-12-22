@@ -17777,3 +17777,58 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.209 Prim-flag labels (D1033)
+
+Source: mirror cycle 792 —
+Android prim-flag toggle label
+localisation, Physical /
+Phantom / Temporary / Shadows
+in eleven locales with Locked
+pre-existing (c95240b4); iOS
+and Linux landed their
+mirrors, macOS staged it, and
+Windows holds the T3793-T3802
+spec. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+axiom-localization — whole
+strings with translator
+context, stable keys under
+localised labels, no raw key
+shown; its Xcode String
+Catalog machinery set aside).
+
+- **Four Prim Flags Read In The User's Language** Physical, Phantom, Temporary and Shadows carry localised toggle labels in eleven locales, each as a whole string with translator context, so a builder reads the flag's effect in their own language.
+
+- **Flag Ids Never Translate** The underlying prim-flag id stays stable under every localised label; only the words change, so saved builds, scripts and cross-shell parity never depend on translated text.
+
+- **Locked Was Already There, Not Re-Minted** Locked was already localised before this set and is reused, not duplicated, so the five toggles read as one family from one string source. Temporary carries its own dedicated key rather than borrowing a neighbour's.
+
+- **Shadows Waits For Its Model On iOS** Android originated the labels (c95240b4), iOS and Linux landed their mirrors, macOS staged it, and Windows holds the T3793-T3802 spec. On iOS the Shadows label waits for the castShadows model rather than shipping ahead of the flag it names.
+
+- **Prim Flag Labels · Defects Named** Hardcoded English flag names, a raw localisation key shown to the builder, a translated flag id, a second Locked string, a Shadows label with no flag behind it, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells label all five prim
+flags from one string source
+in eleven locales over stable
+flag ids, reuse the existing
+Locked string, keep Temporary
+on its dedicated key, ship no
+Shadows label ahead of its
+model, and never present
+staged or spec-only work as
+shipped; re-queue drift.
+Status at D1033: Android
+originated it, iOS and Linux
+landed, macOS staged,
+Windows spec-only —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

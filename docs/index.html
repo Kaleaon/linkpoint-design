@@ -3380,6 +3380,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-movement-labels-cycle="true" onClick="{{ c.movementLabels.cycle }}" onKeyDown="{{ c.movementLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next movement-cluster label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1033: prim-flag label readout (mirror 792) -->
+                  <sc-if value="{{ c.primFlagLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-prim-flag-labels="{{ c.primFlagLabels.mode }}" role="region" aria-label="{{ c.primFlagLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.primFlagLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.primFlagLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.primFlagLabels.note }}</div>
+                      <div data-prim-flag-labels-cycle="true" onClick="{{ c.primFlagLabels.cycle }}" onKeyDown="{{ c.primFlagLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next prim-flag label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7450,6 +7459,9 @@ class Component extends DCLogic {
     // D1031: movement-cluster label sample (mirror 791).
     // Modes: labels / identity / waypoint / staged / defects.
     movementLabels: { mode: "labels" },
+    // D1033: prim-flag label sample (mirror 792).
+    // Modes: labels / identity / locked / staged / defects.
+    primFlagLabels: { mode: "labels" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10931,6 +10943,7 @@ class Component extends DCLogic {
         { icon: "map-pin", title: "Unnamed landmark fallback", right: "never a blank row", body: "A region-restart evacuation landmark with no name carries a localised fallback label, and a real name always wins over it.", landmarkFallback: true },
         { icon: "person-standing", title: "Shape category labels", right: "9 keys, eleven locales", body: "Shape-editor category chips, section heads and search read in the user's language, over stable English category ids.", shapeCategoryLabels: true },
         { icon: "move", title: "Movement labels", right: "pad + waypoint, eleven locales", body: "D-pad forward/back and the minimap waypoint read in the user's language, over stable action ids and coordinates.", movementLabels: true },
+        { icon: "flag", title: "Prim flag labels", right: "5 toggles, eleven locales", body: "Physical, Phantom, Temporary, Shadows and Locked read in the user's language, over stable flag ids.", primFlagLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15547,6 +15560,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One string source for pad and stick; direction stays physical.",
           aria: "Movement-cluster label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1033 (mirror 792): prim-flag label wiring.
+      primFlagLabels: !c.primFlagLabels ? null : (() => {
+        const mode = (s.primFlagLabels || {}).mode || "labels";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ primFlagLabels: { mode:
+          mode === "labels" ? "identity" : mode === "identity" ? "locked"
+          : mode === "locked" ? "staged" : mode === "staged" ? "defects" : "labels" } });
+        const COPY = {
+          labels: ["FOUR PRIM FLAGS READ IN THE USER'S LANGUAGE",
+            "Physical, Phantom, Temporary and Shadows carry localised toggle labels in eleven locales, each as a whole string with translator context, so a builder reads the flag's effect in their own language."],
+          identity: ["FLAG IDS NEVER TRANSLATE",
+            "The underlying prim-flag id stays stable under every localised label; only the words change, so saved builds, scripts and cross-shell parity never depend on translated text."],
+          locked: ["LOCKED WAS ALREADY THERE, NOT RE-MINTED",
+            "Locked was already localised before this set and is reused, not duplicated, so the five toggles read as one family from one string source. Temporary carries its own dedicated key rather than borrowing a neighbour's."],
+          staged: ["SHADOWS WAITS FOR ITS MODEL ON iOS",
+            "Android originated the labels (c95240b4), iOS and Linux landed their mirrors, macOS staged it, and Windows holds the T3793-T3802 spec. On iOS the Shadows label waits for the castShadows model rather than shipping ahead of the flag it names."],
+          defects: ["PRIM FLAG LABELS · DEFECTS NAMED",
+            "Hardcoded English flag names, a raw localisation key shown to the builder, a translated flag id, a second Locked string, a Shadows label with no flag behind it, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One flag family, stable ids; translation changes the label, never the prim.",
+          aria: "Prim-flag label states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

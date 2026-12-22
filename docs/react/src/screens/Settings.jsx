@@ -2713,6 +2713,21 @@ export default function Settings() {
             "Hardcoded English directions, a second divergent label set for the pad, a translated action id, a waypoint label used as identity, RTL swapping forward and back, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1033 (mirror 792): prim-flag labels — same copy as vanilla.
+  const primFlagLabelsMode = (state.primFlagLabels || {}).mode || "labels";
+        const PRIMFLAGLABELS_COPY = {
+          labels: ["FOUR PRIM FLAGS READ IN THE USER'S LANGUAGE",
+            "Physical, Phantom, Temporary and Shadows carry localised toggle labels in eleven locales, each as a whole string with translator context, so a builder reads the flag's effect in their own language."],
+          identity: ["FLAG IDS NEVER TRANSLATE",
+            "The underlying prim-flag id stays stable under every localised label; only the words change, so saved builds, scripts and cross-shell parity never depend on translated text."],
+          locked: ["LOCKED WAS ALREADY THERE, NOT RE-MINTED",
+            "Locked was already localised before this set and is reused, not duplicated, so the five toggles read as one family from one string source. Temporary carries its own dedicated key rather than borrowing a neighbour's."],
+          staged: ["SHADOWS WAITS FOR ITS MODEL ON iOS",
+            "Android originated the labels (c95240b4), iOS and Linux landed their mirrors, macOS staged it, and Windows holds the T3793-T3802 spec. On iOS the Shadows label waits for the castShadows model rather than shipping ahead of the flag it names."],
+          defects: ["PRIM FLAG LABELS · DEFECTS NAMED",
+            "Hardcoded English flag names, a raw localisation key shown to the builder, a translated flag id, a second Locked string, a Shadows label with no flag behind it, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10654,6 +10669,40 @@ export default function Settings() {
               data-movement-labels-cycle="true"
               aria-label="Show next movement-cluster label state"
               onClick={state.cycleMovementLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PRIM FLAG LABELS
+            </div>
+          {/* D1033: prim-flag label readout, cyclable states. */}
+          <div
+            data-prim-flag-labels={primFlagLabelsMode}
+            role="region"
+            aria-label={"Prim-flag label states: " + PRIMFLAGLABELS_COPY[primFlagLabelsMode][0] + ". " + PRIMFLAGLABELS_COPY[primFlagLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PRIMFLAGLABELS_COPY[primFlagLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PRIMFLAGLABELS_COPY[primFlagLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One flag family, stable ids; translation changes the label, never the prim.
+            </div>
+            <button
+              data-prim-flag-labels-cycle="true"
+              aria-label="Show next prim-flag label state"
+              onClick={state.cyclePrimFlagLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

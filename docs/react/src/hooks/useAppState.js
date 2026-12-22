@@ -1787,6 +1787,14 @@ export function useAppState() {
       f.mode === "labels" ? "identity" : f.mode === "identity" ? "waypoint"
       : f.mode === "waypoint" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
   }, []);
+  // D1033: prim-flag label sample (mirror 792).
+  // labels / identity / locked / staged / defects.
+  const [primFlagLabels, setPrimFlagLabels] = useState({ mode: "labels" });
+  const cyclePrimFlagLabels = useCallback(() => {
+    setPrimFlagLabels((f) => ({ mode:
+      f.mode === "labels" ? "identity" : f.mode === "identity" ? "locked"
+      : f.mode === "locked" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5962,6 +5970,7 @@ export function useAppState() {
       landmarkFallback,
       shapeCategoryLabels,
       movementLabels,
+      primFlagLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6413,6 +6422,7 @@ export function useAppState() {
       cycleLandmarkFallback,
       cycleShapeCategoryLabels,
       cycleMovementLabels,
+      cyclePrimFlagLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
