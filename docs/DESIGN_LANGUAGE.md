@@ -17335,3 +17335,62 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+
+### C.201 Inventory callbacks & PiP chip (D1017)
+
+Source: mirror cycle 784
+(cycle 783 never completed
+and was superseded by 784) —
+Android ba431848 set the
+inventory callback-ID
+single-allocator and
+transaction-guard contract;
+iOS 668eb445 landed the
+picture-in-picture chip
+localisation across eleven
+locales; macOS staged its
+callback-match replica behind
+its gate and Android/Windows
+were spec-only that cycle.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: radix-ui-design-system
+— behaviour carries the
+accessibility: keyboard
+operation, visible focus,
+labelled region and status,
+adequate target; its Radix
+primitive machinery set aside,
+this mockup ships no Radix).
+
+- **One Allocator Hands Out Callback IDs** Every inventory callback id comes from a single allocator, so two in-flight inventory transactions can never be handed the same id and answer each other.
+
+- **A Callback Must Match Its Transaction** A returning inventory callback is accepted only when its id matches the transaction still waiting for it; a stale or mismatched reply changes nothing on screen.
+
+- **The PiP Chip Speaks The Resident's Language** The picture-in-picture chip label is localised across all eleven locales, so the small window names itself in the language the resident chose.
+
+- **Staged And Spec-Only Stay Labelled** Work that is staged behind a gate or written as a specification is named that way; it is never presented as shipped until its shell actually lands it.
+
+- **Inventory Callbacks & PiP Chip · Defects Named** Duplicate callback ids from separate allocators, a stale inventory reply landing on a newer transaction, an English-only PiP chip, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells allocate inventory
+callback ids from one
+allocator, accept only
+callbacks matching their
+waiting transaction, localise
+the PiP chip in all eleven
+locales, and never present
+staged or spec-only work as
+shipped; re-queue drift.
+Status at D1017: iOS PiP chip
+landed, macOS staged,
+Android/Windows spec-only —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

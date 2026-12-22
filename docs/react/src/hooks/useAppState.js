@@ -1723,6 +1723,14 @@ export function useAppState() {
       f.mode === "warmup" ? "masks" : f.mode === "masks" ? "pipdefault"
       : f.mode === "pipdefault" ? "resample" : f.mode === "resample" ? "defects" : "warmup" }));
   }, []);
+  // D1017: inventory callback & PiP chip sample (mirror 784).
+  // allocator / guard / pipchip / staged / defects.
+  const [inventoryCallback, setInventoryCallback] = useState({ mode: "allocator" });
+  const cycleInventoryCallback = useCallback(() => {
+    setInventoryCallback((f) => ({ mode:
+      f.mode === "allocator" ? "guard" : f.mode === "guard" ? "pipchip"
+      : f.mode === "pipchip" ? "staged" : f.mode === "staged" ? "defects" : "allocator" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5890,6 +5898,7 @@ export function useAppState() {
       capLeaveGuard,
       capPipModal,
       warmupResample,
+      inventoryCallback,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6333,6 +6342,7 @@ export function useAppState() {
       cycleCapLeaveGuard,
       cycleCapPipModal,
       cycleWarmupResample,
+      cycleInventoryCallback,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

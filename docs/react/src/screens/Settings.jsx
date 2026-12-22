@@ -2593,6 +2593,21 @@ export default function Settings() {
             "Warming shader variants on a software renderer, warming shadow or skinning variants the settings have off, picture-in-picture appearing before it is enabled, and resampling that floors an exact duration a frame short are defects."],
         };
 
+  // D1017 (mirror 784): inventory callbacks & PiP chip — same copy as vanilla.
+  const inventoryCallbackMode = (state.inventoryCallback || {}).mode || "allocator";
+        const INVENTORYCALLBACK_COPY = {
+          allocator: ["ONE ALLOCATOR HANDS OUT CALLBACK IDS",
+            "Every inventory callback id comes from a single allocator, so two in-flight inventory transactions can never be handed the same id and answer each other."],
+          guard: ["A CALLBACK MUST MATCH ITS TRANSACTION",
+            "A returning inventory callback is accepted only when its id matches the transaction still waiting for it; a stale or mismatched reply changes nothing on screen."],
+          pipchip: ["THE PiP CHIP SPEAKS THE RESIDENT'S LANGUAGE",
+            "The picture-in-picture chip label is localised across all eleven locales, so the small window names itself in the language the resident chose."],
+          staged: ["STAGED AND SPEC-ONLY STAY LABELLED",
+            "Work that is staged behind a gate or written as a specification is named that way; it is never presented as shipped until its shell actually lands it."],
+          defects: ["INVENTORY CALLBACKS & PiP CHIP \u00b7 DEFECTS NAMED",
+            "Duplicate callback ids from separate allocators, a stale inventory reply landing on a newer transaction, an English-only PiP chip, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10218,6 +10233,62 @@ export default function Settings() {
               data-warmup-resample-cycle="true"
               aria-label="Show next shader warmup, picture-in-picture default and resampling state"
               onClick={state.cycleWarmupResample}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              INVENTORY CALLBACKS &amp; PiP CHIP
+            </div>
+          </div>
+          {/* D1017: inventory callback & PiP chip readout, cyclable states. */}
+          <div
+            data-inventory-callback={inventoryCallbackMode}
+            role="region"
+            aria-label={"Inventory callback and picture-in-picture chip states: " + INVENTORYCALLBACK_COPY[inventoryCallbackMode][0] + ". " + INVENTORYCALLBACK_COPY[inventoryCallbackMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {INVENTORYCALLBACK_COPY[inventoryCallbackMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {INVENTORYCALLBACK_COPY[inventoryCallbackMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One id, one waiting transaction, and the chip in the resident's own language.
+            </div>
+            <button
+              data-inventory-callback-cycle="true"
+              aria-label="Show next inventory callback and picture-in-picture chip state"
+              onClick={state.cycleInventoryCallback}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
