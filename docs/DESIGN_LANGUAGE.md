@@ -18057,3 +18057,57 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.214 Composer assist (D1043)
+
+Source: mirror cycle 797 —
+composer history recall and
+@mention completion
+(Android 31748b7a, extracted
+for the shells). The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: autocomplete-engine —
+bounded suggestion lists,
+zero-suggest states that
+change nothing, personal
+history that never exposes
+itself elsewhere; its
+Elasticsearch machinery
+set aside).
+
+- **History Stays With Its Thread** Sent lines can be recalled in the thread that sent them, newest first, up to fifty per thread — recall never reaches into another conversation, and stepping back past the newest line returns the draft you were writing.
+
+- **Mentions Offer Eight, Never A Wall** Typing @ offers at most eight name completions drawn from a bounded pool of forty-eight, so the list stays scannable above the composer and never buries the conversation it is helping.
+
+- **The Help Speaks Your Language** History and mention labels read in the user's language across eleven locales from one source; the name inserted into the message is the name itself, never translated or rewritten.
+
+- **No Suggestion, No Change** When nothing matches, the composer is left exactly as typed — no placeholder row, no stolen focus; dismissing a suggestion list never alters the draft, and the chosen row is announced before it is inserted.
+
+- **Composer Assist · Defects Named** History leaking across threads, an uncapped recall or suggestion list, focus stolen by an empty list, a translated or rewritten inserted name, hardcoded-English labels, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells cap recall at fifty
+per thread with no cross-
+thread reach and the draft
+restored past the newest
+line, offer at most eight
+mentions from the bounded
+forty-eight pool, label both
+in the user's language across
+eleven locales while inserting
+names untranslated, and leave
+the composer untouched when
+nothing matches; re-queue
+drift.
+Status at D1043: Android
+originated and extracted it
+for the shells that cycle
+— adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

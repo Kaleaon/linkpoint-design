@@ -2788,6 +2788,21 @@ export default function Settings() {
             "Cleartext to a grid, loopback or private host, a redirect that skips the check, an https-to-http downgrade, a retained silhouette blob, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1043 (mirror 797): composer assist — same copy as vanilla.
+  const composerAssistMode = (state.composerAssist || {}).mode || "history";
+        const COMPOSERASSIST_COPY = {
+          history: ["HISTORY STAYS WITH ITS THREAD",
+            "Sent lines can be recalled in the thread that sent them, newest first, up to fifty per thread — recall never reaches into another conversation, and stepping back past the newest line returns the draft you were writing."],
+          mention: ["MENTIONS OFFER EIGHT, NEVER A WALL",
+            "Typing @ offers at most eight name completions drawn from a bounded pool of forty-eight, so the list stays scannable above the composer and never buries the conversation it is helping."],
+          locales: ["THE HELP SPEAKS YOUR LANGUAGE",
+            "History and mention labels read in the user's language across eleven locales from one source; the name inserted into the message is the name itself, never translated or rewritten."],
+          privacy: ["NO SUGGESTION, NO CHANGE",
+            "When nothing matches, the composer is left exactly as typed — no placeholder row, no stolen focus; dismissing a suggestion list never alters the draft, and the chosen row is announced before it is inserted."],
+          defects: ["COMPOSER ASSIST · DEFECTS NAMED",
+            "History leaking across threads, an uncapped recall or suggestion list, focus stolen by an empty list, a translated or rewritten inserted name, hardcoded-English labels, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10899,6 +10914,40 @@ export default function Settings() {
               data-parcel-stream-cycle="true"
               aria-label="Show next parcel stream trust state"
               onClick={state.cycleParcelStream}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              COMPOSER ASSIST
+            </div>
+          {/* D1043: composer assist readout, cyclable states. */}
+          <div
+            data-composer-assist={composerAssistMode}
+            role="region"
+            aria-label={"Composer assist states: " + COMPOSERASSIST_COPY[composerAssistMode][0] + ". " + COMPOSERASSIST_COPY[composerAssistMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {COMPOSERASSIST_COPY[composerAssistMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {COMPOSERASSIST_COPY[composerAssistMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Recall is memory with an address: this thread, this draft, nobody else's words.
+            </div>
+            <button
+              data-composer-assist-cycle="true"
+              aria-label="Show next composer assist state"
+              onClick={state.cycleComposerAssist}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

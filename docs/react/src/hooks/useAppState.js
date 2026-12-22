@@ -1827,6 +1827,14 @@ export function useAppState() {
       f.mode === "public" ? "refused" : f.mode === "refused" ? "redirect"
       : f.mode === "redirect" ? "avatar" : f.mode === "avatar" ? "defects" : "public" }));
   }, []);
+  // D1043: composer assist sample (mirror 797).
+  // history / mention / locales / privacy / defects.
+  const [composerAssist, setComposerAssist] = useState({ mode: "history" });
+  const cycleComposerAssist = useCallback(() => {
+    setComposerAssist((f) => ({ mode:
+      f.mode === "history" ? "mention" : f.mode === "mention" ? "locales"
+      : f.mode === "locales" ? "privacy" : f.mode === "privacy" ? "defects" : "history" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6007,6 +6015,7 @@ export function useAppState() {
       canonicalBadge,
       outfitCopy,
       parcelStream,
+      composerAssist,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6463,6 +6472,7 @@ export function useAppState() {
       cycleCanonicalBadge,
       cycleOutfitCopy,
       cycleParcelStream,
+      cycleComposerAssist,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3425,6 +3425,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-parcel-stream-cycle="true" onClick="{{ c.parcelStream.cycle }}" onKeyDown="{{ c.parcelStream.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next parcel stream trust state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1043: composer assist readout (mirror 797) -->
+                  <sc-if value="{{ c.composerAssist }}" hint-placeholder-val="{{ false }}">
+                    <div data-composer-assist="{{ c.composerAssist.mode }}" role="region" aria-label="{{ c.composerAssist.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.composerAssist.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.composerAssist.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.composerAssist.note }}</div>
+                      <div data-composer-assist-cycle="true" onClick="{{ c.composerAssist.cycle }}" onKeyDown="{{ c.composerAssist.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next composer assist state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7510,6 +7519,9 @@ class Component extends DCLogic {
     // D1041: parcel stream trust + avatar reveal sample (mirror 796).
     // Modes: public / refused / redirect / avatar / defects.
     parcelStream: { mode: "public" },
+    // D1043: composer assist sample (mirror 797).
+    // Modes: history / mention / locales / privacy / defects.
+    composerAssist: { mode: "history" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10996,6 +11008,7 @@ class Component extends DCLogic {
         { icon: "badge-check", title: "Canonical badge + clipboard labels", right: "5 strings, eleven locales", body: "One badge and four clipboard labels read in the user's language; the copied payload never translates.", canonicalBadge: true },
         { icon: "copy", title: "Outfit copy rollback", right: "FT_OUTFIT 47, purge then remove", body: "A failed outfit copy cleans up after itself; partial success keeps what landed.", outfitCopy: true },
         { icon: "radio", title: "Parcel stream trust", right: "public plays, grid encrypted", body: "Parcel streams keep playing from public hosts while grid and private addresses stay encrypted, and loading avatars are never frozen as blobs.", parcelStream: true },
+        { icon: "history", title: "Composer assist", right: "50 per thread, 8 mentions", body: "History recall stays inside its thread and mention completion offers eight names at most, labelled in the user's language.", composerAssist: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15732,6 +15745,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The parcel chose the station; the grid sent your credentials. The two never share a trust rule.",
           aria: "Parcel stream trust and avatar reveal states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1043 (mirror 797): composer assist wiring.
+      composerAssist: !c.composerAssist ? null : (() => {
+        const mode = (s.composerAssist || {}).mode || "history";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ composerAssist: { mode:
+          mode === "history" ? "mention" : mode === "mention" ? "locales"
+          : mode === "locales" ? "privacy" : mode === "privacy" ? "defects" : "history" } });
+        const COPY = {
+          history: ["HISTORY STAYS WITH ITS THREAD",
+            "Sent lines can be recalled in the thread that sent them, newest first, up to fifty per thread — recall never reaches into another conversation, and stepping back past the newest line returns the draft you were writing."],
+          mention: ["MENTIONS OFFER EIGHT, NEVER A WALL",
+            "Typing @ offers at most eight name completions drawn from a bounded pool of forty-eight, so the list stays scannable above the composer and never buries the conversation it is helping."],
+          locales: ["THE HELP SPEAKS YOUR LANGUAGE",
+            "History and mention labels read in the user's language across eleven locales from one source; the name inserted into the message is the name itself, never translated or rewritten."],
+          privacy: ["NO SUGGESTION, NO CHANGE",
+            "When nothing matches, the composer is left exactly as typed — no placeholder row, no stolen focus; dismissing a suggestion list never alters the draft, and the chosen row is announced before it is inserted."],
+          defects: ["COMPOSER ASSIST · DEFECTS NAMED",
+            "History leaking across threads, an uncapped recall or suggestion list, focus stolen by an empty list, a translated or rewritten inserted name, hardcoded-English labels, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Recall is memory with an address: this thread, this draft, nobody else's words.",
+          aria: "Composer assist states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
