@@ -3254,6 +3254,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-swim-posture-cycle="true" onClick="{{ c.swimPosture.cycle }}" onKeyDown="{{ c.swimPosture.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next swim posture state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1005: notification count & offscreen gate readout (mirror 775) -->
+                  <sc-if value="{{ c.notifyGate }}" hint-placeholder-val="{{ false }}">
+                    <div data-notify-gate="{{ c.notifyGate.mode }}" role="region" aria-label="{{ c.notifyGate.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.notifyGate.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.notifyGate.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.notifyGate.note }}</div>
+                      <div data-notify-gate-cycle="true" onClick="{{ c.notifyGate.cycle }}" onKeyDown="{{ c.notifyGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notification count and offscreen gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7282,6 +7291,9 @@ class Component extends DCLogic {
     // D1003: swim posture sample (mirror 774).
     // Modes: swim / sit / pip / shadow / defects.
     swimPosture: { mode: "swim" },
+    // D1005: notification count & offscreen gate sample (mirror 775).
+    // Modes: derived / atomic / offscreen / instancing / defects.
+    notifyGate: { mode: "derived" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10749,6 +10761,7 @@ class Component extends DCLogic {
         { icon: "compass", title: "Bearing & queued sit", right: "unknown is not north", body: "A target at your exact position has no bearing and never reads as North; a ground-sit asked for mid-teleport queues and is named as waiting.", bearingSit: true },
         { icon: "flag", title: "Land powers & PiP", right: "locked, and says why", body: "Each land action follows its own official power bit and stays visible-but-locked without it; the PiP toggle lives in World Tools, in one place only.", landPip: true },
         { icon: "droplets", title: "Swim posture", right: "one posture, one writer", body: "Sitting ends swimming and a stale writer cannot bring it back; PiP labels are localized, and the software-GLES shadow gate names itself.", swimPosture: true },
+        { icon: "bell", title: "Notification count & offscreen gate", right: "the list is the count", body: "The unread badge is derived from the list itself and expiry is one whole change; offscreen passes follow the gated effective value, and instancing falls back to individual prims.", notifyGate: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15029,6 +15042,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One posture, one writer of record; the surface only renders it.",
           aria: "Swim posture states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1005 (mirror 775): notification count & offscreen gate wiring.
+      notifyGate: !c.notifyGate ? null : (() => {
+        const mode = (s.notifyGate || {}).mode || "derived";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ notifyGate: { mode:
+          mode === "derived" ? "atomic" : mode === "atomic" ? "offscreen"
+          : mode === "offscreen" ? "instancing" : mode === "instancing" ? "defects" : "derived" } });
+        const COPY = {
+          derived: ["THE LIST IS THE COUNT",
+            "The unread badge is derived from the notification list itself, never kept as a separate counter that can drift; a refresh that changes nothing re-announces nothing."],
+          atomic: ["ONE CHANGE, WHOLE CHANGE",
+            "Adding, restoring, expiring and persisting notifications happen as one locked transition, and expiry clears the agent, the list and do-not-disturb together, so the badge never shows a half-expired state."],
+          offscreen: ["RELEASES READ THE EFFECTIVE VALUE",
+            "On software GLES, sky reflections, water refraction and the planar mirror follow the gated effective setting, not the raw toggle, and their fallbacks are named instead of the passes quietly vanishing."],
+          instancing: ["INSTANCING FALLS BACK, PRIMS STAY",
+            "When the vertex-uniform cap is too small for static instancing, instancing turns off and prims render individually, instead of vanishing or drawing corrupt."],
+          defects: ["NOTIFICATION COUNT & OFFSCREEN GATE \u00b7 DEFECTS NAMED",
+            "A separate counter drifting from the list, a half-expired notification state, offscreen targets released on the raw setting, and instancing assumed where the cap forbids it are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The list is authoritative; counts and gate verdicts are derived, never kept twice.",
+          aria: "Notification count and offscreen gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

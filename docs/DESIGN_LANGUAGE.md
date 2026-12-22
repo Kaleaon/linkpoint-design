@@ -16989,3 +16989,59 @@ Windows spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.195 Notification count & offscreen gate (D1005)
+
+Source: mirror cycle 775 — Android
+2303a5b8 made the unread count a
+derived flow over the notification
+list under one lock (expiry clears
+agent, list and DND together) and
+ordered teleport swim refresh before
+publishing the arrival position;
+29484160 gated the offscreen passes
+(sky IBL, water refraction, planar
+mirror) on software GLES with
+release decisions reading the
+effective value; 22b809a7 gated
+static instancing on the
+vertex-uniform cap. Linux landed
+its offscreen gate (66637844),
+iOS landed c765 radar elevation,
+mac staged the unread-count
+presentation, Windows spec'd its
+catch-up. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+validate-counts — the source list is
+authoritative and every derived
+count must match it, drift flagged
+with its location; its manifest
+machinery set aside).
+
+- **The List Is The Count** The unread badge is derived from the notification list itself, never kept as a separate counter that can drift; a refresh that changes nothing re-announces nothing.
+
+- **One Change, Whole Change** Adding, restoring, expiring and persisting notifications happen as one locked transition, and expiry clears the agent, the list and do-not-disturb together, so the badge never shows a half-expired state.
+
+- **Releases Read The Effective Value** On software GLES, sky reflections, water refraction and the planar mirror follow the gated effective setting, not the raw toggle, and their fallbacks are named instead of the passes quietly vanishing.
+
+- **Instancing Falls Back, Prims Stay** When the vertex-uniform cap is too small for static instancing, instancing turns off and prims render individually, instead of vanishing or drawing corrupt.
+
+- **Notification Count & Offscreen Gate · Defects Named** A separate counter drifting from the list, a half-expired notification state, offscreen targets released on the raw setting, and instancing assumed where the cap forbids it are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells derive
+the unread count from the list with
+atomic mutate/restore/expire/persist,
+read effective gated values for
+offscreen release decisions, and
+fall back to individual prims where
+instancing is unsupported; re-queue
+drift. Status at D1005: Android
+origin, Linux landed (offscreen
+gate), iOS landed (radar elevation),
+mac staged, Windows spec-only —
+adoption is **unverified in-app**,
+and the live HUD/AO session remains
+queued for Joe's PC/Android run.

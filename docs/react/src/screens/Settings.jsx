@@ -2503,6 +2503,21 @@ export default function Settings() {
             "Swimming resurrected after a sit, two surfaces showing different postures, an unlocalized PiP label, and shadows dropped without a named gate are defects."],
         };
 
+  // D1005 (mirror 775): notification count & offscreen gate — same copy as vanilla.
+  const notifyGateMode = (state.notifyGate || {}).mode || "derived";
+        const NOTIFYGATE_COPY = {
+          derived: ["THE LIST IS THE COUNT",
+            "The unread badge is derived from the notification list itself, never kept as a separate counter that can drift; a refresh that changes nothing re-announces nothing."],
+          atomic: ["ONE CHANGE, WHOLE CHANGE",
+            "Adding, restoring, expiring and persisting notifications happen as one locked transition, and expiry clears the agent, the list and do-not-disturb together, so the badge never shows a half-expired state."],
+          offscreen: ["RELEASES READ THE EFFECTIVE VALUE",
+            "On software GLES, sky reflections, water refraction and the planar mirror follow the gated effective setting, not the raw toggle, and their fallbacks are named instead of the passes quietly vanishing."],
+          instancing: ["INSTANCING FALLS BACK, PRIMS STAY",
+            "When the vertex-uniform cap is too small for static instancing, instancing turns off and prims render individually, instead of vanishing or drawing corrupt."],
+          defects: ["NOTIFICATION COUNT & OFFSCREEN GATE \u00b7 DEFECTS NAMED",
+            "A separate counter drifting from the list, a half-expired notification state, offscreen targets released on the raw setting, and instancing assumed where the cap forbids it are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9781,6 +9796,62 @@ export default function Settings() {
               data-swim-posture-cycle="true"
               aria-label="Show next swim posture state"
               onClick={state.cycleSwimPosture}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              NOTIFICATION COUNT & OFFSCREEN GATE
+            </div>
+          </div>
+          {/* D1005: notification count & offscreen gate readout, cyclable states. */}
+          <div
+            data-notify-gate={notifyGateMode}
+            role="region"
+            aria-label={"Notification count and offscreen gate states: " + NOTIFYGATE_COPY[notifyGateMode][0] + ". " + NOTIFYGATE_COPY[notifyGateMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NOTIFYGATE_COPY[notifyGateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NOTIFYGATE_COPY[notifyGateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The list is authoritative; counts and gate verdicts are derived, never kept twice.
+            </div>
+            <button
+              data-notify-gate-cycle="true"
+              aria-label="Show next notification count and offscreen gate state"
+              onClick={state.cycleNotifyGate}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

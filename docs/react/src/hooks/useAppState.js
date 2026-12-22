@@ -1675,6 +1675,14 @@ export function useAppState() {
       f.mode === "swim" ? "sit" : f.mode === "sit" ? "pip"
       : f.mode === "pip" ? "shadow" : f.mode === "shadow" ? "defects" : "swim" }));
   }, []);
+  // D1005: notification count & offscreen gate sample (mirror 775).
+  // derived / atomic / offscreen / instancing / defects.
+  const [notifyGate, setNotifyGate] = useState({ mode: "derived" });
+  const cycleNotifyGate = useCallback(() => {
+    setNotifyGate((f) => ({ mode:
+      f.mode === "derived" ? "atomic" : f.mode === "atomic" ? "offscreen"
+      : f.mode === "offscreen" ? "instancing" : f.mode === "instancing" ? "defects" : "derived" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5836,6 +5844,7 @@ export function useAppState() {
       bearingSit,
       landPip,
       swimPosture,
+      notifyGate,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6273,6 +6282,7 @@ export function useAppState() {
       cycleBearingSit,
       cycleLandPip,
       cycleSwimPosture,
+      cycleNotifyGate,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
