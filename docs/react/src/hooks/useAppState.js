@@ -1763,6 +1763,14 @@ export function useAppState() {
       f.mode === "slider" ? "clipboard" : f.mode === "clipboard" ? "invite"
       : f.mode === "invite" ? "staged" : f.mode === "staged" ? "defects" : "slider" }));
   }, []);
+  // D1027: region-restart unnamed-landmark fallback sample (mirror 789).
+  // unnamed / named / locale / staged / defects.
+  const [landmarkFallback, setLandmarkFallback] = useState({ mode: "unnamed" });
+  const cycleLandmarkFallback = useCallback(() => {
+    setLandmarkFallback((f) => ({ mode:
+      f.mode === "unnamed" ? "named" : f.mode === "named" ? "locale"
+      : f.mode === "locale" ? "staged" : f.mode === "staged" ? "defects" : "unnamed" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5935,6 +5943,7 @@ export function useAppState() {
       capabilityEviction,
       appearanceSync,
       eepClipboard,
+      landmarkFallback,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6383,6 +6392,7 @@ export function useAppState() {
       cycleCapabilityEviction,
       cycleAppearanceSync,
       cycleEepClipboard,
+      cycleLandmarkFallback,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

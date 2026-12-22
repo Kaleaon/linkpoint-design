@@ -2668,6 +2668,21 @@ export default function Settings() {
             "An English-only slider label, a raw localisation key, fragments concatenated in English word order, a sensitive invite echoed back, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1027 (mirror 789): region-restart unnamed-landmark fallback — same copy as vanilla.
+  const landmarkFallbackMode = (state.landmarkFallback || {}).mode || "unnamed";
+        const LANDMARKFALLBACK_COPY = {
+          unnamed: ["AN UNNAMED LANDMARK NEVER SHOWS AS A BLANK ROW",
+            "When a region-restart evacuation landmark carries no name, its row shows a localised fallback label instead of empty space, so the destination stays readable and selectable under pressure."],
+          named: ["A REAL NAME ALWAYS WINS OVER THE FALLBACK",
+            "A landmark with a name shows that name, trimmed; the fallback fills only genuine absence — a whitespace-only name counts as absent, and a real name is never replaced by the generic label."],
+          locale: ["THE FALLBACK LABEL SPEAKS ELEVEN LOCALES",
+            "The fallback is one localised key carried in eleven locales, so an unnamed destination reads in the user's language — never hardcoded English and never the raw localisation key."],
+          staged: ["LANDED, STAGED AND SPEC STAY LABELLED",
+            "Android originated the unnamed-landmark fallback and iOS and Linux landed their mirrors; macOS staged it and Windows was spec-only, with the sell-land entry specced separately — named that way, never presented as shipped."],
+          defects: ["UNNAMED LANDMARK FALLBACK · DEFECTS NAMED",
+            "A blank evacuation row, a whitespace-only name treated as a real one, the fallback overriding a genuine name, an English-only label or raw key, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10507,6 +10522,40 @@ export default function Settings() {
               data-eep-clipboard-cycle="true"
               aria-label="Show next EEP slider and local-region clipboard label state"
               onClick={state.cycleEepClipboard}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              UNNAMED LANDMARK FALLBACK
+            </div>
+          {/* D1027: region-restart unnamed-landmark fallback readout, cyclable states. */}
+          <div
+            data-landmark-fallback={landmarkFallbackMode}
+            role="region"
+            aria-label={"Region-restart unnamed-landmark fallback states: " + LANDMARKFALLBACK_COPY[landmarkFallbackMode][0] + ". " + LANDMARKFALLBACK_COPY[landmarkFallbackMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LANDMARKFALLBACK_COPY[landmarkFallbackMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LANDMARKFALLBACK_COPY[landmarkFallbackMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              An unnamed destination still reads as a place you can choose.
+            </div>
+            <button
+              data-landmark-fallback-cycle="true"
+              aria-label="Show next region-restart unnamed-landmark fallback state"
+              onClick={state.cycleLandmarkFallback}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

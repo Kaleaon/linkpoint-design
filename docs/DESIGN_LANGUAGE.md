@@ -17607,3 +17607,59 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.206 Region-restart unnamed-landmark fallback (D1027)
+
+Source: mirror cycle 789 —
+Android region-restart
+unnamed-landmark fallback
+localisation, one key across
+eleven locales (119df818);
+iOS landed the mirror
+(b4a4c629, trim-or-fallback
+display label), Linux landed
+its policy (803938bd),
+macOS staged it, and Windows
+was spec-only, with the
+sell-land entry specced
+separately. The readout sits
+in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: check-fallback-
+strategy — a fallback must
+be a meaningful default,
+never an empty surface; its
+PHP/cache machinery set
+aside).
+
+- **An Unnamed Landmark Never Shows As A Blank Row** When a region-restart evacuation landmark carries no name, its row shows a localised fallback label instead of empty space, so the destination stays readable and selectable under pressure.
+
+- **A Real Name Always Wins Over The Fallback** A landmark with a name shows that name, trimmed; the fallback fills only genuine absence — a whitespace-only name counts as absent, and a real name is never replaced by the generic label.
+
+- **The Fallback Label Speaks Eleven Locales** The fallback is one localised key carried in eleven locales, so an unnamed destination reads in the user's language — never hardcoded English and never the raw localisation key.
+
+- **Landed, Staged And Spec Stay Labelled** Android originated the unnamed-landmark fallback and iOS and Linux landed their mirrors; macOS staged it and Windows was spec-only, with the sell-land entry specced separately — named that way, never presented as shipped.
+
+- **Unnamed Landmark Fallback · Defects Named** A blank evacuation row, a whitespace-only name treated as a real one, the fallback overriding a genuine name, an English-only label or raw key, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show the localised
+fallback for an unnamed
+evacuation landmark, keep a
+real trimmed name ahead of
+it, treat whitespace-only as
+absent, and never present
+staged or spec-only work as
+shipped; re-queue drift.
+Status at D1027: Android
+originated it, iOS and Linux
+landed, macOS staged,
+Windows spec-only —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

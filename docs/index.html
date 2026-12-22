@@ -3353,6 +3353,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-eep-clipboard-cycle="true" onClick="{{ c.eepClipboard.cycle }}" onKeyDown="{{ c.eepClipboard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next EEP slider and local-region clipboard label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1027: region-restart unnamed-landmark fallback readout (mirror 789) -->
+                  <sc-if value="{{ c.landmarkFallback }}" hint-placeholder-val="{{ false }}">
+                    <div data-landmark-fallback="{{ c.landmarkFallback.mode }}" role="region" aria-label="{{ c.landmarkFallback.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.landmarkFallback.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.landmarkFallback.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.landmarkFallback.note }}</div>
+                      <div data-landmark-fallback-cycle="true" onClick="{{ c.landmarkFallback.cycle }}" onKeyDown="{{ c.landmarkFallback.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next region-restart unnamed-landmark fallback state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7414,6 +7423,9 @@ class Component extends DCLogic {
     // D1025: EEP slider & local-region clipboard labels sample (mirror 788).
     // Modes: slider / clipboard / invite / staged / defects.
     eepClipboard: { mode: "slider" },
+    // D1027: region-restart unnamed-landmark fallback sample (mirror 789).
+    // Modes: unnamed / named / locale / staged / defects.
+    landmarkFallback: { mode: "unnamed" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10892,6 +10904,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Capability eviction & software gates", right: "no permanent cached no", body: "A missing capability is evicted instead of cached forever, and software GLES gates its mipmap and GGX paths.", capabilityEviction: true },
         { icon: "refresh-cw", title: "Appearance sync superseding", right: "newest look, once", body: "An immediate appearance sync supersedes the in-flight schedule by epoch, with no duplicate empty sync shown.", appearanceSync: true },
         { icon: "languages", title: "EEP & clipboard labels", right: "34 keys, eleven locales", body: "EEP slider and local-region clipboard labels are localised as whole strings, and a sensitive invite is never echoed back.", eepClipboard: true },
+        { icon: "map-pin", title: "Unnamed landmark fallback", right: "never a blank row", body: "A region-restart evacuation landmark with no name carries a localised fallback label, and a real name always wins over it.", landmarkFallback: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15436,6 +15449,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Labels read in your language; a sensitive invite stays unshown.",
           aria: "EEP slider and local-region clipboard label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1027 (mirror 789): region-restart unnamed-landmark fallback wiring.
+      landmarkFallback: !c.landmarkFallback ? null : (() => {
+        const mode = (s.landmarkFallback || {}).mode || "unnamed";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ landmarkFallback: { mode:
+          mode === "unnamed" ? "named" : mode === "named" ? "locale"
+          : mode === "locale" ? "staged" : mode === "staged" ? "defects" : "unnamed" } });
+        const COPY = {
+          unnamed: ["AN UNNAMED LANDMARK NEVER SHOWS AS A BLANK ROW",
+            "When a region-restart evacuation landmark carries no name, its row shows a localised fallback label instead of empty space, so the destination stays readable and selectable under pressure."],
+          named: ["A REAL NAME ALWAYS WINS OVER THE FALLBACK",
+            "A landmark with a name shows that name, trimmed; the fallback fills only genuine absence — a whitespace-only name counts as absent, and a real name is never replaced by the generic label."],
+          locale: ["THE FALLBACK LABEL SPEAKS ELEVEN LOCALES",
+            "The fallback is one localised key carried in eleven locales, so an unnamed destination reads in the user's language — never hardcoded English and never the raw localisation key."],
+          staged: ["LANDED, STAGED AND SPEC STAY LABELLED",
+            "Android originated the unnamed-landmark fallback and iOS and Linux landed their mirrors; macOS staged it and Windows was spec-only, with the sell-land entry specced separately — named that way, never presented as shipped."],
+          defects: ["UNNAMED LANDMARK FALLBACK · DEFECTS NAMED",
+            "A blank evacuation row, a whitespace-only name treated as a real one, the fallback overriding a genuine name, an English-only label or raw key, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "An unnamed destination still reads as a place you can choose.",
+          aria: "Region-restart unnamed-landmark fallback states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
