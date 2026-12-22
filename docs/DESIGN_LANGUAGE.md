@@ -17273,3 +17273,65 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+
+### C.200 Shader warmup, PiP default & resampling (D1015)
+
+Source: mirror cycle 782 —
+Android 949629da landed the
+software-GLES shader-variant
+warmup gate with gated mask
+stripping; Apple s1578 read
+the persisted PiP setting
+through the World Tools
+placement policy (key
+`picture_in_picture_enabled`,
+default `false`, unchanged)
+and s1579 fixed resampler
+rounding to nearest; Android
+resampler parity was specced
+with vectors, not yet landed;
+the cycle closed by recovery
+with iOS/mac staged, Linux
+cancelled incomplete, and
+Android/Windows spec-only.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: accessibility-operable
+— everything operable by
+keyboard as well as pointer,
+visible focus, adequate
+target size, status in words;
+its modal/dropdown machinery
+set aside).
+
+- **Software Rendering Skips The Warmup** On a software OpenGL ES renderer the eager shader-variant warmup is skipped entirely, so a slow first frame is not made slower compiling variants that may never be drawn; Vulkan and real GPUs keep the warmup.
+
+- **Off Means Its Variants Go Too** Where warmup does run, turning shadows off strips the shadow and VSM variant bits and turning skinning off strips the skinning bit, while reflections, fog and lighting stay as set; the warmed set matches the settings shown.
+
+- **Picture-In-Picture Starts Off** Picture-in-picture is off by default and its saved setting keeps the same key and default through the placement policy, so the small window appears only after the resident turns it on.
+
+- **Resampling Rounds, It Does Not Truncate** Rescaled audio rounds to the nearest frame instead of flooring, so an exact duration keeps its last frame — 480 frames at 48 kHz becomes 441 at 44.1 kHz, never 440.
+
+- **Shader Warmup, PiP Default & Resampling · Defects Named** Warming shader variants on a software renderer, warming shadow or skinning variants the settings have off, picture-in-picture appearing before it is enabled, and resampling that floors an exact duration a frame short are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells skip eager warmup on
+software GLES, strip gated
+shadow/skinning variant bits,
+keep picture-in-picture off
+by default under its saved
+key, and round resampling to
+nearest (Android parity still
+owed at D1015); re-queue drift.
+Status at D1015: Android
+warmup gate and Apple PiP/
+resampler landed, other shells
+staged or spec-only — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

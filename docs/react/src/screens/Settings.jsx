@@ -2578,6 +2578,21 @@ export default function Settings() {
             "A shell still naming 720 after the move to 480, picture-in-picture opening in a default seat instead of its placed one, a preempted modal resurrecting from persisted state, and staged work described as shipped are defects."],
         };
 
+  // D1015 (mirror 782): shader warmup, PiP default & resampling — same copy as vanilla.
+  const warmupResampleMode = (state.warmupResample || {}).mode || "warmup";
+        const WARMUPRESAMPLE_COPY = {
+          warmup: ["SOFTWARE RENDERING SKIPS THE WARMUP",
+            "On a software OpenGL ES renderer the eager shader-variant warmup is skipped entirely, so a slow first frame is not made slower compiling variants that may never be drawn; Vulkan and real GPUs keep the warmup."],
+          masks: ["OFF MEANS ITS VARIANTS GO TOO",
+            "Where warmup does run, turning shadows off strips the shadow and VSM variant bits and turning skinning off strips the skinning bit, while reflections, fog and lighting stay as set; the warmed set matches the settings shown."],
+          pipdefault: ["PICTURE-IN-PICTURE STARTS OFF",
+            "Picture-in-picture is off by default and its saved setting keeps the same key and default through the placement policy, so the small window appears only after the resident turns it on."],
+          resample: ["RESAMPLING ROUNDS, IT DOES NOT TRUNCATE",
+            "Rescaled audio rounds to the nearest frame instead of flooring, so an exact duration keeps its last frame \u2014 480 frames at 48 kHz becomes 441 at 44.1 kHz, never 440."],
+          defects: ["SHADER WARMUP, PiP DEFAULT & RESAMPLING \u00b7 DEFECTS NAMED",
+            "Warming shader variants on a software renderer, warming shadow or skinning variants the settings have off, picture-in-picture appearing before it is enabled, and resampling that floors an exact duration a frame short are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10159,6 +10174,62 @@ export default function Settings() {
             }}
           >
             <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SHADER WARMUP, PiP DEFAULT & RESAMPLING
+            </div>
+          </div>
+          {/* D1015: shader warmup, PiP default & resampling readout, cyclable states. */}
+          <div
+            data-warmup-resample={warmupResampleMode}
+            role="region"
+            aria-label={"Shader warmup, picture-in-picture default and resampling states: " + WARMUPRESAMPLE_COPY[warmupResampleMode][0] + ". " + WARMUPRESAMPLE_COPY[warmupResampleMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {WARMUPRESAMPLE_COPY[warmupResampleMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {WARMUPRESAMPLE_COPY[warmupResampleMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              No warmup the device cannot afford, no variants for features that are off, and no frame lost to rounding down.
+            </div>
+            <button
+              data-warmup-resample-cycle="true"
+              aria-label="Show next shader warmup, picture-in-picture default and resampling state"
+              onClick={state.cycleWarmupResample}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
               style={{
                 font: "700 12px/1 " + t.dfont,
                 color: V.ink2,

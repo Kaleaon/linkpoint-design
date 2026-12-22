@@ -1715,6 +1715,14 @@ export function useAppState() {
       f.mode === "parity" ? "pip" : f.mode === "pip" ? "modal"
       : f.mode === "modal" ? "staged" : f.mode === "staged" ? "defects" : "parity" }));
   }, []);
+  // D1015: shader warmup, PiP default & resampling sample (mirror 782).
+  // warmup / masks / pipdefault / resample / defects.
+  const [warmupResample, setWarmupResample] = useState({ mode: "warmup" });
+  const cycleWarmupResample = useCallback(() => {
+    setWarmupResample((f) => ({ mode:
+      f.mode === "warmup" ? "masks" : f.mode === "masks" ? "pipdefault"
+      : f.mode === "pipdefault" ? "resample" : f.mode === "resample" ? "defects" : "warmup" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5881,6 +5889,7 @@ export function useAppState() {
       pendingApply,
       capLeaveGuard,
       capPipModal,
+      warmupResample,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6323,6 +6332,7 @@ export function useAppState() {
       cyclePendingApply,
       cycleCapLeaveGuard,
       cycleCapPipModal,
+      cycleWarmupResample,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

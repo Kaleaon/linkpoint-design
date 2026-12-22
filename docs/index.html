@@ -3299,6 +3299,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-cap-pip-modal-cycle="true" onClick="{{ c.capPipModal.cycle }}" onKeyDown="{{ c.capPipModal.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cap parity, picture-in-picture and modal race state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1015: shader warmup, PiP default & resampling readout (mirror 782) -->
+                  <sc-if value="{{ c.warmupResample }}" hint-placeholder-val="{{ false }}">
+                    <div data-warmup-resample="{{ c.warmupResample.mode }}" role="region" aria-label="{{ c.warmupResample.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.warmupResample.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.warmupResample.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.warmupResample.note }}</div>
+                      <div data-warmup-resample-cycle="true" onClick="{{ c.warmupResample.cycle }}" onKeyDown="{{ c.warmupResample.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next shader warmup, picture-in-picture default and resampling state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7342,6 +7351,9 @@ class Component extends DCLogic {
     // D1013: cap parity, PiP & modal race sample (mirror 781).
     // Modes: parity / pip / modal / staged / defects.
     capPipModal: { mode: "parity" },
+    // D1015: shader warmup, PiP default & resampling sample (mirror 782).
+    // Modes: warmup / masks / pipdefault / resample / defects.
+    warmupResample: { mode: "warmup" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10814,6 +10826,7 @@ class Component extends DCLogic {
         { icon: "clock", title: "Pending applies & embedded names", right: "pending, in place", body: "The software-GL surface cap is named, notecard embedded names survive CRLF, an EEP apply shows its pending state with the trigger held, and a group notice sends once.", pendingApply: true },
         { icon: "shield", title: "Cap, cache & leave guards", right: "480, and says so", body: "The software-GL cap moved from 720 to 480 and is named as 480; deleting a custom grid waits for its cache job, and only the current call can finish leaving voice.", capLeaveGuard: true },
         { icon: "layers", title: "Cap parity, PiP & modal race", right: "480 everywhere named", body: "Linux caps software GL at 480 like the other shells, iOS picture-in-picture opens in its placed seat, and a preempted modal stays replaced.", capPipModal: true },
+        { icon: "activity", title: "Shader warmup, PiP default & resampling", right: "no work it cannot afford", body: "Software rendering skips shader warmup, off features warm no variants, picture-in-picture starts off, and resampling rounds to the nearest frame.", warmupResample: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15214,6 +15227,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One named limit, a placed small window, and the newest modal owns both screen and saved state.",
           aria: "Cap parity, picture-in-picture and modal race states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1015 (mirror 782): shader warmup, PiP default & resampling wiring.
+      warmupResample: !c.warmupResample ? null : (() => {
+        const mode = (s.warmupResample || {}).mode || "warmup";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ warmupResample: { mode:
+          mode === "warmup" ? "masks" : mode === "masks" ? "pipdefault"
+          : mode === "pipdefault" ? "resample" : mode === "resample" ? "defects" : "warmup" } });
+        const COPY = {
+          warmup: ["SOFTWARE RENDERING SKIPS THE WARMUP",
+            "On a software OpenGL ES renderer the eager shader-variant warmup is skipped entirely, so a slow first frame is not made slower compiling variants that may never be drawn; Vulkan and real GPUs keep the warmup."],
+          masks: ["OFF MEANS ITS VARIANTS GO TOO",
+            "Where warmup does run, turning shadows off strips the shadow and VSM variant bits and turning skinning off strips the skinning bit, while reflections, fog and lighting stay as set; the warmed set matches the settings shown."],
+          pipdefault: ["PICTURE-IN-PICTURE STARTS OFF",
+            "Picture-in-picture is off by default and its saved setting keeps the same key and default through the placement policy, so the small window appears only after the resident turns it on."],
+          resample: ["RESAMPLING ROUNDS, IT DOES NOT TRUNCATE",
+            "Rescaled audio rounds to the nearest frame instead of flooring, so an exact duration keeps its last frame \u2014 480 frames at 48 kHz becomes 441 at 44.1 kHz, never 440."],
+          defects: ["SHADER WARMUP, PiP DEFAULT & RESAMPLING \u00b7 DEFECTS NAMED",
+            "Warming shader variants on a software renderer, warming shadow or skinning variants the settings have off, picture-in-picture appearing before it is enabled, and resampling that floors an exact duration a frame short are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "No warmup the device cannot afford, no variants for features that are off, and no frame lost to rounding down.",
+          aria: "Shader warmup, picture-in-picture default and resampling states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
