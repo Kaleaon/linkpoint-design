@@ -17394,3 +17394,58 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+
+### C.202 Version roll & MCP clipboard (D1019)
+
+Source: mirror cycle 785 —
+Android 2e47cf01 rolled the
+display version at 999 and
+bb13eebb localised the MCP
+clipboard notices (ten keys
+across eleven locales);
+Linux landed the version
+roll, iOS and macOS staged
+the clipboard wording, and
+Android/Windows were
+spec-only that cycle. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: axiom-localization —
+one whole localised sentence
+with substitution, never
+fragments concatenated in
+English word order, clean
+fallback over a raw key; its
+String Catalog machinery set
+aside, this mockup ships no
+catalog).
+
+- **The Display Version Rolls At 999** The shown version counts 2.0.998, 2.0.999, then rolls to 2.1.0 — never 2.0.1000 — so the number a resident reads stays short and ordered.
+
+- **MCP Copy Notices Speak Eleven Languages** Every MCP clipboard notice — what was copied and where it goes — is localised across all eleven locales, ten keys each, so copying a connection block never drops into English.
+
+- **One Whole Sentence, Never Stitched** Each copy notice is one whole localised sentence with the copied item substituted in, never fragments joined in English word order, and a missing translation falls back cleanly — never a raw key.
+
+- **Staged And Spec-Only Stay Labelled** Linux landed the version roll; the MCP clipboard wording is staged on iOS and macOS and spec-only elsewhere that cycle — named that way, never presented as shipped.
+
+- **Version Roll & MCP Clipboard · Defects Named** Showing 2.0.1000, an English-only copy notice, a notice stitched from fragments, a raw localisation key on screen, and staged wording described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells roll the display
+version 2.0.999 to 2.1.0,
+localise every MCP copy
+notice in all eleven locales
+as one whole sentence, and
+never present staged wording
+as shipped; re-queue drift.
+Status at D1019: Linux roll
+landed, iOS/macOS clipboard
+staged — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

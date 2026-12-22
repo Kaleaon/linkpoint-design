@@ -1731,6 +1731,14 @@ export function useAppState() {
       f.mode === "allocator" ? "guard" : f.mode === "guard" ? "pipchip"
       : f.mode === "pipchip" ? "staged" : f.mode === "staged" ? "defects" : "allocator" }));
   }, []);
+  // D1019: version roll & MCP clipboard sample (mirror 785).
+  // roll / clipboard / notice / staged / defects.
+  const [versionClipboard, setVersionClipboard] = useState({ mode: "roll" });
+  const cycleVersionClipboard = useCallback(() => {
+    setVersionClipboard((f) => ({ mode:
+      f.mode === "roll" ? "clipboard" : f.mode === "clipboard" ? "notice"
+      : f.mode === "notice" ? "staged" : f.mode === "staged" ? "defects" : "roll" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5899,6 +5907,7 @@ export function useAppState() {
       capPipModal,
       warmupResample,
       inventoryCallback,
+      versionClipboard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6343,6 +6352,7 @@ export function useAppState() {
       cycleCapPipModal,
       cycleWarmupResample,
       cycleInventoryCallback,
+      cycleVersionClipboard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

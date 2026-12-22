@@ -2608,6 +2608,21 @@ export default function Settings() {
             "Duplicate callback ids from separate allocators, a stale inventory reply landing on a newer transaction, an English-only PiP chip, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1019 (mirror 785): version roll & MCP clipboard — same copy as vanilla.
+  const versionClipboardMode = (state.versionClipboard || {}).mode || "roll";
+        const VERSIONCLIPBOARD_COPY = {
+          roll: ["THE DISPLAY VERSION ROLLS AT 999",
+            "The shown version counts 2.0.998, 2.0.999, then rolls to 2.1.0 \u2014 never 2.0.1000 \u2014 so the number a resident reads stays short and ordered."],
+          clipboard: ["MCP COPY NOTICES SPEAK ELEVEN LANGUAGES",
+            "Every MCP clipboard notice \u2014 what was copied and where it goes \u2014 is localised across all eleven locales, ten keys each, so copying a connection block never drops into English."],
+          notice: ["ONE WHOLE SENTENCE, NEVER STITCHED",
+            "Each copy notice is one whole localised sentence with the copied item substituted in, never fragments joined in English word order, and a missing translation falls back cleanly \u2014 never a raw key."],
+          staged: ["STAGED AND SPEC-ONLY STAY LABELLED",
+            "Linux landed the version roll; the MCP clipboard wording is staged on iOS and macOS and spec-only elsewhere that cycle \u2014 named that way, never presented as shipped."],
+          defects: ["VERSION ROLL & MCP CLIPBOARD \u00b7 DEFECTS NAMED",
+            "Showing 2.0.1000, an English-only copy notice, a notice stitched from fragments, a raw localisation key on screen, and staged wording described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10289,6 +10304,62 @@ export default function Settings() {
               data-inventory-callback-cycle="true"
               aria-label="Show next inventory callback and picture-in-picture chip state"
               onClick={state.cycleInventoryCallback}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              VERSION ROLL &amp; MCP CLIPBOARD
+            </div>
+          </div>
+          {/* D1019: version roll & MCP clipboard readout, cyclable states. */}
+          <div
+            data-version-clipboard={versionClipboardMode}
+            role="region"
+            aria-label={"Display version roll and MCP clipboard states: " + VERSIONCLIPBOARD_COPY[versionClipboardMode][0] + ". " + VERSIONCLIPBOARD_COPY[versionClipboardMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {VERSIONCLIPBOARD_COPY[versionClipboardMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {VERSIONCLIPBOARD_COPY[versionClipboardMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              2.0.999 rolls to 2.1.0, and copying says so in the resident's language.
+            </div>
+            <button
+              data-version-clipboard-cycle="true"
+              aria-label="Show next display version roll and MCP clipboard state"
+              onClick={state.cycleVersionClipboard}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,
