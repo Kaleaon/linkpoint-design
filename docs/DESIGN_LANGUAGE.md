@@ -17045,3 +17045,53 @@ mac staged, Windows spec-only —
 adoption is **unverified in-app**,
 and the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.196 Effective graphics & radar elevation (D1007)
+
+Source: mirror cycle 776 — Android
+83b9b427 gated anisotropy and HDR
+to LOW on software GLES through
+effective-value accessors; radar
+elevation badge wiring followed on
+mac (staged) and Windows (spec);
+iOS e81a7139 landed the People
+resident fallback with RLVa
+@shownames; Linux 413a7d6b landed
+the skinning/instancing gate
+policy. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+color-accessibility-and-mode — a
+status badge must never be carried
+by colour alone; pair direction
+with words and numbers, and keep
+text pairs at AA contrast; its
+palette machinery set aside).
+
+- **The Effective Value Is The Setting** On software GLES, anisotropy and HDR resolve to LOW through one effective-value gate; the control shows that gated result with its reason, never the raw request as if it were live.
+
+- **Elevation Reads In Words** The radar elevation badge pairs its direction mark with a signed height in words and numbers, so above, level and below never depend on colour alone.
+
+- **A Missing Record Still Has A Name** When a People resident record is missing, the fallback name stands in its place and @shownames is honoured, instead of a blank row or a raw key.
+
+- **Skinning And Instancing Gate Together** Where the device caps forbid GPU skinning or instancing, both fall back through one named gate and the surface says so, rather than avatars or prims quietly degrading.
+
+- **Effective Graphics & Radar Elevation · Defects Named** A raw anisotropy or HDR request shown as live on software GLES, an elevation badge carried by colour alone, a blank People row for a missing resident, and an unnamed skinning or instancing fallback are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells show
+the gated anisotropy/HDR effective
+value with its reason on software
+GLES, pair radar elevation with
+signed words, keep a fallback name
+for missing People residents with
+@shownames honoured, and name the
+skinning/instancing fallback;
+re-queue drift. Status at D1007:
+Android origin, iOS and Linux
+landed, mac staged, Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

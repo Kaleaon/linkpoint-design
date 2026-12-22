@@ -2518,6 +2518,21 @@ export default function Settings() {
             "A separate counter drifting from the list, a half-expired notification state, offscreen targets released on the raw setting, and instancing assumed where the cap forbids it are defects."],
         };
 
+  // D1007 (mirror 776): effective graphics & radar elevation — same copy as vanilla.
+  const effectiveGraphicsMode = (state.effectiveGraphics || {}).mode || "effective";
+        const EFFECTIVEGRAPHICS_COPY = {
+          effective: ["THE EFFECTIVE VALUE IS THE SETTING",
+            "On software GLES, anisotropy and HDR resolve to LOW through one effective-value gate; the control shows that gated result with its reason, never the raw request as if it were live."],
+          elevation: ["ELEVATION READS IN WORDS",
+            "The radar elevation badge pairs its direction mark with a signed height in words and numbers, so above, level and below never depend on colour alone."],
+          resident: ["A MISSING RECORD STILL HAS A NAME",
+            "When a People resident record is missing, the fallback name stands in its place and @shownames is honoured, instead of a blank row or a raw key."],
+          skinning: ["SKINNING AND INSTANCING GATE TOGETHER",
+            "Where the device caps forbid GPU skinning or instancing, both fall back through one named gate and the surface says so, rather than avatars or prims quietly degrading."],
+          defects: ["EFFECTIVE GRAPHICS & RADAR ELEVATION \u00b7 DEFECTS NAMED",
+            "A raw anisotropy or HDR request shown as live on software GLES, an elevation badge carried by colour alone, a blank People row for a missing resident, and an unnamed skinning or instancing fallback are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9852,6 +9867,62 @@ export default function Settings() {
               data-notify-gate-cycle="true"
               aria-label="Show next notification count and offscreen gate state"
               onClick={state.cycleNotifyGate}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              EFFECTIVE GRAPHICS & RADAR ELEVATION
+            </div>
+          </div>
+          {/* D1007: effective graphics & radar elevation readout, cyclable states. */}
+          <div
+            data-effective-graphics={effectiveGraphicsMode}
+            role="region"
+            aria-label={"Effective graphics and radar elevation states: " + EFFECTIVEGRAPHICS_COPY[effectiveGraphicsMode][0] + ". " + EFFECTIVEGRAPHICS_COPY[effectiveGraphicsMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EFFECTIVEGRAPHICS_COPY[effectiveGraphicsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EFFECTIVEGRAPHICS_COPY[effectiveGraphicsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Gated values are shown as gated; badges carry words, not colour alone.
+            </div>
+            <button
+              data-effective-graphics-cycle="true"
+              aria-label="Show next effective graphics and radar elevation state"
+              onClick={state.cycleEffectiveGraphics}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

@@ -1683,6 +1683,14 @@ export function useAppState() {
       f.mode === "derived" ? "atomic" : f.mode === "atomic" ? "offscreen"
       : f.mode === "offscreen" ? "instancing" : f.mode === "instancing" ? "defects" : "derived" }));
   }, []);
+  // D1007: effective graphics & radar elevation sample (mirror 776).
+  // effective / elevation / resident / skinning / defects.
+  const [effectiveGraphics, setEffectiveGraphics] = useState({ mode: "effective" });
+  const cycleEffectiveGraphics = useCallback(() => {
+    setEffectiveGraphics((f) => ({ mode:
+      f.mode === "effective" ? "elevation" : f.mode === "elevation" ? "resident"
+      : f.mode === "resident" ? "skinning" : f.mode === "skinning" ? "defects" : "effective" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5845,6 +5853,7 @@ export function useAppState() {
       landPip,
       swimPosture,
       notifyGate,
+      effectiveGraphics,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6283,6 +6292,7 @@ export function useAppState() {
       cycleLandPip,
       cycleSwimPosture,
       cycleNotifyGate,
+      cycleEffectiveGraphics,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

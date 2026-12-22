@@ -3263,6 +3263,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-notify-gate-cycle="true" onClick="{{ c.notifyGate.cycle }}" onKeyDown="{{ c.notifyGate.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notification count and offscreen gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1007: effective graphics & radar elevation readout (mirror 776) -->
+                  <sc-if value="{{ c.effectiveGraphics }}" hint-placeholder-val="{{ false }}">
+                    <div data-effective-graphics="{{ c.effectiveGraphics.mode }}" role="region" aria-label="{{ c.effectiveGraphics.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.effectiveGraphics.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.effectiveGraphics.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.effectiveGraphics.note }}</div>
+                      <div data-effective-graphics-cycle="true" onClick="{{ c.effectiveGraphics.cycle }}" onKeyDown="{{ c.effectiveGraphics.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next effective graphics and radar elevation state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7294,6 +7303,9 @@ class Component extends DCLogic {
     // D1005: notification count & offscreen gate sample (mirror 775).
     // Modes: derived / atomic / offscreen / instancing / defects.
     notifyGate: { mode: "derived" },
+    // D1007: effective graphics & radar elevation sample (mirror 776).
+    // Modes: effective / elevation / resident / skinning / defects.
+    effectiveGraphics: { mode: "effective" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10762,6 +10774,7 @@ class Component extends DCLogic {
         { icon: "flag", title: "Land powers & PiP", right: "locked, and says why", body: "Each land action follows its own official power bit and stays visible-but-locked without it; the PiP toggle lives in World Tools, in one place only.", landPip: true },
         { icon: "droplets", title: "Swim posture", right: "one posture, one writer", body: "Sitting ends swimming and a stale writer cannot bring it back; PiP labels are localized, and the software-GLES shadow gate names itself.", swimPosture: true },
         { icon: "bell", title: "Notification count & offscreen gate", right: "the list is the count", body: "The unread badge is derived from the list itself and expiry is one whole change; offscreen passes follow the gated effective value, and instancing falls back to individual prims.", notifyGate: true },
+        { icon: "gauge", title: "Effective graphics & radar elevation", right: "gated, and says so", body: "Anisotropy and HDR show their gated effective value on software GLES; radar elevation reads in words, a missing resident keeps a name, and skinning fallbacks are named.", effectiveGraphics: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15066,6 +15079,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The list is authoritative; counts and gate verdicts are derived, never kept twice.",
           aria: "Notification count and offscreen gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1007 (mirror 776): effective graphics & radar elevation wiring.
+      effectiveGraphics: !c.effectiveGraphics ? null : (() => {
+        const mode = (s.effectiveGraphics || {}).mode || "effective";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ effectiveGraphics: { mode:
+          mode === "effective" ? "elevation" : mode === "elevation" ? "resident"
+          : mode === "resident" ? "skinning" : mode === "skinning" ? "defects" : "effective" } });
+        const COPY = {
+          effective: ["THE EFFECTIVE VALUE IS THE SETTING",
+            "On software GLES, anisotropy and HDR resolve to LOW through one effective-value gate; the control shows that gated result with its reason, never the raw request as if it were live."],
+          elevation: ["ELEVATION READS IN WORDS",
+            "The radar elevation badge pairs its direction mark with a signed height in words and numbers, so above, level and below never depend on colour alone."],
+          resident: ["A MISSING RECORD STILL HAS A NAME",
+            "When a People resident record is missing, the fallback name stands in its place and @shownames is honoured, instead of a blank row or a raw key."],
+          skinning: ["SKINNING AND INSTANCING GATE TOGETHER",
+            "Where the device caps forbid GPU skinning or instancing, both fall back through one named gate and the surface says so, rather than avatars or prims quietly degrading."],
+          defects: ["EFFECTIVE GRAPHICS & RADAR ELEVATION \u00b7 DEFECTS NAMED",
+            "A raw anisotropy or HDR request shown as live on software GLES, an elevation badge carried by colour alone, a blank People row for a missing resident, and an unnamed skinning or instancing fallback are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Gated values are shown as gated; badges carry words, not colour alone.",
+          aria: "Effective graphics and radar elevation states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
