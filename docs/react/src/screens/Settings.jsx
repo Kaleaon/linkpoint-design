@@ -2818,6 +2818,21 @@ export default function Settings() {
             "An unisolated name reordering its neighbours, an isolate wrapped twice, direction mirroring that swaps forward and back, hardcoded-English recorder errors, and staged or queued work described as shipped are defects."],
         };
 
+  // D1047 (mirror 799): RLVa/Lovense guard labels — same copy as vanilla.
+  const guardLabelsMode = (state.guardLabels || {}).mode || "labels";
+        const GUARDLABELS_COPY = {
+          labels: ["GUARD LABELS SPEAK YOUR LANGUAGE",
+            "Twenty RLVa and Lovense guard labels read in the user's language across eleven locales from one source, so a restriction or device state is never announced in hardcoded English."],
+          consent: ["CONSENT IS OPT-IN AND GRANULAR",
+            "Guard control starts only when the user opts in, and each restriction or device permission is granted on its own — agreeing to one never silently agrees to the rest."],
+          override: ["STOP IS ALWAYS REACHABLE",
+            "The user can stop, override or clear guard control at any point, in the same language as the labels that set it, and withdrawal takes effect immediately without penalty."],
+          staged: ["STAGED IS NOT SHIPPED",
+            "Android extracted the twenty-label contract, macOS staged it and Windows carries a spec; a shell is only described as carrying these labels once it actually renders them."],
+          defects: ["GUARD LABELS · DEFECTS NAMED",
+            "Hardcoded-English guard labels, an English fallback in another locale, blanket consent, a hidden or hard-to-reach stop, invisible control, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10997,6 +11012,36 @@ export default function Settings() {
               data-bidi-recorder-cycle="true"
               aria-label="Show next BiDi and recorder state"
               onClick={state.cycleBidiRecorder}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              RLVA + LOVENSE GUARD LABELS
+            </div>
+          {/* D1047: guard labels readout, cyclable states. */}
+          <div
+            data-guard-labels={guardLabelsMode}
+            role="region"
+            aria-label={"Guard label states: " + GUARDLABELS_COPY[guardLabelsMode][0] + ". " + GUARDLABELS_COPY[guardLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GUARDLABELS_COPY[guardLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GUARDLABELS_COPY[guardLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Control you cannot read is control you did not consent to: the words and the exit travel together.
+            </div>
+            <button
+              data-guard-labels-cycle="true"
+              aria-label="Show next guard label state"
+              onClick={state.cycleGuardLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

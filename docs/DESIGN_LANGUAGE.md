@@ -18169,3 +18169,60 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.216 RLVa + Lovense guard labels (D1047)
+
+Source: mirror cycle 799 —
+Android 45c3ab7d extracted
+RLVa/Lovense guard labels
+(20 keys × 11 locales),
+macOS staged them
+(MacRlvaGuardLabels799,
+226/226 replica), Windows
+carries spec T3953–T3962;
+that cycle's iOS history
+and Linux recorder work
+are already recorded at
+C.214/C.215. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: consent-and-agency
+— opt-in over opt-out,
+granular and revocable
+consent, override and exit
+paths always reachable,
+invisible action as an
+anti-pattern).
+
+- **Guard Labels Speak Your Language** Twenty RLVa and Lovense guard labels read in the user's language across eleven locales from one source, so a restriction or device state is never announced in hardcoded English.
+
+- **Consent Is Opt-In And Granular** Guard control starts only when the user opts in, and each restriction or device permission is granted on its own — agreeing to one never silently agrees to the rest.
+
+- **Stop Is Always Reachable** The user can stop, override or clear guard control at any point, in the same language as the labels that set it, and withdrawal takes effect immediately without penalty.
+
+- **Staged Is Not Shipped** Android extracted the twenty-label contract, macOS staged it and Windows carries a spec; a shell is only described as carrying these labels once it actually renders them.
+
+- **Guard Labels · Defects Named** Hardcoded-English guard labels, an English fallback in another locale, blanket consent, a hidden or hard-to-reach stop, invisible control, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells render all twenty
+guard labels in the user's
+language across eleven
+locales from one source with
+no English fallback, keep
+consent opt-in and granular,
+and keep stop/override/clear
+reachable in that same
+language with immediate
+effect; re-queue drift.
+Status at D1047: extracted
+on Android, staged on macOS,
+spec on Windows that cycle
+— adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

@@ -3443,6 +3443,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-bidi-recorder-cycle="true" onClick="{{ c.bidiRecorder.cycle }}" onKeyDown="{{ c.bidiRecorder.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next BiDi and recorder state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1047: RLVa/Lovense guard labels readout (mirror 799) -->
+                  <sc-if value="{{ c.guardLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-guard-labels="{{ c.guardLabels.mode }}" role="region" aria-label="{{ c.guardLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.guardLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.guardLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.guardLabels.note }}</div>
+                      <div data-guard-labels-cycle="true" onClick="{{ c.guardLabels.cycle }}" onKeyDown="{{ c.guardLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next guard label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7534,6 +7543,9 @@ class Component extends DCLogic {
     // D1045: BiDi isolates + recorder words sample (mirror 798).
     // Modes: isolates / direction / recorder / queued / defects.
     bidiRecorder: { mode: "isolates" },
+    // D1047: RLVa/Lovense guard labels sample (mirror 799).
+    // Modes: labels / consent / override / staged / defects.
+    guardLabels: { mode: "labels" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11022,6 +11034,7 @@ class Component extends DCLogic {
         { icon: "radio", title: "Parcel stream trust", right: "public plays, grid encrypted", body: "Parcel streams keep playing from public hosts while grid and private addresses stay encrypted, and loading avatars are never frozen as blobs.", parcelStream: true },
         { icon: "history", title: "Composer assist", right: "50 per thread, 8 mentions", body: "History recall stays inside its thread and mention completion offers eight names at most, labelled in the user's language.", composerAssist: true },
         { icon: "languages", title: "BiDi isolates + recorder words", right: "13 notices, eleven locales", body: "Names keep their own direction inside right-to-left text, and recorder errors read plainly in the user's language.", bidiRecorder: true },
+        { icon: "shield", title: "RLVa + Lovense guard labels", right: "20 labels, eleven locales", body: "Guard labels read in the user's language, consent stays opt-in and granular, and stop is always reachable.", guardLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15806,6 +15819,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Direction is presentation, never identity: the name stays itself, whichever way the line runs.",
           aria: "BiDi isolate and recorder states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1047 (mirror 799): RLVa/Lovense guard labels wiring.
+      guardLabels: !c.guardLabels ? null : (() => {
+        const mode = (s.guardLabels || {}).mode || "labels";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ guardLabels: { mode:
+          mode === "labels" ? "consent" : mode === "consent" ? "override"
+          : mode === "override" ? "staged" : mode === "staged" ? "defects" : "labels" } });
+        const COPY = {
+          labels: ["GUARD LABELS SPEAK YOUR LANGUAGE",
+            "Twenty RLVa and Lovense guard labels read in the user's language across eleven locales from one source, so a restriction or device state is never announced in hardcoded English."],
+          consent: ["CONSENT IS OPT-IN AND GRANULAR",
+            "Guard control starts only when the user opts in, and each restriction or device permission is granted on its own — agreeing to one never silently agrees to the rest."],
+          override: ["STOP IS ALWAYS REACHABLE",
+            "The user can stop, override or clear guard control at any point, in the same language as the labels that set it, and withdrawal takes effect immediately without penalty."],
+          staged: ["STAGED IS NOT SHIPPED",
+            "Android extracted the twenty-label contract, macOS staged it and Windows carries a spec; a shell is only described as carrying these labels once it actually renders them."],
+          defects: ["GUARD LABELS · DEFECTS NAMED",
+            "Hardcoded-English guard labels, an English fallback in another locale, blanket consent, a hidden or hard-to-reach stop, invisible control, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Control you cannot read is control you did not consent to: the words and the exit travel together.",
+          aria: "Guard label states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

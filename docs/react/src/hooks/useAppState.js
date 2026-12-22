@@ -1843,6 +1843,14 @@ export function useAppState() {
       f.mode === "isolates" ? "direction" : f.mode === "direction" ? "recorder"
       : f.mode === "recorder" ? "queued" : f.mode === "queued" ? "defects" : "isolates" }));
   }, []);
+  // D1047: RLVa/Lovense guard labels sample (mirror 799).
+  // labels / consent / override / staged / defects.
+  const [guardLabels, setGuardLabels] = useState({ mode: "labels" });
+  const cycleGuardLabels = useCallback(() => {
+    setGuardLabels((f) => ({ mode:
+      f.mode === "labels" ? "consent" : f.mode === "consent" ? "override"
+      : f.mode === "override" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6025,6 +6033,7 @@ export function useAppState() {
       parcelStream,
       composerAssist,
       bidiRecorder,
+      guardLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6483,6 +6492,7 @@ export function useAppState() {
       cycleParcelStream,
       cycleComposerAssist,
       cycleBidiRecorder,
+      cycleGuardLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
