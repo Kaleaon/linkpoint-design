@@ -2533,6 +2533,21 @@ export default function Settings() {
             "A raw anisotropy or HDR request shown as live on software GLES, an elevation badge carried by colour alone, a blank People row for a missing resident, and an unnamed skinning or instancing fallback are defects."],
         };
 
+  // D1009 (mirror 778): pending applies & embedded names — same copy as vanilla.
+  const pendingApplyMode = (state.pendingApply || {}).mode || "surface";
+        const PENDINGAPPLY_COPY = {
+          surface: ["THE SURFACE CAP IS NAMED",
+            "On software GL the render surface runs capped at 720; the setting shows that cap as the live limit, so a softer image reads as a named ceiling rather than a broken quality choice."],
+          notecard: ["EMBEDDED NAMES SURVIVE CRLF",
+            "A notecard's embedded item names read identically whether its lines end in LF or CRLF; the name on screen is the name stored, with no stray carriage return eating its tail."],
+          pending: ["PENDING IS A VISIBLE STATE",
+            "Applying a grid environment over https shows pending in place — the trigger is held against a second submit and the current sky stays until the apply lands, then success or a specific error takes pending's place. Announcements are trimmed before they are shown, and a language names itself: pt-BR reads Português."],
+          notice: ["A GROUP NOTICE SENDS ONCE",
+            "The send guard holds while a group notice is in flight, so a double tap cannot post it twice; a failure keeps the draft in place and says why, ready to retry."],
+          defects: ["PENDING APPLIES & EMBEDDED NAMES \u00b7 DEFECTS NAMED",
+            "A hidden surface cap, a CRLF notecard losing an embedded name, an invisible or re-submittable pending apply, an untrimmed announcement, a language named in English instead of its autonym, and a double-sent group notice are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9923,6 +9938,62 @@ export default function Settings() {
               data-effective-graphics-cycle="true"
               aria-label="Show next effective graphics and radar elevation state"
               onClick={state.cycleEffectiveGraphics}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PENDING APPLIES & EMBEDDED NAMES
+            </div>
+          </div>
+          {/* D1009: pending applies & embedded names readout, cyclable states. */}
+          <div
+            data-pending-apply={pendingApplyMode}
+            role="region"
+            aria-label={"Pending apply and embedded name states: " + PENDINGAPPLY_COPY[pendingApplyMode][0] + ". " + PENDINGAPPLY_COPY[pendingApplyMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PENDINGAPPLY_COPY[pendingApplyMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PENDINGAPPLY_COPY[pendingApplyMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pending shows where it started and holds its trigger; names are shown as stored.
+            </div>
+            <button
+              data-pending-apply-cycle="true"
+              aria-label="Show next pending apply and embedded name state"
+              onClick={state.cyclePendingApply}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

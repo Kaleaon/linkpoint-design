@@ -17095,3 +17095,61 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+### C.197 Pending applies & embedded names (D1009)
+
+Source: mirror cycle 778 — Android
+23437bc7 capped the software-GL
+render surface at 720; Apple
+db9c8a25 fixed notecard CRLF
+embedded names and s1571 landed
+https grid-apply with EEP pending,
+announcement trim and the pt-BR
+autonym; iOS 8c4211ab landed the
+group-notice send guard; Linux
+f95bb81c landed the ground-sit
+teleport queue (already read out
+at D999). Mirror cycle 777 carried
+no new user-facing contract —
+gradle verification only, its PiP
+and notification-atomicity pieces
+already read out at D1001/D1005 —
+so intake resumes at 778. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill:
+feedback-loop-states-and-latency —
+pending is a visible state, the
+trigger is held against re-submit,
+and success or a specific error
+replaces pending in place; its
+spinner/skeleton machinery set
+aside).
+
+- **The Surface Cap Is Named** On software GL the render surface runs capped at 720; the setting shows that cap as the live limit, so a softer image reads as a named ceiling rather than a broken quality choice.
+
+- **Embedded Names Survive CRLF** A notecard's embedded item names read identically whether its lines end in LF or CRLF; the name on screen is the name stored, with no stray carriage return eating its tail.
+
+- **Pending Is A Visible State** Applying a grid environment over https shows pending in place — the trigger is held against a second submit and the current sky stays until the apply lands, then success or a specific error takes pending's place. Announcements are trimmed before they are shown, and a language names itself: pt-BR reads Português.
+
+- **A Group Notice Sends Once** The send guard holds while a group notice is in flight, so a double tap cannot post it twice; a failure keeps the draft in place and says why, ready to retry.
+
+- **Pending Applies & Embedded Names · Defects Named** A hidden surface cap, a CRLF notecard losing an embedded name, an invisible or re-submittable pending apply, an untrimmed announcement, a language named in English instead of its autonym, and a double-sent group notice are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells name the
+software-GL surface cap as the live
+limit, read CRLF notecard embedded
+names intact, show EEP/grid apply
+pending in place with the trigger
+held and announcements trimmed with
+autonyms, and hold the group-notice
+send guard against double-posts;
+re-queue drift. Status at D1009:
+Android and Apple origins, iOS and
+Linux landed, mac staged, Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.

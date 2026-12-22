@@ -3272,6 +3272,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-effective-graphics-cycle="true" onClick="{{ c.effectiveGraphics.cycle }}" onKeyDown="{{ c.effectiveGraphics.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next effective graphics and radar elevation state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1009: pending applies & embedded names readout (mirror 778) -->
+                  <sc-if value="{{ c.pendingApply }}" hint-placeholder-val="{{ false }}">
+                    <div data-pending-apply="{{ c.pendingApply.mode }}" role="region" aria-label="{{ c.pendingApply.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.pendingApply.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.pendingApply.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.pendingApply.note }}</div>
+                      <div data-pending-apply-cycle="true" onClick="{{ c.pendingApply.cycle }}" onKeyDown="{{ c.pendingApply.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next pending apply and embedded name state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7306,6 +7315,9 @@ class Component extends DCLogic {
     // D1007: effective graphics & radar elevation sample (mirror 776).
     // Modes: effective / elevation / resident / skinning / defects.
     effectiveGraphics: { mode: "effective" },
+    // D1009: pending applies & embedded names sample (mirror 778).
+    // Modes: surface / notecard / pending / notice / defects.
+    pendingApply: { mode: "surface" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10775,6 +10787,7 @@ class Component extends DCLogic {
         { icon: "droplets", title: "Swim posture", right: "one posture, one writer", body: "Sitting ends swimming and a stale writer cannot bring it back; PiP labels are localized, and the software-GLES shadow gate names itself.", swimPosture: true },
         { icon: "bell", title: "Notification count & offscreen gate", right: "the list is the count", body: "The unread badge is derived from the list itself and expiry is one whole change; offscreen passes follow the gated effective value, and instancing falls back to individual prims.", notifyGate: true },
         { icon: "gauge", title: "Effective graphics & radar elevation", right: "gated, and says so", body: "Anisotropy and HDR show their gated effective value on software GLES; radar elevation reads in words, a missing resident keeps a name, and skinning fallbacks are named.", effectiveGraphics: true },
+        { icon: "clock", title: "Pending applies & embedded names", right: "pending, in place", body: "The software-GL surface cap is named, notecard embedded names survive CRLF, an EEP apply shows its pending state with the trigger held, and a group notice sends once.", pendingApply: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15103,6 +15116,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Gated values are shown as gated; badges carry words, not colour alone.",
           aria: "Effective graphics and radar elevation states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1009 (mirror 778): pending applies & embedded names wiring.
+      pendingApply: !c.pendingApply ? null : (() => {
+        const mode = (s.pendingApply || {}).mode || "surface";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ pendingApply: { mode:
+          mode === "surface" ? "notecard" : mode === "notecard" ? "pending"
+          : mode === "pending" ? "notice" : mode === "notice" ? "defects" : "surface" } });
+        const COPY = {
+          surface: ["THE SURFACE CAP IS NAMED",
+            "On software GL the render surface runs capped at 720; the setting shows that cap as the live limit, so a softer image reads as a named ceiling rather than a broken quality choice."],
+          notecard: ["EMBEDDED NAMES SURVIVE CRLF",
+            "A notecard's embedded item names read identically whether its lines end in LF or CRLF; the name on screen is the name stored, with no stray carriage return eating its tail."],
+          pending: ["PENDING IS A VISIBLE STATE",
+            "Applying a grid environment over https shows pending in place — the trigger is held against a second submit and the current sky stays until the apply lands, then success or a specific error takes pending's place. Announcements are trimmed before they are shown, and a language names itself: pt-BR reads Português."],
+          notice: ["A GROUP NOTICE SENDS ONCE",
+            "The send guard holds while a group notice is in flight, so a double tap cannot post it twice; a failure keeps the draft in place and says why, ready to retry."],
+          defects: ["PENDING APPLIES & EMBEDDED NAMES \u00b7 DEFECTS NAMED",
+            "A hidden surface cap, a CRLF notecard losing an embedded name, an invisible or re-submittable pending apply, an untrimmed announcement, a language named in English instead of its autonym, and a double-sent group notice are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Pending shows where it started and holds its trigger; names are shown as stored.",
+          aria: "Pending apply and embedded name states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

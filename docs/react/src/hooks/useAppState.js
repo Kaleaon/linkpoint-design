@@ -1691,6 +1691,14 @@ export function useAppState() {
       f.mode === "effective" ? "elevation" : f.mode === "elevation" ? "resident"
       : f.mode === "resident" ? "skinning" : f.mode === "skinning" ? "defects" : "effective" }));
   }, []);
+  // D1009: pending applies & embedded names sample (mirror 778).
+  // surface / notecard / pending / notice / defects.
+  const [pendingApply, setPendingApply] = useState({ mode: "surface" });
+  const cyclePendingApply = useCallback(() => {
+    setPendingApply((f) => ({ mode:
+      f.mode === "surface" ? "notecard" : f.mode === "notecard" ? "pending"
+      : f.mode === "pending" ? "notice" : f.mode === "notice" ? "defects" : "surface" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5854,6 +5862,7 @@ export function useAppState() {
       swimPosture,
       notifyGate,
       effectiveGraphics,
+      pendingApply,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6293,6 +6302,7 @@ export function useAppState() {
       cycleSwimPosture,
       cycleNotifyGate,
       cycleEffectiveGraphics,
+      cyclePendingApply,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
