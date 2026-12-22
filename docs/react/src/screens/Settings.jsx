@@ -2728,6 +2728,21 @@ export default function Settings() {
             "Hardcoded English flag names, a raw localisation key shown to the builder, a translated flag id, a second Locked string, a Shadows label with no flag behind it, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1035 (mirror 793): bug-report notices + environment gate — same copy as vanilla.
+  const bugReportEepMode = (state.bugReportEep || {}).mode || "notices";
+        const BUGREPORTEEP_COPY = {
+          notices: ["THIRTEEN BUG-REPORT NOTICES SPEAK THE USER'S LANGUAGE",
+            "Thirteen bug-report status notices read in the user's language in eleven locales from one string source, announced politely as short status text, so sending a report never switches language mid-flow."],
+          gate: ["ENVIRONMENT FETCHES STAY ENCRYPTED OR LOCAL",
+            "The ExtEnvironment capability is fetched only over https, or over loopback for a local grid; a remote clear-text address is refused before any fetch, in plain words, never by silently falling back to http."],
+          loopback: ["LOOPBACK IS THE ONE CLEAR-TEXT EXCEPTION, BLANK STAYS SILENT",
+            "Plain http survives only on loopback, the local OpenSim case; addresses and status text are trimmed first, and a blank status is suppressed rather than announced as an empty live region."],
+          staged: ["WHERE EACH SHELL STANDS",
+            "Android originated both pieces (175d781e, 678987b5); iOS and Linux landed their mirrors, macOS staged the environment gate with the notice wording queued, and Windows already held the environment facet in its c778 spec."],
+          defects: ["BUG-REPORT NOTICES AND ENVIRONMENT GATE · DEFECTS NAMED",
+            "Hardcoded English status notices, a second divergent notice set, a remote clear-text environment fetch, a silent http fallback, loopback treated as remote, a blank announcement, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10703,6 +10718,40 @@ export default function Settings() {
               data-prim-flag-labels-cycle="true"
               aria-label="Show next prim-flag label state"
               onClick={state.cyclePrimFlagLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BUG-REPORT NOTICES + ENVIRONMENT GATE
+            </div>
+          {/* D1035: bug-report notice + environment gate readout, cyclable states. */}
+          <div
+            data-bug-report-eep={bugReportEepMode}
+            role="region"
+            aria-label={"Bug-report notice and environment gate states: " + BUGREPORTEEP_COPY[bugReportEepMode][0] + ". " + BUGREPORTEEP_COPY[bugReportEepMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BUGREPORTEEP_COPY[bugReportEepMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BUGREPORTEEP_COPY[bugReportEepMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Status words localise, transport rules do not bend; a refusal says why.
+            </div>
+            <button
+              data-bug-report-eep-cycle="true"
+              aria-label="Show next bug-report and environment gate state"
+              onClick={state.cycleBugReportEep}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

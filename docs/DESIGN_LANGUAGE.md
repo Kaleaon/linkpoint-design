@@ -17832,3 +17832,63 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.210 Bug-report notices and the environment gate (D1035)
+
+Source: mirror cycle 793 —
+Android bug-report status
+notice localisation, thirteen
+notices in eleven locales
+(175d781e), plus the EEP
+ExtEnvironment https-or-loopback
+gate with trim (678987b5);
+iOS and Linux landed their
+mirrors, macOS staged the gate
+with the notice wording queued,
+and Windows already held the
+environment facet in its c778
+spec. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+live-region-controller — polite
+status announcements, short
+text, region present before it
+speaks, blank never announced;
+its framework machinery set
+aside).
+
+- **Thirteen Bug-Report Notices Speak The User's Language** Thirteen bug-report status notices read in the user's language in eleven locales from one string source, announced politely as short status text, so sending a report never switches language mid-flow.
+
+- **Environment Fetches Stay Encrypted Or Local** The ExtEnvironment capability is fetched only over https, or over loopback for a local grid; a remote clear-text address is refused before any fetch, in plain words, never by silently falling back to http.
+
+- **Loopback Is The One Clear-Text Exception, Blank Stays Silent** Plain http survives only on loopback, the local OpenSim case; addresses and status text are trimmed first, and a blank status is suppressed rather than announced as an empty live region.
+
+- **Where Each Shell Stands** Android originated both pieces (175d781e, 678987b5); iOS and Linux landed their mirrors, macOS staged the environment gate with the notice wording queued, and Windows already held the environment facet in its c778 spec.
+
+- **Bug-Report Notices And Environment Gate · Defects Named** Hardcoded English status notices, a second divergent notice set, a remote clear-text environment fetch, a silent http fallback, loopback treated as remote, a blank announcement, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells read all thirteen
+bug-report notices from one
+string source in eleven
+locales, fetch ExtEnvironment
+only over https or loopback
+with remote clear-text refused
+in plain words, trim before
+judging, suppress blank status
+announcements, and never
+present staged or spec-only
+work as shipped; re-queue
+drift.
+Status at D1035: Android
+originated it, iOS and Linux
+landed, macOS staged the gate,
+Windows spec-only for this
+facet — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.

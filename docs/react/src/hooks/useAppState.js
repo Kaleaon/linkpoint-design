@@ -1795,6 +1795,14 @@ export function useAppState() {
       f.mode === "labels" ? "identity" : f.mode === "identity" ? "locked"
       : f.mode === "locked" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
   }, []);
+  // D1035: bug-report notice + environment gate sample (mirror 793).
+  // notices / gate / loopback / staged / defects.
+  const [bugReportEep, setBugReportEep] = useState({ mode: "notices" });
+  const cycleBugReportEep = useCallback(() => {
+    setBugReportEep((f) => ({ mode:
+      f.mode === "notices" ? "gate" : f.mode === "gate" ? "loopback"
+      : f.mode === "loopback" ? "staged" : f.mode === "staged" ? "defects" : "notices" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5971,6 +5979,7 @@ export function useAppState() {
       shapeCategoryLabels,
       movementLabels,
       primFlagLabels,
+      bugReportEep,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6423,6 +6432,7 @@ export function useAppState() {
       cycleShapeCategoryLabels,
       cycleMovementLabels,
       cyclePrimFlagLabels,
+      cycleBugReportEep,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
