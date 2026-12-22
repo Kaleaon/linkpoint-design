@@ -3371,6 +3371,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-shape-category-labels-cycle="true" onClick="{{ c.shapeCategoryLabels.cycle }}" onKeyDown="{{ c.shapeCategoryLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next shape-editor category label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1031: movement-cluster label readout (mirror 791) -->
+                  <sc-if value="{{ c.movementLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-movement-labels="{{ c.movementLabels.mode }}" role="region" aria-label="{{ c.movementLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.movementLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.movementLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.movementLabels.note }}</div>
+                      <div data-movement-labels-cycle="true" onClick="{{ c.movementLabels.cycle }}" onKeyDown="{{ c.movementLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next movement-cluster label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7438,6 +7447,9 @@ class Component extends DCLogic {
     // D1029: shape-editor category label sample (mirror 790).
     // Modes: categories / identity / cognate / staged / defects.
     shapeCategoryLabels: { mode: "categories" },
+    // D1031: movement-cluster label sample (mirror 791).
+    // Modes: labels / identity / waypoint / staged / defects.
+    movementLabels: { mode: "labels" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10918,6 +10930,7 @@ class Component extends DCLogic {
         { icon: "languages", title: "EEP & clipboard labels", right: "34 keys, eleven locales", body: "EEP slider and local-region clipboard labels are localised as whole strings, and a sensitive invite is never echoed back.", eepClipboard: true },
         { icon: "map-pin", title: "Unnamed landmark fallback", right: "never a blank row", body: "A region-restart evacuation landmark with no name carries a localised fallback label, and a real name always wins over it.", landmarkFallback: true },
         { icon: "person-standing", title: "Shape category labels", right: "9 keys, eleven locales", body: "Shape-editor category chips, section heads and search read in the user's language, over stable English category ids.", shapeCategoryLabels: true },
+        { icon: "move", title: "Movement labels", right: "pad + waypoint, eleven locales", body: "D-pad forward/back and the minimap waypoint read in the user's language, over stable action ids and coordinates.", movementLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15510,6 +15523,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The label changes with language; the category underneath does not.",
           aria: "Shape-editor category label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1031 (mirror 791): movement-cluster label wiring.
+      movementLabels: !c.movementLabels ? null : (() => {
+        const mode = (s.movementLabels || {}).mode || "labels";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ movementLabels: { mode:
+          mode === "labels" ? "identity" : mode === "identity" ? "waypoint"
+          : mode === "waypoint" ? "staged" : mode === "staged" ? "defects" : "labels" } });
+        const COPY = {
+          labels: ["FORWARD AND BACK SPEAK THE USER'S LANGUAGE",
+            "D-pad forward and back carry localised accessibility labels in eleven locales, reusing the same joystick-action strings, so the spoken direction always matches the movement the key makes."],
+          identity: ["STABLE IDS SIT UNDER LOCALISED DIRECTIONS",
+            "The movement action id never localises; only its spoken label changes with language, so bindings, saved layouts and cross-shell parity never depend on translated text."],
+          waypoint: ["A WAYPOINT LABEL IS DISPLAY, COORDINATES ARE IDENTITY",
+            "The minimap waypoint label is localised display text in eleven locales; the waypoint itself is its coordinates, so renaming or translating the label never moves or duplicates the point."],
+          staged: ["RTL NEVER SWAPS FORWARD AND BACK",
+            "Reading direction may mirror text layout, but forward stays forward and back stays back. Android originated the labels (2a53c48f), iOS and Linux landed their mirrors, macOS staged it, and Windows holds the T3773-T3782 spec."],
+          defects: ["MOVEMENT LABELS · DEFECTS NAMED",
+            "Hardcoded English directions, a second divergent label set for the pad, a translated action id, a waypoint label used as identity, RTL swapping forward and back, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One string source for pad and stick; direction stays physical.",
+          aria: "Movement-cluster label states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

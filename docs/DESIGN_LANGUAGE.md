@@ -17723,3 +17723,57 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.208 Movement-cluster labels (D1031)
+
+Source: mirror cycle 791 —
+Android D-pad forward/back
+localised accessibility labels
+reusing the joystick-action
+strings, plus the minimap
+waypoint label, eleven locales
+(2a53c48f); iOS and Linux
+landed their mirrors, macOS
+staged it, and Windows holds
+the T3773-T3782 spec. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: screen-reader —
+spoken label matches the
+action, reading order follows
+visual order; its NVDA/JAWS
+machinery set aside).
+
+- **Forward And Back Speak The User's Language** D-pad forward and back carry localised accessibility labels in eleven locales, reusing the same joystick-action strings, so the spoken direction always matches the movement the key makes.
+
+- **Stable Ids Sit Under Localised Directions** The movement action id never localises; only its spoken label changes with language, so bindings, saved layouts and cross-shell parity never depend on translated text.
+
+- **A Waypoint Label Is Display, Coordinates Are Identity** The minimap waypoint label is localised display text in eleven locales; the waypoint itself is its coordinates, so renaming or translating the label never moves or duplicates the point.
+
+- **RTL Never Swaps Forward And Back** Reading direction may mirror text layout, but forward stays forward and back stays back. Android originated the labels (2a53c48f), iOS and Linux landed their mirrors, macOS staged it, and Windows holds the T3773-T3782 spec.
+
+- **Movement Labels · Defects Named** Hardcoded English directions, a second divergent label set for the pad, a translated action id, a waypoint label used as identity, RTL swapping forward and back, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells speak forward/back from
+the one joystick-action string
+source in eleven locales over
+stable action ids, keep the
+waypoint label display-only
+with coordinates as identity,
+never swap forward/back under
+RTL, and never present staged
+or spec-only work as shipped;
+re-queue drift.
+Status at D1031: Android
+originated it, iOS and Linux
+landed, macOS staged,
+Windows spec-only —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

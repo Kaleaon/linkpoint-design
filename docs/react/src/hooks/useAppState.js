@@ -1779,6 +1779,14 @@ export function useAppState() {
       f.mode === "categories" ? "identity" : f.mode === "identity" ? "cognate"
       : f.mode === "cognate" ? "staged" : f.mode === "staged" ? "defects" : "categories" }));
   }, []);
+  // D1031: movement-cluster label sample (mirror 791).
+  // labels / identity / waypoint / staged / defects.
+  const [movementLabels, setMovementLabels] = useState({ mode: "labels" });
+  const cycleMovementLabels = useCallback(() => {
+    setMovementLabels((f) => ({ mode:
+      f.mode === "labels" ? "identity" : f.mode === "identity" ? "waypoint"
+      : f.mode === "waypoint" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5953,6 +5961,7 @@ export function useAppState() {
       eepClipboard,
       landmarkFallback,
       shapeCategoryLabels,
+      movementLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6403,6 +6412,7 @@ export function useAppState() {
       cycleEepClipboard,
       cycleLandmarkFallback,
       cycleShapeCategoryLabels,
+      cycleMovementLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -2698,6 +2698,21 @@ export default function Settings() {
             "A hardcoded English category, a raw localisation key, translated text used as identity, search matching only English, a second divergent mapping, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1031 (mirror 791): movement-cluster labels — same copy as vanilla.
+  const movementLabelsMode = (state.movementLabels || {}).mode || "labels";
+        const MOVEMENTLABELS_COPY = {
+          labels: ["FORWARD AND BACK SPEAK THE USER'S LANGUAGE",
+            "D-pad forward and back carry localised accessibility labels in eleven locales, reusing the same joystick-action strings, so the spoken direction always matches the movement the key makes."],
+          identity: ["STABLE IDS SIT UNDER LOCALISED DIRECTIONS",
+            "The movement action id never localises; only its spoken label changes with language, so bindings, saved layouts and cross-shell parity never depend on translated text."],
+          waypoint: ["A WAYPOINT LABEL IS DISPLAY, COORDINATES ARE IDENTITY",
+            "The minimap waypoint label is localised display text in eleven locales; the waypoint itself is its coordinates, so renaming or translating the label never moves or duplicates the point."],
+          staged: ["RTL NEVER SWAPS FORWARD AND BACK",
+            "Reading direction may mirror text layout, but forward stays forward and back stays back. Android originated the labels (2a53c48f), iOS and Linux landed their mirrors, macOS staged it, and Windows holds the T3773-T3782 spec."],
+          defects: ["MOVEMENT LABELS · DEFECTS NAMED",
+            "Hardcoded English directions, a second divergent label set for the pad, a translated action id, a waypoint label used as identity, RTL swapping forward and back, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10605,6 +10620,40 @@ export default function Settings() {
               data-shape-category-labels-cycle="true"
               aria-label="Show next shape-editor category label state"
               onClick={state.cycleShapeCategoryLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              MOVEMENT LABELS
+            </div>
+          {/* D1031: movement-cluster label readout, cyclable states. */}
+          <div
+            data-movement-labels={movementLabelsMode}
+            role="region"
+            aria-label={"Movement-cluster label states: " + MOVEMENTLABELS_COPY[movementLabelsMode][0] + ". " + MOVEMENTLABELS_COPY[movementLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MOVEMENTLABELS_COPY[movementLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MOVEMENTLABELS_COPY[movementLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One string source for pad and stick; direction stays physical.
+            </div>
+            <button
+              data-movement-labels-cycle="true"
+              aria-label="Show next movement-cluster label state"
+              onClick={state.cycleMovementLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
