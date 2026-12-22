@@ -3416,6 +3416,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-outfit-copy-cycle="true" onClick="{{ c.outfitCopy.cycle }}" onKeyDown="{{ c.outfitCopy.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next outfit copy rollback state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1041: parcel stream trust + avatar reveal readout (mirror 796) -->
+                  <sc-if value="{{ c.parcelStream }}" hint-placeholder-val="{{ false }}">
+                    <div data-parcel-stream="{{ c.parcelStream.mode }}" role="region" aria-label="{{ c.parcelStream.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.parcelStream.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.parcelStream.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.parcelStream.note }}</div>
+                      <div data-parcel-stream-cycle="true" onClick="{{ c.parcelStream.cycle }}" onKeyDown="{{ c.parcelStream.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next parcel stream trust state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7498,6 +7507,9 @@ class Component extends DCLogic {
     // D1039: outfit copy rollback sample (mirror 795).
     // Modes: typing / total / partial / staged / defects.
     outfitCopy: { mode: "typing" },
+    // D1041: parcel stream trust + avatar reveal sample (mirror 796).
+    // Modes: public / refused / redirect / avatar / defects.
+    parcelStream: { mode: "public" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10983,6 +10995,7 @@ class Component extends DCLogic {
         { icon: "bug", title: "Bug-report notices + environment gate", right: "13 notices, https or loopback", body: "Bug-report status reads in the user's language, and environment fetches stay encrypted or local.", bugReportEep: true },
         { icon: "badge-check", title: "Canonical badge + clipboard labels", right: "5 strings, eleven locales", body: "One badge and four clipboard labels read in the user's language; the copied payload never translates.", canonicalBadge: true },
         { icon: "copy", title: "Outfit copy rollback", right: "FT_OUTFIT 47, purge then remove", body: "A failed outfit copy cleans up after itself; partial success keeps what landed.", outfitCopy: true },
+        { icon: "radio", title: "Parcel stream trust", right: "public plays, grid encrypted", body: "Parcel streams keep playing from public hosts while grid and private addresses stay encrypted, and loading avatars are never frozen as blobs.", parcelStream: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15695,6 +15708,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Rollback removes the copy that never was; it never touches the outfit you had.",
           aria: "Outfit copy rollback states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1041 (mirror 796): parcel stream trust + avatar reveal wiring.
+      parcelStream: !c.parcelStream ? null : (() => {
+        const mode = (s.parcelStream || {}).mode || "public";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ parcelStream: { mode:
+          mode === "public" ? "refused" : mode === "refused" ? "redirect"
+          : mode === "redirect" ? "avatar" : mode === "avatar" ? "defects" : "public" } });
+        const COPY = {
+          public: ["PUBLIC STREAMS STILL PLAY",
+            "Parcel music and media may arrive over plain http from a public, non-grid host — the SHOUTcast and Icecast stations parcels actually use keep playing."],
+          refused: ["GRID AND PRIVATE ADDRESSES NEVER GO CLEARTEXT",
+            "Plain http to a trusted grid host, a loopback address or a private address is refused outright, with a neutral permanent error — login and credential traffic never shares the parcel stream's looser rule."],
+          redirect: ["EVERY REDIRECT IS CHECKED AGAIN",
+            "The guard runs on the first request and on every redirect after it, and an https stream may never be downgraded to http along the way."],
+          avatar: ["A LOADING AVATAR IS NEVER FROZEN AS A BLOB",
+            "While any avatar is LOADING or REVEALING the draw list rebuilds instead of retaining, so a silhouette placeholder is never kept as the final picture; retaining resumes once everyone is READY."],
+          defects: ["PARCEL STREAM TRUST · DEFECTS NAMED",
+            "Cleartext to a grid, loopback or private host, a redirect that skips the check, an https-to-http downgrade, a retained silhouette blob, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The parcel chose the station; the grid sent your credentials. The two never share a trust rule.",
+          aria: "Parcel stream trust and avatar reveal states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

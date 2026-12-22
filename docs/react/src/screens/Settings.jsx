@@ -2773,6 +2773,21 @@ export default function Settings() {
             "An untyped outfit folder, a total failure that leaves the folder behind, cleanup masking the original error, partial success purged as if nothing landed, cancellation swallowed, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1041 (mirror 796): parcel stream trust + avatar reveal — same copy as vanilla.
+  const parcelStreamMode = (state.parcelStream || {}).mode || "public";
+        const PARCELSTREAM_COPY = {
+          public: ["PUBLIC STREAMS STILL PLAY",
+            "Parcel music and media may arrive over plain http from a public, non-grid host — the SHOUTcast and Icecast stations parcels actually use keep playing."],
+          refused: ["GRID AND PRIVATE ADDRESSES NEVER GO CLEARTEXT",
+            "Plain http to a trusted grid host, a loopback address or a private address is refused outright, with a neutral permanent error — login and credential traffic never shares the parcel stream's looser rule."],
+          redirect: ["EVERY REDIRECT IS CHECKED AGAIN",
+            "The guard runs on the first request and on every redirect after it, and an https stream may never be downgraded to http along the way."],
+          avatar: ["A LOADING AVATAR IS NEVER FROZEN AS A BLOB",
+            "While any avatar is LOADING or REVEALING the draw list rebuilds instead of retaining, so a silhouette placeholder is never kept as the final picture; retaining resumes once everyone is READY."],
+          defects: ["PARCEL STREAM TRUST · DEFECTS NAMED",
+            "Cleartext to a grid, loopback or private host, a redirect that skips the check, an https-to-http downgrade, a retained silhouette blob, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10850,6 +10865,40 @@ export default function Settings() {
               data-outfit-copy-cycle="true"
               aria-label="Show next outfit copy rollback state"
               onClick={state.cycleOutfitCopy}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PARCEL STREAM TRUST + AVATAR REVEAL
+            </div>
+          {/* D1041: parcel stream trust + avatar reveal readout, cyclable states. */}
+          <div
+            data-parcel-stream={parcelStreamMode}
+            role="region"
+            aria-label={"Parcel stream trust and avatar reveal states: " + PARCELSTREAM_COPY[parcelStreamMode][0] + ". " + PARCELSTREAM_COPY[parcelStreamMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PARCELSTREAM_COPY[parcelStreamMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PARCELSTREAM_COPY[parcelStreamMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The parcel chose the station; the grid sent your credentials. The two never share a trust rule.
+            </div>
+            <button
+              data-parcel-stream-cycle="true"
+              aria-label="Show next parcel stream trust state"
+              onClick={state.cycleParcelStream}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

@@ -1819,6 +1819,14 @@ export function useAppState() {
       f.mode === "typing" ? "total" : f.mode === "total" ? "partial"
       : f.mode === "partial" ? "staged" : f.mode === "staged" ? "defects" : "typing" }));
   }, []);
+  // D1041: parcel stream trust + avatar reveal sample (mirror 796).
+  // public / refused / redirect / avatar / defects.
+  const [parcelStream, setParcelStream] = useState({ mode: "public" });
+  const cycleParcelStream = useCallback(() => {
+    setParcelStream((f) => ({ mode:
+      f.mode === "public" ? "refused" : f.mode === "refused" ? "redirect"
+      : f.mode === "redirect" ? "avatar" : f.mode === "avatar" ? "defects" : "public" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5998,6 +6006,7 @@ export function useAppState() {
       bugReportEep,
       canonicalBadge,
       outfitCopy,
+      parcelStream,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6453,6 +6462,7 @@ export function useAppState() {
       cycleBugReportEep,
       cycleCanonicalBadge,
       cycleOutfitCopy,
+      cycleParcelStream,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

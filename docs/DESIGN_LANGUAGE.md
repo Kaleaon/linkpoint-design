@@ -18003,3 +18003,57 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.213 Parcel stream trust + avatar reveal (D1041)
+
+Source: mirror cycle 796 —
+parcel-media cleartext guard
+and avatar-blob rebuild
+(Android c5d75e2c); Linux
+landed its mirror, macOS
+staged theirs, and Windows
+held the T3873–T3882 spec
+that cycle. The readout sits
+in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: ux-design — state
+flows named end to end,
+accessible labels on every
+state; its research/wireframe
+machinery set aside).
+
+- **Public Streams Still Play** Parcel music and media may arrive over plain http from a public, non-grid host — the SHOUTcast and Icecast stations parcels actually use keep playing.
+
+- **Grid And Private Addresses Never Go Cleartext** Plain http to a trusted grid host, a loopback address or a private address is refused outright, with a neutral permanent error — login and credential traffic never shares the parcel stream's looser rule.
+
+- **Every Redirect Is Checked Again** The guard runs on the first request and on every redirect after it, and an https stream may never be downgraded to http along the way.
+
+- **A Loading Avatar Is Never Frozen As A Blob** While any avatar is LOADING or REVEALING the draw list rebuilds instead of retaining, so a silhouette placeholder is never kept as the final picture; retaining resumes once everyone is READY.
+
+- **Parcel Stream Trust · Defects Named** Cleartext to a grid, loopback or private host, a redirect that skips the check, an https-to-http downgrade, a retained silhouette blob, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells play public non-grid
+http parcel streams, refuse
+cleartext to grid, loopback
+and private hosts on the
+first request and every
+redirect with no https-to-http
+downgrade, rebuild rather
+than retain while any avatar
+is LOADING or REVEALING, and
+never present staged or
+spec-only work as shipped;
+re-queue drift.
+Status at D1041: Android
+originated it, Linux landed,
+macOS staged, Windows
+spec-only that cycle
+— adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.
