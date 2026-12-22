@@ -1739,6 +1739,14 @@ export function useAppState() {
       f.mode === "roll" ? "clipboard" : f.mode === "clipboard" ? "notice"
       : f.mode === "notice" ? "staged" : f.mode === "staged" ? "defects" : "roll" }));
   }, []);
+  // D1021: capability eviction & software-GLES gates sample (mirror 786).
+  // evict / gates / herd / staged / defects.
+  const [capabilityEviction, setCapabilityEviction] = useState({ mode: "evict" });
+  const cycleCapabilityEviction = useCallback(() => {
+    setCapabilityEviction((f) => ({ mode:
+      f.mode === "evict" ? "gates" : f.mode === "gates" ? "herd"
+      : f.mode === "herd" ? "staged" : f.mode === "staged" ? "defects" : "evict" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5908,6 +5916,7 @@ export function useAppState() {
       warmupResample,
       inventoryCallback,
       versionClipboard,
+      capabilityEviction,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6353,6 +6362,7 @@ export function useAppState() {
       cycleWarmupResample,
       cycleInventoryCallback,
       cycleVersionClipboard,
+      cycleCapabilityEviction,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

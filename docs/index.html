@@ -3326,6 +3326,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-version-clipboard-cycle="true" onClick="{{ c.versionClipboard.cycle }}" onKeyDown="{{ c.versionClipboard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next display version roll and MCP clipboard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1021: capability eviction & software-GLES gates readout (mirror 786) -->
+                  <sc-if value="{{ c.capabilityEviction }}" hint-placeholder-val="{{ false }}">
+                    <div data-capability-eviction="{{ c.capabilityEviction.mode }}" role="region" aria-label="{{ c.capabilityEviction.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.capabilityEviction.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capabilityEviction.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.capabilityEviction.note }}</div>
+                      <div data-capability-eviction-cycle="true" onClick="{{ c.capabilityEviction.cycle }}" onKeyDown="{{ c.capabilityEviction.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next capability eviction and software rendering gate state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7378,6 +7387,9 @@ class Component extends DCLogic {
     // D1019: version roll & MCP clipboard sample (mirror 785).
     // Modes: roll / clipboard / notice / staged / defects.
     versionClipboard: { mode: "roll" },
+    // D1021: capability eviction & software-GLES gates sample (mirror 786).
+    // Modes: evict / gates / herd / staged / defects.
+    capabilityEviction: { mode: "evict" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10853,6 +10865,7 @@ class Component extends DCLogic {
         { icon: "activity", title: "Shader warmup, PiP default & resampling", right: "no work it cannot afford", body: "Software rendering skips shader warmup, off features warm no variants, picture-in-picture starts off, and resampling rounds to the nearest frame.", warmupResample: true },
         { icon: "shield", title: "Inventory callbacks & PiP chip", right: "one id, one transaction", body: "Inventory callback ids come from one allocator and must match their waiting transaction, and the picture-in-picture chip is localised in eleven locales.", inventoryCallback: true },
         { icon: "copy", title: "Version roll & MCP clipboard", right: "2.0.999 rolls to 2.1.0", body: "The display version rolls at 999 instead of growing a fourth digit, and MCP copy notices are localised in eleven locales.", versionClipboard: true },
+        { icon: "shield", title: "Capability eviction & software gates", right: "no permanent cached no", body: "A missing capability is evicted instead of cached forever, and software GLES gates its mipmap and GGX paths.", capabilityEviction: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15325,6 +15338,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "2.0.999 rolls to 2.1.0, and copying says so in the resident's language.",
           aria: "Display version roll and MCP clipboard states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1021 (mirror 786): capability eviction & software-GLES gates wiring.
+      capabilityEviction: !c.capabilityEviction ? null : (() => {
+        const mode = (s.capabilityEviction || {}).mode || "evict";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ capabilityEviction: { mode:
+          mode === "evict" ? "gates" : mode === "gates" ? "herd"
+          : mode === "herd" ? "staged" : mode === "staged" ? "defects" : "evict" } });
+        const COPY = {
+          evict: ["A MISSING CAPABILITY IS NOT CACHED FOREVER",
+            "When a grid capability is absent, its NoCapability entry is evicted rather than kept as a permanent negative, so a later session can ask again instead of inheriting a stale no."],
+          gates: ["SOFTWARE RENDERING GATES WHAT IT CANNOT DO",
+            "On software GLES the mipmap and GGX paths are gated off up front, so the renderer degrades by decision instead of attempting work the software path cannot afford."],
+          herd: ["EVICTION WITHOUT A RE-FETCH STORM",
+            "Evicting the negative entry re-opens the question once, in order — it never turns into every surface re-asking at the same moment."],
+          staged: ["LANDED, STAGED AND SPEC-ONLY STAY LABELLED",
+            "Linux landed the mipmap gate; iOS and macOS staged the eviction, Apple was compile-only that cycle, and Android and Windows were spec-only — named that way, never presented as shipped."],
+          defects: ["CAPABILITY EVICTION & SOFTWARE GATES · DEFECTS NAMED",
+            "A permanent cached no, software GLES attempting gated mipmap or GGX work, an eviction that triggers a re-fetch storm, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A stale no is evicted, and software rendering declines work it cannot afford.",
+          aria: "Capability eviction and software rendering gate states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

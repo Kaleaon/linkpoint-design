@@ -2623,6 +2623,21 @@ export default function Settings() {
             "Showing 2.0.1000, an English-only copy notice, a notice stitched from fragments, a raw localisation key on screen, and staged wording described as shipped are defects."],
         };
 
+  // D1021 (mirror 786): capability eviction & software-GLES gates — same copy as vanilla.
+  const capabilityEvictionMode = (state.capabilityEviction || {}).mode || "evict";
+        const CAPABILITYEVICTION_COPY = {
+          evict: ["A MISSING CAPABILITY IS NOT CACHED FOREVER",
+            "When a grid capability is absent, its NoCapability entry is evicted rather than kept as a permanent negative, so a later session can ask again instead of inheriting a stale no."],
+          gates: ["SOFTWARE RENDERING GATES WHAT IT CANNOT DO",
+            "On software GLES the mipmap and GGX paths are gated off up front, so the renderer degrades by decision instead of attempting work the software path cannot afford."],
+          herd: ["EVICTION WITHOUT A RE-FETCH STORM",
+            "Evicting the negative entry re-opens the question once, in order — it never turns into every surface re-asking at the same moment."],
+          staged: ["LANDED, STAGED AND SPEC-ONLY STAY LABELLED",
+            "Linux landed the mipmap gate; iOS and macOS staged the eviction, Apple was compile-only that cycle, and Android and Windows were spec-only — named that way, never presented as shipped."],
+          defects: ["CAPABILITY EVICTION & SOFTWARE GATES · DEFECTS NAMED",
+            "A permanent cached no, software GLES attempting gated mipmap or GGX work, an eviction that triggers a re-fetch storm, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10367,6 +10382,38 @@ export default function Settings() {
                 font: "700 10px/1 " + t.font, letterSpacing: ".08em",
                 color: V.ink, cursor: "pointer",
               }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{ padding: pad, background: V.surf, border: bleed ? "none" : "1px solid " + V.outv, borderRadius: bleed ? 0 : V.rp, display: "flex", flexDirection: "column", gap: "12px" }}
+          >
+            <div style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}>
+              CAPABILITY EVICTION &amp; SOFTWARE GATES
+            </div>
+          </div>
+          {/* D1021: capability eviction & software-GLES gates readout, cyclable states. */}
+          <div
+            data-capability-eviction={capabilityEvictionMode}
+            role="region"
+            aria-label={"Capability eviction and software rendering gate states: " + CAPABILITYEVICTION_COPY[capabilityEvictionMode][0] + ". " + CAPABILITYEVICTION_COPY[capabilityEvictionMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CAPABILITYEVICTION_COPY[capabilityEvictionMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CAPABILITYEVICTION_COPY[capabilityEvictionMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A stale no is evicted, and software rendering declines work it cannot afford.
+            </div>
+            <button
+              data-capability-eviction-cycle="true"
+              aria-label="Show next capability eviction and software rendering gate state"
+              onClick={state.cycleCapabilityEviction}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
             </button>

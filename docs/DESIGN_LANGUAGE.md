@@ -17449,3 +17449,56 @@ staged — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+
+### C.203 Capability eviction & software-GLES gates (D1021)
+
+Source: mirror cycle 786 —
+Android NoCapability
+cache-eviction (30bf10fb /
+91fa4cf5) plus software-GLES
+mipmap/GGX gates; Linux
+landed the mipmap gate,
+iOS and macOS staged the
+eviction, Apple was
+compile-only (s1589-90),
+and Android/Windows were
+spec-only that cycle. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: cache-evict — an
+explicit eviction trigger,
+no thundering-herd re-fetch
+storm, tradeoffs named; its
+infrastructure output kit
+set aside).
+
+- **A Missing Capability Is Not Cached Forever** When a grid capability is absent, its NoCapability entry is evicted rather than kept as a permanent negative, so a later session can ask again instead of inheriting a stale no.
+
+- **Software Rendering Gates What It Cannot Do** On software GLES the mipmap and GGX paths are gated off up front, so the renderer degrades by decision instead of attempting work the software path cannot afford.
+
+- **Eviction Without A Re-Fetch Storm** Evicting the negative entry re-opens the question once, in order — it never turns into every surface re-asking at the same moment.
+
+- **Landed, Staged And Spec-Only Stay Labelled** Linux landed the mipmap gate; iOS and macOS staged the eviction, Apple was compile-only that cycle, and Android and Windows were spec-only — named that way, never presented as shipped.
+
+- **Capability Eviction & Software Gates · Defects Named** A permanent cached no, software GLES attempting gated mipmap or GGX work, an eviction that triggers a re-fetch storm, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells evict NoCapability
+entries instead of caching a
+permanent no, gate mipmap
+and GGX on software GLES,
+and never present staged or
+spec-only work as shipped;
+re-queue drift.
+Status at D1021: Linux
+mipmap gate landed, iOS/
+macOS eviction staged —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.
