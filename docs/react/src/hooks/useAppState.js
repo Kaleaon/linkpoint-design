@@ -1699,6 +1699,14 @@ export function useAppState() {
       f.mode === "surface" ? "notecard" : f.mode === "notecard" ? "pending"
       : f.mode === "pending" ? "notice" : f.mode === "notice" ? "defects" : "surface" }));
   }, []);
+  // D1011: cap, cache & leave guards sample (mirror 779-780).
+  // cap / gridcache / voiceleave / pacing / defects.
+  const [capLeaveGuard, setCapLeaveGuard] = useState({ mode: "cap" });
+  const cycleCapLeaveGuard = useCallback(() => {
+    setCapLeaveGuard((f) => ({ mode:
+      f.mode === "cap" ? "gridcache" : f.mode === "gridcache" ? "voiceleave"
+      : f.mode === "voiceleave" ? "pacing" : f.mode === "pacing" ? "defects" : "cap" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5863,6 +5871,7 @@ export function useAppState() {
       notifyGate,
       effectiveGraphics,
       pendingApply,
+      capLeaveGuard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6303,6 +6312,7 @@ export function useAppState() {
       cycleNotifyGate,
       cycleEffectiveGraphics,
       cyclePendingApply,
+      cycleCapLeaveGuard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

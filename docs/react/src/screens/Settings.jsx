@@ -2548,6 +2548,21 @@ export default function Settings() {
             "A hidden surface cap, a CRLF notecard losing an embedded name, an invisible or re-submittable pending apply, an untrimmed announcement, a language named in English instead of its autonym, and a double-sent group notice are defects."],
         };
 
+  // D1011 (mirror 779-780): cap, cache & leave guards — same copy as vanilla.
+  const capLeaveGuardMode = (state.capLeaveGuard || {}).mode || "cap";
+        const CAPLEAVEGUARD_COPY = {
+          cap: ["THE CAP MOVED, AND SAYS SO",
+            "The software-GL render surface cap is now 480, down from 720; Settings names 480 as the live limit, so the softer image is explained by the current ceiling, never by a stale 720 label."],
+          gridcache: ["DELETING A GRID WAITS FOR ITS CACHE",
+            "Deleting a custom grid tracks its cache job and does not report the grid gone until that cache work is idle; the row stays in a named deleting state instead of vanishing while files are still being cleared."],
+          voiceleave: ["ONLY THIS CALL CAN FINISH LEAVING",
+            "Finishing a voice leave is identity-checked: a late completion from an earlier call cannot tear down the call that replaced it, and the current call's controls stay live until its own leave finishes."],
+          pacing: ["SOFTWARE-GL PACING IS NAMED",
+            "On software GL the surface is paced as well as capped, and that pacing is shown as a deliberate limit; a steadier, slower frame rate reads as the named mode, not as unexplained stutter."],
+          defects: ["CAP, CACHE & LEAVE GUARDS \u00b7 DEFECTS NAMED",
+            "A stale 720 cap label after the move to 480, a custom grid reported deleted while its cache job still runs, a late voice-leave completion closing a newer call, and unnamed software-GL pacing are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -9994,6 +10009,62 @@ export default function Settings() {
               data-pending-apply-cycle="true"
               aria-label="Show next pending apply and embedded name state"
               onClick={state.cyclePendingApply}
+              style={{
+                minHeight: "48px", display: "flex", alignItems: "center",
+                justifyContent: "center", border: "1px solid " + V.outv,
+                borderRadius: V.rs, background: "transparent",
+                font: "700 10px/1 " + t.font, letterSpacing: ".08em",
+                color: V.ink, cursor: "pointer",
+              }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+            style={{
+              padding: pad,
+              background: V.surf,
+              border: bleed ? "none" : "1px solid " + V.outv,
+              borderRadius: bleed ? 0 : V.rp,
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CAP, CACHE & LEAVE GUARDS
+            </div>
+          </div>
+          {/* D1011: cap, cache & leave guards readout, cyclable states. */}
+          <div
+            data-cap-leave-guard={capLeaveGuardMode}
+            role="region"
+            aria-label={"Cap, cache and leave guard states: " + CAPLEAVEGUARD_COPY[capLeaveGuardMode][0] + ". " + CAPLEAVEGUARD_COPY[capLeaveGuardMode][1]}
+            style={{
+              display: "flex", flexDirection: "column", gap: "8px",
+              border: "1px solid " + V.outv, borderRadius: V.rs,
+              background: V.surf2, padding: "10px", margin: "4px 0 8px",
+            }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CAPLEAVEGUARD_COPY[capLeaveGuardMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CAPLEAVEGUARD_COPY[capLeaveGuardMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Current limits are named in place; deletion and leaving finish only for the thing that started them.
+            </div>
+            <button
+              data-cap-leave-guard-cycle="true"
+              aria-label="Show next cap, cache and leave guard state"
+              onClick={state.cycleCapLeaveGuard}
               style={{
                 minHeight: "48px", display: "flex", alignItems: "center",
                 justifyContent: "center", border: "1px solid " + V.outv,

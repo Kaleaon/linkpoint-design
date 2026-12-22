@@ -17153,3 +17153,60 @@ spec-only — adoption is
 **unverified in-app**, and the live
 HUD/AO session remains queued for
 Joe's PC/Android run.
+
+
+### C.198 Cap, cache & leave guards (D1011)
+
+Source: mirror cycles 779–780 —
+779 expired without recorded
+results and was superseded by
+780, so its contracts are taken
+from the 780 close: Android
+2832a7d3 moved the software-GL
+surface cap 720 to 480 and
+e1b8bcb9 tracked the
+deleteCustomGrid cache job to an
+idle barrier; Apple s1576 audited
+the finishLeave identity guard;
+Linux 81d56ebe landed software-GL
+surface pacing (cap plus 24 FPS,
+still at the older 720 at that
+close — the 480 follow-up is
+c781, not claimed here). This
+supersedes D1009's 720 figure:
+480 is the current named cap.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. Verification
+lens applied (skill: ui-a11y —
+status in words, never colour
+alone; 48px target, keyboard
+reachability, labelled region and
+status role).
+
+- **The Cap Moved, And Says So** The software-GL render surface cap is now 480, down from 720; Settings names 480 as the live limit, so the softer image is explained by the current ceiling, never by a stale 720 label.
+
+- **Deleting A Grid Waits For Its Cache** Deleting a custom grid tracks its cache job and does not report the grid gone until that cache work is idle; the row stays in a named deleting state instead of vanishing while files are still being cleared.
+
+- **Only This Call Can Finish Leaving** Finishing a voice leave is identity-checked: a late completion from an earlier call cannot tear down the call that replaced it, and the current call's controls stay live until its own leave finishes.
+
+- **Software-GL Pacing Is Named** On software GL the surface is paced as well as capped, and that pacing is shown as a deliberate limit; a steadier, slower frame rate reads as the named mode, not as unexplained stutter.
+
+- **Cap, Cache & Leave Guards · Defects Named** A stale 720 cap label after the move to 480, a custom grid reported deleted while its cache job still runs, a late voice-leave completion closing a newer call, and unnamed software-GL pacing are defects.
+
+App follow-up recorded for the mirror
+loop: verify shipped shells name
+480 (not 720) as the software-GL
+cap, hold custom-grid deletion in
+a named state until its cache job
+is idle, identity-check voice
+finishLeave so a stale completion
+cannot close a newer call, and
+name software-GL pacing; re-queue
+drift. Status at D1011: Android
+and Apple origins, iOS and Linux
+landed, mac staged, Windows
+spec-only — adoption is
+**unverified in-app**, and the live
+HUD/AO session remains queued for
+Joe's PC/Android run.
