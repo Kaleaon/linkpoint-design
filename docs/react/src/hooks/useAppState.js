@@ -1803,6 +1803,14 @@ export function useAppState() {
       f.mode === "notices" ? "gate" : f.mode === "gate" ? "loopback"
       : f.mode === "loopback" ? "staged" : f.mode === "staged" ? "defects" : "notices" }));
   }, []);
+  // D1037: canonical badge + clipboard label sample (mirror 794).
+  // badge / labels / payload / staged / defects.
+  const [canonicalBadge, setCanonicalBadge] = useState({ mode: "badge" });
+  const cycleCanonicalBadge = useCallback(() => {
+    setCanonicalBadge((f) => ({ mode:
+      f.mode === "badge" ? "labels" : f.mode === "labels" ? "payload"
+      : f.mode === "payload" ? "staged" : f.mode === "staged" ? "defects" : "badge" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5980,6 +5988,7 @@ export function useAppState() {
       movementLabels,
       primFlagLabels,
       bugReportEep,
+      canonicalBadge,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6433,6 +6442,7 @@ export function useAppState() {
       cycleMovementLabels,
       cyclePrimFlagLabels,
       cycleBugReportEep,
+      cycleCanonicalBadge,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

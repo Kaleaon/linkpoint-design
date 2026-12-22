@@ -2743,6 +2743,21 @@ export default function Settings() {
             "Hardcoded English status notices, a second divergent notice set, a remote clear-text environment fetch, a silent http fallback, loopback treated as remote, a blank announcement, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1037 (mirror 794): canonical badge + clipboard labels — same copy as vanilla.
+  const canonicalBadgeMode = (state.canonicalBadge || {}).mode || "badge";
+        const CANONICALBADGE_COPY = {
+          badge: ["THE CANONICAL BADGE SPEAKS THE USER'S LANGUAGE",
+            "One canonical badge string reads in the user's language in eleven locales from a single string source, so the badge never mixes languages or drifts between surfaces."],
+          labels: ["FOUR CLIPBOARD LABELS, ONE SOURCE",
+            "The four clipboard labels read in the user's language in eleven locales from that same source; copying names what was copied in plain words, the same way everywhere."],
+          payload: ["THE COPIED PAYLOAD NEVER TRANSLATES",
+            "What lands on the clipboard stays exactly what the user chose: the payload is never localised, rewritten, or announced aloud; only its label speaks."],
+          staged: ["WHERE EACH SHELL STANDS",
+            "Android originated both pieces (2b85f794); iOS landed the canonical badge with clipboard labels staying Android-only there, Linux landed its mirror, macOS staged the clipboard labels, and Windows held a sculpt-downsample spec this cycle."],
+          defects: ["CANONICAL BADGE AND CLIPBOARD LABELS · DEFECTS NAMED",
+            "A second badge wording, hardcoded clipboard labels, a divergent label set, a localised or announced payload, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10752,6 +10767,40 @@ export default function Settings() {
               data-bug-report-eep-cycle="true"
               aria-label="Show next bug-report and environment gate state"
               onClick={state.cycleBugReportEep}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CANONICAL BADGE + CLIPBOARD LABELS
+            </div>
+          {/* D1037: canonical badge + clipboard label readout, cyclable states. */}
+          <div
+            data-canonical-badge={canonicalBadgeMode}
+            role="region"
+            aria-label={"Canonical badge and clipboard label states: " + CANONICALBADGE_COPY[canonicalBadgeMode][0] + ". " + CANONICALBADGE_COPY[canonicalBadgeMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CANONICALBADGE_COPY[canonicalBadgeMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CANONICALBADGE_COPY[canonicalBadgeMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Labels name the copy; they never touch the copied thing.
+            </div>
+            <button
+              data-canonical-badge-cycle="true"
+              aria-label="Show next canonical badge and clipboard label state"
+              onClick={state.cycleCanonicalBadge}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

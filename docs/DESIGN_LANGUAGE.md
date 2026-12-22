@@ -17892,3 +17892,60 @@ facet — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.211 Canonical badge and clipboard labels (D1037)
+
+Source: mirror cycle 794 —
+Android canonical badge plus
+four clipboard labels, five
+strings in eleven locales
+(2b85f794); iOS landed the
+badge with clipboard labels
+staying Android-only there,
+Linux landed its mirror,
+macOS staged the clipboard
+labels, and Windows held a
+sculpt-downsample spec that
+cycle. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: ux-copy —
+short action-plus-object
+labels, plain language,
+confirm the result quickly;
+its StyleSeed voice set
+aside).
+
+- **The Canonical Badge Speaks The User's Language** One canonical badge string reads in the user's language in eleven locales from a single string source, so the badge never mixes languages or drifts between surfaces.
+
+- **Four Clipboard Labels, One Source** The four clipboard labels read in the user's language in eleven locales from that same source; copying names what was copied in plain words, the same way everywhere.
+
+- **The Copied Payload Never Translates** What lands on the clipboard stays exactly what the user chose: the payload is never localised, rewritten, or announced aloud; only its label speaks.
+
+- **Where Each Shell Stands** Android originated both pieces (2b85f794); iOS landed the canonical badge with clipboard labels staying Android-only there, Linux landed its mirror, macOS staged the clipboard labels, and Windows held a sculpt-downsample spec this cycle.
+
+- **Canonical Badge And Clipboard Labels · Defects Named** A second badge wording, hardcoded clipboard labels, a divergent label set, a localised or announced payload, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells carry one canonical
+badge string and four
+clipboard labels from one
+source in eleven locales,
+keep the copied payload
+byte-for-byte unlocalised and
+unannounced, and never
+present staged or spec-only
+work as shipped; re-queue
+drift.
+Status at D1037: Android
+originated it, iOS landed the
+badge, Linux landed, macOS
+staged the labels, Windows
+spec-only that cycle —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.
