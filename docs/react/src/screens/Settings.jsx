@@ -2833,6 +2833,21 @@ export default function Settings() {
             "Hardcoded-English guard labels, an English fallback in another locale, blanket consent, a hidden or hard-to-reach stop, invisible control, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1049 (mirror 800): estate tools labels — same copy as vanilla.
+  const estateToolsMode = (state.estateTools || {}).mode || "labels";
+        const ESTATETOOLS_COPY = {
+          labels: ["ESTATE TOOLS SPEAK YOUR LANGUAGE",
+            "Sixteen estate-tool labels read in the user's language across eleven locales from one source, so managing land never falls back to hardcoded English."],
+          kinds: ["TOOL KINDS STAY TYPED",
+            "Each estate tool keeps a typed kind under its translated label; the label is for reading, never parsed back to decide what the tool does."],
+          fallback: ["MANAGER FALLBACK STAYS VISIBLE",
+            "When the estate manager path is unavailable, the fallback is named where the user can see it — never a silent switch, a silent success, or a silent English label."],
+          staged: ["LANDED, STAGED, SPEC — NAMED AS SUCH",
+            "Android extracted the sixteen-label contract, Linux landed its policy, macOS staged it and Windows carries a spec; each shell is described only by what it actually renders."],
+          defects: ["ESTATE TOOLS · DEFECTS NAMED",
+            "Hardcoded-English estate labels, a missing locale quietly reading English, a translated label parsed as a tool kind, a hidden manager fallback, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11042,6 +11057,40 @@ export default function Settings() {
               data-guard-labels-cycle="true"
               aria-label="Show next guard label state"
               onClick={state.cycleGuardLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              ESTATE TOOLS LABELS
+            </div>
+          {/* D1049: estate tools readout, cyclable states. */}
+          <div
+            data-estate-tools={estateToolsMode}
+            role="region"
+            aria-label={"Estate tool states: " + ESTATETOOLS_COPY[estateToolsMode][0] + ". " + ESTATETOOLS_COPY[estateToolsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ESTATETOOLS_COPY[estateToolsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ESTATETOOLS_COPY[estateToolsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Land tools are permission tools: the words, the kind, and the fallback each stay readable on their own.
+            </div>
+            <button
+              data-estate-tools-cycle="true"
+              aria-label="Show next estate tool state"
+              onClick={state.cycleEstateTools}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

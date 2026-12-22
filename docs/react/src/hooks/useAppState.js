@@ -1851,6 +1851,14 @@ export function useAppState() {
       f.mode === "labels" ? "consent" : f.mode === "consent" ? "override"
       : f.mode === "override" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
   }, []);
+  // D1049: estate tools labels sample (mirror 800).
+  // labels / kinds / fallback / staged / defects.
+  const [estateTools, setEstateTools] = useState({ mode: "labels" });
+  const cycleEstateTools = useCallback(() => {
+    setEstateTools((f) => ({ mode:
+      f.mode === "labels" ? "kinds" : f.mode === "kinds" ? "fallback"
+      : f.mode === "fallback" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6034,6 +6042,7 @@ export function useAppState() {
       composerAssist,
       bidiRecorder,
       guardLabels,
+      estateTools,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6493,6 +6502,7 @@ export function useAppState() {
       cycleComposerAssist,
       cycleBidiRecorder,
       cycleGuardLabels,
+      cycleEstateTools,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

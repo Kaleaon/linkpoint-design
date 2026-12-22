@@ -18226,3 +18226,60 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.217 Estate tools labels (D1049)
+
+Source: mirror cycle 800 —
+Android 7344d743 extracted
+estate-tools labels
+(16 keys × 11 locales),
+Linux landed its policy
+(EstateToolsL10nPolicy),
+macOS staged them
+(MacEstateToolsLabels800),
+Windows carries spec
+T3983–T3992 with typed
+kinds and a protocol-visible
+manager fallback; that
+cycle's iOS SoundRadar work
+is a separate surface.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: i18n-localization —
+translation keys over raw
+text, every locale present,
+no hardcoded strings,
+fallback named rather than
+silent).
+
+- **Estate Tools Speak Your Language** Sixteen estate-tool labels read in the user's language across eleven locales from one source, so managing land never falls back to hardcoded English.
+
+- **Tool Kinds Stay Typed** Each estate tool keeps a typed kind under its translated label; the label is for reading, never parsed back to decide what the tool does.
+
+- **Manager Fallback Stays Visible** When the estate manager path is unavailable, the fallback is named where the user can see it — never a silent switch, a silent success, or a silent English label.
+
+- **Landed, Staged, Spec — Named As Such** Android extracted the sixteen-label contract, Linux landed its policy, macOS staged it and Windows carries a spec; each shell is described only by what it actually renders.
+
+- **Estate Tools · Defects Named** Hardcoded-English estate labels, a missing locale quietly reading English, a translated label parsed as a tool kind, a hidden manager fallback, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells render all sixteen
+estate-tool labels in the
+user's language across eleven
+locales from one source, keep
+tool kinds typed under their
+labels, and keep any manager
+fallback visible and named;
+re-queue drift.
+Status at D1049: extracted
+on Android, landed on Linux,
+staged on macOS, spec on
+Windows that cycle
+— adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.
