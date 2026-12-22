@@ -2758,6 +2758,21 @@ export default function Settings() {
             "A second badge wording, hardcoded clipboard labels, a divergent label set, a localised or announced payload, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1039 (mirror 795): outfit copy rollback — same copy as vanilla.
+  const outfitCopyMode = (state.outfitCopy || {}).mode || "typing";
+        const OUTFITCOPY_COPY = {
+          typing: ["AN OUTFIT FOLDER IS TYPED, NOT GUESSED",
+            "A copied outfit folder carries its FT_OUTFIT type (47) from creation, so every shell recognises it as an outfit by type, never by name or by what happens to be inside."],
+          total: ["TOTAL FAILURE PURGES, THEN REMOVES",
+            "When an outfit copy fails outright, the half-made folder is purged first and then removed, and the original failure is the error shown — cleanup never replaces it with its own."],
+          partial: ["PARTIAL SUCCESS KEEPS WHAT LANDED",
+            "If some items copied, the folder stays with what landed and the shortfall is named plainly; cancelling a copy stops it as a cancellation, never dressed up as a failure or a success."],
+          staged: ["WHERE EACH SHELL STANDS",
+            "Android originated the rollback (1aa7509a); Linux landed its mirror, iOS and macOS staged theirs, and Windows held the T3853–T3862 spec this cycle."],
+          defects: ["OUTFIT COPY ROLLBACK · DEFECTS NAMED",
+            "An untyped outfit folder, a total failure that leaves the folder behind, cleanup masking the original error, partial success purged as if nothing landed, cancellation swallowed, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10801,6 +10816,40 @@ export default function Settings() {
               data-canonical-badge-cycle="true"
               aria-label="Show next canonical badge and clipboard label state"
               onClick={state.cycleCanonicalBadge}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              OUTFIT COPY ROLLBACK
+            </div>
+          {/* D1039: outfit copy rollback readout, cyclable states. */}
+          <div
+            data-outfit-copy={outfitCopyMode}
+            role="region"
+            aria-label={"Outfit copy rollback states: " + OUTFITCOPY_COPY[outfitCopyMode][0] + ". " + OUTFITCOPY_COPY[outfitCopyMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {OUTFITCOPY_COPY[outfitCopyMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {OUTFITCOPY_COPY[outfitCopyMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Rollback removes the copy that never was; it never touches the outfit you had.
+            </div>
+            <button
+              data-outfit-copy-cycle="true"
+              aria-label="Show next outfit copy rollback state"
+              onClick={state.cycleOutfitCopy}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

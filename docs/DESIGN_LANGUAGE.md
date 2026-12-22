@@ -17949,3 +17949,57 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.212 Outfit copy rollback (D1039)
+
+Source: mirror cycle 795 —
+FT_OUTFIT 47 outfit-copy
+rollback (Android 1aa7509a);
+Linux landed its mirror,
+iOS and macOS staged theirs,
+and Windows held the
+T3853–T3862 spec that cycle.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: ui-a11y — touch
+targets at least 44px,
+keyboard reachability,
+visible labels, no meaning
+by colour alone; its
+StyleSeed machinery set
+aside).
+
+- **An Outfit Folder Is Typed, Not Guessed** A copied outfit folder carries its FT_OUTFIT type (47) from creation, so every shell recognises it as an outfit by type, never by name or by what happens to be inside.
+
+- **Total Failure Purges, Then Removes** When an outfit copy fails outright, the half-made folder is purged first and then removed, and the original failure is the error shown — cleanup never replaces it with its own.
+
+- **Partial Success Keeps What Landed** If some items copied, the folder stays with what landed and the shortfall is named plainly; cancelling a copy stops it as a cancellation, never dressed up as a failure or a success.
+
+- **Where Each Shell Stands** Android originated the rollback (1aa7509a); Linux landed its mirror, iOS and macOS staged theirs, and Windows held the T3853–T3862 spec this cycle.
+
+- **Outfit Copy Rollback · Defects Named** An untyped outfit folder, a total failure that leaves the folder behind, cleanup masking the original error, partial success purged as if nothing landed, cancellation swallowed, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells type copied outfit
+folders FT_OUTFIT 47, purge
+then remove on total failure
+with the original error
+preserved, keep partial
+success and name the
+shortfall, propagate
+cancellation as cancellation,
+and never present staged or
+spec-only work as shipped;
+re-queue drift.
+Status at D1039: Android
+originated it, Linux landed,
+iOS and macOS staged,
+Windows spec-only that cycle
+— adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.

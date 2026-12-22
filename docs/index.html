@@ -3407,6 +3407,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-canonical-badge-cycle="true" onClick="{{ c.canonicalBadge.cycle }}" onKeyDown="{{ c.canonicalBadge.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next canonical badge and clipboard label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1039: outfit copy rollback readout (mirror 795) -->
+                  <sc-if value="{{ c.outfitCopy }}" hint-placeholder-val="{{ false }}">
+                    <div data-outfit-copy="{{ c.outfitCopy.mode }}" role="region" aria-label="{{ c.outfitCopy.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.outfitCopy.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.outfitCopy.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.outfitCopy.note }}</div>
+                      <div data-outfit-copy-cycle="true" onClick="{{ c.outfitCopy.cycle }}" onKeyDown="{{ c.outfitCopy.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next outfit copy rollback state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7486,6 +7495,9 @@ class Component extends DCLogic {
     // D1037: canonical badge + clipboard label sample (mirror 794).
     // Modes: badge / labels / payload / staged / defects.
     canonicalBadge: { mode: "badge" },
+    // D1039: outfit copy rollback sample (mirror 795).
+    // Modes: typing / total / partial / staged / defects.
+    outfitCopy: { mode: "typing" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -10970,6 +10982,7 @@ class Component extends DCLogic {
         { icon: "flag", title: "Prim flag labels", right: "5 toggles, eleven locales", body: "Physical, Phantom, Temporary, Shadows and Locked read in the user's language, over stable flag ids.", primFlagLabels: true },
         { icon: "bug", title: "Bug-report notices + environment gate", right: "13 notices, https or loopback", body: "Bug-report status reads in the user's language, and environment fetches stay encrypted or local.", bugReportEep: true },
         { icon: "badge-check", title: "Canonical badge + clipboard labels", right: "5 strings, eleven locales", body: "One badge and four clipboard labels read in the user's language; the copied payload never translates.", canonicalBadge: true },
+        { icon: "copy", title: "Outfit copy rollback", right: "FT_OUTFIT 47, purge then remove", body: "A failed outfit copy cleans up after itself; partial success keeps what landed.", outfitCopy: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15658,6 +15671,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Labels name the copy; they never touch the copied thing.",
           aria: "Canonical badge and clipboard label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1039 (mirror 795): outfit copy rollback wiring.
+      outfitCopy: !c.outfitCopy ? null : (() => {
+        const mode = (s.outfitCopy || {}).mode || "typing";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ outfitCopy: { mode:
+          mode === "typing" ? "total" : mode === "total" ? "partial"
+          : mode === "partial" ? "staged" : mode === "staged" ? "defects" : "typing" } });
+        const COPY = {
+          typing: ["AN OUTFIT FOLDER IS TYPED, NOT GUESSED",
+            "A copied outfit folder carries its FT_OUTFIT type (47) from creation, so every shell recognises it as an outfit by type, never by name or by what happens to be inside."],
+          total: ["TOTAL FAILURE PURGES, THEN REMOVES",
+            "When an outfit copy fails outright, the half-made folder is purged first and then removed, and the original failure is the error shown — cleanup never replaces it with its own."],
+          partial: ["PARTIAL SUCCESS KEEPS WHAT LANDED",
+            "If some items copied, the folder stays with what landed and the shortfall is named plainly; cancelling a copy stops it as a cancellation, never dressed up as a failure or a success."],
+          staged: ["WHERE EACH SHELL STANDS",
+            "Android originated the rollback (1aa7509a); Linux landed its mirror, iOS and macOS staged theirs, and Windows held the T3853–T3862 spec this cycle."],
+          defects: ["OUTFIT COPY ROLLBACK · DEFECTS NAMED",
+            "An untyped outfit folder, a total failure that leaves the folder behind, cleanup masking the original error, partial success purged as if nothing landed, cancellation swallowed, and staged or spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Rollback removes the copy that never was; it never touches the outfit you had.",
+          aria: "Outfit copy rollback states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

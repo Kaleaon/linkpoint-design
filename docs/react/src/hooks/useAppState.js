@@ -1811,6 +1811,14 @@ export function useAppState() {
       f.mode === "badge" ? "labels" : f.mode === "labels" ? "payload"
       : f.mode === "payload" ? "staged" : f.mode === "staged" ? "defects" : "badge" }));
   }, []);
+  // D1039: outfit copy rollback sample (mirror 795).
+  // typing / total / partial / staged / defects.
+  const [outfitCopy, setOutfitCopy] = useState({ mode: "typing" });
+  const cycleOutfitCopy = useCallback(() => {
+    setOutfitCopy((f) => ({ mode:
+      f.mode === "typing" ? "total" : f.mode === "total" ? "partial"
+      : f.mode === "partial" ? "staged" : f.mode === "staged" ? "defects" : "typing" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5989,6 +5997,7 @@ export function useAppState() {
       primFlagLabels,
       bugReportEep,
       canonicalBadge,
+      outfitCopy,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6443,6 +6452,7 @@ export function useAppState() {
       cyclePrimFlagLabels,
       cycleBugReportEep,
       cycleCanonicalBadge,
+      cycleOutfitCopy,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
