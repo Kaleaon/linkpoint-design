@@ -2683,6 +2683,21 @@ export default function Settings() {
             "A blank evacuation row, a whitespace-only name treated as a real one, the fallback overriding a genuine name, an English-only label or raw key, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1029 (mirror 790): shape-editor category labels — same copy as vanilla.
+  const shapeCategoryLabelsMode = (state.shapeCategoryLabels || {}).mode || "categories";
+        const SHAPECATEGORYLABELS_COPY = {
+          categories: ["SHAPE CATEGORIES READ IN THE USER'S LANGUAGE",
+            "The shape editor's nine category labels are localised keys carried in eleven locales, so chips, section heads and search all name a body region in the user's language — never hardcoded English."],
+          identity: ["STABLE ENGLISH IDS SIT UNDER LOCALISED LABELS",
+            "Category identity stays a stable English id while only the displayed label changes with locale, so saved shapes, search matching and cross-shell parity never depend on translated text."],
+          cognate: ["A COGNATE IS A TRANSLATION, NOT A GAP",
+            "Where a label is a true cognate — Torso in Spanish and Italian — showing the same word is correct localisation, not a missing translation; the key still resolves through the locale table."],
+          staged: ["ONE MAPPING, LANDED AND STAGED LABELLED",
+            "Android originated the labels and iOS and Linux landed their mirrors; macOS staged it and Windows holds a typed-key spec. One shared mapping serves chip, section and search — Android's duplicate eleven-versus-nine mapping is flagged for consolidation, not copied."],
+          defects: ["SHAPE CATEGORY LABELS · DEFECTS NAMED",
+            "A hardcoded English category, a raw localisation key, translated text used as identity, search matching only English, a second divergent mapping, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10556,6 +10571,40 @@ export default function Settings() {
               data-landmark-fallback-cycle="true"
               aria-label="Show next region-restart unnamed-landmark fallback state"
               onClick={state.cycleLandmarkFallback}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SHAPE CATEGORY LABELS
+            </div>
+          {/* D1029: shape-editor category label readout, cyclable states. */}
+          <div
+            data-shape-category-labels={shapeCategoryLabelsMode}
+            role="region"
+            aria-label={"Shape-editor category label states: " + SHAPECATEGORYLABELS_COPY[shapeCategoryLabelsMode][0] + ". " + SHAPECATEGORYLABELS_COPY[shapeCategoryLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SHAPECATEGORYLABELS_COPY[shapeCategoryLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SHAPECATEGORYLABELS_COPY[shapeCategoryLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The label changes with language; the category underneath does not.
+            </div>
+            <button
+              data-shape-category-labels-cycle="true"
+              aria-label="Show next shape-editor category label state"
+              onClick={state.cycleShapeCategoryLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

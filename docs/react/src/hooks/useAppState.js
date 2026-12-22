@@ -1771,6 +1771,14 @@ export function useAppState() {
       f.mode === "unnamed" ? "named" : f.mode === "named" ? "locale"
       : f.mode === "locale" ? "staged" : f.mode === "staged" ? "defects" : "unnamed" }));
   }, []);
+  // D1029: shape-editor category label sample (mirror 790).
+  // categories / identity / cognate / staged / defects.
+  const [shapeCategoryLabels, setShapeCategoryLabels] = useState({ mode: "categories" });
+  const cycleShapeCategoryLabels = useCallback(() => {
+    setShapeCategoryLabels((f) => ({ mode:
+      f.mode === "categories" ? "identity" : f.mode === "identity" ? "cognate"
+      : f.mode === "cognate" ? "staged" : f.mode === "staged" ? "defects" : "categories" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -5944,6 +5952,7 @@ export function useAppState() {
       appearanceSync,
       eepClipboard,
       landmarkFallback,
+      shapeCategoryLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6393,6 +6402,7 @@ export function useAppState() {
       cycleAppearanceSync,
       cycleEepClipboard,
       cycleLandmarkFallback,
+      cycleShapeCategoryLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

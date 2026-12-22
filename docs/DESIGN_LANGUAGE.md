@@ -17663,3 +17663,63 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.207 Shape-editor category labels (D1029)
+
+Source: mirror cycle 790 —
+Android shape-editor category
+label localisation
+(ffef99ec + 037a55b8), nine
+keys across eleven locales,
+Torso a Spanish/Italian
+cognate, stable English ids;
+iOS and Linux landed their
+mirrors, macOS staged it, and
+Windows holds a typed-key
+spec. Android's duplicate
+eleven-versus-nine mapping
+gap is flagged for
+consolidation. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: i18n-localization —
+translation keys not raw
+text, one namespace per
+feature, fallback to the
+default language; its
+framework machinery set
+aside).
+
+- **Shape Categories Read In The User's Language** The shape editor's nine category labels are localised keys carried in eleven locales, so chips, section heads and search all name a body region in the user's language — never hardcoded English.
+
+- **Stable English Ids Sit Under Localised Labels** Category identity stays a stable English id while only the displayed label changes with locale, so saved shapes, search matching and cross-shell parity never depend on translated text.
+
+- **A Cognate Is A Translation, Not A Gap** Where a label is a true cognate — Torso in Spanish and Italian — showing the same word is correct localisation, not a missing translation; the key still resolves through the locale table.
+
+- **One Mapping, Landed And Staged Labelled** Android originated the labels and iOS and Linux landed their mirrors; macOS staged it and Windows holds a typed-key spec. One shared mapping serves chip, section and search — Android's duplicate eleven-versus-nine mapping is flagged for consolidation, not copied.
+
+- **Shape Category Labels · Defects Named** A hardcoded English category, a raw localisation key, translated text used as identity, search matching only English, a second divergent mapping, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells localise all nine
+category labels in chip,
+section and search from one
+mapping over stable English
+ids, treat the Torso cognate
+as translated, consolidate
+Android's duplicate mapping,
+and never present staged or
+spec-only work as shipped;
+re-queue drift.
+Status at D1029: Android
+originated it, iOS and Linux
+landed, macOS staged,
+Windows spec-only —
+adoption is **unverified
+in-app**, and the live
+HUD/AO session remains
+queued for Joe's PC/Android
+run.
