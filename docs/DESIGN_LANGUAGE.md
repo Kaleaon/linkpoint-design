@@ -18341,3 +18341,57 @@ cycle — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.219 Shared media + object detail (D1053)
+
+Source: mirror cycle 802 —
+Android 994c3802 extracted
+shared-media words
+(8 keys × 11 locales)
+and 45b1ac40 object-detail
+and trait words
+(19 keys × 11 locales);
+Windows carries object-detail
+spec T4033–T4042.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: i18n-localization —
+translation keys over raw
+text, every locale present,
+fallback named not silent;
+its framework machinery
+set aside).
+
+- **Shared Media State Reads Plainly** Eight shared-media state and detail messages read in the user's language across eleven locales, so a parcel stream or media face never reports itself in hardcoded English.
+
+- **Object Detail Names What It Shows** Nineteen object-detail and trait labels read in the user's language across eleven locales, with each trait kept as a typed value under its translated name.
+
+- **One Source For State And Trait** Badge, detail line and spoken description resolve from the same state or trait identity, never by parsing a translated label back into meaning.
+
+- **Extracted, Spec — Named As Such** Android extracted both label sets and Windows carries the object-detail spec; no shell is described as rendering words it has not landed yet.
+
+- **Shared Media + Object · Defects Named** Hardcoded-English media state, an English fallback in another locale, a trait parsed from its translated label, badge and detail disagreeing, and spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells render all eight
+shared-media messages and
+all nineteen object-detail
+and trait labels in the
+user's language across eleven
+locales from one source, keep
+traits typed under their
+translated names, and keep
+badge, detail and spoken
+description on one identity;
+re-queue drift.
+Status at D1053: extracted
+on Android, object-detail
+spec on Windows that
+cycle — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

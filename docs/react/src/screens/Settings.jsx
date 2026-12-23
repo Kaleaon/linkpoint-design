@@ -2863,6 +2863,21 @@ export default function Settings() {
             "Hardcoded-English slash status or errors, an English fallback in another locale, a badge that disagrees with its spoken description, speaking shown over muted, a hardcoded Auto-Pilot label, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1053 (mirror 802): shared media + object detail — same copy as vanilla.
+  const sharedObjectMode = (state.sharedObject || {}).mode || "media";
+        const SHAREDOBJECT_COPY = {
+          media: ["SHARED MEDIA STATE READS PLAINLY",
+            "Eight shared-media state and detail messages read in the user's language across eleven locales, so a parcel stream or media face never reports itself in hardcoded English."],
+          object: ["OBJECT DETAIL NAMES WHAT IT SHOWS",
+            "Nineteen object-detail and trait labels read in the user's language across eleven locales, with each trait kept as a typed value under its translated name."],
+          source: ["ONE SOURCE FOR STATE AND TRAIT",
+            "Badge, detail line and spoken description resolve from the same state or trait identity, never by parsing a translated label back into meaning."],
+          staged: ["EXTRACTED, SPEC — NAMED AS SUCH",
+            "Android extracted both label sets and Windows carries the object-detail spec; no shell is described as rendering words it has not landed yet."],
+          defects: ["SHARED MEDIA + OBJECT · DEFECTS NAMED",
+            "Hardcoded-English media state, an English fallback in another locale, a trait parsed from its translated label, badge and detail disagreeing, and spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11140,6 +11155,40 @@ export default function Settings() {
               data-slash-voice-cycle="true"
               aria-label="Show next slash and voice state"
               onClick={state.cycleSlashVoice}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SHARED MEDIA + OBJECT DETAIL
+            </div>
+          {/* D1053: shared media + object readout, cyclable states. */}
+          <div
+            data-shared-object={sharedObjectMode}
+            role="region"
+            aria-label={"Shared media and object states: " + SHAREDOBJECT_COPY[sharedObjectMode][0] + ". " + SHAREDOBJECT_COPY[sharedObjectMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SHAREDOBJECT_COPY[sharedObjectMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SHAREDOBJECT_COPY[sharedObjectMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A media badge and an object trait are both identity: name them once, in the reader's language, from the value itself.
+            </div>
+            <button
+              data-shared-object-cycle="true"
+              aria-label="Show next shared media and object state"
+              onClick={state.cycleSharedObject}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

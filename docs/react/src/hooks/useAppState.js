@@ -1867,6 +1867,14 @@ export function useAppState() {
       f.mode === "slash" ? "voice" : f.mode === "voice" ? "precedence"
       : f.mode === "precedence" ? "staged" : f.mode === "staged" ? "defects" : "slash" }));
   }, []);
+  // D1053: shared media + object detail sample (mirror 802).
+  // media / object / source / staged / defects.
+  const [sharedObject, setSharedObject] = useState({ mode: "media" });
+  const cycleSharedObject = useCallback(() => {
+    setSharedObject((f) => ({ mode:
+      f.mode === "media" ? "object" : f.mode === "object" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "media" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6052,6 +6060,7 @@ export function useAppState() {
       guardLabels,
       estateTools,
       slashVoice,
+      sharedObject,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6513,6 +6522,7 @@ export function useAppState() {
       cycleGuardLabels,
       cycleEstateTools,
       cycleSlashVoice,
+      cycleSharedObject,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
