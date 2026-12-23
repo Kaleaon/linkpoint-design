@@ -3560,6 +3560,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-notice-radar-cycle="true" onClick="{{ c.noticeRadar.cycle }}" onKeyDown="{{ c.noticeRadar.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notice and radar state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1073: bug-report titles + camera mode readout (mirror 812) -->
+                  <sc-if value="{{ c.titleCamera }}" hint-placeholder-val="{{ false }}">
+                    <div data-title-camera="{{ c.titleCamera.mode }}" role="region" aria-label="{{ c.titleCamera.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.titleCamera.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.titleCamera.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.titleCamera.note }}</div>
+                      <div data-title-camera-cycle="true" onClick="{{ c.titleCamera.cycle }}" onKeyDown="{{ c.titleCamera.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next title and camera state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7690,6 +7699,9 @@ class Component extends DCLogic {
     // D1071: bug-report notices + voice-radar blips sample (mirror 811).
     // Modes: notices / radar / payload / staged / defects.
     noticeRadar: { mode: "notices" },
+    // D1073: bug-report titles + camera mode sample (mirror 812).
+    // Modes: titles / camera / context / staged / defects.
+    titleCamera: { mode: "titles" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11191,6 +11203,7 @@ class Component extends DCLogic {
         { icon: "refresh-cw", title: "AO reconnect + clipboard root", right: "generation token", body: "Only the newest reconnect may clean up the AO; the clipboard root reads in the reader's language.", aoReconnect: true },
         { icon: "bug", title: "Bug-report upload summaries", right: "16 labels, eleven locales", body: "Every upload outcome speaks the reader's language, counted properly; parcel audio is re-checked at playback.", uploadSummary: true },
         { icon: "bell-ring", title: "Bug-report notices + voice radar", right: "8 labels, eleven locales", body: "Eight notices speak the reader's language over a stable payload; a voice blip names its speaker as it fades.", noticeRadar: true },
+        { icon: "heading", title: "Bug-report titles + camera mode", right: "12 labels, eleven locales", body: "Twelve dialog titles speak the reader's language; camera mode changes through one named door.", titleCamera: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16287,6 +16300,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A notice about a bug should read like it was written for its reader.",
           aria: "Notice and radar states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1073 (mirror 812): bug-report titles + camera mode wiring.
+      titleCamera: !c.titleCamera ? null : (() => {
+        const mode = (s.titleCamera || {}).mode || "titles";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ titleCamera: { mode:
+          mode === "titles" ? "camera" : mode === "camera" ? "context"
+          : mode === "context" ? "staged" : mode === "staged" ? "defects" : "titles" } });
+        const COPY = {
+          titles: ["TWELVE TITLES, ELEVEN LANGUAGES",
+            "All twelve bug-report dialog titles resolve from message keys in all eleven locales, so the first words a reporter reads name the dialog in their own language — never a hardcoded English heading over a translated body."],
+          camera: ["ONE DOOR FOR CAMERA MODE",
+            "Camera mode changes go through one named selection entry point, so the rig, its label and its saved state can never disagree about which mode is live — no side door flips the camera behind the label's back."],
+          context: ["A TITLE CARRIES ITS CONTEXT",
+            "Each title key carries translator context and room to grow: a longer translation or a right-to-left reading order wraps instead of clipping, because a title squeezed to English width is a title half-read."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the twelve title keys and the camera selection entry point, and Linux landed the title labels; iOS staged its title labels that cycle, and Windows specced camera mode selection — named as such."],
+          defects: ["TITLES · DEFECTS NAMED",
+            "A hardcoded English dialog title, a title key with no translator context, a fixed-width heading that clips longer or right-to-left text, a camera mode flipped outside the one selection entry point, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The heading is the promise; the dialog has to keep it in every language.",
+          aria: "Title and camera states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

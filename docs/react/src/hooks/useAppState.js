@@ -1947,6 +1947,14 @@ export function useAppState() {
       f.mode === "notices" ? "radar" : f.mode === "radar" ? "payload"
       : f.mode === "payload" ? "staged" : f.mode === "staged" ? "defects" : "notices" }));
   }, []);
+  // D1073: bug-report titles + camera mode sample (mirror 812).
+  // titles / camera / context / staged / defects.
+  const [titleCamera, setTitleCamera] = useState({ mode: "titles" });
+  const cycleTitleCamera = useCallback(() => {
+    setTitleCamera((f) => ({ mode:
+      f.mode === "titles" ? "camera" : f.mode === "camera" ? "context"
+      : f.mode === "context" ? "staged" : f.mode === "staged" ? "defects" : "titles" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6142,6 +6150,7 @@ export function useAppState() {
       aoReconnect,
       uploadSummary,
       noticeRadar,
+      titleCamera,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6613,6 +6622,7 @@ export function useAppState() {
       cycleAoReconnect,
       cycleUploadSummary,
       cycleNoticeRadar,
+      cycleTitleCamera,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

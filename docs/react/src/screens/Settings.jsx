@@ -3013,6 +3013,21 @@ export default function Settings() {
             "Hardcoded English notices, 'item(s)' quantity-blind plurals, sentence fragments concatenated around a count, a diagnostic payload that changes with language, a radar blip with no label or a private decay, and staged or spec work described as shipped are defects."],
         };
 
+  // D1073 (mirror 812): bug-report titles + camera mode — same copy as vanilla.
+  const titleCameraMode = (state.titleCamera || {}).mode || "titles";
+        const TITLECAMERA_COPY = {
+          titles: ["TWELVE TITLES, ELEVEN LANGUAGES",
+            "All twelve bug-report dialog titles resolve from message keys in all eleven locales, so the first words a reporter reads name the dialog in their own language — never a hardcoded English heading over a translated body."],
+          camera: ["ONE DOOR FOR CAMERA MODE",
+            "Camera mode changes go through one named selection entry point, so the rig, its label and its saved state can never disagree about which mode is live — no side door flips the camera behind the label's back."],
+          context: ["A TITLE CARRIES ITS CONTEXT",
+            "Each title key carries translator context and room to grow: a longer translation or a right-to-left reading order wraps instead of clipping, because a title squeezed to English width is a title half-read."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the twelve title keys and the camera selection entry point, and Linux landed the title labels; iOS staged its title labels that cycle, and Windows specced camera mode selection — named as such."],
+          defects: ["TITLES · DEFECTS NAMED",
+            "A hardcoded English dialog title, a title key with no translator context, a fixed-width heading that clips longer or right-to-left text, a camera mode flipped outside the one selection entry point, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11614,6 +11629,40 @@ export default function Settings() {
               data-notice-radar-cycle="true"
               aria-label="Show next notice and radar state"
               onClick={state.cycleNoticeRadar}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BUG-REPORT TITLES + CAMERA MODE
+            </div>
+          {/* D1073: title + camera readout, cyclable states. */}
+          <div
+            data-title-camera={titleCameraMode}
+            role="region"
+            aria-label={"Title and camera states: " + TITLECAMERA_COPY[titleCameraMode][0] + ". " + TITLECAMERA_COPY[titleCameraMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TITLECAMERA_COPY[titleCameraMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TITLECAMERA_COPY[titleCameraMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The heading is the promise; the dialog has to keep it in every language.
+            </div>
+            <button
+              data-title-camera-cycle="true"
+              aria-label="Show next title and camera state"
+              onClick={state.cycleTitleCamera}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

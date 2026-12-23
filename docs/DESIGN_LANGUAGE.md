@@ -18876,3 +18876,50 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.229 Bug-report titles + camera mode (D1073)
+
+Source: mirror cycle 812 —
+Android BugReportUi titles
+9de9221b (twelve keys × eleven
+locales) and CameraRig.selectMode
+05b8207f; Linux landed the title
+labels, iOS staged its title
+labels, Windows specced camera
+mode selection T4283–T4292.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: ios-localization —
+a user-facing string resolves
+from its key with translator
+context, layouts leave room
+for longer and right-to-left
+text; its String Catalog
+machinery set aside).
+
+- **Twelve Titles, Eleven Languages** All twelve bug-report dialog titles resolve from message keys in all eleven locales, so the first words a reporter reads name the dialog in their own language — never a hardcoded English heading over a translated body.
+
+- **One Door For Camera Mode** Camera mode changes go through one named selection entry point, so the rig, its label and its saved state can never disagree about which mode is live — no side door flips the camera behind the label's back.
+
+- **A Title Carries Its Context** Each title key carries translator context and room to grow: a longer translation or a right-to-left reading order wraps instead of clipping, because a title squeezed to English width is a title half-read.
+
+- **Landed, Staged, Spec — Named** Android carries the twelve title keys and the camera selection entry point, and Linux landed the title labels; iOS staged its title labels that cycle, and Windows specced camera mode selection — named as such.
+
+- **Titles · Defects Named** A hardcoded English dialog title, a title key with no translator context, a fixed-width heading that clips longer or right-to-left text, a camera mode flipped outside the one selection entry point, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve every dialog
+title from its key with context
+and expansion room, and route
+every camera mode change
+through the one selection
+entry point; re-queue drift.
+Status at D1073: Android +
+Linux landed, iOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
