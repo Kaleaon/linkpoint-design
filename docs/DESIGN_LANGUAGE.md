@@ -19077,3 +19077,58 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.233 PiP announcement + plurals (D1081)
+
+Source: mirror cycle 816 —
+Android PiP TalkBack
+announcement e2a1a1ba (two
+labels × eleven locales,
+polite live region,
+transition-only) and the
+plurals/ellipsis pass
+744f3da9; Linux landed the
+PiP announcement (b9f79277),
+iOS and macOS staged theirs,
+Windows specced the mic facet
+T4383–T4392. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+live-region-controller —
+polite for routine status,
+assertive only for genuine
+alerts, region present before
+the change, clear after
+speaking so repeats announce;
+its framework machinery set
+aside).
+
+- **MINI-WINDOW MOVES ARE SPOKEN, POLITELY** Two picture-in-picture labels resolve in eleven locales; entering or leaving the mini-window is announced once, politely, at the transition itself — never assertively, never on every resize — in the language current at that moment, then cleared so the next move speaks fresh.
+
+- **COUNTS PLURALIZE BY RULE, NOT BY (S)** A count picks its wording through the locale's plural rules, so one item and many items each read correctly in every language — the '(s)' shorthand never reaches the reader.
+
+- **LOADING LABELS END WITH ONE ELLIPSIS…** A loading label trails a single ellipsis character, not three typed dots, so it reads as one pause to eye and screen reader alike and never wraps mid-thought.
+
+- **LANDED, STAGED, SPEC — NAMED** Android carries the PiP announcement and the plurals/ellipsis pass; Linux landed the PiP announcement, iOS and macOS staged theirs, and Windows specced the mic facet T4383–T4392 — named as such, not shipped.
+
+- **PIP + PLURALS · DEFECTS NAMED** An assertive interruption for a routine window move, an announcement on every frame or resize, a locale captured before the transition, a live region never cleared so the repeat is swallowed, '(s)' plurals, three-dot loading labels, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells announce PiP entry and
+exit once, politely, in the
+locale current at the
+transition, clear the live
+region after speaking, and
+keep counts pluralized by rule
+with single-ellipsis loading
+labels; re-queue drift.
+Status at D1081: Android +
+Linux PiP landed, iOS/macOS
+staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

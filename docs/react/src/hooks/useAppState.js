@@ -1979,6 +1979,14 @@ export function useAppState() {
       f.mode === "capture" ? "mic" : f.mode === "mic" ? "links"
       : f.mode === "links" ? "staged" : f.mode === "staged" ? "defects" : "capture" }));
   }, []);
+  // D1081: PiP announcement + plurals sample (mirror 816).
+  // pip / plurals / ellipsis / staged / defects.
+  const [pipAnnounce, setPipAnnounce] = useState({ mode: "pip" });
+  const cyclePipAnnounce = useCallback(() => {
+    setPipAnnounce((f) => ({ mode:
+      f.mode === "pip" ? "plurals" : f.mode === "plurals" ? "ellipsis"
+      : f.mode === "ellipsis" ? "staged" : f.mode === "staged" ? "defects" : "pip" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6178,6 +6186,7 @@ export function useAppState() {
       cacheStatus,
       loginRegion,
       captureMic,
+      pipAnnounce,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6653,6 +6662,7 @@ export function useAppState() {
       cycleCacheStatus,
       cycleLoginRegion,
       cycleCaptureMic,
+      cyclePipAnnounce,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

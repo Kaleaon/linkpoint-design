@@ -3073,6 +3073,21 @@ export default function Settings() {
             "A PNG failure that dismisses silently, a raw error message as the headline, a recording discarded without notice, a busy state with no exit, a duplicate removed notice, and staged or spec work described as shipped are defects."],
         };
 
+  // D1081 (mirror 816): PiP announcement + plurals — same copy as vanilla.
+  const pipAnnounceMode = (state.pipAnnounce || {}).mode || "pip";
+        const PIPANNOUNCE_COPY = {
+          pip: ["MINI-WINDOW MOVES ARE SPOKEN, POLITELY",
+            "Two picture-in-picture labels resolve in eleven locales; entering or leaving the mini-window is announced once, politely, at the transition itself — never assertively, never on every resize — in the language current at that moment, then cleared so the next move speaks fresh."],
+          plurals: ["COUNTS PLURALIZE BY RULE, NOT BY (S)",
+            "A count picks its wording through the locale's plural rules, so one item and many items each read correctly in every language — the '(s)' shorthand never reaches the reader."],
+          ellipsis: ["LOADING LABELS END WITH ONE ELLIPSIS…",
+            "A loading label trails a single ellipsis character, not three typed dots, so it reads as one pause to eye and screen reader alike and never wraps mid-thought."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the PiP announcement and the plurals/ellipsis pass; Linux landed the PiP announcement, iOS and macOS staged theirs, and Windows specced the mic facet T4383–T4392 — named as such, not shipped."],
+          defects: ["PIP + PLURALS · DEFECTS NAMED",
+            "An assertive interruption for a routine window move, an announcement on every frame or resize, a locale captured before the transition, a live region never cleared so the repeat is swallowed, '(s)' plurals, three-dot loading labels, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11806,6 +11821,40 @@ export default function Settings() {
               data-capture-mic-cycle="true"
               aria-label="Show next capture and microphone state"
               onClick={state.cycleCaptureMic}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PIP ANNOUNCEMENT + PLURALS
+            </div>
+          {/* D1081: PiP/plurals readout, cyclable states. */}
+          <div
+            data-pip-announce={pipAnnounceMode}
+            role="region"
+            aria-label={"Picture-in-picture and plural states: " + PIPANNOUNCE_COPY[pipAnnounceMode][0] + ". " + PIPANNOUNCE_COPY[pipAnnounceMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PIPANNOUNCE_COPY[pipAnnounceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PIPANNOUNCE_COPY[pipAnnounceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Speak once, politely, in the current language — then clear the stage.
+            </div>
+            <button
+              data-pip-announce-cycle="true"
+              aria-label="Show next picture-in-picture and plural state"
+              onClick={state.cyclePipAnnounce}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
