@@ -3193,6 +3193,21 @@ export default function Settings() {
             "An English expanded or collapsed spoken in another locale, a chevron turned while the spoken state stays stale (or the reverse), focus lost when a panel toggles, an English default papering over a missing translation, and staged work described as shipped are defects."],
         };
 
+  // D1097 (mirror 824): cache + picker — same copy as vanilla.
+  const cachePickerMode = (state.cachePicker || {}).mode || "cache";
+        const CACHEPICKER_COPY = {
+          cache: ["CACHE NUMBERS, SAID IN YOUR LANGUAGE",
+            "Ten cache telemetry, bucket and size-preset labels resolve in eleven locales (Android cac708a5), so how full each bucket is and which size preset is chosen read as structured, searchable labels in the reader's language — counts and bucket names only, never private names or content attached."],
+          picker: ["A BUSY PICKER MUST NOT STARVE THE REST",
+            "Picker filtering is bounded and yields (Android 5176cc1e): a long filter run never monopolises input or the frame, the reader can keep typing or back out, and a superseded run drops its result instead of publishing over the newer list."],
+          register: ["REGISTER BEFORE YOU START, DRAW IN PHASE",
+            "Handlers register before the work they watch begins, so the first event is never missed and registration happens once, not again on every restart; drawing happens in the draw phase, never mid-update where a half-changed list could paint."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android landed the cache labels and picker fixes (cac708a5, 5176cc1e) and Linux landed the cache policy (9c2f129a); iOS staged its picker guard and macOS staged its cache labels; Windows specced register-before-start T4583–T4592. Staged and spec work is not called shipped, and Android's three (s) keys and CI still remain."],
+          defects: ["CACHE + PICKER · DEFECTS NAMED",
+            "A hardcoded English cache label, telemetry carrying private names or content, a picker filter starving input, a handler registered after start (or registered twice), drawing out of phase, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11270,6 +11285,40 @@ export default function Settings() {
               data-expand-state-cycle="true"
               aria-label="Show next expandable state label state"
               onClick={state.cycleExpandState}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CACHE LABELS + PICKER FAIRNESS
+            </div>
+          {/* D1097: cache + picker readout, cyclable states. */}
+          <div
+            data-cache-picker={cachePickerMode}
+            role="region"
+            aria-label={"Cache and picker states: " + CACHEPICKER_COPY[cachePickerMode][0] + ". " + CACHEPICKER_COPY[cachePickerMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CACHEPICKER_COPY[cachePickerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CACHEPICKER_COPY[cachePickerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Cache labels carry counts, not private names; the picker yields; handlers register before start.
+            </div>
+            <button
+              data-cache-picker-cycle="true"
+              aria-label="Show next cache and picker state"
+              onClick={state.cycleCachePicker}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

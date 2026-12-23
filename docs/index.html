@@ -3668,6 +3668,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-expand-state-cycle="true" onClick="{{ c.expandState.cycle }}" onKeyDown="{{ c.expandState.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next expandable state label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1097: cache + picker readout (mirror 824) -->
+                  <sc-if value="{{ c.cachePicker }}" hint-placeholder-val="{{ false }}">
+                    <div data-cache-picker="{{ c.cachePicker.mode }}" role="region" aria-label="{{ c.cachePicker.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.cachePicker.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cachePicker.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cachePicker.note }}</div>
+                      <div data-cache-picker-cycle="true" onClick="{{ c.cachePicker.cycle }}" onKeyDown="{{ c.cachePicker.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cache and picker state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7834,6 +7843,9 @@ class Component extends DCLogic {
     // D1095: expandable-state labels (mirror 823).
     // Modes: state / chevron / english / shells / defects.
     expandState: { mode: "state" },
+    // D1097: cache telemetry labels + picker starvation (mirror 824).
+    // Modes: cache / picker / register / shells / defects.
+    cachePicker: { mode: "cache" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11347,6 +11359,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "SDK names + picker generation guard", right: "xros / xrsimulator", body: "Tools get SDK platform names, never marketing names, and only the newest picker generation may publish.", sdkGuard: true },
         { icon: "globe", title: "Planet viewport + AO slots", right: "2 labels, eleven locales", body: "The planet view is described aloud in your language, and each AO slot cycles on its own.", planetAo: true },
         { icon: "chevron-down", title: "Expandable state labels", right: "2 keys, eleven locales", body: "Open or shut is spoken in your language — the chevron only points.", expandState: true },
+        { icon: "database", title: "Cache labels + picker fairness", right: "10 labels, eleven locales", body: "Cache buckets speak your language, and a busy picker never starves the rest.", cachePicker: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16731,6 +16744,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Open or shut is spoken in your language; the chevron only points; no English default covers a gap.",
           aria: "Expandable state label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1097 (mirror 824): cache + picker wiring.
+      cachePicker: !c.cachePicker ? null : (() => {
+        const mode = (s.cachePicker || {}).mode || "cache";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ cachePicker: { mode:
+          mode === "cache" ? "picker" : mode === "picker" ? "register"
+          : mode === "register" ? "shells" : mode === "shells" ? "defects" : "cache" } });
+        const COPY = {
+          cache: ["CACHE NUMBERS, SAID IN YOUR LANGUAGE",
+            "Ten cache telemetry, bucket and size-preset labels resolve in eleven locales (Android cac708a5), so how full each bucket is and which size preset is chosen read as structured, searchable labels in the reader's language — counts and bucket names only, never private names or content attached."],
+          picker: ["A BUSY PICKER MUST NOT STARVE THE REST",
+            "Picker filtering is bounded and yields (Android 5176cc1e): a long filter run never monopolises input or the frame, the reader can keep typing or back out, and a superseded run drops its result instead of publishing over the newer list."],
+          register: ["REGISTER BEFORE YOU START, DRAW IN PHASE",
+            "Handlers register before the work they watch begins, so the first event is never missed and registration happens once, not again on every restart; drawing happens in the draw phase, never mid-update where a half-changed list could paint."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android landed the cache labels and picker fixes (cac708a5, 5176cc1e) and Linux landed the cache policy (9c2f129a); iOS staged its picker guard and macOS staged its cache labels; Windows specced register-before-start T4583–T4592. Staged and spec work is not called shipped, and Android's three (s) keys and CI still remain."],
+          defects: ["CACHE + PICKER · DEFECTS NAMED",
+            "A hardcoded English cache label, telemetry carrying private names or content, a picker filter starving input, a handler registered after start (or registered twice), drawing out of phase, and staged work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Cache labels carry counts, not private names; the picker yields; handlers register before start.",
+          aria: "Cache and picker states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

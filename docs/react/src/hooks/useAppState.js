@@ -2043,6 +2043,14 @@ export function useAppState() {
       f.mode === "state" ? "chevron" : f.mode === "chevron" ? "english"
       : f.mode === "english" ? "shells" : f.mode === "shells" ? "defects" : "state" }));
   }, []);
+  // D1097: cache labels + picker fairness (mirror 824).
+  // cache / picker / register / shells / defects.
+  const [cachePicker, setCachePicker] = useState({ mode: "cache" });
+  const cycleCachePicker = useCallback(() => {
+    setCachePicker((f) => ({ mode:
+      f.mode === "cache" ? "picker" : f.mode === "picker" ? "register"
+      : f.mode === "register" ? "shells" : f.mode === "shells" ? "defects" : "cache" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6250,6 +6258,7 @@ export function useAppState() {
       sdkGuard,
       planetAo,
       expandState,
+      cachePicker,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6733,6 +6742,7 @@ export function useAppState() {
       cycleSdkGuard,
       cyclePlanetAo,
       cycleExpandState,
+      cycleCachePicker,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

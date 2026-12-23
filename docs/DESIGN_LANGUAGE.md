@@ -19514,3 +19514,52 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.241 Cache labels + picker fairness (D1097)
+
+Source: mirror cycle 824 —
+Android cache telemetry, bucket
+and size-preset labels cac708a5
+(ten labels in eleven locales)
+plus picker-starvation,
+register-before-start and
+draw-phase fixes 5176cc1e; Linux
+cache policy landed 9c2f129a, iOS
+staged its picker guard, macOS
+staged its cache labels, Windows
+specced register-before-start
+T4583–T4592. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+telemetry-essentials — structured,
+searchable labels, registration
+once before start, no private
+data in telemetry; its Elixir
+machinery set aside).
+
+- **CACHE NUMBERS, SAID IN YOUR LANGUAGE** Ten cache telemetry, bucket and size-preset labels resolve in eleven locales (Android cac708a5), so how full each bucket is and which size preset is chosen read as structured, searchable labels in the reader's language — counts and bucket names only, never private names or content attached.
+
+- **A BUSY PICKER MUST NOT STARVE THE REST** Picker filtering is bounded and yields (Android 5176cc1e): a long filter run never monopolises input or the frame, the reader can keep typing or back out, and a superseded run drops its result instead of publishing over the newer list.
+
+- **REGISTER BEFORE YOU START, DRAW IN PHASE** Handlers register before the work they watch begins, so the first event is never missed and registration happens once, not again on every restart; drawing happens in the draw phase, never mid-update where a half-changed list could paint.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android landed the cache labels and picker fixes (cac708a5, 5176cc1e) and Linux landed the cache policy (9c2f129a); iOS staged its picker guard and macOS staged its cache labels; Windows specced register-before-start T4583–T4592. Staged and spec work is not called shipped, and Android's three (s) keys and CI still remain.
+
+- **CACHE + PICKER · DEFECTS NAMED** A hardcoded English cache label, telemetry carrying private names or content, a picker filter starving input, a handler registered after start (or registered twice), drawing out of phase, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve the ten cache
+labels in eleven locales with no
+private data attached, bound
+picker filtering so it yields,
+register handlers once before
+start, and draw only in phase;
+re-queue drift. Status at D1097:
+Android and Linux landed, iOS
+and macOS staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.
