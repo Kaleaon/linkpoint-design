@@ -19467,3 +19467,50 @@ is **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.240 Expandable-state labels (D1095)
+
+Source: mirror cycle 823 —
+Android localized expanded/
+collapsed state 19487cf3 (two
+existing keys in eleven locales,
+no English default; benchmark,
+GLES and test work internal),
+Linux expandable-state policy
+landed d66e7dfe, iOS and macOS
+staged their two-by-eleven label
+sets, Windows specced resilient
+frame timing T4553–T4562. The
+readout sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill: aria — roles,
+states and properties carry what
+the eye gets; its framework
+machinery set aside).
+
+- **OPEN OR SHUT, SAID IN YOUR LANGUAGE** Two existing keys — expanded and collapsed — now resolve in eleven locales (Android 19487cf3), so a disclosure row speaks whether it is open or shut in the reader's own language, not in borrowed English.
+
+- **THE CHEVRON IS NOT THE STATE** A turned chevron is decoration for the eye; the state itself is a property the spoken reader is told, and it flips in the same moment the panel opens or closes — picture and announcement never disagree, and focus stays on the row that was toggled.
+
+- **NO ENGLISH DEFAULT HIDES A MISSING LOCALE** There is no English default behind these labels: a locale that lacks one shows up as a gap to fix, instead of quietly speaking English and looking finished.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android landed the localized state labels (19487cf3) and Linux landed the same policy (d66e7dfe); iOS and macOS staged their two-by-eleven label sets; Windows specced resilient frame timing T4553–T4562. Staged and spec work is not called shipped, and Android's three (s) keys and AO defects still remain.
+
+- **EXPANDABLE STATE · DEFECTS NAMED** An English expanded or collapsed spoken in another locale, a chevron turned while the spoken state stays stale (or the reverse), focus lost when a panel toggles, an English default papering over a missing translation, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells speak expanded/collapsed
+from the two localized keys in
+eleven locales with no English
+default, keep the spoken state
+in step with the chevron, and
+hold focus on the toggled row;
+re-queue drift. Status at D1095:
+Android and Linux landed, iOS
+and macOS staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

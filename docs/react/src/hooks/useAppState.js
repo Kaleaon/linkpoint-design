@@ -2035,6 +2035,14 @@ export function useAppState() {
       f.mode === "planet" ? "ao" : f.mode === "ao" ? "filament"
       : f.mode === "filament" ? "shells" : f.mode === "shells" ? "defects" : "planet" }));
   }, []);
+  // D1095: expandable-state labels (mirror 823).
+  // state / chevron / english / shells / defects.
+  const [expandState, setExpandState] = useState({ mode: "state" });
+  const cycleExpandState = useCallback(() => {
+    setExpandState((f) => ({ mode:
+      f.mode === "state" ? "chevron" : f.mode === "chevron" ? "english"
+      : f.mode === "english" ? "shells" : f.mode === "shells" ? "defects" : "state" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6241,6 +6249,7 @@ export function useAppState() {
       timeoutTraveller,
       sdkGuard,
       planetAo,
+      expandState,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6723,6 +6732,7 @@ export function useAppState() {
       cycleTimeoutTraveller,
       cycleSdkGuard,
       cyclePlanetAo,
+      cycleExpandState,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

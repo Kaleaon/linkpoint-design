@@ -3178,6 +3178,21 @@ export default function Settings() {
             "A planet view with no spoken description, one AO slot restarting the rest, a begin-frame retry loop with no backoff, a stub sit-override mode, a SmartSit yielded flag aliased to another state, and staged work described as shipped are defects."],
         };
 
+  // D1095 (mirror 823): expandable-state labels — same copy as vanilla.
+  const expandStateMode = (state.expandState || {}).mode || "state";
+        const EXPANDSTATE_COPY = {
+          state: ["OPEN OR SHUT, SAID IN YOUR LANGUAGE",
+            "Two existing keys — expanded and collapsed — now resolve in eleven locales (Android 19487cf3), so a disclosure row speaks whether it is open or shut in the reader's own language, not in borrowed English."],
+          chevron: ["THE CHEVRON IS NOT THE STATE",
+            "A turned chevron is decoration for the eye; the state itself is a property the spoken reader is told, and it flips in the same moment the panel opens or closes — picture and announcement never disagree, and focus stays on the row that was toggled."],
+          english: ["NO ENGLISH DEFAULT HIDES A MISSING LOCALE",
+            "There is no English default behind these labels: a locale that lacks one shows up as a gap to fix, instead of quietly speaking English and looking finished."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android landed the localized state labels (19487cf3) and Linux landed the same policy (d66e7dfe); iOS and macOS staged their two-by-eleven label sets; Windows specced resilient frame timing T4553–T4562. Staged and spec work is not called shipped, and Android's three (s) keys and AO defects still remain."],
+          defects: ["EXPANDABLE STATE · DEFECTS NAMED",
+            "An English expanded or collapsed spoken in another locale, a chevron turned while the spoken state stays stale (or the reverse), focus lost when a panel toggles, an English default papering over a missing translation, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11221,6 +11236,40 @@ export default function Settings() {
               data-planet-ao-cycle="true"
               aria-label="Show next planet viewport, AO slot and Filament backoff state"
               onClick={state.cyclePlanetAo}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              EXPANDABLE STATE LABELS
+            </div>
+          {/* D1095: expandable-state labels readout, cyclable states. */}
+          <div
+            data-expand-state={expandStateMode}
+            role="region"
+            aria-label={"Expandable state label states: " + EXPANDSTATE_COPY[expandStateMode][0] + ". " + EXPANDSTATE_COPY[expandStateMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EXPANDSTATE_COPY[expandStateMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EXPANDSTATE_COPY[expandStateMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Open or shut is spoken in your language; the chevron only points; no English default covers a gap.
+            </div>
+            <button
+              data-expand-state-cycle="true"
+              aria-label="Show next expandable state label state"
+              onClick={state.cycleExpandState}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
