@@ -135,12 +135,13 @@ CANONICAL_PREFIXES = ("--ktheme-", "--md-sys-color-", "--k-focus-")
 
 
 def load_canonical_tokens():
-    """Load canonical CSS custom properties emitted by ThemeContext.jsx and computeTheme.js."""
+    """Load canonical CSS custom properties emitted by ThemeContext.jsx, computeTheme.js, and typography.js."""
     tokens = set(ESTABLISHED_NON_COLOR_KTHEME_TOKENS)
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     source_files = [
         os.path.join(repo_root, "docs", "react", "src", "context", "ThemeContext.jsx"),
         os.path.join(repo_root, "docs", "react", "src", "theme", "computeTheme.js"),
+        os.path.join(repo_root, "docs", "shared", "typography.js"),
     ]
 
     found_any = False

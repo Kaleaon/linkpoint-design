@@ -1414,7 +1414,7 @@ export default function World3D() {
 
 export function VirtualJoystick() {
   const { actions, state = {} } = useApp();
-  const { V, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
+  const { V } = useTheme();
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef(null);
