@@ -1883,6 +1883,14 @@ export function useAppState() {
       f.mode === "kind" ? "perm" : f.mode === "perm" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "kind" }));
   }, []);
+  // D1057: experiences trust + chat-log/poser labels sample (mirror 804).
+  // trust / labels / source / staged / defects.
+  const [experiencesTrust, setExperiencesTrust] = useState({ mode: "trust" });
+  const cycleExperiencesTrust = useCallback(() => {
+    setExperiencesTrust((f) => ({ mode:
+      f.mode === "trust" ? "labels" : f.mode === "labels" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "trust" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6070,6 +6078,7 @@ export function useAppState() {
       slashVoice,
       sharedObject,
       geometryPerm,
+      experiencesTrust,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6533,6 +6542,7 @@ export function useAppState() {
       cycleSlashVoice,
       cycleSharedObject,
       cycleGeometryPerm,
+      cycleExperiencesTrust,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

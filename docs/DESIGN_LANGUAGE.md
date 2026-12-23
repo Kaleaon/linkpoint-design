@@ -18446,3 +18446,56 @@ cycle — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.221 Experiences trust + chat-log/poser labels (D1057)
+
+Source: mirror cycle 804 —
+Android 35fa92dd Experiences
+tabs (RegionExperiences /
+FindExperienceByName,
+trusted/allowed/blocked),
+b6765983 chat-log labels,
+c5e2ceba poser/sell-land;
+Linux landed the poser slice,
+iOS staged chat-log labels
+(4 keys × 11 locales),
+Windows poser/sell-land spec
+T4083–T4092.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: auditing-permission-ux —
+denial handling names the
+reason and the recovery path,
+context before the prompt;
+its notification machinery
+set aside).
+
+- **Trust State Says Why** Region experiences read as trusted, allowed or blocked from one trust identity, and a blocked experience names why it is blocked and where that can change, never a silent refusal.
+
+- **Chat-Log And Poser Words, One Source** Chat-log and poser/sell-land labels resolve from a single label source in the reader's language, so the tab, the detail line and the spoken name cannot drift apart.
+
+- **One Identity, Every Surface** Badge, tab, detail and spoken description resolve from the same experience identity and trust state, never by parsing a translated label back into meaning.
+
+- **Landed, Staged, Spec — Named As Such** Android carries the Experiences tabs and the chat-log and poser/sell-land work, Linux landed the poser slice, iOS staged the chat-log labels, and Windows carries the poser/sell-land spec; no shell is described as rendering what it has not landed yet.
+
+- **Experiences + Labels · Defects Named** A blocked experience with no reason or recovery path, trust inferred from a label, chat-log or poser words hardcoded in English or falling back silently, badge and detail disagreeing, and spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show trusted/allowed/
+blocked from one trust
+identity with reason +
+recovery on blocked, and
+chat-log/poser labels from
+one source in the reader's
+language; re-queue drift.
+Status at D1057: Android +
+Linux poser landed, iOS
+chat-log staged, Windows
+spec that cycle — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

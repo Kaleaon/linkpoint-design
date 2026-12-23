@@ -2893,6 +2893,21 @@ export default function Settings() {
             "Hardcoded-English kind or permission words, an English fallback in another locale, kind precedence reordered per shell, a permission inferred from a label, and spec-only work described as shipped are defects."],
         };
 
+  // D1057 (mirror 804): experiences trust + labels — same copy as vanilla.
+  const experiencesTrustMode = (state.experiencesTrust || {}).mode || "trust";
+        const EXPERIENCESTRUST_COPY = {
+          trust: ["TRUST STATE SAYS WHY",
+            "Region experiences read as trusted, allowed or blocked from one trust identity, and a blocked experience names why it is blocked and where that can change, never a silent refusal."],
+          labels: ["CHAT-LOG AND POSER WORDS, ONE SOURCE",
+            "Chat-log and poser/sell-land labels resolve from a single label source in the reader's language, so the tab, the detail line and the spoken name cannot drift apart."],
+          source: ["ONE IDENTITY, EVERY SURFACE",
+            "Badge, tab, detail and spoken description resolve from the same experience identity and trust state, never by parsing a translated label back into meaning."],
+          staged: ["LANDED, STAGED, SPEC — NAMED AS SUCH",
+            "Android carries the Experiences tabs and the chat-log and poser/sell-land work, Linux landed the poser slice, iOS staged the chat-log labels, and Windows carries the poser/sell-land spec; no shell is described as rendering what it has not landed yet."],
+          defects: ["EXPERIENCES + LABELS · DEFECTS NAMED",
+            "A blocked experience with no reason or recovery path, trust inferred from a label, chat-log or poser words hardcoded in English or falling back silently, badge and detail disagreeing, and spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11238,6 +11253,40 @@ export default function Settings() {
               data-geometry-perm-cycle="true"
               aria-label="Show next geometry and permission state"
               onClick={state.cycleGeometryPerm}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              EXPERIENCES TRUST + LABELS
+            </div>
+          {/* D1057: experiences trust readout, cyclable states. */}
+          <div
+            data-experiences-trust={experiencesTrustMode}
+            role="region"
+            aria-label={"Experiences trust states: " + EXPERIENCESTRUST_COPY[experiencesTrustMode][0] + ". " + EXPERIENCESTRUST_COPY[experiencesTrustMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EXPERIENCESTRUST_COPY[experiencesTrustMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EXPERIENCESTRUST_COPY[experiencesTrustMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Trust is a permission the resident can see: name the state, the reason, and the way back.
+            </div>
+            <button
+              data-experiences-trust-cycle="true"
+              aria-label="Show next experiences trust state"
+              onClick={state.cycleExperiencesTrust}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

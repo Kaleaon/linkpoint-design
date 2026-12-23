@@ -3488,6 +3488,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-geometry-perm-cycle="true" onClick="{{ c.geometryPerm.cycle }}" onKeyDown="{{ c.geometryPerm.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next geometry and permission state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1057: experiences trust + chat-log/poser labels readout (mirror 804) -->
+                  <sc-if value="{{ c.experiencesTrust }}" hint-placeholder-val="{{ false }}">
+                    <div data-experiences-trust="{{ c.experiencesTrust.mode }}" role="region" aria-label="{{ c.experiencesTrust.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.experiencesTrust.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.experiencesTrust.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.experiencesTrust.note }}</div>
+                      <div data-experiences-trust-cycle="true" onClick="{{ c.experiencesTrust.cycle }}" onKeyDown="{{ c.experiencesTrust.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next experiences trust state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7594,6 +7603,9 @@ class Component extends DCLogic {
     // D1055: geometry kind + permission mask sample (mirror 803).
     // Modes: kind / perm / source / staged / defects.
     geometryPerm: { mode: "kind" },
+    // D1057: experiences trust + chat-log/poser labels sample (mirror 804).
+    // Modes: trust / labels / source / staged / defects.
+    experiencesTrust: { mode: "trust" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11087,6 +11099,7 @@ class Component extends DCLogic {
         { icon: "audio-lines", title: "Slash commands + voice badge", right: "23 messages, eleven locales", body: "Slash answers read in the user's language, and the voice badge says the same thing it shows.", slashVoice: true },
         { icon: "box", title: "Shared media + object detail", right: "27 labels, eleven locales", body: "Media state and object traits read in the user's language, named from the value itself.", sharedObject: true },
         { icon: "shapes", title: "Geometry kind + permission mask", right: "7 labels, eleven locales", body: "Shape kind and permission bits read in the user's language, named from the mask itself.", geometryPerm: true },
+        { icon: "shield", title: "Experiences trust + labels", right: "trusted / allowed / blocked", body: "Experience trust names its reason and recovery path; chat-log and poser words share one source.", experiencesTrust: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -15991,6 +16004,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A shape and a permission are both identity: name them once, in the reader's language, from the value itself.",
           aria: "Geometry and permission states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1057 (mirror 804): experiences trust + chat-log/poser labels wiring.
+      experiencesTrust: !c.experiencesTrust ? null : (() => {
+        const mode = (s.experiencesTrust || {}).mode || "trust";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ experiencesTrust: { mode:
+          mode === "trust" ? "labels" : mode === "labels" ? "source"
+          : mode === "source" ? "staged" : mode === "staged" ? "defects" : "trust" } });
+        const COPY = {
+          trust: ["TRUST STATE SAYS WHY",
+            "Region experiences read as trusted, allowed or blocked from one trust identity, and a blocked experience names why it is blocked and where that can change, never a silent refusal."],
+          labels: ["CHAT-LOG AND POSER WORDS, ONE SOURCE",
+            "Chat-log and poser/sell-land labels resolve from a single label source in the reader's language, so the tab, the detail line and the spoken name cannot drift apart."],
+          source: ["ONE IDENTITY, EVERY SURFACE",
+            "Badge, tab, detail and spoken description resolve from the same experience identity and trust state, never by parsing a translated label back into meaning."],
+          staged: ["LANDED, STAGED, SPEC — NAMED AS SUCH",
+            "Android carries the Experiences tabs and the chat-log and poser/sell-land work, Linux landed the poser slice, iOS staged the chat-log labels, and Windows carries the poser/sell-land spec; no shell is described as rendering what it has not landed yet."],
+          defects: ["EXPERIENCES + LABELS · DEFECTS NAMED",
+            "A blocked experience with no reason or recovery path, trust inferred from a label, chat-log or poser words hardcoded in English or falling back silently, badge and detail disagreeing, and spec-only work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Trust is a permission the resident can see: name the state, the reason, and the way back.",
+          aria: "Experiences trust states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
