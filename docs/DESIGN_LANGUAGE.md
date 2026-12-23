@@ -19413,3 +19413,57 @@ Windows spec — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.239 Planet viewport labels, AO per-slot cycling, Filament backoff (D1093)
+
+Source: mirror cycle 822 —
+Android merge wave to c2bf41dc
+(AO per-slot cycling 88a4220f,
+seventeen labels in eleven
+locales; planet TalkBack labels,
+two in eleven locales; Filament
+Vulkan crash-loop guard; GLES
+low-memory), Linux planet
+viewport policy landed 5d38d918,
+iOS and macOS planet labels
+staged with no Apple planet
+surface yet, Windows Filament
+begin-frame backoff specced
+T4533–T4542. The readout sits in
+Settings in both renderers, five
+states, cyclable for review.
+Verification lens applied (skill:
+screen-reader — reading order
+matches visual order, spoken
+labels carry what the eye gets,
+announcements managed, focus
+visible; its NVDA/VoiceOver/JAWS/
+TalkBack tooling set aside, no
+such reader runs in this sandbox).
+
+- **THE PLANET VIEW IS DESCRIBED ALOUD** Two planet viewport description labels in eleven locales give the spoken reader what the eye gets from the globe — a description that follows the view, in the reader's language, not a silent picture. Linux landed it (5d38d918); iOS and macOS staged the same labels, with no planet surface on Apple yet.
+
+- **EACH AO SLOT CYCLES ON ITS OWN** Android's AO per-slot cycling (88a4220f, seventeen labels in eleven locales) advances each animation slot independently — changing one slot never restarts its neighbours, and every slot is named for the spoken reader.
+
+- **A CRASHING FRAME BACKS OFF, IT DOES NOT LOOP** The Filament Vulkan crash-loop guard spaces out begin-frame retries with a clamped backoff instead of hammering a failing renderer, and the GLES low-memory path degrades rather than dying. Windows specced the backoff T4533–T4542; Android specced the same guard.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android landed the AO per-slot cycling and planet TalkBack labels in its merge wave to c2bf41dc; Linux landed the planet viewport policy; iOS and macOS staged the planet labels; Windows specced the Filament backoff T4533–T4542. Staged and spec work is not called shipped, and Android's three (s) keys are still unlanded.
+
+- **PLANET, AO + FILAMENT · DEFECTS NAMED** A planet view with no spoken description, one AO slot restarting the rest, a begin-frame retry loop with no backoff, a stub sit-override mode, a SmartSit yielded flag aliased to another state, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells describe the planet view
+aloud in eleven locales, cycle
+each AO slot without restarting
+its neighbours, back off clamped
+on begin-frame failure, and
+resolve the sit-override stub and
+SmartSit alias; re-queue drift.
+Status at D1093: Android and
+Linux landed, iOS and macOS
+staged, Windows spec — adoption
+is **unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.

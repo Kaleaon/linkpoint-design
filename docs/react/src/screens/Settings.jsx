@@ -3163,6 +3163,21 @@ export default function Settings() {
             "A marketing name handed to vtool, device and simulator names swapped, a stale picker generation publishing over a newer list, plural keys landing one at a time, and staged work described as shipped are defects."],
         };
 
+  // D1093 (mirror 822): planet viewport labels, AO per-slot + Filament backoff — same copy as vanilla.
+  const planetAoMode = (state.planetAo || {}).mode || "planet";
+        const PLANETAO_COPY = {
+          planet: ["THE PLANET VIEW IS DESCRIBED ALOUD",
+            "Two planet viewport description labels in eleven locales give the spoken reader what the eye gets from the globe — a description that follows the view, in the reader's language, not a silent picture. Linux landed it (5d38d918); iOS and macOS staged the same labels, with no planet surface on Apple yet."],
+          ao: ["EACH AO SLOT CYCLES ON ITS OWN",
+            "Android's AO per-slot cycling (88a4220f, seventeen labels in eleven locales) advances each animation slot independently — changing one slot never restarts its neighbours, and every slot is named for the spoken reader."],
+          filament: ["A CRASHING FRAME BACKS OFF, IT DOES NOT LOOP",
+            "The Filament Vulkan crash-loop guard spaces out begin-frame retries with a clamped backoff instead of hammering a failing renderer, and the GLES low-memory path degrades rather than dying. Windows specced the backoff T4533–T4542; Android specced the same guard."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android landed the AO per-slot cycling and planet TalkBack labels in its merge wave to c2bf41dc; Linux landed the planet viewport policy; iOS and macOS staged the planet labels; Windows specced the Filament backoff T4533–T4542. Staged and spec work is not called shipped, and Android's three (s) keys are still unlanded."],
+          defects: ["PLANET, AO + FILAMENT · DEFECTS NAMED",
+            "A planet view with no spoken description, one AO slot restarting the rest, a begin-frame retry loop with no backoff, a stub sit-override mode, a SmartSit yielded flag aliased to another state, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11172,6 +11187,40 @@ export default function Settings() {
               data-sdk-guard-cycle="true"
               aria-label="Show next SDK platform name, Traveller and picker generation state"
               onClick={state.cycleSdkGuard}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PLANET VIEWPORT + AO SLOTS
+            </div>
+          {/* D1093: planet viewport labels, AO per-slot + Filament backoff readout, cyclable states. */}
+          <div
+            data-planet-ao={planetAoMode}
+            role="region"
+            aria-label={"Planet viewport, AO slot and Filament backoff states: " + PLANETAO_COPY[planetAoMode][0] + ". " + PLANETAO_COPY[planetAoMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PLANETAO_COPY[planetAoMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PLANETAO_COPY[planetAoMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Spoken description follows the view; each AO slot cycles on its own; a crashing frame backs off instead of looping.
+            </div>
+            <button
+              data-planet-ao-cycle="true"
+              aria-label="Show next planet viewport, AO slot and Filament backoff state"
+              onClick={state.cyclePlanetAo}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

@@ -2027,6 +2027,14 @@ export function useAppState() {
       f.mode === "sdk" ? "traveller" : f.mode === "traveller" ? "guard"
       : f.mode === "guard" ? "shells" : f.mode === "shells" ? "defects" : "sdk" }));
   }, []);
+  // D1093: planet viewport labels, AO per-slot + Filament backoff (mirror 822).
+  // planet / ao / filament / shells / defects.
+  const [planetAo, setPlanetAo] = useState({ mode: "planet" });
+  const cyclePlanetAo = useCallback(() => {
+    setPlanetAo((f) => ({ mode:
+      f.mode === "planet" ? "ao" : f.mode === "ao" ? "filament"
+      : f.mode === "filament" ? "shells" : f.mode === "shells" ? "defects" : "planet" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6232,6 +6240,7 @@ export function useAppState() {
       micPickerLabels,
       timeoutTraveller,
       sdkGuard,
+      planetAo,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6713,6 +6722,7 @@ export function useAppState() {
       cycleMicPickerLabels,
       cycleTimeoutTraveller,
       cycleSdkGuard,
+      cyclePlanetAo,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
