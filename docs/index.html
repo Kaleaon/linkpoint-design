@@ -3587,6 +3587,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-login-region-cycle="true" onClick="{{ c.loginRegion.cycle }}" onKeyDown="{{ c.loginRegion.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next login and region state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1079: capture + mic + link readout (mirror 815) -->
+                  <sc-if value="{{ c.captureMic }}" hint-placeholder-val="{{ false }}">
+                    <div data-capture-mic="{{ c.captureMic.mode }}" role="region" aria-label="{{ c.captureMic.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.captureMic.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.captureMic.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.captureMic.note }}</div>
+                      <div data-capture-mic-cycle="true" onClick="{{ c.captureMic.cycle }}" onKeyDown="{{ c.captureMic.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next capture and microphone state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7726,6 +7735,9 @@ class Component extends DCLogic {
     // D1077: login-failure + local-region sample (mirror 814).
     // Modes: login / region / recovery / staged / defects.
     loginRegion: { mode: "login" },
+    // D1079: capture + mic + link sample (mirror 815).
+    // Modes: capture / mic / links / staged / defects.
+    captureMic: { mode: "capture" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11230,6 +11242,7 @@ class Component extends DCLogic {
         { icon: "heading", title: "Bug-report titles + camera mode", right: "12 labels, eleven locales", body: "Twelve dialog titles speak the reader's language; camera mode changes through one named door.", titleCamera: true },
         { icon: "database", title: "Cache-operation status + plurals", right: "20 labels, eleven locales", body: "Cache outcomes speak the reader's language; already-done is not skipped, and counts pluralize by rule.", cacheStatus: true },
         { icon: "door-closed", title: "Login failure + local region", right: "7 labels, eleven locales", body: "A refused sign-in names its typed reason; restore and clear stay separate, enabled choices.", loginRegion: true },
+        { icon: "camera", title: "Capture, mic + web links", right: "19 labels, eleven locales", body: "Capture fails out loud, mic busy always has an exit, and link labels speak your language.", captureMic: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16398,6 +16411,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Say why it failed, what is still saved, and what the next tap will do.",
           aria: "Login and region states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1079 (mirror 815): capture + mic + link wiring.
+      captureMic: !c.captureMic ? null : (() => {
+        const mode = (s.captureMic || {}).mode || "capture";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ captureMic: { mode:
+          mode === "capture" ? "mic" : mode === "mic" ? "links"
+          : mode === "links" ? "staged" : mode === "staged" ? "defects" : "capture" } });
+        const COPY = {
+          capture: ["CAPTURE FAILS OUT LOUD, IN YOUR LANGUAGE",
+            "Seventeen capture and local-texture labels resolve in eleven locales, so a failed snapshot or texture pick says what happened and what survived — never a silent dismiss."],
+          mic: ["MIC STARTS WITHOUT TRAPPING YOU",
+            "Microphone start is asynchronous with a bounded wait: busy is a stated state with a way out, and a recording is never discarded without telling you."],
+          links: ["WEB LINKS + TRAVELLER SPEAK YOUR LANGUAGE",
+            "Two web-link and Traveller labels resolve in eleven locales, so opening a link or naming the Traveller surface reads in the reader's language, not frozen English."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the capture, mic and link work; iOS and Linux landed the web-link/Traveller labels, macOS staged seventeen capture-dialog labels, and Windows specced the local-texture picker T4353–T4362 — named as such, not shipped."],
+          defects: ["CAPTURE + MIC · DEFECTS NAMED",
+            "A PNG failure that dismisses silently, a raw error message as the headline, a recording discarded without notice, a busy state with no exit, a duplicate removed notice, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Keep what was captured, say what failed, and always leave a way back.",
+          aria: "Capture and microphone states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

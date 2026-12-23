@@ -1971,6 +1971,14 @@ export function useAppState() {
       f.mode === "login" ? "region" : f.mode === "region" ? "recovery"
       : f.mode === "recovery" ? "staged" : f.mode === "staged" ? "defects" : "login" }));
   }, []);
+  // D1079: capture + mic + link sample (mirror 815).
+  // capture / mic / links / staged / defects.
+  const [captureMic, setCaptureMic] = useState({ mode: "capture" });
+  const cycleCaptureMic = useCallback(() => {
+    setCaptureMic((f) => ({ mode:
+      f.mode === "capture" ? "mic" : f.mode === "mic" ? "links"
+      : f.mode === "links" ? "staged" : f.mode === "staged" ? "defects" : "capture" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6169,6 +6177,7 @@ export function useAppState() {
       titleCamera,
       cacheStatus,
       loginRegion,
+      captureMic,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6643,6 +6652,7 @@ export function useAppState() {
       cycleTitleCamera,
       cycleCacheStatus,
       cycleLoginRegion,
+      cycleCaptureMic,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

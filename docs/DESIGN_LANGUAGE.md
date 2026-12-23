@@ -19023,3 +19023,57 @@ spec — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.232 Capture, mic + web links (D1079)
+
+Source: mirror cycle 815 —
+Android capture/local-texture
+hardening 48008e5e (seventeen
+labels × eleven locales), mic
+async 70e8a5f8, and web-link /
+Traveller labels ae0ffcbd (two
+× eleven); iOS landed the
+web-link title (1e559f33),
+Linux landed web-link/Traveller
+labels (25389185 + record
+e991f858), macOS staged
+seventeen capture-dialog
+labels, Windows specced the
+local-texture picker
+T4353–T4362. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: error-recovery
+— bounded waits, graceful
+degradation, partial success
+kept and named, cancellation
+always leaves a way back; its
+multi-agent machinery set
+aside).
+
+- **CAPTURE FAILS OUT LOUD, IN YOUR LANGUAGE** Seventeen capture and local-texture labels resolve in eleven locales, so a failed snapshot or texture pick says what happened and what survived — never a silent dismiss.
+
+- **MIC STARTS WITHOUT TRAPPING YOU** Microphone start is asynchronous with a bounded wait: busy is a stated state with a way out, and a recording is never discarded without telling you.
+
+- **WEB LINKS + TRAVELLER SPEAK YOUR LANGUAGE** Two web-link and Traveller labels resolve in eleven locales, so opening a link or naming the Traveller surface reads in the reader's language, not frozen English.
+
+- **LANDED, STAGED, SPEC — NAMED** Android carries the capture, mic and link work; iOS and Linux landed the web-link/Traveller labels, macOS staged seventeen capture-dialog labels, and Windows specced the local-texture picker T4353–T4362 — named as such, not shipped.
+
+- **CAPTURE + MIC · DEFECTS NAMED** A PNG failure that dismisses silently, a raw error message as the headline, a recording discarded without notice, a busy state with no exit, a duplicate removed notice, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep captured work on
+failure, name the failure in
+the reader's language, bound
+the mic busy wait with an exit,
+and never discard a recording
+silently; re-queue drift.
+Status at D1079: Android +
+iOS/Linux labels landed, macOS
+staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

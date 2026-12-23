@@ -3058,6 +3058,21 @@ export default function Settings() {
             "A raw exception as the primary message, a frozen English failure string, a timeout count with '(s)' shorthand, restore silently clearing saved input, and staged or spec work described as shipped are defects."],
         };
 
+  // D1079 (mirror 815): capture + mic + links — same copy as vanilla.
+  const captureMicMode = (state.captureMic || {}).mode || "capture";
+        const CAPTUREMIC_COPY = {
+          capture: ["CAPTURE FAILS OUT LOUD, IN YOUR LANGUAGE",
+            "Seventeen capture and local-texture labels resolve in eleven locales, so a failed snapshot or texture pick says what happened and what survived — never a silent dismiss."],
+          mic: ["MIC STARTS WITHOUT TRAPPING YOU",
+            "Microphone start is asynchronous with a bounded wait: busy is a stated state with a way out, and a recording is never discarded without telling you."],
+          links: ["WEB LINKS + TRAVELLER SPEAK YOUR LANGUAGE",
+            "Two web-link and Traveller labels resolve in eleven locales, so opening a link or naming the Traveller surface reads in the reader's language, not frozen English."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the capture, mic and link work; iOS and Linux landed the web-link/Traveller labels, macOS staged seventeen capture-dialog labels, and Windows specced the local-texture picker T4353–T4362 — named as such, not shipped."],
+          defects: ["CAPTURE + MIC · DEFECTS NAMED",
+            "A PNG failure that dismisses silently, a raw error message as the headline, a recording discarded without notice, a busy state with no exit, a duplicate removed notice, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11757,6 +11772,40 @@ export default function Settings() {
               data-login-region-cycle="true"
               aria-label="Show next login and region state"
               onClick={state.cycleLoginRegion}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CAPTURE, MIC + WEB LINKS
+            </div>
+          {/* D1079: capture/mic readout, cyclable states. */}
+          <div
+            data-capture-mic={captureMicMode}
+            role="region"
+            aria-label={"Capture and microphone states: " + CAPTUREMIC_COPY[captureMicMode][0] + ". " + CAPTUREMIC_COPY[captureMicMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CAPTUREMIC_COPY[captureMicMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CAPTUREMIC_COPY[captureMicMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Keep what was captured, say what failed, and always leave a way back.
+            </div>
+            <button
+              data-capture-mic-cycle="true"
+              aria-label="Show next capture and microphone state"
+              onClick={state.cycleCaptureMic}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
