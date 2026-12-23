@@ -3578,6 +3578,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-cache-status-cycle="true" onClick="{{ c.cacheStatus.cycle }}" onKeyDown="{{ c.cacheStatus.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cache status state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1077: login-failure + local-region readout (mirror 814) -->
+                  <sc-if value="{{ c.loginRegion }}" hint-placeholder-val="{{ false }}">
+                    <div data-login-region="{{ c.loginRegion.mode }}" role="region" aria-label="{{ c.loginRegion.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.loginRegion.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.loginRegion.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.loginRegion.note }}</div>
+                      <div data-login-region-cycle="true" onClick="{{ c.loginRegion.cycle }}" onKeyDown="{{ c.loginRegion.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next login and region state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7714,6 +7723,9 @@ class Component extends DCLogic {
     // D1075: cache-operation status + plurals sample (mirror 813).
     // Modes: status / distinct / plural / staged / defects.
     cacheStatus: { mode: "status" },
+    // D1077: login-failure + local-region sample (mirror 814).
+    // Modes: login / region / recovery / staged / defects.
+    loginRegion: { mode: "login" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11217,6 +11229,7 @@ class Component extends DCLogic {
         { icon: "bell-ring", title: "Bug-report notices + voice radar", right: "8 labels, eleven locales", body: "Eight notices speak the reader's language over a stable payload; a voice blip names its speaker as it fades.", noticeRadar: true },
         { icon: "heading", title: "Bug-report titles + camera mode", right: "12 labels, eleven locales", body: "Twelve dialog titles speak the reader's language; camera mode changes through one named door.", titleCamera: true },
         { icon: "database", title: "Cache-operation status + plurals", right: "20 labels, eleven locales", body: "Cache outcomes speak the reader's language; already-done is not skipped, and counts pluralize by rule.", cacheStatus: true },
+        { icon: "door-closed", title: "Login failure + local region", right: "7 labels, eleven locales", body: "A refused sign-in names its typed reason; restore and clear stay separate, enabled choices.", loginRegion: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16361,6 +16374,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A cache report should say what changed, what did not, and why — in words the reader owns.",
           aria: "Cache status states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1077 (mirror 814): login-failure + local-region wiring.
+      loginRegion: !c.loginRegion ? null : (() => {
+        const mode = (s.loginRegion || {}).mode || "login";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ loginRegion: { mode:
+          mode === "login" ? "region" : mode === "region" ? "recovery"
+          : mode === "recovery" ? "staged" : mode === "staged" ? "defects" : "login" } });
+        const COPY = {
+          login: ["FOUR LOGIN FAILURES, ELEVEN LANGUAGES",
+            "Four login-failure labels resolve from message keys in all eleven locales, so a refused sign-in names its typed reason in the reader's language — the raw exception text is never the headline."],
+          region: ["LOCAL REGION STARTS IN WORDS",
+            "Three local-region start labels speak the reader's language too, so starting your own region reports ready, waiting or failed as a plain outcome, not a frozen English string captured at build time."],
+          recovery: ["RESTORE OR CLEAR STAYS YOUR CALL",
+            "A failed login or region start leaves restore and clear enabled and distinct: retrying keeps what you typed and saved, clearing is a separate deliberate act, and any timeout count pluralizes by the locale's rules."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries both label sets and Linux landed the local-region labels; iOS and macOS staged the login-failure labels that cycle, and Windows specced local region T4333–T4342 — named as such, not shipped."],
+          defects: ["LOGIN + REGION · DEFECTS NAMED",
+            "A raw exception as the primary message, a frozen English failure string, a timeout count with '(s)' shorthand, restore silently clearing saved input, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Say why it failed, what is still saved, and what the next tap will do.",
+          aria: "Login and region states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

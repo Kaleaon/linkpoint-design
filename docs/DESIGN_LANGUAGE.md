@@ -18972,3 +18972,54 @@ Windows spec — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.231 Login failure + local region (D1077)
+
+Source: mirror cycle 814 —
+Android login-failure labels
+5c6bde22 (four keys × eleven
+locales) and local-region start
+11bfb72d (three × eleven);
+Linux landed the local-region
+labels (2a31e4ca + record
+67f85e4a), iOS and macOS staged
+login-failure labels, Windows
+specced local region
+T4333–T4342. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+accessibility-audit — error
+messages identify the problem
+in plain language, status
+announced without focus change,
+44px targets; its checklist
+machinery set aside).
+
+- **FOUR LOGIN FAILURES, ELEVEN LANGUAGES** Four login-failure labels resolve from message keys in all eleven locales, so a refused sign-in names its typed reason in the reader's language — the raw exception text is never the headline.
+
+- **LOCAL REGION STARTS IN WORDS** Three local-region start labels speak the reader's language too, so starting your own region reports ready, waiting or failed as a plain outcome, not a frozen English string captured at build time.
+
+- **RESTORE OR CLEAR STAYS YOUR CALL** A failed login or region start leaves restore and clear enabled and distinct: retrying keeps what you typed and saved, clearing is a separate deliberate act, and any timeout count pluralizes by the locale's rules.
+
+- **LANDED, STAGED, SPEC — NAMED** Android carries both label sets and Linux landed the local-region labels; iOS and macOS staged the login-failure labels that cycle, and Windows specced local region T4333–T4342 — named as such, not shipped.
+
+- **LOGIN + REGION · DEFECTS NAMED** A raw exception as the primary message, a frozen English failure string, a timeout count with '(s)' shorthand, restore silently clearing saved input, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name the typed login
+reason from its key, keep the
+raw exception out of the
+headline, keep restore and
+clear enabled and distinct,
+and pluralize timeout counts
+by the locale's rules;
+re-queue drift. Status at
+D1077: Android + Linux landed,
+iOS/macOS staged, Windows
+spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

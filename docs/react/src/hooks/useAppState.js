@@ -1963,6 +1963,14 @@ export function useAppState() {
       f.mode === "status" ? "distinct" : f.mode === "distinct" ? "plural"
       : f.mode === "plural" ? "staged" : f.mode === "staged" ? "defects" : "status" }));
   }, []);
+  // D1077: login-failure + local-region sample (mirror 814).
+  // login / region / recovery / staged / defects.
+  const [loginRegion, setLoginRegion] = useState({ mode: "login" });
+  const cycleLoginRegion = useCallback(() => {
+    setLoginRegion((f) => ({ mode:
+      f.mode === "login" ? "region" : f.mode === "region" ? "recovery"
+      : f.mode === "recovery" ? "staged" : f.mode === "staged" ? "defects" : "login" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6160,6 +6168,7 @@ export function useAppState() {
       noticeRadar,
       titleCamera,
       cacheStatus,
+      loginRegion,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6633,6 +6642,7 @@ export function useAppState() {
       cycleNoticeRadar,
       cycleTitleCamera,
       cycleCacheStatus,
+      cycleLoginRegion,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3043,6 +3043,21 @@ export default function Settings() {
             "A hardcoded English cache outcome, already-done merged into skipped, an '(s)' plural, an unlocalized bucket name inside a translated sentence, and staged or spec work described as shipped are defects."],
         };
 
+  // D1077 (mirror 814): login-failure + local-region — same copy as vanilla.
+  const loginRegionMode = (state.loginRegion || {}).mode || "login";
+        const LOGINREGION_COPY = {
+          login: ["FOUR LOGIN FAILURES, ELEVEN LANGUAGES",
+            "Four login-failure labels resolve from message keys in all eleven locales, so a refused sign-in names its typed reason in the reader's language — the raw exception text is never the headline."],
+          region: ["LOCAL REGION STARTS IN WORDS",
+            "Three local-region start labels speak the reader's language too, so starting your own region reports ready, waiting or failed as a plain outcome, not a frozen English string captured at build time."],
+          recovery: ["RESTORE OR CLEAR STAYS YOUR CALL",
+            "A failed login or region start leaves restore and clear enabled and distinct: retrying keeps what you typed and saved, clearing is a separate deliberate act, and any timeout count pluralizes by the locale's rules."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries both label sets and Linux landed the local-region labels; iOS and macOS staged the login-failure labels that cycle, and Windows specced local region T4333–T4342 — named as such, not shipped."],
+          defects: ["LOGIN + REGION · DEFECTS NAMED",
+            "A raw exception as the primary message, a frozen English failure string, a timeout count with '(s)' shorthand, restore silently clearing saved input, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11712,6 +11727,36 @@ export default function Settings() {
               data-cache-status-cycle="true"
               aria-label="Show next cache status state"
               onClick={state.cycleCacheStatus}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              LOGIN FAILURE + LOCAL REGION
+            </div>
+          {/* D1077: login/region readout, cyclable states. */}
+          <div
+            data-login-region={loginRegionMode}
+            role="region"
+            aria-label={"Login and region states: " + LOGINREGION_COPY[loginRegionMode][0] + ". " + LOGINREGION_COPY[loginRegionMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LOGINREGION_COPY[loginRegionMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LOGINREGION_COPY[loginRegionMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Say why it failed, what is still saved, and what the next tap will do.
+            </div>
+            <button
+              data-login-region-cycle="true"
+              aria-label="Show next login and region state"
+              onClick={state.cycleLoginRegion}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
