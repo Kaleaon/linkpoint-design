@@ -1987,6 +1987,14 @@ export function useAppState() {
       f.mode === "pip" ? "plurals" : f.mode === "plurals" ? "ellipsis"
       : f.mode === "ellipsis" ? "staged" : f.mode === "staged" ? "defects" : "pip" }));
   }, []);
+  // D1083: plural census + link labels sample (mirror 817).
+  // census / keep / shells / links / defects.
+  const [pluralCensus, setPluralCensus] = useState({ mode: "census" });
+  const cyclePluralCensus = useCallback(() => {
+    setPluralCensus((f) => ({ mode:
+      f.mode === "census" ? "keep" : f.mode === "keep" ? "shells"
+      : f.mode === "shells" ? "links" : f.mode === "links" ? "defects" : "census" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6187,6 +6195,7 @@ export function useAppState() {
       loginRegion,
       captureMic,
       pipAnnounce,
+      pluralCensus,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6663,6 +6672,7 @@ export function useAppState() {
       cycleLoginRegion,
       cycleCaptureMic,
       cyclePipAnnounce,
+      cyclePluralCensus,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

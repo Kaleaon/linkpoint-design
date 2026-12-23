@@ -3088,6 +3088,21 @@ export default function Settings() {
             "An assertive interruption for a routine window move, an announcement on every frame or resize, a locale captured before the transition, a live region never cleared so the repeat is swallowed, '(s)' plurals, three-dot loading labels, and staged or spec work described as shipped are defects."],
         };
 
+  // D1083 (mirror 817): plural census + link labels — same copy as vanilla.
+  const pluralCensusMode = (state.pluralCensus || {}).mode || "census";
+        const PLURALCENSUS_COPY = {
+          census: ["EVERY (S) IS COUNTED BEFORE IT IS FIXED",
+            "The census found exactly five '(s)' strings and no three-dot loading labels: two are seconds units that stay, three are genuine plurals queued for conversion in eleven locales — nothing is fixed by guesswork."],
+          keep: ["A UNIT IS NOT A PLURAL",
+            "A seconds unit keeps its short form because it names a measure, not a count; only strings whose wording changes with the number go through the locale's plural rules."],
+          shells: ["LANDED, STAGED, QUEUED — NAMED",
+            "Linux landed the plural/ellipsis policy; iOS staged five plural and six ellipsis labels in eleven locales, macOS staged six ellipsis labels with four plural keys still to come, and Android's three conversions wait behind held landings."],
+          links: ["LINK LABELS SPEAK BEFORE THEY SHIP",
+            "Windows specced its web-link and Traveller labels T4403–T4412 as a named spec, so the wording is reviewed in eleven locales before any shell calls it shipped."],
+          defects: ["PLURAL CENSUS · DEFECTS NAMED",
+            "Converting a unit as if it were a plural, leaving a genuine '(s)' uncounted, a three-dot loading label, a dormant announcement callback described as live, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10927,6 +10942,40 @@ export default function Settings() {
               data-eep-clipboard-cycle="true"
               aria-label="Show next EEP slider and local-region clipboard label state"
               onClick={state.cycleEepClipboard}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PLURAL CENSUS + LINK LABELS
+            </div>
+          {/* D1083: plural census readout, cyclable states. */}
+          <div
+            data-plural-census={pluralCensusMode}
+            role="region"
+            aria-label={"Plural census and link label states: " + PLURALCENSUS_COPY[pluralCensusMode][0] + ". " + PLURALCENSUS_COPY[pluralCensusMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PLURALCENSUS_COPY[pluralCensusMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PLURALCENSUS_COPY[pluralCensusMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Count first, convert by rule, and name what is only staged.
+            </div>
+            <button
+              data-plural-census-cycle="true"
+              aria-label="Show next plural census and link label state"
+              onClick={state.cyclePluralCensus}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

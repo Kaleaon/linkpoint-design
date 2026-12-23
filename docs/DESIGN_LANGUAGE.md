@@ -19132,3 +19132,65 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.234 Plural census + link labels (D1083)
+
+Source: mirror cycle 817 —
+the plurals/ellipsis queue
+advanced shell by shell:
+Android census spec (exactly
+five "(s)", two seconds-unit
+keeps, three genuine
+conversions × eleven locales
+queued, zero "..."), Linux
+landed PluralEllipsisL10nPolicy
+a7bfe4ea + record 77c3082d,
+iOS staged
+PluralEllipsisLabels817 (five
+plurals + six ellipsis ×
+eleven), macOS staged six
+ellipsis labels with four
+plural keys remaining, Windows
+specced web-link/Traveller
+T4403–T4412; Apple 19c8f7c8
+landed the c816 PiP stage and
+its didStart caller stays
+dormant. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: i18n-expert —
+key parity across locales,
+plurals validated by locale
+rule, no raw strings reaching
+the reader; its framework
+machinery set aside).
+
+- **EVERY (S) IS COUNTED BEFORE IT IS FIXED** The census found exactly five '(s)' strings and no three-dot loading labels: two are seconds units that stay, three are genuine plurals queued for conversion in eleven locales — nothing is fixed by guesswork.
+
+- **A UNIT IS NOT A PLURAL** A seconds unit keeps its short form because it names a measure, not a count; only strings whose wording changes with the number go through the locale's plural rules.
+
+- **LANDED, STAGED, QUEUED — NAMED** Linux landed the plural/ellipsis policy; iOS staged five plural and six ellipsis labels in eleven locales, macOS staged six ellipsis labels with four plural keys still to come, and Android's three conversions wait behind held landings.
+
+- **LINK LABELS SPEAK BEFORE THEY SHIP** Windows specced its web-link and Traveller labels T4403–T4412 as a named spec, so the wording is reviewed in eleven locales before any shell calls it shipped.
+
+- **PLURAL CENSUS · DEFECTS NAMED** Converting a unit as if it were a plural, leaving a genuine '(s)' uncounted, a three-dot loading label, a dormant announcement callback described as live, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep the two seconds
+units unconverted, convert the
+three genuine plurals in
+eleven locales, land the iOS
+and macOS stages (four macOS
+plural keys included), and keep
+the Windows link labels named
+as spec until they ship;
+re-queue drift. Status at
+D1083: Linux landed, iOS/macOS
+staged, Android queued,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.
