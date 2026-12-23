@@ -2003,6 +2003,14 @@ export function useAppState() {
       f.mode === "shield" ? "channels" : f.mode === "channels" ? "shells"
       : f.mode === "shells" ? "gate" : f.mode === "gate" ? "defects" : "shield" }));
   }, []);
+  // D1087: mic progress, wardrobe picker + brand labels sample (mirror 819).
+  // mic / picker / labels / shells / defects.
+  const [micPickerLabels, setMicPickerLabels] = useState({ mode: "mic" });
+  const cycleMicPickerLabels = useCallback(() => {
+    setMicPickerLabels((f) => ({ mode:
+      f.mode === "mic" ? "picker" : f.mode === "picker" ? "labels"
+      : f.mode === "labels" ? "shells" : f.mode === "shells" ? "defects" : "mic" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6205,6 +6213,7 @@ export function useAppState() {
       pipAnnounce,
       pluralCensus,
       privacyShield,
+      micPickerLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6683,6 +6692,7 @@ export function useAppState() {
       cyclePipAnnounce,
       cyclePluralCensus,
       cyclePrivacyShield,
+      cycleMicPickerLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

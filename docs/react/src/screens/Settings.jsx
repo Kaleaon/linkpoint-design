@@ -3118,6 +3118,21 @@ export default function Settings() {
             "Speaking a sender, body or secret under the shield, resolving the wording once instead of per alert, one channel redacting while another leaks, a raw key spoken aloud, and staged or spec work described as shipped are defects."],
         };
 
+  // D1087 (mirror 819): mic progress, wardrobe picker + brand labels — same copy as vanilla.
+  const micPickerLabelsMode = (state.micPickerLabels || {}).mode || "mic";
+        const MICPICKERLABELS_COPY = {
+          mic: ["THE MIC NEVER WAITS ON THE SCREEN",
+            "Capture and playback progress post to the UI thread without blocking, and a post that lands after stop is dropped by the still-recording flag — a stalled screen can no longer wedge recording past a focus-loss stop."],
+          picker: ["THE WARDROBE PICKER ANSWERS ONCE, CURRENTLY",
+            "Each filter run claims a generation up front and finishes even when worn-state changes re-emit; only the newest generation may publish, so the first result is never starved by repeated cancel-and-requeue."],
+          labels: ["THE BRAND SPEAKS ITS NAME IN EVERY LOCALE",
+            "Logo, crystal loader and teleport hero carry screen-reader descriptions in eleven locales — 'Linkpoint logo', 'Loading', 'Teleport transition progress' — with decorative images staying silent and custom descriptions passing through."],
+          shells: ["LANDED, MIRRORED, OWED — NAMED",
+            "Android originated all three fixes (b6db794e, 0b4b2cfd, c21e085e); iOS already carries the logo descriptions and the timeout plurals, and the other shells owe the mic post, the picker guard and the crystal labels."],
+          defects: ["MIC, PICKER + LABELS · DEFECTS NAMED",
+            "Blocking the capture loop on the UI thread, publishing a stale filter generation, last-writer-wins picker results, a hard-coded English brand description, and a decorative image announcing itself are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11025,6 +11040,40 @@ export default function Settings() {
               data-privacy-shield-cycle="true"
               aria-label="Show next privacy shield spoken notice state"
               onClick={state.cyclePrivacyShield}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              MIC, WARDROBE PICKER + BRAND LABELS
+            </div>
+          {/* D1087: mic, picker + brand labels readout, cyclable states. */}
+          <div
+            data-mic-picker-labels={micPickerLabelsMode}
+            role="region"
+            aria-label={"Mic, wardrobe picker and brand label states: " + MICPICKERLABELS_COPY[micPickerLabelsMode][0] + ". " + MICPICKERLABELS_COPY[micPickerLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MICPICKERLABELS_COPY[micPickerLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MICPICKERLABELS_COPY[micPickerLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Progress posts, never blocks; the newest filter wins; the brand names itself or stays silent.
+            </div>
+            <button
+              data-mic-picker-labels-cycle="true"
+              aria-label="Show next mic, wardrobe picker and brand label state"
+              onClick={state.cycleMicPickerLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

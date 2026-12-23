@@ -19255,3 +19255,56 @@ Windows spec — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.236 Mic progress, wardrobe picker races, brand labels (D1087)
+
+Source: mirror cycle 819 —
+Android b6db794e (mic progress
+deadlock + BoM picker races +
+timeout plurals), 0b4b2cfd
+(logo TalkBack descriptions
+×11), c21e085e (crystal loader /
+logo / teleport hero
+descriptions ×11); iOS already
+carries the logo descriptions
+and mirrored the timeout
+plurals in 1a18c4e5. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: screen-reader —
+descriptions name the element
+for TalkBack/VoiceOver,
+decorative images stay silent,
+reading order matches visual
+order; its NVDA/JAWS tooling
+set aside).
+
+- **THE MIC NEVER WAITS ON THE SCREEN** Capture and playback progress post to the UI thread without blocking, and a post that lands after stop is dropped by the still-recording flag — a stalled screen can no longer wedge recording past a focus-loss stop.
+
+- **THE WARDROBE PICKER ANSWERS ONCE, CURRENTLY** Each filter run claims a generation up front and finishes even when worn-state changes re-emit; only the newest generation may publish, so the first result is never starved by repeated cancel-and-requeue.
+
+- **THE BRAND SPEAKS ITS NAME IN EVERY LOCALE** Logo, crystal loader and teleport hero carry screen-reader descriptions in eleven locales — 'Linkpoint logo', 'Loading', 'Teleport transition progress' — with decorative images staying silent and custom descriptions passing through.
+
+- **LANDED, MIRRORED, OWED — NAMED** Android originated all three fixes (b6db794e, 0b4b2cfd, c21e085e); iOS already carries the logo descriptions and the timeout plurals, and the other shells owe the mic post, the picker guard and the crystal labels.
+
+- **MIC, PICKER + LABELS · DEFECTS NAMED** Blocking the capture loop on the UI thread, publishing a stale filter generation, last-writer-wins picker results, a hard-coded English brand description, and a decorative image announcing itself are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells post mic progress
+non-blockingly with the flag
+guard, generation-guard picker
+publication, and localise logo /
+crystal / teleport-hero
+descriptions in eleven locales
+with decorative images silent;
+re-queue drift. Status at
+D1087: Android origin, iOS
+partially mirrored, other
+shells owed — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.

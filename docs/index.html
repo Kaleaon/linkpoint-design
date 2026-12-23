@@ -3623,6 +3623,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-privacy-shield-cycle="true" onClick="{{ c.privacyShield.cycle }}" onKeyDown="{{ c.privacyShield.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next privacy shield spoken notice state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1087: mic progress, wardrobe picker + brand labels readout (mirror 819) -->
+                  <sc-if value="{{ c.micPickerLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-mic-picker-labels="{{ c.micPickerLabels.mode }}" role="region" aria-label="{{ c.micPickerLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.micPickerLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.micPickerLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.micPickerLabels.note }}</div>
+                      <div data-mic-picker-labels-cycle="true" onClick="{{ c.micPickerLabels.cycle }}" onKeyDown="{{ c.micPickerLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next mic, wardrobe picker and brand label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7774,6 +7783,9 @@ class Component extends DCLogic {
     // D1085: privacy shield redacted spoken sample (mirror 818).
     // Modes: shield / channels / shells / gate / defects.
     privacyShield: { mode: "shield" },
+    // D1087: mic progress, wardrobe picker + brand labels sample (mirror 819).
+    // Modes: mic / picker / labels / shells / defects.
+    micPickerLabels: { mode: "mic" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11282,6 +11294,7 @@ class Component extends DCLogic {
         { icon: "audio-lines", title: "PiP announcement + plurals", right: "2 labels, eleven locales", body: "Mini-window moves are spoken once, politely; counts pluralize by rule and loading labels end in one ellipsis…", pipAnnounce: true },
         { icon: "list-checks", title: "Plural census + link labels", right: "5 counted, 3 to convert", body: "Every '(s)' is counted before it is fixed; units stay units, counts pluralize by rule.", pluralCensus: true },
         { icon: "shield", title: "Privacy Shield spoken notices", right: "4 labels, eleven locales", body: "The shield says something private arrived — never who sent it, never what it says.", privacyShield: true },
+        { icon: "mic", title: "Mic, wardrobe picker + brand labels", right: "5 labels, eleven locales", body: "Recording never waits on the screen, the picker answers once, and the logo speaks your language.", micPickerLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16546,6 +16559,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Say that something arrived; never say who sent it or what it says.",
           aria: "Privacy shield spoken notice states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1087 (mirror 819): mic progress, wardrobe picker + brand labels wiring.
+      micPickerLabels: !c.micPickerLabels ? null : (() => {
+        const mode = (s.micPickerLabels || {}).mode || "mic";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ micPickerLabels: { mode:
+          mode === "mic" ? "picker" : mode === "picker" ? "labels"
+          : mode === "labels" ? "shells" : mode === "shells" ? "defects" : "mic" } });
+        const COPY = {
+          mic: ["THE MIC NEVER WAITS ON THE SCREEN",
+            "Capture and playback progress post to the UI thread without blocking, and a post that lands after stop is dropped by the still-recording flag — a stalled screen can no longer wedge recording past a focus-loss stop."],
+          picker: ["THE WARDROBE PICKER ANSWERS ONCE, CURRENTLY",
+            "Each filter run claims a generation up front and finishes even when worn-state changes re-emit; only the newest generation may publish, so the first result is never starved by repeated cancel-and-requeue."],
+          labels: ["THE BRAND SPEAKS ITS NAME IN EVERY LOCALE",
+            "Logo, crystal loader and teleport hero carry screen-reader descriptions in eleven locales — 'Linkpoint logo', 'Loading', 'Teleport transition progress' — with decorative images staying silent and custom descriptions passing through."],
+          shells: ["LANDED, MIRRORED, OWED — NAMED",
+            "Android originated all three fixes (b6db794e, 0b4b2cfd, c21e085e); iOS already carries the logo descriptions and the timeout plurals, and the other shells owe the mic post, the picker guard and the crystal labels."],
+          defects: ["MIC, PICKER + LABELS · DEFECTS NAMED",
+            "Blocking the capture loop on the UI thread, publishing a stale filter generation, last-writer-wins picker results, a hard-coded English brand description, and a decorative image announcing itself are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Progress posts, never blocks; the newest filter wins; the brand names itself or stays silent.",
+          aria: "Mic, wardrobe picker and brand label states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
