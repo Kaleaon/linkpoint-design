@@ -3148,6 +3148,21 @@ export default function Settings() {
             "A plain string where a plural belongs, selector and format counts drifting apart, a blank or raw-key Traveller fallback, staged work described as shipped, and a mic post that blocks capture are defects."],
         };
 
+  // D1091 (mirror 821): SDK platform names, Traveller landed + BoM guard — same copy as vanilla.
+  const sdkGuardMode = (state.sdkGuard || {}).mode || "sdk";
+        const SDKGUARD_COPY = {
+          sdk: ["TOOLS GET SDK NAMES, READERS GET MARKETING NAMES",
+            "vtool is told xros for a visionOS device and xrsimulator for its simulator — never the marketing name. The mapping lives in one table, device and simulator never swap, and an unknown platform fails closed instead of guessing a name."],
+          traveller: ["THE TRAVELLER FALLBACK HAS LANDED ON IOS",
+            "iOS landed the Traveller fallback (680167ff): one label in eleven locales, and a locale without its own wording shows the default-language label rather than a blank row or a raw key. What was staged last cycle is shipped there now, and named so."],
+          guard: ["ONLY THE NEWEST PICKER GENERATION PUBLISHES",
+            "Linux landed the BoM picker generation guard (6daa1795, 3d2ce3ee): each filter run claims a generation up front, and a slow older run finishing late drops its result instead of overwriting the list the reader is already looking at."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Apple landed the vtool SDK names (s1645, 8bc0c57e) and iOS the Traveller fallback; Linux landed the generation guard; macOS staged Traveller and web-link labels; Android specced its last three (s) keys as atomic plurals; Windows specced the marketing-to-SDK mapping T4503–T4512. Staged and spec work is not called shipped."],
+          defects: ["SDK NAMES, TRAVELLER + GUARD · DEFECTS NAMED",
+            "A marketing name handed to vtool, device and simulator names swapped, a stale picker generation publishing over a newer list, plural keys landing one at a time, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11123,6 +11138,40 @@ export default function Settings() {
               data-timeout-traveller-cycle="true"
               aria-label="Show next timeout plural, Traveller fallback and mic state"
               onClick={state.cycleTimeoutTraveller}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SDK NAMES + PICKER GENERATION GUARD
+            </div>
+          {/* D1091: SDK platform names, Traveller landed + BoM guard readout, cyclable states. */}
+          <div
+            data-sdk-guard={sdkGuardMode}
+            role="region"
+            aria-label={"SDK platform name, Traveller and picker generation states: " + SDKGUARD_COPY[sdkGuardMode][0] + ". " + SDKGUARD_COPY[sdkGuardMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SDKGUARD_COPY[sdkGuardMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SDKGUARD_COPY[sdkGuardMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One mapping table for tool names; the newest generation wins; landed is not staged.
+            </div>
+            <button
+              data-sdk-guard-cycle="true"
+              aria-label="Show next SDK platform name, Traveller and picker generation state"
+              onClick={state.cycleSdkGuard}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

@@ -3641,6 +3641,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-timeout-traveller-cycle="true" onClick="{{ c.timeoutTraveller.cycle }}" onKeyDown="{{ c.timeoutTraveller.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next timeout plural, Traveller fallback and mic state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1091: SDK platform names, Traveller landed + BoM generation guard readout (mirror 821) -->
+                  <sc-if value="{{ c.sdkGuard }}" hint-placeholder-val="{{ false }}">
+                    <div data-sdk-guard="{{ c.sdkGuard.mode }}" role="region" aria-label="{{ c.sdkGuard.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.sdkGuard.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sdkGuard.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.sdkGuard.note }}</div>
+                      <div data-sdk-guard-cycle="true" onClick="{{ c.sdkGuard.cycle }}" onKeyDown="{{ c.sdkGuard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next SDK platform name, Traveller and picker generation state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7798,6 +7807,9 @@ class Component extends DCLogic {
     // D1089: timeout plurals, Traveller fallback + Linux mic sample (mirror 820).
     // Modes: plural / traveller / mic / shells / defects.
     timeoutTraveller: { mode: "plural" },
+    // D1091: SDK platform names, Traveller landed + BoM guard sample (mirror 821).
+    // Modes: sdk / traveller / guard / shells / defects.
+    sdkGuard: { mode: "sdk" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11308,6 +11320,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "Privacy Shield spoken notices", right: "4 labels, eleven locales", body: "The shield says something private arrived — never who sent it, never what it says.", privacyShield: true },
         { icon: "mic", title: "Mic, wardrobe picker + brand labels", right: "5 labels, eleven locales", body: "Recording never waits on the screen, the picker answers once, and the logo speaks your language.", micPickerLabels: true },
         { icon: "timer", title: "Timeout plurals + Traveller fallback", right: "1 label, eleven locales", body: "The timeout count picks its plural form at the call site, and a missing Traveller label falls back instead of going blank.", timeoutTraveller: true },
+        { icon: "layers", title: "SDK names + picker generation guard", right: "xros / xrsimulator", body: "Tools get SDK platform names, never marketing names, and only the newest picker generation may publish.", sdkGuard: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16620,6 +16633,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Plural form and printed count move together; a missing label falls back; landed is not staged.",
           aria: "Timeout plural, Traveller fallback and mic states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1091 (mirror 821): SDK platform names, Traveller landed + BoM guard wiring.
+      sdkGuard: !c.sdkGuard ? null : (() => {
+        const mode = (s.sdkGuard || {}).mode || "sdk";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ sdkGuard: { mode:
+          mode === "sdk" ? "traveller" : mode === "traveller" ? "guard"
+          : mode === "guard" ? "shells" : mode === "shells" ? "defects" : "sdk" } });
+        const COPY = {
+          sdk: ["TOOLS GET SDK NAMES, READERS GET MARKETING NAMES",
+            "vtool is told xros for a visionOS device and xrsimulator for its simulator — never the marketing name. The mapping lives in one table, device and simulator never swap, and an unknown platform fails closed instead of guessing a name."],
+          traveller: ["THE TRAVELLER FALLBACK HAS LANDED ON IOS",
+            "iOS landed the Traveller fallback (680167ff): one label in eleven locales, and a locale without its own wording shows the default-language label rather than a blank row or a raw key. What was staged last cycle is shipped there now, and named so."],
+          guard: ["ONLY THE NEWEST PICKER GENERATION PUBLISHES",
+            "Linux landed the BoM picker generation guard (6daa1795, 3d2ce3ee): each filter run claims a generation up front, and a slow older run finishing late drops its result instead of overwriting the list the reader is already looking at."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Apple landed the vtool SDK names (s1645, 8bc0c57e) and iOS the Traveller fallback; Linux landed the generation guard; macOS staged Traveller and web-link labels; Android specced its last three (s) keys as atomic plurals; Windows specced the marketing-to-SDK mapping T4503–T4512. Staged and spec work is not called shipped."],
+          defects: ["SDK NAMES, TRAVELLER + GUARD · DEFECTS NAMED",
+            "A marketing name handed to vtool, device and simulator names swapped, a stale picker generation publishing over a newer list, plural keys landing one at a time, and staged work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One mapping table for tool names; the newest generation wins; landed is not staged.",
+          aria: "SDK platform name, Traveller and picker generation states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

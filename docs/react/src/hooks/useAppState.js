@@ -2019,6 +2019,14 @@ export function useAppState() {
       f.mode === "plural" ? "traveller" : f.mode === "traveller" ? "mic"
       : f.mode === "mic" ? "shells" : f.mode === "shells" ? "defects" : "plural" }));
   }, []);
+  // D1091: SDK platform names, Traveller landed + BoM guard sample (mirror 821).
+  // sdk / traveller / guard / shells / defects.
+  const [sdkGuard, setSdkGuard] = useState({ mode: "sdk" });
+  const cycleSdkGuard = useCallback(() => {
+    setSdkGuard((f) => ({ mode:
+      f.mode === "sdk" ? "traveller" : f.mode === "traveller" ? "guard"
+      : f.mode === "guard" ? "shells" : f.mode === "shells" ? "defects" : "sdk" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6223,6 +6231,7 @@ export function useAppState() {
       privacyShield,
       micPickerLabels,
       timeoutTraveller,
+      sdkGuard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6703,6 +6712,7 @@ export function useAppState() {
       cyclePrivacyShield,
       cycleMicPickerLabels,
       cycleTimeoutTraveller,
+      cycleSdkGuard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

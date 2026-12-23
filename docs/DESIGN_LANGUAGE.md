@@ -19360,3 +19360,56 @@ Windows spec — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.238 SDK platform names, Traveller landed, BoM generation guard (D1091)
+
+Source: mirror cycle 821 —
+Apple s1645 (aaed2adf..8bc0c57e,
+vtool SDK platform names
+xros/xrsimulator), iOS Traveller
+fallback landed 680167ff, Linux
+BoM picker generation guard
+landed 6daa1795/3d2ce3ee, macOS
+Traveller/web-link staged,
+Android last three (s) keys
+specced as atomic plurals,
+Windows marketing-to-SDK mapping
+specced T4503–T4512. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill: platform-design
+— one design across platforms,
+each platform's own names and
+terms honoured, WCAG 2.2 as the
+accessibility yardstick; its
+upstream bundle not installed).
+
+- **TOOLS GET SDK NAMES, READERS GET MARKETING NAMES** vtool is told xros for a visionOS device and xrsimulator for its simulator — never the marketing name. The mapping lives in one table, device and simulator never swap, and an unknown platform fails closed instead of guessing a name.
+
+- **THE TRAVELLER FALLBACK HAS LANDED ON IOS** iOS landed the Traveller fallback (680167ff): one label in eleven locales, and a locale without its own wording shows the default-language label rather than a blank row or a raw key. What was staged last cycle is shipped there now, and named so.
+
+- **ONLY THE NEWEST PICKER GENERATION PUBLISHES** Linux landed the BoM picker generation guard (6daa1795, 3d2ce3ee): each filter run claims a generation up front, and a slow older run finishing late drops its result instead of overwriting the list the reader is already looking at.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Apple landed the vtool SDK names (s1645, 8bc0c57e) and iOS the Traveller fallback; Linux landed the generation guard; macOS staged Traveller and web-link labels; Android specced its last three (s) keys as atomic plurals; Windows specced the marketing-to-SDK mapping T4503–T4512. Staged and spec work is not called shipped.
+
+- **SDK NAMES, TRAVELLER + GUARD · DEFECTS NAMED** A marketing name handed to vtool, device and simulator names swapped, a stale picker generation publishing over a newer list, plural keys landing one at a time, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells pass SDK platform names
+(xros/xrsimulator) to vtool from
+one mapping table and fail closed
+on an unknown platform, fall back
+rather than blank on a missing
+Traveller label, publish only the
+newest picker generation, and land
+the remaining (s) keys as atomic
+plurals; re-queue drift. Status
+at D1091: Apple, iOS and Linux
+landed, macOS staged, Android and
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.
