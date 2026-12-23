@@ -2848,6 +2848,21 @@ export default function Settings() {
             "Hardcoded-English estate labels, a missing locale quietly reading English, a translated label parsed as a tool kind, a hidden manager fallback, and staged or spec-only work described as shipped are defects."],
         };
 
+  // D1051 (mirror 801): slash command + voice badge — same copy as vanilla.
+  const slashVoiceMode = (state.slashVoice || {}).mode || "slash";
+        const SLASHVOICE_COPY = {
+          slash: ["SLASH COMMANDS ANSWER IN YOUR LANGUAGE",
+            "Twenty-three slash-command status and error messages read in the user's language across eleven locales from one source, so a command never succeeds or fails in hardcoded English."],
+          voice: ["ONE VOICE STATE, SEEN AND SPOKEN",
+            "The voice-mixer badge and its TalkBack description come from the same state, so what sighted users see is exactly what screen-reader users hear."],
+          precedence: ["MUTED OUTRANKS SPEAKING",
+            "When states overlap, muted wins over speaking and speaking wins over silent, so a muted person never flashes as talking."],
+          staged: ["LANDED, STAGED, SPEC — NAMED AS SUCH",
+            "Android extracted both contracts, Linux and iOS landed the voice state, macOS staged the slash words and Windows carries the voice spec; each shell is described only by what it actually renders."],
+          defects: ["SLASH + VOICE · DEFECTS NAMED",
+            "Hardcoded-English slash status or errors, an English fallback in another locale, a badge that disagrees with its spoken description, speaking shown over muted, a hardcoded Auto-Pilot label, and staged or spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11091,6 +11106,40 @@ export default function Settings() {
               data-estate-tools-cycle="true"
               aria-label="Show next estate tool state"
               onClick={state.cycleEstateTools}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SLASH COMMANDS + VOICE BADGE
+            </div>
+          {/* D1051: slash + voice readout, cyclable states. */}
+          <div
+            data-slash-voice={slashVoiceMode}
+            role="region"
+            aria-label={"Slash and voice states: " + SLASHVOICE_COPY[slashVoiceMode][0] + ". " + SLASHVOICE_COPY[slashVoiceMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SLASHVOICE_COPY[slashVoiceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SLASHVOICE_COPY[slashVoiceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A command's answer and a voice badge are both status: each reads once, in one language, from one state.
+            </div>
+            <button
+              data-slash-voice-cycle="true"
+              aria-label="Show next slash and voice state"
+              onClick={state.cycleSlashVoice}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

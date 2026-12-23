@@ -18283,3 +18283,61 @@ in-app**, and the live
 HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.218 Slash commands + voice badge (D1051)
+
+Source: mirror cycle 801 —
+Android ea836b9a extracted
+slash-command words
+(23 keys × 11 locales)
+and 9d549ec1 the voice-mixer
+TalkBack state; Linux and
+iOS landed the voice state,
+macOS staged the slash words,
+Windows carries voice spec
+T4003–T4012; a hardcoded
+Auto-Pilot label is recorded
+as a defect, not copied.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: screen-reader-testing —
+dynamic status must be
+announced as the same state
+sighted users see; its
+tooling machinery set aside).
+
+- **Slash Commands Answer In Your Language** Twenty-three slash-command status and error messages read in the user's language across eleven locales from one source, so a command never succeeds or fails in hardcoded English.
+
+- **One Voice State, Seen And Spoken** The voice-mixer badge and its TalkBack description come from the same state, so what sighted users see is exactly what screen-reader users hear.
+
+- **Muted Outranks Speaking** When states overlap, muted wins over speaking and speaking wins over silent, so a muted person never flashes as talking.
+
+- **Landed, Staged, Spec — Named As Such** Android extracted both contracts, Linux and iOS landed the voice state, macOS staged the slash words and Windows carries the voice spec; each shell is described only by what it actually renders.
+
+- **Slash + Voice · Defects Named** Hardcoded-English slash status or errors, an English fallback in another locale, a badge that disagrees with its spoken description, speaking shown over muted, a hardcoded Auto-Pilot label, and staged or spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells render all twenty-three
+slash status and error
+messages in the user's
+language across eleven
+locales from one source, keep
+the voice badge and its
+spoken description on one
+state with muted over
+speaking over silent, and
+localise the Auto-Pilot label;
+re-queue drift.
+Status at D1051: extracted
+on Android, voice state
+landed on Linux and iOS,
+slash words staged on macOS,
+voice spec on Windows that
+cycle — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

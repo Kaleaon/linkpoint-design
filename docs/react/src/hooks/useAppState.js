@@ -1859,6 +1859,14 @@ export function useAppState() {
       f.mode === "labels" ? "kinds" : f.mode === "kinds" ? "fallback"
       : f.mode === "fallback" ? "staged" : f.mode === "staged" ? "defects" : "labels" }));
   }, []);
+  // D1051: slash command + voice badge sample (mirror 801).
+  // slash / voice / precedence / staged / defects.
+  const [slashVoice, setSlashVoice] = useState({ mode: "slash" });
+  const cycleSlashVoice = useCallback(() => {
+    setSlashVoice((f) => ({ mode:
+      f.mode === "slash" ? "voice" : f.mode === "voice" ? "precedence"
+      : f.mode === "precedence" ? "staged" : f.mode === "staged" ? "defects" : "slash" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6043,6 +6051,7 @@ export function useAppState() {
       bidiRecorder,
       guardLabels,
       estateTools,
+      slashVoice,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6503,6 +6512,7 @@ export function useAppState() {
       cycleBidiRecorder,
       cycleGuardLabels,
       cycleEstateTools,
+      cycleSlashVoice,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
