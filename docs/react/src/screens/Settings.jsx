@@ -2983,6 +2983,21 @@ export default function Settings() {
             "Stale cleanup killing a live AO, grid-switch revalidation racing a newer attempt, ordering guessed from timing instead of a generation token, a hardcoded clipboard root, and staged or spec work described as shipped are defects."],
         };
 
+  // D1069 (mirror 810): bug-report upload summaries + parcel-audio — same copy as vanilla.
+  const uploadSummaryMode = (state.uploadSummary || {}).mode || "summary";
+        const UPLOADSUMMARY_COPY = {
+          summary: ["EVERY UPLOAD OUTCOME SPEAKS YOUR LANGUAGE",
+            "All sixteen bug-report upload summaries — queued, sent, partial, auth-rejected, oversized, secret-rejected, capture-failed — resolve from message keys in all eleven locales, with counts, fingerprints and HTTP codes as typed placeholders, never concatenated English."],
+          plurals: ["ONE REPORT, MANY REPORTS — COUNTED PROPERLY",
+            "One and many variants are distinct and each count pluralizes on its own; 'report(s)' is a defect, and a summary stored as message-id plus args re-localizes at render when the in-app language changes instead of freezing at creation."],
+          parcel: ["PARCEL AUDIO IS RE-CHECKED AT PLAYBACK",
+            "Cleartext parcel audio is checked again when playback starts, not only when the parcel is entered: http from a non-local source without parcel-media permission is blocked, torn down and its metadata cleared, while a local OpenSim stays exempt; the blocked reason reads in the reader's language."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the sixteen upload keys and Linux landed the upload labels, macOS staged its labels, iOS staged the earlier AO-race policy and Apple landed the parcel-audio re-check; Windows specced the cleartext pair that cycle — named as such."],
+          defects: ["UPLOAD · DEFECTS NAMED",
+            "Hardcoded English summaries, 'report(s)' quantity-blind plurals, a summary frozen in the old language, logs localized instead of locale-stable, resolving through system locale instead of the in-app override, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11516,6 +11531,40 @@ export default function Settings() {
               data-ao-reconnect-cycle="true"
               aria-label="Show next AO reconnect state"
               onClick={state.cycleAoReconnect}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BUG-REPORT UPLOAD SUMMARIES
+            </div>
+          {/* D1069: upload summary readout, cyclable states. */}
+          <div
+            data-upload-summary={uploadSummaryMode}
+            role="region"
+            aria-label={"Upload summary states: " + UPLOADSUMMARY_COPY[uploadSummaryMode][0] + ". " + UPLOADSUMMARY_COPY[uploadSummaryMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UPLOADSUMMARY_COPY[uploadSummaryMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UPLOADSUMMARY_COPY[uploadSummaryMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A bug report about a failure should not fail in a second language.
+            </div>
+            <button
+              data-upload-summary-cycle="true"
+              aria-label="Show next upload summary state"
+              onClick={state.cycleUploadSummary}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

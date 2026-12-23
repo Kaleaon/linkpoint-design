@@ -18769,3 +18769,57 @@ earlier facet — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.227 Bug-report upload summaries + parcel-audio re-check (D1069)
+
+Source: mirror cycle 810 —
+Android bug-report upload
+summaries 8c29a9f7 (sixteen
+keys × eleven locales) and
+Apple parcel-audio cleartext
+re-check f93ff111; Linux
+landed the upload labels,
+macOS staged its labels, iOS
+staged the earlier AO-race
+policy, Windows specced the
+cleartext pair T4233–T4242.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: intl — never hardcode
+user-facing text, resolve
+labels from keys in the
+reader's locale, format
+counts through locale-aware
+plural rules; its Astro/CMS
+machinery set aside).
+
+- **Every Upload Outcome Speaks Your Language** All sixteen bug-report upload summaries — queued, sent, partial, auth-rejected, oversized, secret-rejected, capture-failed — resolve from message keys in all eleven locales, with counts, fingerprints and HTTP codes as typed placeholders, never concatenated English.
+
+- **One Report, Many Reports — Counted Properly** One and many variants are distinct and each count pluralizes on its own; 'report(s)' is a defect, and a summary stored as message-id plus args re-localizes at render when the in-app language changes instead of freezing at creation.
+
+- **Parcel Audio Is Re-Checked At Playback** Cleartext parcel audio is checked again when playback starts, not only when the parcel is entered: http from a non-local source without parcel-media permission is blocked, torn down and its metadata cleared, while a local OpenSim stays exempt; the blocked reason reads in the reader's language.
+
+- **Landed, Staged, Spec — Named** Android carries the sixteen upload keys and Linux landed the upload labels, macOS staged its labels, iOS staged the earlier AO-race policy and Apple landed the parcel-audio re-check; Windows specced the cleartext pair that cycle — named as such.
+
+- **Upload · Defects Named** Hardcoded English summaries, 'report(s)' quantity-blind plurals, a summary frozen in the old language, logs localized instead of locale-stable, resolving through system locale instead of the in-app override, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve every upload
+summary from its message key
+with real plurals and render-
+time re-localization, re-check
+cleartext parcel audio at
+playback with a localized
+blocked reason, and name
+staged/spec work as such;
+re-queue drift.
+Status at D1069: Android +
+Linux + Apple landed, macOS
++ iOS staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

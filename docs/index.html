@@ -3542,6 +3542,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ao-reconnect-cycle="true" onClick="{{ c.aoReconnect.cycle }}" onKeyDown="{{ c.aoReconnect.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next AO reconnect state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1069: bug-report upload summaries + parcel-audio re-check readout (mirror 810) -->
+                  <sc-if value="{{ c.uploadSummary }}" hint-placeholder-val="{{ false }}">
+                    <div data-upload-summary="{{ c.uploadSummary.mode }}" role="region" aria-label="{{ c.uploadSummary.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.uploadSummary.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uploadSummary.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uploadSummary.note }}</div>
+                      <div data-upload-summary-cycle="true" onClick="{{ c.uploadSummary.cycle }}" onKeyDown="{{ c.uploadSummary.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next upload summary state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7666,6 +7675,9 @@ class Component extends DCLogic {
     // D1067: AO reconnect race + clipboard root sample (mirror 809).
     // Modes: race / clipboard / source / staged / defects.
     aoReconnect: { mode: "race" },
+    // D1069: bug-report upload summaries + parcel-audio sample (mirror 810).
+    // Modes: summary / plurals / parcel / staged / defects.
+    uploadSummary: { mode: "summary" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11165,6 +11177,7 @@ class Component extends DCLogic {
         { icon: "ruler", title: "Density tokens + error fallback", right: "ratchet, 3 labels", body: "Density is a named token chosen per call; error fallback keeps its source and cancellations stay silent.", densityFallback: true },
         { icon: "landmark", title: "Buy land validation", right: "11 labels, eleven locales", body: "A land purchase that cannot go through says why in the reader's language, announced not just shown.", buyLandValidation: true },
         { icon: "refresh-cw", title: "AO reconnect + clipboard root", right: "generation token", body: "Only the newest reconnect may clean up the AO; the clipboard root reads in the reader's language.", aoReconnect: true },
+        { icon: "bug", title: "Bug-report upload summaries", right: "16 labels, eleven locales", body: "Every upload outcome speaks the reader's language, counted properly; parcel audio is re-checked at playback.", uploadSummary: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16213,6 +16226,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A reconnect is a race you can lose twice: once to the network, once to your own cleanup.",
           aria: "AO reconnect states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1069 (mirror 810): bug-report upload summaries + parcel-audio wiring.
+      uploadSummary: !c.uploadSummary ? null : (() => {
+        const mode = (s.uploadSummary || {}).mode || "summary";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ uploadSummary: { mode:
+          mode === "summary" ? "plurals" : mode === "plurals" ? "parcel"
+          : mode === "parcel" ? "staged" : mode === "staged" ? "defects" : "summary" } });
+        const COPY = {
+          summary: ["EVERY UPLOAD OUTCOME SPEAKS YOUR LANGUAGE",
+            "All sixteen bug-report upload summaries — queued, sent, partial, auth-rejected, oversized, secret-rejected, capture-failed — resolve from message keys in all eleven locales, with counts, fingerprints and HTTP codes as typed placeholders, never concatenated English."],
+          plurals: ["ONE REPORT, MANY REPORTS — COUNTED PROPERLY",
+            "One and many variants are distinct and each count pluralizes on its own; 'report(s)' is a defect, and a summary stored as message-id plus args re-localizes at render when the in-app language changes instead of freezing at creation."],
+          parcel: ["PARCEL AUDIO IS RE-CHECKED AT PLAYBACK",
+            "Cleartext parcel audio is checked again when playback starts, not only when the parcel is entered: http from a non-local source without parcel-media permission is blocked, torn down and its metadata cleared, while a local OpenSim stays exempt; the blocked reason reads in the reader's language."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the sixteen upload keys and Linux landed the upload labels, macOS staged its labels, iOS staged the earlier AO-race policy and Apple landed the parcel-audio re-check; Windows specced the cleartext pair that cycle — named as such."],
+          defects: ["UPLOAD · DEFECTS NAMED",
+            "Hardcoded English summaries, 'report(s)' quantity-blind plurals, a summary frozen in the old language, logs localized instead of locale-stable, resolving through system locale instead of the in-app override, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A bug report about a failure should not fail in a second language.",
+          aria: "Upload summary states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

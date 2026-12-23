@@ -1931,6 +1931,14 @@ export function useAppState() {
       f.mode === "race" ? "clipboard" : f.mode === "clipboard" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "race" }));
   }, []);
+  // D1069: bug-report upload summaries + parcel-audio sample (mirror 810).
+  // summary / plurals / parcel / staged / defects.
+  const [uploadSummary, setUploadSummary] = useState({ mode: "summary" });
+  const cycleUploadSummary = useCallback(() => {
+    setUploadSummary((f) => ({ mode:
+      f.mode === "summary" ? "plurals" : f.mode === "plurals" ? "parcel"
+      : f.mode === "parcel" ? "staged" : f.mode === "staged" ? "defects" : "summary" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6124,6 +6132,7 @@ export function useAppState() {
       densityFallback,
       buyLandValidation,
       aoReconnect,
+      uploadSummary,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6593,6 +6602,7 @@ export function useAppState() {
       cycleDensityFallback,
       cycleBuyLandValidation,
       cycleAoReconnect,
+      cycleUploadSummary,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
