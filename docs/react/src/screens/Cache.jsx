@@ -10,7 +10,7 @@ import ActionButton from "../components/ActionButton.jsx";
 
 export default function Cache() {
   const { state, actions } = useApp();
-  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
+  const { V, t, LK = {} } = useTheme();
 
   const rows = cacheRows(state.cacheCleared);
   const totalUsed = cacheUsed(state.cacheCleared);

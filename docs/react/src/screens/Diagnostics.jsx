@@ -11,7 +11,7 @@ import ActionButton from "../components/ActionButton.jsx";
 
 export default function Diagnostics() {
   const { state, actions } = useApp();
-  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
+  const { V, t, LK = {} } = useTheme();
   const curSub = subView(state, "Diagnostics") || "AGNI";
 
   const [simFps, setSimFps] = useState(44.8);

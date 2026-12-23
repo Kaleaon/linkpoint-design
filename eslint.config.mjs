@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       "dist/**",
+      "docs/react/dist/**",
       "node_modules/**",
       "build/**",
       "ktheme-pr/**",
