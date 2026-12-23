@@ -19563,3 +19563,54 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.242 AO slots + sit-mode codec (D1099)
+
+Source: mirror cycle 825 —
+Apple AO per-slot, sit-mode and
+codec work s1650, iOS picker
+generation guard landed
+f908743c, Linux per-slot policy
+landed 4382727a, macOS staged
+the picker guard, Windows
+specced AO slot-config,
+sit-mode and codec T4603–T4612,
+Android specced benchmark and
+dropdown automation IDs. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: ui-a11y — visible
+labels, semantics before ARIA,
+44px targets, visible focus;
+its StyleSeed framing set
+aside).
+
+- **EACH AO SLOT KEEPS ITS OWN SETTINGS** Per-slot AO configuration is its own record (Apple s1650, Linux AoPerSlotConfigPolicy): changing one slot's animation, timing or sit behaviour never rewrites its neighbours, and the panel names which slot is being edited so a change lands where the reader thinks it does.
+
+- **SIT MODE SAYS WHAT IT WILL DO** Sit mode is an explicit choice, not a side effect: off, always and smart sit are named states the reader can see and change, and the stored form round-trips through the codec without quietly turning one mode into another.
+
+- **WHAT SAVES IS WHAT LOADS BACK** The AO codec writes slot configuration in one canonical form and reads that same form back: a saved setup reloads as the setup that was saved, unknown or malformed entries fail visibly instead of half-applying, and no slot silently resets to a default.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Apple landed the AO per-slot, sit-mode and codec work (s1650) and iOS landed the picker generation guard (f908743c); Linux landed its per-slot policy (4382727a); macOS staged the picker guard; Windows specced AO slot-config, sit-mode and codec T4603–T4612; Android specced its benchmark and dropdown automation IDs, with CI, the held minimap and picker chunks and three (s) keys still owed. Staged and spec work is not called shipped.
+
+- **AO SLOTS + CODEC · DEFECTS NAMED** Editing one slot and changing another, a sit mode that flips on save or load, a codec that drops or defaults a slot without saying so, a dropdown with no stable automation ID for assistive tooling to find, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep each AO slot's
+configuration independent, name
+sit mode explicitly, round-trip
+slot configuration through one
+canonical codec with visible
+failure on malformed entries,
+and give dropdowns stable
+automation IDs; re-queue drift.
+Status at D1099: Apple, iOS and
+Linux landed, macOS staged,
+Windows and Android spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

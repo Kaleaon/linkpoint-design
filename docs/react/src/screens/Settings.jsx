@@ -3208,6 +3208,21 @@ export default function Settings() {
             "A hardcoded English cache label, telemetry carrying private names or content, a picker filter starving input, a handler registered after start (or registered twice), drawing out of phase, and staged work described as shipped are defects."],
         };
 
+  // D1099 (mirror 825): AO slots + codec — same copy as vanilla.
+  const aoCodecMode = (state.aoCodec || {}).mode || "slots";
+        const AOCODEC_COPY = {
+          slots: ["EACH AO SLOT KEEPS ITS OWN SETTINGS",
+            "Per-slot AO configuration is its own record (Apple s1650, Linux AoPerSlotConfigPolicy): changing one slot's animation, timing or sit behaviour never rewrites its neighbours, and the panel names which slot is being edited so a change lands where the reader thinks it does."],
+          sit: ["SIT MODE SAYS WHAT IT WILL DO",
+            "Sit mode is an explicit choice, not a side effect: off, always and smart sit are named states the reader can see and change, and the stored form round-trips through the codec without quietly turning one mode into another."],
+          codec: ["WHAT SAVES IS WHAT LOADS BACK",
+            "The AO codec writes slot configuration in one canonical form and reads that same form back: a saved setup reloads as the setup that was saved, unknown or malformed entries fail visibly instead of half-applying, and no slot silently resets to a default."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Apple landed the AO per-slot, sit-mode and codec work (s1650) and iOS landed the picker generation guard (f908743c); Linux landed its per-slot policy (4382727a); macOS staged the picker guard; Windows specced AO slot-config, sit-mode and codec T4603–T4612; Android specced its benchmark and dropdown automation IDs, with CI, the held minimap and picker chunks and three (s) keys still owed. Staged and spec work is not called shipped."],
+          defects: ["AO SLOTS + CODEC · DEFECTS NAMED",
+            "Editing one slot and changing another, a sit mode that flips on save or load, a codec that drops or defaults a slot without saying so, a dropdown with no stable automation ID for assistive tooling to find, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11319,6 +11334,40 @@ export default function Settings() {
               data-cache-picker-cycle="true"
               aria-label="Show next cache and picker state"
               onClick={state.cycleCachePicker}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              AO SLOTS + SIT-MODE CODEC
+            </div>
+          {/* D1099: AO slots + codec readout, cyclable states. */}
+          <div
+            data-ao-codec={aoCodecMode}
+            role="region"
+            aria-label={"AO slots and codec states: " + AOCODEC_COPY[aoCodecMode][0] + ". " + AOCODEC_COPY[aoCodecMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AOCODEC_COPY[aoCodecMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AOCODEC_COPY[aoCodecMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One slot edited, neighbours untouched; sit mode explicit; the codec round-trips.
+            </div>
+            <button
+              data-ao-codec-cycle="true"
+              aria-label="Show next AO slots and codec state"
+              onClick={state.cycleAoCodec}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

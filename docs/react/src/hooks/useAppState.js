@@ -2051,6 +2051,14 @@ export function useAppState() {
       f.mode === "cache" ? "picker" : f.mode === "picker" ? "register"
       : f.mode === "register" ? "shells" : f.mode === "shells" ? "defects" : "cache" }));
   }, []);
+  // D1099: AO per-slot config + sit-mode + codec (mirror 825).
+  // slots / sit / codec / shells / defects.
+  const [aoCodec, setAoCodec] = useState({ mode: "slots" });
+  const cycleAoCodec = useCallback(() => {
+    setAoCodec((f) => ({ mode:
+      f.mode === "slots" ? "sit" : f.mode === "sit" ? "codec"
+      : f.mode === "codec" ? "shells" : f.mode === "shells" ? "defects" : "slots" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6259,6 +6267,7 @@ export function useAppState() {
       planetAo,
       expandState,
       cachePicker,
+      aoCodec,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6743,6 +6752,7 @@ export function useAppState() {
       cyclePlanetAo,
       cycleExpandState,
       cycleCachePicker,
+      cycleAoCodec,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
