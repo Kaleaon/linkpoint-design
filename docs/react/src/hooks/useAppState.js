@@ -1939,6 +1939,14 @@ export function useAppState() {
       f.mode === "summary" ? "plurals" : f.mode === "plurals" ? "parcel"
       : f.mode === "parcel" ? "staged" : f.mode === "staged" ? "defects" : "summary" }));
   }, []);
+  // D1071: bug-report notices + voice-radar blips sample (mirror 811).
+  // notices / radar / payload / staged / defects.
+  const [noticeRadar, setNoticeRadar] = useState({ mode: "notices" });
+  const cycleNoticeRadar = useCallback(() => {
+    setNoticeRadar((f) => ({ mode:
+      f.mode === "notices" ? "radar" : f.mode === "radar" ? "payload"
+      : f.mode === "payload" ? "staged" : f.mode === "staged" ? "defects" : "notices" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6133,6 +6141,7 @@ export function useAppState() {
       buyLandValidation,
       aoReconnect,
       uploadSummary,
+      noticeRadar,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6603,6 +6612,7 @@ export function useAppState() {
       cycleBuyLandValidation,
       cycleAoReconnect,
       cycleUploadSummary,
+      cycleNoticeRadar,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

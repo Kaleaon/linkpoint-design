@@ -18823,3 +18823,56 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.228 Bug-report notices + voice-radar blips (D1071)
+
+Source: mirror cycle 811 —
+Android BugReportUi notices
+ddcfded6 (eight keys × eleven
+locales) and Apple voice
+sound-radar blips 124abe1e;
+Linux landed the notice
+labels, iOS staged its notice
+labels, macOS staged the
+earlier clipboard-root facet,
+Windows specced the voice
+radar T4253–T4262.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: axiom-localization —
+one whole localizable sentence
+with substitutions, never
+concatenated fragments;
+'(s)' is not a plural; its
+Xcode String Catalog machinery
+set aside).
+
+- **Eight Notices, Eleven Languages** All eight bug-report notices resolve from message keys in all eleven locales, with counts and codes as typed placeholders in one whole sentence — never fragments glued around a number, and never 'item(s)'.
+
+- **A Voice Blip You Can Read** Voice on the sound radar paints a blip whose label names the speaker and whose fade follows one shared decay, so a glance tells who is talking and how recently — the blip never speaks by colour alone.
+
+- **The Notice Translates, The Payload Doesn't** What the reader sees localizes; the diagnostic payload underneath stays locale-stable, so support reads the same codes and fingerprints whatever language the notice was shown in.
+
+- **Landed, Staged, Spec — Named** Android carries the eight notice keys, Linux landed the notice labels and Apple landed the voice-radar blips; iOS staged its notice labels, macOS staged the earlier clipboard-root facet, and Windows specced the voice radar that cycle — named as such.
+
+- **Notices · Defects Named** Hardcoded English notices, 'item(s)' quantity-blind plurals, sentence fragments concatenated around a count, a diagnostic payload that changes with language, a radar blip with no label or a private decay, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve every notice
+from its key as one whole
+sentence with real plurals,
+keep the diagnostic payload
+locale-stable, and paint voice
+blips with a speaker label on
+the shared decay; re-queue
+drift.
+Status at D1071: Android +
+Linux + Apple landed, iOS +
+macOS staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

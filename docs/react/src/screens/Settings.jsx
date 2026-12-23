@@ -2998,6 +2998,21 @@ export default function Settings() {
             "Hardcoded English summaries, 'report(s)' quantity-blind plurals, a summary frozen in the old language, logs localized instead of locale-stable, resolving through system locale instead of the in-app override, and staged or spec work described as shipped are defects."],
         };
 
+  // D1071 (mirror 811): bug-report notices + voice radar — same copy as vanilla.
+  const noticeRadarMode = (state.noticeRadar || {}).mode || "notices";
+        const NOTICERADAR_COPY = {
+          notices: ["EIGHT NOTICES, ELEVEN LANGUAGES",
+            "All eight bug-report notices resolve from message keys in all eleven locales, with counts and codes as typed placeholders in one whole sentence — never fragments glued around a number, and never 'item(s)'."],
+          radar: ["A VOICE BLIP YOU CAN READ",
+            "Voice on the sound radar paints a blip whose label names the speaker and whose fade follows one shared decay, so a glance tells who is talking and how recently — the blip never speaks by colour alone."],
+          payload: ["THE NOTICE TRANSLATES, THE PAYLOAD DOESN'T",
+            "What the reader sees localizes; the diagnostic payload underneath stays locale-stable, so support reads the same codes and fingerprints whatever language the notice was shown in."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the eight notice keys, Linux landed the notice labels and Apple landed the voice-radar blips; iOS staged its notice labels, macOS staged the earlier clipboard-root facet, and Windows specced the voice radar that cycle — named as such."],
+          defects: ["NOTICES · DEFECTS NAMED",
+            "Hardcoded English notices, 'item(s)' quantity-blind plurals, sentence fragments concatenated around a count, a diagnostic payload that changes with language, a radar blip with no label or a private decay, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11565,6 +11580,40 @@ export default function Settings() {
               data-upload-summary-cycle="true"
               aria-label="Show next upload summary state"
               onClick={state.cycleUploadSummary}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BUG-REPORT NOTICES + VOICE RADAR
+            </div>
+          {/* D1071: notice + radar readout, cyclable states. */}
+          <div
+            data-notice-radar={noticeRadarMode}
+            role="region"
+            aria-label={"Notice and radar states: " + NOTICERADAR_COPY[noticeRadarMode][0] + ". " + NOTICERADAR_COPY[noticeRadarMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {NOTICERADAR_COPY[noticeRadarMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {NOTICERADAR_COPY[noticeRadarMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A notice about a bug should read like it was written for its reader.
+            </div>
+            <button
+              data-notice-radar-cycle="true"
+              aria-label="Show next notice and radar state"
+              onClick={state.cycleNoticeRadar}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

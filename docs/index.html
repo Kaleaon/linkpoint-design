@@ -3551,6 +3551,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-upload-summary-cycle="true" onClick="{{ c.uploadSummary.cycle }}" onKeyDown="{{ c.uploadSummary.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next upload summary state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1071: bug-report notices + voice-radar blips readout (mirror 811) -->
+                  <sc-if value="{{ c.noticeRadar }}" hint-placeholder-val="{{ false }}">
+                    <div data-notice-radar="{{ c.noticeRadar.mode }}" role="region" aria-label="{{ c.noticeRadar.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.noticeRadar.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.noticeRadar.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.noticeRadar.note }}</div>
+                      <div data-notice-radar-cycle="true" onClick="{{ c.noticeRadar.cycle }}" onKeyDown="{{ c.noticeRadar.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next notice and radar state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7678,6 +7687,9 @@ class Component extends DCLogic {
     // D1069: bug-report upload summaries + parcel-audio sample (mirror 810).
     // Modes: summary / plurals / parcel / staged / defects.
     uploadSummary: { mode: "summary" },
+    // D1071: bug-report notices + voice-radar blips sample (mirror 811).
+    // Modes: notices / radar / payload / staged / defects.
+    noticeRadar: { mode: "notices" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11178,6 +11190,7 @@ class Component extends DCLogic {
         { icon: "landmark", title: "Buy land validation", right: "11 labels, eleven locales", body: "A land purchase that cannot go through says why in the reader's language, announced not just shown.", buyLandValidation: true },
         { icon: "refresh-cw", title: "AO reconnect + clipboard root", right: "generation token", body: "Only the newest reconnect may clean up the AO; the clipboard root reads in the reader's language.", aoReconnect: true },
         { icon: "bug", title: "Bug-report upload summaries", right: "16 labels, eleven locales", body: "Every upload outcome speaks the reader's language, counted properly; parcel audio is re-checked at playback.", uploadSummary: true },
+        { icon: "bell-ring", title: "Bug-report notices + voice radar", right: "8 labels, eleven locales", body: "Eight notices speak the reader's language over a stable payload; a voice blip names its speaker as it fades.", noticeRadar: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16250,6 +16263,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "A bug report about a failure should not fail in a second language.",
           aria: "Upload summary states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1071 (mirror 811): bug-report notices + voice-radar wiring.
+      noticeRadar: !c.noticeRadar ? null : (() => {
+        const mode = (s.noticeRadar || {}).mode || "notices";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ noticeRadar: { mode:
+          mode === "notices" ? "radar" : mode === "radar" ? "payload"
+          : mode === "payload" ? "staged" : mode === "staged" ? "defects" : "notices" } });
+        const COPY = {
+          notices: ["EIGHT NOTICES, ELEVEN LANGUAGES",
+            "All eight bug-report notices resolve from message keys in all eleven locales, with counts and codes as typed placeholders in one whole sentence — never fragments glued around a number, and never 'item(s)'."],
+          radar: ["A VOICE BLIP YOU CAN READ",
+            "Voice on the sound radar paints a blip whose label names the speaker and whose fade follows one shared decay, so a glance tells who is talking and how recently — the blip never speaks by colour alone."],
+          payload: ["THE NOTICE TRANSLATES, THE PAYLOAD DOESN'T",
+            "What the reader sees localizes; the diagnostic payload underneath stays locale-stable, so support reads the same codes and fingerprints whatever language the notice was shown in."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the eight notice keys, Linux landed the notice labels and Apple landed the voice-radar blips; iOS staged its notice labels, macOS staged the earlier clipboard-root facet, and Windows specced the voice radar that cycle — named as such."],
+          defects: ["NOTICES · DEFECTS NAMED",
+            "Hardcoded English notices, 'item(s)' quantity-blind plurals, sentence fragments concatenated around a count, a diagnostic payload that changes with language, a radar blip with no label or a private decay, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A notice about a bug should read like it was written for its reader.",
+          aria: "Notice and radar states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
