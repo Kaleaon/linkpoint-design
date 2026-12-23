@@ -2953,6 +2953,21 @@ export default function Settings() {
             "Raw density literals, a guardrail loosened to make a build pass, upstream text rewritten as if local, English leaking onto a localized-only surface, a cancellation announced as an error, and staged or spec work described as shipped are defects."],
         };
 
+  // D1065 (mirror 808): buy-land validation \u2014 same copy as vanilla.
+  const buyLandValidationMode = (state.buyLandValidation || {}).mode || "validation";
+        const BUYLANDVALIDATION_COPY = {
+          validation: ["BUY LAND, CHECKED IN YOUR LANGUAGE",
+            "Eleven buy-land validation messages read in the reader's language across eleven locales, so a purchase that cannot go through says why before any money moves."],
+          spoken: ["THE BLOCK IS ANNOUNCED, NOT JUST SHOWN",
+            "The validation result lands in a status region that exists before it changes: guidance stays polite, a hard block is assertive, and focus never jumps to the message."],
+          source: ["ONE KEY BEHIND EVERY WORDING",
+            "Badge, detail and spoken status resolve from the validation message key, never parsed back from a rendered label; a missing locale is named, not silently English."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the buy-land words and Linux landed the same policy; iOS and macOS staged their label sets, Windows had already specced buy-land and advanced anims.pack that cycle, and Apple was internal only."],
+          defects: ["BUY LAND · DEFECTS NAMED",
+            "Hardcoded-English validation, a block shown by colour alone, a silent failure, focus stolen by an alert, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11422,6 +11437,36 @@ export default function Settings() {
               data-density-fallback-cycle="true"
               aria-label="Show next density and error fallback state"
               onClick={state.cycleDensityFallback}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              BUY LAND VALIDATION
+            </div>
+          {/* D1065: buy-land validation readout, cyclable states. */}
+          <div
+            data-buy-land-validation={buyLandValidationMode}
+            role="region"
+            aria-label={"Buy land validation states: " + BUYLANDVALIDATION_COPY[buyLandValidationMode][0] + ". " + BUYLANDVALIDATION_COPY[buyLandValidationMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BUYLANDVALIDATION_COPY[buyLandValidationMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BUYLANDVALIDATION_COPY[buyLandValidationMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Land is the expensive click: the reason it cannot be bought deserves the same care as the price.
+            </div>
+            <button
+              data-buy-land-validation-cycle="true"
+              aria-label="Show next buy land validation state"
+              onClick={state.cycleBuyLandValidation}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

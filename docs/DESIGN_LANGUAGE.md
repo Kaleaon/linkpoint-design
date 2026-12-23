@@ -18658,3 +18658,58 @@ revalidated — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.225 Buy land validation (D1065)
+
+Source: mirror cycle 808 —
+Android buy-land validation
+l10n a9d51b36 (11 × 11);
+Linux landed 4a42c9dc
+(BuyLandValidationL10nPolicy
+D-C808-1..4), iOS and macOS
+staged their label sets,
+Windows had already specced
+buy-land and advanced
+anims.pack T4183–T4192 that
+cycle, Apple internal only.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: live-region-controller
+— a dynamic result sighted
+users see must be announced;
+polite for guidance, assertive
+only for a hard block, focus
+never moved to the message).
+
+- **Buy Land, Checked In Your Language** Eleven buy-land validation messages read in the reader's language across eleven locales, so a purchase that cannot go through says why before any money moves.
+
+- **The Block Is Announced, Not Just Shown** The validation result lands in a status region that exists before it changes: guidance stays polite, a hard block is assertive, and focus never jumps to the message.
+
+- **One Key Behind Every Wording** Badge, detail and spoken status resolve from the validation message key, never parsed back from a rendered label; a missing locale is named, not silently English.
+
+- **Landed, Staged, Spec — Named** Android carries the buy-land words and Linux landed the same policy; iOS and macOS staged their label sets, Windows had already specced buy-land and advanced anims.pack that cycle, and Apple was internal only.
+
+- **Buy Land · Defects Named** Hardcoded-English validation, a block shown by colour alone, a silent failure, focus stolen by an alert, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show buy-land validation
+in the reader's language across
+eleven locales, announce the
+result from a pre-existing
+status region without stealing
+focus, resolve wording from the
+message key, and name
+staged/spec work as such;
+re-queue drift.
+Status at D1065: Android +
+Linux landed, iOS + macOS
+staged, Windows spec (already
+specced, anims.pack advanced),
+Apple internal only — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

@@ -1915,6 +1915,14 @@ export function useAppState() {
       f.mode === "density" ? "fallback" : f.mode === "fallback" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "density" }));
   }, []);
+  // D1065: buy-land validation sample (mirror 808).
+  // validation / spoken / source / staged / defects.
+  const [buyLandValidation, setBuyLandValidation] = useState({ mode: "validation" });
+  const cycleBuyLandValidation = useCallback(() => {
+    setBuyLandValidation((f) => ({ mode:
+      f.mode === "validation" ? "spoken" : f.mode === "spoken" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "validation" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6106,6 +6114,7 @@ export function useAppState() {
       gridSplashTabs,
       experiencesSettle,
       densityFallback,
+      buyLandValidation,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6573,6 +6582,7 @@ export function useAppState() {
       cycleGridSplashTabs,
       cycleExperiencesSettle,
       cycleDensityFallback,
+      cycleBuyLandValidation,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
