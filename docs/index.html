@@ -3497,6 +3497,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-experiences-trust-cycle="true" onClick="{{ c.experiencesTrust.cycle }}" onKeyDown="{{ c.experiencesTrust.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next experiences trust state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1059: grid-splash + experiences tabs readout (mirror 805) -->
+                  <sc-if value="{{ c.gridSplashTabs }}" hint-placeholder-val="{{ false }}">
+                    <div data-grid-splash-tabs="{{ c.gridSplashTabs.mode }}" role="region" aria-label="{{ c.gridSplashTabs.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.gridSplashTabs.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gridSplashTabs.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gridSplashTabs.note }}</div>
+                      <div data-grid-splash-tabs-cycle="true" onClick="{{ c.gridSplashTabs.cycle }}" onKeyDown="{{ c.gridSplashTabs.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next grid splash and experiences tabs state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7606,6 +7615,9 @@ class Component extends DCLogic {
     // D1057: experiences trust + chat-log/poser labels sample (mirror 804).
     // Modes: trust / labels / source / staged / defects.
     experiencesTrust: { mode: "trust" },
+    // D1059: grid-splash + experiences tabs sample (mirror 805).
+    // Modes: splash / tabs / source / staged / defects.
+    gridSplashTabs: { mode: "splash" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11100,6 +11112,7 @@ class Component extends DCLogic {
         { icon: "box", title: "Shared media + object detail", right: "27 labels, eleven locales", body: "Media state and object traits read in the user's language, named from the value itself.", sharedObject: true },
         { icon: "shapes", title: "Geometry kind + permission mask", right: "7 labels, eleven locales", body: "Shape kind and permission bits read in the user's language, named from the mask itself.", geometryPerm: true },
         { icon: "shield", title: "Experiences trust + labels", right: "trusted / allowed / blocked", body: "Experience trust names its reason and recovery path; chat-log and poser words share one source.", experiencesTrust: true },
+        { icon: "layout-grid", title: "Grid splash + experience tabs", right: "21 labels, eleven locales", body: "Splash endpoint words and Experiences-tab names read in the reader's language under one policy.", gridSplashTabs: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16028,6 +16041,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Trust is a permission the resident can see: name the state, the reason, and the way back.",
           aria: "Experiences trust states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1059 (mirror 805): grid-splash + experiences tabs wiring.
+      gridSplashTabs: !c.gridSplashTabs ? null : (() => {
+        const mode = (s.gridSplashTabs || {}).mode || "splash";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ gridSplashTabs: { mode:
+          mode === "splash" ? "tabs" : mode === "tabs" ? "source"
+          : mode === "source" ? "staged" : mode === "staged" ? "defects" : "splash" } });
+        const COPY = {
+          splash: ["SPLASH WORDS FOLLOW THE READER",
+            "Three grid-splash endpoint messages read in the reader's language across eleven locales, so the first screen names its grid endpoint the same way settings does."],
+          tabs: ["EXPERIENCE TABS, ONE POLICY",
+            "Eighteen Experiences-tab labels read in the reader's language across eleven locales under one tab policy, so tab order and names do not change by shell."],
+          source: ["KEYED, NOT COPIED",
+            "Tab, detail and spoken name resolve from the same tab identity and message key, never by parsing a translated label back; a missing locale is named, never silently English."],
+          staged: ["WHO HAS WHAT, PLAINLY",
+            "Android and Linux carry the grid-splash words, iOS landed the Experiences tabs, macOS staged them, and Windows carries the splash spec; no shell is described as rendering what it has not landed yet."],
+          defects: ["SPLASH + TABS · DEFECTS NAMED",
+            "Hardcoded-English splash or tab words, a silent English fallback, tab identity parsed from a label, per-shell tab order drift, and spec-only or staged work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "The first screen and the tab row are where trust starts: same words, reader's language, every shell.",
+          aria: "Grid splash and experiences tabs states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

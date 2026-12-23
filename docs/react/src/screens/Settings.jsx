@@ -2908,6 +2908,21 @@ export default function Settings() {
             "A blocked experience with no reason or recovery path, trust inferred from a label, chat-log or poser words hardcoded in English or falling back silently, badge and detail disagreeing, and spec-only work described as shipped are defects."],
         };
 
+  // D1059 (mirror 805): grid-splash + experiences tabs — same copy as vanilla.
+  const gridSplashTabsMode = (state.gridSplashTabs || {}).mode || "splash";
+        const GRIDSPLASHTABS_COPY = {
+          splash: ["SPLASH WORDS FOLLOW THE READER",
+            "Three grid-splash endpoint messages read in the reader's language across eleven locales, so the first screen names its grid endpoint the same way settings does."],
+          tabs: ["EXPERIENCE TABS, ONE POLICY",
+            "Eighteen Experiences-tab labels read in the reader's language across eleven locales under one tab policy, so tab order and names do not change by shell."],
+          source: ["KEYED, NOT COPIED",
+            "Tab, detail and spoken name resolve from the same tab identity and message key, never by parsing a translated label back; a missing locale is named, never silently English."],
+          staged: ["WHO HAS WHAT, PLAINLY",
+            "Android and Linux carry the grid-splash words, iOS landed the Experiences tabs, macOS staged them, and Windows carries the splash spec; no shell is described as rendering what it has not landed yet."],
+          defects: ["SPLASH + TABS · DEFECTS NAMED",
+            "Hardcoded-English splash or tab words, a silent English fallback, tab identity parsed from a label, per-shell tab order drift, and spec-only or staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11287,6 +11302,36 @@ export default function Settings() {
               data-experiences-trust-cycle="true"
               aria-label="Show next experiences trust state"
               onClick={state.cycleExperiencesTrust}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              GRID SPLASH + EXPERIENCE TABS
+            </div>
+          {/* D1059: grid-splash + experiences tabs readout, cyclable states. */}
+          <div
+            data-grid-splash-tabs={gridSplashTabsMode}
+            role="region"
+            aria-label={"Grid splash and experiences tabs states: " + GRIDSPLASHTABS_COPY[gridSplashTabsMode][0] + ". " + GRIDSPLASHTABS_COPY[gridSplashTabsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GRIDSPLASHTABS_COPY[gridSplashTabsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GRIDSPLASHTABS_COPY[gridSplashTabsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              The first screen and the tab row are where trust starts: same words, reader's language, every shell.
+            </div>
+            <button
+              data-grid-splash-tabs-cycle="true"
+              aria-label="Show next grid splash and experiences tabs state"
+              onClick={state.cycleGridSplashTabs}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

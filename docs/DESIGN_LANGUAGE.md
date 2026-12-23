@@ -18499,3 +18499,57 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.222 Grid splash + Experiences tabs (D1059)
+
+Source: mirror cycle 805 —
+Android 69c54c16 grid-splash
+endpoint i18n (3 messages
+× 11 locales), Linux landed
+528dccf3, Windows spec
+T4103–T4112, iOS queued with
+no splash surface that cycle;
+iOS caa0dfba Experiences tabs
+policy + 18 labels × 11
+locales, macOS staged.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: axiom-localization —
+keyed strings with translator
+context, missing locales
+named rather than silently
+falling back, no concatenated
+fragments; its Xcode catalog
+machinery set aside).
+
+- **Splash words follow the reader** Three grid-splash endpoint messages read in the reader's language across eleven locales, so the first screen names its grid endpoint the same way settings does.
+
+- **Experience tabs, one policy** Eighteen Experiences-tab labels read in the reader's language across eleven locales under one tab policy, so tab order and names do not change by shell.
+
+- **Keyed, not copied** Tab, detail and spoken name resolve from the same tab identity and message key, never by parsing a translated label back; a missing locale is named, never silently English.
+
+- **Who has what, plainly** Android and Linux carry the grid-splash words, iOS landed the Experiences tabs, macOS staged them, and Windows carries the splash spec; no shell is described as rendering what it has not landed yet.
+
+- **Splash + tabs · defects named** Hardcoded-English splash or tab words, a silent English fallback, tab identity parsed from a label, per-shell tab order drift, and spec-only or staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show the three splash
+endpoint messages and the
+eighteen Experiences-tab
+labels in the reader's
+language under one tab
+policy, keyed by identity
+with missing locales named;
+re-queue drift.
+Status at D1059: Android +
+Linux splash landed, iOS tabs
+landed, macOS tabs staged,
+Windows splash spec that
+cycle — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

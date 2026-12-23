@@ -1891,6 +1891,14 @@ export function useAppState() {
       f.mode === "trust" ? "labels" : f.mode === "labels" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "trust" }));
   }, []);
+  // D1059: grid-splash + experiences tabs sample (mirror 805).
+  // splash / tabs / source / staged / defects.
+  const [gridSplashTabs, setGridSplashTabs] = useState({ mode: "splash" });
+  const cycleGridSplashTabs = useCallback(() => {
+    setGridSplashTabs((f) => ({ mode:
+      f.mode === "splash" ? "tabs" : f.mode === "tabs" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "splash" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6079,6 +6087,7 @@ export function useAppState() {
       sharedObject,
       geometryPerm,
       experiencesTrust,
+      gridSplashTabs,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6543,6 +6552,7 @@ export function useAppState() {
       cycleSharedObject,
       cycleGeometryPerm,
       cycleExperiencesTrust,
+      cycleGridSplashTabs,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
