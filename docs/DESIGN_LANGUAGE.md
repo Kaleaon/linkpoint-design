@@ -18553,3 +18553,58 @@ cycle — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.223 Experiences settling + parcel stream (D1061)
+
+Source: mirror cycle 806 —
+Android faa11611 Experiences
+caps-settling, f062086a
+anims.pack, 68b42f63 parcel
+stream status i18n (6 × 11);
+Linux landed chat-log labels
+45b99b56, iOS staged parcel
+stream that cycle (landed
+later, 7a5c1e03), macOS staged
+the anim-pack line, Windows
+await-settled spec T4133–T4142.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: dp-state-designer —
+name the states and the
+transitions between them
+before judging a surface;
+its dynamic-programming
+machinery set aside).
+
+- **Wait For Caps To Settle** Experiences actions stay in a named settling state until the capability set arrives whole; a half-loaded set never reads as blocked or allowed.
+
+- **Parcel Stream Says Where It Is** Six parcel-stream status messages read in the reader's language across eleven locales, so loading, ready and failed are told apart in words, not just colour.
+
+- **One State, Every Surface** Badge, detail and spoken status resolve from the same settling identity and stream key, never parsed back from a translated label; a missing locale is named.
+
+- **Landed, Staged, Spec — Named** Android carries caps-settling and the parcel-stream words, Linux landed chat-log labels, iOS staged then landed parcel-stream status, macOS staged the anim-pack line, and Windows carries the await-settled spec.
+
+- **Settling · Defects Named** Acting on half-settled caps, a settling state shown as blocked, hardcoded-English stream words, a silent fallback, label-parsed state, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells await settled caps
+before deciding Experiences,
+show parcel-stream status in
+the reader's language from
+one state identity, and name
+staged/spec work as such;
+re-queue drift.
+Status at D1061: Android
+caps-settling + parcel words
+landed, Linux chat-log labels
+landed, iOS parcel stream
+landed after staging, macOS
+anim-pack staged, Windows
+await-settled spec — adoption
+is **unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

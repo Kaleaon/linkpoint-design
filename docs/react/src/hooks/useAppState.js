@@ -1899,6 +1899,14 @@ export function useAppState() {
       f.mode === "splash" ? "tabs" : f.mode === "tabs" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "splash" }));
   }, []);
+  // D1061: experiences caps-settling + parcel stream sample (mirror 806).
+  // settle / parcel / source / staged / defects.
+  const [experiencesSettle, setExperiencesSettle] = useState({ mode: "settle" });
+  const cycleExperiencesSettle = useCallback(() => {
+    setExperiencesSettle((f) => ({ mode:
+      f.mode === "settle" ? "parcel" : f.mode === "parcel" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "settle" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6088,6 +6096,7 @@ export function useAppState() {
       geometryPerm,
       experiencesTrust,
       gridSplashTabs,
+      experiencesSettle,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6553,6 +6562,7 @@ export function useAppState() {
       cycleGeometryPerm,
       cycleExperiencesTrust,
       cycleGridSplashTabs,
+      cycleExperiencesSettle,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

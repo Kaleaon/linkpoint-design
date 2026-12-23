@@ -2923,6 +2923,21 @@ export default function Settings() {
             "Hardcoded-English splash or tab words, a silent English fallback, tab identity parsed from a label, per-shell tab order drift, and spec-only or staged work described as shipped are defects."],
         };
 
+  // D1061 (mirror 806): experiences caps-settling + parcel stream — same copy as vanilla.
+  const experiencesSettleMode = (state.experiencesSettle || {}).mode || "settle";
+        const EXPERIENCESSETTLE_COPY = {
+          settle: ["WAIT FOR CAPS TO SETTLE",
+            "Experiences actions stay in a named settling state until the capability set arrives whole; a half-loaded set never reads as blocked or allowed."],
+          parcel: ["PARCEL STREAM SAYS WHERE IT IS",
+            "Six parcel-stream status messages read in the reader's language across eleven locales, so loading, ready and failed are told apart in words, not just colour."],
+          source: ["ONE STATE, EVERY SURFACE",
+            "Badge, detail and spoken status resolve from the same settling identity and stream key, never parsed back from a translated label; a missing locale is named."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries caps-settling and the parcel-stream words, Linux landed chat-log labels, iOS staged then landed parcel-stream status, macOS staged the anim-pack line, and Windows carries the await-settled spec."],
+          defects: ["SETTLING · DEFECTS NAMED",
+            "Acting on half-settled caps, a settling state shown as blocked, hardcoded-English stream words, a silent fallback, label-parsed state, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11332,6 +11347,36 @@ export default function Settings() {
               data-grid-splash-tabs-cycle="true"
               aria-label="Show next grid splash and experiences tabs state"
               onClick={state.cycleGridSplashTabs}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              EXPERIENCES SETTLING + PARCEL STREAM
+            </div>
+          {/* D1061: experiences caps-settling + parcel stream readout, cyclable states. */}
+          <div
+            data-experiences-settle={experiencesSettleMode}
+            role="region"
+            aria-label={"Experiences settling states: " + EXPERIENCESSETTLE_COPY[experiencesSettleMode][0] + ". " + EXPERIENCESSETTLE_COPY[experiencesSettleMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EXPERIENCESSETTLE_COPY[experiencesSettleMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EXPERIENCESSETTLE_COPY[experiencesSettleMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Settling is a state with a name, not a spinner with a guess: wait for the whole set, then decide.
+            </div>
+            <button
+              data-experiences-settle-cycle="true"
+              aria-label="Show next experiences settling state"
+              onClick={state.cycleExperiencesSettle}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
