@@ -18608,3 +18608,53 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.224 Density tokens + error fallback (D1063)
+
+Source: mirror cycle 807 —
+Android density-token ratchet
+guardrails and error-fallback
+i18n 76772fbe (3 × 11);
+Linux landed 91f1dbb2, macOS
+staged, Windows spec
+T4153–T4162, iOS revalidated
+its c806 parcel-stream stage
+under lock that cycle.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: design-tokens — one
+semantic token source, no
+drift between platforms; its
+DTCG export machinery set
+aside, the house tokens stand).
+
+- **Density Tokens, Named At The Call** Density comes from a named semantic token chosen at each call site, never a raw spacing value copied in; the ratchet guardrail only tightens, so new literals cannot slip back in.
+
+- **Error Fallback Keeps Its Source** Three error-fallback messages read in the reader's language across eleven locales; a surface that shows upstream words keeps them verbatim, a localized-only surface never leaks them, and a cancellation stays silent.
+
+- **One Rule Per Surface** Badge, detail and spoken status resolve from the token identity and the message key, never parsed back from a rendered label or a raw number; a missing locale is named.
+
+- **Landed, Staged, Spec — Named** Android carries the density ratchet and the error-fallback words, Linux landed the same, macOS staged it, Windows carries the spec, and iOS revalidated its parcel-stream stage under lock that cycle.
+
+- **Density · Defects Named** Raw density literals, a guardrail loosened to make a build pass, upstream text rewritten as if local, English leaking onto a localized-only surface, a cancellation announced as an error, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells choose density by named
+token per call under a
+tightening-only ratchet, keep
+upstream error words verbatim
+only where the surface shows
+them, keep cancellations
+silent, and name staged/spec
+work as such; re-queue drift.
+Status at D1063: Android +
+Linux landed, macOS staged,
+Windows spec, iOS stage
+revalidated — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

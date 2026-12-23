@@ -2938,6 +2938,21 @@ export default function Settings() {
             "Acting on half-settled caps, a settling state shown as blocked, hardcoded-English stream words, a silent fallback, label-parsed state, and staged or spec work described as shipped are defects."],
         };
 
+  // D1063 (mirror 807): density-token ratchet + error fallback — same copy as vanilla.
+  const densityFallbackMode = (state.densityFallback || {}).mode || "density";
+        const DENSITYFALLBACK_COPY = {
+          density: ["DENSITY TOKENS, NAMED AT THE CALL",
+            "Density comes from a named semantic token chosen at each call site, never a raw spacing value copied in; the ratchet guardrail only tightens, so new literals cannot slip back in."],
+          fallback: ["ERROR FALLBACK KEEPS ITS SOURCE",
+            "Three error-fallback messages read in the reader's language across eleven locales; a surface that shows upstream words keeps them verbatim, a localized-only surface never leaks them, and a cancellation stays silent."],
+          source: ["ONE RULE PER SURFACE",
+            "Badge, detail and spoken status resolve from the token identity and the message key, never parsed back from a rendered label or a raw number; a missing locale is named."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the density ratchet and the error-fallback words, Linux landed the same, macOS staged it, Windows carries the spec, and iOS revalidated its parcel-stream stage under lock that cycle."],
+          defects: ["DENSITY · DEFECTS NAMED",
+            "Raw density literals, a guardrail loosened to make a build pass, upstream text rewritten as if local, English leaking onto a localized-only surface, a cancellation announced as an error, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11377,6 +11392,36 @@ export default function Settings() {
               data-experiences-settle-cycle="true"
               aria-label="Show next experiences settling state"
               onClick={state.cycleExperiencesSettle}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              DENSITY TOKENS + ERROR FALLBACK
+            </div>
+          {/* D1063: density-token ratchet + error-fallback readout, cyclable states. */}
+          <div
+            data-density-fallback={densityFallbackMode}
+            role="region"
+            aria-label={"Density and error fallback states: " + DENSITYFALLBACK_COPY[densityFallbackMode][0] + ". " + DENSITYFALLBACK_COPY[densityFallbackMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DENSITYFALLBACK_COPY[densityFallbackMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DENSITYFALLBACK_COPY[densityFallbackMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A token is a promise other surfaces can keep: name it once, choose it per call, and let the guardrail hold the line.
+            </div>
+            <button
+              data-density-fallback-cycle="true"
+              aria-label="Show next density and error fallback state"
+              onClick={state.cycleDensityFallback}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

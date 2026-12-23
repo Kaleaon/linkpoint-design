@@ -1907,6 +1907,14 @@ export function useAppState() {
       f.mode === "settle" ? "parcel" : f.mode === "parcel" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "settle" }));
   }, []);
+  // D1063: density-token ratchet + error-fallback sample (mirror 807).
+  // density / fallback / source / staged / defects.
+  const [densityFallback, setDensityFallback] = useState({ mode: "density" });
+  const cycleDensityFallback = useCallback(() => {
+    setDensityFallback((f) => ({ mode:
+      f.mode === "density" ? "fallback" : f.mode === "fallback" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "density" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6097,6 +6105,7 @@ export function useAppState() {
       experiencesTrust,
       gridSplashTabs,
       experiencesSettle,
+      densityFallback,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6563,6 +6572,7 @@ export function useAppState() {
       cycleExperiencesTrust,
       cycleGridSplashTabs,
       cycleExperiencesSettle,
+      cycleDensityFallback,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
