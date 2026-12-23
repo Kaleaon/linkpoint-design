@@ -18713,3 +18713,59 @@ is **unverified in-app**, and
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.226 AO reconnect race + clipboard root (D1067)
+
+Source: mirror cycle 809 —
+Android AO reconnect race
+6d03a6f5 (stale cleanup /
+grid-switch revalidate
+supersession, generation
+token preferred) and
+clipboard-root i18n fc103711;
+Linux landed the clipboard
+root, macOS staged its
+labels, Windows specced the
+pair T4203–T4212, iOS landed
+the earlier c806 parcel-stream
+facet 7a5c1e03 that cycle.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: competition-race-
+condition-state-drift — map
+the mutable boundary first,
+name which ordering flips
+the outcome, and prove the
+drift from a clean sequence;
+its CTF machinery set aside).
+
+- **The Newest Reconnect Owns The AO** When an AO reconnect is superseded — a grid switch or a newer reconnect arrives first — the stale cleanup must not tear down the live session: each attempt carries a generation token, and only the current generation may clean up or revalidate.
+
+- **The Clipboard Root Reads In Your Language** The clipboard root label resolves from its message key in the reader's language, so the top of the clipboard tree never falls back to a hardcoded English name.
+
+- **One Token, One Key** Reconnect state resolves from the generation token and clipboard wording from its label key, never parsed back from rendered text or guessed from timing order; a missing locale is named, not silently English.
+
+- **Landed, Staged, Spec — Named** Android carries the AO race fix and the clipboard root words and Linux landed the clipboard root; macOS staged its labels, Windows specced the pair that cycle, and iOS landed the earlier parcel-stream facet — named as such.
+
+- **Reconnect · Defects Named** Stale cleanup killing a live AO, grid-switch revalidation racing a newer attempt, ordering guessed from timing instead of a generation token, a hardcoded clipboard root, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells let only the current
+generation clean up or
+revalidate a superseded AO
+reconnect, resolve the
+clipboard root from its label
+key in the reader's language,
+and name staged/spec work as
+such; re-queue drift.
+Status at D1067: Android +
+Linux landed, macOS staged,
+Windows spec, iOS landed the
+earlier facet — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

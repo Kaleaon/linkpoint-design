@@ -1923,6 +1923,14 @@ export function useAppState() {
       f.mode === "validation" ? "spoken" : f.mode === "spoken" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "validation" }));
   }, []);
+  // D1067: AO reconnect race + clipboard root sample (mirror 809).
+  // race / clipboard / source / staged / defects.
+  const [aoReconnect, setAoReconnect] = useState({ mode: "race" });
+  const cycleAoReconnect = useCallback(() => {
+    setAoReconnect((f) => ({ mode:
+      f.mode === "race" ? "clipboard" : f.mode === "clipboard" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "race" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6115,6 +6123,7 @@ export function useAppState() {
       experiencesSettle,
       densityFallback,
       buyLandValidation,
+      aoReconnect,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6583,6 +6592,7 @@ export function useAppState() {
       cycleExperiencesSettle,
       cycleDensityFallback,
       cycleBuyLandValidation,
+      cycleAoReconnect,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

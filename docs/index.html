@@ -3533,6 +3533,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-buy-land-validation-cycle="true" onClick="{{ c.buyLandValidation.cycle }}" onKeyDown="{{ c.buyLandValidation.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next buy land validation state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1067: AO reconnect race + clipboard root readout (mirror 809) -->
+                  <sc-if value="{{ c.aoReconnect }}" hint-placeholder-val="{{ false }}">
+                    <div data-ao-reconnect="{{ c.aoReconnect.mode }}" role="region" aria-label="{{ c.aoReconnect.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.aoReconnect.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.aoReconnect.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.aoReconnect.note }}</div>
+                      <div data-ao-reconnect-cycle="true" onClick="{{ c.aoReconnect.cycle }}" onKeyDown="{{ c.aoReconnect.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next AO reconnect state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7654,6 +7663,9 @@ class Component extends DCLogic {
     // D1065: buy-land validation sample (mirror 808).
     // Modes: validation / spoken / source / staged / defects.
     buyLandValidation: { mode: "validation" },
+    // D1067: AO reconnect race + clipboard root sample (mirror 809).
+    // Modes: race / clipboard / source / staged / defects.
+    aoReconnect: { mode: "race" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11152,6 +11164,7 @@ class Component extends DCLogic {
         { icon: "hourglass", title: "Experiences settling + parcel stream", right: "await settled, 6 labels", body: "Caps settle whole before Experiences decides; parcel-stream status reads in the reader's language.", experiencesSettle: true },
         { icon: "ruler", title: "Density tokens + error fallback", right: "ratchet, 3 labels", body: "Density is a named token chosen per call; error fallback keeps its source and cancellations stay silent.", densityFallback: true },
         { icon: "landmark", title: "Buy land validation", right: "11 labels, eleven locales", body: "A land purchase that cannot go through says why in the reader's language, announced not just shown.", buyLandValidation: true },
+        { icon: "refresh-cw", title: "AO reconnect + clipboard root", right: "generation token", body: "Only the newest reconnect may clean up the AO; the clipboard root reads in the reader's language.", aoReconnect: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16176,6 +16189,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Land is the expensive click: the reason it cannot be bought deserves the same care as the price.",
           aria: "Buy land validation states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1067 (mirror 809): AO reconnect race + clipboard root wiring.
+      aoReconnect: !c.aoReconnect ? null : (() => {
+        const mode = (s.aoReconnect || {}).mode || "race";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ aoReconnect: { mode:
+          mode === "race" ? "clipboard" : mode === "clipboard" ? "source"
+          : mode === "source" ? "staged" : mode === "staged" ? "defects" : "race" } });
+        const COPY = {
+          race: ["THE NEWEST RECONNECT OWNS THE AO",
+            "When an AO reconnect is superseded — a grid switch or a newer reconnect arrives first — the stale cleanup must not tear down the live session: each attempt carries a generation token, and only the current generation may clean up or revalidate."],
+          clipboard: ["THE CLIPBOARD ROOT READS IN YOUR LANGUAGE",
+            "The clipboard root label resolves from its message key in the reader's language, so the top of the clipboard tree never falls back to a hardcoded English name."],
+          source: ["ONE TOKEN, ONE KEY",
+            "Reconnect state resolves from the generation token and clipboard wording from its label key, never parsed back from rendered text or guessed from timing order; a missing locale is named, not silently English."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the AO race fix and the clipboard root words and Linux landed the clipboard root; macOS staged its labels, Windows specced the pair that cycle, and iOS landed the earlier parcel-stream facet — named as such."],
+          defects: ["RECONNECT · DEFECTS NAMED",
+            "Stale cleanup killing a live AO, grid-switch revalidation racing a newer attempt, ordering guessed from timing instead of a generation token, a hardcoded clipboard root, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A reconnect is a race you can lose twice: once to the network, once to your own cleanup.",
+          aria: "AO reconnect states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

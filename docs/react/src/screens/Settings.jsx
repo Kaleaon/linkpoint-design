@@ -2968,6 +2968,21 @@ export default function Settings() {
             "Hardcoded-English validation, a block shown by colour alone, a silent failure, focus stolen by an alert, and staged or spec work described as shipped are defects."],
         };
 
+  // D1067 (mirror 809): AO reconnect race + clipboard root — same copy as vanilla.
+  const aoReconnectMode = (state.aoReconnect || {}).mode || "race";
+        const AORECONNECT_COPY = {
+          race: ["THE NEWEST RECONNECT OWNS THE AO",
+            "When an AO reconnect is superseded — a grid switch or a newer reconnect arrives first — the stale cleanup must not tear down the live session: each attempt carries a generation token, and only the current generation may clean up or revalidate."],
+          clipboard: ["THE CLIPBOARD ROOT READS IN YOUR LANGUAGE",
+            "The clipboard root label resolves from its message key in the reader's language, so the top of the clipboard tree never falls back to a hardcoded English name."],
+          source: ["ONE TOKEN, ONE KEY",
+            "Reconnect state resolves from the generation token and clipboard wording from its label key, never parsed back from rendered text or guessed from timing order; a missing locale is named, not silently English."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the AO race fix and the clipboard root words and Linux landed the clipboard root; macOS staged its labels, Windows specced the pair that cycle, and iOS landed the earlier parcel-stream facet — named as such."],
+          defects: ["RECONNECT · DEFECTS NAMED",
+            "Stale cleanup killing a live AO, grid-switch revalidation racing a newer attempt, ordering guessed from timing instead of a generation token, a hardcoded clipboard root, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11467,6 +11482,40 @@ export default function Settings() {
               data-buy-land-validation-cycle="true"
               aria-label="Show next buy land validation state"
               onClick={state.cycleBuyLandValidation}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              AO RECONNECT + CLIPBOARD ROOT
+            </div>
+          {/* D1067: AO reconnect readout, cyclable states. */}
+          <div
+            data-ao-reconnect={aoReconnectMode}
+            role="region"
+            aria-label={"AO reconnect states: " + AORECONNECT_COPY[aoReconnectMode][0] + ". " + AORECONNECT_COPY[aoReconnectMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AORECONNECT_COPY[aoReconnectMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AORECONNECT_COPY[aoReconnectMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A reconnect is a race you can lose twice: once to the network, once to your own cleanup.
+            </div>
+            <button
+              data-ao-reconnect-cycle="true"
+              aria-label="Show next AO reconnect state"
+              onClick={state.cycleAoReconnect}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
