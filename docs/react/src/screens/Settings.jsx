@@ -3133,6 +3133,21 @@ export default function Settings() {
             "Blocking the capture loop on the UI thread, publishing a stale filter generation, last-writer-wins picker results, a hard-coded English brand description, and a decorative image announcing itself are defects."],
         };
 
+  // D1089 (mirror 820): timeout plurals, Traveller fallback + Linux mic — same copy as vanilla.
+  const timeoutTravellerMode = (state.timeoutTraveller || {}).mode || "plural";
+        const TIMEOUTTRAVELLER_COPY = {
+          plural: ["THE TIMEOUT COUNT CHOOSES ITS FORM AT THE CALL SITE",
+            "The repaired call sites pass a plural resource, not a plain string: the selector count stays an Int for choosing the form while the formatted value stays a Long, changed together so a timeout never prints a raw key, a truncated count, or a hand-made (s)."],
+          traveller: ["A MISSING TRAVELLER LABEL FALLS BACK, NOT BLANK",
+            "The Traveller fallback covers one label in eleven locales: when a locale has no Traveller wording yet, the reader gets the default-language label instead of an empty row or a raw key, and the gap stays countable."],
+          mic: ["THE MIC POST LANDS ON LINUX TOO",
+            "Linux landed the mic-progress post policy (b3cc06b5): progress reaches the UI without blocking capture, matching Android's contract, with strict sanitizer replica checks passing and the full test run still deferred."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android repaired the timeout call sites (31194639); Apple carries the timeout format internally and staged the Traveller fallback; macOS staged the timeout plural; Windows specced the wardrobe picker guard T4483–T4492; Linux landed the mic post. Staged and spec work is not called shipped."],
+          defects: ["TIMEOUT, TRAVELLER + MIC · DEFECTS NAMED",
+            "A plain string where a plural belongs, selector and format counts drifting apart, a blank or raw-key Traveller fallback, staged work described as shipped, and a mic post that blocks capture are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11074,6 +11089,40 @@ export default function Settings() {
               data-mic-picker-labels-cycle="true"
               aria-label="Show next mic, wardrobe picker and brand label state"
               onClick={state.cycleMicPickerLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              TIMEOUT PLURALS + TRAVELLER FALLBACK
+            </div>
+          {/* D1089: timeout plurals, Traveller fallback + Linux mic readout, cyclable states. */}
+          <div
+            data-timeout-traveller={timeoutTravellerMode}
+            role="region"
+            aria-label={"Timeout plural, Traveller fallback and mic states: " + TIMEOUTTRAVELLER_COPY[timeoutTravellerMode][0] + ". " + TIMEOUTTRAVELLER_COPY[timeoutTravellerMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TIMEOUTTRAVELLER_COPY[timeoutTravellerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TIMEOUTTRAVELLER_COPY[timeoutTravellerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Plural form and printed count move together; a missing label falls back; landed is not staged.
+            </div>
+            <button
+              data-timeout-traveller-cycle="true"
+              aria-label="Show next timeout plural, Traveller fallback and mic state"
+              onClick={state.cycleTimeoutTraveller}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

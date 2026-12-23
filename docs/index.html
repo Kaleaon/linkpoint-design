@@ -3632,6 +3632,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-mic-picker-labels-cycle="true" onClick="{{ c.micPickerLabels.cycle }}" onKeyDown="{{ c.micPickerLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next mic, wardrobe picker and brand label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1089: timeout plurals, Traveller fallback + Linux mic readout (mirror 820) -->
+                  <sc-if value="{{ c.timeoutTraveller }}" hint-placeholder-val="{{ false }}">
+                    <div data-timeout-traveller="{{ c.timeoutTraveller.mode }}" role="region" aria-label="{{ c.timeoutTraveller.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.timeoutTraveller.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.timeoutTraveller.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.timeoutTraveller.note }}</div>
+                      <div data-timeout-traveller-cycle="true" onClick="{{ c.timeoutTraveller.cycle }}" onKeyDown="{{ c.timeoutTraveller.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next timeout plural, Traveller fallback and mic state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7786,6 +7795,9 @@ class Component extends DCLogic {
     // D1087: mic progress, wardrobe picker + brand labels sample (mirror 819).
     // Modes: mic / picker / labels / shells / defects.
     micPickerLabels: { mode: "mic" },
+    // D1089: timeout plurals, Traveller fallback + Linux mic sample (mirror 820).
+    // Modes: plural / traveller / mic / shells / defects.
+    timeoutTraveller: { mode: "plural" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11295,6 +11307,7 @@ class Component extends DCLogic {
         { icon: "list-checks", title: "Plural census + link labels", right: "5 counted, 3 to convert", body: "Every '(s)' is counted before it is fixed; units stay units, counts pluralize by rule.", pluralCensus: true },
         { icon: "shield", title: "Privacy Shield spoken notices", right: "4 labels, eleven locales", body: "The shield says something private arrived — never who sent it, never what it says.", privacyShield: true },
         { icon: "mic", title: "Mic, wardrobe picker + brand labels", right: "5 labels, eleven locales", body: "Recording never waits on the screen, the picker answers once, and the logo speaks your language.", micPickerLabels: true },
+        { icon: "timer", title: "Timeout plurals + Traveller fallback", right: "1 label, eleven locales", body: "The timeout count picks its plural form at the call site, and a missing Traveller label falls back instead of going blank.", timeoutTraveller: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16583,6 +16596,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Progress posts, never blocks; the newest filter wins; the brand names itself or stays silent.",
           aria: "Mic, wardrobe picker and brand label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1089 (mirror 820): timeout plurals, Traveller fallback + Linux mic wiring.
+      timeoutTraveller: !c.timeoutTraveller ? null : (() => {
+        const mode = (s.timeoutTraveller || {}).mode || "plural";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ timeoutTraveller: { mode:
+          mode === "plural" ? "traveller" : mode === "traveller" ? "mic"
+          : mode === "mic" ? "shells" : mode === "shells" ? "defects" : "plural" } });
+        const COPY = {
+          plural: ["THE TIMEOUT COUNT CHOOSES ITS FORM AT THE CALL SITE",
+            "The repaired call sites pass a plural resource, not a plain string: the selector count stays an Int for choosing the form while the formatted value stays a Long, changed together so a timeout never prints a raw key, a truncated count, or a hand-made (s)."],
+          traveller: ["A MISSING TRAVELLER LABEL FALLS BACK, NOT BLANK",
+            "The Traveller fallback covers one label in eleven locales: when a locale has no Traveller wording yet, the reader gets the default-language label instead of an empty row or a raw key, and the gap stays countable."],
+          mic: ["THE MIC POST LANDS ON LINUX TOO",
+            "Linux landed the mic-progress post policy (b3cc06b5): progress reaches the UI without blocking capture, matching Android's contract, with strict sanitizer replica checks passing and the full test run still deferred."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android repaired the timeout call sites (31194639); Apple carries the timeout format internally and staged the Traveller fallback; macOS staged the timeout plural; Windows specced the wardrobe picker guard T4483–T4492; Linux landed the mic post. Staged and spec work is not called shipped."],
+          defects: ["TIMEOUT, TRAVELLER + MIC · DEFECTS NAMED",
+            "A plain string where a plural belongs, selector and format counts drifting apart, a blank or raw-key Traveller fallback, staged work described as shipped, and a mic post that blocks capture are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Plural form and printed count move together; a missing label falls back; landed is not staged.",
+          aria: "Timeout plural, Traveller fallback and mic states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

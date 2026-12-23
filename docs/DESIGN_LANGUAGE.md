@@ -19308,3 +19308,55 @@ shells owed — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.237 Timeout plurals, Traveller fallback, Linux mic post (D1089)
+
+Source: mirror cycle 820 —
+Android 31194639 (timeout-plural
+call-site repair), Apple
+88658392..3cbaabb1 (timeout
+format internal, Traveller
+fallback staged), Linux
+b3cc06b5 (mic-progress post
+landed), macOS timeout plural
+staged, Windows wardrobe
+picker guard specced
+T4483–T4492. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+i18n-localization — support
+pluralization, fallback to the
+default language for a missing
+translation, no hard-coded
+strings; its framework
+machinery set aside).
+
+- **THE TIMEOUT COUNT CHOOSES ITS FORM AT THE CALL SITE** The repaired call sites pass a plural resource, not a plain string: the selector count stays an Int for choosing the form while the formatted value stays a Long, changed together so a timeout never prints a raw key, a truncated count, or a hand-made (s).
+
+- **A MISSING TRAVELLER LABEL FALLS BACK, NOT BLANK** The Traveller fallback covers one label in eleven locales: when a locale has no Traveller wording yet, the reader gets the default-language label instead of an empty row or a raw key, and the gap stays countable.
+
+- **THE MIC POST LANDS ON LINUX TOO** Linux landed the mic-progress post policy (b3cc06b5): progress reaches the UI without blocking capture, matching Android's contract, with strict sanitizer replica checks passing and the full test run still deferred.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android repaired the timeout call sites (31194639); Apple carries the timeout format internally and staged the Traveller fallback; macOS staged the timeout plural; Windows specced the wardrobe picker guard T4483–T4492; Linux landed the mic post. Staged and spec work is not called shipped.
+
+- **TIMEOUT, TRAVELLER + MIC · DEFECTS NAMED** A plain string where a plural belongs, selector and format counts drifting apart, a blank or raw-key Traveller fallback, staged work described as shipped, and a mic post that blocks capture are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells pass plural resources at
+timeout call sites with selector
+and format counts changed
+together, fall back rather than
+blank on a missing Traveller
+label, and post mic progress
+without blocking capture;
+re-queue drift. Status at
+D1089: Android and Linux
+landed, Apple and macOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.

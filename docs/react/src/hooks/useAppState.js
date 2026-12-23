@@ -2011,6 +2011,14 @@ export function useAppState() {
       f.mode === "mic" ? "picker" : f.mode === "picker" ? "labels"
       : f.mode === "labels" ? "shells" : f.mode === "shells" ? "defects" : "mic" }));
   }, []);
+  // D1089: timeout plurals, Traveller fallback + Linux mic sample (mirror 820).
+  // plural / traveller / mic / shells / defects.
+  const [timeoutTraveller, setTimeoutTraveller] = useState({ mode: "plural" });
+  const cycleTimeoutTraveller = useCallback(() => {
+    setTimeoutTraveller((f) => ({ mode:
+      f.mode === "plural" ? "traveller" : f.mode === "traveller" ? "mic"
+      : f.mode === "mic" ? "shells" : f.mode === "shells" ? "defects" : "plural" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6214,6 +6222,7 @@ export function useAppState() {
       pluralCensus,
       privacyShield,
       micPickerLabels,
+      timeoutTraveller,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6693,6 +6702,7 @@ export function useAppState() {
       cyclePluralCensus,
       cyclePrivacyShield,
       cycleMicPickerLabels,
+      cycleTimeoutTraveller,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
