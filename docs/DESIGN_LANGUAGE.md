@@ -18395,3 +18395,54 @@ cycle — adoption is
 the live HUD/AO session
 remains queued for Joe's
 PC/Android run.
+
+### C.220 Geometry kind + permission mask (D1055)
+
+Source: mirror cycle 803 —
+Android d6a07300 extracted
+object geometry-kind and
+permission-mask words
+(7 keys × 11 locales, kind
+precedence + perm bits);
+Windows carries geometry/perm
+spec T4053–T4062.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: scope-permission-designer —
+consistent naming, fine-grained
+rights read per bit, consent
+surfaces name each scope;
+its OAuth machinery
+set aside).
+
+- **Geometry Kind Names The Shape** Seven object geometry-kind and permission-mask labels read in the user's language across eleven locales, with the kind chosen by one precedence order every shell shares.
+
+- **Permission Bits Stay Bits** Each permission bit is read on its own from the mask, so a granted right is never inferred from another right or from the object's kind.
+
+- **One Mask, One Meaning** Badge, detail line and spoken description resolve from the same kind identity and permission mask, never by parsing a translated label back into meaning.
+
+- **Extracted, Spec — Named As Such** Android extracted the geometry-kind and permission-mask labels and Windows carries the geometry/perm spec; no shell is described as rendering words it has not landed yet.
+
+- **Geometry + Perm · Defects Named** Hardcoded-English kind or permission words, an English fallback in another locale, kind precedence reordered per shell, a permission inferred from a label, and spec-only work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells render all seven
+geometry-kind and
+permission-mask labels in the
+user's language across eleven
+locales from one source, keep
+kind precedence identical in
+every shell, and read each
+permission bit on its own;
+re-queue drift.
+Status at D1055: extracted
+on Android, geometry/perm
+spec on Windows that
+cycle — adoption is
+**unverified in-app**, and
+the live HUD/AO session
+remains queued for Joe's
+PC/Android run.

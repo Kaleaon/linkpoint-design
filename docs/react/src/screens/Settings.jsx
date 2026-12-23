@@ -2878,6 +2878,21 @@ export default function Settings() {
             "Hardcoded-English media state, an English fallback in another locale, a trait parsed from its translated label, badge and detail disagreeing, and spec-only work described as shipped are defects."],
         };
 
+  // D1055 (mirror 803): geometry kind + permission mask — same copy as vanilla.
+  const geometryPermMode = (state.geometryPerm || {}).mode || "kind";
+        const GEOMETRYPERM_COPY = {
+          kind: ["GEOMETRY KIND NAMES THE SHAPE",
+            "Seven object geometry-kind and permission-mask labels read in the user's language across eleven locales, with the kind chosen by one precedence order every shell shares."],
+          perm: ["PERMISSION BITS STAY BITS",
+            "Each permission bit is read on its own from the mask, so a granted right is never inferred from another right or from the object's kind."],
+          source: ["ONE MASK, ONE MEANING",
+            "Badge, detail line and spoken description resolve from the same kind identity and permission mask, never by parsing a translated label back into meaning."],
+          staged: ["EXTRACTED, SPEC — NAMED AS SUCH",
+            "Android extracted the geometry-kind and permission-mask labels and Windows carries the geometry/perm spec; no shell is described as rendering words it has not landed yet."],
+          defects: ["GEOMETRY + PERM · DEFECTS NAMED",
+            "Hardcoded-English kind or permission words, an English fallback in another locale, kind precedence reordered per shell, a permission inferred from a label, and spec-only work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11189,6 +11204,40 @@ export default function Settings() {
               data-shared-object-cycle="true"
               aria-label="Show next shared media and object state"
               onClick={state.cycleSharedObject}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              GEOMETRY KIND + PERMISSION MASK
+            </div>
+          {/* D1055: geometry/perm readout, cyclable states. */}
+          <div
+            data-geometry-perm={geometryPermMode}
+            role="region"
+            aria-label={"Geometry and permission states: " + GEOMETRYPERM_COPY[geometryPermMode][0] + ". " + GEOMETRYPERM_COPY[geometryPermMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GEOMETRYPERM_COPY[geometryPermMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GEOMETRYPERM_COPY[geometryPermMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A shape and a permission are both identity: name them once, in the reader's language, from the value itself.
+            </div>
+            <button
+              data-geometry-perm-cycle="true"
+              aria-label="Show next geometry and permission state"
+              onClick={state.cycleGeometryPerm}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

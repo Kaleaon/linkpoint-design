@@ -1875,6 +1875,14 @@ export function useAppState() {
       f.mode === "media" ? "object" : f.mode === "object" ? "source"
       : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "media" }));
   }, []);
+  // D1055: geometry kind + permission mask sample (mirror 803).
+  // kind / perm / source / staged / defects.
+  const [geometryPerm, setGeometryPerm] = useState({ mode: "kind" });
+  const cycleGeometryPerm = useCallback(() => {
+    setGeometryPerm((f) => ({ mode:
+      f.mode === "kind" ? "perm" : f.mode === "perm" ? "source"
+      : f.mode === "source" ? "staged" : f.mode === "staged" ? "defects" : "kind" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6061,6 +6069,7 @@ export function useAppState() {
       estateTools,
       slashVoice,
       sharedObject,
+      geometryPerm,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6523,6 +6532,7 @@ export function useAppState() {
       cycleEstateTools,
       cycleSlashVoice,
       cycleSharedObject,
+      cycleGeometryPerm,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
