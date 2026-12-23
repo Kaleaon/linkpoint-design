@@ -19194,3 +19194,64 @@ Windows spec — adoption is
 live HUD/AO session remains
 queued for Joe's PC/Android
 run.
+
+### C.235 Privacy Shield redacted spoken notices (D1085)
+
+Source: mirror cycle 818 —
+Android 0ec2935b Privacy Shield
+redacted spoken readout i18n
+(four keys × eleven locales,
+sender/secret never spoken,
+resolved per alert), Linux
+landed PrivacySpokenL10nPolicy
+931a35d1 + record 2c107ee4,
+iOS staged
+PrivacyShieldRedactedSpokenLabels
+then landed it in cycle 819
+(88658392, no shield seam yet),
+macOS staged
+MacPrivacyShieldSpokenLabels818,
+Windows specced the
+plural-aware completeness gate
+T4433–T4442; Apple 6d3efa33
+added the catalogValue plural
+fallback. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: privacy-ux —
+collect and reveal only what
+the moment needs, explain the
+value honestly and
+specifically; its Apple
+manifest/ATT machinery set
+aside).
+
+- **THE SHIELD SPEAKS WITHOUT NAMING** With Privacy Shield on, a spoken alert says only that something private arrived — four labels in eleven locales, resolved for each alert at the moment it speaks, never carrying the sender, the message body or any secret.
+
+- **EVERY CHANNEL KEEPS THE SAME SECRET** The redaction is per channel, not per screen: voice, lock-screen and in-app spoken notices all drop sender and content the same way, so no surface leaks what another one hid.
+
+- **LANDED, STAGED, SPEC — NAMED** Android originated the four-by-eleven labels, Linux landed the policy, iOS landed its stage a cycle later with no shield seam yet, macOS staged its labels, and Windows specced a plural-aware completeness gate T4433–T4442.
+
+- **A GATE THAT COUNTS PLURALS TOO** Windows' completeness gate checks every locale has all four shield labels and that plural forms resolve by rule — a missing translation falls back cleanly instead of speaking a raw key.
+
+- **PRIVACY SHIELD · DEFECTS NAMED** Speaking a sender, body or secret under the shield, resolving the wording once instead of per alert, one channel redacting while another leaks, a raw key spoken aloud, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve the four shield
+labels per alert in eleven
+locales, never speak sender,
+body or secret on any channel,
+land the macOS stage and the
+iOS shield seam, and keep the
+Windows completeness gate named
+as spec until it ships;
+re-queue drift. Status at
+D1085: Android origin, Linux
+and iOS landed, macOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android
+run.

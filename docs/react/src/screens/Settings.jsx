@@ -3103,6 +3103,21 @@ export default function Settings() {
             "Converting a unit as if it were a plural, leaving a genuine '(s)' uncounted, a three-dot loading label, a dormant announcement callback described as live, and staged or spec work described as shipped are defects."],
         };
 
+  // D1085 (mirror 818): privacy shield redacted spoken — same copy as vanilla.
+  const privacyShieldMode = (state.privacyShield || {}).mode || "shield";
+        const PRIVACYSHIELD_COPY = {
+          shield: ["THE SHIELD SPEAKS WITHOUT NAMING",
+            "With Privacy Shield on, a spoken alert says only that something private arrived — four labels in eleven locales, resolved for each alert at the moment it speaks, never carrying the sender, the message body or any secret."],
+          channels: ["EVERY CHANNEL KEEPS THE SAME SECRET",
+            "The redaction is per channel, not per screen: voice, lock-screen and in-app spoken notices all drop sender and content the same way, so no surface leaks what another one hid."],
+          shells: ["LANDED, STAGED, SPEC — NAMED",
+            "Android originated the four-by-eleven labels, Linux landed the policy, iOS landed its stage a cycle later with no shield seam yet, macOS staged its labels, and Windows specced a plural-aware completeness gate T4433–T4442."],
+          gate: ["A GATE THAT COUNTS PLURALS TOO",
+            "Windows' completeness gate checks every locale has all four shield labels and that plural forms resolve by rule — a missing translation falls back cleanly instead of speaking a raw key."],
+          defects: ["PRIVACY SHIELD · DEFECTS NAMED",
+            "Speaking a sender, body or secret under the shield, resolving the wording once instead of per alert, one channel redacting while another leaks, a raw key spoken aloud, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -10976,6 +10991,40 @@ export default function Settings() {
               data-plural-census-cycle="true"
               aria-label="Show next plural census and link label state"
               onClick={state.cyclePluralCensus}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PRIVACY SHIELD SPOKEN NOTICES
+            </div>
+          {/* D1085: privacy shield readout, cyclable states. */}
+          <div
+            data-privacy-shield={privacyShieldMode}
+            role="region"
+            aria-label={"Privacy shield spoken notice states: " + PRIVACYSHIELD_COPY[privacyShieldMode][0] + ". " + PRIVACYSHIELD_COPY[privacyShieldMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PRIVACYSHIELD_COPY[privacyShieldMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PRIVACYSHIELD_COPY[privacyShieldMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Say that something arrived; never say who sent it or what it says.
+            </div>
+            <button
+              data-privacy-shield-cycle="true"
+              aria-label="Show next privacy shield spoken notice state"
+              onClick={state.cyclePrivacyShield}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

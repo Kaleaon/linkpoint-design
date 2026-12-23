@@ -1995,6 +1995,14 @@ export function useAppState() {
       f.mode === "census" ? "keep" : f.mode === "keep" ? "shells"
       : f.mode === "shells" ? "links" : f.mode === "links" ? "defects" : "census" }));
   }, []);
+  // D1085: privacy shield redacted spoken sample (mirror 818).
+  // shield / channels / shells / gate / defects.
+  const [privacyShield, setPrivacyShield] = useState({ mode: "shield" });
+  const cyclePrivacyShield = useCallback(() => {
+    setPrivacyShield((f) => ({ mode:
+      f.mode === "shield" ? "channels" : f.mode === "channels" ? "shells"
+      : f.mode === "shells" ? "gate" : f.mode === "gate" ? "defects" : "shield" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6196,6 +6204,7 @@ export function useAppState() {
       captureMic,
       pipAnnounce,
       pluralCensus,
+      privacyShield,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6673,6 +6682,7 @@ export function useAppState() {
       cycleCaptureMic,
       cyclePipAnnounce,
       cyclePluralCensus,
+      cyclePrivacyShield,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

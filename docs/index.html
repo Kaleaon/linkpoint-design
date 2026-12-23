@@ -3614,6 +3614,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-plural-census-cycle="true" onClick="{{ c.pluralCensus.cycle }}" onKeyDown="{{ c.pluralCensus.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next plural census and link label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1085: privacy shield redacted spoken readout (mirror 818) -->
+                  <sc-if value="{{ c.privacyShield }}" hint-placeholder-val="{{ false }}">
+                    <div data-privacy-shield="{{ c.privacyShield.mode }}" role="region" aria-label="{{ c.privacyShield.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.privacyShield.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.privacyShield.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.privacyShield.note }}</div>
+                      <div data-privacy-shield-cycle="true" onClick="{{ c.privacyShield.cycle }}" onKeyDown="{{ c.privacyShield.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next privacy shield spoken notice state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7762,6 +7771,9 @@ class Component extends DCLogic {
     // D1083: plural census + link labels sample (mirror 817).
     // Modes: census / keep / shells / links / defects.
     pluralCensus: { mode: "census" },
+    // D1085: privacy shield redacted spoken sample (mirror 818).
+    // Modes: shield / channels / shells / gate / defects.
+    privacyShield: { mode: "shield" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11269,6 +11281,7 @@ class Component extends DCLogic {
         { icon: "camera", title: "Capture, mic + web links", right: "19 labels, eleven locales", body: "Capture fails out loud, mic busy always has an exit, and link labels speak your language.", captureMic: true },
         { icon: "audio-lines", title: "PiP announcement + plurals", right: "2 labels, eleven locales", body: "Mini-window moves are spoken once, politely; counts pluralize by rule and loading labels end in one ellipsis…", pipAnnounce: true },
         { icon: "list-checks", title: "Plural census + link labels", right: "5 counted, 3 to convert", body: "Every '(s)' is counted before it is fixed; units stay units, counts pluralize by rule.", pluralCensus: true },
+        { icon: "shield", title: "Privacy Shield spoken notices", right: "4 labels, eleven locales", body: "The shield says something private arrived — never who sent it, never what it says.", privacyShield: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16509,6 +16522,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Count first, convert by rule, and name what is only staged.",
           aria: "Plural census and link label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1085 (mirror 818): privacy shield redacted spoken wiring.
+      privacyShield: !c.privacyShield ? null : (() => {
+        const mode = (s.privacyShield || {}).mode || "shield";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ privacyShield: { mode:
+          mode === "shield" ? "channels" : mode === "channels" ? "shells"
+          : mode === "shells" ? "gate" : mode === "gate" ? "defects" : "shield" } });
+        const COPY = {
+          shield: ["THE SHIELD SPEAKS WITHOUT NAMING",
+            "With Privacy Shield on, a spoken alert says only that something private arrived — four labels in eleven locales, resolved for each alert at the moment it speaks, never carrying the sender, the message body or any secret."],
+          channels: ["EVERY CHANNEL KEEPS THE SAME SECRET",
+            "The redaction is per channel, not per screen: voice, lock-screen and in-app spoken notices all drop sender and content the same way, so no surface leaks what another one hid."],
+          shells: ["LANDED, STAGED, SPEC — NAMED",
+            "Android originated the four-by-eleven labels, Linux landed the policy, iOS landed its stage a cycle later with no shield seam yet, macOS staged its labels, and Windows specced a plural-aware completeness gate T4433–T4442."],
+          gate: ["A GATE THAT COUNTS PLURALS TOO",
+            "Windows' completeness gate checks every locale has all four shield labels and that plural forms resolve by rule — a missing translation falls back cleanly instead of speaking a raw key."],
+          defects: ["PRIVACY SHIELD · DEFECTS NAMED",
+            "Speaking a sender, body or secret under the shield, resolving the wording once instead of per alert, one channel redacting while another leaks, a raw key spoken aloud, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Say that something arrived; never say who sent it or what it says.",
+          aria: "Privacy shield spoken notice states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
