@@ -1955,6 +1955,14 @@ export function useAppState() {
       f.mode === "titles" ? "camera" : f.mode === "camera" ? "context"
       : f.mode === "context" ? "staged" : f.mode === "staged" ? "defects" : "titles" }));
   }, []);
+  // D1075: cache-operation status + plurals sample (mirror 813).
+  // status / distinct / plural / staged / defects.
+  const [cacheStatus, setCacheStatus] = useState({ mode: "status" });
+  const cycleCacheStatus = useCallback(() => {
+    setCacheStatus((f) => ({ mode:
+      f.mode === "status" ? "distinct" : f.mode === "distinct" ? "plural"
+      : f.mode === "plural" ? "staged" : f.mode === "staged" ? "defects" : "status" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6151,6 +6159,7 @@ export function useAppState() {
       uploadSummary,
       noticeRadar,
       titleCamera,
+      cacheStatus,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6623,6 +6632,7 @@ export function useAppState() {
       cycleUploadSummary,
       cycleNoticeRadar,
       cycleTitleCamera,
+      cycleCacheStatus,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

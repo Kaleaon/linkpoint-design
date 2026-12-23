@@ -18923,3 +18923,52 @@ Windows spec — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.230 Cache-operation status + plurals (D1075)
+
+Source: mirror cycle 813 —
+Android cache-operation status
+18e78ee0 (twenty keys × eleven
+locales) and plurals/CLDR
+ec7335b0; Linux landed the
+cache-operation labels, macOS
+staged its cache labels,
+Windows specced cache operation
+T4303–T4312, iOS landed its
+earlier title subset. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: i18n-localization —
+translation keys not raw text,
+pluralization supported, never
+concatenate translated strings;
+its framework machinery set
+aside).
+
+- **TWENTY CACHE OUTCOMES, ELEVEN LANGUAGES** All twenty cache-operation status labels resolve from message keys in all eleven locales, so clearing, skipping or keeping a cache bucket reports what happened in the reader's language — never an English outcome over a translated screen.
+
+- **ALREADY IS NOT SKIPPED** Already-done and skipped stay distinct outcomes: one says the work was already finished, the other says it was deliberately not run, and collapsing them hides whether anything changed.
+
+- **COUNTS PLURALIZE BY RULE, NOT BY (S)** A count picks its wording through the locale's plural rules, with the bucket name itself localized — no '(s)' shorthand and no English bucket label glued into a translated sentence.
+
+- **LANDED, STAGED, SPEC — NAMED** Android carries the twenty cache labels and the plural rules, and Linux landed the cache-operation labels; macOS staged its cache labels that cycle, iOS landed its earlier title subset, and Windows specced cache operation T4303–T4312 — named as such.
+
+- **CACHE STATUS · DEFECTS NAMED** A hardcoded English cache outcome, already-done merged into skipped, an '(s)' plural, an unlocalized bucket name inside a translated sentence, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve every cache
+outcome from its key, keep
+already-done distinct from
+skipped, localize the bucket
+name, and pluralize counts by
+the locale's rules with no
+'(s)' shorthand; re-queue drift.
+Status at D1075: Android +
+Linux landed, macOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

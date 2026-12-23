@@ -3028,6 +3028,21 @@ export default function Settings() {
             "A hardcoded English dialog title, a title key with no translator context, a fixed-width heading that clips longer or right-to-left text, a camera mode flipped outside the one selection entry point, and staged or spec work described as shipped are defects."],
         };
 
+  // D1075 (mirror 813): cache-operation status + plurals — same copy as vanilla.
+  const cacheStatusMode = (state.cacheStatus || {}).mode || "status";
+        const CACHESTATUS_COPY = {
+          status: ["TWENTY CACHE OUTCOMES, ELEVEN LANGUAGES",
+            "All twenty cache-operation status labels resolve from message keys in all eleven locales, so clearing, skipping or keeping a cache bucket reports what happened in the reader's language — never an English outcome over a translated screen."],
+          distinct: ["ALREADY IS NOT SKIPPED",
+            "Already-done and skipped stay distinct outcomes: one says the work was already finished, the other says it was deliberately not run, and collapsing them hides whether anything changed."],
+          plural: ["COUNTS PLURALIZE BY RULE, NOT BY (S)",
+            "A count picks its wording through the locale's plural rules, with the bucket name itself localized — no '(s)' shorthand and no English bucket label glued into a translated sentence."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the twenty cache labels and the plural rules, and Linux landed the cache-operation labels; macOS staged its cache labels that cycle, iOS landed its earlier title subset, and Windows specced cache operation T4303–T4312 — named as such."],
+          defects: ["CACHE STATUS · DEFECTS NAMED",
+            "A hardcoded English cache outcome, already-done merged into skipped, an '(s)' plural, an unlocalized bucket name inside a translated sentence, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11663,6 +11678,40 @@ export default function Settings() {
               data-title-camera-cycle="true"
               aria-label="Show next title and camera state"
               onClick={state.cycleTitleCamera}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CACHE-OPERATION STATUS + PLURALS
+            </div>
+          {/* D1075: cache status readout, cyclable states. */}
+          <div
+            data-cache-status={cacheStatusMode}
+            role="region"
+            aria-label={"Cache status states: " + CACHESTATUS_COPY[cacheStatusMode][0] + ". " + CACHESTATUS_COPY[cacheStatusMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CACHESTATUS_COPY[cacheStatusMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CACHESTATUS_COPY[cacheStatusMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A cache report should say what changed, what did not, and why — in words the reader owns.
+            </div>
+            <button
+              data-cache-status-cycle="true"
+              aria-label="Show next cache status state"
+              onClick={state.cycleCacheStatus}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

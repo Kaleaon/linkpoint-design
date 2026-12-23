@@ -3569,6 +3569,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-title-camera-cycle="true" onClick="{{ c.titleCamera.cycle }}" onKeyDown="{{ c.titleCamera.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next title and camera state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1075: cache-operation status + plurals readout (mirror 813) -->
+                  <sc-if value="{{ c.cacheStatus }}" hint-placeholder-val="{{ false }}">
+                    <div data-cache-status="{{ c.cacheStatus.mode }}" role="region" aria-label="{{ c.cacheStatus.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.cacheStatus.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cacheStatus.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cacheStatus.note }}</div>
+                      <div data-cache-status-cycle="true" onClick="{{ c.cacheStatus.cycle }}" onKeyDown="{{ c.cacheStatus.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cache status state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7702,6 +7711,9 @@ class Component extends DCLogic {
     // D1073: bug-report titles + camera mode sample (mirror 812).
     // Modes: titles / camera / context / staged / defects.
     titleCamera: { mode: "titles" },
+    // D1075: cache-operation status + plurals sample (mirror 813).
+    // Modes: status / distinct / plural / staged / defects.
+    cacheStatus: { mode: "status" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11204,6 +11216,7 @@ class Component extends DCLogic {
         { icon: "bug", title: "Bug-report upload summaries", right: "16 labels, eleven locales", body: "Every upload outcome speaks the reader's language, counted properly; parcel audio is re-checked at playback.", uploadSummary: true },
         { icon: "bell-ring", title: "Bug-report notices + voice radar", right: "8 labels, eleven locales", body: "Eight notices speak the reader's language over a stable payload; a voice blip names its speaker as it fades.", noticeRadar: true },
         { icon: "heading", title: "Bug-report titles + camera mode", right: "12 labels, eleven locales", body: "Twelve dialog titles speak the reader's language; camera mode changes through one named door.", titleCamera: true },
+        { icon: "database", title: "Cache-operation status + plurals", right: "20 labels, eleven locales", body: "Cache outcomes speak the reader's language; already-done is not skipped, and counts pluralize by rule.", cacheStatus: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16324,6 +16337,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "The heading is the promise; the dialog has to keep it in every language.",
           aria: "Title and camera states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1075 (mirror 813): cache-operation status + plurals wiring.
+      cacheStatus: !c.cacheStatus ? null : (() => {
+        const mode = (s.cacheStatus || {}).mode || "status";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ cacheStatus: { mode:
+          mode === "status" ? "distinct" : mode === "distinct" ? "plural"
+          : mode === "plural" ? "staged" : mode === "staged" ? "defects" : "status" } });
+        const COPY = {
+          status: ["TWENTY CACHE OUTCOMES, ELEVEN LANGUAGES",
+            "All twenty cache-operation status labels resolve from message keys in all eleven locales, so clearing, skipping or keeping a cache bucket reports what happened in the reader's language — never an English outcome over a translated screen."],
+          distinct: ["ALREADY IS NOT SKIPPED",
+            "Already-done and skipped stay distinct outcomes: one says the work was already finished, the other says it was deliberately not run, and collapsing them hides whether anything changed."],
+          plural: ["COUNTS PLURALIZE BY RULE, NOT BY (S)",
+            "A count picks its wording through the locale's plural rules, with the bucket name itself localized — no '(s)' shorthand and no English bucket label glued into a translated sentence."],
+          staged: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the twenty cache labels and the plural rules, and Linux landed the cache-operation labels; macOS staged its cache labels that cycle, iOS landed its earlier title subset, and Windows specced cache operation T4303–T4312 — named as such."],
+          defects: ["CACHE STATUS · DEFECTS NAMED",
+            "A hardcoded English cache outcome, already-done merged into skipped, an '(s)' plural, an unlocalized bucket name inside a translated sentence, and staged or spec work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A cache report should say what changed, what did not, and why — in words the reader owns.",
+          aria: "Cache status states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
