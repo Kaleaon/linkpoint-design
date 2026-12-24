@@ -20215,3 +20215,57 @@ unverified — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.254 MCP relay words (D1123)
+
+Source: mirror cycle 837 —
+Android MCP HUD announcement
+localization (980f368a) and
+typed relay status (97b913b3),
+iOS typed McpRelayStatus
+(b279356a, six keys across
+eleven locales), Linux MCP HUD
+announce policy (317f4acf,
+eleven keys across eleven
+locales), Windows typed-relay
+spec T4903–T4912. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: localization-design —
+never size a container to
+English copy, and never rely
+on colour alone for meaning;
+its RTL machinery set aside,
+this is status wording).
+
+- **RELAY STATUS IS A TYPE, NOT A SENTENCE** The MCP relay reports one typed status, and every surface words that same status for itself instead of passing a ready-made English sentence around.
+
+- **HUD WORDS IN THE READER'S LANGUAGE** MCP HUD announcements resolve from eleven message keys across eleven locales at the moment they are shown, so the words on the HUD match the language the reader chose.
+
+- **A MISSING LOCALE IS NAMED** When a locale has no wording for a relay or HUD message, the readout names the missing locale instead of quietly falling back to English as if nothing were absent.
+
+- **ROOM FOR LONGER WORDS** Status and announcement text wraps in flexible-height rows rather than truncating, because translated wording runs longer than the English it replaces.
+
+- **MCP RELAY WORDS · DEFECTS NAMED** A relay state parsed back out of its displayed label, HUD announcements hardcoded in English, a silent English fallback, and a status line clipped to fit English length are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells carry relay status as a
+typed value worded per surface,
+resolve HUD announcements from
+keys in the reader's locale,
+name any missing locale, and
+let status text wrap instead of
+clipping to English length;
+re-queue drift. Status at
+D1123: Android 980f368a +
+97b913b3, iOS b279356a and
+Linux 317f4acf landed, Windows
+spec T4903–T4912 unverified on
+Windows, macOS staged only —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

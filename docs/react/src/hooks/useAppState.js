@@ -2147,6 +2147,14 @@ export function useAppState() {
       f.mode === "bind" ? "chords" : f.mode === "chords" ? "typing"
       : f.mode === "typing" ? "conflicts" : f.mode === "conflicts" ? "defects" : "bind" }));
   }, []);
+  // D1123: MCP relay words (mirror 837).
+  // typed / hud / fallback / expand / defects.
+  const [mcpRelayWords, setMcpRelayWords] = useState({ mode: "typed" });
+  const cycleMcpRelayWords = useCallback(() => {
+    setMcpRelayWords((f) => ({ mode:
+      f.mode === "typed" ? "hud" : f.mode === "hud" ? "fallback"
+      : f.mode === "fallback" ? "expand" : f.mode === "expand" ? "defects" : "typed" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6367,6 +6375,7 @@ export function useAppState() {
       aoSlotOrder,
       minimapHalos,
       gestureHotkeys,
+      mcpRelayWords,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6863,6 +6872,7 @@ export function useAppState() {
       cycleAoSlotOrder,
       cycleMinimapHalos,
       cycleGestureHotkeys,
+      cycleMcpRelayWords,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

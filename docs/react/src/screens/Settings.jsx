@@ -3388,6 +3388,21 @@ export default function Settings() {
             "A system chord swallowed by a gesture, a hotkey firing while typing in chat, a binding silently stealing another gesture's chord, and a chord shown differently from the one that fires are defects."],
         };
 
+  // D1123 (mirror 837): MCP relay words — same copy as vanilla.
+  const mcpRelayWordsMode = (state.mcpRelayWords || {}).mode || "typed";
+        const MCPRELAYWORDS_COPY = {
+          typed: ["RELAY STATUS IS A TYPE, NOT A SENTENCE",
+            "The MCP relay reports one typed status, and every surface words that same status for itself instead of passing a ready-made English sentence around."],
+          hud: ["HUD WORDS IN THE READER'S LANGUAGE",
+            "MCP HUD announcements resolve from eleven message keys across eleven locales at the moment they are shown, so the words on the HUD match the language the reader chose."],
+          fallback: ["A MISSING LOCALE IS NAMED",
+            "When a locale has no wording for a relay or HUD message, the readout names the missing locale instead of quietly falling back to English as if nothing were absent."],
+          expand: ["ROOM FOR LONGER WORDS",
+            "Status and announcement text wraps in flexible-height rows rather than truncating, because translated wording runs longer than the English it replaces."],
+          defects: ["MCP RELAY WORDS · DEFECTS NAMED",
+            "A relay state parsed back out of its displayed label, HUD announcements hardcoded in English, a silent English fallback, and a status line clipped to fit English length are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11883,6 +11898,36 @@ export default function Settings() {
               data-gesture-hotkeys-cycle="true"
               aria-label="Show next gesture hotkey state"
               onClick={state.cycleGestureHotkeys}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              MCP RELAY WORDS
+            </div>
+          {/* D1123: MCP relay words readout, cyclable states. */}
+          <div
+            data-mcp-relay-words={mcpRelayWordsMode}
+            role="region"
+            aria-label={"MCP relay word states: " + MCPRELAYWORDS_COPY[mcpRelayWordsMode][0] + ". " + MCPRELAYWORDS_COPY[mcpRelayWordsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MCPRELAYWORDS_COPY[mcpRelayWordsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MCPRELAYWORDS_COPY[mcpRelayWordsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Typed status in; local wording out.
+            </div>
+            <button
+              data-mcp-relay-words-cycle="true"
+              aria-label="Show next MCP relay word state"
+              onClick={state.cycleMcpRelayWords}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
