@@ -2123,6 +2123,14 @@ export function useAppState() {
       f.mode === "counted" ? "cldr" : f.mode === "cldr" ? "stable"
       : f.mode === "stable" ? "shells" : f.mode === "shells" ? "defects" : "counted" }));
   }, []);
+  // D1117: AO slot precedence (mirror 834).
+  // ground / crouch / names / aliases / defects.
+  const [aoSlotOrder, setAoSlotOrder] = useState({ mode: "ground" });
+  const cycleAoSlotOrder = useCallback(() => {
+    setAoSlotOrder((f) => ({ mode:
+      f.mode === "ground" ? "crouch" : f.mode === "crouch" ? "names"
+      : f.mode === "names" ? "aliases" : f.mode === "aliases" ? "defects" : "ground" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6340,6 +6348,7 @@ export function useAppState() {
       exportWords,
       uploadWords,
       announcePlurals,
+      aoSlotOrder,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6833,6 +6842,7 @@ export function useAppState() {
       cycleExportWords,
       cycleUploadWords,
       cycleAnnouncePlurals,
+      cycleAoSlotOrder,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

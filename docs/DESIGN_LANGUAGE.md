@@ -20050,3 +20050,62 @@ Windows spec — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.251 AO slot precedence (D1117)
+
+Source: mirror cycle 834 —
+Android is the origin for the
+AO slot contracts (PresenceAndAo
+verified present on Android main
+54183e81: FALL, TYPING,
+CROUCH_WALK and GROUND_SIT slots,
+ground-sit before seated and
+crouch-walk before crouch in
+detection, crouch-walk falling
+back to crouch, Zhao parser
+aliases for all four); the Apple
+delta that prompted the cycle
+(c2262aeb) was test alignment
+and a catalog re-sort only, no
+product change. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: state-machine —
+explicit named transitions, no
+implicit fallthrough between
+states; its Godot node/resource
+machinery set aside, the AO
+slot set is an enum with a
+precedence order, not per-state
+enter/exit logic).
+
+- **GROUND SIT WINS OVER SEATED** When the avatar is both seated and ground-sitting, the AO plays the ground-sit slot, never the chair sit: detection checks ground-sitting before seated, so the more specific posture is the one other people see (Android PresenceAndAo, verified on main 54183e81).
+
+- **CROUCH-WALK BEFORE PLAIN CROUCH** Crouching while moving forward or strafing picks the crouch-walk slot; crouching still picks plain crouch. The moving check comes first in detection, and if no crouch-walk animation is loaded the slot falls back to crouch rather than to standing.
+
+- **SLOT NAMES FORGIVE, BLANKS DO NOT GUESS** Fall, typing, crouch walk and ground sit are real AO slots, and a slot key is matched trimmed and case-insensitively — “  Fly_Up ” resolves. A null or blank key resolves to nothing: the AO keeps its current slot instead of inventing one.
+
+- **ZHAO ALIASES LAND ON THE SAME SLOTS** Imported Zhao AO notecards name the same postures in their own words — fall and falling, typing, crouch walk, ground sit — and every alias lands on the one canonical slot, so an imported AO and a native one animate identically.
+
+- **AO SLOT ORDER · DEFECTS NAMED** A chair-sit animation playing over a ground sit, crouch-walk collapsing to standing when its animation is missing, a blank slot key silently picking a slot, an alias resolving to a different posture than the native name, and a test-alignment or catalog re-sort described as a shipped behaviour change are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells detect ground-sit before
+seated and crouch-walk before
+crouch, fall back from
+crouch-walk to crouch (never to
+standing) when its animation is
+missing, resolve slot keys
+trimmed and case-insensitively
+with null/blank resolving to no
+change, and map the Zhao aliases
+onto the same canonical slots;
+re-queue drift. Status at
+D1117: Android origin verified,
+Apple test-aligned only, other
+shells unverified — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

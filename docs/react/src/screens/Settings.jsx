@@ -3343,6 +3343,21 @@ export default function Settings() {
             "A plural built by concatenation, a count formatted before the locale sees it, a coalescer keeping stale labels after a language change or dropping a pending announcement on one, a kind word that misnames the conversation, and staged or spec plurals described as shipped are defects."],
         };
 
+  // D1117 (mirror 834): AO slot precedence \u2014 same copy as vanilla.
+  const aoSlotOrderMode = (state.aoSlotOrder || {}).mode || "ground";
+        const AOSLOTORDER_COPY = {
+          ground: ["GROUND SIT WINS OVER SEATED",
+            "When the avatar is both seated and ground-sitting, the AO plays the ground-sit slot, never the chair sit: detection checks ground-sitting before seated, so the more specific posture is the one other people see (Android PresenceAndAo, verified on main 54183e81)."],
+          crouch: ["CROUCH-WALK BEFORE PLAIN CROUCH",
+            "Crouching while moving forward or strafing picks the crouch-walk slot; crouching still picks plain crouch. The moving check comes first in detection, and if no crouch-walk animation is loaded the slot falls back to crouch rather than to standing."],
+          names: ["SLOT NAMES FORGIVE, BLANKS DO NOT GUESS",
+            "Fall, typing, crouch walk and ground sit are real AO slots, and a slot key is matched trimmed and case-insensitively \u2014 \u201c  Fly_Up \u201d resolves. A null or blank key resolves to nothing: the AO keeps its current slot instead of inventing one."],
+          aliases: ["ZHAO ALIASES LAND ON THE SAME SLOTS",
+            "Imported Zhao AO notecards name the same postures in their own words \u2014 fall and falling, typing, crouch walk, ground sit \u2014 and every alias lands on the one canonical slot, so an imported AO and a native one animate identically."],
+          defects: ["AO SLOT ORDER \u00b7 DEFECTS NAMED",
+            "A chair-sit animation playing over a ground sit, crouch-walk collapsing to standing when its animation is missing, a blank slot key silently picking a slot, an alias resolving to a different posture than the native name, and a test-alignment or catalog re-sort described as a shipped behaviour change are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11744,6 +11759,40 @@ export default function Settings() {
               data-announce-plurals-cycle="true"
               aria-label="Show next counted announcement state"
               onClick={state.cycleAnnouncePlurals}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              AO SLOT ORDER
+            </div>
+          {/* D1117: AO slot precedence readout, cyclable states. */}
+          <div
+            data-ao-slot-order={aoSlotOrderMode}
+            role="region"
+            aria-label={"AO slot order states: " + AOSLOTORDER_COPY[aoSlotOrderMode][0] + ". " + AOSLOTORDER_COPY[aoSlotOrderMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AOSLOTORDER_COPY[aoSlotOrderMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AOSLOTORDER_COPY[aoSlotOrderMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Specific posture first; blank names keep the current slot.
+            </div>
+            <button
+              data-ao-slot-order-cycle="true"
+              aria-label="Show next AO slot order state"
+              onClick={state.cycleAoSlotOrder}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
