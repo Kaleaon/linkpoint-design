@@ -3403,6 +3403,21 @@ export default function Settings() {
             "A relay state parsed back out of its displayed label, HUD announcements hardcoded in English, a silent English fallback, and a status line clipped to fit English length are defects."],
         };
 
+  // D1126 (mirror 838): MCP URL check — same copy as vanilla.
+  const mcpUrlCheckMode = (state.mcpUrlCheck || {}).mode || "typed";
+        const MCPURLCHECK_COPY = {
+          typed: ["A BAD URL GETS A NAMED KIND",
+            "When an MCP address fails validation, the result is one of fourteen typed kinds, so the surface can say what is actually wrong instead of showing a generic invalid-URL shrug."],
+          kinds: ["ONE KIND, ONE MESSAGE",
+            "Each kind resolves from seventeen message keys across eleven locales, and only the first failing check is reported, so one bad address never cascades into a pile of errors."],
+          context: ["SHOW THE PART THAT FAILED",
+            "The message names the part of the address that failed — scheme, host, port or path — without echoing any credential the address may carry."],
+          fix: ["SAY HOW TO FIX IT",
+            "Every kind carries a next step the reader can act on, such as adding the scheme or correcting the port, rather than leaving them to guess what changed."],
+          defects: ["MCP URL CHECK · DEFECTS NAMED",
+            "A single generic invalid-URL message for every failure, several cascading errors for one address, a credential echoed back in the message, and a kind with no fix suggested are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11928,6 +11943,36 @@ export default function Settings() {
               data-mcp-relay-words-cycle="true"
               aria-label="Show next MCP relay word state"
               onClick={state.cycleMcpRelayWords}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              MCP URL CHECK
+            </div>
+          {/* D1126: MCP URL check readout, cyclable states. */}
+          <div
+            data-mcp-url-check={mcpUrlCheckMode}
+            role="region"
+            aria-label={"MCP URL check states: " + MCPURLCHECK_COPY[mcpUrlCheckMode][0] + ". " + MCPURLCHECK_COPY[mcpUrlCheckMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MCPURLCHECK_COPY[mcpUrlCheckMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MCPURLCHECK_COPY[mcpUrlCheckMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Typed kind in; one fixable message out.
+            </div>
+            <button
+              data-mcp-url-check-cycle="true"
+              aria-label="Show next MCP URL check state"
+              onClick={state.cycleMcpUrlCheck}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

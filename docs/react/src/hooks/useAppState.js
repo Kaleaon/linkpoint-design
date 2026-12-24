@@ -2155,6 +2155,14 @@ export function useAppState() {
       f.mode === "typed" ? "hud" : f.mode === "hud" ? "fallback"
       : f.mode === "fallback" ? "expand" : f.mode === "expand" ? "defects" : "typed" }));
   }, []);
+  // D1126: MCP URL check (mirror 838).
+  // typed / kinds / context / fix / defects.
+  const [mcpUrlCheck, setMcpUrlCheck] = useState({ mode: "typed" });
+  const cycleMcpUrlCheck = useCallback(() => {
+    setMcpUrlCheck((f) => ({ mode:
+      f.mode === "typed" ? "kinds" : f.mode === "kinds" ? "context"
+      : f.mode === "context" ? "fix" : f.mode === "fix" ? "defects" : "typed" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6376,6 +6384,7 @@ export function useAppState() {
       minimapHalos,
       gestureHotkeys,
       mcpRelayWords,
+      mcpUrlCheck,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6873,6 +6882,7 @@ export function useAppState() {
       cycleMinimapHalos,
       cycleGestureHotkeys,
       cycleMcpRelayWords,
+      cycleMcpUrlCheck,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -20269,3 +20269,59 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.255 MCP URL check (D1126)
+
+Source: mirror cycle 838 —
+Android typed MCP URL
+validation (24cffd6e, fourteen
+kinds, seventeen keys across
+eleven locales), typed core
+reasons (8689bc4b) alongside;
+Linux and Windows took the
+validation (Windows spec
+T4933–T4942), iOS typed
+validation followed in cycle
+839 (b3ee779f), macOS staged.
+The readout sits in Settings
+in both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: error-messages — clear
+and actionable, show the
+failing context, suggest the
+fix, suppress cascades, keep a
+machine-readable type; its
+compiler-diagnostic machinery
+set aside, this is a settings
+surface).
+
+- **A BAD URL GETS A NAMED KIND** When an MCP address fails validation, the result is one of fourteen typed kinds, so the surface can say what is actually wrong instead of showing a generic invalid-URL shrug.
+
+- **ONE KIND, ONE MESSAGE** Each kind resolves from seventeen message keys across eleven locales, and only the first failing check is reported, so one bad address never cascades into a pile of errors.
+
+- **SHOW THE PART THAT FAILED** The message names the part of the address that failed — scheme, host, port or path — without echoing any credential the address may carry.
+
+- **SAY HOW TO FIX IT** Every kind carries a next step the reader can act on, such as adding the scheme or correcting the port, rather than leaving them to guess what changed.
+
+- **MCP URL CHECK · DEFECTS NAMED** A single generic invalid-URL message for every failure, several cascading errors for one address, a credential echoed back in the message, and a kind with no fix suggested are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells validate MCP addresses
+into the fourteen typed kinds,
+report only the first failure
+from the seventeen keys in the
+reader's locale, name the
+failing part without echoing
+credentials, and suggest the
+fix for every kind; re-queue
+drift. Status at D1126:
+Android 24cffd6e, Linux and
+iOS b3ee779f landed, Windows
+spec T4933–T4942 unverified on
+Windows, macOS staged only —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.
