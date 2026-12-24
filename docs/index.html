@@ -3749,6 +3749,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-upload-words-cycle="true" onClick="{{ c.uploadWords.cycle }}" onKeyDown="{{ c.uploadWords.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next upload and copy word state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1115: counted announcement plurals readout (mirror 833) -->
+                  <sc-if value="{{ c.announcePlurals }}" hint-placeholder-val="{{ false }}">
+                    <div data-announce-plurals="{{ c.announcePlurals.mode }}" role="region" aria-label="{{ c.announcePlurals.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.announcePlurals.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.announcePlurals.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.announcePlurals.note }}</div>
+                      <div data-announce-plurals-cycle="true" onClick="{{ c.announcePlurals.cycle }}" onKeyDown="{{ c.announcePlurals.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next counted announcement state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7942,6 +7951,9 @@ class Component extends DCLogic {
     // D1113: upload decode + copy reasons (mirror 832).
     // Modes: decode / copy / whole / shells / defects.
     uploadWords: { mode: "decode" },
+    // D1115: counted announcement plurals (mirror 833).
+    // Modes: counted / cldr / stable / shells / defects.
+    announcePlurals: { mode: "counted" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11464,6 +11476,7 @@ class Component extends DCLogic {
         { icon: "languages", title: "Auto-Pilot + transcript words", right: "39 keys, eleven locales", body: "Auto-Pilot, transcript, graphics and receipt wording read in your language, whole sentences with room to grow.", localeBatch: true },
         { icon: "languages", title: "Export errors + sender headers", right: "15 keys, eleven locales", body: "Export failures say why in your language, placeholders survive translation, and sender headers stay with their lines.", exportWords: true },
         { icon: "languages", title: "Upload decode + copy reasons", right: "7 keys, eleven locales", body: "Upload decode failures and task-item copy reasons read in your language, typed so the interface never guesses from translated text.", uploadWords: true },
+        { icon: "languages", title: "Counted announcement plurals", right: "5 plurals, eleven locales", body: "Chat announcements pick the plural form your language uses for the actual count, resolved when they are spoken.", announcePlurals: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17064,6 +17077,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "3 + 4 keys × 11 locales; typed reasons, whole sentences.",
           aria: "Upload and copy word states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1115 (mirror 833): counted announcement plurals wiring.
+      announcePlurals: !c.announcePlurals ? null : (() => {
+        const mode = (s.announcePlurals || {}).mode || "counted";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ announcePlurals: { mode:
+          mode === "counted" ? "cldr" : mode === "cldr" ? "stable"
+          : mode === "stable" ? "shells" : mode === "shells" ? "defects" : "counted" } });
+        const COPY = {
+          counted: ["COUNTED ANNOUNCEMENTS PICK THEIR FORM",
+            "Five counted chat announcements — new messages, group and conference, with and without a place named — are plural resources now (Android 9802eb64), resolved with the live count at announcement time in eleven locales, so one new message and five new messages are each the locale's own sentence, never a suffix glued on in code."],
+          cldr: ["THE LOCALE DECIDES, NOT THE CODE",
+            "Each locale picks its CLDR quantity form for the count it is given — English one and other, other locales their own categories — and the counted label is a function of the count, not a format string filled in later; the English seam is singular at exactly one."],
+          stable: ["SAME LABELS, SAME COALESCER",
+            "Resolved labels keep a stable identity across recompositions, and the IM and conference coalescers are keyed on the conversation plus those labels — a language change re-keys them cleanly and must neither leave a pending announcement worded in the old language nor drop it silently."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the origin (9802eb64); Linux landed the plurals, iOS staged them (five by eleven, 145 variations) and Apple wired the earlier upload labels live (28ca9a9e); macOS staged the upload commerce facet, and Windows holds the plurals as spec T4803–T4812."],
+          defects: ["ANNOUNCEMENT PLURALS · DEFECTS NAMED",
+            "A plural built by concatenation, a count formatted before the locale sees it, a coalescer keeping stale labels after a language change or dropping a pending announcement on one, a kind word that misnames the conversation, and staged or spec plurals described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "5 plurals × 11 locales; the count picks the form.",
+          aria: "Counted announcement states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

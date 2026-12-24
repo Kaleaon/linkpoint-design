@@ -2115,6 +2115,14 @@ export function useAppState() {
       f.mode === "decode" ? "copy" : f.mode === "copy" ? "whole"
       : f.mode === "whole" ? "shells" : f.mode === "shells" ? "defects" : "decode" }));
   }, []);
+  // D1115: counted announcement plurals (mirror 833).
+  // counted / cldr / stable / shells / defects.
+  const [announcePlurals, setAnnouncePlurals] = useState({ mode: "counted" });
+  const cycleAnnouncePlurals = useCallback(() => {
+    setAnnouncePlurals((f) => ({ mode:
+      f.mode === "counted" ? "cldr" : f.mode === "cldr" ? "stable"
+      : f.mode === "stable" ? "shells" : f.mode === "shells" ? "defects" : "counted" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6331,6 +6339,7 @@ export function useAppState() {
       localeBatch,
       exportWords,
       uploadWords,
+      announcePlurals,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6823,6 +6832,7 @@ export function useAppState() {
       cycleLocaleBatch,
       cycleExportWords,
       cycleUploadWords,
+      cycleAnnouncePlurals,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

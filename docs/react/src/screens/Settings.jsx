@@ -3328,6 +3328,21 @@ export default function Settings() {
             "A raw decoder code shown to the reader, a silent English fallback, a copy reason parsed out of translated text, an error sentence built by concatenation, a landed catalog with no caller described as user-visible, and staged or spec wording described as shipped are defects."],
         };
 
+  // D1115 (mirror 833): counted announcement plurals — same copy as vanilla.
+  const announcePluralsMode = (state.announcePlurals || {}).mode || "counted";
+        const ANNOUNCEPLURALS_COPY = {
+          counted: ["COUNTED ANNOUNCEMENTS PICK THEIR FORM",
+            "Five counted chat announcements — new messages, group and conference, with and without a place named — are plural resources now (Android 9802eb64), resolved with the live count at announcement time in eleven locales, so one new message and five new messages are each the locale's own sentence, never a suffix glued on in code."],
+          cldr: ["THE LOCALE DECIDES, NOT THE CODE",
+            "Each locale picks its CLDR quantity form for the count it is given — English one and other, other locales their own categories — and the counted label is a function of the count, not a format string filled in later; the English seam is singular at exactly one."],
+          stable: ["SAME LABELS, SAME COALESCER",
+            "Resolved labels keep a stable identity across recompositions, and the IM and conference coalescers are keyed on the conversation plus those labels — a language change re-keys them cleanly and must neither leave a pending announcement worded in the old language nor drop it silently."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the origin (9802eb64); Linux landed the plurals, iOS staged them (five by eleven, 145 variations) and Apple wired the earlier upload labels live (28ca9a9e); macOS staged the upload commerce facet, and Windows holds the plurals as spec T4803–T4812."],
+          defects: ["ANNOUNCEMENT PLURALS · DEFECTS NAMED",
+            "A plural built by concatenation, a count formatted before the locale sees it, a coalescer keeping stale labels after a language change or dropping a pending announcement on one, a kind word that misnames the conversation, and staged or spec plurals described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11695,6 +11710,40 @@ export default function Settings() {
               data-upload-words-cycle="true"
               aria-label="Show next upload and copy word state"
               onClick={state.cycleUploadWords}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              COUNTED ANNOUNCEMENT PLURALS
+            </div>
+          {/* D1115: counted announcement plurals readout, cyclable states. */}
+          <div
+            data-announce-plurals={announcePluralsMode}
+            role="region"
+            aria-label={"Counted announcement states: " + ANNOUNCEPLURALS_COPY[announcePluralsMode][0] + ". " + ANNOUNCEPLURALS_COPY[announcePluralsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ANNOUNCEPLURALS_COPY[announcePluralsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ANNOUNCEPLURALS_COPY[announcePluralsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              5 plurals × 11 locales; the count picks the form.
+            </div>
+            <button
+              data-announce-plurals-cycle="true"
+              aria-label="Show next counted announcement state"
+              onClick={state.cycleAnnouncePlurals}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

@@ -19989,3 +19989,64 @@ Windows spec — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.250 Counted announcement plurals (D1115)
+
+Source: mirror cycle 833 —
+Android landed counted chat
+announcement plurals (9802eb64,
+five plural resources in eleven
+locales, stable label identity
+for the IM and conference
+coalescers); Apple wired the
+earlier upload labels live
+(28ca9a9e); Linux landed the
+plurals; iOS staged them (five
+by eleven, 145 variations);
+macOS staged the upload
+commerce facet; Windows holds
+the plurals as spec
+T4803–T4812, flagging the
+coalescer kind-wording and
+language-change pending-drop
+defects rather than copying
+them. The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: intl — never
+manual string concatenation,
+locale from state, locale-aware
+formatting; its Astro/CMS
+machinery set aside).
+
+- **COUNTED ANNOUNCEMENTS PICK THEIR FORM** Five counted chat announcements — new messages, group and conference, with and without a place named — are plural resources now (Android 9802eb64), resolved with the live count at announcement time in eleven locales, so one new message and five new messages are each the locale's own sentence, never a suffix glued on in code.
+
+- **THE LOCALE DECIDES, NOT THE CODE** Each locale picks its CLDR quantity form for the count it is given — English one and other, other locales their own categories — and the counted label is a function of the count, not a format string filled in later; the English seam is singular at exactly one.
+
+- **SAME LABELS, SAME COALESCER** Resolved labels keep a stable identity across recompositions, and the IM and conference coalescers are keyed on the conversation plus those labels — a language change re-keys them cleanly and must neither leave a pending announcement worded in the old language nor drop it silently.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android is the origin (9802eb64); Linux landed the plurals, iOS staged them (five by eleven, 145 variations) and Apple wired the earlier upload labels live (28ca9a9e); macOS staged the upload commerce facet, and Windows holds the plurals as spec T4803–T4812.
+
+- **ANNOUNCEMENT PLURALS · DEFECTS NAMED** A plural built by concatenation, a count formatted before the locale sees it, a coalescer keeping stale labels after a language change or dropping a pending announcement on one, a kind word that misnames the conversation, and staged or spec plurals described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve all five counted
+announcements through the
+locale's plural form at
+announcement time, keep label
+identity stable across
+recomposition, re-key coalescers
+on language change without
+dropping or miswording a pending
+announcement, and land the iOS,
+macOS and Windows facets rather
+than staging or specifying them;
+re-queue drift. Status at
+D1115: Android origin, Linux
+landed, iOS and macOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
