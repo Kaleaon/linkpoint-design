@@ -3523,6 +3523,22 @@ export default function Settings() {
             "A generic or English-only mic failure, a UUID copied without its translated label, classified or BuildStudio wording left in English, a duplicate staged copy kept after the parallel slice lands, and a spec or failed publish presented as shipped are defects."],
         };
 
+
+  // D1142 (mirror 846): HUD snap, deferred report and init failure — same copy as vanilla.
+  const hudSnapReportMode = (state.hudSnapReport || {}).mode || "snap";
+        const HUDSNAPREPORT_COPY = {
+          snap: ["A HUD SNAPS WHERE THE HAND CAN SEE IT",
+            "Dragging a worn HUD shows its snap seat before release — edge, centre, or neighbour — with a keyboard move that lands on the same seats, so placement never depends on a steady pointer alone; the editor's eighteen strings still read English-only on Android, named as owed, not hidden."],
+          report: ["A DEFERRED BUG REPORT WAITS ITS TURN",
+            "AutoBugReporter defers instead of firing mid-session: the report is queued, named as pending, and sent when its turn comes, never silently dropped and never blocking the person who hit the bug."],
+          init: ["A FAILED START NAMES ITS CLASS",
+            "An init-time null failure is caught as its own class and surfaced in plain words with what did not start, instead of a blank screen or a crash with no cause; clipboard labels keep travelling with what they name."],
+          shells: ["LANDED, STAGED AND SPEC — EACH NAMED",
+            "iOS and Linux landed this slice and Apple merged BuildStudio, wearable and region-estate work; macOS holds its copy staged, Android HUD-snap, deferred-report and clipboard work is spec-recorded, and Windows clipboard/classified wording is spec T5133–T5142."],
+          defects: ["HUD, REPORT AND INIT · DEFECTS NAMED",
+            "A snap seat shown only after release, a keyboard move that cannot reach it, eighteen HUD strings left English-only without the debt named, a deferred report dropped or fired mid-session, an init failure shown as a blank screen, and spec or staged work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11464,6 +11480,40 @@ export default function Settings() {
               data-mic-clip-build-cycle="true"
               aria-label="Show next mic, clip and BuildStudio wording state"
               onClick={state.cycleMicClipBuild}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              HUD SNAP, DEFERRED REPORT AND INIT FAILURE
+            </div>
+          {/* D1142: HUD snap, deferred report and init failure readout, cyclable states. */}
+          <div
+            data-hud-snap-report={hudSnapReportMode}
+            role="region"
+            aria-label={"HUD snap, deferred report and init failure states: " + HUDSNAPREPORT_COPY[hudSnapReportMode][0] + ". " + HUDSNAPREPORT_COPY[hudSnapReportMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HUDSNAPREPORT_COPY[hudSnapReportMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HUDSNAPREPORT_COPY[hudSnapReportMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Visible seat, queued report, named failure — or it is not ready.
+            </div>
+            <button
+              data-hud-snap-report-cycle="true"
+              aria-label="Show next HUD snap, deferred report and init failure state"
+              onClick={state.cycleHudSnapReport}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

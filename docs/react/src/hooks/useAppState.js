@@ -2219,6 +2219,14 @@ export function useAppState() {
       f.mode === "mic" ? "clip" : f.mode === "clip" ? "build"
       : f.mode === "build" ? "shells" : f.mode === "shells" ? "defects" : "mic" }));
   }, []);
+  // D1142: HUD snap, deferred report and init failure (mirror 846).
+  // snap / report / init / shells / defects.
+  const [hudSnapReport, setHudSnapReport] = useState({ mode: "snap" });
+  const cycleHudSnapReport = useCallback(() => {
+    setHudSnapReport((f) => ({ mode:
+      f.mode === "snap" ? "report" : f.mode === "report" ? "init"
+      : f.mode === "init" ? "shells" : f.mode === "shells" ? "defects" : "snap" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6448,6 +6456,7 @@ export function useAppState() {
       declutterPerms,
       hollowStaged,
       micClipBuild,
+      hudSnapReport,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6953,6 +6962,7 @@ export function useAppState() {
       cycleDeclutterPerms,
       cycleHollowStaged,
       cycleMicClipBuild,
+      cycleHudSnapReport,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -20738,3 +20738,56 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.263 HUD snap, deferred report and init failure (D1142)
+
+Source: mirror cycle 846 —
+Android HUD drag-snap editor
+(96817372, eighteen HUD strings
+English-only, defect flagged),
+deferred AutoBugReporter
+(35278051), init-NPE class
+(750de516) and clipboard label
+(c0113309), spec-recorded;
+Apple BuildStudio / wearable /
+region-estate merges; iOS and
+Linux landed, macOS staged,
+Windows clipboard/classified
+spec T5133–T5142. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: implementing-drag-drop
+— visible drop target before
+release, keyboard alternative
+to dragging, 44px+ touch
+hit areas, announced state).
+
+- **A HUD SNAPS WHERE THE HAND CAN SEE IT** Dragging a worn HUD shows its snap seat before release — edge, centre, or neighbour — with a keyboard move that lands on the same seats, so placement never depends on a steady pointer alone; the editor's eighteen strings still read English-only on Android, named as owed, not hidden.
+
+- **A DEFERRED BUG REPORT WAITS ITS TURN** AutoBugReporter defers instead of firing mid-session: the report is queued, named as pending, and sent when its turn comes, never silently dropped and never blocking the person who hit the bug.
+
+- **A FAILED START NAMES ITS CLASS** An init-time null failure is caught as its own class and surfaced in plain words with what did not start, instead of a blank screen or a crash with no cause; clipboard labels keep travelling with what they name.
+
+- **LANDED, STAGED AND SPEC — EACH NAMED** iOS and Linux landed this slice and Apple merged BuildStudio, wearable and region-estate work; macOS holds its copy staged, Android HUD-snap, deferred-report and clipboard work is spec-recorded, and Windows clipboard/classified wording is spec T5133–T5142.
+
+- **HUD, REPORT AND INIT · DEFECTS NAMED** A snap seat shown only after release, a keyboard move that cannot reach it, eighteen HUD strings left English-only without the debt named, a deferred report dropped or fired mid-session, an init failure shown as a blank screen, and spec or staged work presented as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show the snap seat
+before release with a keyboard
+move to the same seats,
+localise the eighteen HUD
+strings, queue deferred reports
+visibly, name init failures by
+class, and never present spec
+or staged work as shipped;
+re-queue drift. Status at
+D1142: iOS and Linux landed,
+macOS staged, Android and
+Windows spec-only — adoption
+is **unverified in-app**, and
+the live HUD/AO session remains
+queued for Joe's PC/Android run.
