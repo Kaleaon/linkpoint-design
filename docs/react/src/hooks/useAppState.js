@@ -2107,6 +2107,14 @@ export function useAppState() {
       f.mode === "export" ? "escape" : f.mode === "escape" ? "header"
       : f.mode === "header" ? "shells" : f.mode === "shells" ? "defects" : "export" }));
   }, []);
+  // D1113: upload decode + copy reasons (mirror 832).
+  // decode / copy / whole / shells / defects.
+  const [uploadWords, setUploadWords] = useState({ mode: "decode" });
+  const cycleUploadWords = useCallback(() => {
+    setUploadWords((f) => ({ mode:
+      f.mode === "decode" ? "copy" : f.mode === "copy" ? "whole"
+      : f.mode === "whole" ? "shells" : f.mode === "shells" ? "defects" : "decode" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6322,6 +6330,7 @@ export function useAppState() {
       aoParity,
       localeBatch,
       exportWords,
+      uploadWords,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6813,6 +6822,7 @@ export function useAppState() {
       cycleAoParity,
       cycleLocaleBatch,
       cycleExportWords,
+      cycleUploadWords,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

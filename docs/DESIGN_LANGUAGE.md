@@ -19933,3 +19933,59 @@ Windows spec — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.249 Upload decode, copy reasons (D1113)
+
+Source: mirror cycle 832 —
+Android landed commerce upload
+decode-error wording (7f9ab7a9)
+plus task-item copy typed
+reasons (20c62856); iOS landed
+both facets (0538675b, catalog
+4818 to 4825, no live caller
+wired yet); Linux landed its
+upload/unpack error policy
+(bdc2edaa); macOS staged the
+copy facet with commerce
+queued; Windows holds the copy
+facet as spec T4783–T4792 with
+commerce queued. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: axiom-localization —
+whole localizable sentences
+with translator context, never
+concatenated fragments; its
+Xcode catalog machinery set
+aside).
+
+- **UPLOAD DECODE FAILURES SPEAK PLAINLY** Android's commerce upload decode errors are three keys in eleven locales (7f9ab7a9) — when a file cannot be read as the asset it claims to be, the message says so in the reader's language instead of surfacing a decoder code to guess at.
+
+- **COPY REASONS ARE TYPED, NOT GUESSED** Task-item copy failures carry four typed reasons in eleven locales (20c62856) — the reason travels as a type the interface can act on, and its wording is looked up whole, never parsed back out of a translated sentence.
+
+- **WHOLE SENTENCES WITH TRANSLATOR CONTEXT** Each of the seven keys is one whole sentence with room to grow in translation, never fragments concatenated around a value — word order, plural shape and reading direction belong to the locale, not to the code that raised the error.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android is the origin for both facets; iOS landed both (0538675b, catalog 4818 to 4825, no live caller wired yet) and Linux landed its upload/unpack error policy (bdc2edaa); macOS staged the copy facet with the commerce facet queued, and Windows holds the copy facet as spec T4783–T4792 with commerce queued.
+
+- **UPLOAD + COPY WORDS · DEFECTS NAMED** A raw decoder code shown to the reader, a silent English fallback, a copy reason parsed out of translated text, an error sentence built by concatenation, a landed catalog with no caller described as user-visible, and staged or spec wording described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show upload decode
+failures as plain sentences in
+the chosen language, copy
+reasons typed end to end with
+wording looked up whole, iOS
+live callers wired to the
+landed catalog, and the macOS
+and Windows commerce facets
+landed rather than queued;
+re-queue drift. Status at
+D1113: Android origin, iOS and
+Linux landed, macOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

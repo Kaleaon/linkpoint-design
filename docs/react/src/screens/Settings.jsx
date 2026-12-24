@@ -3313,6 +3313,21 @@ export default function Settings() {
             "An export failure shown as a raw code or in silent English, an unescaped placeholder that breaks the build or swallows a value, a sender header detached from its message, a receipt amount in the wrong locale, MediaStore copied where a share sheet belongs, and staged or spec wording described as shipped are defects."],
         };
 
+  // D1113 (mirror 832): upload decode + copy reasons — same copy as vanilla.
+  const uploadWordsMode = (state.uploadWords || {}).mode || "decode";
+        const UPLOADWORDS_COPY = {
+          decode: ["UPLOAD DECODE FAILURES SPEAK PLAINLY",
+            "Android's commerce upload decode errors are three keys in eleven locales (7f9ab7a9) — when a file cannot be read as the asset it claims to be, the message says so in the reader's language instead of surfacing a decoder code to guess at."],
+          copy: ["COPY REASONS ARE TYPED, NOT GUESSED",
+            "Task-item copy failures carry four typed reasons in eleven locales (20c62856) — the reason travels as a type the interface can act on, and its wording is looked up whole, never parsed back out of a translated sentence."],
+          whole: ["WHOLE SENTENCES WITH TRANSLATOR CONTEXT",
+            "Each of the seven keys is one whole sentence with room to grow in translation, never fragments concatenated around a value — word order, plural shape and reading direction belong to the locale, not to the code that raised the error."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the origin for both facets; iOS landed both (0538675b, catalog 4818 to 4825, no live caller wired yet) and Linux landed its upload/unpack error policy (bdc2edaa); macOS staged the copy facet with the commerce facet queued, and Windows holds the copy facet as spec T4783–T4792 with commerce queued."],
+          defects: ["UPLOAD + COPY WORDS · DEFECTS NAMED",
+            "A raw decoder code shown to the reader, a silent English fallback, a copy reason parsed out of translated text, an error sentence built by concatenation, a landed catalog with no caller described as user-visible, and staged or spec wording described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11646,6 +11661,40 @@ export default function Settings() {
               data-export-words-cycle="true"
               aria-label="Show next export and header word state"
               onClick={state.cycleExportWords}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              UPLOAD DECODE + COPY REASONS
+            </div>
+          {/* D1113: upload decode + copy reasons readout, cyclable states. */}
+          <div
+            data-upload-words={uploadWordsMode}
+            role="region"
+            aria-label={"Upload and copy word states: " + UPLOADWORDS_COPY[uploadWordsMode][0] + ". " + UPLOADWORDS_COPY[uploadWordsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UPLOADWORDS_COPY[uploadWordsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UPLOADWORDS_COPY[uploadWordsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              3 + 4 keys × 11 locales; typed reasons, whole sentences.
+            </div>
+            <button
+              data-upload-words-cycle="true"
+              aria-label="Show next upload and copy word state"
+              onClick={state.cycleUploadWords}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
