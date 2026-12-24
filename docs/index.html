@@ -3812,6 +3812,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-upload-defaults-cycle="true" onClick="{{ c.uploadDefaults.cycle }}" onKeyDown="{{ c.uploadDefaults.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next upload defaults state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1130: bar gating and relay host readout (mirror 840) -->
+                  <sc-if value="{{ c.barGateRelay }}" hint-placeholder-val="{{ false }}">
+                    <div data-bar-gate-relay="{{ c.barGateRelay.mode }}" role="region" aria-label="{{ c.barGateRelay.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.barGateRelay.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.barGateRelay.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.barGateRelay.note }}</div>
+                      <div data-bar-gate-relay-cycle="true" onClick="{{ c.barGateRelay.cycle }}" onKeyDown="{{ c.barGateRelay.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next bar gating and relay state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8026,6 +8035,9 @@ class Component extends DCLogic {
     // D1128: upload defaults (mirror 839).
     // Modes: defaults / thumbnail / expand / shells / defects.
     uploadDefaults: { mode: "defaults" },
+    // D1130: bar gating and relay host (mirror 840).
+    // Modes: bars / stay / redirect / shells / defects.
+    barGateRelay: { mode: "bars" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11555,6 +11567,7 @@ class Component extends DCLogic {
         { icon: "languages", title: "MCP relay words", right: "typed, eleven locales", body: "Relay status arrives as a typed value and HUD announcements resolve in your language, with any missing locale named rather than silently English.", mcpRelayWords: true },
         { icon: "link", title: "MCP URL check", right: "14 kinds, eleven locales", body: "A bad MCP address gets a named validation kind, the failing part, and a fix to try — one message, in your language, with no credential echoed.", mcpUrlCheck: true },
         { icon: "upload", title: "Upload defaults", right: "4 keys, eleven locales", body: "An upload's suggested name, description and thumbnail labels open in your language, with room for longer wording and your own edits left alone.", uploadDefaults: true },
+        { icon: "activity", title: "Bars and relay host", right: "actual state only", body: "Music and voice bars follow real playing/active state, errors and meters stay visible, and a relay redirect to another host is refused whole.", barGateRelay: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17323,6 +17336,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Four keys, eleven locales; your edits stay yours.",
           aria: "Upload defaults states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1130 (mirror 840): bar gating and relay host wiring.
+      barGateRelay: !c.barGateRelay ? null : (() => {
+        const mode = (s.barGateRelay || {}).mode || "bars";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ barGateRelay: { mode:
+          mode === "bars" ? "stay" : mode === "stay" ? "redirect"
+          : mode === "redirect" ? "shells" : mode === "shells" ? "defects" : "bars" } });
+        const COPY = {
+          bars: ["BARS FOLLOW REAL STATE",
+            "Music and voice bars appear only while music is actually playing or voice is actually active — never merely because a stream is configured or a channel exists."],
+          stay: ["ERRORS AND METERS STAY VISIBLE",
+            "Bar gating never hides what the user needs: error bars and metered bars stay visible even when the music and voice bars are gated away."],
+          redirect: ["RELAY REDIRECTS REFUSED WHOLE",
+            "An MCP relay answer that redirects to a different host is refused entirely, never followed silently — the destination is never swapped under the user."],
+          shells: ["LANDED, STAGED — NAMED",
+            "Android carries the bar gating, Apple and Linux carry the relay host check, macOS has relay validation staged, and iOS still has QuickTouch staged, so no shell is claimed further along than it is."],
+          defects: ["BAR GATE AND RELAY · DEFECTS NAMED",
+            "A bar shown for an idle or merely configured stream, an error or meter hidden by the gate, a relay redirect followed to a swapped host, and staged work claimed as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Actual state shows the bar; a swapped host never does.",
+          aria: "Bar gating and relay states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

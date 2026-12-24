@@ -2171,6 +2171,14 @@ export function useAppState() {
       f.mode === "defaults" ? "thumbnail" : f.mode === "thumbnail" ? "expand"
       : f.mode === "expand" ? "shells" : f.mode === "shells" ? "defects" : "defaults" }));
   }, []);
+  // D1130: bar gating and relay host (mirror 840).
+  // bars / stay / redirect / shells / defects.
+  const [barGateRelay, setBarGateRelay] = useState({ mode: "bars" });
+  const cycleBarGateRelay = useCallback(() => {
+    setBarGateRelay((f) => ({ mode:
+      f.mode === "bars" ? "stay" : f.mode === "stay" ? "redirect"
+      : f.mode === "redirect" ? "shells" : f.mode === "shells" ? "defects" : "bars" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6394,6 +6402,7 @@ export function useAppState() {
       mcpRelayWords,
       mcpUrlCheck,
       uploadDefaults,
+      barGateRelay,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6893,6 +6902,7 @@ export function useAppState() {
       cycleMcpRelayWords,
       cycleMcpUrlCheck,
       cycleUploadDefaults,
+      cycleBarGateRelay,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

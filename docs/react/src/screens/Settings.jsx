@@ -3433,6 +3433,21 @@ export default function Settings() {
             "A hardcoded English default, a filename used as a thumbnail label, a row clipped to English length, and a language switch overwriting words the user already typed are defects."],
         };
 
+  // D1130 (mirror 840): bar gating and relay host — same copy as vanilla.
+  const barGateRelayMode = (state.barGateRelay || {}).mode || "bars";
+        const BARGATERELAY_COPY = {
+          bars: ["BARS FOLLOW REAL STATE",
+            "Music and voice bars appear only while music is actually playing or voice is actually active — never merely because a stream is configured or a channel exists."],
+          stay: ["ERRORS AND METERS STAY VISIBLE",
+            "Bar gating never hides what the user needs: error bars and metered bars stay visible even when the music and voice bars are gated away."],
+          redirect: ["RELAY REDIRECTS REFUSED WHOLE",
+            "An MCP relay answer that redirects to a different host is refused entirely, never followed silently — the destination is never swapped under the user."],
+          shells: ["LANDED, STAGED — NAMED",
+            "Android carries the bar gating, Apple and Linux carry the relay host check, macOS has relay validation staged, and iOS still has QuickTouch staged, so no shell is claimed further along than it is."],
+          defects: ["BAR GATE AND RELAY · DEFECTS NAMED",
+            "A bar shown for an idle or merely configured stream, an error or meter hidden by the gate, a relay redirect followed to a swapped host, and staged work claimed as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12022,6 +12037,40 @@ export default function Settings() {
               data-upload-defaults-cycle="true"
               aria-label="Show next upload defaults state"
               onClick={state.cycleUploadDefaults}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BARS AND RELAY HOST
+            </div>
+          {/* D1130: bar gating and relay host readout, cyclable states. */}
+          <div
+            data-bar-gate-relay={barGateRelayMode}
+            role="region"
+            aria-label={"Bar gating and relay states: " + BARGATERELAY_COPY[barGateRelayMode][0] + ". " + BARGATERELAY_COPY[barGateRelayMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BARGATERELAY_COPY[barGateRelayMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BARGATERELAY_COPY[barGateRelayMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Actual state shows the bar; a swapped host never does.
+            </div>
+            <button
+              data-bar-gate-relay-cycle="true"
+              aria-label="Show next bar gating and relay state"
+              onClick={state.cycleBarGateRelay}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

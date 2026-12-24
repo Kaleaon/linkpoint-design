@@ -20383,3 +20383,58 @@ facet — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.257 Bar gating and relay host (D1130)
+
+Source: mirror cycle 840 —
+Android bar-gating (256256ab,
+music/voice bars only on actual
+state) and Apple MCP relay
+redirect/host check (fb2d1445);
+Linux landed the relay host
+check (ee06b016, 9300fa36),
+macOS staged relay validation,
+Windows spent the cycle on
+Sit/Stand (spec T4983–T4992, a
+different facet), and iOS had
+QuickTouch staged. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill:
+testing-for-open-redirect-
+vulnerabilities — a redirect to
+an unvalidated host is refused,
+never followed; its payload
+machinery set aside).
+
+- **BARS FOLLOW REAL STATE** Music and voice bars appear only while music is actually playing or voice is actually active — never merely because a stream is configured or a channel exists.
+
+- **ERRORS AND METERS STAY VISIBLE** Bar gating never hides what the user needs: error bars and metered bars stay visible even when the music and voice bars are gated away.
+
+- **RELAY REDIRECTS REFUSED WHOLE** An MCP relay answer that redirects to a different host is refused entirely, never followed silently — the destination is never swapped under the user.
+
+- **LANDED, STAGED — NAMED** Android carries the bar gating, Apple and Linux carry the relay host check, macOS has relay validation staged, and iOS still has QuickTouch staged, so no shell is claimed further along than it is.
+
+- **BAR GATE AND RELAY · DEFECTS NAMED** A bar shown for an idle or merely configured stream, an error or meter hidden by the gate, a relay redirect followed to a swapped host, and staged work claimed as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show music/voice bars
+only on actual playing/active
+state, keep error and metered
+bars visible under the gate,
+and refuse MCP relay redirects
+to another host whole rather
+than following them; re-queue
+drift. Status at D1130:
+Android 256256ab, Apple
+fb2d1445 and Linux
+ee06b016/9300fa36 landed,
+macOS staged, iOS QuickTouch
+staged, Windows spec
+T4983–T4992 covers Sit/Stand,
+not this facet — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
