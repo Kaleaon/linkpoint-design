@@ -2235,6 +2235,14 @@ export function useAppState() {
       f.mode === "presence" ? "follow" : f.mode === "follow" ? "surfaces"
       : f.mode === "surfaces" ? "shells" : f.mode === "shells" ? "defects" : "presence" }));
   }, []);
+  // D1146: MCP full control and touch floors (mirror 848).
+  // control / floors / sync / shells / defects.
+  const [mcpControlFloors, setMcpControlFloors] = useState({ mode: "control" });
+  const cycleMcpControlFloors = useCallback(() => {
+    setMcpControlFloors((f) => ({ mode:
+      f.mode === "control" ? "floors" : f.mode === "floors" ? "sync"
+      : f.mode === "sync" ? "shells" : f.mode === "shells" ? "defects" : "control" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6466,6 +6474,7 @@ export function useAppState() {
       micClipBuild,
       hudSnapReport,
       peoplePresence,
+      mcpControlFloors,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6973,6 +6982,7 @@ export function useAppState() {
       cycleMicClipBuild,
       cycleHudSnapReport,
       cyclePeoplePresence,
+      cycleMcpControlFloors,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

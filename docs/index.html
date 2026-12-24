@@ -3884,6 +3884,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-people-presence-cycle="true" onClick="{{ c.peoplePresence.cycle }}" onKeyDown="{{ c.peoplePresence.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next people presence and follow state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1146: MCP full control and touch floors readout (mirror 848) -->
+                  <sc-if value="{{ c.mcpControlFloors }}" hint-placeholder-val="{{ false }}">
+                    <div data-mcp-control-floors="{{ c.mcpControlFloors.mode }}" role="region" aria-label="{{ c.mcpControlFloors.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.mcpControlFloors.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.mcpControlFloors.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.mcpControlFloors.note }}</div>
+                      <div data-mcp-control-floors-cycle="true" onClick="{{ c.mcpControlFloors.cycle }}" onKeyDown="{{ c.mcpControlFloors.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next MCP full control and touch floor state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8122,6 +8131,9 @@ class Component extends DCLogic {
     // D1144: people presence and follow (mirror 847).
     // Modes: presence / follow / surfaces / shells / defects.
     peoplePresence: { mode: "presence" },
+    // D1146: MCP full control and touch floors (mirror 848).
+    // Modes: control / floors / sync / shells / defects.
+    mcpControlFloors: { mode: "control" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11659,6 +11671,7 @@ class Component extends DCLogic {
         { icon: "mic", title: "Mic, clip and BuildStudio wording", right: "typed, paired, localized", body: "A mic that will not start names its failure in your language, a copied UUID keeps its translated label, and BuildStudio never asks you to confirm through English-only wording.", micClipBuild: true },
         { icon: "move", title: "HUD snap, deferred report and init failure", right: "snap seat, queued, named", body: "A dragged HUD shows where it will land before you let go, a deferred bug report waits visibly for its turn, and a failed start says what did not start.", hudSnapReport: true },
         { icon: "users", title: "People presence and follow", right: "unknown is not offline", body: "Presence reads in words beside each name, the follow chip names its next action, and policy, staged and spec work is never dressed as a shipped screen.", peoplePresence: true },
+        { icon: "shield", title: "MCP full control and touch floors", right: "named profile, 48dp / 44pt", body: "Full control names its profile and revokes on toggle-off, chips and HUD controls keep their touch floor, and bounded sync never promises fresher state than it delivers.", mcpControlFloors: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17619,6 +17632,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Words first, colour second — or presence is not readable.",
           aria: "People presence and follow states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1146 (mirror 848): MCP full control and touch floors wiring.
+      mcpControlFloors: !c.mcpControlFloors ? null : (() => {
+        const mode = (s.mcpControlFloors || {}).mode || "control";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ mcpControlFloors: { mode:
+          mode === "control" ? "floors" : mode === "floors" ? "sync"
+          : mode === "sync" ? "shells" : mode === "shells" ? "defects" : "control" } });
+        const COPY = {
+          control: ["FULL CONTROL IS A NAMED PROFILE, OFF UNTIL CHOSEN",
+            "Android merged MCP full control (PR #2433, nine tools under a FULL_CONTROL profile over relay frames) — the surface must name that profile, show plainly while it is on, use a fresh token per enable, and let toggling off revoke it at once; control is never a silent background state."],
+          floors: ["CHIPS AND HUD CONTROLS KEEP THEIR TOUCH FLOOR",
+            "Android raised chips to a 48dp floor and Apple held HUD controls at 44pt — the hit area is what counts, not the icon inside it, with clear space between neighbours so a fingertip cannot land on the wrong chip or HUD button."],
+          sync: ["BOUNDED SYNC, HONEST CADENCE",
+            "Apple s1677 syncs the scene at 4Hz and Android caps poll elapsed time (onPollElapsed) — presentation must not promise fresher state than that bounded cadence delivers, and a capped poll reads as waiting, not as a frozen or failed world."],
+          shells: ["WHO LANDED WHAT, SAID PLAINLY",
+            "Android MCP full control merged at PR #2433 with the 48dp chip floor and poll caps, Apple landed s1677 scene-sync plus the HUD floor and the s1678 banner (dfd0d972), Linux script-caution landed (f8890d57), iOS staged the mic recorder shell, macOS staged people presence, and Windows AutoBugReporter is spec T5183–T5192."],
+          defects: ["CONTROL AND FLOORS · DEFECTS NAMED",
+            "Full control on without its profile named, a token surviving toggle-off, chips or HUD controls below 48dp/44pt or crowded into neighbour taps, sync copy promising live state past its cadence, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Control you can see, targets you can hit.",
+          aria: "MCP full control and touch floor states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

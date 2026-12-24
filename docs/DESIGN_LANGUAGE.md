@@ -20853,3 +20853,62 @@ Windows spec-only — adoption
 is **unverified in-app**, and
 the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.265 MCP full control, touch floors and bounded sync (D1146)
+
+Source: mirror cycle 848 —
+Android MCP full-control PR
+#2433 merged (nine tools,
+FULL_CONTROL profile, relay
+frames) with a 48dp chip floor
+and caps onPollElapsed; Apple
+s1677 4Hz scene-sync + HUD 44pt
+floor, s1678 banner dfd0d972;
+Linux script-caution landed
+f8890d57 (record 42fc8aaa);
+iOS MicRecorderShellPolicy
+staged; macOS people presence
+staged; Windows AutoBugReporter
+spec T5183–T5192. The readout
+sits in Settings in both
+renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: fitts-law-touch-targets
+— hit area over icon size,
+44pt/48dp floors, spacing
+between neighbours; its
+thumb-reach machinery set
+aside).
+
+- **FULL CONTROL IS A NAMED PROFILE, OFF UNTIL CHOSEN** Android merged MCP full control (PR #2433, nine tools under a FULL_CONTROL profile over relay frames) — the surface must name that profile, show plainly while it is on, use a fresh token per enable, and let toggling off revoke it at once; control is never a silent background state.
+
+- **CHIPS AND HUD CONTROLS KEEP THEIR TOUCH FLOOR** Android raised chips to a 48dp floor and Apple held HUD controls at 44pt — the hit area is what counts, not the icon inside it, with clear space between neighbours so a fingertip cannot land on the wrong chip or HUD button.
+
+- **BOUNDED SYNC, HONEST CADENCE** Apple s1677 syncs the scene at 4Hz and Android caps poll elapsed time (onPollElapsed) — presentation must not promise fresher state than that bounded cadence delivers, and a capped poll reads as waiting, not as a frozen or failed world.
+
+- **WHO LANDED WHAT, SAID PLAINLY** Android MCP full control merged at PR #2433 with the 48dp chip floor and poll caps, Apple landed s1677 scene-sync plus the HUD floor and the s1678 banner (dfd0d972), Linux script-caution landed (f8890d57), iOS staged the mic recorder shell, macOS staged people presence, and Windows AutoBugReporter is spec T5183–T5192.
+
+- **CONTROL AND FLOORS · DEFECTS NAMED** Full control on without its profile named, a token surviving toggle-off, chips or HUD controls below 48dp/44pt or crowded into neighbour taps, sync copy promising live state past its cadence, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name the FULL_CONTROL
+profile while it is on with a
+fresh token per enable and
+revocation on toggle-off, keep
+chips at 48dp and HUD controls
+at 44pt with neighbour spacing,
+keep sync copy honest to the
+4Hz/capped-poll cadence, land
+the iOS mic shell and macOS
+people presence, and never
+present staged or spec work as
+shipped; re-queue drift. Status
+at D1146: Android, Apple and
+Linux landed, iOS and macOS
+staged, Windows spec-only —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

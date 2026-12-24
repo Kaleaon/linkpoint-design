@@ -3554,6 +3554,21 @@ export default function Settings() {
             "Unknown shown as offline, presence carried by colour alone, a blocked suffix on every row, a follow chip whose label hides its next action or shrinks below the touch floor, guessed macOS people keys, and policy, staged or spec work presented as a shipped screen are defects."],
         };
 
+  // D1146 (mirror 848): MCP full control and touch floors — same copy as vanilla.
+  const mcpControlFloorsMode = (state.mcpControlFloors || {}).mode || "control";
+        const MCPCONTROLFLOORS_COPY = {
+          control: ["FULL CONTROL IS A NAMED PROFILE, OFF UNTIL CHOSEN",
+            "Android merged MCP full control (PR #2433, nine tools under a FULL_CONTROL profile over relay frames) — the surface must name that profile, show plainly while it is on, use a fresh token per enable, and let toggling off revoke it at once; control is never a silent background state."],
+          floors: ["CHIPS AND HUD CONTROLS KEEP THEIR TOUCH FLOOR",
+            "Android raised chips to a 48dp floor and Apple held HUD controls at 44pt — the hit area is what counts, not the icon inside it, with clear space between neighbours so a fingertip cannot land on the wrong chip or HUD button."],
+          sync: ["BOUNDED SYNC, HONEST CADENCE",
+            "Apple s1677 syncs the scene at 4Hz and Android caps poll elapsed time (onPollElapsed) — presentation must not promise fresher state than that bounded cadence delivers, and a capped poll reads as waiting, not as a frozen or failed world."],
+          shells: ["WHO LANDED WHAT, SAID PLAINLY",
+            "Android MCP full control merged at PR #2433 with the 48dp chip floor and poll caps, Apple landed s1677 scene-sync plus the HUD floor and the s1678 banner (dfd0d972), Linux script-caution landed (f8890d57), iOS staged the mic recorder shell, macOS staged people presence, and Windows AutoBugReporter is spec T5183–T5192."],
+          defects: ["CONTROL AND FLOORS · DEFECTS NAMED",
+            "Full control on without its profile named, a token surviving toggle-off, chips or HUD controls below 48dp/44pt or crowded into neighbour taps, sync copy promising live state past its cadence, and staged or spec work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11563,6 +11578,40 @@ export default function Settings() {
               data-people-presence-cycle="true"
               aria-label="Show next people presence and follow state"
               onClick={state.cyclePeoplePresence}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              MCP FULL CONTROL AND TOUCH FLOORS
+            </div>
+          {/* D1146: MCP full control and touch floors readout, cyclable states. */}
+          <div
+            data-mcp-control-floors={mcpControlFloorsMode}
+            role="region"
+            aria-label={"MCP full control and touch floor states: " + MCPCONTROLFLOORS_COPY[mcpControlFloorsMode][0] + ". " + MCPCONTROLFLOORS_COPY[mcpControlFloorsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MCPCONTROLFLOORS_COPY[mcpControlFloorsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MCPCONTROLFLOORS_COPY[mcpControlFloorsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Control you can see, targets you can hit.
+            </div>
+            <button
+              data-mcp-control-floors-cycle="true"
+              aria-label="Show next MCP full control and touch floor state"
+              onClick={state.cycleMcpControlFloors}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
