@@ -19664,3 +19664,53 @@ staged, Windows spec — adoption
 is **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.244 AO controller (D1103)
+
+Source: mirror cycle 827 —
+Apple AO controller fb6d615c
+(per-slot cycling, transport,
+mouselook, smart-sit, HUD
+yield), Linux cache plurals
+357ff350, Android verified-already
+with the fresh-default SMART vs
+Apple legacy OFF asymmetry
+flagged, iOS doc record 887666d3,
+macOS staged cache plurals,
+Windows specced T4653–T4662.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review. Verification
+lens applied (skill:
+threejs-game-ui-designer — HUD
+states wired to game state, stable
+dimensions, touch targets, text
+fit; its Three.js scene machinery
+set aside for this readout).
+
+- **EACH SLOT CYCLES ON ITS OWN CLOCK** The AO controller (Apple fb6d615c) cycles animations per slot: each slot keeps its own timing and order, so a stand cycle never resets a sit or a walk, and pausing one slot leaves the others running as set.
+
+- **TRANSPORT AND MOUSELOOK SAY WHAT THEY HOLD** Play, pause and stop act on the slot they name, and mouselook is a named state the controller holds or releases — entering mouselook never silently stops the AO, and leaving it returns control to the slot that had it.
+
+- **THE HUD YIELDS, SMART-SIT KEEPS ITS NAME** When a worn HUD takes the screen the AO controller yields instead of fighting it for input, and smart-sit stays the named mode it was set to. One asymmetry is flagged, not hidden: a fresh Android setup defaults to SMART while a legacy Apple setup reads OFF — the readout names both until the shells agree.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Apple landed the AO controller (fb6d615c) and Linux landed the cache plurals beside it (357ff350); Android verified its AO sit handling already matched, with the fresh-default asymmetry flagged; iOS landed a doc record (887666d3); macOS staged its cache plurals; Windows specced the AO controller T4653–T4662. Staged and spec work is not called shipped.
+
+- **AO CONTROLLER · DEFECTS NAMED** One slot's cycle resetting another, transport acting on a slot it does not name, mouselook silently stopping the AO, the controller fighting a worn HUD for input, a fresh-versus-legacy sit default hidden instead of named, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells cycle AO slots
+independently, name transport
+and mouselook state, yield to a
+worn HUD, and resolve or keep
+naming the fresh-SMART vs
+legacy-OFF sit default; re-queue
+drift. Status at D1103: Apple
+and Linux landed, Android
+verified-already, iOS doc record,
+macOS staged, Windows spec —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

@@ -3238,6 +3238,21 @@ export default function Settings() {
             "An English plural rule wearing translated words, a zero count announced instead of suppressed, a plural selector keyed on some other number than the hits shown, a second spelling for a sit mode, and staged work described as shipped are defects."],
         };
 
+  // D1103 (mirror 827): AO controller — same copy as vanilla.
+  const aoControllerMode = (state.aoController || {}).mode || "cycling";
+        const AOCONTROLLER_COPY = {
+          cycling: ["EACH SLOT CYCLES ON ITS OWN CLOCK",
+            "The AO controller (Apple fb6d615c) cycles animations per slot: each slot keeps its own timing and order, so a stand cycle never resets a sit or a walk, and pausing one slot leaves the others running as set."],
+          transport: ["TRANSPORT AND MOUSELOOK SAY WHAT THEY HOLD",
+            "Play, pause and stop act on the slot they name, and mouselook is a named state the controller holds or releases — entering mouselook never silently stops the AO, and leaving it returns control to the slot that had it."],
+          yield: ["THE HUD YIELDS, SMART-SIT KEEPS ITS NAME",
+            "When a worn HUD takes the screen the AO controller yields instead of fighting it for input, and smart-sit stays the named mode it was set to. One asymmetry is flagged, not hidden: a fresh Android setup defaults to SMART while a legacy Apple setup reads OFF — the readout names both until the shells agree."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Apple landed the AO controller (fb6d615c) and Linux landed the cache plurals beside it (357ff350); Android verified its AO sit handling already matched, with the fresh-default asymmetry flagged; iOS landed a doc record (887666d3); macOS staged its cache plurals; Windows specced the AO controller T4653–T4662. Staged and spec work is not called shipped."],
+          defects: ["AO CONTROLLER · DEFECTS NAMED",
+            "One slot's cycle resetting another, transport acting on a slot it does not name, mouselook silently stopping the AO, the controller fighting a worn HUD for input, a fresh-versus-legacy sit default hidden instead of named, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11417,6 +11432,36 @@ export default function Settings() {
               data-cache-plural-cycle="true"
               aria-label="Show next cache plurals and sit form state"
               onClick={state.cycleCachePlural}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              AO CONTROLLER
+            </div>
+          {/* D1103: AO controller readout, cyclable states. */}
+          <div
+            data-ao-controller={aoControllerMode}
+            role="region"
+            aria-label={"AO controller states: " + AOCONTROLLER_COPY[aoControllerMode][0] + ". " + AOCONTROLLER_COPY[aoControllerMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AOCONTROLLER_COPY[aoControllerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AOCONTROLLER_COPY[aoControllerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Per-slot cycling; named transport; HUD yields; defaults named.
+            </div>
+            <button
+              data-ao-controller-cycle="true"
+              aria-label="Show next AO controller state"
+              onClick={state.cycleAoController}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

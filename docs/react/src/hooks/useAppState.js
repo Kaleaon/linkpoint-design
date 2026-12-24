@@ -2067,6 +2067,14 @@ export function useAppState() {
       f.mode === "plurals" ? "zero" : f.mode === "zero" ? "sit"
       : f.mode === "sit" ? "shells" : f.mode === "shells" ? "defects" : "plurals" }));
   }, []);
+  // D1103: AO controller per-slot cycling/transport/HUD yield (mirror 827).
+  // cycling / transport / yield / shells / defects.
+  const [aoController, setAoController] = useState({ mode: "cycling" });
+  const cycleAoController = useCallback(() => {
+    setAoController((f) => ({ mode:
+      f.mode === "cycling" ? "transport" : f.mode === "transport" ? "yield"
+      : f.mode === "yield" ? "shells" : f.mode === "shells" ? "defects" : "cycling" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6277,6 +6285,7 @@ export function useAppState() {
       cachePicker,
       aoCodec,
       cachePlural,
+      aoController,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6763,6 +6772,7 @@ export function useAppState() {
       cycleCachePicker,
       cycleAoCodec,
       cycleCachePlural,
+      cycleAoController,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
