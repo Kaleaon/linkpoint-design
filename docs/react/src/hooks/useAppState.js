@@ -2195,6 +2195,14 @@ export function useAppState() {
       f.mode === "decode" ? "prim" : f.mode === "prim" ? "quicktouch"
       : f.mode === "quicktouch" ? "shells" : f.mode === "shells" ? "defects" : "decode" }));
   }, []);
+  // D1136: declutter and perms (mirror 843).
+  // pane / collapsed / perms / shells / defects.
+  const [declutterPerms, setDeclutterPerms] = useState({ mode: "pane" });
+  const cycleDeclutterPerms = useCallback(() => {
+    setDeclutterPerms((f) => ({ mode:
+      f.mode === "pane" ? "collapsed" : f.mode === "collapsed" ? "perms"
+      : f.mode === "perms" ? "shells" : f.mode === "shells" ? "defects" : "pane" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6421,6 +6429,7 @@ export function useAppState() {
       barGateRelay,
       scriptCautionEep,
       cameraDecodePrim,
+      declutterPerms,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6923,6 +6932,7 @@ export function useAppState() {
       cycleBarGateRelay,
       cycleScriptCautionEep,
       cycleCameraDecodePrim,
+      cycleDeclutterPerms,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

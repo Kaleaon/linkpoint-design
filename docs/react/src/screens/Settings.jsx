@@ -3478,6 +3478,21 @@ export default function Settings() {
             "A generic or hardcoded-English decode error, retrying the same undecodable image, a preset click silently dropping the hollow nibble, missing hollow controls hidden from the builder, and staged dispatch claimed as delivered are defects."],
         };
 
+  // D1136 (mirror 843): declutter and perms — same copy as vanilla.
+  const declutterPermsMode = (state.declutterPerms || {}).mode || "pane";
+        const DECLUTTERPERMS_COPY = {
+          pane: ["THE SIDE PANE IS OPT-IN, NOT A TAX",
+            "On wide and foldable screens the 44% side pane starts collapsed and a 48dp toggle rail is the only permanent affordance, with show and hide named in eleven locales — Ctrl+K pane cycling and the persistent radar run only while the pane is actually visible."],
+          collapsed: ["MORE AND SETTINGS START TUCKED, NOT EMPTY",
+            "The More hub's System and Account section and the Settings panels start collapsed behind 48dp toggle headers, while the brand header and Appearance stay open — search, category and deep links still expand what they point at, and the state you choose is remembered."],
+          perms: ["NEXT-OWNER PERMS READ IN YOUR LANGUAGE, IN ORDER",
+            "An object-buy readout names Copy, Modify and Transfer — or No transfer — in the reader's locale across eleven languages, always in that order, so what the next owner may do is never a hardcoded-English guess or a shuffled list."],
+          shells: ["LANDED, SPEC, BLOCKED — NAMED",
+            "Android carries the declutter slices and perm labels and Linux landed the perm labels, Windows holds the perm-label spec, iOS QuickTouch dispatch landed with its blocked path still awaiting an RLVa verdict source, and the parcel HUD surfaces failed, blocked and paused states for recovery instead of hiding them."],
+          defects: ["DECLUTTER AND PERMS · DEFECTS NAMED",
+            "A side pane forced open by default, every section open until it dwarfs the screen, a pending outbox or quick tile buried inside a collapsed section, perm labels hardcoded in English or out of order, and a blocked QuickTouch claimed as delivered are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11317,6 +11332,40 @@ export default function Settings() {
               data-eep-clipboard-cycle="true"
               aria-label="Show next EEP slider and local-region clipboard label state"
               onClick={state.cycleEepClipboard}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              DECLUTTER AND PERMS
+            </div>
+          {/* D1136: declutter and perms readout, cyclable states. */}
+          <div
+            data-declutter-perms={declutterPermsMode}
+            role="region"
+            aria-label={"Declutter and perms states: " + DECLUTTERPERMS_COPY[declutterPermsMode][0] + ". " + DECLUTTERPERMS_COPY[declutterPermsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DECLUTTERPERMS_COPY[declutterPermsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DECLUTTERPERMS_COPY[declutterPermsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Tucked by default, remembered when opened, pending never buried.
+            </div>
+            <button
+              data-declutter-perms-cycle="true"
+              aria-label="Show next declutter and perms state"
+              onClick={state.cycleDeclutterPerms}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

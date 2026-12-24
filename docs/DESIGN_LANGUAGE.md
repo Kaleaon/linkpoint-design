@@ -20552,3 +20552,71 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.260 Declutter and perms (D1136)
+
+Source: mirror cycle 843 —
+Android declutter slices 4+9+12
+(e2997c0d, PR #2444) and
+object-buy next-owner perm
+labels (e3e2b16a); Linux landed
+the perm labels (59881d56),
+Windows perm-label spec
+T5053–T5062, Apple s1672
+bar-gating parcel HUD, iOS
+QuickTouch dispatch landed
+(e00c0450) with the blocked
+path awaiting an RLVa verdict
+source, macOS camera
+decode-failure staged. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: progressive-disclosure-
+defaults-and-tucking — tuck
+what supplements the primary
+task, default the first and
+required sections open,
+remember the state the user
+chose, and never bury pending
+or error work inside a
+collapsed section; its
+analytics thresholds set aside,
+the app's own slices decided).
+
+- **THE SIDE PANE IS OPT-IN, NOT A TAX** On wide and foldable screens the 44% side pane starts collapsed and a 48dp toggle rail is the only permanent affordance, with show and hide named in eleven locales — Ctrl+K pane cycling and the persistent radar run only while the pane is actually visible.
+
+- **MORE AND SETTINGS START TUCKED, NOT EMPTY** The More hub's System and Account section and the Settings panels start collapsed behind 48dp toggle headers, while the brand header and Appearance stay open — search, category and deep links still expand what they point at, and the state you choose is remembered.
+
+- **NEXT-OWNER PERMS READ IN YOUR LANGUAGE, IN ORDER** An object-buy readout names Copy, Modify and Transfer — or No transfer — in the reader's locale across eleven languages, always in that order, so what the next owner may do is never a hardcoded-English guess or a shuffled list.
+
+- **LANDED, SPEC, BLOCKED — NAMED** Android carries the declutter slices and perm labels and Linux landed the perm labels, Windows holds the perm-label spec, iOS QuickTouch dispatch landed with its blocked path still awaiting an RLVa verdict source, and the parcel HUD surfaces failed, blocked and paused states for recovery instead of hiding them.
+
+- **DECLUTTER AND PERMS · DEFECTS NAMED** A side pane forced open by default, every section open until it dwarfs the screen, a pending outbox or quick tile buried inside a collapsed section, perm labels hardcoded in English or out of order, and a blocked QuickTouch claimed as delivered are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells start the side pane
+collapsed behind its toggle
+rail, start More's System and
+Account and the Settings panels
+collapsed except brand and
+Appearance with pending work
+still visible and chosen state
+remembered, and read
+next-owner perms in-locale in
+Copy, Modify, Transfer order;
+claim QuickTouch blocked only
+once an RLVa verdict source
+exists; re-queue drift. Status
+at D1136: Android declutter and
+perm labels and Linux perm
+labels landed, Windows spec
+T5053–T5062, iOS QuickTouch
+blocked path awaiting a verdict
+source, macOS staged —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.
