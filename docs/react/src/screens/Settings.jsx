@@ -3418,6 +3418,21 @@ export default function Settings() {
             "A single generic invalid-URL message for every failure, several cascading errors for one address, a credential echoed back in the message, and a kind with no fix suggested are defects."],
         };
 
+  // D1128 (mirror 839): upload defaults — same copy as vanilla.
+  const uploadDefaultsMode = (state.uploadDefaults || {}).mode || "defaults";
+        const UPLOADDEFAULTS_COPY = {
+          defaults: ["DEFAULTS START IN YOUR LANGUAGE",
+            "An upload's suggested name and description come from four keys across eleven locales, so the form opens already worded for the reader instead of in hardcoded English."],
+          thumbnail: ["THUMBNAIL LABELS SAY WHAT THEY ARE",
+            "Thumbnail asset labels name the picture's job in the reader's language, never a filename or asset code standing in as the label."],
+          expand: ["ROOM FOR LONGER WORDS",
+            "Name, description and label rows wrap and grow with the translation — no container is sized to the English copy, and the full text stays reachable."],
+          shells: ["LANDED, STAGED, IN FLIGHT — NAMED",
+            "Android and Linux carry the localized defaults; macOS has them staged and iOS still has the work in flight, so no shell is claimed further along than it is."],
+          defects: ["UPLOAD DEFAULTS · DEFECTS NAMED",
+            "A hardcoded English default, a filename used as a thumbnail label, a row clipped to English length, and a language switch overwriting words the user already typed are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11973,6 +11988,40 @@ export default function Settings() {
               data-mcp-url-check-cycle="true"
               aria-label="Show next MCP URL check state"
               onClick={state.cycleMcpUrlCheck}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              UPLOAD DEFAULTS
+            </div>
+          {/* D1128: upload defaults readout, cyclable states. */}
+          <div
+            data-upload-defaults={uploadDefaultsMode}
+            role="region"
+            aria-label={"Upload defaults states: " + UPLOADDEFAULTS_COPY[uploadDefaultsMode][0] + ". " + UPLOADDEFAULTS_COPY[uploadDefaultsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {UPLOADDEFAULTS_COPY[uploadDefaultsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {UPLOADDEFAULTS_COPY[uploadDefaultsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Four keys, eleven locales; your edits stay yours.
+            </div>
+            <button
+              data-upload-defaults-cycle="true"
+              aria-label="Show next upload defaults state"
+              onClick={state.cycleUploadDefaults}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

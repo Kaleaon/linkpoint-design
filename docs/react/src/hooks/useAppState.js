@@ -2163,6 +2163,14 @@ export function useAppState() {
       f.mode === "typed" ? "kinds" : f.mode === "kinds" ? "context"
       : f.mode === "context" ? "fix" : f.mode === "fix" ? "defects" : "typed" }));
   }, []);
+  // D1128: upload defaults (mirror 839).
+  // defaults / thumbnail / expand / shells / defects.
+  const [uploadDefaults, setUploadDefaults] = useState({ mode: "defaults" });
+  const cycleUploadDefaults = useCallback(() => {
+    setUploadDefaults((f) => ({ mode:
+      f.mode === "defaults" ? "thumbnail" : f.mode === "thumbnail" ? "expand"
+      : f.mode === "expand" ? "shells" : f.mode === "shells" ? "defects" : "defaults" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6385,6 +6393,7 @@ export function useAppState() {
       gestureHotkeys,
       mcpRelayWords,
       mcpUrlCheck,
+      uploadDefaults,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6883,6 +6892,7 @@ export function useAppState() {
       cycleGestureHotkeys,
       cycleMcpRelayWords,
       cycleMcpUrlCheck,
+      cycleUploadDefaults,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3803,6 +3803,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-mcp-url-check-cycle="true" onClick="{{ c.mcpUrlCheck.cycle }}" onKeyDown="{{ c.mcpUrlCheck.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next MCP URL check state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1128: upload defaults readout (mirror 839) -->
+                  <sc-if value="{{ c.uploadDefaults }}" hint-placeholder-val="{{ false }}">
+                    <div data-upload-defaults="{{ c.uploadDefaults.mode }}" role="region" aria-label="{{ c.uploadDefaults.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.uploadDefaults.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uploadDefaults.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.uploadDefaults.note }}</div>
+                      <div data-upload-defaults-cycle="true" onClick="{{ c.uploadDefaults.cycle }}" onKeyDown="{{ c.uploadDefaults.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next upload defaults state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8014,6 +8023,9 @@ class Component extends DCLogic {
     // D1126: MCP URL check (mirror 838).
     // Modes: typed / kinds / context / fix / defects.
     mcpUrlCheck: { mode: "typed" },
+    // D1128: upload defaults (mirror 839).
+    // Modes: defaults / thumbnail / expand / shells / defects.
+    uploadDefaults: { mode: "defaults" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11542,6 +11554,7 @@ class Component extends DCLogic {
         { icon: "keyboard", title: "Gesture hotkeys", right: "system chords pass", body: "One chord fires one gesture; chords the system owns are never consumed, and typing in chat never triggers an animation.", gestureHotkeys: true },
         { icon: "languages", title: "MCP relay words", right: "typed, eleven locales", body: "Relay status arrives as a typed value and HUD announcements resolve in your language, with any missing locale named rather than silently English.", mcpRelayWords: true },
         { icon: "link", title: "MCP URL check", right: "14 kinds, eleven locales", body: "A bad MCP address gets a named validation kind, the failing part, and a fix to try — one message, in your language, with no credential echoed.", mcpUrlCheck: true },
+        { icon: "upload", title: "Upload defaults", right: "4 keys, eleven locales", body: "An upload's suggested name, description and thumbnail labels open in your language, with room for longer wording and your own edits left alone.", uploadDefaults: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17286,6 +17299,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Typed kind in; one fixable message out.",
           aria: "MCP URL check states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1128 (mirror 839): upload defaults wiring.
+      uploadDefaults: !c.uploadDefaults ? null : (() => {
+        const mode = (s.uploadDefaults || {}).mode || "defaults";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ uploadDefaults: { mode:
+          mode === "defaults" ? "thumbnail" : mode === "thumbnail" ? "expand"
+          : mode === "expand" ? "shells" : mode === "shells" ? "defects" : "defaults" } });
+        const COPY = {
+          defaults: ["DEFAULTS START IN YOUR LANGUAGE",
+            "An upload's suggested name and description come from four keys across eleven locales, so the form opens already worded for the reader instead of in hardcoded English."],
+          thumbnail: ["THUMBNAIL LABELS SAY WHAT THEY ARE",
+            "Thumbnail asset labels name the picture's job in the reader's language, never a filename or asset code standing in as the label."],
+          expand: ["ROOM FOR LONGER WORDS",
+            "Name, description and label rows wrap and grow with the translation — no container is sized to the English copy, and the full text stays reachable."],
+          shells: ["LANDED, STAGED, IN FLIGHT — NAMED",
+            "Android and Linux carry the localized defaults; macOS has them staged and iOS still has the work in flight, so no shell is claimed further along than it is."],
+          defects: ["UPLOAD DEFAULTS · DEFECTS NAMED",
+            "A hardcoded English default, a filename used as a thumbnail label, a row clipped to English length, and a language switch overwriting words the user already typed are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Four keys, eleven locales; your edits stay yours.",
+          aria: "Upload defaults states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -20325,3 +20325,61 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.256 Upload defaults (D1128)
+
+Source: mirror cycle 839 —
+Android localized upload
+default name/description and
+thumbnail asset labels
+(37b0f4cb, four keys across
+eleven locales); Linux landed
+the same defaults (21bcc827,
+33d2a00e), macOS staged them,
+iOS had the upload wording in
+flight, and Windows spent the
+cycle on typed core reasons
+(spec T4953–T4962, a different
+facet). The readout sits in
+Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+localization-design — never
+size a container to English
+copy, design for text
+expansion, full text stays
+reachable; its RTL machinery
+set aside, this is form
+wording).
+
+- **DEFAULTS START IN YOUR LANGUAGE** An upload's suggested name and description come from four keys across eleven locales, so the form opens already worded for the reader instead of in hardcoded English.
+
+- **THUMBNAIL LABELS SAY WHAT THEY ARE** Thumbnail asset labels name the picture's job in the reader's language, never a filename or asset code standing in as the label.
+
+- **ROOM FOR LONGER WORDS** Name, description and label rows wrap and grow with the translation — no container is sized to the English copy, and the full text stays reachable.
+
+- **LANDED, STAGED, IN FLIGHT — NAMED** Android and Linux carry the localized defaults; macOS has them staged and iOS still has the work in flight, so no shell is claimed further along than it is.
+
+- **UPLOAD DEFAULTS · DEFECTS NAMED** A hardcoded English default, a filename used as a thumbnail label, a row clipped to English length, and a language switch overwriting words the user already typed are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells open upload forms with
+the suggested name, description
+and thumbnail labels resolved
+from the four keys in the
+reader's locale, rows that grow
+with longer translations, and
+user edits never overwritten by
+a language switch; re-queue
+drift. Status at D1128:
+Android 37b0f4cb and Linux
+21bcc827/33d2a00e landed,
+macOS staged, iOS in flight,
+Windows spec T4953–T4962 covers
+typed core reasons, not this
+facet — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
