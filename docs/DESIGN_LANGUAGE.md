@@ -20109,3 +20109,57 @@ shells unverified — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.252 Minimap dual-stroke halos (D1119)
+
+Source: mirror cycle 835 —
+the Windows leg specified
+minimap dual-stroke halos
+(T4853–T4862, replica 21/0,
+UNVERIFIED-ON-WINDOWS) against
+the live Android minimap past
+that cycle's brief range; the
+cycle's other facets (iOS cache
+labels, macOS plural specifier,
+Linux Experiences policy) are
+separate intakes. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill:
+legibility-contrast-and-spacing
+— graphical objects need 3:1
+against what they sit on, and
+colour-only state loses meaning;
+its typography tracking/leading
+machinery set aside, markers are
+graphical objects over terrain,
+not text).
+
+- **TWO STROKES, ANY TERRAIN** Every minimap marker carries a dark outer stroke and a light inner stroke around its fill, so the same dot stays findable over pale sand, dark water, and busy parcel textures without recolouring it per region.
+
+- **SHAPE SAYS WHO, COLOUR JUST HELPS** Self, friend, stranger, and object markers differ by shape as well as fill, so the halo never has to carry identity alone and colour-vision differences do not erase who is who.
+
+- **HALO HOLDS AT EVERY ZOOM** The two strokes keep a constant screen width as the minimap zooms: markers grow with the map, their outlines do not thin into the terrain or swell until neighbouring dots merge.
+
+- **OVERLAP STAYS READABLE** When markers cluster, the outer stroke separates each dot from the one beneath it, and the self marker draws last so your own position is never buried under a crowd.
+
+- **MINIMAP HALOS · DEFECTS NAMED** A single-stroke marker that vanishes on same-toned terrain, identity carried by colour alone, a halo that scales away at one zoom extreme, and the self marker hidden under overlapping dots are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells draw both strokes on
+every minimap marker, keep
+identity in shape as well as
+fill, hold stroke width constant
+across zoom, and draw the self
+marker last in clusters;
+re-queue drift. Status at
+D1119: Android live past the
+c835 brief, Windows spec
+T4853–T4862 unverified on
+Windows, other shells
+unverified — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

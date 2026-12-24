@@ -3358,6 +3358,21 @@ export default function Settings() {
             "A chair-sit animation playing over a ground sit, crouch-walk collapsing to standing when its animation is missing, a blank slot key silently picking a slot, an alias resolving to a different posture than the native name, and a test-alignment or catalog re-sort described as a shipped behaviour change are defects."],
         };
 
+  // D1119 (mirror 835): minimap dual-stroke halos — same copy as vanilla.
+  const minimapHalosMode = (state.minimapHalos || {}).mode || "dual";
+        const MINIMAPHALOS_COPY = {
+          dual: ["TWO STROKES, ANY TERRAIN",
+            "Every minimap marker carries a dark outer stroke and a light inner stroke around its fill, so the same dot stays findable over pale sand, dark water, and busy parcel textures without recolouring it per region."],
+          shape: ["SHAPE SAYS WHO, COLOUR JUST HELPS",
+            "Self, friend, stranger, and object markers differ by shape as well as fill, so the halo never has to carry identity alone and colour-vision differences do not erase who is who."],
+          scale: ["HALO HOLDS AT EVERY ZOOM",
+            "The two strokes keep a constant screen width as the minimap zooms: markers grow with the map, their outlines do not thin into the terrain or swell until neighbouring dots merge."],
+          overlap: ["OVERLAP STAYS READABLE",
+            "When markers cluster, the outer stroke separates each dot from the one beneath it, and the self marker draws last so your own position is never buried under a crowd."],
+          defects: ["MINIMAP HALOS · DEFECTS NAMED",
+            "A single-stroke marker that vanishes on same-toned terrain, identity carried by colour alone, a halo that scales away at one zoom extreme, and the self marker hidden under overlapping dots are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11793,6 +11808,36 @@ export default function Settings() {
               data-ao-slot-order-cycle="true"
               aria-label="Show next AO slot order state"
               onClick={state.cycleAoSlotOrder}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              MINIMAP MARKER HALOS
+            </div>
+          {/* D1119: minimap dual-stroke halo readout, cyclable states. */}
+          <div
+            data-minimap-halos={minimapHalosMode}
+            role="region"
+            aria-label={"Minimap halo states: " + MINIMAPHALOS_COPY[minimapHalosMode][0] + ". " + MINIMAPHALOS_COPY[minimapHalosMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MINIMAPHALOS_COPY[minimapHalosMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MINIMAPHALOS_COPY[minimapHalosMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Dark outside, light inside; shape carries identity.
+            </div>
+            <button
+              data-minimap-halos-cycle="true"
+              aria-label="Show next minimap halo state"
+              onClick={state.cycleMinimapHalos}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

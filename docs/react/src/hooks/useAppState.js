@@ -2131,6 +2131,14 @@ export function useAppState() {
       f.mode === "ground" ? "crouch" : f.mode === "crouch" ? "names"
       : f.mode === "names" ? "aliases" : f.mode === "aliases" ? "defects" : "ground" }));
   }, []);
+  // D1119: minimap dual-stroke halos (mirror 835).
+  // dual / shape / scale / overlap / defects.
+  const [minimapHalos, setMinimapHalos] = useState({ mode: "dual" });
+  const cycleMinimapHalos = useCallback(() => {
+    setMinimapHalos((f) => ({ mode:
+      f.mode === "dual" ? "shape" : f.mode === "shape" ? "scale"
+      : f.mode === "scale" ? "overlap" : f.mode === "overlap" ? "defects" : "dual" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6349,6 +6357,7 @@ export function useAppState() {
       uploadWords,
       announcePlurals,
       aoSlotOrder,
+      minimapHalos,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6843,6 +6852,7 @@ export function useAppState() {
       cycleUploadWords,
       cycleAnnouncePlurals,
       cycleAoSlotOrder,
+      cycleMinimapHalos,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
