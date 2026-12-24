@@ -2203,6 +2203,14 @@ export function useAppState() {
       f.mode === "pane" ? "collapsed" : f.mode === "collapsed" ? "perms"
       : f.mode === "perms" ? "shells" : f.mode === "shells" ? "defects" : "pane" }));
   }, []);
+  // D1138: hollow prims and honest staging (mirror 844).
+  // hollow / declutter / perms / shells / defects.
+  const [hollowStaged, setHollowStaged] = useState({ mode: "hollow" });
+  const cycleHollowStaged = useCallback(() => {
+    setHollowStaged((f) => ({ mode:
+      f.mode === "hollow" ? "declutter" : f.mode === "declutter" ? "perms"
+      : f.mode === "perms" ? "shells" : f.mode === "shells" ? "defects" : "hollow" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6430,6 +6438,7 @@ export function useAppState() {
       scriptCautionEep,
       cameraDecodePrim,
       declutterPerms,
+      hollowStaged,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6933,6 +6942,7 @@ export function useAppState() {
       cycleScriptCautionEep,
       cycleCameraDecodePrim,
       cycleDeclutterPerms,
+      cycleHollowStaged,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

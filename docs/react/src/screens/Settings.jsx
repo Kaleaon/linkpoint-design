@@ -3493,6 +3493,21 @@ export default function Settings() {
             "A side pane forced open by default, every section open until it dwarfs the screen, a pending outbox or quick tile buried inside a collapsed section, perm labels hardcoded in English or out of order, and a blocked QuickTouch claimed as delivered are defects."],
         };
 
+  // D1138 (mirror 844): hollow prims and honest staging — same copy as vanilla.
+  const hollowStagedMode = (state.hollowStaged || {}).mode || "hollow";
+        const HOLLOWSTAGED_COPY = {
+          hollow: ["HOLLOW STAYS A QUESTION UNTIL IT REZZES",
+            "The hollow shape and hole-size controls are specified for Android, not shipped, and the profile-curve value stays at 2 against Apple's 3 until an in-world rez check settles which one the grid actually renders — the builder sees the gap named, never a value quietly flipped underneath a saved build."],
+          declutter: ["TUCKED ON PAPER IS NOT TUCKED ON SCREEN",
+            "The Windows declutter slices for the side pane, More and Settings exist as a written spec, so the design shows the collapsed-by-default intent while labelling it spec — nobody is told their screen already starts tucked when the shell has not landed it yet."],
+          perms: ["A LABEL YOU CANNOT READ IS NOT A LABEL TO GUESS",
+            "The iOS object-buy next-owner perm labels are staged and get discarded if the parallel slice lands them first, and the macOS perm keys that could not be read locally stay queued unread — Copy, Modify and Transfer are shown only where the words were actually verified."],
+          shells: ["ONE LANDED, THE REST NAMED AS THEY STAND",
+            "Linux landed and pushed the camera decode-failure wording in eleven locales; macOS holds the script-caution group notice staged with its eleven-locale wording still owed verbatim, iOS holds the perm labels staged, and Android hollow plus Windows declutter are spec-only."],
+          defects: ["HOLLOW AND STAGING · DEFECTS NAMED",
+            "Flipping the profile curve from 2 to 3 without the rez check, presenting a spec or a staged slice as shipped, guessing at unreadable macOS perm keys, keeping a duplicate staged copy after the parallel slice lands, and shipping the macOS script caution in English only are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11366,6 +11381,40 @@ export default function Settings() {
               data-declutter-perms-cycle="true"
               aria-label="Show next declutter and perms state"
               onClick={state.cycleDeclutterPerms}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              HOLLOW PRIMS AND HONEST STAGING
+            </div>
+          {/* D1138: hollow prims and honest staging readout, cyclable states. */}
+          <div
+            data-hollow-staged={hollowStagedMode}
+            role="region"
+            aria-label={"Hollow prims and honest staging states: " + HOLLOWSTAGED_COPY[hollowStagedMode][0] + ". " + HOLLOWSTAGED_COPY[hollowStagedMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HOLLOWSTAGED_COPY[hollowStagedMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HOLLOWSTAGED_COPY[hollowStagedMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Staged is not shipped, spec is not staged, a guess is not a label.
+            </div>
+            <button
+              data-hollow-staged-cycle="true"
+              aria-label="Show next hollow prims and honest staging state"
+              onClick={state.cycleHollowStaged}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

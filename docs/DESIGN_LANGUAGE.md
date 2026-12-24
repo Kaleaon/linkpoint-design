@@ -20620,3 +20620,64 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.261 Hollow prims and honest staging (D1138)
+
+Source: mirror cycle 844 —
+Android prim hollow shape and
+hole-size spec (head a708fd60,
+profile curve 2 vs Apple's 3
+not flipped, rez check owed),
+Windows declutter slices
+4/9/12 spec T5083–T5092, iOS
+object-buy next-owner perm
+labels staged (discard if
+s1673 lands them), macOS
+script-caution group notice
+staged with eleven-locale
+wording owed verbatim and
+object-buy keys unreadable
+locally, Linux camera
+decode-failure wording landed
+and pushed (73a04e8d). The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: honesty — say plainly
+what is wrong or unfinished
+instead of smoothing it over;
+a staged or spec slice is
+named as such, never dressed
+as shipped).
+
+- **HOLLOW STAYS A QUESTION UNTIL IT REZZES** The hollow shape and hole-size controls are specified for Android, not shipped, and the profile-curve value stays at 2 against Apple's 3 until an in-world rez check settles which one the grid actually renders — the builder sees the gap named, never a value quietly flipped underneath a saved build.
+
+- **TUCKED ON PAPER IS NOT TUCKED ON SCREEN** The Windows declutter slices for the side pane, More and Settings exist as a written spec, so the design shows the collapsed-by-default intent while labelling it spec — nobody is told their screen already starts tucked when the shell has not landed it yet.
+
+- **A LABEL YOU CANNOT READ IS NOT A LABEL TO GUESS** The iOS object-buy next-owner perm labels are staged and get discarded if the parallel slice lands them first, and the macOS perm keys that could not be read locally stay queued unread — Copy, Modify and Transfer are shown only where the words were actually verified.
+
+- **ONE LANDED, THE REST NAMED AS THEY STAND** Linux landed and pushed the camera decode-failure wording in eleven locales; macOS holds the script-caution group notice staged with its eleven-locale wording still owed verbatim, iOS holds the perm labels staged, and Android hollow plus Windows declutter are spec-only.
+
+- **HOLLOW AND STAGING · DEFECTS NAMED** Flipping the profile curve from 2 to 3 without the rez check, presenting a spec or a staged slice as shipped, guessing at unreadable macOS perm keys, keeping a duplicate staged copy after the parallel slice lands, and shipping the macOS script caution in English only are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep the profile curve
+unflipped until the rez check
+settles it, label Windows
+declutter and Android hollow
+as spec until they land,
+discard the staged iOS perm
+labels if s1673 lands first,
+read the macOS perm keys
+before showing them, and carry
+the script caution verbatim in
+eleven locales; re-queue drift.
+Status at D1138: Linux camera
+wording landed, iOS and macOS
+staged, Android and Windows
+spec-only — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
