@@ -3776,6 +3776,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-minimap-halos-cycle="true" onClick="{{ c.minimapHalos.cycle }}" onKeyDown="{{ c.minimapHalos.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next minimap halo state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1121: gesture hotkey readout (mirror 836) -->
+                  <sc-if value="{{ c.gestureHotkeys }}" hint-placeholder-val="{{ false }}">
+                    <div data-gesture-hotkeys="{{ c.gestureHotkeys.mode }}" role="region" aria-label="{{ c.gestureHotkeys.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.gestureHotkeys.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureHotkeys.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureHotkeys.note }}</div>
+                      <div data-gesture-hotkeys-cycle="true" onClick="{{ c.gestureHotkeys.cycle }}" onKeyDown="{{ c.gestureHotkeys.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next gesture hotkey state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7978,6 +7987,9 @@ class Component extends DCLogic {
     // D1119: minimap dual-stroke halos (mirror 835).
     // Modes: dual / shape / scale / overlap / defects.
     minimapHalos: { mode: "dual" },
+    // D1121: gesture hotkeys (mirror 836).
+    // Modes: bind / chords / typing / conflicts / defects.
+    gestureHotkeys: { mode: "bind" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11503,6 +11515,7 @@ class Component extends DCLogic {
         { icon: "languages", title: "Counted announcement plurals", right: "5 plurals, eleven locales", body: "Chat announcements pick the plural form your language uses for the actual count, resolved when they are spoken.", announcePlurals: true },
         { icon: "person-standing", title: "AO slot order", right: "ground sit first", body: "When postures overlap, the AO plays the more specific one — ground sit over chair sit, crouch-walk over crouch — and blank slot names never guess.", aoSlotOrder: true },
         { icon: "map-pin", title: "Minimap marker halos", right: "dual stroke", body: "Minimap dots carry a dark outer and light inner stroke so they stay findable on any terrain, with shape — not colour alone — saying who is who.", minimapHalos: true },
+        { icon: "keyboard", title: "Gesture hotkeys", right: "system chords pass", body: "One chord fires one gesture; chords the system owns are never consumed, and typing in chat never triggers an animation.", gestureHotkeys: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17175,6 +17188,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Dark outside, light inside; shape carries identity.",
           aria: "Minimap halo states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1121 (mirror 836): gesture hotkey wiring.
+      gestureHotkeys: !c.gestureHotkeys ? null : (() => {
+        const mode = (s.gestureHotkeys || {}).mode || "bind";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ gestureHotkeys: { mode:
+          mode === "bind" ? "chords" : mode === "chords" ? "typing"
+          : mode === "typing" ? "conflicts" : mode === "conflicts" ? "defects" : "bind" } });
+        const COPY = {
+          bind: ["ONE CHORD, ONE GESTURE",
+            "Each gesture hotkey binds one key chord to one gesture, shown in Settings as the chord you press and the gesture it fires, so the binding can be read back without trying it."],
+          chords: ["SYSTEM CHORDS PASS THROUGH",
+            "Chords the operating system or browser owns are never consumed by a gesture binding: the system action still happens, and no gesture fires behind it."],
+          typing: ["TYPING NEVER TRIGGERS",
+            "While a text field has focus, gesture hotkeys stay silent — letters go into the message being typed, never into an animation."],
+          conflicts: ["CONFLICTS ARE NAMED, NOT STOLEN",
+            "Binding a chord that already fires another gesture names the clash and asks which binding wins, instead of silently taking the chord over."],
+          defects: ["GESTURE HOTKEYS · DEFECTS NAMED",
+            "A system chord swallowed by a gesture, a hotkey firing while typing in chat, a binding silently stealing another gesture's chord, and a chord shown differently from the one that fires are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "System chords pass through; typing never triggers.",
+          aria: "Gesture hotkey states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

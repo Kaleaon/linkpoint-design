@@ -3373,6 +3373,21 @@ export default function Settings() {
             "A single-stroke marker that vanishes on same-toned terrain, identity carried by colour alone, a halo that scales away at one zoom extreme, and the self marker hidden under overlapping dots are defects."],
         };
 
+  // D1121 (mirror 836): gesture hotkeys — same copy as vanilla.
+  const gestureHotkeysMode = (state.gestureHotkeys || {}).mode || "bind";
+        const GESTUREHOTKEYS_COPY = {
+          bind: ["ONE CHORD, ONE GESTURE",
+            "Each gesture hotkey binds one key chord to one gesture, shown in Settings as the chord you press and the gesture it fires, so the binding can be read back without trying it."],
+          chords: ["SYSTEM CHORDS PASS THROUGH",
+            "Chords the operating system or browser owns are never consumed by a gesture binding: the system action still happens, and no gesture fires behind it."],
+          typing: ["TYPING NEVER TRIGGERS",
+            "While a text field has focus, gesture hotkeys stay silent — letters go into the message being typed, never into an animation."],
+          conflicts: ["CONFLICTS ARE NAMED, NOT STOLEN",
+            "Binding a chord that already fires another gesture names the clash and asks which binding wins, instead of silently taking the chord over."],
+          defects: ["GESTURE HOTKEYS · DEFECTS NAMED",
+            "A system chord swallowed by a gesture, a hotkey firing while typing in chat, a binding silently stealing another gesture's chord, and a chord shown differently from the one that fires are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11838,6 +11853,36 @@ export default function Settings() {
               data-minimap-halos-cycle="true"
               aria-label="Show next minimap halo state"
               onClick={state.cycleMinimapHalos}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              GESTURE HOTKEYS
+            </div>
+          {/* D1121: gesture hotkey readout, cyclable states. */}
+          <div
+            data-gesture-hotkeys={gestureHotkeysMode}
+            role="region"
+            aria-label={"Gesture hotkey states: " + GESTUREHOTKEYS_COPY[gestureHotkeysMode][0] + ". " + GESTUREHOTKEYS_COPY[gestureHotkeysMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GESTUREHOTKEYS_COPY[gestureHotkeysMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GESTUREHOTKEYS_COPY[gestureHotkeysMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              System chords pass through; typing never triggers.
+            </div>
+            <button
+              data-gesture-hotkeys-cycle="true"
+              aria-label="Show next gesture hotkey state"
+              onClick={state.cycleGestureHotkeys}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

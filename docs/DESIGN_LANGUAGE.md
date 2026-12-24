@@ -20163,3 +20163,55 @@ unverified — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.253 Gesture hotkeys (D1121)
+
+Source: mirror cycle 836 —
+Android gesture hotkeys
+(833d4c05, in the 110c
+merge-storm) with the Windows
+gesture-hotkey spec
+T4883–T4892; the cycle's other
+facets (MCP control-center
+l10n, quick-touch RLVa,
+minimap halos, openImageError
+picker) are separate intakes.
+The readout sits in Settings
+in both renderers, five
+states, cyclable for review.
+Verification lens applied
+(skill: keyboard-navigation —
+shortcuts must respect focus
+and never fight the platform's
+own keys; its focus-trap
+machinery set aside, this is
+binding semantics, not a
+modal).
+
+- **ONE CHORD, ONE GESTURE** Each gesture hotkey binds one key chord to one gesture, shown in Settings as the chord you press and the gesture it fires, so the binding can be read back without trying it.
+
+- **SYSTEM CHORDS PASS THROUGH** Chords the operating system or browser owns are never consumed by a gesture binding: the system action still happens, and no gesture fires behind it.
+
+- **TYPING NEVER TRIGGERS** While a text field has focus, gesture hotkeys stay silent — letters go into the message being typed, never into an animation.
+
+- **CONFLICTS ARE NAMED, NOT STOLEN** Binding a chord that already fires another gesture names the clash and asks which binding wins, instead of silently taking the chord over.
+
+- **GESTURE HOTKEYS · DEFECTS NAMED** A system chord swallowed by a gesture, a hotkey firing while typing in chat, a binding silently stealing another gesture's chord, and a chord shown differently from the one that fires are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells bind one chord to one
+gesture readably in Settings,
+never consume system chords,
+stay silent while a text field
+has focus, and name binding
+conflicts instead of stealing
+chords; re-queue drift. Status
+at D1121: Android landed
+833d4c05, Windows spec
+T4883–T4892 unverified on
+Windows, other shells
+unverified — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

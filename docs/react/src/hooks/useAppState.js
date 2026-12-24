@@ -2139,6 +2139,14 @@ export function useAppState() {
       f.mode === "dual" ? "shape" : f.mode === "shape" ? "scale"
       : f.mode === "scale" ? "overlap" : f.mode === "overlap" ? "defects" : "dual" }));
   }, []);
+  // D1121: gesture hotkeys (mirror 836).
+  // bind / chords / typing / conflicts / defects.
+  const [gestureHotkeys, setGestureHotkeys] = useState({ mode: "bind" });
+  const cycleGestureHotkeys = useCallback(() => {
+    setGestureHotkeys((f) => ({ mode:
+      f.mode === "bind" ? "chords" : f.mode === "chords" ? "typing"
+      : f.mode === "typing" ? "conflicts" : f.mode === "conflicts" ? "defects" : "bind" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6358,6 +6366,7 @@ export function useAppState() {
       announcePlurals,
       aoSlotOrder,
       minimapHalos,
+      gestureHotkeys,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6853,6 +6862,7 @@ export function useAppState() {
       cycleAnnouncePlurals,
       cycleAoSlotOrder,
       cycleMinimapHalos,
+      cycleGestureHotkeys,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
