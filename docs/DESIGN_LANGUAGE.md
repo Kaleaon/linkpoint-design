@@ -19827,3 +19827,55 @@ CI-only — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.247 Locale batch — Auto-Pilot, transcript, graphics, receipt (D1109)
+
+Source: mirror cycle 830 —
+Android landed thirty-nine
+i18n keys across eleven
+locales covering Auto-Pilot,
+transcript, graphics and
+receipt wording; iOS landed
+Auto-Pilot (baffc1eb); Linux
+landed transcript (a60eb610);
+macOS staged Auto-Pilot. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: localize — whole
+sentences over concatenation,
+expansion room, locale-aware
+numbers and dates, RTL
+attachment; its market-entry
+machinery set aside).
+
+- **THIRTY-NINE KEYS, ELEVEN LANGUAGES, FOUR SURFACES** Android's batch carries Auto-Pilot, transcript, graphics and receipt wording as thirty-nine keys in eleven locales — whole sentences a translator can reorder, never fragments glued around a name or a number, with room for the longer languages to grow without truncation.
+
+- **AUTO-PILOT SPEAKS YOUR LANGUAGE** Auto-Pilot's announcements and controls read in the chosen language on Android, and iOS landed the same wording (baffc1eb); macOS has it staged behind its gate. A pilot that switches to English mid-route is a defect, not a fallback.
+
+- **THE TRANSCRIPT KEEPS ITS WORDS LOCAL** Transcript headings and notices joined the batch, and Linux landed its side (a60eb610) — sender names, times and links stay attached to the line they belong to while the words around them follow the reader's language and direction.
+
+- **LANDED, STAGED, UNVERIFIED — EACH NAMED AS IT IS** Android is the origin of the thirty-nine keys; iOS landed Auto-Pilot and Linux landed transcript; macOS staged Auto-Pilot. Graphics and receipt wording adoption on the other shells is unverified, and staged work is named staged, never shipped.
+
+- **LOCALE BATCH · DEFECTS NAMED** A key missing in one locale falling back to English in silence, a sentence built by concatenation, a receipt amount or date formatted for the wrong locale, translated text truncated for lack of room, and staged wording described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells carry all thirty-nine
+keys in eleven locales as
+whole sentences, Auto-Pilot
+and transcript wording in the
+chosen language end to end,
+receipt amounts and dates in
+the reader's locale format,
+and no silent English
+fallback; re-queue drift.
+Status at D1109: Android
+origin, iOS and Linux landed
+their facets, macOS staged,
+graphics/receipt adoption
+unverified — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

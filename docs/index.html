@@ -3722,6 +3722,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ao-parity-cycle="true" onClick="{{ c.aoParity.cycle }}" onKeyDown="{{ c.aoParity.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next AO parity state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1109: locale batch readout (mirror 830) -->
+                  <sc-if value="{{ c.localeBatch }}" hint-placeholder-val="{{ false }}">
+                    <div data-locale-batch="{{ c.localeBatch.mode }}" role="region" aria-label="{{ c.localeBatch.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.localeBatch.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.localeBatch.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.localeBatch.note }}</div>
+                      <div data-locale-batch-cycle="true" onClick="{{ c.localeBatch.cycle }}" onKeyDown="{{ c.localeBatch.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next locale batch state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7906,6 +7915,9 @@ class Component extends DCLogic {
     // D1107: AO 24-slot parity + rename/move identity (mirror 829).
     // Modes: parity / rename / codec / shells / defects.
     aoParity: { mode: "parity" },
+    // D1109: locale batch 39 keys x 11 (mirror 830).
+    // Modes: batch / pilot / transcript / shells / defects.
+    localeBatch: { mode: "batch" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11425,6 +11437,7 @@ class Component extends DCLogic {
         { icon: "person-standing", title: "AO controller", right: "per-slot, HUD yields", body: "Each AO slot cycles on its own clock, and the controller yields to a worn HUD.", aoController: true },
         { icon: "person-standing", title: "AO drawer", right: "sit, yield, step", body: "Sit, yield and mouselook live in one drawer, and every slot steps and plays on tap.", aoDrawer: true },
         { icon: "person-standing", title: "AO parity + rename/move", right: "24 slots, one codec", body: "Every shell carries all twenty-four AO slots, and renaming or moving keeps the animation itself.", aoParity: true },
+        { icon: "languages", title: "Auto-Pilot + transcript words", right: "39 keys, eleven locales", body: "Auto-Pilot, transcript, graphics and receipt wording read in your language, whole sentences with room to grow.", localeBatch: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16953,6 +16966,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Twenty-four slots; rename keeps identity; one codec order.",
           aria: "AO parity states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1109 (mirror 830): locale batch wiring.
+      localeBatch: !c.localeBatch ? null : (() => {
+        const mode = (s.localeBatch || {}).mode || "batch";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ localeBatch: { mode:
+          mode === "batch" ? "pilot" : mode === "pilot" ? "transcript"
+          : mode === "transcript" ? "shells" : mode === "shells" ? "defects" : "batch" } });
+        const COPY = {
+          batch: ["THIRTY-NINE KEYS, ELEVEN LANGUAGES, FOUR SURFACES",
+            "Android's batch carries Auto-Pilot, transcript, graphics and receipt wording as thirty-nine keys in eleven locales — whole sentences a translator can reorder, never fragments glued around a name or a number, with room for the longer languages to grow without truncation."],
+          pilot: ["AUTO-PILOT SPEAKS YOUR LANGUAGE",
+            "Auto-Pilot's announcements and controls read in the chosen language on Android, and iOS landed the same wording (baffc1eb); macOS has it staged behind its gate. A pilot that switches to English mid-route is a defect, not a fallback."],
+          transcript: ["THE TRANSCRIPT KEEPS ITS WORDS LOCAL",
+            "Transcript headings and notices joined the batch, and Linux landed its side (a60eb610) — sender names, times and links stay attached to the line they belong to while the words around them follow the reader's language and direction."],
+          shells: ["LANDED, STAGED, UNVERIFIED — EACH NAMED AS IT IS",
+            "Android is the origin of the thirty-nine keys; iOS landed Auto-Pilot and Linux landed transcript; macOS staged Auto-Pilot. Graphics and receipt wording adoption on the other shells is unverified, and staged work is named staged, never shipped."],
+          defects: ["LOCALE BATCH · DEFECTS NAMED",
+            "A key missing in one locale falling back to English in silence, a sentence built by concatenation, a receipt amount or date formatted for the wrong locale, translated text truncated for lack of room, and staged wording described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "39 keys × 11 locales; whole sentences, room to grow.",
+          aria: "Locale batch states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

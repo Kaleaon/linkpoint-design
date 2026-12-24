@@ -3283,6 +3283,21 @@ export default function Settings() {
             "A slot a shell lacks dropped without naming, detect precedence overriding an explicit choice, a fallback with no name, rename or move minting a new animation, a no-op move persisted as a change, the smart-sit/mouselook codec swap, and staged or spec work described as shipped are defects."],
         };
 
+  // D1109 (mirror 830): locale batch — same copy as vanilla.
+  const localeBatchMode = (state.localeBatch || {}).mode || "batch";
+        const LOCALEBATCH_COPY = {
+          batch: ["THIRTY-NINE KEYS, ELEVEN LANGUAGES, FOUR SURFACES",
+            "Android's batch carries Auto-Pilot, transcript, graphics and receipt wording as thirty-nine keys in eleven locales — whole sentences a translator can reorder, never fragments glued around a name or a number, with room for the longer languages to grow without truncation."],
+          pilot: ["AUTO-PILOT SPEAKS YOUR LANGUAGE",
+            "Auto-Pilot's announcements and controls read in the chosen language on Android, and iOS landed the same wording (baffc1eb); macOS has it staged behind its gate. A pilot that switches to English mid-route is a defect, not a fallback."],
+          transcript: ["THE TRANSCRIPT KEEPS ITS WORDS LOCAL",
+            "Transcript headings and notices joined the batch, and Linux landed its side (a60eb610) — sender names, times and links stay attached to the line they belong to while the words around them follow the reader's language and direction."],
+          shells: ["LANDED, STAGED, UNVERIFIED — EACH NAMED AS IT IS",
+            "Android is the origin of the thirty-nine keys; iOS landed Auto-Pilot and Linux landed transcript; macOS staged Auto-Pilot. Graphics and receipt wording adoption on the other shells is unverified, and staged work is named staged, never shipped."],
+          defects: ["LOCALE BATCH · DEFECTS NAMED",
+            "A key missing in one locale falling back to English in silence, a sentence built by concatenation, a receipt amount or date formatted for the wrong locale, translated text truncated for lack of room, and staged wording described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11552,6 +11567,36 @@ export default function Settings() {
               data-ao-parity-cycle="true"
               aria-label="Show next AO parity state"
               onClick={state.cycleAoParity}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              AUTO-PILOT + TRANSCRIPT WORDS
+            </div>
+          {/* D1109: locale batch readout, cyclable states. */}
+          <div
+            data-locale-batch={localeBatchMode}
+            role="region"
+            aria-label={"Locale batch states: " + LOCALEBATCH_COPY[localeBatchMode][0] + ". " + LOCALEBATCH_COPY[localeBatchMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LOCALEBATCH_COPY[localeBatchMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LOCALEBATCH_COPY[localeBatchMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              39 keys × 11 locales; whole sentences, room to grow.
+            </div>
+            <button
+              data-locale-batch-cycle="true"
+              aria-label="Show next locale batch state"
+              onClick={state.cycleLocaleBatch}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

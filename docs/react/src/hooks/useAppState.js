@@ -2091,6 +2091,14 @@ export function useAppState() {
       f.mode === "parity" ? "rename" : f.mode === "rename" ? "codec"
       : f.mode === "codec" ? "shells" : f.mode === "shells" ? "defects" : "parity" }));
   }, []);
+  // D1109: locale batch 39 keys x 11 (mirror 830).
+  // batch / pilot / transcript / shells / defects.
+  const [localeBatch, setLocaleBatch] = useState({ mode: "batch" });
+  const cycleLocaleBatch = useCallback(() => {
+    setLocaleBatch((f) => ({ mode:
+      f.mode === "batch" ? "pilot" : f.mode === "pilot" ? "transcript"
+      : f.mode === "transcript" ? "shells" : f.mode === "shells" ? "defects" : "batch" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6304,6 +6312,7 @@ export function useAppState() {
       aoController,
       aoDrawer,
       aoParity,
+      localeBatch,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6793,6 +6802,7 @@ export function useAppState() {
       cycleAoController,
       cycleAoDrawer,
       cycleAoParity,
+      cycleLocaleBatch,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
