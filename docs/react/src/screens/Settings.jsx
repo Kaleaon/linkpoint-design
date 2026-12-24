@@ -3448,6 +3448,21 @@ export default function Settings() {
             "A bar shown for an idle or merely configured stream, an error or meter hidden by the gate, a relay redirect followed to a swapped host, and staged work claimed as shipped are defects."],
         };
 
+  // D1132 (mirror 841): script caution and EEP — same copy as vanilla.
+  const scriptCautionEepMode = (state.scriptCautionEep || {}).mode || "caution";
+        const SCRIPTCAUTIONEEP_COPY = {
+          caution: ["SCRIPT CAUTION SPEAKS YOUR LANGUAGE",
+            "The caution before a script runs resolves in the reader's locale across eleven languages, names what the script may do, and keeps the safe choice reachable — proceeding is never the preselected Enter target."],
+          eep: ["EEP CHIPS CARRY A REAL NAME",
+            "Environment preset chips show a meaningful default name instead of a blank or internal code, so the active sky is identifiable before it is applied."],
+          distance: ["UNKNOWN DISTANCE IS NEVER 0 M",
+            "When an RLVa distance cannot be measured it reads as unknown in words — never coerced to 0 m, which would claim the thing is already at your feet."],
+          shells: ["LANDED, STAGED — NAMED",
+            "Android carries the script-caution wording and EEP chips, iOS landed QuickTouch, Linux has bar-gating staged, macOS has typed core reasons staged, and Windows holds the script-caution spec, so no shell is claimed further along than it is."],
+          defects: ["SCRIPT CAUTION AND EEP · DEFECTS NAMED",
+            "A caution left in hardcoded English, Proceed preselected for Enter, an EEP chip with a blank or code-only name, an unknown distance shown as 0 m, and staged work claimed as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12071,6 +12086,40 @@ export default function Settings() {
               data-bar-gate-relay-cycle="true"
               aria-label="Show next bar gating and relay state"
               onClick={state.cycleBarGateRelay}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SCRIPT CAUTION AND EEP
+            </div>
+          {/* D1132: script caution and EEP readout, cyclable states. */}
+          <div
+            data-script-caution-eep={scriptCautionEepMode}
+            role="region"
+            aria-label={"Script caution and EEP states: " + SCRIPTCAUTIONEEP_COPY[scriptCautionEepMode][0] + ". " + SCRIPTCAUTIONEEP_COPY[scriptCautionEepMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SCRIPTCAUTIONEEP_COPY[scriptCautionEepMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SCRIPTCAUTIONEEP_COPY[scriptCautionEepMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Caution earns its friction; a name you can read, a distance you can trust.
+            </div>
+            <button
+              data-script-caution-eep-cycle="true"
+              aria-label="Show next script caution and EEP state"
+              onClick={state.cycleScriptCautionEep}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

@@ -2179,6 +2179,14 @@ export function useAppState() {
       f.mode === "bars" ? "stay" : f.mode === "stay" ? "redirect"
       : f.mode === "redirect" ? "shells" : f.mode === "shells" ? "defects" : "bars" }));
   }, []);
+  // D1132: script caution and EEP (mirror 841).
+  // caution / eep / distance / shells / defects.
+  const [scriptCautionEep, setScriptCautionEep] = useState({ mode: "caution" });
+  const cycleScriptCautionEep = useCallback(() => {
+    setScriptCautionEep((f) => ({ mode:
+      f.mode === "caution" ? "eep" : f.mode === "eep" ? "distance"
+      : f.mode === "distance" ? "shells" : f.mode === "shells" ? "defects" : "caution" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6403,6 +6411,7 @@ export function useAppState() {
       mcpUrlCheck,
       uploadDefaults,
       barGateRelay,
+      scriptCautionEep,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6903,6 +6912,7 @@ export function useAppState() {
       cycleMcpUrlCheck,
       cycleUploadDefaults,
       cycleBarGateRelay,
+      cycleScriptCautionEep,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

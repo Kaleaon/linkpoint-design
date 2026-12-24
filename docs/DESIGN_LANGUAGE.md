@@ -20438,3 +20438,58 @@ not this facet — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.258 Script caution and EEP (D1132)
+
+Source: mirror cycle 841 —
+Android script-caution i18n
+(190ba614) and EEP chips /
+default-name (e38cb9ee);
+Apple s1669/s1670, iOS
+QuickTouch landed (d002ea1f),
+Linux bar-gating staged
+(a45ee3eb), macOS typed core
+reasons staged, Windows
+script-caution spec
+T5003–T5012. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+forgiveness-confirmation-and-
+prevention — caution friction
+matched to stakes, the safe
+choice never buried, no
+autopilot dismissal; its
+type-to-confirm machinery set
+aside, a script caution is a
+light confirmation).
+
+- **SCRIPT CAUTION SPEAKS YOUR LANGUAGE** The caution before a script runs resolves in the reader's locale across eleven languages, names what the script may do, and keeps the safe choice reachable — proceeding is never the preselected Enter target.
+
+- **EEP CHIPS CARRY A REAL NAME** Environment preset chips show a meaningful default name instead of a blank or internal code, so the active sky is identifiable before it is applied.
+
+- **UNKNOWN DISTANCE IS NEVER 0 M** When an RLVa distance cannot be measured it reads as unknown in words — never coerced to 0 m, which would claim the thing is already at your feet.
+
+- **LANDED, STAGED — NAMED** Android carries the script-caution wording and EEP chips, iOS landed QuickTouch, Linux has bar-gating staged, macOS has typed core reasons staged, and Windows holds the script-caution spec, so no shell is claimed further along than it is.
+
+- **SCRIPT CAUTION AND EEP · DEFECTS NAMED** A caution left in hardcoded English, Proceed preselected for Enter, an EEP chip with a blank or code-only name, an unknown distance shown as 0 m, and staged work claimed as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells resolve the script
+caution in the reader's locale
+with Proceed never preselected,
+show EEP chips under a real
+default name, and read an
+unknown RLVa distance as
+unknown, never 0 m; re-queue
+drift. Status at D1132:
+Android 190ba614/e38cb9ee and
+iOS QuickTouch d002ea1f landed,
+Linux and macOS staged,
+Windows spec T5003–T5012 —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.
