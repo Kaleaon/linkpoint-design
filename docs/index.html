@@ -3686,6 +3686,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ao-codec-cycle="true" onClick="{{ c.aoCodec.cycle }}" onKeyDown="{{ c.aoCodec.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next AO slots and codec state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1101: cache plurals + canonical sit form readout (mirror 826) -->
+                  <sc-if value="{{ c.cachePlural }}" hint-placeholder-val="{{ false }}">
+                    <div data-cache-plural="{{ c.cachePlural.mode }}" role="region" aria-label="{{ c.cachePlural.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.cachePlural.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cachePlural.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cachePlural.note }}</div>
+                      <div data-cache-plural-cycle="true" onClick="{{ c.cachePlural.cycle }}" onKeyDown="{{ c.cachePlural.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next cache plurals and sit form state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7858,6 +7867,9 @@ class Component extends DCLogic {
     // D1099: AO per-slot config + sit-mode + codec (mirror 825).
     // Modes: slots / sit / codec / shells / defects.
     aoCodec: { mode: "slots" },
+    // D1101: cache-count CLDR plurals + canonical sit form (mirror 826).
+    // Modes: plurals / zero / sit / shells / defects.
+    cachePlural: { mode: "plurals" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11373,6 +11385,7 @@ class Component extends DCLogic {
         { icon: "chevron-down", title: "Expandable state labels", right: "2 keys, eleven locales", body: "Open or shut is spoken in your language — the chevron only points.", expandState: true },
         { icon: "database", title: "Cache labels + picker fairness", right: "10 labels, eleven locales", body: "Cache buckets speak your language, and a busy picker never starves the rest.", cachePicker: true },
         { icon: "person-standing", title: "AO slots + sit-mode codec", right: "per-slot, canonical", body: "Each AO slot keeps its own settings, and what saves is what loads back.", aoCodec: true },
+        { icon: "languages", title: "Cache plurals + canonical sit form", right: "3 keys, eleven locales", body: "Cache counts pluralise the way your language counts, and only SMART is written down.", cachePlural: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16805,6 +16818,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One slot edited, neighbours untouched; sit mode explicit; the codec round-trips.",
           aria: "AO slots and codec states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1101 (mirror 826): cache plurals + canonical sit form wiring.
+      cachePlural: !c.cachePlural ? null : (() => {
+        const mode = (s.cachePlural || {}).mode || "plurals";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ cachePlural: { mode:
+          mode === "plurals" ? "zero" : mode === "zero" ? "sit"
+          : mode === "sit" ? "shells" : mode === "shells" ? "defects" : "plurals" } });
+        const COPY = {
+          plurals: ["CACHE COUNTS FOLLOW YOUR LANGUAGE'S PLURALS",
+            "Three cache-count keys run across eleven locales (Android 60d6af71): the CLDR plural category for the number picks the wording — one, few, many or other as that language actually counts — never an English one-versus-the-rest rule with translated words poured into it, and the readout flexes instead of truncating when a locale's form runs long."],
+          zero: ["ZERO STAYS QUIET, THE HITS PICK THE FORM",
+            "An empty bucket says nothing at all: zero counts are suppressed rather than announced as a line of zeroes, and the plural selector is keyed on the hits count itself, so the grammar always follows the number the reader is looking at."],
+          sit: ["ONLY SMART IS WRITTEN DOWN",
+            "The canonical AO sit-mode form (Apple 02d10712, Linux e57d7975 and b9565206) names SMART explicitly and lets the other modes decode from the one canonical spelling: there is no second way to write the same mode, so two shells can never disagree about what a saved setup means."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android landed the cache-count plurals (60d6af71); Apple landed the canonical sit-mode decode (02d10712) and Linux landed its mirror (e57d7975, b9565206); iOS staged the cache plurals; macOS staged the dropdown automation ID; Windows specced T4633–T4642. Staged and spec work is not called shipped."],
+          defects: ["CACHE PLURALS + SIT FORM · DEFECTS NAMED",
+            "An English plural rule wearing translated words, a zero count announced instead of suppressed, a plural selector keyed on some other number than the hits shown, a second spelling for a sit mode, and staged work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Plurals by CLDR category; zero suppressed; only SMART spelled out.",
+          aria: "Cache plurals and sit form states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

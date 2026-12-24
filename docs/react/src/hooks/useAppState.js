@@ -2059,6 +2059,14 @@ export function useAppState() {
       f.mode === "slots" ? "sit" : f.mode === "sit" ? "codec"
       : f.mode === "codec" ? "shells" : f.mode === "shells" ? "defects" : "slots" }));
   }, []);
+  // D1101: cache-count CLDR plurals + canonical sit form (mirror 826).
+  // plurals / zero / sit / shells / defects.
+  const [cachePlural, setCachePlural] = useState({ mode: "plurals" });
+  const cycleCachePlural = useCallback(() => {
+    setCachePlural((f) => ({ mode:
+      f.mode === "plurals" ? "zero" : f.mode === "zero" ? "sit"
+      : f.mode === "sit" ? "shells" : f.mode === "shells" ? "defects" : "plurals" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6268,6 +6276,7 @@ export function useAppState() {
       expandState,
       cachePicker,
       aoCodec,
+      cachePlural,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6753,6 +6762,7 @@ export function useAppState() {
       cycleExpandState,
       cycleCachePicker,
       cycleAoCodec,
+      cycleCachePlural,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3223,6 +3223,21 @@ export default function Settings() {
             "Editing one slot and changing another, a sit mode that flips on save or load, a codec that drops or defaults a slot without saying so, a dropdown with no stable automation ID for assistive tooling to find, and staged work described as shipped are defects."],
         };
 
+  // D1101 (mirror 826): cache plurals + canonical sit form — same copy as vanilla.
+  const cachePluralMode = (state.cachePlural || {}).mode || "plurals";
+        const CACHEPLURAL_COPY = {
+          plurals: ["CACHE COUNTS FOLLOW YOUR LANGUAGE'S PLURALS",
+            "Three cache-count keys run across eleven locales (Android 60d6af71): the CLDR plural category for the number picks the wording — one, few, many or other as that language actually counts — never an English one-versus-the-rest rule with translated words poured into it, and the readout flexes instead of truncating when a locale's form runs long."],
+          zero: ["ZERO STAYS QUIET, THE HITS PICK THE FORM",
+            "An empty bucket says nothing at all: zero counts are suppressed rather than announced as a line of zeroes, and the plural selector is keyed on the hits count itself, so the grammar always follows the number the reader is looking at."],
+          sit: ["ONLY SMART IS WRITTEN DOWN",
+            "The canonical AO sit-mode form (Apple 02d10712, Linux e57d7975 and b9565206) names SMART explicitly and lets the other modes decode from the one canonical spelling: there is no second way to write the same mode, so two shells can never disagree about what a saved setup means."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android landed the cache-count plurals (60d6af71); Apple landed the canonical sit-mode decode (02d10712) and Linux landed its mirror (e57d7975, b9565206); iOS staged the cache plurals; macOS staged the dropdown automation ID; Windows specced T4633–T4642. Staged and spec work is not called shipped."],
+          defects: ["CACHE PLURALS + SIT FORM · DEFECTS NAMED",
+            "An English plural rule wearing translated words, a zero count announced instead of suppressed, a plural selector keyed on some other number than the hits shown, a second spelling for a sit mode, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11368,6 +11383,40 @@ export default function Settings() {
               data-ao-codec-cycle="true"
               aria-label="Show next AO slots and codec state"
               onClick={state.cycleAoCodec}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CACHE PLURALS + CANONICAL SIT FORM
+            </div>
+          {/* D1101: cache plurals + canonical sit form readout, cyclable states. */}
+          <div
+            data-cache-plural={cachePluralMode}
+            role="region"
+            aria-label={"Cache plurals and sit form states: " + CACHEPLURAL_COPY[cachePluralMode][0] + ". " + CACHEPLURAL_COPY[cachePluralMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CACHEPLURAL_COPY[cachePluralMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CACHEPLURAL_COPY[cachePluralMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Plurals by CLDR category; zero suppressed; only SMART spelled out.
+            </div>
+            <button
+              data-cache-plural-cycle="true"
+              aria-label="Show next cache plurals and sit form state"
+              onClick={state.cycleCachePlural}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

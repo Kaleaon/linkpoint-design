@@ -19614,3 +19614,53 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.243 Cache plurals + canonical sit form (D1101)
+
+Source: mirror cycle 826 —
+Android cache-count CLDR plurals
+60d6af71 (three keys, eleven
+locales, zero-suppressed,
+hits-keyed selector), Apple AO
+sit-mode canonical decode
+02d10712 mirrored on Linux
+(e57d7975, b9565206), iOS staged
+cache plurals, macOS staged
+dropdown automation ID, Windows
+specced T4633–T4642. The readout
+sits in Settings in both
+renderers, five states, cyclable
+for review. Verification lens
+applied (skill:
+localization-design — never size
+to English copy, flexible
+containers, locale-aware number
+forms; its RTL and cultural
+sections set aside for this
+count readout).
+
+- **CACHE COUNTS FOLLOW YOUR LANGUAGE'S PLURALS** Three cache-count keys run across eleven locales (Android 60d6af71): the CLDR plural category for the number picks the wording — one, few, many or other as that language actually counts — never an English one-versus-the-rest rule with translated words poured into it, and the readout flexes instead of truncating when a locale's form runs long.
+
+- **ZERO STAYS QUIET, THE HITS PICK THE FORM** An empty bucket says nothing at all: zero counts are suppressed rather than announced as a line of zeroes, and the plural selector is keyed on the hits count itself, so the grammar always follows the number the reader is looking at.
+
+- **ONLY SMART IS WRITTEN DOWN** The canonical AO sit-mode form (Apple 02d10712, Linux e57d7975 and b9565206) names SMART explicitly and lets the other modes decode from the one canonical spelling: there is no second way to write the same mode, so two shells can never disagree about what a saved setup means.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android landed the cache-count plurals (60d6af71); Apple landed the canonical sit-mode decode (02d10712) and Linux landed its mirror (e57d7975, b9565206); iOS staged the cache plurals; macOS staged the dropdown automation ID; Windows specced T4633–T4642. Staged and spec work is not called shipped.
+
+- **CACHE PLURALS + SIT FORM · DEFECTS NAMED** An English plural rule wearing translated words, a zero count announced instead of suppressed, a plural selector keyed on some other number than the hits shown, a second spelling for a sit mode, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells pluralise cache counts by
+CLDR category in eleven locales
+with zero suppressed and the
+selector keyed on hits, and
+decode sit mode from the one
+canonical form with only SMART
+explicit; re-queue drift. Status
+at D1101: Android, Apple and
+Linux landed, iOS and macOS
+staged, Windows spec — adoption
+is **unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
