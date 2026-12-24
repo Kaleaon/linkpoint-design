@@ -20493,3 +20493,62 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.259 Camera decode and prim shape (D1134)
+
+Source: mirror cycle 842 —
+Android camera decode-failure
+i18n (upload_camera_decode_failed
+across eleven locales,
+022c3a0e..cd66523e) and the
+414539d4 prim-shape contract
+extract; Linux landed staged
+bar-gating (c8a25461) and MCP
+relay status (ceda3423 +
+bccdfdac), iOS and macOS staged
+QuickTouch dispatch, Windows
+camera decode spec T5033–T5042.
+The readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: error-recovery — a
+non-retriable failure is named
+and routed to a different input,
+never retried unchanged;
+partial progress is reported
+transparently, staged work is
+not claimed as delivered; its
+multi-model machinery set aside,
+this is an upload surface).
+
+- **A CAMERA IMAGE THAT WILL NOT DECODE SAYS SO** When a camera image cannot be decoded, the failure is named in the reader's locale across eleven languages and the next step is a retake or a different image — the same undecodable bytes are never retried as if time would fix them.
+
+- **PRIM SHAPE GAPS ARE NAMED, NOT SMOOTHED OVER** PRISM and RING profile curves still differ between shells (2 against Apple's 3, to verify against Firestorm), a preset click can lose the hollow nibble, and hollow/hole controls are missing — each gap is shown where it bites instead of silently approximating the shape.
+
+- **STAGED FEEDBACK IS NOT DELIVERED FEEDBACK** QuickTouch dispatch is staged on iOS and macOS: a policy that decides the feedback but has no dispatch site wired must not claim the wearer felt anything until the wiring lands.
+
+- **LANDED, STAGED, SPEC — NAMED** Android carries the camera decode wording, Linux landed bar-gating and MCP relay status, iOS and macOS hold QuickTouch staged, and Windows holds the camera decode spec, so no shell is claimed further along than it is.
+
+- **CAMERA DECODE AND PRIM SHAPE · DEFECTS NAMED** A generic or hardcoded-English decode error, retrying the same undecodable image, a preset click silently dropping the hollow nibble, missing hollow controls hidden from the builder, and staged dispatch claimed as delivered are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells name a camera decode
+failure in the reader's locale
+with a retake-or-different-image
+next step, show the prim shape
+gaps (profile curve, hollow
+nibble, missing hollow controls)
+where they bite, and claim
+QuickTouch feedback only once
+dispatch is wired; re-queue
+drift. Status at D1134: Android
+camera wording and Linux
+bar-gating/relay status landed,
+iOS and macOS QuickTouch staged,
+Windows spec T5033–T5042 —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

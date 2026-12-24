@@ -3830,6 +3830,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-script-caution-eep-cycle="true" onClick="{{ c.scriptCautionEep.cycle }}" onKeyDown="{{ c.scriptCautionEep.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next script caution and EEP state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1134: camera decode and prim shape readout (mirror 842) -->
+                  <sc-if value="{{ c.cameraDecodePrim }}" hint-placeholder-val="{{ false }}">
+                    <div data-camera-decode-prim="{{ c.cameraDecodePrim.mode }}" role="region" aria-label="{{ c.cameraDecodePrim.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.cameraDecodePrim.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cameraDecodePrim.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.cameraDecodePrim.note }}</div>
+                      <div data-camera-decode-prim-cycle="true" onClick="{{ c.cameraDecodePrim.cycle }}" onKeyDown="{{ c.cameraDecodePrim.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next camera decode and prim shape state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8050,6 +8059,9 @@ class Component extends DCLogic {
     // D1132: script caution and EEP (mirror 841).
     // Modes: caution / eep / distance / shells / defects.
     scriptCautionEep: { mode: "caution" },
+    // D1134: camera decode and prim shape (mirror 842).
+    // Modes: decode / prim / quicktouch / shells / defects.
+    cameraDecodePrim: { mode: "decode" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11581,6 +11593,7 @@ class Component extends DCLogic {
         { icon: "upload", title: "Upload defaults", right: "4 keys, eleven locales", body: "An upload's suggested name, description and thumbnail labels open in your language, with room for longer wording and your own edits left alone.", uploadDefaults: true },
         { icon: "activity", title: "Bars and relay host", right: "actual state only", body: "Music and voice bars follow real playing/active state, errors and meters stay visible, and a relay redirect to another host is refused whole.", barGateRelay: true },
         { icon: "shield", title: "Script caution and EEP", right: "eleven locales, named chips", body: "The script caution speaks your language with the safe choice reachable, EEP chips carry a real default name, and an unknown distance never reads as 0 m.", scriptCautionEep: true },
+        { icon: "camera", title: "Camera decode and prim shape", right: "eleven locales, gaps named", body: "A camera image that will not decode says so in your language, prim shape gaps are shown where they bite, and staged feedback is never claimed as delivered.", cameraDecodePrim: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17397,6 +17410,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Caution earns its friction; a name you can read, a distance you can trust.",
           aria: "Script caution and EEP states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1134 (mirror 842): camera decode and prim shape wiring.
+      cameraDecodePrim: !c.cameraDecodePrim ? null : (() => {
+        const mode = (s.cameraDecodePrim || {}).mode || "decode";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ cameraDecodePrim: { mode:
+          mode === "decode" ? "prim" : mode === "prim" ? "quicktouch"
+          : mode === "quicktouch" ? "shells" : mode === "shells" ? "defects" : "decode" } });
+        const COPY = {
+          decode: ["A CAMERA IMAGE THAT WILL NOT DECODE SAYS SO",
+            "When a camera image cannot be decoded, the failure is named in the reader's locale across eleven languages and the next step is a retake or a different image — the same undecodable bytes are never retried as if time would fix them."],
+          prim: ["PRIM SHAPE GAPS ARE NAMED, NOT SMOOTHED OVER",
+            "PRISM and RING profile curves still differ between shells (2 against Apple's 3, to verify against Firestorm), a preset click can lose the hollow nibble, and hollow/hole controls are missing — each gap is shown where it bites instead of silently approximating the shape."],
+          quicktouch: ["STAGED FEEDBACK IS NOT DELIVERED FEEDBACK",
+            "QuickTouch dispatch is staged on iOS and macOS: a policy that decides the feedback but has no dispatch site wired must not claim the wearer felt anything until the wiring lands."],
+          shells: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the camera decode wording, Linux landed bar-gating and MCP relay status, iOS and macOS hold QuickTouch staged, and Windows holds the camera decode spec, so no shell is claimed further along than it is."],
+          defects: ["CAMERA DECODE AND PRIM SHAPE · DEFECTS NAMED",
+            "A generic or hardcoded-English decode error, retrying the same undecodable image, a preset click silently dropping the hollow nibble, missing hollow controls hidden from the builder, and staged dispatch claimed as delivered are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "A bad image, named plainly; a shape gap shown, not smoothed.",
+          aria: "Camera decode and prim shape states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

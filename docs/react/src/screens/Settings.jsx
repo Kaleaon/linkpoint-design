@@ -3463,6 +3463,21 @@ export default function Settings() {
             "A caution left in hardcoded English, Proceed preselected for Enter, an EEP chip with a blank or code-only name, an unknown distance shown as 0 m, and staged work claimed as shipped are defects."],
         };
 
+  // D1134 (mirror 842): camera decode and prim shape — same copy as vanilla.
+  const cameraDecodePrimMode = (state.cameraDecodePrim || {}).mode || "decode";
+        const CAMERADECODEPRIM_COPY = {
+          decode: ["A CAMERA IMAGE THAT WILL NOT DECODE SAYS SO",
+            "When a camera image cannot be decoded, the failure is named in the reader's locale across eleven languages and the next step is a retake or a different image — the same undecodable bytes are never retried as if time would fix them."],
+          prim: ["PRIM SHAPE GAPS ARE NAMED, NOT SMOOTHED OVER",
+            "PRISM and RING profile curves still differ between shells (2 against Apple's 3, to verify against Firestorm), a preset click can lose the hollow nibble, and hollow/hole controls are missing — each gap is shown where it bites instead of silently approximating the shape."],
+          quicktouch: ["STAGED FEEDBACK IS NOT DELIVERED FEEDBACK",
+            "QuickTouch dispatch is staged on iOS and macOS: a policy that decides the feedback but has no dispatch site wired must not claim the wearer felt anything until the wiring lands."],
+          shells: ["LANDED, STAGED, SPEC — NAMED",
+            "Android carries the camera decode wording, Linux landed bar-gating and MCP relay status, iOS and macOS hold QuickTouch staged, and Windows holds the camera decode spec, so no shell is claimed further along than it is."],
+          defects: ["CAMERA DECODE AND PRIM SHAPE · DEFECTS NAMED",
+            "A generic or hardcoded-English decode error, retrying the same undecodable image, a preset click silently dropping the hollow nibble, missing hollow controls hidden from the builder, and staged dispatch claimed as delivered are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12120,6 +12135,40 @@ export default function Settings() {
               data-script-caution-eep-cycle="true"
               aria-label="Show next script caution and EEP state"
               onClick={state.cycleScriptCautionEep}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CAMERA DECODE AND PRIM SHAPE
+            </div>
+          {/* D1134: camera decode and prim shape readout, cyclable states. */}
+          <div
+            data-camera-decode-prim={cameraDecodePrimMode}
+            role="region"
+            aria-label={"Camera decode and prim shape states: " + CAMERADECODEPRIM_COPY[cameraDecodePrimMode][0] + ". " + CAMERADECODEPRIM_COPY[cameraDecodePrimMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CAMERADECODEPRIM_COPY[cameraDecodePrimMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CAMERADECODEPRIM_COPY[cameraDecodePrimMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              A bad image, named plainly; a shape gap shown, not smoothed.
+            </div>
+            <button
+              data-camera-decode-prim-cycle="true"
+              aria-label="Show next camera decode and prim shape state"
+              onClick={state.cycleCameraDecodePrim}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

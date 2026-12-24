@@ -2187,6 +2187,14 @@ export function useAppState() {
       f.mode === "caution" ? "eep" : f.mode === "eep" ? "distance"
       : f.mode === "distance" ? "shells" : f.mode === "shells" ? "defects" : "caution" }));
   }, []);
+  // D1134: camera decode and prim shape (mirror 842).
+  // decode / prim / quicktouch / shells / defects.
+  const [cameraDecodePrim, setCameraDecodePrim] = useState({ mode: "decode" });
+  const cycleCameraDecodePrim = useCallback(() => {
+    setCameraDecodePrim((f) => ({ mode:
+      f.mode === "decode" ? "prim" : f.mode === "prim" ? "quicktouch"
+      : f.mode === "quicktouch" ? "shells" : f.mode === "shells" ? "defects" : "decode" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6412,6 +6420,7 @@ export function useAppState() {
       uploadDefaults,
       barGateRelay,
       scriptCautionEep,
+      cameraDecodePrim,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6913,6 +6922,7 @@ export function useAppState() {
       cycleUploadDefaults,
       cycleBarGateRelay,
       cycleScriptCautionEep,
+      cycleCameraDecodePrim,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
