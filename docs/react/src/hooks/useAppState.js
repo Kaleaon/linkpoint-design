@@ -2083,6 +2083,14 @@ export function useAppState() {
       f.mode === "drawer" ? "slots" : f.mode === "slots" ? "limits"
       : f.mode === "limits" ? "shells" : f.mode === "shells" ? "defects" : "drawer" }));
   }, []);
+  // D1107: AO 24-slot parity + rename/move identity (mirror 829).
+  // parity / rename / codec / shells / defects.
+  const [aoParity, setAoParity] = useState({ mode: "parity" });
+  const cycleAoParity = useCallback(() => {
+    setAoParity((f) => ({ mode:
+      f.mode === "parity" ? "rename" : f.mode === "rename" ? "codec"
+      : f.mode === "codec" ? "shells" : f.mode === "shells" ? "defects" : "parity" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6295,6 +6303,7 @@ export function useAppState() {
       cachePlural,
       aoController,
       aoDrawer,
+      aoParity,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6783,6 +6792,7 @@ export function useAppState() {
       cycleCachePlural,
       cycleAoController,
       cycleAoDrawer,
+      cycleAoParity,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

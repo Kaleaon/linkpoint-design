@@ -19768,3 +19768,62 @@ staged, Windows spec — adoption
 is **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.246 AO parity + rename/move (D1107)
+
+Source: mirror cycle 829 —
+Apple's newest landing CI-only
+(s1656, no user-facing
+contract); iOS landed the
+eleven missing AO slots for
+24-slot parity (4cf8dfd3,
+detect precedence, fallback,
+ZHAO 48 tokens); Linux landed
+AO rename/move (d11b74f4 +
+record 24fce80c); Android
+verified already matching
+rename/move; macOS staged
+rename/move behind its gate;
+Windows specced the
+CrystalLoader draw phase
+T4703–T4712. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill:
+animation-motion-design —
+identity survives reorder,
+reduced-motion respected, no
+layout-property animation;
+its Motion/View-Transitions
+machinery set aside for this
+readout).
+
+- **TWENTY-FOUR SLOTS, NONE LEFT AS A GAP** iOS landed the eleven AO slots it was missing (4cf8dfd3), reaching the full twenty-four with detect precedence, a named fallback, and forty-eight ZHAO tokens — so a profile carried across shells finds every slot it names instead of silently losing the ones a shell never had.
+
+- **RENAME AND MOVE KEEP THE ANIMATION ITSELF** Renaming or moving an AO animation changes its label or its place, never its identity: Android already behaved that way, Linux landed the same policy (d11b74f4), and macOS staged it. A move that changes nothing writes nothing — persisting a no-op move, as Apple still does, is named a defect, not a save.
+
+- **ONE CODEC ORDER, OR THE PROFILE LIES** The AO codec's set| field order differs between Android and iOS, swapping smart-sit and mouselook on a profile carried across — the file loads, the settings are wrong, and nothing says so. Until the order aligns, that swap is a named defect; a profile must mean the same thing on every shell that opens it.
+
+- **CI-ONLY, LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Apple's newest landing was CI-only (s1656, no user-facing contract); iOS landed the twenty-four slots and Linux landed rename/move; Android verified already matching; macOS staged rename/move behind its gate; Windows specced the CrystalLoader draw phase T4703–T4712, a separate item named as spec, not shipped.
+
+- **AO PARITY · DEFECTS NAMED** A slot a shell lacks dropped without naming, detect precedence overriding an explicit choice, a fallback with no name, rename or move minting a new animation, a no-op move persisted as a change, the smart-sit/mouselook codec swap, and staged or spec work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells carry all twenty-four
+AO slots with detect precedence
+and a named fallback, keep
+rename/move identity-preserving
+with no-op moves writing
+nothing, and align the codec
+set| order so smart-sit and
+mouselook never swap across
+shells; re-queue drift. Status
+at D1107: iOS and Linux landed,
+Android verified-already, macOS
+staged, Windows spec, Apple
+CI-only — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

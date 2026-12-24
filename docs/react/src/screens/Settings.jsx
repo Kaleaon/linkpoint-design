@@ -3268,6 +3268,21 @@ export default function Settings() {
             "A sit mode the drawer cannot name, a step offered where canStep is false, tap-to-play playing a different slot, the 5–180 editing clamp silently narrowing a stored 5–600 value, a faked HUD or mouselook source, a missing slot hidden instead of named, and staged work described as shipped are defects."],
         };
 
+  // D1107 (mirror 829): AO parity + rename/move — same copy as vanilla.
+  const aoParityMode = (state.aoParity || {}).mode || "parity";
+        const AOPARITY_COPY = {
+          parity: ["TWENTY-FOUR SLOTS, NONE LEFT AS A GAP",
+            "iOS landed the eleven AO slots it was missing (4cf8dfd3), reaching the full twenty-four with detect precedence, a named fallback, and forty-eight ZHAO tokens — so a profile carried across shells finds every slot it names instead of silently losing the ones a shell never had."],
+          rename: ["RENAME AND MOVE KEEP THE ANIMATION ITSELF",
+            "Renaming or moving an AO animation changes its label or its place, never its identity: Android already behaved that way, Linux landed the same policy (d11b74f4), and macOS staged it. A move that changes nothing writes nothing — persisting a no-op move, as Apple still does, is named a defect, not a save."],
+          codec: ["ONE CODEC ORDER, OR THE PROFILE LIES",
+            "The AO codec's set| field order differs between Android and iOS, swapping smart-sit and mouselook on a profile carried across — the file loads, the settings are wrong, and nothing says so. Until the order aligns, that swap is a named defect; a profile must mean the same thing on every shell that opens it."],
+          shells: ["CI-ONLY, LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Apple's newest landing was CI-only (s1656, no user-facing contract); iOS landed the twenty-four slots and Linux landed rename/move; Android verified already matching; macOS staged rename/move behind its gate; Windows specced the CrystalLoader draw phase T4703–T4712, a separate item named as spec, not shipped."],
+          defects: ["AO PARITY · DEFECTS NAMED",
+            "A slot a shell lacks dropped without naming, detect precedence overriding an explicit choice, a fallback with no name, rename or move minting a new animation, a no-op move persisted as a change, the smart-sit/mouselook codec swap, and staged or spec work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11507,6 +11522,36 @@ export default function Settings() {
               data-ao-drawer-cycle="true"
               aria-label="Show next AO drawer state"
               onClick={state.cycleAoDrawer}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              AO PARITY + RENAME/MOVE
+            </div>
+          {/* D1107: AO parity + rename/move readout, cyclable states. */}
+          <div
+            data-ao-parity={aoParityMode}
+            role="region"
+            aria-label={"AO parity states: " + AOPARITY_COPY[aoParityMode][0] + ". " + AOPARITY_COPY[aoParityMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AOPARITY_COPY[aoParityMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AOPARITY_COPY[aoParityMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Twenty-four slots; rename keeps identity; one codec order.
+            </div>
+            <button
+              data-ao-parity-cycle="true"
+              aria-label="Show next AO parity state"
+              onClick={state.cycleAoParity}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
