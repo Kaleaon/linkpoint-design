@@ -3298,6 +3298,21 @@ export default function Settings() {
             "A key missing in one locale falling back to English in silence, a sentence built by concatenation, a receipt amount or date formatted for the wrong locale, translated text truncated for lack of room, and staged wording described as shipped are defects."],
         };
 
+  // D1111 (mirror 831): export + header words — same copy as vanilla.
+  const exportWordsMode = (state.exportWords || {}).mode || "export";
+        const EXPORTWORDS_COPY = {
+          export: ["EXPORT ERRORS SAY WHY, IN YOUR LANGUAGE",
+            "Android's grid-console export errors are three keys in eleven locales (a1be594d) — each one names what could not be written and what to try next, in the reader's language, never a raw storage code left to guess at."],
+          escape: ["PLACEHOLDERS SURVIVE TRANSLATION",
+            "The follow-up escaped fifty placeholders across twenty-seven lines (d3a5be0e, b5e0d8df) because unescaped defaults could not compile — every substituted name, count and path is audited so a translation can reorder the sentence without breaking the value it carries."],
+          header: ["SENDER HEADERS AND RECEIPTS KEEP THEIR WORDS",
+            "Apple's transcript sender header is four keys in eleven locales (855beeec) and iOS landed receipt wording as eight more (56aa8fa8, catalog 4810 to 4818) — who spoke, when, and what was paid stay attached to the line they belong to."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the export-error origin; iOS landed receipt wording and Linux landed its Auto-Pilot announcement policy (fec8f781); macOS staged the sender header and Windows holds it as spec T4753–T4762. iOS still owes the grid-export form as a share sheet — Android's MediaStore route has no iOS equivalent to copy."],
+          defects: ["EXPORT + HEADER WORDS · DEFECTS NAMED",
+            "An export failure shown as a raw code or in silent English, an unescaped placeholder that breaks the build or swallows a value, a sender header detached from its message, a receipt amount in the wrong locale, MediaStore copied where a share sheet belongs, and staged or spec wording described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11597,6 +11612,40 @@ export default function Settings() {
               data-locale-batch-cycle="true"
               aria-label="Show next locale batch state"
               onClick={state.cycleLocaleBatch}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              EXPORT ERRORS + SENDER HEADERS
+            </div>
+          {/* D1111: export + header words readout, cyclable states. */}
+          <div
+            data-export-words={exportWordsMode}
+            role="region"
+            aria-label={"Export and header word states: " + EXPORTWORDS_COPY[exportWordsMode][0] + ". " + EXPORTWORDS_COPY[exportWordsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {EXPORTWORDS_COPY[exportWordsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {EXPORTWORDS_COPY[exportWordsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              3 + 4 + 8 keys × 11 locales; placeholders escaped, errors actionable.
+            </div>
+            <button
+              data-export-words-cycle="true"
+              aria-label="Show next export and header word state"
+              onClick={state.cycleExportWords}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

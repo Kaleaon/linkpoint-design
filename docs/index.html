@@ -3731,6 +3731,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-locale-batch-cycle="true" onClick="{{ c.localeBatch.cycle }}" onKeyDown="{{ c.localeBatch.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next locale batch state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1111: export + header words readout (mirror 831) -->
+                  <sc-if value="{{ c.exportWords }}" hint-placeholder-val="{{ false }}">
+                    <div data-export-words="{{ c.exportWords.mode }}" role="region" aria-label="{{ c.exportWords.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.exportWords.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.exportWords.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.exportWords.note }}</div>
+                      <div data-export-words-cycle="true" onClick="{{ c.exportWords.cycle }}" onKeyDown="{{ c.exportWords.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next export and header word state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7918,6 +7927,9 @@ class Component extends DCLogic {
     // D1109: locale batch 39 keys x 11 (mirror 830).
     // Modes: batch / pilot / transcript / shells / defects.
     localeBatch: { mode: "batch" },
+    // D1111: export/header/receipt words (mirror 831).
+    // Modes: export / escape / header / shells / defects.
+    exportWords: { mode: "export" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11438,6 +11450,7 @@ class Component extends DCLogic {
         { icon: "person-standing", title: "AO drawer", right: "sit, yield, step", body: "Sit, yield and mouselook live in one drawer, and every slot steps and plays on tap.", aoDrawer: true },
         { icon: "person-standing", title: "AO parity + rename/move", right: "24 slots, one codec", body: "Every shell carries all twenty-four AO slots, and renaming or moving keeps the animation itself.", aoParity: true },
         { icon: "languages", title: "Auto-Pilot + transcript words", right: "39 keys, eleven locales", body: "Auto-Pilot, transcript, graphics and receipt wording read in your language, whole sentences with room to grow.", localeBatch: true },
+        { icon: "languages", title: "Export errors + sender headers", right: "15 keys, eleven locales", body: "Export failures say why in your language, placeholders survive translation, and sender headers stay with their lines.", exportWords: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16990,6 +17003,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "39 keys × 11 locales; whole sentences, room to grow.",
           aria: "Locale batch states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1111 (mirror 831): export + header words wiring.
+      exportWords: !c.exportWords ? null : (() => {
+        const mode = (s.exportWords || {}).mode || "export";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ exportWords: { mode:
+          mode === "export" ? "escape" : mode === "escape" ? "header"
+          : mode === "header" ? "shells" : mode === "shells" ? "defects" : "export" } });
+        const COPY = {
+          export: ["EXPORT ERRORS SAY WHY, IN YOUR LANGUAGE",
+            "Android's grid-console export errors are three keys in eleven locales (a1be594d) — each one names what could not be written and what to try next, in the reader's language, never a raw storage code left to guess at."],
+          escape: ["PLACEHOLDERS SURVIVE TRANSLATION",
+            "The follow-up escaped fifty placeholders across twenty-seven lines (d3a5be0e, b5e0d8df) because unescaped defaults could not compile — every substituted name, count and path is audited so a translation can reorder the sentence without breaking the value it carries."],
+          header: ["SENDER HEADERS AND RECEIPTS KEEP THEIR WORDS",
+            "Apple's transcript sender header is four keys in eleven locales (855beeec) and iOS landed receipt wording as eight more (56aa8fa8, catalog 4810 to 4818) — who spoke, when, and what was paid stay attached to the line they belong to."],
+          shells: ["LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the export-error origin; iOS landed receipt wording and Linux landed its Auto-Pilot announcement policy (fec8f781); macOS staged the sender header and Windows holds it as spec T4753–T4762. iOS still owes the grid-export form as a share sheet — Android's MediaStore route has no iOS equivalent to copy."],
+          defects: ["EXPORT + HEADER WORDS · DEFECTS NAMED",
+            "An export failure shown as a raw code or in silent English, an unescaped placeholder that breaks the build or swallows a value, a sender header detached from its message, a receipt amount in the wrong locale, MediaStore copied where a share sheet belongs, and staged or spec wording described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "3 + 4 + 8 keys × 11 locales; placeholders escaped, errors actionable.",
+          aria: "Export and header word states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

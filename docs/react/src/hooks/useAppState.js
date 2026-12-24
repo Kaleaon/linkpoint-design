@@ -2099,6 +2099,14 @@ export function useAppState() {
       f.mode === "batch" ? "pilot" : f.mode === "pilot" ? "transcript"
       : f.mode === "transcript" ? "shells" : f.mode === "shells" ? "defects" : "batch" }));
   }, []);
+  // D1111: export/header/receipt words (mirror 831).
+  // export / escape / header / shells / defects.
+  const [exportWords, setExportWords] = useState({ mode: "export" });
+  const cycleExportWords = useCallback(() => {
+    setExportWords((f) => ({ mode:
+      f.mode === "export" ? "escape" : f.mode === "escape" ? "header"
+      : f.mode === "header" ? "shells" : f.mode === "shells" ? "defects" : "export" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6313,6 +6321,7 @@ export function useAppState() {
       aoDrawer,
       aoParity,
       localeBatch,
+      exportWords,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6803,6 +6812,7 @@ export function useAppState() {
       cycleAoDrawer,
       cycleAoParity,
       cycleLocaleBatch,
+      cycleExportWords,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

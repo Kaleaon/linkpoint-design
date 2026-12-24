@@ -19879,3 +19879,57 @@ unverified — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.248 Export errors, sender headers, receipts (D1111)
+
+Source: mirror cycle 831 —
+Android landed grid-console
+export-error wording (a1be594d)
+plus a placeholder-escape fix
+(d3a5be0e, b5e0d8df); Apple
+landed transcript sender-header
+wording (855beeec); iOS landed
+receipt wording (56aa8fa8);
+Linux landed its Auto-Pilot
+announcement policy (fec8f781);
+macOS staged the sender header;
+Windows holds it as spec
+T4753–T4762. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: error-messages
+— clarity, context, and a next
+step the reader can act on;
+its compiler machinery set
+aside).
+
+- **EXPORT ERRORS SAY WHY, IN YOUR LANGUAGE** Android's grid-console export errors are three keys in eleven locales (a1be594d) — each one names what could not be written and what to try next, in the reader's language, never a raw storage code left to guess at.
+
+- **PLACEHOLDERS SURVIVE TRANSLATION** The follow-up escaped fifty placeholders across twenty-seven lines (d3a5be0e, b5e0d8df) because unescaped defaults could not compile — every substituted name, count and path is audited so a translation can reorder the sentence without breaking the value it carries.
+
+- **SENDER HEADERS AND RECEIPTS KEEP THEIR WORDS** Apple's transcript sender header is four keys in eleven locales (855beeec) and iOS landed receipt wording as eight more (56aa8fa8, catalog 4810 to 4818) — who spoke, when, and what was paid stay attached to the line they belong to.
+
+- **LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android is the export-error origin; iOS landed receipt wording and Linux landed its Auto-Pilot announcement policy (fec8f781); macOS staged the sender header and Windows holds it as spec T4753–T4762. iOS still owes the grid-export form as a share sheet — Android's MediaStore route has no iOS equivalent to copy.
+
+- **EXPORT + HEADER WORDS · DEFECTS NAMED** An export failure shown as a raw code or in silent English, an unescaped placeholder that breaks the build or swallows a value, a sender header detached from its message, a receipt amount in the wrong locale, MediaStore copied where a share sheet belongs, and staged or spec wording described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells show export failures as
+actionable sentences in the
+chosen language, placeholders
+escaped and audited in every
+locale, sender headers attached
+to their messages, receipts in
+the reader's locale format, and
+the iOS grid-export share-sheet
+form landed rather than a
+MediaStore copy; re-queue
+drift. Status at D1111: Android
+origin, iOS and Linux landed
+their facets, macOS staged,
+Windows spec — adoption is
+**unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.
