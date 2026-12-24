@@ -3539,6 +3539,21 @@ export default function Settings() {
             "A snap seat shown only after release, a keyboard move that cannot reach it, eighteen HUD strings left English-only without the debt named, a deferred report dropped or fired mid-session, an init failure shown as a blank screen, and spec or staged work presented as shipped are defects."],
         };
 
+  // D1144 (mirror 847): people presence and follow — same copy as vanilla.
+  const peoplePresenceMode = (state.peoplePresence || {}).mode || "presence";
+        const PEOPLEPRESENCE_COPY = {
+          presence: ["PRESENCE IN WORDS, NOT JUST A DOT",
+            "Online, offline and unknown each read as a word beside the name, never as dot colour alone — unknown means presence was not established and must not collapse into offline; a blocked marker belongs in the person's detail view, not trailing every list row."],
+          follow: ["FOLLOW AND STOP, NAMED ON THE CHIP",
+            "The follow chip says what tapping it will do — Follow, then Stop following — at a 44px-plus target with the current state announced, so following someone never depends on remembering a filled-versus-outline colour."],
+          surfaces: ["POLICY, STAGED AND SPEC STAY APART",
+            "iOS landed the typed mic-failure policy with no recorder surface yet, macOS holds clipboard labels staged while its people keys stay unreadable and queued rather than guessed, and the Windows HUD editor is spec T5153–T5162 — none of the three is a shipped screen."],
+          shells: ["WHO LANDED WHAT, SAID PLAINLY",
+            "Android people presence/follow wording (9926675d, two keys in eleven locales) and Linux people labels (e4919ae9) landed, Apple verified the same contract at s1676, iOS landed mic policy (29cb7fc7), macOS staged clipboard, and Windows people wording was already spec T5143–T5152 before its HUD-editor spec."],
+          defects: ["PRESENCE AND FOLLOW · DEFECTS NAMED",
+            "Unknown shown as offline, presence carried by colour alone, a blocked suffix on every row, a follow chip whose label hides its next action or shrinks below the touch floor, guessed macOS people keys, and policy, staged or spec work presented as a shipped screen are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11514,6 +11529,40 @@ export default function Settings() {
               data-hud-snap-report-cycle="true"
               aria-label="Show next HUD snap, deferred report and init failure state"
               onClick={state.cycleHudSnapReport}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PEOPLE PRESENCE AND FOLLOW
+            </div>
+          {/* D1144: people presence and follow readout, cyclable states. */}
+          <div
+            data-people-presence={peoplePresenceMode}
+            role="region"
+            aria-label={"People presence and follow states: " + PEOPLEPRESENCE_COPY[peoplePresenceMode][0] + ". " + PEOPLEPRESENCE_COPY[peoplePresenceMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PEOPLEPRESENCE_COPY[peoplePresenceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PEOPLEPRESENCE_COPY[peoplePresenceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Words first, colour second — or presence is not readable.
+            </div>
+            <button
+              data-people-presence-cycle="true"
+              aria-label="Show next people presence and follow state"
+              onClick={state.cyclePeoplePresence}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

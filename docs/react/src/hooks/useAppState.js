@@ -2227,6 +2227,14 @@ export function useAppState() {
       f.mode === "snap" ? "report" : f.mode === "report" ? "init"
       : f.mode === "init" ? "shells" : f.mode === "shells" ? "defects" : "snap" }));
   }, []);
+  // D1144: people presence and follow (mirror 847).
+  // presence / follow / surfaces / shells / defects.
+  const [peoplePresence, setPeoplePresence] = useState({ mode: "presence" });
+  const cyclePeoplePresence = useCallback(() => {
+    setPeoplePresence((f) => ({ mode:
+      f.mode === "presence" ? "follow" : f.mode === "follow" ? "surfaces"
+      : f.mode === "surfaces" ? "shells" : f.mode === "shells" ? "defects" : "presence" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6457,6 +6465,7 @@ export function useAppState() {
       hollowStaged,
       micClipBuild,
       hudSnapReport,
+      peoplePresence,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6963,6 +6972,7 @@ export function useAppState() {
       cycleHollowStaged,
       cycleMicClipBuild,
       cycleHudSnapReport,
+      cyclePeoplePresence,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

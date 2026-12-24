@@ -20791,3 +20791,65 @@ Windows spec-only — adoption
 is **unverified in-app**, and
 the live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.264 People presence and follow (D1144)
+
+Source: mirror cycle 847 —
+Android people presence/follow
+wording (9926675d, two new keys
+in eleven locales, unknown
+distinct from offline, blocked
+suffix detail-only, follow/stop
+chip); Apple s1676 verified the
+same contract; Linux people
+labels landed (002a8576, record
+e4919ae9); iOS typed mic-failure
+policy landed (29cb7fc7, no
+recorder surface yet); macOS
+clipboard labels staged, people
+keys unreadable locally and
+queued; Windows people wording
+already spec T5143–T5152, HUD
+editor spec T5153–T5162. The
+readout sits in Settings in
+both renderers, five states,
+cyclable for review.
+Verification lens applied
+(skill: ui-components — no
+colour-only states, data-state
+plus a second indicator,
+accessible names, natural tab
+order; its shadcn/Radix
+machinery set aside).
+
+- **PRESENCE IN WORDS, NOT JUST A DOT** Online, offline and unknown each read as a word beside the name, never as dot colour alone — unknown means presence was not established and must not collapse into offline; a blocked marker belongs in the person's detail view, not trailing every list row.
+
+- **FOLLOW AND STOP, NAMED ON THE CHIP** The follow chip says what tapping it will do — Follow, then Stop following — at a 44px-plus target with the current state announced, so following someone never depends on remembering a filled-versus-outline colour.
+
+- **POLICY, STAGED AND SPEC STAY APART** iOS landed the typed mic-failure policy with no recorder surface yet, macOS holds clipboard labels staged while its people keys stay unreadable and queued rather than guessed, and the Windows HUD editor is spec T5153–T5162 — none of the three is a shipped screen.
+
+- **WHO LANDED WHAT, SAID PLAINLY** Android people presence/follow wording (9926675d, two keys in eleven locales) and Linux people labels (e4919ae9) landed, Apple verified the same contract at s1676, iOS landed mic policy (29cb7fc7), macOS staged clipboard, and Windows people wording was already spec T5143–T5152 before its HUD-editor spec.
+
+- **PRESENCE AND FOLLOW · DEFECTS NAMED** Unknown shown as offline, presence carried by colour alone, a blocked suffix on every row, a follow chip whose label hides its next action or shrinks below the touch floor, guessed macOS people keys, and policy, staged or spec work presented as a shipped screen are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep unknown distinct
+from offline in words, keep the
+blocked marker in detail only,
+name Follow/Stop following on
+a 44px-plus chip with state
+announced, fetch the macOS
+people keys at gate lift instead
+of guessing them, land the iOS
+recorder surface and macOS
+clipboard, and never present
+policy, staged or spec work as
+shipped; re-queue drift. Status
+at D1144: Android, Linux and
+iOS policy landed, Apple
+verified, macOS staged,
+Windows spec-only — adoption
+is **unverified in-app**, and
+the live HUD/AO session remains
+queued for Joe's PC/Android run.
