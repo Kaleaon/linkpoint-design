@@ -19714,3 +19714,57 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.245 AO drawer (D1105)
+
+Source: mirror cycle 828 —
+Apple AO drawer/settings UI
+ae0422aa (three-mode sit,
+yield-HUD/mouselook, per-slot
+cycle/shuffle/stepper, transport
+canStep, click-to-play, 16 keys
+x11) mirroring Android's
+WorldAoDrawer, Linux landed
+ecd38367, macOS staged, Windows
+AO 11-slots spec T4683–T4692,
+Android verified-already (its
+queryJob race fix dfd492b7 is
+internal, no design facet), iOS
+staged audit with HUD/mouselook
+sources inert. The readout sits
+in Settings in both renderers,
+five states, cyclable for review.
+Verification lens applied (skill:
+ui-a11y — 44px targets, keyboard
+reachability, visible labels,
+no information by colour alone;
+its StyleSeed machinery set
+aside for this readout).
+
+- **THE DRAWER HOLDS SIT, YIELD AND MOUSELOOK** The AO drawer (Apple ae0422aa, mirroring Android's WorldAoDrawer) puts the three-mode sit selector beside the yield-to-HUD and mouselook toggles, so what the AO will do on sit, under a worn HUD, and in mouselook is set in one place and named in sixteen keys across eleven locales.
+
+- **EVERY SLOT STEPS, SHUFFLES AND PLAYS ON TAP** Each slot carries its own cycle time and shuffle, the transport steps only where canStep says a step exists, and tapping an animation plays it. Legacy sync stays Always-only, and the eleven AO slots some shells still lack are named as missing, never silently dropped from the drawer.
+
+- **THE DRAWER'S LIMIT IS NOT THE CODEC'S LIMIT** The drawer clamps cycle time to 5–180 seconds for editing while the codec accepts 5–600, and the two ranges stay distinct instead of one quietly rewriting the other. Where a shell has no live HUD or mouselook source yet, that source reads inert and is named as such — never faked to look wired.
+
+- **ORIGIN, LANDED, STAGED, SPEC — EACH NAMED AS IT IS** Android is the drawer's origin and verified already matching; Apple landed the drawer UI (ae0422aa) and Linux landed its policy (ecd38367); macOS staged its drawer options; iOS staged an audit with HUD and mouselook sources still inert; Windows specced the eleven missing slots T4683–T4692. Android's queryJob race fix is internal and carries no design facet.
+
+- **AO DRAWER · DEFECTS NAMED** A sit mode the drawer cannot name, a step offered where canStep is false, tap-to-play playing a different slot, the 5–180 editing clamp silently narrowing a stored 5–600 value, a faked HUD or mouselook source, a missing slot hidden instead of named, and staged work described as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells keep sit/yield/mouselook
+in one named drawer, gate
+stepping on canStep, keep the
+5–180 editing clamp distinct
+from the 5–600 codec range,
+name inert HUD/mouselook
+sources and the eleven missing
+slots; re-queue drift. Status at
+D1105: Android origin
+verified-already, Apple and
+Linux landed, macOS and iOS
+staged, Windows spec — adoption
+is **unverified in-app**, and the
+live HUD/AO session remains
+queued for Joe's PC/Android run.

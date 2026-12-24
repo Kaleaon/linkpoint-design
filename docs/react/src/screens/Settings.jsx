@@ -3253,6 +3253,21 @@ export default function Settings() {
             "One slot's cycle resetting another, transport acting on a slot it does not name, mouselook silently stopping the AO, the controller fighting a worn HUD for input, a fresh-versus-legacy sit default hidden instead of named, and staged work described as shipped are defects."],
         };
 
+  // D1105 (mirror 828): AO drawer — same copy as vanilla.
+  const aoDrawerMode = (state.aoDrawer || {}).mode || "drawer";
+        const AODRAWER_COPY = {
+          drawer: ["THE DRAWER HOLDS SIT, YIELD AND MOUSELOOK",
+            "The AO drawer (Apple ae0422aa, mirroring Android's WorldAoDrawer) puts the three-mode sit selector beside the yield-to-HUD and mouselook toggles, so what the AO will do on sit, under a worn HUD, and in mouselook is set in one place and named in sixteen keys across eleven locales."],
+          slots: ["EVERY SLOT STEPS, SHUFFLES AND PLAYS ON TAP",
+            "Each slot carries its own cycle time and shuffle, the transport steps only where canStep says a step exists, and tapping an animation plays it. Legacy sync stays Always-only, and the eleven AO slots some shells still lack are named as missing, never silently dropped from the drawer."],
+          limits: ["THE DRAWER'S LIMIT IS NOT THE CODEC'S LIMIT",
+            "The drawer clamps cycle time to 5–180 seconds for editing while the codec accepts 5–600, and the two ranges stay distinct instead of one quietly rewriting the other. Where a shell has no live HUD or mouselook source yet, that source reads inert and is named as such — never faked to look wired."],
+          shells: ["ORIGIN, LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the drawer's origin and verified already matching; Apple landed the drawer UI (ae0422aa) and Linux landed its policy (ecd38367); macOS staged its drawer options; iOS staged an audit with HUD and mouselook sources still inert; Windows specced the eleven missing slots T4683–T4692. Android's queryJob race fix is internal and carries no design facet."],
+          defects: ["AO DRAWER · DEFECTS NAMED",
+            "A sit mode the drawer cannot name, a step offered where canStep is false, tap-to-play playing a different slot, the 5–180 editing clamp silently narrowing a stored 5–600 value, a faked HUD or mouselook source, a missing slot hidden instead of named, and staged work described as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11462,6 +11477,36 @@ export default function Settings() {
               data-ao-controller-cycle="true"
               aria-label="Show next AO controller state"
               onClick={state.cycleAoController}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              AO DRAWER
+            </div>
+          {/* D1105: AO drawer readout, cyclable states. */}
+          <div
+            data-ao-drawer={aoDrawerMode}
+            role="region"
+            aria-label={"AO drawer states: " + AODRAWER_COPY[aoDrawerMode][0] + ". " + AODRAWER_COPY[aoDrawerMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {AODRAWER_COPY[aoDrawerMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {AODRAWER_COPY[aoDrawerMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One drawer; canStep gates stepping; limits stay distinct.
+            </div>
+            <button
+              data-ao-drawer-cycle="true"
+              aria-label="Show next AO drawer state"
+              onClick={state.cycleAoDrawer}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

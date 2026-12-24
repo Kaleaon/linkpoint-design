@@ -2075,6 +2075,14 @@ export function useAppState() {
       f.mode === "cycling" ? "transport" : f.mode === "transport" ? "yield"
       : f.mode === "yield" ? "shells" : f.mode === "shells" ? "defects" : "cycling" }));
   }, []);
+  // D1105: AO drawer sit/yield/mouselook + per-slot transport (mirror 828).
+  // drawer / slots / limits / shells / defects.
+  const [aoDrawer, setAoDrawer] = useState({ mode: "drawer" });
+  const cycleAoDrawer = useCallback(() => {
+    setAoDrawer((f) => ({ mode:
+      f.mode === "drawer" ? "slots" : f.mode === "slots" ? "limits"
+      : f.mode === "limits" ? "shells" : f.mode === "shells" ? "defects" : "drawer" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6286,6 +6294,7 @@ export function useAppState() {
       aoCodec,
       cachePlural,
       aoController,
+      aoDrawer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6773,6 +6782,7 @@ export function useAppState() {
       cycleAoCodec,
       cycleCachePlural,
       cycleAoController,
+      cycleAoDrawer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3704,6 +3704,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-ao-controller-cycle="true" onClick="{{ c.aoController.cycle }}" onKeyDown="{{ c.aoController.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next AO controller state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1105: AO drawer readout (mirror 828) -->
+                  <sc-if value="{{ c.aoDrawer }}" hint-placeholder-val="{{ false }}">
+                    <div data-ao-drawer="{{ c.aoDrawer.mode }}" role="region" aria-label="{{ c.aoDrawer.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.aoDrawer.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.aoDrawer.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.aoDrawer.note }}</div>
+                      <div data-ao-drawer-cycle="true" onClick="{{ c.aoDrawer.cycle }}" onKeyDown="{{ c.aoDrawer.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next AO drawer state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -7882,6 +7891,9 @@ class Component extends DCLogic {
     // D1103: AO controller per-slot cycling/transport/HUD yield (mirror 827).
     // Modes: cycling / transport / yield / shells / defects.
     aoController: { mode: "cycling" },
+    // D1105: AO drawer sit/yield/mouselook + per-slot transport (mirror 828).
+    // Modes: drawer / slots / limits / shells / defects.
+    aoDrawer: { mode: "drawer" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11399,6 +11411,7 @@ class Component extends DCLogic {
         { icon: "person-standing", title: "AO slots + sit-mode codec", right: "per-slot, canonical", body: "Each AO slot keeps its own settings, and what saves is what loads back.", aoCodec: true },
         { icon: "languages", title: "Cache plurals + canonical sit form", right: "3 keys, eleven locales", body: "Cache counts pluralise the way your language counts, and only SMART is written down.", cachePlural: true },
         { icon: "person-standing", title: "AO controller", right: "per-slot, HUD yields", body: "Each AO slot cycles on its own clock, and the controller yields to a worn HUD.", aoController: true },
+        { icon: "person-standing", title: "AO drawer", right: "sit, yield, step", body: "Sit, yield and mouselook live in one drawer, and every slot steps and plays on tap.", aoDrawer: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -16879,6 +16892,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Per-slot cycling; named transport; HUD yields; defaults named.",
           aria: "AO controller states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1105 (mirror 828): AO drawer wiring.
+      aoDrawer: !c.aoDrawer ? null : (() => {
+        const mode = (s.aoDrawer || {}).mode || "drawer";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ aoDrawer: { mode:
+          mode === "drawer" ? "slots" : mode === "slots" ? "limits"
+          : mode === "limits" ? "shells" : mode === "shells" ? "defects" : "drawer" } });
+        const COPY = {
+          drawer: ["THE DRAWER HOLDS SIT, YIELD AND MOUSELOOK",
+            "The AO drawer (Apple ae0422aa, mirroring Android's WorldAoDrawer) puts the three-mode sit selector beside the yield-to-HUD and mouselook toggles, so what the AO will do on sit, under a worn HUD, and in mouselook is set in one place and named in sixteen keys across eleven locales."],
+          slots: ["EVERY SLOT STEPS, SHUFFLES AND PLAYS ON TAP",
+            "Each slot carries its own cycle time and shuffle, the transport steps only where canStep says a step exists, and tapping an animation plays it. Legacy sync stays Always-only, and the eleven AO slots some shells still lack are named as missing, never silently dropped from the drawer."],
+          limits: ["THE DRAWER'S LIMIT IS NOT THE CODEC'S LIMIT",
+            "The drawer clamps cycle time to 5–180 seconds for editing while the codec accepts 5–600, and the two ranges stay distinct instead of one quietly rewriting the other. Where a shell has no live HUD or mouselook source yet, that source reads inert and is named as such — never faked to look wired."],
+          shells: ["ORIGIN, LANDED, STAGED, SPEC — EACH NAMED AS IT IS",
+            "Android is the drawer's origin and verified already matching; Apple landed the drawer UI (ae0422aa) and Linux landed its policy (ecd38367); macOS staged its drawer options; iOS staged an audit with HUD and mouselook sources still inert; Windows specced the eleven missing slots T4683–T4692. Android's queryJob race fix is internal and carries no design facet."],
+          defects: ["AO DRAWER · DEFECTS NAMED",
+            "A sit mode the drawer cannot name, a step offered where canStep is false, tap-to-play playing a different slot, the 5–180 editing clamp silently narrowing a stored 5–600 value, a faked HUD or mouselook source, a missing slot hidden instead of named, and staged work described as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "One drawer; canStep gates stepping; limits stay distinct.",
+          aria: "AO drawer states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
