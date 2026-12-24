@@ -3508,6 +3508,21 @@ export default function Settings() {
             "Flipping the profile curve from 2 to 3 without the rez check, presenting a spec or a staged slice as shipped, guessing at unreadable macOS perm keys, keeping a duplicate staged copy after the parallel slice lands, and shipping the macOS script caution in English only are defects."],
         };
 
+  // D1140 (mirror 845): mic, clip and BuildStudio wording — same copy as vanilla.
+  const micClipBuildMode = (state.micClipBuild || {}).mode || "mic";
+        const MICCLIPBUILD_COPY = {
+          mic: ["A DEAD MIC SAYS WHICH DEATH",
+            "When recording cannot start, the failure is typed and read in the user's locale — permission, device, or recorder — never one generic English shrug; the person is told what to fix before they try speaking again."],
+          clip: ["A COPIED UUID KEEPS ITS NAME IN EVERY LOCALE",
+            "Clipboard and classified-item labels travel with the identifier they describe, translated as a pair, so a pasted UUID never arrives stripped of what it points at or labelled in a language the reader did not choose."],
+          build: ["BUILD STUDIO SPEAKS BEFORE IT BUILDS",
+            "BuildStudio's controls and prompts are localized as a set, so a builder is never asked to confirm, cancel, or publish through English-only wording while the rest of the screen speaks their language."],
+          shells: ["LANDED, STAGED AND SPEC — EACH NAMED",
+            "Linux landed the mic-error policy and iOS landed declutter-4 with its duplicate object-buy stage discarded; macOS holds object-buy perm labels staged, Android mic/clip/BuildStudio wording is spec-recorded with Publish #697 failed and no ship, and Windows BuildStudio wording is spec T5103–T5112."],
+          defects: ["MIC, CLIP AND BUILD · DEFECTS NAMED",
+            "A generic or English-only mic failure, a UUID copied without its translated label, classified or BuildStudio wording left in English, a duplicate staged copy kept after the parallel slice lands, and a spec or failed publish presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11415,6 +11430,40 @@ export default function Settings() {
               data-hollow-staged-cycle="true"
               aria-label="Show next hollow prims and honest staging state"
               onClick={state.cycleHollowStaged}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              MIC, CLIP AND BUILDSTUDIO WORDING
+            </div>
+          {/* D1140: mic, clip and BuildStudio wording readout, cyclable states. */}
+          <div
+            data-mic-clip-build={micClipBuildMode}
+            role="region"
+            aria-label={"Mic, clip and BuildStudio wording states: " + MICCLIPBUILD_COPY[micClipBuildMode][0] + ". " + MICCLIPBUILD_COPY[micClipBuildMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {MICCLIPBUILD_COPY[micClipBuildMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {MICCLIPBUILD_COPY[micClipBuildMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Typed failure, paired label, localized confirm — or it is not ready.
+            </div>
+            <button
+              data-mic-clip-build-cycle="true"
+              aria-label="Show next mic, clip and BuildStudio wording state"
+              onClick={state.cycleMicClipBuild}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

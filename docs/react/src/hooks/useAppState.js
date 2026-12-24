@@ -2211,6 +2211,14 @@ export function useAppState() {
       f.mode === "hollow" ? "declutter" : f.mode === "declutter" ? "perms"
       : f.mode === "perms" ? "shells" : f.mode === "shells" ? "defects" : "hollow" }));
   }, []);
+  // D1140: mic, clip and BuildStudio wording (mirror 845).
+  // mic / clip / build / shells / defects.
+  const [micClipBuild, setMicClipBuild] = useState({ mode: "mic" });
+  const cycleMicClipBuild = useCallback(() => {
+    setMicClipBuild((f) => ({ mode:
+      f.mode === "mic" ? "clip" : f.mode === "clip" ? "build"
+      : f.mode === "build" ? "shells" : f.mode === "shells" ? "defects" : "mic" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6439,6 +6447,7 @@ export function useAppState() {
       cameraDecodePrim,
       declutterPerms,
       hollowStaged,
+      micClipBuild,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6943,6 +6952,7 @@ export function useAppState() {
       cycleCameraDecodePrim,
       cycleDeclutterPerms,
       cycleHollowStaged,
+      cycleMicClipBuild,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

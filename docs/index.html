@@ -3857,6 +3857,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-hollow-staged-cycle="true" onClick="{{ c.hollowStaged.cycle }}" onKeyDown="{{ c.hollowStaged.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next hollow prims and honest staging state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1140: mic, clip and BuildStudio wording readout (mirror 845) -->
+                  <sc-if value="{{ c.micClipBuild }}" hint-placeholder-val="{{ false }}">
+                    <div data-mic-clip-build="{{ c.micClipBuild.mode }}" role="region" aria-label="{{ c.micClipBuild.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.micClipBuild.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.micClipBuild.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.micClipBuild.note }}</div>
+                      <div data-mic-clip-build-cycle="true" onClick="{{ c.micClipBuild.cycle }}" onKeyDown="{{ c.micClipBuild.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next mic, clip and BuildStudio wording state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8086,6 +8095,9 @@ class Component extends DCLogic {
     // D1138: hollow prims and honest staging (mirror 844).
     // Modes: hollow / declutter / perms / shells / defects.
     hollowStaged: { mode: "hollow" },
+    // D1140: mic, clip and BuildStudio wording (mirror 845).
+    // Modes: mic / clip / build / shells / defects.
+    micClipBuild: { mode: "mic" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11620,6 +11632,7 @@ class Component extends DCLogic {
         { icon: "camera", title: "Camera decode and prim shape", right: "eleven locales, gaps named", body: "A camera image that will not decode says so in your language, prim shape gaps are shown where they bite, and staged feedback is never claimed as delivered.", cameraDecodePrim: true },
         { icon: "layers", title: "Declutter and perms", right: "collapsed by default, remembered", body: "The side pane is opt-in, More and Settings start tucked with pending work still visible, and next-owner perms read in your language in Copy, Modify, Transfer order.", declutterPerms: true },
         { icon: "box", title: "Hollow prims and honest staging", right: "spec, staged, landed — named", body: "Hollow controls wait on a rez check before any value flips, declutter and perm labels say whether they are spec, staged or shipped, and unreadable keys are never guessed.", hollowStaged: true },
+        { icon: "mic", title: "Mic, clip and BuildStudio wording", right: "typed, paired, localized", body: "A mic that will not start names its failure in your language, a copied UUID keeps its translated label, and BuildStudio never asks you to confirm through English-only wording.", micClipBuild: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17508,6 +17521,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Staged is not shipped, spec is not staged, a guess is not a label.",
           aria: "Hollow prims and honest staging states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1140 (mirror 845): mic, clip and BuildStudio wording wiring.
+      micClipBuild: !c.micClipBuild ? null : (() => {
+        const mode = (s.micClipBuild || {}).mode || "mic";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ micClipBuild: { mode:
+          mode === "mic" ? "clip" : mode === "clip" ? "build"
+          : mode === "build" ? "shells" : mode === "shells" ? "defects" : "mic" } });
+        const COPY = {
+          mic: ["A DEAD MIC SAYS WHICH DEATH",
+            "When recording cannot start, the failure is typed and read in the user's locale — permission, device, or recorder — never one generic English shrug; the person is told what to fix before they try speaking again."],
+          clip: ["A COPIED UUID KEEPS ITS NAME IN EVERY LOCALE",
+            "Clipboard and classified-item labels travel with the identifier they describe, translated as a pair, so a pasted UUID never arrives stripped of what it points at or labelled in a language the reader did not choose."],
+          build: ["BUILD STUDIO SPEAKS BEFORE IT BUILDS",
+            "BuildStudio's controls and prompts are localized as a set, so a builder is never asked to confirm, cancel, or publish through English-only wording while the rest of the screen speaks their language."],
+          shells: ["LANDED, STAGED AND SPEC — EACH NAMED",
+            "Linux landed the mic-error policy and iOS landed declutter-4 with its duplicate object-buy stage discarded; macOS holds object-buy perm labels staged, Android mic/clip/BuildStudio wording is spec-recorded with Publish #697 failed and no ship, and Windows BuildStudio wording is spec T5103–T5112."],
+          defects: ["MIC, CLIP AND BUILD · DEFECTS NAMED",
+            "A generic or English-only mic failure, a UUID copied without its translated label, classified or BuildStudio wording left in English, a duplicate staged copy kept after the parallel slice lands, and a spec or failed publish presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Typed failure, paired label, localized confirm — or it is not ready.",
+          aria: "Mic, clip and BuildStudio wording states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

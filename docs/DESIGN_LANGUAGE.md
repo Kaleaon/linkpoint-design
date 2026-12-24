@@ -20681,3 +20681,60 @@ spec-only — adoption is
 **unverified in-app**, and the
 live HUD/AO session remains
 queued for Joe's PC/Android run.
+
+### C.262 Mic, clip and BuildStudio wording (D1140)
+
+Source: mirror cycle 845 —
+Android mic typed localized
+failures (6049d9a1), UUID
+clip/classified i18n (4474993e)
+and BuildStudio i18n (1436e802),
+spec-recorded, Publish #697
+failed with no ship; Linux
+MicRecorderErrorPolicy landed
+(c71205cb); iOS declutter-4
+landed (a5242499) with the
+duplicate object-buy stage
+discarded; macOS object-buy
+perm labels staged; Windows
+BuildStudio i18n spec
+T5103–T5112. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: ui-a11y —
+error text clear and tied to
+its control, visible labels,
+48px touch target, status
+announced, nothing carried by
+colour alone).
+
+- **A DEAD MIC SAYS WHICH DEATH** When recording cannot start, the failure is typed and read in the user's locale — permission, device, or recorder — never one generic English shrug; the person is told what to fix before they try speaking again.
+
+- **A COPIED UUID KEEPS ITS NAME IN EVERY LOCALE** Clipboard and classified-item labels travel with the identifier they describe, translated as a pair, so a pasted UUID never arrives stripped of what it points at or labelled in a language the reader did not choose.
+
+- **BUILD STUDIO SPEAKS BEFORE IT BUILDS** BuildStudio's controls and prompts are localized as a set, so a builder is never asked to confirm, cancel, or publish through English-only wording while the rest of the screen speaks their language.
+
+- **LANDED, STAGED AND SPEC — EACH NAMED** Linux landed the mic-error policy and iOS landed declutter-4 with its duplicate object-buy stage discarded; macOS holds object-buy perm labels staged, Android mic/clip/BuildStudio wording is spec-recorded with Publish #697 failed and no ship, and Windows BuildStudio wording is spec T5103–T5112.
+
+- **MIC, CLIP AND BUILD · DEFECTS NAMED** A generic or English-only mic failure, a UUID copied without its translated label, classified or BuildStudio wording left in English, a duplicate staged copy kept after the parallel slice lands, and a spec or failed publish presented as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells type and localize mic
+failures with the fix named,
+copy UUIDs with their
+translated labels, localize
+classified and BuildStudio
+wording as sets, discard
+duplicate stages, and never
+present spec or a failed
+publish as shipped; re-queue
+drift. Status at D1140: Linux
+mic policy and iOS declutter-4
+landed, macOS staged, Android
+and Windows spec-only —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.
