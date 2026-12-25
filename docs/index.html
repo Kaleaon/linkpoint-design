@@ -3965,6 +3965,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-gesture-gate-panel-cycle="true" onClick="{{ c.gestureGatePanel.cycle }}" onKeyDown="{{ c.gestureGatePanel.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Gestures gate, panel mount and density state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1165: Gestures manager gate and Mini-Map canvas readout (mirror 857) -->
+                  <sc-if value="{{ c.gestureManagerCanvas }}" hint-placeholder-val="{{ false }}">
+                    <div data-gesture-manager-canvas="{{ c.gestureManagerCanvas.mode }}" role="region" aria-label="{{ c.gestureManagerCanvas.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.gestureManagerCanvas.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureManagerCanvas.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureManagerCanvas.note }}</div>
+                      <div data-gesture-manager-canvas-cycle="true" onClick="{{ c.gestureManagerCanvas.cycle }}" onKeyDown="{{ c.gestureManagerCanvas.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Gestures manager gate and Mini-Map canvas state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8230,6 +8239,9 @@ class Component extends DCLogic {
     // D1163: Gestures gate, panel mount and density (mirror 856).
     // Modes: gate / panel / density / shells / defects.
     gestureGatePanel: { mode: "gate" },
+    // D1165: Gestures manager gate and Mini-Map canvas (mirror 857).
+    // Modes: manager / usable / canvas / shells / defects.
+    gestureManagerCanvas: { mode: "manager" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11776,6 +11788,7 @@ class Component extends DCLogic {
         { icon: "camera", title: "Phototools header, Gestures density, restore chip", right: "stack narrow, chip when needed", body: "A narrow phototools Look header stacks in reading order instead of squeezing, Gestures spacing reads the density token, and the cockpit restore chip appears only for a hidden primary outside zen and snapshot.", lookHeaderRestore: true },
         { icon: "hand", title: "Gestures quick-play labels, Mini-Map chip", right: "per-field fallback, chip by gate", body: "Quick-play gesture labels resolve from 31 namespaced keys in eleven locales, a missing field falls back to English alone, and the Mini-Map chip mounts only when its gate and slot allow it outside snapshot.", gestureLabelsMiniMap: true },
         { icon: "hand", title: "Gestures gate, panel mount, density", right: "silent when off, one panel state", body: "With gestures disabled a chat trigger stays plain text, the Gestures panel keeps one state across popover and aux-window seats, and density moves spacing without touching labels, order or the touch floor.", gestureGatePanel: true },
+        { icon: "hand", title: "Gestures manager gate, Mini-Map canvas", right: "Play off, canvas clamped", body: "With gestures disabled the manager shows a muted banner and Play stays off while search, Edit and New keep working, and the 256pt Mini-Map corner canvas clamps to the width with a 44pt expand target.", gestureManagerCanvas: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17952,6 +17965,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Off means off — in chat first.",
           aria: "Gestures gate, panel mount and density states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1165 (mirror 857): Gestures manager gate and Mini-Map canvas wiring.
+      gestureManagerCanvas: !c.gestureManagerCanvas ? null : (() => {
+        const mode = (s.gestureManagerCanvas || {}).mode || "manager";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ gestureManagerCanvas: { mode:
+          mode === "manager" ? "usable" : mode === "usable" ? "canvas"
+          : mode === "canvas" ? "shells" : mode === "shells" ? "defects" : "manager" } });
+        const COPY = {
+          manager: ["PLAY STAYS OFF, THE REASON STAYS VISIBLE",
+            "Apple s1690 cab231a4 carries gestures_enabled into the Gestures manager: with gestures off a muted banner names the state and Play is disabled, so the refusal is explained in words, never by colour or silence alone."],
+          usable: ["ONLY PLAY IS GATED",
+            "Search, Edit and New stay usable while Play is off: the reader can still find, fix and author gestures, and only the act the switch forbids is the act that stops."],
+          canvas: ["THE MINI-MAP CANVAS FITS ITS CORNER",
+            "iOS 6bcb3bcb lands the 256pt Mini-Map corner canvas, clamped to the viewport width minus 16, with a 44pt expand target; the gate, free-slot and snapshot suppression from the chip mount are unchanged."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the manager gate cab231a4 and the corner canvas 6bcb3bcb, macOS staged the Gestures gate, Windows holds manager-gating spec T5403-T5412, Android D970 typing, toast and far-touch were verified already present, and Linux stays blocked on the flagged tree."],
+          defects: ["MANAGER AND CANVAS · DEFECTS NAMED",
+            "Play enabled while gestures are off, a missing muted banner, search, Edit or New locked with Play, a canvas wider than the viewport minus 16, an expand target under 44pt, a canvas shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Gate the act, not the whole room.",
+          aria: "Gestures manager gate and Mini-Map canvas states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

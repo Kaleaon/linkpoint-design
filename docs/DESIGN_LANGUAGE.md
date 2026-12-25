@@ -21089,3 +21089,19 @@ Source: mirror cycle 856 — iOS gestures_enabled chat-trigger gate landed a86b2
 - **GATE AND PANEL · DEFECTS NAMED** A trigger expanding while gestures are disabled, a panel mount that forks state between popover and aux window, density that shrinks targets below the floor or reorders rows, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells keep chat triggers as plain text while gestures_enabled is off, hold one Gestures panel state across popover and aux-window seats, move only spacing with density, land the macOS mount and the Windows density spec, and never present staged or spec work as shipped; re-queue drift. Status at D1163: iOS landed, macOS staged, Windows spec, Android no contract, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.274 Gestures manager gate and Mini-Map canvas (D1165)
+
+Source: mirror cycle 857 — Apple s1690 Gestures manager play gating cab231a4, iOS 256pt Mini-Map corner canvas 6bcb3bcb, macOS Gestures gate staged, Windows manager-gating spec T5403-T5412, Android D970 typing/toast/far-touch verified already present, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: accessibility-audit — WCAG 2.2 AA: status is not conveyed by colour alone, touch targets hold 44pt, and status messages are announced without stealing focus; its audit-report machinery set aside for this readout).
+
+- **PLAY STAYS OFF, THE REASON STAYS VISIBLE** Apple s1690 cab231a4 carries gestures_enabled into the Gestures manager: with gestures off a muted banner names the state and Play is disabled, so the refusal is explained in words, never by colour or silence alone.
+
+- **ONLY PLAY IS GATED** Search, Edit and New stay usable while Play is off: the reader can still find, fix and author gestures, and only the act the switch forbids is the act that stops.
+
+- **THE MINI-MAP CANVAS FITS ITS CORNER** iOS 6bcb3bcb lands the 256pt Mini-Map corner canvas, clamped to the viewport width minus 16, with a 44pt expand target; the gate, free-slot and snapshot suppression from the chip mount are unchanged.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed the manager gate cab231a4 and the corner canvas 6bcb3bcb, macOS staged the Gestures gate, Windows holds manager-gating spec T5403-T5412, Android D970 typing, toast and far-touch were verified already present, and Linux stays blocked on the flagged tree.
+
+- **MANAGER AND CANVAS · DEFECTS NAMED** Play enabled while gestures are off, a missing muted banner, search, Edit or New locked with Play, a canvas wider than the viewport minus 16, an expand target under 44pt, a canvas shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells show the muted banner with Play disabled while gestures_enabled is off, keep search, Edit and New usable, clamp the Mini-Map corner canvas to width minus 16 with a 44pt expand target under the same gate/slot/snapshot suppression, land the macOS gate and the Windows manager-gating spec, and never present staged or spec work as shipped; re-queue drift. Status at D1165: iOS landed, macOS staged, Windows spec, Android verified already present, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

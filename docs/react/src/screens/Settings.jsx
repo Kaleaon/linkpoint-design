@@ -3687,6 +3687,20 @@ export default function Settings() {
           defects: ["GATE AND PANEL · DEFECTS NAMED",
             "A trigger expanding while gestures are disabled, a panel mount that forks state between popover and aux window, density that shrinks targets below the floor or reorders rows, and staged or spec work presented as shipped are defects."],
         };
+  // D1165 (mirror 857): Gestures manager gate and Mini-Map canvas — same copy as vanilla.
+  const gestureManagerCanvasMode = (state.gestureManagerCanvas || {}).mode || "manager";
+        const GESTUREMANAGERCANVAS_COPY = {
+          manager: ["PLAY STAYS OFF, THE REASON STAYS VISIBLE",
+            "Apple s1690 cab231a4 carries gestures_enabled into the Gestures manager: with gestures off a muted banner names the state and Play is disabled, so the refusal is explained in words, never by colour or silence alone."],
+          usable: ["ONLY PLAY IS GATED",
+            "Search, Edit and New stay usable while Play is off: the reader can still find, fix and author gestures, and only the act the switch forbids is the act that stops."],
+          canvas: ["THE MINI-MAP CANVAS FITS ITS CORNER",
+            "iOS 6bcb3bcb lands the 256pt Mini-Map corner canvas, clamped to the viewport width minus 16, with a 44pt expand target; the gate, free-slot and snapshot suppression from the chip mount are unchanged."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the manager gate cab231a4 and the corner canvas 6bcb3bcb, macOS staged the Gestures gate, Windows holds manager-gating spec T5403-T5412, Android D970 typing, toast and far-touch were verified already present, and Linux stays blocked on the flagged tree."],
+          defects: ["MANAGER AND CANVAS · DEFECTS NAMED",
+            "Play enabled while gestures are off, a missing muted banner, search, Edit or New locked with Play, a canvas wider than the viewport minus 16, an expand target under 44pt, a canvas shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12002,6 +12016,40 @@ export default function Settings() {
               data-gesture-gate-panel-cycle="true"
               aria-label="Show next Gestures gate, panel mount and density state"
               onClick={state.cycleGestureGatePanel}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              GESTURES MANAGER GATE, MINI-MAP CANVAS
+            </div>
+          {/* D1165: Gestures manager gate and Mini-Map canvas readout, cyclable states. */}
+          <div
+            data-gesture-manager-canvas={gestureManagerCanvasMode}
+            role="region"
+            aria-label={"Gestures manager gate and Mini-Map canvas states: " + GESTUREMANAGERCANVAS_COPY[gestureManagerCanvasMode][0] + ". " + GESTUREMANAGERCANVAS_COPY[gestureManagerCanvasMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GESTUREMANAGERCANVAS_COPY[gestureManagerCanvasMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GESTUREMANAGERCANVAS_COPY[gestureManagerCanvasMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Gate the act, not the whole room.
+            </div>
+            <button
+              data-gesture-manager-canvas-cycle="true"
+              aria-label="Show next Gestures manager gate and Mini-Map canvas state"
+              onClick={state.cycleGestureManagerCanvas}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

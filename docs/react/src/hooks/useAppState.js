@@ -2307,6 +2307,14 @@ export function useAppState() {
       f.mode === "gate" ? "panel" : f.mode === "panel" ? "density"
       : f.mode === "density" ? "shells" : f.mode === "shells" ? "defects" : "gate" }));
   }, []);
+  // D1165: Gestures manager gate and Mini-Map canvas (mirror 857).
+  // manager / usable / canvas / shells / defects.
+  const [gestureManagerCanvas, setGestureManagerCanvas] = useState({ mode: "manager" });
+  const cycleGestureManagerCanvas = useCallback(() => {
+    setGestureManagerCanvas((f) => ({ mode:
+      f.mode === "manager" ? "usable" : f.mode === "usable" ? "canvas"
+      : f.mode === "canvas" ? "shells" : f.mode === "shells" ? "defects" : "manager" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6547,6 +6555,7 @@ export function useAppState() {
       lookHeaderRestore,
       gestureLabelsMiniMap,
       gestureGatePanel,
+      gestureManagerCanvas,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7063,6 +7072,7 @@ export function useAppState() {
       cycleLookHeaderRestore,
       cycleGestureLabelsMiniMap,
       cycleGestureGatePanel,
+      cycleGestureManagerCanvas,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
