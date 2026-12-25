@@ -3785,6 +3785,20 @@ export default function Settings() {
           defects: ["HATCH ASSERT · DEFECTS NAMED",
             "Hatch baked into the ownership bitmap, showParcelsForSale added to the cache key, a 196-segment count, hatch drawn below the 8px cell floor, a legend invented where none exists, a posture outside the eleven-entry catalog, and staged or spec work presented as shipped are defects."],
         };
+  // D1179 (mirror 864): startup voice guard — same copy as vanilla.
+  const voiceGuardMode = (state.voiceGuard || {}).mode || "guard";
+        const VOICEGUARD_COPY = {
+          guard: ["STARTUP DISCONNECTED IS NOT A DROP",
+            "Android's c864 guard (32666c2e, PR #2467) only treats DISCONNECTED as a drop when a non-disconnected phase was seen first and the state is still DISCONNECTED — a startup or superseded DISCONNECTED is the idle state, not an error, so it clears nothing and raises no dropped-call feedback."],
+          clear: ["CONTINUITY AND INCOMING CLEAR BY DIFFERENT RULES",
+            "Under that gate, call continuity clears only when no auto-reconnect is coming, so a pending reconnect keeps what it needs to resume; the incoming-call trio clears under the gate regardless of auto-reconnect — the asymmetry is verbatim from Android, not a symmetry to tidy."],
+          flush: ["AN ENDED CONFERENCE FLUSHES AS FAILED",
+            "When the conference has already ended, the flush invariant reports FAILED with its exact reason rather than a generic failure, so the feedback names what actually happened and what, if anything, the user can do next."],
+          shells: ["IOS LANDED, THE REST NAMED APART",
+            "iOS landed the translation as DisconnectVoiceClearPlan with hasSeenNonDisconnectedPhase (77f3c35e, host wiring still owed), macOS staged MacStartupVoiceGuard864, Windows holds spec T5573-T5582, Android's own leg stayed spec-only behind its lock, and Linux remains blocked on the flagged tree."],
+          defects: ["VOICE GUARD · DEFECTS NAMED",
+            "Clearing continuity on a startup DISCONNECTED, showing a dropped-call error before any live phase, clearing continuity while auto-reconnect is pending, sparing the incoming trio because a reconnect is coming, a generic flush failure without its exact reason, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12326,6 +12340,36 @@ export default function Settings() {
               data-hatch-assert-cycle="true"
               aria-label="Show next hatch assert and posture catalog state"
               onClick={state.cycleHatchAssert}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              STARTUP VOICE GUARD
+            </div>
+          {/* D1179: startup voice guard readout, cyclable states. */}
+          <div
+            data-voice-guard={voiceGuardMode}
+            role="region"
+            aria-label={"Startup voice guard states: " + VOICEGUARD_COPY[voiceGuardMode][0] + ". " + VOICEGUARD_COPY[voiceGuardMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {VOICEGUARD_COPY[voiceGuardMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {VOICEGUARD_COPY[voiceGuardMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Idle is not an error; only a live phase ending is a drop.
+            </div>
+            <button
+              data-voice-guard-cycle="true"
+              aria-label="Show next startup voice guard state"
+              onClick={state.cycleVoiceGuard}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

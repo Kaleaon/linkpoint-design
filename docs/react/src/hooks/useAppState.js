@@ -2363,6 +2363,14 @@ export function useAppState() {
       f.mode === "hatch" ? "floor" : f.mode === "floor" ? "catalog"
       : f.mode === "catalog" ? "gateway" : f.mode === "gateway" ? "defects" : "hatch" }));
   }, []);
+  // D1179: startup voice guard (mirror 864).
+  // guard / clear / flush / shells / defects.
+  const [voiceGuard, setVoiceGuard] = useState({ mode: "guard" });
+  const cycleVoiceGuard = useCallback(() => {
+    setVoiceGuard((f) => ({ mode:
+      f.mode === "guard" ? "clear" : f.mode === "clear" ? "flush"
+      : f.mode === "flush" ? "shells" : f.mode === "shells" ? "defects" : "guard" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6610,6 +6618,7 @@ export function useAppState() {
       hudPosture,
       hatchCoverage,
       hatchAssert,
+      voiceGuard,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7133,6 +7142,7 @@ export function useAppState() {
       cycleHudPosture,
       cycleHatchCoverage,
       cycleHatchAssert,
+      cycleVoiceGuard,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
