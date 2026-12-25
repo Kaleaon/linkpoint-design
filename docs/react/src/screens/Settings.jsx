@@ -3701,6 +3701,20 @@ export default function Settings() {
           defects: ["MANAGER AND CANVAS · DEFECTS NAMED",
             "Play enabled while gestures are off, a missing muted banner, search, Edit or New locked with Play, a canvas wider than the viewport minus 16, an expand target under 44pt, a canvas shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects."],
         };
+  // D1167 (mirror 858): backface normals, large-index, Mini-Map canvas — same copy as vanilla.
+  const backfaceIndexCanvasMode = (state.backfaceIndexCanvas || {}).mode || "backface";
+        const BACKFACEINDEXCANVAS_COPY = {
+          backface: ["A BACK FACE LIGHTS FROM ITS OWN SIDE",
+            "Android 74c28bcf flips the normal for ES2 back faces, so a surface seen from behind is lit for the side facing the viewer instead of borrowing the front face's light and reading inverted or dead."],
+          index: ["MESHES COUNT PAST 65,535",
+            "The same Android contract carries large meshes past the 16-bit ceiling with unsigned indices or a split above 65,535 faces, so a big build keeps every face rather than truncating or wrapping at the old limit."],
+          canvas: ["THE MINI-MAP CANVAS KEEPS ITS RESERVATION HONEST",
+            "Android's Mini-Map 256 canvas is specced in Compose with the 192 reservation to reconcile at land time, and macOS staged its corner canvas as MacMiniMapCornerCanvas858; the reserved seat and the drawn canvas must agree before either ships."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "Android landed the backface and large-index contract 74c28bcf, Windows holds the Filament and Vulkan backface spec T5433-T5442, iOS staged bare slash-trigger usage for /shout, /whisper, /say and channel triggers with /me silent, macOS staged the Mini-Map corner canvas, and Linux stays blocked on the flagged tree."],
+          defects: ["BACKFACE AND INDEX · DEFECTS NAMED",
+            "A back face lit with the front normal, a mesh truncated or wrapped at 65,535, a split that drops or duplicates faces at the seam, a Mini-Map canvas drawn wider than its reservation, a bare slash trigger failing silently or /me answering with usage, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12050,6 +12064,40 @@ export default function Settings() {
               data-gesture-manager-canvas-cycle="true"
               aria-label="Show next Gestures manager gate and Mini-Map canvas state"
               onClick={state.cycleGestureManagerCanvas}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              BACKFACE LIGHT, LARGE MESHES, MINI-MAP CANVAS
+            </div>
+          {/* D1167: backface, large-index and Mini-Map canvas readout, cyclable states. */}
+          <div
+            data-backface-index-canvas={backfaceIndexCanvasMode}
+            role="region"
+            aria-label={"Backface, large-index and Mini-Map canvas states: " + BACKFACEINDEXCANVAS_COPY[backfaceIndexCanvasMode][0] + ". " + BACKFACEINDEXCANVAS_COPY[backfaceIndexCanvasMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {BACKFACEINDEXCANVAS_COPY[backfaceIndexCanvasMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {BACKFACEINDEXCANVAS_COPY[backfaceIndexCanvasMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Light the side you see; count past the old ceiling.
+            </div>
+            <button
+              data-backface-index-canvas-cycle="true"
+              aria-label="Show next backface, large-index and Mini-Map canvas state"
+              onClick={state.cycleBackfaceIndexCanvas}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

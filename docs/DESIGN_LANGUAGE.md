@@ -21105,3 +21105,19 @@ Source: mirror cycle 857 — Apple s1690 Gestures manager play gating cab231a4, 
 - **MANAGER AND CANVAS · DEFECTS NAMED** Play enabled while gestures are off, a missing muted banner, search, Edit or New locked with Play, a canvas wider than the viewport minus 16, an expand target under 44pt, a canvas shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells show the muted banner with Play disabled while gestures_enabled is off, keep search, Edit and New usable, clamp the Mini-Map corner canvas to width minus 16 with a 44pt expand target under the same gate/slot/snapshot suppression, land the macOS gate and the Windows manager-gating spec, and never present staged or spec work as shipped; re-queue drift. Status at D1165: iOS landed, macOS staged, Windows spec, Android verified already present, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.275 Backface light, large meshes and Mini-Map canvas (D1167)
+
+Source: mirror cycle 858 — Android ES2 backface normals and large-index split 74c28bcf, Android Mini-Map 256 canvas Compose spec with the 192 reservation to reconcile at land, Windows backface spec T5433-T5442, iOS staged bare slash-trigger usage, macOS staged MacMiniMapCornerCanvas858, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: lighting-rendering — a surface is lit for the side facing the viewer, form reads through its own normals, and flat or inverted lighting is the anti-pattern; its cinematography machinery set aside for this readout).
+
+- **A BACK FACE LIGHTS FROM ITS OWN SIDE** Android 74c28bcf flips the normal for ES2 back faces, so a surface seen from behind is lit for the side facing the viewer instead of borrowing the front face's light and reading inverted or dead.
+
+- **MESHES COUNT PAST 65,535** The same Android contract carries large meshes past the 16-bit ceiling with unsigned indices or a split above 65,535 faces, so a big build keeps every face rather than truncating or wrapping at the old limit.
+
+- **THE MINI-MAP CANVAS KEEPS ITS RESERVATION HONEST** Android's Mini-Map 256 canvas is specced in Compose with the 192 reservation to reconcile at land time, and macOS staged its corner canvas as MacMiniMapCornerCanvas858; the reserved seat and the drawn canvas must agree before either ships.
+
+- **LANDED, STAGED, SPEC — NAMED APART** Android landed the backface and large-index contract 74c28bcf, Windows holds the Filament and Vulkan backface spec T5433-T5442, iOS staged bare slash-trigger usage for /shout, /whisper, /say and channel triggers with /me silent, macOS staged the Mini-Map corner canvas, and Linux stays blocked on the flagged tree.
+
+- **BACKFACE AND INDEX · DEFECTS NAMED** A back face lit with the front normal, a mesh truncated or wrapped at 65,535, a split that drops or duplicates faces at the seam, a Mini-Map canvas drawn wider than its reservation, a bare slash trigger failing silently or /me answering with usage, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells flip ES2 backface normals, carry meshes past 65,535 faces by unsigned indices or a clean split, reconcile the Mini-Map canvas reservation with the canvas drawn, land the Windows backface spec and the iOS slash-trigger usage, and never present staged or spec work as shipped; re-queue drift. Status at D1167: Android landed, Windows spec, iOS and macOS staged, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

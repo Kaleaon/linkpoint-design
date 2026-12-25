@@ -2315,6 +2315,14 @@ export function useAppState() {
       f.mode === "manager" ? "usable" : f.mode === "usable" ? "canvas"
       : f.mode === "canvas" ? "shells" : f.mode === "shells" ? "defects" : "manager" }));
   }, []);
+  // D1167: backface normals, large-index, Mini-Map canvas (mirror 858).
+  // backface / index / canvas / shells / defects.
+  const [backfaceIndexCanvas, setBackfaceIndexCanvas] = useState({ mode: "backface" });
+  const cycleBackfaceIndexCanvas = useCallback(() => {
+    setBackfaceIndexCanvas((f) => ({ mode:
+      f.mode === "backface" ? "index" : f.mode === "index" ? "canvas"
+      : f.mode === "canvas" ? "shells" : f.mode === "shells" ? "defects" : "backface" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6556,6 +6564,7 @@ export function useAppState() {
       gestureLabelsMiniMap,
       gestureGatePanel,
       gestureManagerCanvas,
+      backfaceIndexCanvas,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7073,6 +7082,7 @@ export function useAppState() {
       cycleGestureLabelsMiniMap,
       cycleGestureGatePanel,
       cycleGestureManagerCanvas,
+      cycleBackfaceIndexCanvas,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
