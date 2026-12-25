@@ -20912,3 +20912,68 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.266 Chat assist collapse and mic shell (D1148)
+
+Source: mirror cycle 849 —
+Android d609245e..382c0ad3 was
+spotless formatting only (7/7
+files whitespace-identical, no
+new contract; origin of the
+collapse is Android 86f23a98);
+Apple s1679 543ba699 collapses
+the idle chat assist strip
+behind an inline recall
+trigger; iOS MicRecorderShell
+Policy landed 7ed559c6 with
+upload_mic x11 and sheet
+wiring owed; Linux ChatAssist
+CollapsePolicy landed 23dee507;
+Windows spec T5203–T5212;
+macOS chat-assist collapse
+still owed. The readout sits
+in Settings in both renderers,
+five states, cyclable for
+review. Verification lens
+applied (skill: progressive-
+disclosure — primary layer
+visible, the long tail behind
+one explicit affordance, never
+hide the required or the
+primary action, no hover-only
+disclosure; its marketing and
+form examples set aside).
+
+- **IDLE ASSIST TUCKS AWAY, COMPOSER STAYS** Apple s1679 collapses the idle chat assist strip behind an inline recall trigger, mirroring Android 86f23a98 — when assist has nothing to offer, the composer is the primary layer and the strip stops charging every glance for a rarely used control.
+
+- **ONE LABELLED TRIGGER BRINGS IT BACK** The recall trigger stays inline where the strip was, named for what it reopens and reachable by touch and keyboard alike — never hover-only — and expanding restores the assist without losing the draft, the focus, or the scroll position; collapsing never hides Send or anything required.
+
+- **A MIC SHELL IS NOT A RECORDER YET** iOS landed MicRecorderShellPolicy (7ed559c6) with upload_mic localisation in eleven locales and the sheet wiring still owed — until that wiring lands, no surface may present the shell as a working recorder or offer a record action that goes nowhere.
+
+- **ORIGIN, LANDED, SPEC — NAMED APART** Android is the origin (86f23a98; its c849 commit 382c0ad3 was spotless formatting only, no new contract), Apple landed s1679 (543ba699) and the iOS mic shell (7ed559c6), Linux landed ChatAssistCollapsePolicy (23dee507), Windows holds spec T5203–T5212, and macOS still owes the chat-assist collapse.
+
+- **ASSIST COLLAPSE · DEFECTS NAMED** An idle strip permanently occupying the composer, an unlabelled or hover-only recall trigger, expanding that drops the draft, focus or scroll, collapsing that hides Send, a mic shell dressed as a working recorder, and format-only, spec or staged work presented as shipped are defects.
+
+App follow-up recorded for the
+mirror loop: verify shipped
+shells collapse the idle assist
+strip behind one labelled
+inline trigger, expanding
+restores assist with draft,
+focus and scroll intact and
+Send never hidden, land the
+iOS upload_mic x11 and sheet
+wiring before any recorder
+surface is offered, land the
+macOS collapse and Windows
+spec, and never present
+format-only, spec or staged
+work as shipped; re-queue
+drift. Status at D1148:
+Android origin, Apple/iOS and
+Linux landed, Windows
+spec-only, macOS owed —
+adoption is **unverified
+in-app**, and the live HUD/AO
+session remains queued for
+Joe's PC/Android run.

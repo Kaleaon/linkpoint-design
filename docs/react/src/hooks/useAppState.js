@@ -2243,6 +2243,14 @@ export function useAppState() {
       f.mode === "control" ? "floors" : f.mode === "floors" ? "sync"
       : f.mode === "sync" ? "shells" : f.mode === "shells" ? "defects" : "control" }));
   }, []);
+  // D1148: chat assist collapse and mic shell (mirror 849).
+  // idle / recall / mic / shells / defects.
+  const [chatAssistCollapse, setChatAssistCollapse] = useState({ mode: "idle" });
+  const cycleChatAssistCollapse = useCallback(() => {
+    setChatAssistCollapse((f) => ({ mode:
+      f.mode === "idle" ? "recall" : f.mode === "recall" ? "mic"
+      : f.mode === "mic" ? "shells" : f.mode === "shells" ? "defects" : "idle" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6475,6 +6483,7 @@ export function useAppState() {
       hudSnapReport,
       peoplePresence,
       mcpControlFloors,
+      chatAssistCollapse,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6983,6 +6992,7 @@ export function useAppState() {
       cycleHudSnapReport,
       cyclePeoplePresence,
       cycleMcpControlFloors,
+      cycleChatAssistCollapse,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

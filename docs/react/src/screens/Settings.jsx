@@ -3569,6 +3569,21 @@ export default function Settings() {
             "Full control on without its profile named, a token surviving toggle-off, chips or HUD controls below 48dp/44pt or crowded into neighbour taps, sync copy promising live state past its cadence, and staged or spec work presented as shipped are defects."],
         };
 
+  // D1148 (mirror 849): chat assist collapse and mic shell — same copy as vanilla.
+  const chatAssistCollapseMode = (state.chatAssistCollapse || {}).mode || "idle";
+        const CHATASSISTCOLLAPSE_COPY = {
+          idle: ["IDLE ASSIST TUCKS AWAY, COMPOSER STAYS",
+            "Apple s1679 collapses the idle chat assist strip behind an inline recall trigger, mirroring Android 86f23a98 — when assist has nothing to offer, the composer is the primary layer and the strip stops charging every glance for a rarely used control."],
+          recall: ["ONE LABELLED TRIGGER BRINGS IT BACK",
+            "The recall trigger stays inline where the strip was, named for what it reopens and reachable by touch and keyboard alike — never hover-only — and expanding restores the assist without losing the draft, the focus, or the scroll position; collapsing never hides Send or anything required."],
+          mic: ["A MIC SHELL IS NOT A RECORDER YET",
+            "iOS landed MicRecorderShellPolicy (7ed559c6) with upload_mic localisation in eleven locales and the sheet wiring still owed — until that wiring lands, no surface may present the shell as a working recorder or offer a record action that goes nowhere."],
+          shells: ["ORIGIN, LANDED, SPEC — NAMED APART",
+            "Android is the origin (86f23a98; its c849 commit 382c0ad3 was spotless formatting only, no new contract), Apple landed s1679 (543ba699) and the iOS mic shell (7ed559c6), Linux landed ChatAssistCollapsePolicy (23dee507), Windows holds spec T5203–T5212, and macOS still owes the chat-assist collapse."],
+          defects: ["ASSIST COLLAPSE · DEFECTS NAMED",
+            "An idle strip permanently occupying the composer, an unlabelled or hover-only recall trigger, expanding that drops the draft, focus or scroll, collapsing that hides Send, a mic shell dressed as a working recorder, and format-only, spec or staged work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11612,6 +11627,40 @@ export default function Settings() {
               data-mcp-control-floors-cycle="true"
               aria-label="Show next MCP full control and touch floor state"
               onClick={state.cycleMcpControlFloors}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CHAT ASSIST COLLAPSE AND MIC SHELL
+            </div>
+          {/* D1148: chat assist collapse and mic shell readout, cyclable states. */}
+          <div
+            data-chat-assist-collapse={chatAssistCollapseMode}
+            role="region"
+            aria-label={"Chat assist collapse and mic shell states: " + CHATASSISTCOLLAPSE_COPY[chatAssistCollapseMode][0] + ". " + CHATASSISTCOLLAPSE_COPY[chatAssistCollapseMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {CHATASSISTCOLLAPSE_COPY[chatAssistCollapseMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {CHATASSISTCOLLAPSE_COPY[chatAssistCollapseMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Quiet when idle, one tap back.
+            </div>
+            <button
+              data-chat-assist-collapse-cycle="true"
+              aria-label="Show next chat assist collapse and mic shell state"
+              onClick={state.cycleChatAssistCollapse}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
