@@ -3644,6 +3644,21 @@ export default function Settings() {
             "A HUD or dressing control reachable only by pointer, focus that vanishes or traps with no obvious exit, an unread count pluralized by appending s, slash usage answered in English only, and staged or spec work presented as shipped are defects."],
         };
 
+  // D1159 (mirror 854): phototools header, Gestures density and restore chip — same copy as vanilla.
+  const lookHeaderRestoreMode = (state.lookHeaderRestore || {}).mode || "reflow";
+        const LOOKHEADERRESTORE_COPY = {
+          reflow: ["NARROW HEADERS STACK, THEY DO NOT SQUEEZE",
+            "Android eb3506e4 reflows the phototools Look header when width runs out: title and actions stack in reading order at full touch size instead of truncating labels or shrinking targets to fit one row."],
+          density: ["GESTURES SPACING READS THE DENSITY TOKEN",
+            "Android 70d32472 moves Gestures sheet spacing onto the density token: compact and comfortable change the gaps from one named value, never from constants scattered through the sheet."],
+          chip: ["THE RESTORE CHIP APPEARS ONLY WHEN IT HAS WORK",
+            "Apple 86cf037f s1686 wires the live HUD cockpit gate and restore chip, with the iOS truth table landed at 3f2fc949: the chip shows exactly when a primary control is hidden outside zen and snapshot, and stays away otherwise."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the cockpit truth table 3f2fc949 and Linux landed the cockpit gate 9b6bc06b; macOS staged the cockpit wiring, Android holds the phototools and Gestures changes as spec-side contracts, and Windows holds phototools spec T5333-T5342."],
+          defects: ["HEADER, DENSITY AND CHIP · DEFECTS NAMED",
+            "A narrow header that truncates or shrinks its targets, Gestures spacing hard-coded past the density token, a restore chip shown with nothing hidden or missing when a primary is hidden outside zen and snapshot, and staged or spec work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11857,6 +11872,40 @@ export default function Settings() {
               data-keyboard-hud-focus-cycle="true"
               aria-label="Show next keyboard, D-pad and HUD focus state"
               onClick={state.cycleKeyboardHudFocus}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PHOTOTOOLS HEADER, GESTURES DENSITY, RESTORE CHIP
+            </div>
+          {/* D1159: phototools header, Gestures density and restore chip readout, cyclable states. */}
+          <div
+            data-look-header-restore={lookHeaderRestoreMode}
+            role="region"
+            aria-label={"Phototools header, Gestures density and restore chip states: " + LOOKHEADERRESTORE_COPY[lookHeaderRestoreMode][0] + ". " + LOOKHEADERRESTORE_COPY[lookHeaderRestoreMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {LOOKHEADERRESTORE_COPY[lookHeaderRestoreMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {LOOKHEADERRESTORE_COPY[lookHeaderRestoreMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Stack narrow, chip only when needed.
+            </div>
+            <button
+              data-look-header-restore-cycle="true"
+              aria-label="Show next phototools header, Gestures density and restore chip state"
+              onClick={state.cycleLookHeaderRestore}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

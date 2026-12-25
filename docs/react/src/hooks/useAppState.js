@@ -2283,6 +2283,14 @@ export function useAppState() {
       f.mode === "keys" ? "plural" : f.mode === "plural" ? "slash"
       : f.mode === "slash" ? "shells" : f.mode === "shells" ? "defects" : "keys" }));
   }, []);
+  // D1159: phototools header, Gestures density and restore chip (mirror 854).
+  // reflow / density / chip / shells / defects.
+  const [lookHeaderRestore, setLookHeaderRestore] = useState({ mode: "reflow" });
+  const cycleLookHeaderRestore = useCallback(() => {
+    setLookHeaderRestore((f) => ({ mode:
+      f.mode === "reflow" ? "density" : f.mode === "density" ? "chip"
+      : f.mode === "chip" ? "shells" : f.mode === "shells" ? "defects" : "reflow" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6520,6 +6528,7 @@ export function useAppState() {
       shareFriendPresence,
       declutterHudCockpit,
       keyboardHudFocus,
+      lookHeaderRestore,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7033,6 +7042,7 @@ export function useAppState() {
       cycleShareFriendPresence,
       cycleDeclutterHudCockpit,
       cycleKeyboardHudFocus,
+      cycleLookHeaderRestore,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

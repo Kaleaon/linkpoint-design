@@ -3938,6 +3938,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-keyboard-hud-focus-cycle="true" onClick="{{ c.keyboardHudFocus.cycle }}" onKeyDown="{{ c.keyboardHudFocus.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next keyboard, D-pad and HUD focus state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1159: phototools header, Gestures density and restore chip readout (mirror 854) -->
+                  <sc-if value="{{ c.lookHeaderRestore }}" hint-placeholder-val="{{ false }}">
+                    <div data-look-header-restore="{{ c.lookHeaderRestore.mode }}" role="region" aria-label="{{ c.lookHeaderRestore.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.lookHeaderRestore.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.lookHeaderRestore.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.lookHeaderRestore.note }}</div>
+                      <div data-look-header-restore-cycle="true" onClick="{{ c.lookHeaderRestore.cycle }}" onKeyDown="{{ c.lookHeaderRestore.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next phototools header, Gestures density and restore chip state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8194,6 +8203,9 @@ class Component extends DCLogic {
     // D1157: keyboard, D-pad and HUD focus (mirror 853).
     // Modes: keys / plural / slash / shells / defects.
     keyboardHudFocus: { mode: "keys" },
+    // D1159: phototools header, Gestures density and restore chip (mirror 854).
+    // Modes: reflow / density / chip / shells / defects.
+    lookHeaderRestore: { mode: "reflow" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11737,6 +11749,7 @@ class Component extends DCLogic {
         { icon: "users", title: "Share-picker friend presence", right: "online first, unknown is —", body: "Reachable friends sort first by presence value, unknown reads as a dash rather than offline, and translated labels never reorder the list.", shareFriendPresence: true },
         { icon: "layout-dashboard", title: "Declutter and HUD cockpit", right: "named preset, labelled exit", body: "Declutter tucks secondary chrome as a named, reversible preset, the Gestures sheet and AO header stay reachable, and world chat names its channel in every locale.", declutterHudCockpit: true },
         { icon: "move", title: "Keyboard, D-pad and HUD focus", right: "focus visible, exit obvious", body: "Keyboard and D-pad reach HUD controls and dressing with visible focus at every stop, unread counts pluralize by locale rule, and slash usage answers in the reader's language.", keyboardHudFocus: true },
+        { icon: "camera", title: "Phototools header, Gestures density, restore chip", right: "stack narrow, chip when needed", body: "A narrow phototools Look header stacks in reading order instead of squeezing, Gestures spacing reads the density token, and the cockpit restore chip appears only for a hidden primary outside zen and snapshot.", lookHeaderRestore: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17841,6 +17854,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Focus visible, exit obvious.",
           aria: "Keyboard, D-pad and HUD focus states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1159 (mirror 854): phototools header, Gestures density and restore chip wiring.
+      lookHeaderRestore: !c.lookHeaderRestore ? null : (() => {
+        const mode = (s.lookHeaderRestore || {}).mode || "reflow";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ lookHeaderRestore: { mode:
+          mode === "reflow" ? "density" : mode === "density" ? "chip"
+          : mode === "chip" ? "shells" : mode === "shells" ? "defects" : "reflow" } });
+        const COPY = {
+          reflow: ["NARROW HEADERS STACK, THEY DO NOT SQUEEZE",
+            "Android eb3506e4 reflows the phototools Look header when width runs out: title and actions stack in reading order at full touch size instead of truncating labels or shrinking targets to fit one row."],
+          density: ["GESTURES SPACING READS THE DENSITY TOKEN",
+            "Android 70d32472 moves Gestures sheet spacing onto the density token: compact and comfortable change the gaps from one named value, never from constants scattered through the sheet."],
+          chip: ["THE RESTORE CHIP APPEARS ONLY WHEN IT HAS WORK",
+            "Apple 86cf037f s1686 wires the live HUD cockpit gate and restore chip, with the iOS truth table landed at 3f2fc949: the chip shows exactly when a primary control is hidden outside zen and snapshot, and stays away otherwise."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the cockpit truth table 3f2fc949 and Linux landed the cockpit gate 9b6bc06b; macOS staged the cockpit wiring, Android holds the phototools and Gestures changes as spec-side contracts, and Windows holds phototools spec T5333-T5342."],
+          defects: ["HEADER, DENSITY AND CHIP · DEFECTS NAMED",
+            "A narrow header that truncates or shrinks its targets, Gestures spacing hard-coded past the density token, a restore chip shown with nothing hidden or missing when a primary is hidden outside zen and snapshot, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Stack narrow, chip only when needed.",
+          aria: "Phototools header, Gestures density and restore chip states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

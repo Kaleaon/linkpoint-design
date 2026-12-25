@@ -21041,3 +21041,19 @@ Source: mirror cycle 853 — Android ac80038d..96b394e3 (3 commits / 62 files: C
 - **KEYBOARD AND HUD FOCUS · DEFECTS NAMED** A HUD or dressing control reachable only by pointer, focus that vanishes or traps with no obvious exit, an unread count pluralized by appending s, slash usage answered in English only, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells reach every HUD and dressing control by keyboard and D-pad with visible focus and an obvious exit, pluralize unread counts by each locale's rules, answer slash usage in all eleven locales, wire the iOS cockpit seam live, land the macOS HUD-visibility labels and the Android/Windows specs, and never present staged or spec work as shipped; re-queue drift. Status at D1157: iOS and Linux landed, macOS staged, Android and Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.271 Phototools header, Gestures density and restore chip (D1159)
+
+Source: mirror cycle 854 — Android 96b394e3..eb3506e4 (phototools Look header reflow eb3506e4, Gestures density-token spacing 70d32472, rest pins/bench); Apple ac1bec5c..86cf037f s1686 live HUD cockpit gate and restore chip (closing the c853 iOS wiring), iOS cockpit truth table landed 3f2fc949, Linux cockpit gate landed 9b6bc06b, macOS cockpit wiring staged, Windows phototools spec T5333-T5342. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: designing-layouts — responsive structure adapts by stacking and token-driven spacing at narrow widths rather than squeezing fixed rows; its grid/Tailwind machinery set aside for this pack's own tokens).
+
+- **NARROW HEADERS STACK, THEY DO NOT SQUEEZE** Android eb3506e4 reflows the phototools Look header when width runs out: title and actions stack in reading order at full touch size instead of truncating labels or shrinking targets to fit one row.
+
+- **GESTURES SPACING READS THE DENSITY TOKEN** Android 70d32472 moves Gestures sheet spacing onto the density token: compact and comfortable change the gaps from one named value, never from constants scattered through the sheet.
+
+- **THE RESTORE CHIP APPEARS ONLY WHEN IT HAS WORK** Apple 86cf037f s1686 wires the live HUD cockpit gate and restore chip, with the iOS truth table landed at 3f2fc949: the chip shows exactly when a primary control is hidden outside zen and snapshot, and stays away otherwise.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed the cockpit truth table 3f2fc949 and Linux landed the cockpit gate 9b6bc06b; macOS staged the cockpit wiring, Android holds the phototools and Gestures changes as spec-side contracts, and Windows holds phototools spec T5333-T5342.
+
+- **HEADER, DENSITY AND CHIP · DEFECTS NAMED** A narrow header that truncates or shrinks its targets, Gestures spacing hard-coded past the density token, a restore chip shown with nothing hidden or missing when a primary is hidden outside zen and snapshot, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells stack narrow phototools headers in reading order at full touch size, read Gestures spacing from the density token in both densities, show the restore chip exactly when a primary is hidden outside zen and snapshot, land the macOS cockpit wiring and the Android/Windows phototools work, and never present staged or spec work as shipped; re-queue drift. Status at D1159: iOS and Linux landed, macOS staged, Android and Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
