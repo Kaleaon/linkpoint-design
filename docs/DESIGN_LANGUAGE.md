@@ -21171,3 +21171,20 @@ Source: mirror cycle 861 — Apple s1694 declutter-5 f8ef0724 and s1695 HUD post
 - **HUD POSTURE · DEFECTS NAMED** An expander that does not look like a trigger, posture controls opening in a modal that hides the avatar, Sit or Stand tucked out of reach, #468 shipped twice, a hatch readable only by colour, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells keep the five everyday header actions visible with the rest behind one signalled overflow, expand the posture cluster in place beside Sit and Stand without hiding the avatar, ship the #468 overlay once with a hatch readable by pattern and label as well as colour, land the macOS stage and the Android/Windows specs, and never present staged or spec work as shipped; re-queue drift. Status at D1173: iOS landed, macOS staged, Android and Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.279 Hatch cue and HUD coverage budgets (D1175)
+
+Source: mirror cycle 862 — no platform landed; Android minimap for-sale/auction hatch-cue spec (replica 17/17, land-time assert that ParcelOverlayCacheKey lacks showParcelsForSale), Windows HUD coverage budgets and joystick consolidation spec T5533-T5542, iOS staged world_posture_controls_cd catalog at eleven entries, macOS staged MacHeaderActionCollapse862 carrying declutter-5, Linux blocked on the flagged tree; mid-leg Apple merged PR #500 Animation Explorer at 7d59f73d and Android's 5f39b633 PSS verify awaited its audit. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: color-accessibility-and-mode — never encode status by hue alone, pair colour with pattern, icon or text, and pass the grayscale test; its dark-mode and forced-colors machinery set aside for this readout).
+
+- **HATCH READS WITHOUT COLOUR** Android's c862 spec gives for-sale and auction parcels on the minimap a hatch pattern as well as a tint, so the parcel state survives the grayscale test — pattern and label carry the meaning, colour only helps; the land-time assert keeps showParcelsForSale out of ParcelOverlayCacheKey.
+
+- **HUD COVERAGE HAS A BUDGET** Windows spec T5533-T5542 budgets how much of the view HUD chrome may cover and consolidates the joystick controls into that budget instead of stacking a second cluster over the scene.
+
+- **ELEVEN POSTURES, ONE CATALOG** iOS staged the world_posture_controls_cd catalog at eleven entries as fragment, seam and test, and macOS staged MacHeaderActionCollapse862 carrying declutter-5 — one shared catalog, each shell wiring it in its own chrome.
+
+- **NOTHING LANDED, NAMED APART** No platform landed in c862: iOS and macOS staged, Android and Windows hold specs, Linux stays blocked on the flagged tree; mid-leg, Apple merged PR #500 Animation Explorer at 7d59f73d and Android's 5f39b633 PSS verify awaited its audit.
+
+- **HATCH AND COVERAGE · DEFECTS NAMED** A for-sale or auction parcel readable only by tint, a hatch that vanishes in grayscale, showParcelsForSale creeping into the overlay cache key, HUD chrome over its coverage budget, a posture entry outside the shared catalog, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells hatch for-sale and auction parcels so they read by pattern and label in grayscale with the cache-key assert holding, keep HUD chrome inside its coverage budget with joystick controls consolidated, wire the eleven-entry posture catalog from one shared source, land the iOS/macOS stages and Android/Windows specs, and never present staged or spec work as shipped; re-queue drift. Status at D1175: nothing landed, iOS and macOS staged, Android and Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

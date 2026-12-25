@@ -2347,6 +2347,14 @@ export function useAppState() {
       f.mode === "declutter" ? "posture" : f.mode === "posture" ? "hatch"
       : f.mode === "hatch" ? "shells" : f.mode === "shells" ? "defects" : "declutter" }));
   }, []);
+  // D1175: hatch cue, HUD coverage (mirror 862).
+  // hatch / coverage / catalog / shells / defects.
+  const [hatchCoverage, setHatchCoverage] = useState({ mode: "hatch" });
+  const cycleHatchCoverage = useCallback(() => {
+    setHatchCoverage((f) => ({ mode:
+      f.mode === "hatch" ? "coverage" : f.mode === "coverage" ? "catalog"
+      : f.mode === "catalog" ? "shells" : f.mode === "shells" ? "defects" : "hatch" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6592,6 +6600,7 @@ export function useAppState() {
       declutterSlash,
       hudClusters,
       hudPosture,
+      hatchCoverage,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7113,6 +7122,7 @@ export function useAppState() {
       cycleDeclutterSlash,
       cycleHudClusters,
       cycleHudPosture,
+      cycleHatchCoverage,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

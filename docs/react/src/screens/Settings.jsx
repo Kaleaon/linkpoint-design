@@ -3757,6 +3757,20 @@ export default function Settings() {
           defects: ["HUD POSTURE · DEFECTS NAMED",
             "An expander that does not look like a trigger, posture controls opening in a modal that hides the avatar, Sit or Stand tucked out of reach, #468 shipped twice, a hatch readable only by colour, and staged or spec work presented as shipped are defects."],
         };
+  // D1175 (mirror 862): hatch cue, HUD coverage — same copy as vanilla.
+  const hatchCoverageMode = (state.hatchCoverage || {}).mode || "hatch";
+        const HATCHCOVERAGE_COPY = {
+          hatch: ["HATCH READS WITHOUT COLOUR",
+            "Android's c862 spec gives for-sale and auction parcels on the minimap a hatch pattern as well as a tint, so the parcel state survives the grayscale test — pattern and label carry the meaning, colour only helps; the land-time assert keeps showParcelsForSale out of ParcelOverlayCacheKey."],
+          coverage: ["HUD COVERAGE HAS A BUDGET",
+            "Windows spec T5533-T5542 budgets how much of the view HUD chrome may cover and consolidates the joystick controls into that budget instead of stacking a second cluster over the scene."],
+          catalog: ["ELEVEN POSTURES, ONE CATALOG",
+            "iOS staged the world_posture_controls_cd catalog at eleven entries as fragment, seam and test, and macOS staged MacHeaderActionCollapse862 carrying declutter-5 — one shared catalog, each shell wiring it in its own chrome."],
+          shells: ["NOTHING LANDED, NAMED APART",
+            "No platform landed in c862: iOS and macOS staged, Android and Windows hold specs, Linux stays blocked on the flagged tree; mid-leg, Apple merged PR #500 Animation Explorer at 7d59f73d and Android's 5f39b633 PSS verify awaited its audit."],
+          defects: ["HATCH AND COVERAGE · DEFECTS NAMED",
+            "A for-sale or auction parcel readable only by tint, a hatch that vanishes in grayscale, showParcelsForSale creeping into the overlay cache key, HUD chrome over its coverage budget, a posture entry outside the shared catalog, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12238,6 +12252,36 @@ export default function Settings() {
               data-hud-posture-cycle="true"
               aria-label="Show next declutter and HUD posture state"
               onClick={state.cycleHudPosture}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              HATCH CUE, HUD COVERAGE
+            </div>
+          {/* D1175: hatch cue and HUD coverage readout, cyclable states. */}
+          <div
+            data-hatch-coverage={hatchCoverageMode}
+            role="region"
+            aria-label={"Hatch cue and HUD coverage states: " + HATCHCOVERAGE_COPY[hatchCoverageMode][0] + ". " + HATCHCOVERAGE_COPY[hatchCoverageMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HATCHCOVERAGE_COPY[hatchCoverageMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HATCHCOVERAGE_COPY[hatchCoverageMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pattern and label carry it; colour is the helper, never the message.
+            </div>
+            <button
+              data-hatch-coverage-cycle="true"
+              aria-label="Show next hatch cue and HUD coverage state"
+              onClick={state.cycleHatchCoverage}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
