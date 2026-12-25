@@ -21239,3 +21239,20 @@ Source: mirror cycle 865 — Android's 18-commit i18n train to bd67a228 (held qu
 - **TYPED LABELS · DEFECTS NAMED** Comparing a localized label as if it were the kind, a hardcoded English banner, a raw string key shown to the user, English copy drifting during an i18n train, a container sized only for English, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells compare XrRuntimeKind and the VSync badge as typed values with labels from the locale table, keep English byte-identical through i18n trains while all eleven locales carry each new label, flex containers for longer translations, land the macOS stage and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1181: Android and iOS landed, macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.283 Pad labels, editor history (D1183)
+
+Source: mirror cycle 866 — Android gamepad button name/SL-hint i18n at fa368a1b (32 keys across eleven locales), controller short-action/stick words at 01e768d2 (33 keys across eleven locales), and the LSL undo/redo contract at e8b7317d; iOS button keys staged, macOS face-button labels staged, Windows spec T5623-T5632, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: i18n-localization — translation keys not raw text, keys namespaced by feature, never concatenate translated fragments, never assume English text length; its RTL and framework machinery set aside for this readout).
+
+- **BUTTON NAME AND SL HINT, ONE PAIR** Android fa368a1b carries 32 gamepad keys across eleven locales: each button's name and its Second Life hint are a localized pair resolved from the typed button, so the hint never drifts into English beside a translated name.
+
+- **SHORT ACTION AND STICK WORDS, 33 KEYS** Android 01e768d2 adds 33 controller keys across eleven locales for the short action and stick words; labels come from keys namespaced by feature, never concatenated fragments, and containers flex for longer translations instead of clipping them.
+
+- **LSL HISTORY IS CAPPED, REDO CLEARS ON EDIT** The LSL editor undo/redo contract (Android e8b7317d) bounds the history instead of growing it without limit, and a fresh edit clears the redo stack so redo can never resurrect a branch the user has already left.
+
+- **ANDROID LANDED, THE REST NAMED APART** Android landed the button, action and history work; iOS staged the button keys, macOS staged the face-button labels, Windows holds the treatment as spec T5623-T5632, and Linux remains blocked on the flagged tree.
+
+- **PAD LABELS · DEFECTS NAMED** An English button name or hint leaking into a non-English session, a name shown without its hint, concatenated label fragments, a container sized only for English, an uncapped editor history, redo surviving a fresh edit, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells resolve each gamepad button's name and SL hint as one localized pair from the typed button with no English-default leak in any of the eleven locales, keep short-action and stick labels key-based and unconcatenated in containers that flex for longer translations, cap the LSL editor history with redo clearing on a fresh edit, land the iOS and macOS stages and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1183: Android landed, iOS and macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

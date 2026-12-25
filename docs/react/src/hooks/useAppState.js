@@ -2379,6 +2379,14 @@ export function useAppState() {
       f.mode === "typed" ? "locales" : f.mode === "locales" ? "override"
       : f.mode === "override" ? "shells" : f.mode === "shells" ? "defects" : "typed" }));
   }, []);
+  // D1183: pad labels, editor history (mirror 866).
+  // buttons / actions / history / shells / defects.
+  const [padLabels, setPadLabels] = useState({ mode: "buttons" });
+  const cyclePadLabels = useCallback(() => {
+    setPadLabels((f) => ({ mode:
+      f.mode === "buttons" ? "actions" : f.mode === "actions" ? "history"
+      : f.mode === "history" ? "shells" : f.mode === "shells" ? "defects" : "buttons" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6628,6 +6636,7 @@ export function useAppState() {
       hatchAssert,
       voiceGuard,
       typedLabels,
+      padLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7153,6 +7162,7 @@ export function useAppState() {
       cycleHatchAssert,
       cycleVoiceGuard,
       cycleTypedLabels,
+      cyclePadLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

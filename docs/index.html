@@ -4046,6 +4046,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-typed-labels-cycle="true" onClick="{{ c.typedLabels.cycle }}" onKeyDown="{{ c.typedLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next typed kind and localized label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1183: pad labels, editor history readout (mirror 866) -->
+                  <sc-if value="{{ c.padLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-pad-labels="{{ c.padLabels.mode }}" role="region" aria-label="{{ c.padLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.padLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.padLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.padLabels.note }}</div>
+                      <div data-pad-labels-cycle="true" onClick="{{ c.padLabels.cycle }}" onKeyDown="{{ c.padLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next pad labels and editor history state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8338,6 +8347,9 @@ class Component extends DCLogic {
     // D1181: typed kind, localized label (mirror 865).
     // Modes: typed / locales / override / shells / defects.
     typedLabels: { mode: "typed" },
+    // D1183: pad labels, editor history (mirror 866).
+    // Modes: buttons / actions / history / shells / defects.
+    padLabels: { mode: "buttons" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11893,6 +11905,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Hatch assert, posture catalog", right: "quads, not cache", body: "The parcel hatch rides the per-draw sale quads with the cache key left alone, and the eleven-entry posture catalog lands on iOS.", hatchAssert: true },
         { icon: "layers", title: "Startup voice guard", right: "idle is not a drop", body: "A startup or superseded DISCONNECTED clears nothing and raises no error; only a live voice phase ending counts as a drop.", voiceGuard: true },
         { icon: "layers", title: "Typed kind, localized label", right: "kind, not wording", body: "XR runtime and VSync badges compare a typed kind and show its localized label; no banner hardcodes English.", typedLabels: true },
+        { icon: "layers", title: "Pad labels, editor history", right: "name with hint", body: "Gamepad names and SL hints localize as one pair across eleven locales; LSL undo history is capped and redo clears on edit.", padLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -18285,6 +18298,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Compare the kind; show the localized label.",
           aria: "Typed kind and localized label states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1183 (mirror 866): pad labels, editor history wiring.
+      padLabels: !c.padLabels ? null : (() => {
+        const mode = (s.padLabels || {}).mode || "buttons";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ padLabels: { mode:
+          mode === "buttons" ? "actions" : mode === "actions" ? "history"
+          : mode === "history" ? "shells" : mode === "shells" ? "defects" : "buttons" } });
+        const COPY = {
+          buttons: ["BUTTON NAME AND SL HINT, ONE PAIR",
+            "Android fa368a1b carries 32 gamepad keys across eleven locales: each button's name and its Second Life hint are a localized pair resolved from the typed button, so the hint never drifts into English beside a translated name."],
+          actions: ["SHORT ACTION AND STICK WORDS, 33 KEYS",
+            "Android 01e768d2 adds 33 controller keys across eleven locales for the short action and stick words; labels come from keys namespaced by feature, never concatenated fragments, and containers flex for longer translations instead of clipping them."],
+          history: ["LSL HISTORY IS CAPPED, REDO CLEARS ON EDIT",
+            "The LSL editor undo/redo contract (Android e8b7317d) bounds the history instead of growing it without limit, and a fresh edit clears the redo stack so redo can never resurrect a branch the user has already left."],
+          shells: ["ANDROID LANDED, THE REST NAMED APART",
+            "Android landed the button, action and history work; iOS staged the button keys, macOS staged the face-button labels, Windows holds the treatment as spec T5623-T5632, and Linux remains blocked on the flagged tree."],
+          defects: ["PAD LABELS · DEFECTS NAMED",
+            "An English button name or hint leaking into a non-English session, a name shown without its hint, concatenated label fragments, a container sized only for English, an uncapped editor history, redo surviving a fresh edit, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Name the button in the reader's language; keep its hint beside it.",
+          aria: "Pad labels and editor history states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

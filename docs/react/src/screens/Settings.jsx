@@ -3813,6 +3813,20 @@ export default function Settings() {
           defects: ["TYPED LABELS · DEFECTS NAMED",
             "Comparing a localized label as if it were the kind, a hardcoded English banner, a raw string key shown to the user, English copy drifting during an i18n train, a container sized only for English, and staged or spec work presented as shipped are defects."],
         };
+  // D1183 (mirror 866): pad labels, editor history — same copy as vanilla.
+  const padLabelsMode = (state.padLabels || {}).mode || "buttons";
+        const PADLABELS_COPY = {
+          buttons: ["BUTTON NAME AND SL HINT, ONE PAIR",
+            "Android fa368a1b carries 32 gamepad keys across eleven locales: each button's name and its Second Life hint are a localized pair resolved from the typed button, so the hint never drifts into English beside a translated name."],
+          actions: ["SHORT ACTION AND STICK WORDS, 33 KEYS",
+            "Android 01e768d2 adds 33 controller keys across eleven locales for the short action and stick words; labels come from keys namespaced by feature, never concatenated fragments, and containers flex for longer translations instead of clipping them."],
+          history: ["LSL HISTORY IS CAPPED, REDO CLEARS ON EDIT",
+            "The LSL editor undo/redo contract (Android e8b7317d) bounds the history instead of growing it without limit, and a fresh edit clears the redo stack so redo can never resurrect a branch the user has already left."],
+          shells: ["ANDROID LANDED, THE REST NAMED APART",
+            "Android landed the button, action and history work; iOS staged the button keys, macOS staged the face-button labels, Windows holds the treatment as spec T5623-T5632, and Linux remains blocked on the flagged tree."],
+          defects: ["PAD LABELS · DEFECTS NAMED",
+            "An English button name or hint leaking into a non-English session, a name shown without its hint, concatenated label fragments, a container sized only for English, an uncapped editor history, redo surviving a fresh edit, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12414,6 +12428,40 @@ export default function Settings() {
               data-typed-labels-cycle="true"
               aria-label="Show next typed kind and localized label state"
               onClick={state.cycleTypedLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              PAD LABELS, EDITOR HISTORY
+            </div>
+          {/* D1183: pad labels, editor history readout, cyclable states. */}
+          <div
+            data-pad-labels={padLabelsMode}
+            role="region"
+            aria-label={"Pad labels and editor history states: " + PADLABELS_COPY[padLabelsMode][0] + ". " + PADLABELS_COPY[padLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {PADLABELS_COPY[padLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {PADLABELS_COPY[padLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Name the button in the reader's language; keep its hint beside it.
+            </div>
+            <button
+              data-pad-labels-cycle="true"
+              aria-label="Show next pad labels and editor history state"
+              onClick={state.cyclePadLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
