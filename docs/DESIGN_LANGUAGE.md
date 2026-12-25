@@ -21154,3 +21154,20 @@ Source: mirror cycle 860 — Android HUD progressive-disclosure clusters 624b7af
 - **HUD CLUSTERS · DEFECTS NAMED** A required HUD action tucked with no signal, a cluster expanding without a context change, coverage over budget, a secondary action needing more than two taps, #468 shipped twice without a parity check, an Experience permission card granting silently, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells default HUD controls to one 48dp row, expand clusters only on flying/posture context inside coverage budgets with secondaries two taps away, keep composer primaries visible while chat chrome overflows, check #468 parity before shipping it twice, land the iOS posture policy, macOS overflow stage and Windows Experience-card spec, and never present staged or spec work as shipped; re-queue drift. Status at D1171: Android and Apple landed, iOS and macOS staged, Windows and Android spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.278 Declutter-5 and HUD posture disclosure (D1173)
+
+Source: mirror cycle 861 — Apple s1694 declutter-5 f8ef0724 and s1695 HUD posture 84e8e324 (Android-origin), iOS posture wiring landed 77be2da3, macOS staged MacHudPostureDisclosure861, Android c861 spec at e1587293 verify-only with the #468 minimap parcel overlay verified duplicate and its hatch-cue gap queued, Windows HUD posture spec T5503-T5512, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: progressive-disclosure-disclosure-affordances — pick the lightest affordance that does the job, inline expand before modal, and a disclosure trigger must look like a trigger; its tooltip/tab/sheet machinery set aside for this readout).
+
+- **FIVE ACTIONS, ONE QUIET ROW** Apple declutter-5 f8ef0724 keeps the five everyday header actions in sight and tucks the rest behind one clearly signalled overflow — the lightest affordance that does the job, inline rather than a blocking dialog.
+
+- **POSTURE OPENS IN PLACE** Apple HUD posture 84e8e324, wired on iOS in 77be2da3, expands the posture cluster in place with its expander beside Sit and Stand, so the avatar stays in view while the extra controls appear.
+
+- **A DUPLICATE IS NOT A SECOND FEATURE** Android verified the #468 minimap parcel overlay as a duplicate and queued its hatch-cue gap: the overlay ships once, and a for-sale or auction hatch must read by pattern and label, never by colour alone.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed the posture wiring in 77be2da3; macOS staged MacHudPostureDisclosure861; Android holds its c861 spec at e1587293 verify-only and Windows the HUD posture spec T5503-T5512; Linux stays blocked on the flagged tree.
+
+- **HUD POSTURE · DEFECTS NAMED** An expander that does not look like a trigger, posture controls opening in a modal that hides the avatar, Sit or Stand tucked out of reach, #468 shipped twice, a hatch readable only by colour, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells keep the five everyday header actions visible with the rest behind one signalled overflow, expand the posture cluster in place beside Sit and Stand without hiding the avatar, ship the #468 overlay once with a hatch readable by pattern and label as well as colour, land the macOS stage and the Android/Windows specs, and never present staged or spec work as shipped; re-queue drift. Status at D1173: iOS landed, macOS staged, Android and Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

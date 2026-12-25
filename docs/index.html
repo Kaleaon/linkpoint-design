@@ -4001,6 +4001,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-hud-clusters-cycle="true" onClick="{{ c.hudClusters.cycle }}" onKeyDown="{{ c.hudClusters.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next HUD cluster and chat chrome overflow state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1173: declutter-5 and HUD posture readout (mirror 861) -->
+                  <sc-if value="{{ c.hudPosture }}" hint-placeholder-val="{{ false }}">
+                    <div data-hud-posture="{{ c.hudPosture.mode }}" role="region" aria-label="{{ c.hudPosture.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.hudPosture.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hudPosture.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hudPosture.note }}</div>
+                      <div data-hud-posture-cycle="true" onClick="{{ c.hudPosture.cycle }}" onKeyDown="{{ c.hudPosture.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next declutter and HUD posture state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8278,6 +8287,9 @@ class Component extends DCLogic {
     // D1171: HUD clusters, chat chrome overflow (mirror 860).
     // Modes: clusters / posture / chat / shells / defects.
     hudClusters: { mode: "clusters" },
+    // D1173: declutter-5, HUD posture (mirror 861).
+    // Modes: declutter / posture / hatch / shells / defects.
+    hudPosture: { mode: "declutter" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11828,6 +11840,7 @@ class Component extends DCLogic {
         { icon: "box", title: "Backface light, large meshes, Mini-Map canvas", right: "own-side normals, past 65,535", body: "A back face lights from its own flipped normal, meshes past 65,535 faces use unsigned indices or a split instead of truncating, and the Mini-Map canvas reservation must match the canvas drawn.", backfaceIndexCanvas: true },
         { icon: "layers", title: "Declutter overflow, bare slash trigger", right: "primary in sight, usage answers", body: "Everyday header actions stay visible with the long tail one explicit overflow gesture away, and a slash trigger typed bare answers with its usage line instead of failing silently.", declutterSlash: true },
         { icon: "layers", title: "HUD clusters, chat chrome overflow", right: "one row, context expands", body: "HUD controls default to one 48dp row and expand only when flying or posture makes the extra controls relevant, while occasional chat chrome tucks behind overflow.", hudClusters: true },
+        { icon: "layers", title: "Declutter-5, HUD posture", right: "expand in place", body: "Five everyday header actions stay in sight with the rest behind one overflow, and the posture cluster expands in place beside Sit and Stand without hiding the avatar.", hudPosture: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -18100,6 +18113,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Default to one row; let context, not clutter, open the rest.",
           aria: "HUD cluster and chat chrome overflow states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1173 (mirror 861): declutter-5, HUD posture wiring.
+      hudPosture: !c.hudPosture ? null : (() => {
+        const mode = (s.hudPosture || {}).mode || "declutter";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ hudPosture: { mode:
+          mode === "declutter" ? "posture" : mode === "posture" ? "hatch"
+          : mode === "hatch" ? "shells" : mode === "shells" ? "defects" : "declutter" } });
+        const COPY = {
+          declutter: ["FIVE ACTIONS, ONE QUIET ROW",
+            "Apple declutter-5 f8ef0724 keeps the five everyday header actions in sight and tucks the rest behind one clearly signalled overflow — the lightest affordance that does the job, inline rather than a blocking dialog."],
+          posture: ["POSTURE OPENS IN PLACE",
+            "Apple HUD posture 84e8e324, wired on iOS in 77be2da3, expands the posture cluster in place with its expander beside Sit and Stand, so the avatar stays in view while the extra controls appear."],
+          hatch: ["A DUPLICATE IS NOT A SECOND FEATURE",
+            "Android verified the #468 minimap parcel overlay as a duplicate and queued its hatch-cue gap: the overlay ships once, and a for-sale or auction hatch must read by pattern and label, never by colour alone."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the posture wiring in 77be2da3; macOS staged MacHudPostureDisclosure861; Android holds its c861 spec at e1587293 verify-only and Windows the HUD posture spec T5503-T5512; Linux stays blocked on the flagged tree."],
+          defects: ["HUD POSTURE · DEFECTS NAMED",
+            "An expander that does not look like a trigger, posture controls opening in a modal that hides the avatar, Sit or Stand tucked out of reach, #468 shipped twice, a hatch readable only by colour, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Expand in place; keep Sit, Stand and the avatar in sight.",
+          aria: "Declutter and HUD posture states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

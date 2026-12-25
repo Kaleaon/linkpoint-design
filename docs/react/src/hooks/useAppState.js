@@ -2339,6 +2339,14 @@ export function useAppState() {
       f.mode === "clusters" ? "posture" : f.mode === "posture" ? "chat"
       : f.mode === "chat" ? "shells" : f.mode === "shells" ? "defects" : "clusters" }));
   }, []);
+  // D1173: declutter-5, HUD posture (mirror 861).
+  // declutter / posture / hatch / shells / defects.
+  const [hudPosture, setHudPosture] = useState({ mode: "declutter" });
+  const cycleHudPosture = useCallback(() => {
+    setHudPosture((f) => ({ mode:
+      f.mode === "declutter" ? "posture" : f.mode === "posture" ? "hatch"
+      : f.mode === "hatch" ? "shells" : f.mode === "shells" ? "defects" : "declutter" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6583,6 +6591,7 @@ export function useAppState() {
       backfaceIndexCanvas,
       declutterSlash,
       hudClusters,
+      hudPosture,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7103,6 +7112,7 @@ export function useAppState() {
       cycleBackfaceIndexCanvas,
       cycleDeclutterSlash,
       cycleHudClusters,
+      cycleHudPosture,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

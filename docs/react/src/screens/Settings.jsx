@@ -3743,6 +3743,20 @@ export default function Settings() {
           defects: ["HUD CLUSTERS · DEFECTS NAMED",
             "A required HUD action tucked with no signal, a cluster expanding without a context change, coverage over budget, a secondary action needing more than two taps, #468 shipped twice without a parity check, an Experience permission card granting silently, and staged or spec work presented as shipped are defects."],
         };
+  // D1173 (mirror 861): declutter-5, HUD posture — same copy as vanilla.
+  const hudPostureMode = (state.hudPosture || {}).mode || "declutter";
+        const HUDPOSTURE_COPY = {
+          declutter: ["FIVE ACTIONS, ONE QUIET ROW",
+            "Apple declutter-5 f8ef0724 keeps the five everyday header actions in sight and tucks the rest behind one clearly signalled overflow — the lightest affordance that does the job, inline rather than a blocking dialog."],
+          posture: ["POSTURE OPENS IN PLACE",
+            "Apple HUD posture 84e8e324, wired on iOS in 77be2da3, expands the posture cluster in place with its expander beside Sit and Stand, so the avatar stays in view while the extra controls appear."],
+          hatch: ["A DUPLICATE IS NOT A SECOND FEATURE",
+            "Android verified the #468 minimap parcel overlay as a duplicate and queued its hatch-cue gap: the overlay ships once, and a for-sale or auction hatch must read by pattern and label, never by colour alone."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the posture wiring in 77be2da3; macOS staged MacHudPostureDisclosure861; Android holds its c861 spec at e1587293 verify-only and Windows the HUD posture spec T5503-T5512; Linux stays blocked on the flagged tree."],
+          defects: ["HUD POSTURE · DEFECTS NAMED",
+            "An expander that does not look like a trigger, posture controls opening in a modal that hides the avatar, Sit or Stand tucked out of reach, #468 shipped twice, a hatch readable only by colour, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12194,6 +12208,36 @@ export default function Settings() {
               data-hud-clusters-cycle="true"
               aria-label="Show next HUD cluster and chat chrome overflow state"
               onClick={state.cycleHudClusters}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              DECLUTTER-5, HUD POSTURE
+            </div>
+          {/* D1173: declutter-5 and HUD posture readout, cyclable states. */}
+          <div
+            data-hud-posture={hudPostureMode}
+            role="region"
+            aria-label={"Declutter and HUD posture states: " + HUDPOSTURE_COPY[hudPostureMode][0] + ". " + HUDPOSTURE_COPY[hudPostureMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HUDPOSTURE_COPY[hudPostureMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HUDPOSTURE_COPY[hudPostureMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Expand in place; keep Sit, Stand and the avatar in sight.
+            </div>
+            <button
+              data-hud-posture-cycle="true"
+              aria-label="Show next declutter and HUD posture state"
+              onClick={state.cycleHudPosture}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
