@@ -2387,6 +2387,14 @@ export function useAppState() {
       f.mode === "buttons" ? "actions" : f.mode === "actions" ? "history"
       : f.mode === "history" ? "shells" : f.mode === "shells" ? "defects" : "buttons" }));
   }, []);
+  // D1185: hotspot words, sky chips (mirror 867).
+  // hotspot / sky / buy / shells / defects.
+  const [hotspotWords, setHotspotWords] = useState({ mode: "hotspot" });
+  const cycleHotspotWords = useCallback(() => {
+    setHotspotWords((f) => ({ mode:
+      f.mode === "hotspot" ? "sky" : f.mode === "sky" ? "buy"
+      : f.mode === "buy" ? "shells" : f.mode === "shells" ? "defects" : "hotspot" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6637,6 +6645,7 @@ export function useAppState() {
       voiceGuard,
       typedLabels,
       padLabels,
+      hotspotWords,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7163,6 +7172,7 @@ export function useAppState() {
       cycleVoiceGuard,
       cycleTypedLabels,
       cyclePadLabels,
+      cycleHotspotWords,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

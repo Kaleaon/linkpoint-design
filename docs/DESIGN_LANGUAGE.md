@@ -21256,3 +21256,20 @@ Source: mirror cycle 866 — Android gamepad button name/SL-hint i18n at fa368a1
 - **PAD LABELS · DEFECTS NAMED** An English button name or hint leaking into a non-English session, a name shown without its hint, concatenated label fragments, a container sized only for English, an uncapped editor history, redo surviving a fresh edit, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells resolve each gamepad button's name and SL hint as one localized pair from the typed button with no English-default leak in any of the eleven locales, keep short-action and stick labels key-based and unconcatenated in containers that flex for longer translations, cap the LSL editor history with redo clearing on a fresh edit, land the iOS and macOS stages and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1183: Android landed, iOS and macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.284 Hotspot words, sky chips (D1185)
+
+Source: mirror cycle 867 — Android controller hotspot/stick-deflection i18n at 45ac1b21 (seven keys across eleven locales, ten-percent quantization, centered only when both axes are zero), Apple object-buy and sky-preset i18n at 82c4110e; iOS 32 button keys landed at a2431a4a, macOS hotspot staged, Windows sky-preset spec T5643-T5652, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: screen-reader — reading order matches visual order, the region names itself, the state title is a live status; its NVDA/JAWS tooling set aside for this readout).
+
+- **HOTSPOT STATE, SPOKEN IN LOCALE** Android 45ac1b21 carries seven controller hotspot and stick-deflection keys across eleven locales: the spoken state resolves from the typed deflection, quantized in ten-percent steps, and reads centered only when both axes are zero.
+
+- **SKY CHIP FROM CATALOG, REGION DEFAULT LOCALIZED** Apple 82c4110e localizes the sky-preset words: a catalog key names an existing chip and never creates one by itself, and Region Default is shown in the reader's locale rather than as a fixed English label.
+
+- **OBJECT-BUY WORDS FOLLOW THE LOCALE** The same Apple train (82c4110e) localizes the object-buy strings, so the purchase surface speaks the session locale end to end instead of mixing translated chrome with English buy copy.
+
+- **LANDED AND STAGED, NAMED APART** Android landed the hotspot keys and iOS landed its 32 button keys (a2431a4a); macOS staged the hotspot treatment, Windows holds the sky-preset treatment as spec T5643-T5652, and Linux remains blocked on the flagged tree.
+
+- **HOTSPOT AND SKY · DEFECTS NAMED** An English hotspot state leaking into a non-English session, centered announced while an axis is deflected, unquantized chatter on every small movement, a catalog key creating a sky chip, Region Default left in English, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells speak hotspot and stick-deflection state from the locale table with ten-percent quantization and centered only at true zero on both axes, keep sky chips catalog-driven with Region Default localized and object-buy copy in the session locale, land the macOS stage and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1185: Android, Apple and iOS landed, macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

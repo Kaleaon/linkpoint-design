@@ -3827,6 +3827,20 @@ export default function Settings() {
           defects: ["PAD LABELS · DEFECTS NAMED",
             "An English button name or hint leaking into a non-English session, a name shown without its hint, concatenated label fragments, a container sized only for English, an uncapped editor history, redo surviving a fresh edit, and staged or spec work presented as shipped are defects."],
         };
+  // D1185 (mirror 867): hotspot words, sky chips — same copy as vanilla.
+  const hotspotWordsMode = (state.hotspotWords || {}).mode || "hotspot";
+        const HOTSPOTWORDS_COPY = {
+          hotspot: ["HOTSPOT STATE, SPOKEN IN LOCALE",
+            "Android 45ac1b21 carries seven controller hotspot and stick-deflection keys across eleven locales: the spoken state resolves from the typed deflection, quantized in ten-percent steps, and reads centered only when both axes are zero."],
+          sky: ["SKY CHIP FROM CATALOG, REGION DEFAULT LOCALIZED",
+            "Apple 82c4110e localizes the sky-preset words: a catalog key names an existing chip and never creates one by itself, and Region Default is shown in the reader's locale rather than as a fixed English label."],
+          buy: ["OBJECT-BUY WORDS FOLLOW THE LOCALE",
+            "The same Apple train (82c4110e) localizes the object-buy strings, so the purchase surface speaks the session locale end to end instead of mixing translated chrome with English buy copy."],
+          shells: ["LANDED AND STAGED, NAMED APART",
+            "Android landed the hotspot keys and iOS landed its 32 button keys (a2431a4a); macOS staged the hotspot treatment, Windows holds the sky-preset treatment as spec T5643-T5652, and Linux remains blocked on the flagged tree."],
+          defects: ["HOTSPOT AND SKY · DEFECTS NAMED",
+            "An English hotspot state leaking into a non-English session, centered announced while an axis is deflected, unquantized chatter on every small movement, a catalog key creating a sky chip, Region Default left in English, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12462,6 +12476,40 @@ export default function Settings() {
               data-pad-labels-cycle="true"
               aria-label="Show next pad labels and editor history state"
               onClick={state.cyclePadLabels}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              HOTSPOT WORDS, SKY CHIPS
+            </div>
+          {/* D1185: hotspot words, sky chips readout, cyclable states. */}
+          <div
+            data-hotspot-words={hotspotWordsMode}
+            role="region"
+            aria-label={"Hotspot words and sky chips states: " + HOTSPOTWORDS_COPY[hotspotWordsMode][0] + ". " + HOTSPOTWORDS_COPY[hotspotWordsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HOTSPOTWORDS_COPY[hotspotWordsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HOTSPOTWORDS_COPY[hotspotWordsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Speak the deflection in the reader's language; centered means truly centered.
+            </div>
+            <button
+              data-hotspot-words-cycle="true"
+              aria-label="Show next hotspot words and sky chips state"
+              onClick={state.cycleHotspotWords}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

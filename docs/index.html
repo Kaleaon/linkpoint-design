@@ -4055,6 +4055,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-pad-labels-cycle="true" onClick="{{ c.padLabels.cycle }}" onKeyDown="{{ c.padLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next pad labels and editor history state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1185: hotspot words, sky chips readout (mirror 867) -->
+                  <sc-if value="{{ c.hotspotWords }}" hint-placeholder-val="{{ false }}">
+                    <div data-hotspot-words="{{ c.hotspotWords.mode }}" role="region" aria-label="{{ c.hotspotWords.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.hotspotWords.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hotspotWords.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.hotspotWords.note }}</div>
+                      <div data-hotspot-words-cycle="true" onClick="{{ c.hotspotWords.cycle }}" onKeyDown="{{ c.hotspotWords.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next hotspot words and sky chips state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8350,6 +8359,9 @@ class Component extends DCLogic {
     // D1183: pad labels, editor history (mirror 866).
     // Modes: buttons / actions / history / shells / defects.
     padLabels: { mode: "buttons" },
+    // D1185: hotspot words, sky chips (mirror 867).
+    // Modes: hotspot / sky / buy / shells / defects.
+    hotspotWords: { mode: "hotspot" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11906,6 +11918,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Startup voice guard", right: "idle is not a drop", body: "A startup or superseded DISCONNECTED clears nothing and raises no error; only a live voice phase ending counts as a drop.", voiceGuard: true },
         { icon: "layers", title: "Typed kind, localized label", right: "kind, not wording", body: "XR runtime and VSync badges compare a typed kind and show its localized label; no banner hardcodes English.", typedLabels: true },
         { icon: "layers", title: "Pad labels, editor history", right: "name with hint", body: "Gamepad names and SL hints localize as one pair across eleven locales; LSL undo history is capped and redo clears on edit.", padLabels: true },
+        { icon: "layers", title: "Hotspot words, sky chips", right: "centered at zero", body: "Stick deflection speaks in locale, quantized in ten-percent steps; sky chips come from the catalog and Region Default is localized.", hotspotWords: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -18322,6 +18335,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Name the button in the reader's language; keep its hint beside it.",
           aria: "Pad labels and editor history states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1185 (mirror 867): hotspot words, sky chips wiring.
+      hotspotWords: !c.hotspotWords ? null : (() => {
+        const mode = (s.hotspotWords || {}).mode || "hotspot";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ hotspotWords: { mode:
+          mode === "hotspot" ? "sky" : mode === "sky" ? "buy"
+          : mode === "buy" ? "shells" : mode === "shells" ? "defects" : "hotspot" } });
+        const COPY = {
+          hotspot: ["HOTSPOT STATE, SPOKEN IN LOCALE",
+            "Android 45ac1b21 carries seven controller hotspot and stick-deflection keys across eleven locales: the spoken state resolves from the typed deflection, quantized in ten-percent steps, and reads centered only when both axes are zero."],
+          sky: ["SKY CHIP FROM CATALOG, REGION DEFAULT LOCALIZED",
+            "Apple 82c4110e localizes the sky-preset words: a catalog key names an existing chip and never creates one by itself, and Region Default is shown in the reader's locale rather than as a fixed English label."],
+          buy: ["OBJECT-BUY WORDS FOLLOW THE LOCALE",
+            "The same Apple train (82c4110e) localizes the object-buy strings, so the purchase surface speaks the session locale end to end instead of mixing translated chrome with English buy copy."],
+          shells: ["LANDED AND STAGED, NAMED APART",
+            "Android landed the hotspot keys and iOS landed its 32 button keys (a2431a4a); macOS staged the hotspot treatment, Windows holds the sky-preset treatment as spec T5643-T5652, and Linux remains blocked on the flagged tree."],
+          defects: ["HOTSPOT AND SKY · DEFECTS NAMED",
+            "An English hotspot state leaking into a non-English session, centered announced while an axis is deflected, unquantized chatter on every small movement, a catalog key creating a sky chip, Region Default left in English, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Speak the deflection in the reader's language; centered means truly centered.",
+          aria: "Hotspot words and sky chips states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
