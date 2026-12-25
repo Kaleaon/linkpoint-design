@@ -3729,6 +3729,20 @@ export default function Settings() {
           defects: ["DECLUTTER AND SLASH · DEFECTS NAMED",
             "A primary action hidden behind overflow, a collapsed action nobody can recognise or reach by keyboard, a bare slash trigger failing silently or sending empty, /me behaving differently per shell, and staged or spec work presented as shipped are defects."],
         };
+  // D1171 (mirror 860): HUD clusters, chat chrome overflow — same copy as vanilla.
+  const hudClustersMode = (state.hudClusters || {}).mode || "clusters";
+        const HUDCLUSTERS_COPY = {
+          clusters: ["ONE ROW EARNS THE DEFAULT",
+            "Android 624b7af2 keeps HUD controls to a single 48dp row by default, so the controls used on most visits stay in reach without spending the 3D view on the long tail."],
+          posture: ["CONTEXT OPENS THE CLUSTER",
+            "Flying or a posture change expands the relevant HUD cluster, coverage stays inside its budget, and secondary actions sit two taps away — tucked, but never hidden without a visible way in."],
+          chat: ["CHAT CHROME TUCKS BY THE SAME RULE",
+            "Apple declutter-3 1f69a376 moves occasional chat chrome behind overflow while the composer and its primary actions remain visible; macOS staged the same overflow as MacChatChromeOverflow860."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "Android landed the HUD clusters in 624b7af2 and Apple landed declutter-3 1f69a376 with Stitch #468 minimap parcel overlay and #509 Experiences; iOS staged HudPostureDisclosurePolicy, macOS staged MacChatChromeOverflow860, Windows holds the script-permission Experience card spec T5483-T5492, Android holds its c860 spec, and Linux stays blocked on the flagged tree."],
+          defects: ["HUD CLUSTERS · DEFECTS NAMED",
+            "A required HUD action tucked with no signal, a cluster expanding without a context change, coverage over budget, a secondary action needing more than two taps, #468 shipped twice without a parity check, an Experience permission card granting silently, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12146,6 +12160,40 @@ export default function Settings() {
               data-declutter-slash-cycle="true"
               aria-label="Show next declutter overflow and bare slash trigger state"
               onClick={state.cycleDeclutterSlash}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              HUD CLUSTERS, CHAT CHROME OVERFLOW
+            </div>
+          {/* D1171: HUD clusters and chat chrome overflow readout, cyclable states. */}
+          <div
+            data-hud-clusters={hudClustersMode}
+            role="region"
+            aria-label={"HUD cluster and chat chrome overflow states: " + HUDCLUSTERS_COPY[hudClustersMode][0] + ". " + HUDCLUSTERS_COPY[hudClustersMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HUDCLUSTERS_COPY[hudClustersMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HUDCLUSTERS_COPY[hudClustersMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Default to one row; let context, not clutter, open the rest.
+            </div>
+            <button
+              data-hud-clusters-cycle="true"
+              aria-label="Show next HUD cluster and chat chrome overflow state"
+              onClick={state.cycleHudClusters}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

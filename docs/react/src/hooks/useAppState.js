@@ -2331,6 +2331,14 @@ export function useAppState() {
       f.mode === "declutter" ? "slash" : f.mode === "slash" ? "bareme"
       : f.mode === "bareme" ? "shells" : f.mode === "shells" ? "defects" : "declutter" }));
   }, []);
+  // D1171: HUD clusters, chat chrome overflow (mirror 860).
+  // clusters / posture / chat / shells / defects.
+  const [hudClusters, setHudClusters] = useState({ mode: "clusters" });
+  const cycleHudClusters = useCallback(() => {
+    setHudClusters((f) => ({ mode:
+      f.mode === "clusters" ? "posture" : f.mode === "posture" ? "chat"
+      : f.mode === "chat" ? "shells" : f.mode === "shells" ? "defects" : "clusters" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6574,6 +6582,7 @@ export function useAppState() {
       gestureManagerCanvas,
       backfaceIndexCanvas,
       declutterSlash,
+      hudClusters,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7093,6 +7102,7 @@ export function useAppState() {
       cycleGestureManagerCanvas,
       cycleBackfaceIndexCanvas,
       cycleDeclutterSlash,
+      cycleHudClusters,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

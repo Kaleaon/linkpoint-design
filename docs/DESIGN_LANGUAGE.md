@@ -21137,3 +21137,20 @@ Source: mirror cycle 859 — iOS declutter-12 e7845c64 and slash bare-trigger 71
 - **DECLUTTER AND SLASH · DEFECTS NAMED** A primary action hidden behind overflow, a collapsed action nobody can recognise or reach by keyboard, a bare slash trigger failing silently or sending empty, /me behaving differently per shell, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells keep primary header actions visible with the long tail one explicit overflow gesture away and reachable by keyboard, answer a bare slash trigger with its usage line, settle bare /me to one behaviour on every shell and state it in the usage copy, land the iOS declutter-5 policy, the macOS usage stage and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1169: iOS landed declutter-12 and slash bare-trigger with declutter-5 staged, macOS staged, Windows and Android spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.277 HUD clusters and chat chrome overflow (D1171)
+
+Source: mirror cycle 860 — Android HUD progressive-disclosure clusters 624b7af2 and Apple declutter-3 chat-chrome overflow 1f69a376 landed, with Stitch #468 minimap parcel overlay and #509 Experiences; iOS staged HudPostureDisclosurePolicy, macOS staged MacChatChromeOverflow860, Windows script-permission Experience card spec T5483-T5492, Android c860 spec, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: progressive-disclosure-defaults-and-tucking — surface what the typical visit needs, tuck the occasional behind one signalled affordance, and never hide the required; its settings-page machinery set aside for this readout).
+
+- **ONE ROW EARNS THE DEFAULT** Android 624b7af2 keeps HUD controls to a single 48dp row by default, so the controls used on most visits stay in reach without spending the 3D view on the long tail.
+
+- **CONTEXT OPENS THE CLUSTER** Flying or a posture change expands the relevant HUD cluster, coverage stays inside its budget, and secondary actions sit two taps away — tucked, but never hidden without a visible way in.
+
+- **CHAT CHROME TUCKS BY THE SAME RULE** Apple declutter-3 1f69a376 moves occasional chat chrome behind overflow while the composer and its primary actions remain visible; macOS staged the same overflow as MacChatChromeOverflow860.
+
+- **LANDED, STAGED, SPEC — NAMED APART** Android landed the HUD clusters in 624b7af2 and Apple landed declutter-3 1f69a376 with Stitch #468 minimap parcel overlay and #509 Experiences; iOS staged HudPostureDisclosurePolicy, macOS staged MacChatChromeOverflow860, Windows holds the script-permission Experience card spec T5483-T5492, Android holds its c860 spec, and Linux stays blocked on the flagged tree.
+
+- **HUD CLUSTERS · DEFECTS NAMED** A required HUD action tucked with no signal, a cluster expanding without a context change, coverage over budget, a secondary action needing more than two taps, #468 shipped twice without a parity check, an Experience permission card granting silently, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells default HUD controls to one 48dp row, expand clusters only on flying/posture context inside coverage budgets with secondaries two taps away, keep composer primaries visible while chat chrome overflows, check #468 parity before shipping it twice, land the iOS posture policy, macOS overflow stage and Windows Experience-card spec, and never present staged or spec work as shipped; re-queue drift. Status at D1171: Android and Apple landed, iOS and macOS staged, Windows and Android spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
