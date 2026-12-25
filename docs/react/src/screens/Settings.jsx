@@ -3771,6 +3771,20 @@ export default function Settings() {
           defects: ["HATCH AND COVERAGE · DEFECTS NAMED",
             "A for-sale or auction parcel readable only by tint, a hatch that vanishes in grayscale, showParcelsForSale creeping into the overlay cache key, HUD chrome over its coverage budget, a posture entry outside the shared catalog, and staged or spec work presented as shipped are defects."],
         };
+  // D1177 (mirror 863): hatch assert, posture catalog — same copy as vanilla.
+  const hatchAssertMode = (state.hatchAssert || {}).mode || "hatch";
+        const HATCHASSERT_COPY = {
+          hatch: ["HATCH RIDES THE SALE QUADS",
+            "Android's c863 correction puts the for-sale and auction hatch on the per-draw sale quads gated by showParcelsForSale, precomputed in world space and clipped to each run — never in the cached ownership bitmap, and showParcelsForSale stays out of ParcelOverlayCacheKey so toggling sale cannot serve a stale bitmap or force pointless rebuilds."],
+          floor: ["EIGHT PIXELS OR NO HATCH",
+            "For-sale runs hatch one way and auction runs cross-hatch, 194 segments on a 64-wide run and 12,416 worst case before culling; below an 8px projected cell the hatch is skipped and the fill remains, so the pattern never turns to texture noise, and with no legend surface the menu keeps its check icon and label only."],
+          catalog: ["ELEVEN POSTURES LANDED ON IOS",
+            "iOS landed the world_posture_controls_cd catalog at eleven entries verbatim from Android with a localized chip, and macOS staged the same catalog as MacPostureControlsCatalog863 — one catalog, landed and staged named apart."],
+          gateway: ["EXPERIENCES GATEWAY, SPEC ONLY",
+            "Windows holds the parcel RegionExperiences mutation gateway as spec T5553-T5562, Android's hatch stays spec-only behind its held queue, and Linux remains blocked on the flagged tree — no shell presents spec or staged work as shipped."],
+          defects: ["HATCH ASSERT · DEFECTS NAMED",
+            "Hatch baked into the ownership bitmap, showParcelsForSale added to the cache key, a 196-segment count, hatch drawn below the 8px cell floor, a legend invented where none exists, a posture outside the eleven-entry catalog, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12282,6 +12296,36 @@ export default function Settings() {
               data-hatch-coverage-cycle="true"
               aria-label="Show next hatch cue and HUD coverage state"
               onClick={state.cycleHatchCoverage}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              HATCH ASSERT, POSTURE CATALOG
+            </div>
+          {/* D1177: hatch assert and posture catalog readout, cyclable states. */}
+          <div
+            data-hatch-assert={hatchAssertMode}
+            role="region"
+            aria-label={"Hatch assert and posture catalog states: " + HATCHASSERT_COPY[hatchAssertMode][0] + ". " + HATCHASSERT_COPY[hatchAssertMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {HATCHASSERT_COPY[hatchAssertMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {HATCHASSERT_COPY[hatchAssertMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Pattern carries the parcel state; the cache key stays out of it.
+            </div>
+            <button
+              data-hatch-assert-cycle="true"
+              aria-label="Show next hatch assert and posture catalog state"
+              onClick={state.cycleHatchAssert}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

@@ -2355,6 +2355,14 @@ export function useAppState() {
       f.mode === "hatch" ? "coverage" : f.mode === "coverage" ? "catalog"
       : f.mode === "catalog" ? "shells" : f.mode === "shells" ? "defects" : "hatch" }));
   }, []);
+  // D1177: hatch assert, posture catalog (mirror 863).
+  // hatch / floor / catalog / gateway / defects.
+  const [hatchAssert, setHatchAssert] = useState({ mode: "hatch" });
+  const cycleHatchAssert = useCallback(() => {
+    setHatchAssert((f) => ({ mode:
+      f.mode === "hatch" ? "floor" : f.mode === "floor" ? "catalog"
+      : f.mode === "catalog" ? "gateway" : f.mode === "gateway" ? "defects" : "hatch" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6601,6 +6609,7 @@ export function useAppState() {
       hudClusters,
       hudPosture,
       hatchCoverage,
+      hatchAssert,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7123,6 +7132,7 @@ export function useAppState() {
       cycleHudClusters,
       cycleHudPosture,
       cycleHatchCoverage,
+      cycleHatchAssert,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,
