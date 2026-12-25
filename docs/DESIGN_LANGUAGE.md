@@ -21057,3 +21057,19 @@ Source: mirror cycle 854 — Android 96b394e3..eb3506e4 (phototools Look header 
 - **HEADER, DENSITY AND CHIP · DEFECTS NAMED** A narrow header that truncates or shrinks its targets, Gestures spacing hard-coded past the density token, a restore chip shown with nothing hidden or missing when a primary is hidden outside zen and snapshot, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells stack narrow phototools headers in reading order at full touch size, read Gestures spacing from the density token in both densities, show the restore chip exactly when a primary is hidden outside zen and snapshot, land the macOS cockpit wiring and the Android/Windows phototools work, and never present staged or spec work as shipped; re-queue drift. Status at D1159: iOS and Linux landed, macOS staged, Android and Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.272 Gestures quick-play labels and Mini-Map chip (D1161)
+
+Source: mirror cycle 855 — Apple 3f2fc949..fa67f05e s1688 Gestures quick-play labels i18n (Android aea0d64b origin, 31 world_gestures_* keys x11, per-field English degradation); iOS Mini-Map chip mount landed fb74c3d5, Linux Gestures policy landed 38a34f7a, macOS labels staged, Windows spec T5353-T5362. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: i18n-localization — user-facing strings resolve by namespaced key, a missing translation falls back to the default language, and containers never assume English text length; its framework and RTL machinery set aside for this readout).
+
+- **QUICK-PLAY LABELS SPEAK THE READER'S LANGUAGE** Apple fa67f05e s1688 brings the Gestures quick-play labels onto 31 namespaced world_gestures_* keys across eleven locales, following the Android aea0d64b origin: every label resolves by key, never from a hard-coded English string in the sheet.
+
+- **A MISSING FIELD FALLS BACK ALONE** Degradation is per field: when one label lacks a translation, that field alone reads in English while its neighbours stay in the reader's locale — a single gap never flips the whole sheet, and a raw key is never shown.
+
+- **THE MINI-MAP CHIP MOUNTS ONLY WHEN IT MAY** iOS fb74c3d5 lands the Mini-Map chip mount policy: the chip appears exactly when its gate is open and a slot is free, and stays away during snapshot, so a capture never carries stray chrome.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed the labels fa67f05e and the chip mount fb74c3d5, Linux landed the Gestures policy 38a34f7a, Android is verified-already at the origin, macOS staged its labels, and Windows holds spec T5353-T5362.
+
+- **LABELS AND CHIP · DEFECTS NAMED** A hard-coded quick-play label, one missing translation flipping the whole sheet to English or leaking a raw key, a Mini-Map chip shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells resolve all 31 quick-play labels by key in eleven locales with per-field English fallback and no raw keys, mount the Mini-Map chip exactly when gate and slot allow it outside snapshot, land the macOS labels and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1161: iOS and Linux landed, macOS staged, Android verified-already, Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

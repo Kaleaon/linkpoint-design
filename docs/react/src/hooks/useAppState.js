@@ -2291,6 +2291,14 @@ export function useAppState() {
       f.mode === "reflow" ? "density" : f.mode === "density" ? "chip"
       : f.mode === "chip" ? "shells" : f.mode === "shells" ? "defects" : "reflow" }));
   }, []);
+  // D1161: Gestures quick-play labels and Mini-Map chip (mirror 855).
+  // labels / fallback / chip / shells / defects.
+  const [gestureLabelsMiniMap, setGestureLabelsMiniMap] = useState({ mode: "labels" });
+  const cycleGestureLabelsMiniMap = useCallback(() => {
+    setGestureLabelsMiniMap((f) => ({ mode:
+      f.mode === "labels" ? "fallback" : f.mode === "fallback" ? "chip"
+      : f.mode === "chip" ? "shells" : f.mode === "shells" ? "defects" : "labels" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6529,6 +6537,7 @@ export function useAppState() {
       declutterHudCockpit,
       keyboardHudFocus,
       lookHeaderRestore,
+      gestureLabelsMiniMap,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7043,6 +7052,7 @@ export function useAppState() {
       cycleDeclutterHudCockpit,
       cycleKeyboardHudFocus,
       cycleLookHeaderRestore,
+      cycleGestureLabelsMiniMap,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

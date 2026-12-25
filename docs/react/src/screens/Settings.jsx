@@ -3659,6 +3659,20 @@ export default function Settings() {
             "A narrow header that truncates or shrinks its targets, Gestures spacing hard-coded past the density token, a restore chip shown with nothing hidden or missing when a primary is hidden outside zen and snapshot, and staged or spec work presented as shipped are defects."],
         };
 
+  // D1161 (mirror 855): Gestures quick-play labels and Mini-Map chip — same copy as vanilla.
+  const gestureLabelsMiniMapMode = (state.gestureLabelsMiniMap || {}).mode || "labels";
+        const GESTURELABELSMINIMAP_COPY = {
+          labels: ["QUICK-PLAY LABELS SPEAK THE READER'S LANGUAGE",
+            "Apple fa67f05e s1688 brings the Gestures quick-play labels onto 31 namespaced world_gestures_* keys across eleven locales, following the Android aea0d64b origin: every label resolves by key, never from a hard-coded English string in the sheet."],
+          fallback: ["A MISSING FIELD FALLS BACK ALONE",
+            "Degradation is per field: when one label lacks a translation, that field alone reads in English while its neighbours stay in the reader's locale — a single gap never flips the whole sheet, and a raw key is never shown."],
+          chip: ["THE MINI-MAP CHIP MOUNTS ONLY WHEN IT MAY",
+            "iOS fb74c3d5 lands the Mini-Map chip mount policy: the chip appears exactly when its gate is open and a slot is free, and stays away during snapshot, so a capture never carries stray chrome."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the labels fa67f05e and the chip mount fb74c3d5, Linux landed the Gestures policy 38a34f7a, Android is verified-already at the origin, macOS staged its labels, and Windows holds spec T5353-T5362."],
+          defects: ["LABELS AND CHIP · DEFECTS NAMED",
+            "A hard-coded quick-play label, one missing translation flipping the whole sheet to English or leaking a raw key, a Mini-Map chip shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11906,6 +11920,40 @@ export default function Settings() {
               data-look-header-restore-cycle="true"
               aria-label="Show next phototools header, Gestures density and restore chip state"
               onClick={state.cycleLookHeaderRestore}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              GESTURES QUICK-PLAY LABELS, MINI-MAP CHIP
+            </div>
+          {/* D1161: Gestures quick-play labels and Mini-Map chip readout, cyclable states. */}
+          <div
+            data-gesture-labels-mini-map={gestureLabelsMiniMapMode}
+            role="region"
+            aria-label={"Gestures quick-play labels and Mini-Map chip states: " + GESTURELABELSMINIMAP_COPY[gestureLabelsMiniMapMode][0] + ". " + GESTURELABELSMINIMAP_COPY[gestureLabelsMiniMapMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GESTURELABELSMINIMAP_COPY[gestureLabelsMiniMapMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GESTURELABELSMINIMAP_COPY[gestureLabelsMiniMapMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              One field falls back, the sheet stays localised.
+            </div>
+            <button
+              data-gesture-labels-mini-map-cycle="true"
+              aria-label="Show next Gestures quick-play labels and Mini-Map chip state"
+              onClick={state.cycleGestureLabelsMiniMap}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
