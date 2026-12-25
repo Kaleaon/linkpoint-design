@@ -3956,6 +3956,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-gesture-labels-mini-map-cycle="true" onClick="{{ c.gestureLabelsMiniMap.cycle }}" onKeyDown="{{ c.gestureLabelsMiniMap.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Gestures quick-play labels and Mini-Map chip state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1163: Gestures gate, panel mount and density readout (mirror 856) -->
+                  <sc-if value="{{ c.gestureGatePanel }}" hint-placeholder-val="{{ false }}">
+                    <div data-gesture-gate-panel="{{ c.gestureGatePanel.mode }}" role="region" aria-label="{{ c.gestureGatePanel.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.gestureGatePanel.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureGatePanel.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.gestureGatePanel.note }}</div>
+                      <div data-gesture-gate-panel-cycle="true" onClick="{{ c.gestureGatePanel.cycle }}" onKeyDown="{{ c.gestureGatePanel.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next Gestures gate, panel mount and density state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8218,6 +8227,9 @@ class Component extends DCLogic {
     // D1161: Gestures quick-play labels and Mini-Map chip (mirror 855).
     // Modes: labels / fallback / chip / shells / defects.
     gestureLabelsMiniMap: { mode: "labels" },
+    // D1163: Gestures gate, panel mount and density (mirror 856).
+    // Modes: gate / panel / density / shells / defects.
+    gestureGatePanel: { mode: "gate" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11763,6 +11775,7 @@ class Component extends DCLogic {
         { icon: "move", title: "Keyboard, D-pad and HUD focus", right: "focus visible, exit obvious", body: "Keyboard and D-pad reach HUD controls and dressing with visible focus at every stop, unread counts pluralize by locale rule, and slash usage answers in the reader's language.", keyboardHudFocus: true },
         { icon: "camera", title: "Phototools header, Gestures density, restore chip", right: "stack narrow, chip when needed", body: "A narrow phototools Look header stacks in reading order instead of squeezing, Gestures spacing reads the density token, and the cockpit restore chip appears only for a hidden primary outside zen and snapshot.", lookHeaderRestore: true },
         { icon: "hand", title: "Gestures quick-play labels, Mini-Map chip", right: "per-field fallback, chip by gate", body: "Quick-play gesture labels resolve from 31 namespaced keys in eleven locales, a missing field falls back to English alone, and the Mini-Map chip mounts only when its gate and slot allow it outside snapshot.", gestureLabelsMiniMap: true },
+        { icon: "hand", title: "Gestures gate, panel mount, density", right: "silent when off, one panel state", body: "With gestures disabled a chat trigger stays plain text, the Gestures panel keeps one state across popover and aux-window seats, and density moves spacing without touching labels, order or the touch floor.", gestureGatePanel: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17915,6 +17928,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "One field falls back, the sheet stays localised.",
           aria: "Gestures quick-play labels and Mini-Map chip states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1163 (mirror 856): Gestures gate, panel mount and density wiring.
+      gestureGatePanel: !c.gestureGatePanel ? null : (() => {
+        const mode = (s.gestureGatePanel || {}).mode || "gate";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ gestureGatePanel: { mode:
+          mode === "gate" ? "panel" : mode === "panel" ? "density"
+          : mode === "density" ? "shells" : mode === "shells" ? "defects" : "gate" } });
+        const COPY = {
+          gate: ["A DISABLED GESTURE STAYS SILENT IN CHAT",
+            "iOS a86b25b8 wires the gestures_enabled gate into chat: with gestures off, a typed trigger word passes through as plain text — no expansion, no animation, no sound — so the switch the reader set is the behaviour they get."],
+          panel: ["THE PANEL OPENS WHERE THE SHELL LIVES",
+            "macOS stages the Gestures panel mount as a popover on the main window with an aux-window seat when detached: one panel, one state, whichever surface hosts it, and closing either seat never resets the reader's selection."],
+          density: ["DENSITY MOVES SPACING, NEVER MEANING",
+            "Windows spec T5383-T5392 carries the Gestures density rows: compact and comfortable change row spacing from the density token alone — labels, order and touch floor stay put, so a denser list is the same list, closer together."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the chat-trigger gate a86b25b8, macOS staged the panel mount, Windows holds density spec T5383-T5392, Android's 31c40108 was a trivial verify-fix with no contract to port, and Linux stays blocked on the flagged tree."],
+          defects: ["GATE AND PANEL · DEFECTS NAMED",
+            "A trigger expanding while gestures are disabled, a panel mount that forks state between popover and aux window, density that shrinks targets below the floor or reorders rows, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Off means off — in chat first.",
+          aria: "Gestures gate, panel mount and density states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

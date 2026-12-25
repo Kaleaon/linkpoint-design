@@ -2299,6 +2299,14 @@ export function useAppState() {
       f.mode === "labels" ? "fallback" : f.mode === "fallback" ? "chip"
       : f.mode === "chip" ? "shells" : f.mode === "shells" ? "defects" : "labels" }));
   }, []);
+  // D1163: Gestures gate, panel mount and density (mirror 856).
+  // gate / panel / density / shells / defects.
+  const [gestureGatePanel, setGestureGatePanel] = useState({ mode: "gate" });
+  const cycleGestureGatePanel = useCallback(() => {
+    setGestureGatePanel((f) => ({ mode:
+      f.mode === "gate" ? "panel" : f.mode === "panel" ? "density"
+      : f.mode === "density" ? "shells" : f.mode === "shells" ? "defects" : "gate" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6538,6 +6546,7 @@ export function useAppState() {
       keyboardHudFocus,
       lookHeaderRestore,
       gestureLabelsMiniMap,
+      gestureGatePanel,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7053,6 +7062,7 @@ export function useAppState() {
       cycleKeyboardHudFocus,
       cycleLookHeaderRestore,
       cycleGestureLabelsMiniMap,
+      cycleGestureGatePanel,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

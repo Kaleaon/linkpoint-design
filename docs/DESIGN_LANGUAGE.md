@@ -21073,3 +21073,19 @@ Source: mirror cycle 855 — Apple 3f2fc949..fa67f05e s1688 Gestures quick-play 
 - **LABELS AND CHIP · DEFECTS NAMED** A hard-coded quick-play label, one missing translation flipping the whole sheet to English or leaking a raw key, a Mini-Map chip shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells resolve all 31 quick-play labels by key in eleven locales with per-field English fallback and no raw keys, mount the Mini-Map chip exactly when gate and slot allow it outside snapshot, land the macOS labels and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1161: iOS and Linux landed, macOS staged, Android verified-already, Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.273 Gestures gate, panel mount and density (D1163)
+
+Source: mirror cycle 856 — iOS gestures_enabled chat-trigger gate landed a86b25b8, macOS Gestures panel mount staged, Windows density spec T5383-T5392, Android 31c40108 a trivial verify-fix with no contract, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: interaction-physics — every trigger names its rules and feedback, and a disabled control communicates its state instead of acting; its animation-timing machinery set aside for this readout).
+
+- **A DISABLED GESTURE STAYS SILENT IN CHAT** iOS a86b25b8 wires the gestures_enabled gate into chat: with gestures off, a typed trigger word passes through as plain text — no expansion, no animation, no sound — so the switch the reader set is the behaviour they get.
+
+- **THE PANEL OPENS WHERE THE SHELL LIVES** macOS stages the Gestures panel mount as a popover on the main window with an aux-window seat when detached: one panel, one state, whichever surface hosts it, and closing either seat never resets the reader's selection.
+
+- **DENSITY MOVES SPACING, NEVER MEANING** Windows spec T5383-T5392 carries the Gestures density rows: compact and comfortable change row spacing from the density token alone — labels, order and touch floor stay put, so a denser list is the same list, closer together.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed the chat-trigger gate a86b25b8, macOS staged the panel mount, Windows holds density spec T5383-T5392, Android's 31c40108 was a trivial verify-fix with no contract to port, and Linux stays blocked on the flagged tree.
+
+- **GATE AND PANEL · DEFECTS NAMED** A trigger expanding while gestures are disabled, a panel mount that forks state between popover and aux window, density that shrinks targets below the floor or reorders rows, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells keep chat triggers as plain text while gestures_enabled is off, hold one Gestures panel state across popover and aux-window seats, move only spacing with density, land the macOS mount and the Windows density spec, and never present staged or spec work as shipped; re-queue drift. Status at D1163: iOS landed, macOS staged, Windows spec, Android no contract, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

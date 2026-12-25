@@ -3673,6 +3673,20 @@ export default function Settings() {
           defects: ["LABELS AND CHIP · DEFECTS NAMED",
             "A hard-coded quick-play label, one missing translation flipping the whole sheet to English or leaking a raw key, a Mini-Map chip shown with its gate closed, no free slot or during snapshot, and staged or spec work presented as shipped are defects."],
         };
+  // D1163 (mirror 856): Gestures gate, panel mount and density — same copy as vanilla.
+  const gestureGatePanelMode = (state.gestureGatePanel || {}).mode || "gate";
+        const GESTUREGATEPANEL_COPY = {
+          gate: ["A DISABLED GESTURE STAYS SILENT IN CHAT",
+            "iOS a86b25b8 wires the gestures_enabled gate into chat: with gestures off, a typed trigger word passes through as plain text — no expansion, no animation, no sound — so the switch the reader set is the behaviour they get."],
+          panel: ["THE PANEL OPENS WHERE THE SHELL LIVES",
+            "macOS stages the Gestures panel mount as a popover on the main window with an aux-window seat when detached: one panel, one state, whichever surface hosts it, and closing either seat never resets the reader's selection."],
+          density: ["DENSITY MOVES SPACING, NEVER MEANING",
+            "Windows spec T5383-T5392 carries the Gestures density rows: compact and comfortable change row spacing from the density token alone — labels, order and touch floor stay put, so a denser list is the same list, closer together."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the chat-trigger gate a86b25b8, macOS staged the panel mount, Windows holds density spec T5383-T5392, Android's 31c40108 was a trivial verify-fix with no contract to port, and Linux stays blocked on the flagged tree."],
+          defects: ["GATE AND PANEL · DEFECTS NAMED",
+            "A trigger expanding while gestures are disabled, a panel mount that forks state between popover and aux window, density that shrinks targets below the floor or reorders rows, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11954,6 +11968,40 @@ export default function Settings() {
               data-gesture-labels-mini-map-cycle="true"
               aria-label="Show next Gestures quick-play labels and Mini-Map chip state"
               onClick={state.cycleGestureLabelsMiniMap}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              GESTURES GATE, PANEL MOUNT, DENSITY
+            </div>
+          {/* D1163: Gestures gate, panel mount and density readout, cyclable states. */}
+          <div
+            data-gesture-gate-panel={gestureGatePanelMode}
+            role="region"
+            aria-label={"Gestures gate, panel mount and density states: " + GESTUREGATEPANEL_COPY[gestureGatePanelMode][0] + ". " + GESTUREGATEPANEL_COPY[gestureGatePanelMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {GESTUREGATEPANEL_COPY[gestureGatePanelMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {GESTUREGATEPANEL_COPY[gestureGatePanelMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Off means off — in chat first.
+            </div>
+            <button
+              data-gesture-gate-panel-cycle="true"
+              aria-label="Show next Gestures gate, panel mount and density state"
+              onClick={state.cycleGestureGatePanel}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
