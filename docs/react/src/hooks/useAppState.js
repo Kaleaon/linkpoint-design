@@ -2259,6 +2259,14 @@ export function useAppState() {
       f.mode === "zen" ? "restore" : f.mode === "restore" ? "cluster"
       : f.mode === "cluster" ? "shells" : f.mode === "shells" ? "defects" : "zen" }));
   }, []);
+  // D1153: share-picker friend presence (mirror 851).
+  // online / unknown / sortvalue / shells / defects.
+  const [shareFriendPresence, setShareFriendPresence] = useState({ mode: "online" });
+  const cycleShareFriendPresence = useCallback(() => {
+    setShareFriendPresence((f) => ({ mode:
+      f.mode === "online" ? "unknown" : f.mode === "unknown" ? "sortvalue"
+      : f.mode === "sortvalue" ? "shells" : f.mode === "shells" ? "defects" : "online" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6493,6 +6501,7 @@ export function useAppState() {
       mcpControlFloors,
       chatAssistCollapse,
       zenHudVisibility,
+      shareFriendPresence,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7003,6 +7012,7 @@ export function useAppState() {
       cycleMcpControlFloors,
       cycleChatAssistCollapse,
       cycleZenHudVisibility,
+      cycleShareFriendPresence,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

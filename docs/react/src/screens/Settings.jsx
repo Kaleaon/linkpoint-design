@@ -3599,6 +3599,21 @@ export default function Settings() {
             "A Zen state with no labelled exit, a hidden cluster whose restore chip is missing or below the touch floor, element toggles that forget the cluster setting, English-only hud_visibility wording, and staged or spec work presented as shipped are defects."],
         };
 
+  // D1153 (mirror 851): share-picker friend presence — same copy as vanilla.
+  const shareFriendPresenceMode = (state.shareFriendPresence || {}).mode || "online";
+        const SHAREFRIENDPRESENCE_COPY = {
+          online: ["ONLINE FRIENDS FIRST, BY PRESENCE NOT BY LABEL",
+            "Android's share-picker presence work (e3891584) puts reachable friends at the top of the recipient list: presence is the primary field when the job is choosing who can receive now, so online friends sort first and the rest follow without disappearing."],
+          unknown: ["UNKNOWN READS AS A DASH, NEVER AS OFFLINE",
+            "When presence is not known the picker shows —, not an offline claim: two presence keys in eleven locales carry the wording, and unknown stays a secondary, honest state beside the name rather than a guess dressed as fact."],
+          sortvalue: ["SORT ON THE VALUE, SPEAK THE LABEL",
+            "Ordering keys on the presence value itself, never on its translated label: Android's sort by localized-label equality was flagged, not copied, because renaming a locale must not reorder the list — labels are for reading, values are for sorting."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "Linux landed the share-friend status, iOS staged ShareFriendStatusPolicy (replica 9/9, UNVERIFIED-ON-APPLE), Windows holds spec T5253-T5262, macOS staged the HUD-visibility catalog from Apple a62d8259, and Android's lifecycle migration (81be326f) is internal with no surface to copy."],
+          defects: ["SHARE PRESENCE · DEFECTS NAMED",
+            "Unknown shown as offline, online friends buried under unreachable ones, sorting that breaks when a label is translated, presence carried by colour alone with no word or dash, and staged or spec work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11710,6 +11725,40 @@ export default function Settings() {
               data-zen-hud-visibility-cycle="true"
               aria-label="Show next zen and HUD cluster visibility state"
               onClick={state.cycleZenHudVisibility}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SHARE-PICKER FRIEND PRESENCE
+            </div>
+          {/* D1153: share-picker friend presence readout, cyclable states. */}
+          <div
+            data-share-friend-presence={shareFriendPresenceMode}
+            role="region"
+            aria-label={"Share-picker friend presence states: " + SHAREFRIENDPRESENCE_COPY[shareFriendPresenceMode][0] + ". " + SHAREFRIENDPRESENCE_COPY[shareFriendPresenceMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SHAREFRIENDPRESENCE_COPY[shareFriendPresenceMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SHAREFRIENDPRESENCE_COPY[shareFriendPresenceMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Reachable first, unknown honest.
+            </div>
+            <button
+              data-share-friend-presence-cycle="true"
+              aria-label="Show next share-picker friend presence state"
+              onClick={state.cycleShareFriendPresence}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

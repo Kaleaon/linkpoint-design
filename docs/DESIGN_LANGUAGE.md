@@ -20993,3 +20993,19 @@ Source: mirror cycle 850 — Android 382c0ad3..8cdf35fa contracts A-G including 
 - **ZEN VISIBILITY · DEFECTS NAMED** A Zen state with no labelled exit, a hidden cluster whose restore chip is missing or below the touch floor, element toggles that forget the cluster setting, English-only hud_visibility wording, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells enter Zen as a named reversible preset, ship the restore chip at a full touch target before the hidden state is offered, keep per-element toggles inside one remembered cluster setting, land cockpit gating and hud_visibility x11, and never present staged or spec work as shipped; re-queue drift. Status at D1151: iOS and Linux landed, macOS staged, Windows and Android spec-recorded — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.268 Share-picker friend presence (D1153)
+
+Source: mirror cycle 851 — Android 4df79d87..81be326f: share-picker friend presence i18n e3891584 (2 keys x11, unknown='—', online-first sort) plus lifecycle collectAsStateWithLifecycle 81be326f (58 migrations, Android-internal); Apple 8bffcf9c..a62d8259 s1682 hud_visibility catalog 14x11 with labels degradation; Linux landed share-friend status, iOS staged ShareFriendStatusPolicy, macOS staged HUD visibility, Windows spec T5253-T5262. Defect flagged not copied: Android sorts by localized label equality; shells sort on presence value. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: ui-first-principles — presence is the primary field for the recipient-choice job, unknown secondary and never hidden; its redact/validator machinery set aside).
+
+- **ONLINE FRIENDS FIRST, BY PRESENCE NOT BY LABEL** Android's share-picker presence work (e3891584) puts reachable friends at the top of the recipient list: presence is the primary field when the job is choosing who can receive now, so online friends sort first and the rest follow without disappearing.
+
+- **UNKNOWN READS AS A DASH, NEVER AS OFFLINE** When presence is not known the picker shows —, not an offline claim: two presence keys in eleven locales carry the wording, and unknown stays a secondary, honest state beside the name rather than a guess dressed as fact.
+
+- **SORT ON THE VALUE, SPEAK THE LABEL** Ordering keys on the presence value itself, never on its translated label: Android's sort by localized-label equality was flagged, not copied, because renaming a locale must not reorder the list — labels are for reading, values are for sorting.
+
+- **LANDED, STAGED, SPEC — NAMED APART** Linux landed the share-friend status, iOS staged ShareFriendStatusPolicy (replica 9/9, UNVERIFIED-ON-APPLE), Windows holds spec T5253-T5262, macOS staged the HUD-visibility catalog from Apple a62d8259, and Android's lifecycle migration (81be326f) is internal with no surface to copy.
+
+- **SHARE PRESENCE · DEFECTS NAMED** Unknown shown as offline, online friends buried under unreachable ones, sorting that breaks when a label is translated, presence carried by colour alone with no word or dash, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells sort share recipients online-first on the presence value (never the localized label), show unknown as — in all eleven locales, keep presence readable in words not colour alone, land the iOS stage and Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1153: Android and Linux landed, iOS and macOS staged, Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

@@ -3911,6 +3911,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-zen-hud-visibility-cycle="true" onClick="{{ c.zenHudVisibility.cycle }}" onKeyDown="{{ c.zenHudVisibility.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next zen and HUD cluster visibility state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1153: share-picker friend presence readout (mirror 851) -->
+                  <sc-if value="{{ c.shareFriendPresence }}" hint-placeholder-val="{{ false }}">
+                    <div data-share-friend-presence="{{ c.shareFriendPresence.mode }}" role="region" aria-label="{{ c.shareFriendPresence.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.shareFriendPresence.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.shareFriendPresence.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.shareFriendPresence.note }}</div>
+                      <div data-share-friend-presence-cycle="true" onClick="{{ c.shareFriendPresence.cycle }}" onKeyDown="{{ c.shareFriendPresence.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next share-picker friend presence state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8158,6 +8167,9 @@ class Component extends DCLogic {
     // D1151: zen and HUD cluster visibility (mirror 850).
     // Modes: zen / restore / cluster / shells / defects.
     zenHudVisibility: { mode: "zen" },
+    // D1153: share-picker friend presence (mirror 851).
+    // Modes: online / unknown / sortvalue / shells / defects.
+    shareFriendPresence: { mode: "online" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11698,6 +11710,7 @@ class Component extends DCLogic {
         { icon: "shield", title: "MCP full control and touch floors", right: "named profile, 48dp / 44pt", body: "Full control names its profile and revokes on toggle-off, chips and HUD controls keep their touch floor, and bounded sync never promises fresher state than it delivers.", mcpControlFloors: true },
         { icon: "chevron-down", title: "Chat assist collapse and mic shell", right: "idle tucks, trigger recalls", body: "An idle assist strip folds behind one labelled inline trigger so the composer stays primary, and a mic shell is never dressed as a working recorder.", chatAssistCollapse: true },
         { icon: "eye-off", title: "Zen and HUD cluster visibility", right: "named preset, chip restores", body: "Zen hides the HUD cluster as one named, reversible preset, and the restore chip is part of the feature — not an afterthought.", zenHudVisibility: true },
+        { icon: "users", title: "Share-picker friend presence", right: "online first, unknown is —", body: "Reachable friends sort first by presence value, unknown reads as a dash rather than offline, and translated labels never reorder the list.", shareFriendPresence: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17730,6 +17743,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Quiet by choice, back by chip.",
           aria: "Zen and HUD cluster visibility states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1153 (mirror 851): share-picker friend presence wiring.
+      shareFriendPresence: !c.shareFriendPresence ? null : (() => {
+        const mode = (s.shareFriendPresence || {}).mode || "online";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ shareFriendPresence: { mode:
+          mode === "online" ? "unknown" : mode === "unknown" ? "sortvalue"
+          : mode === "sortvalue" ? "shells" : mode === "shells" ? "defects" : "online" } });
+        const COPY = {
+          online: ["ONLINE FRIENDS FIRST, BY PRESENCE NOT BY LABEL",
+            "Android's share-picker presence work (e3891584) puts reachable friends at the top of the recipient list: presence is the primary field when the job is choosing who can receive now, so online friends sort first and the rest follow without disappearing."],
+          unknown: ["UNKNOWN READS AS A DASH, NEVER AS OFFLINE",
+            "When presence is not known the picker shows —, not an offline claim: two presence keys in eleven locales carry the wording, and unknown stays a secondary, honest state beside the name rather than a guess dressed as fact."],
+          sortvalue: ["SORT ON THE VALUE, SPEAK THE LABEL",
+            "Ordering keys on the presence value itself, never on its translated label: Android's sort by localized-label equality was flagged, not copied, because renaming a locale must not reorder the list — labels are for reading, values are for sorting."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "Linux landed the share-friend status, iOS staged ShareFriendStatusPolicy (replica 9/9, UNVERIFIED-ON-APPLE), Windows holds spec T5253-T5262, macOS staged the HUD-visibility catalog from Apple a62d8259, and Android's lifecycle migration (81be326f) is internal with no surface to copy."],
+          defects: ["SHARE PRESENCE · DEFECTS NAMED",
+            "Unknown shown as offline, online friends buried under unreachable ones, sorting that breaks when a label is translated, presence carried by colour alone with no word or dash, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Reachable first, unknown honest.",
+          aria: "Share-picker friend presence states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage
