@@ -2251,6 +2251,14 @@ export function useAppState() {
       f.mode === "idle" ? "recall" : f.mode === "recall" ? "mic"
       : f.mode === "mic" ? "shells" : f.mode === "shells" ? "defects" : "idle" }));
   }, []);
+  // D1151: zen and HUD cluster visibility (mirror 850).
+  // zen / restore / cluster / shells / defects.
+  const [zenHudVisibility, setZenHudVisibility] = useState({ mode: "zen" });
+  const cycleZenHudVisibility = useCallback(() => {
+    setZenHudVisibility((f) => ({ mode:
+      f.mode === "zen" ? "restore" : f.mode === "restore" ? "cluster"
+      : f.mode === "cluster" ? "shells" : f.mode === "shells" ? "defects" : "zen" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6484,6 +6492,7 @@ export function useAppState() {
       peoplePresence,
       mcpControlFloors,
       chatAssistCollapse,
+      zenHudVisibility,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -6993,6 +7002,7 @@ export function useAppState() {
       cyclePeoplePresence,
       cycleMcpControlFloors,
       cycleChatAssistCollapse,
+      cycleZenHudVisibility,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

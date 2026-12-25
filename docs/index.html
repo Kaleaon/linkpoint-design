@@ -3902,6 +3902,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-chat-assist-collapse-cycle="true" onClick="{{ c.chatAssistCollapse.cycle }}" onKeyDown="{{ c.chatAssistCollapse.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next chat assist collapse and mic shell state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1151: zen and HUD cluster visibility readout (mirror 850) -->
+                  <sc-if value="{{ c.zenHudVisibility }}" hint-placeholder-val="{{ false }}">
+                    <div data-zen-hud-visibility="{{ c.zenHudVisibility.mode }}" role="region" aria-label="{{ c.zenHudVisibility.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.zenHudVisibility.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.zenHudVisibility.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.zenHudVisibility.note }}</div>
+                      <div data-zen-hud-visibility-cycle="true" onClick="{{ c.zenHudVisibility.cycle }}" onKeyDown="{{ c.zenHudVisibility.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next zen and HUD cluster visibility state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8146,6 +8155,9 @@ class Component extends DCLogic {
     // D1148: chat assist collapse and mic shell (mirror 849).
     // Modes: idle / recall / mic / shells / defects.
     chatAssistCollapse: { mode: "idle" },
+    // D1151: zen and HUD cluster visibility (mirror 850).
+    // Modes: zen / restore / cluster / shells / defects.
+    zenHudVisibility: { mode: "zen" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11685,6 +11697,7 @@ class Component extends DCLogic {
         { icon: "users", title: "People presence and follow", right: "unknown is not offline", body: "Presence reads in words beside each name, the follow chip names its next action, and policy, staged and spec work is never dressed as a shipped screen.", peoplePresence: true },
         { icon: "shield", title: "MCP full control and touch floors", right: "named profile, 48dp / 44pt", body: "Full control names its profile and revokes on toggle-off, chips and HUD controls keep their touch floor, and bounded sync never promises fresher state than it delivers.", mcpControlFloors: true },
         { icon: "chevron-down", title: "Chat assist collapse and mic shell", right: "idle tucks, trigger recalls", body: "An idle assist strip folds behind one labelled inline trigger so the composer stays primary, and a mic shell is never dressed as a working recorder.", chatAssistCollapse: true },
+        { icon: "eye-off", title: "Zen and HUD cluster visibility", right: "named preset, chip restores", body: "Zen hides the HUD cluster as one named, reversible preset, and the restore chip is part of the feature — not an afterthought.", zenHudVisibility: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -17693,6 +17706,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Quiet when idle, one tap back.",
           aria: "Chat assist collapse and mic shell states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1151 (mirror 850): zen and HUD cluster visibility wiring.
+      zenHudVisibility: !c.zenHudVisibility ? null : (() => {
+        const mode = (s.zenHudVisibility || {}).mode || "zen";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ zenHudVisibility: { mode:
+          mode === "zen" ? "restore" : mode === "restore" ? "cluster"
+          : mode === "cluster" ? "shells" : mode === "shells" ? "defects" : "zen" } });
+        const COPY = {
+          zen: ["ZEN IS A NAMED PRESET, NOT A VANISHING ACT",
+            "Android's c850 Zen/HUD contract (382c0ad3..8cdf35fa) treats quiet as a chosen preset: entering Zen hides the HUD cluster as one named state the user can see, leave, and return to — never a side effect that strands controls with no labelled way back."],
+          restore: ["THE RESTORE CHIP IS PART OF THE FEATURE",
+            "Hiding the cluster without its restore chip is half a feature: iOS landed HudClusterVisibilitySettings (8bffcf9c) with the restore chip still owed, so until that chip ships the hidden state must keep a visible, keyboard-reachable way back at a full touch target."],
+          cluster: ["ELEMENTS TOGGLE, THE CLUSTER REMEMBERS",
+            "Visibility is per element inside one remembered cluster setting, not a pile of independent switches that forget each other — cockpit gating and hud_visibility localisation in eleven locales are still owed on iOS, and the setting must survive leaving and re-entering Zen unchanged."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the cluster-visibility settings (8bffcf9c, UNVERIFIED-ON-APPLE), Linux landed MCP full control (b2477a0d), macOS staged the chat-assist collapse behind its gate, Windows holds inventory-filter spec T5233-T5242, and Android's contracts A-G are spec-recorded — none of staged or spec work is a shipped screen."],
+          defects: ["ZEN VISIBILITY · DEFECTS NAMED",
+            "A Zen state with no labelled exit, a hidden cluster whose restore chip is missing or below the touch floor, element toggles that forget the cluster setting, English-only hud_visibility wording, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Quiet by choice, back by chip.",
+          aria: "Zen and HUD cluster visibility states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

@@ -20977,3 +20977,19 @@ adoption is **unverified
 in-app**, and the live HUD/AO
 session remains queued for
 Joe's PC/Android run.
+
+### C.267 Zen and HUD cluster visibility (D1151)
+
+Source: mirror cycle 850 — Android 382c0ad3..8cdf35fa contracts A-G including Zen/HUD visibility (spec-recorded); iOS landed HudClusterVisibilitySettings 8bffcf9c with cockpit gating, hud_visibility x11 and the restore chip owed; Linux landed MCP full control b2477a0d; macOS staged chat-assist collapse; Windows inventory-filter spec T5233-T5242. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: hud — named display presets with per-element toggles and an at-a-glance status; its Claude statusline machinery set aside).
+
+- **ZEN IS A NAMED PRESET, NOT A VANISHING ACT** Android's c850 Zen/HUD contract (382c0ad3..8cdf35fa) treats quiet as a chosen preset: entering Zen hides the HUD cluster as one named state the user can see, leave, and return to — never a side effect that strands controls with no labelled way back.
+
+- **THE RESTORE CHIP IS PART OF THE FEATURE** Hiding the cluster without its restore chip is half a feature: iOS landed HudClusterVisibilitySettings (8bffcf9c) with the restore chip still owed, so until that chip ships the hidden state must keep a visible, keyboard-reachable way back at a full touch target.
+
+- **ELEMENTS TOGGLE, THE CLUSTER REMEMBERS** Visibility is per element inside one remembered cluster setting, not a pile of independent switches that forget each other — cockpit gating and hud_visibility localisation in eleven locales are still owed on iOS, and the setting must survive leaving and re-entering Zen unchanged.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed the cluster-visibility settings (8bffcf9c, UNVERIFIED-ON-APPLE), Linux landed MCP full control (b2477a0d), macOS staged the chat-assist collapse behind its gate, Windows holds inventory-filter spec T5233-T5242, and Android's contracts A-G are spec-recorded — none of staged or spec work is a shipped screen.
+
+- **ZEN VISIBILITY · DEFECTS NAMED** A Zen state with no labelled exit, a hidden cluster whose restore chip is missing or below the touch floor, element toggles that forget the cluster setting, English-only hud_visibility wording, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells enter Zen as a named reversible preset, ship the restore chip at a full touch target before the hidden state is offered, keep per-element toggles inside one remembered cluster setting, land cockpit gating and hud_visibility x11, and never present staged or spec work as shipped; re-queue drift. Status at D1151: iOS and Linux landed, macOS staged, Windows and Android spec-recorded — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

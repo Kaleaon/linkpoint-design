@@ -3584,6 +3584,21 @@ export default function Settings() {
             "An idle strip permanently occupying the composer, an unlabelled or hover-only recall trigger, expanding that drops the draft, focus or scroll, collapsing that hides Send, a mic shell dressed as a working recorder, and format-only, spec or staged work presented as shipped are defects."],
         };
 
+  // D1151 (mirror 850): zen and HUD cluster visibility — same copy as vanilla.
+  const zenHudVisibilityMode = (state.zenHudVisibility || {}).mode || "zen";
+        const ZENHUDVISIBILITY_COPY = {
+          zen: ["ZEN IS A NAMED PRESET, NOT A VANISHING ACT",
+            "Android's c850 Zen/HUD contract (382c0ad3..8cdf35fa) treats quiet as a chosen preset: entering Zen hides the HUD cluster as one named state the user can see, leave, and return to — never a side effect that strands controls with no labelled way back."],
+          restore: ["THE RESTORE CHIP IS PART OF THE FEATURE",
+            "Hiding the cluster without its restore chip is half a feature: iOS landed HudClusterVisibilitySettings (8bffcf9c) with the restore chip still owed, so until that chip ships the hidden state must keep a visible, keyboard-reachable way back at a full touch target."],
+          cluster: ["ELEMENTS TOGGLE, THE CLUSTER REMEMBERS",
+            "Visibility is per element inside one remembered cluster setting, not a pile of independent switches that forget each other — cockpit gating and hud_visibility localisation in eleven locales are still owed on iOS, and the setting must survive leaving and re-entering Zen unchanged."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the cluster-visibility settings (8bffcf9c, UNVERIFIED-ON-APPLE), Linux landed MCP full control (b2477a0d), macOS staged the chat-assist collapse behind its gate, Windows holds inventory-filter spec T5233-T5242, and Android's contracts A-G are spec-recorded — none of staged or spec work is a shipped screen."],
+          defects: ["ZEN VISIBILITY · DEFECTS NAMED",
+            "A Zen state with no labelled exit, a hidden cluster whose restore chip is missing or below the touch floor, element toggles that forget the cluster setting, English-only hud_visibility wording, and staged or spec work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11661,6 +11676,40 @@ export default function Settings() {
               data-chat-assist-collapse-cycle="true"
               aria-label="Show next chat assist collapse and mic shell state"
               onClick={state.cycleChatAssistCollapse}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              ZEN AND HUD CLUSTER VISIBILITY
+            </div>
+          {/* D1151: zen and HUD cluster visibility readout, cyclable states. */}
+          <div
+            data-zen-hud-visibility={zenHudVisibilityMode}
+            role="region"
+            aria-label={"Zen and HUD cluster visibility states: " + ZENHUDVISIBILITY_COPY[zenHudVisibilityMode][0] + ". " + ZENHUDVISIBILITY_COPY[zenHudVisibilityMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {ZENHUDVISIBILITY_COPY[zenHudVisibilityMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {ZENHUDVISIBILITY_COPY[zenHudVisibilityMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Quiet by choice, back by chip.
+            </div>
+            <button
+              data-zen-hud-visibility-cycle="true"
+              aria-label="Show next zen and HUD cluster visibility state"
+              onClick={state.cycleZenHudVisibility}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
