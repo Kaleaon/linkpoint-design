@@ -2267,6 +2267,14 @@ export function useAppState() {
       f.mode === "online" ? "unknown" : f.mode === "unknown" ? "sortvalue"
       : f.mode === "sortvalue" ? "shells" : f.mode === "shells" ? "defects" : "online" }));
   }, []);
+  // D1155: declutter and HUD cockpit (mirror 852).
+  // declutter / gestures / channel / shells / defects.
+  const [declutterHudCockpit, setDeclutterHudCockpit] = useState({ mode: "declutter" });
+  const cycleDeclutterHudCockpit = useCallback(() => {
+    setDeclutterHudCockpit((f) => ({ mode:
+      f.mode === "declutter" ? "gestures" : f.mode === "gestures" ? "channel"
+      : f.mode === "channel" ? "shells" : f.mode === "shells" ? "defects" : "declutter" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6502,6 +6510,7 @@ export function useAppState() {
       chatAssistCollapse,
       zenHudVisibility,
       shareFriendPresence,
+      declutterHudCockpit,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7013,6 +7022,7 @@ export function useAppState() {
       cycleChatAssistCollapse,
       cycleZenHudVisibility,
       cycleShareFriendPresence,
+      cycleDeclutterHudCockpit,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

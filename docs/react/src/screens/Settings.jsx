@@ -3614,6 +3614,21 @@ export default function Settings() {
             "Unknown shown as offline, online friends buried under unreachable ones, sorting that breaks when a label is translated, presence carried by colour alone with no word or dash, and staged or spec work presented as shipped are defects."],
         };
 
+  // D1155 (mirror 852): declutter and HUD cockpit — same copy as vanilla.
+  const declutterHudCockpitMode = (state.declutterHudCockpit || {}).mode || "declutter";
+        const DECLUTTERHUDCOCKPIT_COPY = {
+          declutter: ["DECLUTTER IS A NAMED PRESET, NOT A DISAPPEARANCE",
+            "Android 81be326f..ac80038d declutter slices s8/s5/s3 tuck secondary chrome behind labelled exits: like a minimal HUD preset, what hides is named, what remains stays usable, and restoring the full cluster is one obvious step, never a hunt."],
+          gestures: ["GESTURES SHEET AND AO HEADER STAY REACHABLE",
+            "The same Android train carries the Gestures sheet and AO header: declutter may fold panels, but the sheet opener and the AO header keep their place and touch floor, so animation control is never buried under the tidying."],
+          channel: ["WORLD CHAT NAMES ITS CHANNEL IN EVERY LOCALE",
+            "Apple s1683 gives the world-chat channel two keys in eleven locales and Android adds map and More wording x11: the channel a message will land in is spoken in the reader's language before sending, not inferred from an icon."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "Linux landed the HUD visibility catalog 14x11 (fc52211d, record bfcd71a8), iOS staged HudCockpitGatePolicy (replica 5/5, UNVERIFIED-ON-APPLE), macOS staged MacWorldChatChannel852 (22/22) with hud_visibility verbatim x11 still owed, Windows holds spec T5283-T5292, and Apple s1684 teleport defaults (c74160e7) landed mid-leg."],
+          defects: ["DECLUTTER AND COCKPIT · DEFECTS NAMED",
+            "A declutter state with no labelled exit, a Gestures sheet or AO header folded below its touch floor, a world-chat channel named in English only, HUD visibility wording missing from any of the eleven locales, and staged or spec work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11759,6 +11774,40 @@ export default function Settings() {
               data-share-friend-presence-cycle="true"
               aria-label="Show next share-picker friend presence state"
               onClick={state.cycleShareFriendPresence}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              DECLUTTER AND HUD COCKPIT
+            </div>
+          {/* D1155: declutter and HUD cockpit readout, cyclable states. */}
+          <div
+            data-declutter-hud-cockpit={declutterHudCockpitMode}
+            role="region"
+            aria-label={"Declutter and HUD cockpit states: " + DECLUTTERHUDCOCKPIT_COPY[declutterHudCockpitMode][0] + ". " + DECLUTTERHUDCOCKPIT_COPY[declutterHudCockpitMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DECLUTTERHUDCOCKPIT_COPY[declutterHudCockpitMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DECLUTTERHUDCOCKPIT_COPY[declutterHudCockpitMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Tucked, never vanished.
+            </div>
+            <button
+              data-declutter-hud-cockpit-cycle="true"
+              aria-label="Show next declutter and HUD cockpit state"
+              onClick={state.cycleDeclutterHudCockpit}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

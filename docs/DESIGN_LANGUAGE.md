@@ -21009,3 +21009,19 @@ Source: mirror cycle 851 — Android 4df79d87..81be326f: share-picker friend pre
 - **SHARE PRESENCE · DEFECTS NAMED** Unknown shown as offline, online friends buried under unreachable ones, sorting that breaks when a label is translated, presence carried by colour alone with no word or dash, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells sort share recipients online-first on the presence value (never the localized label), show unknown as — in all eleven locales, keep presence readable in words not colour alone, land the iOS stage and Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1153: Android and Linux landed, iOS and macOS staged, Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.269 Declutter and HUD cockpit (D1155)
+
+Source: mirror cycle 852 — Android 81be326f..ac80038d (8 commits / 38 files: declutter slices s8/s5/s3, Gestures sheet, AO header, map/More i18n x11; spec contracts A-G, CI/Publish owed); Apple a62d8259..37661d65 s1683 world-chat channel i18n 2x11 plus s1684 teleport defaults c74160e7 mid-leg; Linux landed HUD visibility catalog 14x11 (fc52211d, record bfcd71a8), iOS staged HudCockpitGatePolicy (replica 5/5), macOS staged MacWorldChatChannel852 (22/22, hud_visibility verbatim x11 still owed), Windows spec T5283-T5292. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: hud — display presets are named, reversible configurations, minimal through full; its statusline machinery set aside for the cockpit's own chrome).
+
+- **DECLUTTER IS A NAMED PRESET, NOT A DISAPPEARANCE** Android 81be326f..ac80038d declutter slices s8/s5/s3 tuck secondary chrome behind labelled exits: like a minimal HUD preset, what hides is named, what remains stays usable, and restoring the full cluster is one obvious step, never a hunt.
+
+- **GESTURES SHEET AND AO HEADER STAY REACHABLE** The same Android train carries the Gestures sheet and AO header: declutter may fold panels, but the sheet opener and the AO header keep their place and touch floor, so animation control is never buried under the tidying.
+
+- **WORLD CHAT NAMES ITS CHANNEL IN EVERY LOCALE** Apple s1683 gives the world-chat channel two keys in eleven locales and Android adds map and More wording x11: the channel a message will land in is spoken in the reader's language before sending, not inferred from an icon.
+
+- **LANDED, STAGED, SPEC — NAMED APART** Linux landed the HUD visibility catalog 14x11 (fc52211d, record bfcd71a8), iOS staged HudCockpitGatePolicy (replica 5/5, UNVERIFIED-ON-APPLE), macOS staged MacWorldChatChannel852 (22/22) with hud_visibility verbatim x11 still owed, Windows holds spec T5283-T5292, and Apple s1684 teleport defaults (c74160e7) landed mid-leg.
+
+- **DECLUTTER AND COCKPIT · DEFECTS NAMED** A declutter state with no labelled exit, a Gestures sheet or AO header folded below its touch floor, a world-chat channel named in English only, HUD visibility wording missing from any of the eleven locales, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells treat declutter as a named reversible preset with a labelled exit, keep the Gestures sheet opener and AO header at their touch floor in every declutter state, name the world-chat channel in all eleven locales, land the iOS cockpit stage, macOS hud_visibility verbatim and Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1155: Android and Linux landed, iOS and macOS staged, Windows spec — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
