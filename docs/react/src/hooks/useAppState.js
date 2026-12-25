@@ -2323,6 +2323,14 @@ export function useAppState() {
       f.mode === "backface" ? "index" : f.mode === "index" ? "canvas"
       : f.mode === "canvas" ? "shells" : f.mode === "shells" ? "defects" : "backface" }));
   }, []);
+  // D1169: declutter overflow, bare slash trigger (mirror 859).
+  // declutter / slash / bareme / shells / defects.
+  const [declutterSlash, setDeclutterSlash] = useState({ mode: "declutter" });
+  const cycleDeclutterSlash = useCallback(() => {
+    setDeclutterSlash((f) => ({ mode:
+      f.mode === "declutter" ? "slash" : f.mode === "slash" ? "bareme"
+      : f.mode === "bareme" ? "shells" : f.mode === "shells" ? "defects" : "declutter" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6565,6 +6573,7 @@ export function useAppState() {
       gestureGatePanel,
       gestureManagerCanvas,
       backfaceIndexCanvas,
+      declutterSlash,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7083,6 +7092,7 @@ export function useAppState() {
       cycleGestureGatePanel,
       cycleGestureManagerCanvas,
       cycleBackfaceIndexCanvas,
+      cycleDeclutterSlash,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

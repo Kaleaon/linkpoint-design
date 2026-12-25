@@ -21121,3 +21121,19 @@ Source: mirror cycle 858 — Android ES2 backface normals and large-index split 
 - **BACKFACE AND INDEX · DEFECTS NAMED** A back face lit with the front normal, a mesh truncated or wrapped at 65,535, a split that drops or duplicates faces at the seam, a Mini-Map canvas drawn wider than its reservation, a bare slash trigger failing silently or /me answering with usage, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells flip ES2 backface normals, carry meshes past 65,535 faces by unsigned indices or a clean split, reconcile the Mini-Map canvas reservation with the canvas drawn, land the Windows backface spec and the iOS slash-trigger usage, and never present staged or spec work as shipped; re-queue drift. Status at D1167: Android landed, Windows spec, iOS and macOS staged, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+### C.276 Declutter overflow and bare slash trigger (D1169)
+
+Source: mirror cycle 859 — iOS declutter-12 e7845c64 and slash bare-trigger 71fab0b6 landed (s1691/s1692), iOS staged declutter-5 HeaderActionCollapsePolicy, macOS staged MacSlashBareTriggerUsage859, Windows slash bare-trigger spec T5453-T5462, Android spec with the bare-/me divergence flagged, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: progressive-disclosure — show the primary layer, tuck the long tail behind one explicit affordance, and never hide the required or the primary action; its form and marketing machinery set aside for this readout).
+
+- **PRIMARY ACTIONS STAY IN SIGHT** iOS declutter-12 e7845c64 tucks the long tail of header actions behind one explicit overflow affordance, so the actions people reach for most stay visible and the rest are one deliberate gesture away instead of crowding the bar.
+
+- **A BARE SLASH TRIGGER ANSWERS WITH USAGE** iOS slash bare-trigger 71fab0b6 makes /shout, /whisper, /say and channel triggers typed with nothing after them answer with their usage line, so an unfinished command teaches its own shape instead of failing silently or sending an empty message.
+
+- **BARE /ME IS THE ONE DIVERGENCE TO SETTLE** Android treats a bare /me as literal text on channel 0 while iOS stays silent, and that split is a design call still to settle; whichever way it lands, both shells must do the same thing and say so in the usage copy.
+
+- **LANDED, STAGED, SPEC — NAMED APART** iOS landed declutter-12 e7845c64 and slash bare-trigger 71fab0b6 and staged declutter-5 HeaderActionCollapsePolicy, macOS staged MacSlashBareTriggerUsage859, Windows holds the slash bare-trigger spec T5453-T5462, Android holds its spec with the bare-/me divergence flagged, and Linux stays blocked on the flagged tree.
+
+- **DECLUTTER AND SLASH · DEFECTS NAMED** A primary action hidden behind overflow, a collapsed action nobody can recognise or reach by keyboard, a bare slash trigger failing silently or sending empty, /me behaving differently per shell, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells keep primary header actions visible with the long tail one explicit overflow gesture away and reachable by keyboard, answer a bare slash trigger with its usage line, settle bare /me to one behaviour on every shell and state it in the usage copy, land the iOS declutter-5 policy, the macOS usage stage and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1169: iOS landed declutter-12 and slash bare-trigger with declutter-5 staged, macOS staged, Windows and Android spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

@@ -3715,6 +3715,20 @@ export default function Settings() {
           defects: ["BACKFACE AND INDEX · DEFECTS NAMED",
             "A back face lit with the front normal, a mesh truncated or wrapped at 65,535, a split that drops or duplicates faces at the seam, a Mini-Map canvas drawn wider than its reservation, a bare slash trigger failing silently or /me answering with usage, and staged or spec work presented as shipped are defects."],
         };
+  // D1169 (mirror 859): declutter overflow, bare slash trigger — same copy as vanilla.
+  const declutterSlashMode = (state.declutterSlash || {}).mode || "declutter";
+        const DECLUTTERSLASH_COPY = {
+          declutter: ["PRIMARY ACTIONS STAY IN SIGHT",
+            "iOS declutter-12 e7845c64 tucks the long tail of header actions behind one explicit overflow affordance, so the actions people reach for most stay visible and the rest are one deliberate gesture away instead of crowding the bar."],
+          slash: ["A BARE SLASH TRIGGER ANSWERS WITH USAGE",
+            "iOS slash bare-trigger 71fab0b6 makes /shout, /whisper, /say and channel triggers typed with nothing after them answer with their usage line, so an unfinished command teaches its own shape instead of failing silently or sending an empty message."],
+          bareme: ["BARE /ME IS THE ONE DIVERGENCE TO SETTLE",
+            "Android treats a bare /me as literal text on channel 0 while iOS stays silent, and that split is a design call still to settle; whichever way it lands, both shells must do the same thing and say so in the usage copy."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed declutter-12 e7845c64 and slash bare-trigger 71fab0b6 and staged declutter-5 HeaderActionCollapsePolicy, macOS staged MacSlashBareTriggerUsage859, Windows holds the slash bare-trigger spec T5453-T5462, Android holds its spec with the bare-/me divergence flagged, and Linux stays blocked on the flagged tree."],
+          defects: ["DECLUTTER AND SLASH · DEFECTS NAMED",
+            "A primary action hidden behind overflow, a collapsed action nobody can recognise or reach by keyboard, a bare slash trigger failing silently or sending empty, /me behaving differently per shell, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12098,6 +12112,40 @@ export default function Settings() {
               data-backface-index-canvas-cycle="true"
               aria-label="Show next backface, large-index and Mini-Map canvas state"
               onClick={state.cycleBackfaceIndexCanvas}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              DECLUTTER OVERFLOW, BARE SLASH TRIGGER
+            </div>
+          {/* D1169: declutter overflow and bare slash trigger readout, cyclable states. */}
+          <div
+            data-declutter-slash={declutterSlashMode}
+            role="region"
+            aria-label={"Declutter overflow and bare slash trigger states: " + DECLUTTERSLASH_COPY[declutterSlashMode][0] + ". " + DECLUTTERSLASH_COPY[declutterSlashMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {DECLUTTERSLASH_COPY[declutterSlashMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {DECLUTTERSLASH_COPY[declutterSlashMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Show the everyday actions; tuck the rest one gesture away.
+            </div>
+            <button
+              data-declutter-slash-cycle="true"
+              aria-label="Show next declutter overflow and bare slash trigger state"
+              onClick={state.cycleDeclutterSlash}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
