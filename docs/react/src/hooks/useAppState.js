@@ -2275,6 +2275,14 @@ export function useAppState() {
       f.mode === "declutter" ? "gestures" : f.mode === "gestures" ? "channel"
       : f.mode === "channel" ? "shells" : f.mode === "shells" ? "defects" : "declutter" }));
   }, []);
+  // D1157: keyboard, D-pad and HUD focus (mirror 853).
+  // keys / plural / slash / shells / defects.
+  const [keyboardHudFocus, setKeyboardHudFocus] = useState({ mode: "keys" });
+  const cycleKeyboardHudFocus = useCallback(() => {
+    setKeyboardHudFocus((f) => ({ mode:
+      f.mode === "keys" ? "plural" : f.mode === "plural" ? "slash"
+      : f.mode === "slash" ? "shells" : f.mode === "shells" ? "defects" : "keys" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6511,6 +6519,7 @@ export function useAppState() {
       zenHudVisibility,
       shareFriendPresence,
       declutterHudCockpit,
+      keyboardHudFocus,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7023,6 +7032,7 @@ export function useAppState() {
       cycleZenHudVisibility,
       cycleShareFriendPresence,
       cycleDeclutterHudCockpit,
+      cycleKeyboardHudFocus,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

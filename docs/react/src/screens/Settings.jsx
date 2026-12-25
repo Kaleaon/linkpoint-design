@@ -3629,6 +3629,21 @@ export default function Settings() {
             "A declutter state with no labelled exit, a Gestures sheet or AO header folded below its touch floor, a world-chat channel named in English only, HUD visibility wording missing from any of the eleven locales, and staged or spec work presented as shipped are defects."],
         };
 
+  // D1157 (mirror 853): keyboard, D-pad and HUD focus — same copy as vanilla.
+  const keyboardHudFocusMode = (state.keyboardHudFocus || {}).mode || "keys";
+        const KEYBOARDHUDFOCUS_COPY = {
+          keys: ["KEYBOARD AND D-PAD REACH THE HUD AND THE DRESSING ROOM",
+            "Android ac80038d..96b394e3 lane1 verify pins the keyboard and D-pad paths through HUD controls and dressing: every stop is reachable by focus movement alone, focus stays visible at each stop, and no step quietly requires a pointer."],
+          plural: ["UNREAD COUNTS PLURALIZE BY RULE, NOT BY APPENDING S",
+            "The same Android train carries the unread-plural contract: one unread message reads singular and many read plural under each locale's own plural rules, so the count sentence is grammatical before it is translated."],
+          slash: ["SLASH USAGE ANSWERS IN THE READER'S LANGUAGE",
+            "Apple c74160e7..a3ca81e0 s1685 gives slash-command usage eighteen keys in eleven locales: a mistyped or bare slash command explains itself in the reader's language instead of falling back to English."],
+          shells: ["LANDED, STAGED, SPEC — NAMED APART",
+            "iOS landed the HudCockpitGatePolicy seam ac1bec5c (live wiring and chip render still owed, UNVERIFIED-ON-APPLE) and Linux landed WorldChatChannelL10nPolicy 5f80d41c with record a3d3ab88; macOS staged MacHudVisibilityLabels853 verbatim 14x11, Android holds spec contracts A-D, and Windows holds transcript-search and IM-inbox spec T5303-T5312."],
+          defects: ["KEYBOARD AND HUD FOCUS · DEFECTS NAMED",
+            "A HUD or dressing control reachable only by pointer, focus that vanishes or traps with no obvious exit, an unread count pluralized by appending s, slash usage answered in English only, and staged or spec work presented as shipped are defects."],
+        };
+
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -11808,6 +11823,40 @@ export default function Settings() {
               data-declutter-hud-cockpit-cycle="true"
               aria-label="Show next declutter and HUD cockpit state"
               onClick={state.cycleDeclutterHudCockpit}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              KEYBOARD, D-PAD AND HUD FOCUS
+            </div>
+          {/* D1157: keyboard, D-pad and HUD focus readout, cyclable states. */}
+          <div
+            data-keyboard-hud-focus={keyboardHudFocusMode}
+            role="region"
+            aria-label={"Keyboard, D-pad and HUD focus states: " + KEYBOARDHUDFOCUS_COPY[keyboardHudFocusMode][0] + ". " + KEYBOARDHUDFOCUS_COPY[keyboardHudFocusMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {KEYBOARDHUDFOCUS_COPY[keyboardHudFocusMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {KEYBOARDHUDFOCUS_COPY[keyboardHudFocusMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Focus visible, exit obvious.
+            </div>
+            <button
+              data-keyboard-hud-focus-cycle="true"
+              aria-label="Show next keyboard, D-pad and HUD focus state"
+              onClick={state.cycleKeyboardHudFocus}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
