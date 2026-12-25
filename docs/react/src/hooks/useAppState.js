@@ -2371,6 +2371,14 @@ export function useAppState() {
       f.mode === "guard" ? "clear" : f.mode === "clear" ? "flush"
       : f.mode === "flush" ? "shells" : f.mode === "shells" ? "defects" : "guard" }));
   }, []);
+  // D1181: typed kind, localized label (mirror 865).
+  // typed / locales / override / shells / defects.
+  const [typedLabels, setTypedLabels] = useState({ mode: "typed" });
+  const cycleTypedLabels = useCallback(() => {
+    setTypedLabels((f) => ({ mode:
+      f.mode === "typed" ? "locales" : f.mode === "locales" ? "override"
+      : f.mode === "override" ? "shells" : f.mode === "shells" ? "defects" : "typed" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6619,6 +6627,7 @@ export function useAppState() {
       hatchCoverage,
       hatchAssert,
       voiceGuard,
+      typedLabels,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7143,6 +7152,7 @@ export function useAppState() {
       cycleHatchCoverage,
       cycleHatchAssert,
       cycleVoiceGuard,
+      cycleTypedLabels,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

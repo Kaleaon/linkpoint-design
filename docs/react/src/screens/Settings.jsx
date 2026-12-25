@@ -3799,6 +3799,20 @@ export default function Settings() {
           defects: ["VOICE GUARD · DEFECTS NAMED",
             "Clearing continuity on a startup DISCONNECTED, showing a dropped-call error before any live phase, clearing continuity while auto-reconnect is pending, sparing the incoming trio because a reconnect is coming, a generic flush failure without its exact reason, and staged or spec work presented as shipped are defects."],
         };
+  // D1181 (mirror 865): typed kind, localized label — same copy as vanilla.
+  const typedLabelsMode = (state.typedLabels || {}).mode || "typed";
+        const TYPEDLABELS_COPY = {
+          typed: ["THE KIND IS TYPED, THE LABEL IS LOCALIZED",
+            "Android's c865 i18n train (18 commits to bd67a228, held queue empty) makes XrRuntimeKind and the VSync badge typed values whose words come from the locale table — code compares the kind, the surface shows the localized label, and no banner hardcodes English."],
+          locales: ["ENGLISH UNCHANGED, ELEVEN LOCALES CARRIED",
+            "The English strings stay byte-identical through the train while all eleven locales carry the new labels, so a typed kind never falls back to a raw key or an English sentence in a non-English session; containers flex for longer translations instead of truncating them."],
+          override: ["RENDER OVERRIDE AND ARC, ELEVEN STRINGS",
+            "Apple's render-override and ARC work (9274f63f) carries eleven localized strings with the same typed-kind pattern, and macOS staged that treatment — the override names what it forces in the user's language, not in a developer's shorthand."],
+          shells: ["BIOMETRIC FAILURE LANDED, THE REST NAMED APART",
+            "iOS landed the biometric launch-failure copy across eleven locales (049cb5d8), macOS staged render-override/ARC, Windows holds the VSync badge as spec T5593-T5602, and Linux remains blocked on the flagged tree."],
+          defects: ["TYPED LABELS · DEFECTS NAMED",
+            "Comparing a localized label as if it were the kind, a hardcoded English banner, a raw string key shown to the user, English copy drifting during an i18n train, a container sized only for English, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12370,6 +12384,36 @@ export default function Settings() {
               data-voice-guard-cycle="true"
               aria-label="Show next startup voice guard state"
               onClick={state.cycleVoiceGuard}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{ font: "700 12px/1 " + t.dfont, color: V.ink2, letterSpacing: ".08em" }}
+            >
+              TYPED KIND, LOCALIZED LABEL
+            </div>
+          {/* D1181: typed kind, localized label readout, cyclable states. */}
+          <div
+            data-typed-labels={typedLabelsMode}
+            role="region"
+            aria-label={"Typed kind and localized label states: " + TYPEDLABELS_COPY[typedLabelsMode][0] + ". " + TYPEDLABELS_COPY[typedLabelsMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {TYPEDLABELS_COPY[typedLabelsMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {TYPEDLABELS_COPY[typedLabelsMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Compare the kind; show the localized label.
+            </div>
+            <button
+              data-typed-labels-cycle="true"
+              aria-label="Show next typed kind and localized label state"
+              onClick={state.cycleTypedLabels}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE

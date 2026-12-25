@@ -4037,6 +4037,15 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[role="switch
                       <div data-voice-guard-cycle="true" onClick="{{ c.voiceGuard.cycle }}" onKeyDown="{{ c.voiceGuard.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next startup voice guard state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
                     </div>
                   </sc-if>
+                  <!-- D1181: typed kind, localized label readout (mirror 865) -->
+                  <sc-if value="{{ c.typedLabels }}" hint-placeholder-val="{{ false }}">
+                    <div data-typed-labels="{{ c.typedLabels.mode }}" role="region" aria-label="{{ c.typedLabels.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
+                      <div role="status" style="font:700 10px/1.3 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6)">{{ c.typedLabels.title }}</div>
+                      <div style="font:400 11px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.typedLabels.detail }}</div>
+                      <div style="font:400 10px/1.5 var(--font,'JetBrains Mono');color:var(--ink2,#A7C8BC)">{{ c.typedLabels.note }}</div>
+                      <div data-typed-labels-cycle="true" onClick="{{ c.typedLabels.cycle }}" onKeyDown="{{ c.typedLabels.cycleKeyDown }}" role="button" tabindex="0" aria-label="Show next typed kind and localized label state" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);font:700 10px/1 var(--font,'JetBrains Mono');letter-spacing:.08em;color:var(--ink,#D7F5E6);cursor:pointer">NEXT STATE</div>
+                    </div>
+                  </sc-if>
                   <!-- D675: per-grid web-storage readout (mirror 596) -->
                   <sc-if value="{{ c.webStorage }}" hint-placeholder-val="{{ false }}">
                     <div data-web-storage="{{ c.webStorage.mode }}" role="region" aria-label="{{ c.webStorage.aria }}" style="margin-top:11px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--outv,#365047);border-radius:var(--rs,4px);background:var(--surf2,#1B2A2D);padding:10px">
@@ -8326,6 +8335,9 @@ class Component extends DCLogic {
     // D1179: startup voice guard (mirror 864).
     // Modes: guard / clear / flush / shells / defects.
     voiceGuard: { mode: "guard" },
+    // D1181: typed kind, localized label (mirror 865).
+    // Modes: typed / locales / override / shells / defects.
+    typedLabels: { mode: "typed" },
     // D673: unified-HUD sample (mirror 595 / Android PR #842).
     // Modes: native (1m = viewport height, authored seat/scale,
     // no auto-fit), offscreen (authored seat kept, recover by
@@ -11880,6 +11892,7 @@ class Component extends DCLogic {
         { icon: "layers", title: "Hatch cue, HUD coverage", right: "pattern, not colour", body: "For-sale and auction parcels hatch as well as tint so they read in grayscale, and HUD chrome stays inside a measured coverage budget.", hatchCoverage: true },
         { icon: "layers", title: "Hatch assert, posture catalog", right: "quads, not cache", body: "The parcel hatch rides the per-draw sale quads with the cache key left alone, and the eleven-entry posture catalog lands on iOS.", hatchAssert: true },
         { icon: "layers", title: "Startup voice guard", right: "idle is not a drop", body: "A startup or superseded DISCONNECTED clears nothing and raises no error; only a live voice phase ending counts as a drop.", voiceGuard: true },
+        { icon: "layers", title: "Typed kind, localized label", right: "kind, not wording", body: "XR runtime and VSync badges compare a typed kind and show its localized label; no banner hardcodes English.", typedLabels: true },
         { icon: "keyboard", title: "Hardware Keyboard (SL Standard)", body: "WASD / Arrows move, Shift+A/D strafe, E/C jump/crouch, F fly, M mouselook", toggle: true, on: s.toggles.keyboardEnabled, togglePick: () => this.toggleSetting("keyboardEnabled") },
         { icon: "gamepad", title: "Game Controller (Second Life Twin-Stick)", body: "Left stick moves, Right stick rotates camera, A jump, B crouch, Y fly, LT/RT zoom", toggle: true, on: s.toggles.gamepadEnabled, togglePick: () => this.toggleSetting("gamepadEnabled") },
         { icon: "gamepad-2", title: "Controller preset", right: s.prefs.gamepadPreset, body: s.prefs.gamepadPreset === "SL Camera & Flycam" ? "Left stick Move & Turn, D-Pad Camera Orbit, LT/RT Zoom, LB Sit/Stand, RB Mouselook, R3 Reset Camera" : "Twin-stick movement & camera rotation, A Jump, B Crouch, X Interact, Y Fly, LT/RT Zoom, D-Pad Move", select: true, options: ["SL Standard", "SL Camera & Flycam"].map(v => ({ label: v, value: v })), value: s.prefs.gamepadPreset, onChange: (v) => this.applyGamepadPreset(v) },
@@ -18248,6 +18261,30 @@ class Component extends DCLogic {
         return { mode, title: COPY[mode][0], detail: COPY[mode][1],
           note: "Idle is not an error; only a live phase ending is a drop.",
           aria: "Startup voice guard states: " + COPY[mode][0] + ". " + COPY[mode][1],
+          cycle, cycleKeyDown: kd(cycle) };
+      })(),
+      // D1181 (mirror 865): typed kind, localized label wiring.
+      typedLabels: !c.typedLabels ? null : (() => {
+        const mode = (s.typedLabels || {}).mode || "typed";
+        const kd = (fn) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        const cycle = () => this.setState({ typedLabels: { mode:
+          mode === "typed" ? "locales" : mode === "locales" ? "override"
+          : mode === "override" ? "shells" : mode === "shells" ? "defects" : "typed" } });
+        const COPY = {
+          typed: ["THE KIND IS TYPED, THE LABEL IS LOCALIZED",
+            "Android's c865 i18n train (18 commits to bd67a228, held queue empty) makes XrRuntimeKind and the VSync badge typed values whose words come from the locale table — code compares the kind, the surface shows the localized label, and no banner hardcodes English."],
+          locales: ["ENGLISH UNCHANGED, ELEVEN LOCALES CARRIED",
+            "The English strings stay byte-identical through the train while all eleven locales carry the new labels, so a typed kind never falls back to a raw key or an English sentence in a non-English session; containers flex for longer translations instead of truncating them."],
+          override: ["RENDER OVERRIDE AND ARC, ELEVEN STRINGS",
+            "Apple's render-override and ARC work (9274f63f) carries eleven localized strings with the same typed-kind pattern, and macOS staged that treatment — the override names what it forces in the user's language, not in a developer's shorthand."],
+          shells: ["BIOMETRIC FAILURE LANDED, THE REST NAMED APART",
+            "iOS landed the biometric launch-failure copy across eleven locales (049cb5d8), macOS staged render-override/ARC, Windows holds the VSync badge as spec T5593-T5602, and Linux remains blocked on the flagged tree."],
+          defects: ["TYPED LABELS · DEFECTS NAMED",
+            "Comparing a localized label as if it were the kind, a hardcoded English banner, a raw string key shown to the user, English copy drifting during an i18n train, a container sized only for English, and staged or spec work presented as shipped are defects."],
+        };
+        return { mode, title: COPY[mode][0], detail: COPY[mode][1],
+          note: "Compare the kind; show the localized label.",
+          aria: "Typed kind and localized label states: " + COPY[mode][0] + ". " + COPY[mode][1],
           cycle, cycleKeyDown: kd(cycle) };
       })(),
       // D675 (mirror 596 / Android PR #848): per-grid WebView storage

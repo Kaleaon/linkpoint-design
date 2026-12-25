@@ -21222,3 +21222,20 @@ Source: mirror cycle 864 — Android 5f39b633..724393a2 brought the startup/supe
 - **VOICE GUARD · DEFECTS NAMED** Clearing continuity on a startup DISCONNECTED, showing a dropped-call error before any live phase, clearing continuity while auto-reconnect is pending, sparing the incoming trio because a reconnect is coming, a generic flush failure without its exact reason, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells gate every DISCONNECTED clear on a seen non-disconnected phase with the state still DISCONNECTED, clear continuity only when no auto-reconnect is coming while clearing the incoming-call trio under the gate regardless, flush an ended conference as FAILED with its exact reason, wire the iOS host, land the macOS stage and the Android/Windows specs, and never present staged or spec work as shipped; re-queue drift. Status at D1179: iOS landed with host wiring owed, macOS staged, Android and Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.282 Typed kind, localized label (D1181)
+
+Source: mirror cycle 865 — Android's 18-commit i18n train to bd67a228 (held queue empty; typed XrRuntimeKind/VSync badge, English byte-identical, eleven locales), Apple render-override/ARC eleven strings at 9274f63f, iOS biometric launch-failure eleven locales landed 049cb5d8, macOS staged render-override/ARC, Windows VSync spec T5593-T5602, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: localization-design — never size containers to English copy, flexible heights and widths for text expansion, full text over truncation, locale-aware labels rather than hardcoded banners; its RTL-mirroring machinery set aside for this readout).
+
+- **THE KIND IS TYPED, THE LABEL IS LOCALIZED** Android's c865 i18n train (18 commits to bd67a228, held queue empty) makes XrRuntimeKind and the VSync badge typed values whose words come from the locale table — code compares the kind, the surface shows the localized label, and no banner hardcodes English.
+
+- **ENGLISH UNCHANGED, ELEVEN LOCALES CARRIED** The English strings stay byte-identical through the train while all eleven locales carry the new labels, so a typed kind never falls back to a raw key or an English sentence in a non-English session; containers flex for longer translations instead of truncating them.
+
+- **RENDER OVERRIDE AND ARC, ELEVEN STRINGS** Apple's render-override and ARC work (9274f63f) carries eleven localized strings with the same typed-kind pattern, and macOS staged that treatment — the override names what it forces in the user's language, not in a developer's shorthand.
+
+- **BIOMETRIC FAILURE LANDED, THE REST NAMED APART** iOS landed the biometric launch-failure copy across eleven locales (049cb5d8), macOS staged render-override/ARC, Windows holds the VSync badge as spec T5593-T5602, and Linux remains blocked on the flagged tree.
+
+- **TYPED LABELS · DEFECTS NAMED** Comparing a localized label as if it were the kind, a hardcoded English banner, a raw string key shown to the user, English copy drifting during an i18n train, a container sized only for English, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells compare XrRuntimeKind and the VSync badge as typed values with labels from the locale table, keep English byte-identical through i18n trains while all eleven locales carry each new label, flex containers for longer translations, land the macOS stage and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1181: Android and iOS landed, macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
