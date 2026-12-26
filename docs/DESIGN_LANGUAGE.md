@@ -21273,3 +21273,20 @@ Source: mirror cycle 867 — Android controller hotspot/stick-deflection i18n at
 - **HOTSPOT AND SKY · DEFECTS NAMED** An English hotspot state leaking into a non-English session, centered announced while an axis is deflected, unquantized chatter on every small movement, a catalog key creating a sky chip, Region Default left in English, and staged or spec work presented as shipped are defects.
 
 App follow-up recorded for the mirror loop: verify shipped shells speak hotspot and stick-deflection state from the locale table with ten-percent quantization and centered only at true zero on both axes, keep sky chips catalog-driven with Region Default localized and object-buy copy in the session locale, land the macOS stage and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1185: Android, Apple and iOS landed, macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.
+
+
+### C.285 Software renderer (D1187)
+
+Source: mirror cycle 868 — Android software-GLES heavy-pass gating at 1335a264 (software renderer: no GPU mipmaps, shadows, offscreen post-processing or shader warmup, terrain array capped; hardware path unchanged, saved preferences preserved), Apple hotspot words across eleven locales landed at d42e1c77; iOS short-action keys staged, macOS software-renderer caps staged, Windows biometric launch-failed words as spec T5673-T5682, Linux blocked on the flagged tree. The readout sits in Settings in both renderers, five states, cyclable for review. Verification lens applied (skill: factor-of-safety-failure-margin — graceful degradation sheds the expensive feature before the whole surface, and the degraded state carries a visible marker; its capacity and retry machinery set aside for this readout).
+
+- **SOFTWARE RENDERER, NAMED PLAINLY** Android 1335a264 detects a software GLES renderer and treats it as a named constrained mode, so reduced fidelity is never passed off as the settings the user chose.
+
+- **HEAVY PASSES HELD BACK** On the software path, GPU mipmaps, shadows, offscreen post-processing and shader warmup do not run and the terrain array is capped; the hardware path is unchanged.
+
+- **PREFERENCES KEPT, NOT REWRITTEN** The caps are runtime guardrails, not edits to saved graphics choices: back on hardware, the chosen settings return as they were, with nothing to re-pick.
+
+- **LANDED AND STAGED, NAMED APART** Android landed the gating (1335a264) and Apple landed hotspot words across eleven locales (d42e1c77); iOS staged the short-action keys, macOS staged its software-renderer caps, Windows holds biometric launch-failed words as spec T5673-T5682, and Linux remains blocked on the flagged tree.
+
+- **SOFTWARE RENDERER · DEFECTS NAMED** Silently lowering saved preferences, running the heavy passes until the frame collapses, an unnamed degraded mode, changing the hardware path, and staged or spec work presented as shipped are defects.
+
+App follow-up recorded for the mirror loop: verify shipped shells name the software-renderer constrained mode where the user can see it, hold back GPU mipmaps, shadows, offscreen post-processing and shader warmup with the terrain array capped on that path only, leave saved graphics preferences untouched so hardware restores them as chosen, land the iOS and macOS stages and the Windows spec, and never present staged or spec work as shipped; re-queue drift. Status at D1187: Android and Apple landed, iOS and macOS staged, Windows spec, Linux blocked — adoption is **unverified in-app**, and the live HUD/AO session remains queued for Joe's PC/Android run.

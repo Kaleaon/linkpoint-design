@@ -2395,6 +2395,14 @@ export function useAppState() {
       f.mode === "hotspot" ? "sky" : f.mode === "sky" ? "buy"
       : f.mode === "buy" ? "shells" : f.mode === "shells" ? "defects" : "hotspot" }));
   }, []);
+  // D1187: software renderer (mirror 868).
+  // detected / gated / prefs / shells / defects.
+  const [softwareRenderer, setSoftwareRenderer] = useState({ mode: "detected" });
+  const cycleSoftwareRenderer = useCallback(() => {
+    setSoftwareRenderer((f) => ({ mode:
+      f.mode === "detected" ? "gated" : f.mode === "gated" ? "prefs"
+      : f.mode === "prefs" ? "shells" : f.mode === "shells" ? "defects" : "detected" }));
+  }, []);
   const cycleCueVolume = useCallback(() => {
     setCueVolume((f) => ({ mode:
       f.mode === "tab" ? "sites" : f.mode === "sites" ? "zero"
@@ -6646,6 +6654,7 @@ export function useAppState() {
       typedLabels,
       padLabels,
       hotspotWords,
+      softwareRenderer,
       unifiedHud,
       poserPanelOpen,
       poserFrozen,
@@ -7173,6 +7182,7 @@ export function useAppState() {
       cycleTypedLabels,
       cyclePadLabels,
       cycleHotspotWords,
+      cycleSoftwareRenderer,
       cycleUnifiedHud,
       togglePoserPanel,
       setPoserFrozen,

@@ -3841,6 +3841,20 @@ export default function Settings() {
           defects: ["HOTSPOT AND SKY · DEFECTS NAMED",
             "An English hotspot state leaking into a non-English session, centered announced while an axis is deflected, unquantized chatter on every small movement, a catalog key creating a sky chip, Region Default left in English, and staged or spec work presented as shipped are defects."],
         };
+  // D1187 (mirror 868): software renderer — same copy as vanilla.
+  const softwareRendererMode = (state.softwareRenderer || {}).mode || "detected";
+        const SOFTWARERENDERER_COPY = {
+          detected: ["SOFTWARE RENDERER, NAMED PLAINLY",
+            "Android 1335a264 detects a software GLES renderer and treats it as a named constrained mode, so reduced fidelity is never passed off as the settings the user chose."],
+          gated: ["HEAVY PASSES HELD BACK",
+            "On the software path, GPU mipmaps, shadows, offscreen post-processing and shader warmup do not run and the terrain array is capped; the hardware path is unchanged."],
+          prefs: ["PREFERENCES KEPT, NOT REWRITTEN",
+            "The caps are runtime guardrails, not edits to saved graphics choices: back on hardware, the chosen settings return as they were, with nothing to re-pick."],
+          shells: ["LANDED AND STAGED, NAMED APART",
+            "Android landed the gating (1335a264) and Apple landed hotspot words across eleven locales (d42e1c77); iOS staged the short-action keys, macOS staged its software-renderer caps, Windows holds biometric launch-failed words as spec T5673-T5682, and Linux remains blocked on the flagged tree."],
+          defects: ["SOFTWARE RENDERER · DEFECTS NAMED",
+            "Silently lowering saved preferences, running the heavy passes until the frame collapses, an unnamed degraded mode, changing the hardware path, and staged or spec work presented as shipped are defects."],
+        };
   const actBtn = (primary = false) => ({
     minHeight: "44px",
     padding: "0 14px",
@@ -12510,6 +12524,40 @@ export default function Settings() {
               data-hotspot-words-cycle="true"
               aria-label="Show next hotspot words and sky chips state"
               onClick={state.cycleHotspotWords}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
+            >
+              NEXT STATE
+            </button>
+          </div>
+          <div
+              style={{
+                font: "700 12px/1 " + t.dfont,
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              SOFTWARE RENDERER
+            </div>
+          {/* D1187: software renderer readout, cyclable states. */}
+          <div
+            data-software-renderer={softwareRendererMode}
+            role="region"
+            aria-label={"Software renderer states: " + SOFTWARERENDERER_COPY[softwareRendererMode][0] + ". " + SOFTWARERENDERER_COPY[softwareRendererMode][1]}
+            style={{ display: "flex", flexDirection: "column", gap: "8px", border: "1px solid " + V.outv, borderRadius: V.rs, background: V.surf2, padding: "10px", margin: "4px 0 8px" }}
+          >
+            <div role="status" style={{ font: "700 10px/1.3 " + t.font, letterSpacing: ".08em", color: V.ink }}>
+              {SOFTWARERENDERER_COPY[softwareRendererMode][0]}
+            </div>
+            <div style={{ font: "400 11px/1.5 " + t.font, color: V.ink2 }}>
+              {SOFTWARERENDERER_COPY[softwareRendererMode][1]}
+            </div>
+            <div style={{ font: "400 10px/1.5 " + t.font, color: V.ink2 }}>
+              Shed the expensive passes, keep the world and the user's choices intact.
+            </div>
+            <button
+              data-software-renderer-cycle="true"
+              aria-label="Show next software renderer state"
+              onClick={state.cycleSoftwareRenderer}
               style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid " + V.outv, borderRadius: V.rs, background: "transparent", font: "700 10px/1 " + t.font, letterSpacing: ".08em", color: V.ink, cursor: "pointer" }}
             >
               NEXT STATE
