@@ -14,8 +14,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-20T06:10:48Z — upstream read through [`e61b2e7`](https://github.com/Kaleaon/react-linkpoint/commit/e61b2e717b96861007ef327baf1a5a8a94aa0e12)
-- **Open:** 576 · **Completed:** 3
+- **Last change:** 2026-12-27T07:22:03Z — upstream read through [`a3aa7d3`](https://github.com/Kaleaon/react-linkpoint/commit/a3aa7d350485bb98fc522ecb161f27f060c7f6ba)
+- **Open:** 593 · **Completed:** 3
 
 ## Open
 
@@ -23,6 +23,20 @@ is tracked by hand in [`github.md`](github.md).
 
 Mirror into: `docs/index.html` — screen templates + `SCREENS`/`CSUB` · `docs/react/src/screens/`
 
+- [ ] **`9b8430b`** fix(a11y): remediate WCAG 2.2 label, color, and target size defects in AOFloater
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/9b8430b86b7906b073a7b0a73c82bd301a98d80f)
+  - 3 files: `src/linkpoint/__tests__/ao-floater.test.tsx`, `src/screens/AOFloater.jsx`, `src/screens/__tests__/AOFloaterA11y.test.tsx`
+  - also touches: Viewer & protocol features
+- [ ] **`86e6dca`** feat(radar): expose accessible moderator disclosure and 24px TouchTarget controls
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/86e6dca7921d0f2b77d5db76f65ae1dcc34a28f9)
+  - 2 files: `src/screens/Radar.jsx`, `src/screens/__tests__/SearchRadarTouchTarget.test.tsx`
+- [ ] **`1fd7319`** feat(a11y): add semantic contrast tokens, unify focus-visible ring, and fix reduced-motion transforms
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/1fd73194e68632cf588c8fe4b8cfff34d7426a64)
+  - 18 files: `packages/design-system/src/__tests__/FocusRing.test.tsx`, `packages/design-system/src/__tests__/design-system.test.ts`, `packages/design-system/src/components/FocusRing.tsx`, `packages/design-system/src/css/index.ts`, `packages/design-system/src/tokens/contrast.ts`, `packages/design-system/src/tokens/index.ts` _(+12 more)_
+  - also touches: Components, Theme & tokens, Tests, Unclassified
+- [ ] **`142f23f`** Fix friend row controls, status contrast, and world canvas accessibility
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/142f23f0564dca77672ce8f76c4bc3a1b095a348)
+  - 2 files: `src/screens/LiveScreens.jsx`, `src/screens/__tests__/LiveScreensA11y.test.tsx`
 - [ ] **`ffbc6be`** feat(sync): adopt SyncActionButton in OutfitViewer and CalendarScreen
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/ffbc6bed2a2198795ece7a2c4073685e2d6a62b0)
   - 3 files: `src/components/__tests__/SyncActionButton.test.tsx`, `src/screens/CalendarScreen.jsx`, `src/screens/OutfitViewer.jsx`
@@ -270,6 +284,24 @@ Mirror into: `docs/index.html` — screen templates + `SCREENS`/`CSUB` · `docs/
 
 Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `docs/react/src/components/`
 
+- [ ] **`e984c3d`** Extract shared accessible FloaterChrome component for desktop floaters
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e984c3dd18bb0d900e48f5145fbab3927d11d310)
+  - 10 files: `src/components/FloaterChrome.tsx`, `src/components/FloatersDesktop.jsx`, `src/components/ItemPropertiesFloater.tsx`, `src/components/LandmarkFloater.jsx`, `src/components/NotecardFloater.jsx`, `src/components/TeleportHistoryFloater.jsx` _(+4 more)_
+- [ ] **`aa309bf`** Standardize status, error, and heading semantics with shared a11y primitives
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/aa309bfbffe3cbddf1ddb1878d3ade9b74636a0e)
+  - 12 files: `src/components/ErrorRecoveryBanner.tsx`, `src/components/ErrorRecoveryModal.tsx`, `src/components/FormField.jsx`, `src/components/StateBlock.jsx`, `src/components/StatusMessage.jsx`, `src/components/SystemDialog.jsx` _(+6 more)_
+  - also touches: Screens
+- [ ] **`7d86843`** Extract shared SplitActionChip and PresenceIndicator components
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/7d86843d854257b5488e7e7d8e8621fe8cb57529)
+  - 5 files: `src/components/ChipRow.jsx`, `src/components/ConsoleFrame.jsx`, `src/components/PresenceIndicator.jsx`, `src/components/SplitActionChip.jsx`, `src/components/__tests__/SplitActionChip.test.tsx`
+- [ ] **`5448d10`** fix(a11y): use semantic bottom nav and shared tabpanel contract
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/5448d109f49347d2da82127d7b6bb1865fb50668)
+  - 14 files: `src/components/BottomTabs.jsx`, `src/components/DesktopChrome.jsx`, `src/components/Header.jsx`, `src/components/ScreenBody.jsx`, `src/components/SegmentedTabs.jsx`, `src/components/TabPanel.tsx` _(+8 more)_
+  - also touches: Screens, Viewer & protocol features
+- [ ] **`27230a4`** fix(a11y): refactor InventoryTree controls, keyboard parity, and touch targets
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/27230a4af4635c21a40ca56045f1fbc4fdf90c87)
+  - 4 files: `src/components/InventoryTree.tsx`, `src/components/__tests__/ItemPropertiesFloater.test.tsx`, `src/linkpoint/__tests__/inventory-soft-delete.test.tsx`, `src/linkpoint/__tests__/inventory-tree.test.tsx`
+  - also touches: Viewer & protocol features
 - [ ] **`f2eea0b`** fix(ci): bind derez modal theme tokens and unblock inventory trash announcements
   - 2026-11-24 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/f2eea0b623d6019d1b970f9ffd11985bd5517a9f)
   - 3 files: `src/components/AssetContainer.jsx`, `src/components/BuildingToolbar.tsx`, `src/linkpoint/inventory.ts`
@@ -751,6 +783,29 @@ Mirror into: `docs/index.html` — the `render()` view-model · `docs/react/src/
 
 Mirror into: `docs/ROADMAP.md` — decide whether the mockup has to model this surface yet
 
+- [ ] **`da3b081`** Retire raw relays and unify TPV login identity, HTTPS enforcement, and version 2.0.0
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/da3b081d453e876b04d70fcb9cfd9100b2e49d91)
+  - 25 files: `Dockerfile`, `android-kotlin/app/src/debug/AndroidManifest.xml`, `android-kotlin/app/src/debug/res/xml/network_security_config.xml`, `android-kotlin/app/src/main/AndroidManifest.xml`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/login/Login.kt`, `android-kotlin/core/src/test/kotlin/app/linkpoint/core/LoginTest.kt` _(+19 more)_
+  - also touches: Build & platform, Docs & specs, Unclassified
+- [ ] **`d3ddbe1`** Fix WebRTC spatial pose, SimulatorFeatures gating, camera ear, and grid STUN wiring
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/d3ddbe19f5ad63204d02c9f84564e4f1f9896412)
+  - 14 files: `core/viewer-session.cjs`, `docs/official-sources.md`, `src/components/FloatersDesktop.jsx`, `src/linkpoint/__tests__/camera-3d.test.ts`, `src/linkpoint/__tests__/sl-neighbors.test.ts`, `src/linkpoint/__tests__/voice-protocol.test.ts` _(+8 more)_
+  - also touches: Screens, Components, Docs & specs, Unclassified
+- [ ] **`b432f94`** feat: implement backend capability and event queue broker
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/b432f9400fd890dff2be4fdd4a7afa66b391e8ec)
+  - 9 files: `core/viewer-api.cjs`, `core/viewer-session.cjs`, `src/linkpoint/__tests__/backend-capability-broker.test.tsx`, `src/linkpoint/app.ts`, `src/linkpoint/services/group-admin-capability-service.ts`, `src/linkpoint/sl-bridge.ts` _(+3 more)_
+  - also touches: Screens, Unclassified
+- [ ] **`b32ba8d`** Implement Server Bakes-on-Mesh and AISv3 COF pipeline
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/b32ba8d0773becaef61678f41fd2e86ccd6bff8e)
+  - 13 files: `core/serializers.cjs`, `core/sl-appearance.cjs`, `core/sl-outfit.cjs`, `core/viewer-session.cjs`, `scripts/patch-metaverse.cjs`, `src/linkpoint/__tests__/appearance-manager.test.ts` _(+7 more)_
+  - also touches: Build & platform, Unclassified
+- [ ] **`635bb3e`** fix(protocol): align SL login, capabilities, proxy guardrails, and UDP serializers with official specs
+  - 2026-12-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/635bb3e34ccd3f8c7206790d040fc2cbe15cc7e6)
+  - 35 files: `core/sl-actions.cjs`, `core/sl-interactions.cjs`, `core/viewer-api.cjs`, `core/viewer-session.cjs`, `package.json`, `scripts/patch-metaverse.cjs` _(+29 more)_
+  - also touches: Build & platform, Unclassified
+- [ ] **`481227f`** fix(audio): guard window access in AudioManager.init() and clean up unlock listeners
+  - 2026-12-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/481227f8628a77fa58ce6443678465f1ec5c028c)
+  - 2 files: `src/linkpoint/__tests__/audio.test.ts`, `src/linkpoint/audio.ts`
 - [ ] **`dcd580c`** build(web): bump Filament matc pin to 1.81.0 and rebuild materials
   - 2026-12-01 · Kaleaon · [commit](https://github.com/Kaleaon/react-linkpoint/commit/dcd580c37b655dff7cfe4b1f0012b27b10bbfc64)
   - 4 files: `scripts/build-materials.mjs`, `src/linkpoint/renderer/materials/sky.filamat`, `src/linkpoint/renderer/materials/terrain.filamat`, `src/linkpoint/renderer/materials/water.filamat`
@@ -1883,6 +1938,14 @@ Mirror into: `docs/ROADMAP.md` · `docs/github.md` · `docs/mockup-to-react.yaml
 
 Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json`
 
+- [ ] **`0ffd47c`** Fix native Kotlin protocol, inventory transport, LLSD codecs, and fake-data scanner
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/0ffd47cca1d2cd812b2fb53e87a3839572295bcd)
+  - 22 files: `android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/InventoryRepository.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/UdpInventoryDataSource.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/llsd/LlsdBinary.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Caps.kt` _(+16 more)_
+  - also touches: Viewer & protocol features, Build & platform
+- [ ] **`a0f4dcb`** fix(android-kotlin): align Filament 1.53.4, HTTP redirects/policy, asset retries, and SL codecs
+  - 2026-12-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/a0f4dcbc5fd1ea5f621d2806071605ced15372ab)
+  - 30 files: `android-kotlin/app/src/main/assets/materials/flat.filamat`, `android-kotlin/app/src/main/assets/materials/particle.filamat`, `android-kotlin/app/src/main/assets/materials/particle_add.filamat`, `android-kotlin/app/src/main/assets/materials/prim.filamat`, `android-kotlin/app/src/main/assets/materials/prim_blend.filamat`, `android-kotlin/app/src/main/assets/materials/sky.filamat` _(+24 more)_
+  - also touches: Viewer & protocol features, Build & platform
 - [ ] **`0bb92e0`** build(android-kotlin): bump Filament to 1.81.0, rebuild materials, migrate Scene.removeEntity
   - 2026-12-01 · Kaleaon · [commit](https://github.com/Kaleaon/react-linkpoint/commit/0bb92e0b303885e153201a8850a2571cf1f85508)
   - 13 files: `android-kotlin/app/src/main/assets/materials/flat.filamat`, `android-kotlin/app/src/main/assets/materials/particle.filamat`, `android-kotlin/app/src/main/assets/materials/particle_add.filamat`, `android-kotlin/app/src/main/assets/materials/prim.filamat`, `android-kotlin/app/src/main/assets/materials/prim_blend.filamat`, `android-kotlin/app/src/main/assets/materials/sky.filamat` _(+7 more)_
@@ -2133,7 +2196,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-12-20T06:10:48Z",
+ "generated": "2026-12-27T07:22:03Z",
  "items": [
   {
    "also": [
@@ -14984,9 +15047,488 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
    "short": "d4cd240",
    "subject": "fix(building): bind derez confirmation modal colors to ThemeContext tokens",
    "url": "https://github.com/Kaleaon/react-linkpoint/commit/d4cd240268aa66ad4ebf809571b447cfae230768"
+  },
+  {
+   "also": [
+    "viewer",
+    "platform"
+   ],
+   "area": "other",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-23",
+   "done": false,
+   "files": [
+    "android-kotlin/app/src/main/assets/materials/flat.filamat",
+    "android-kotlin/app/src/main/assets/materials/particle.filamat",
+    "android-kotlin/app/src/main/assets/materials/particle_add.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim_blend.filamat",
+    "android-kotlin/app/src/main/assets/materials/sky.filamat",
+    "android-kotlin/app/src/main/assets/materials/terrain.filamat",
+    "android-kotlin/app/src/main/assets/materials/water.filamat",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/EnvironmentRenderer.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Particles.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Terrain.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/WorldRenderer.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/image/TextureData.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/llsd/LlsdBinary.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Http.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Messages.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Wire.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/AssetFetcher.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/ObjectDecoder.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/HttpAndAssetGuardrailsTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/ProtocolCodecFixesTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/SessionRobustnessTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/inventory/AisClientTest.kt",
+    "android-kotlin/gradle/libs.versions.toml",
+    "scripts/build-materials.mjs",
+    "src/linkpoint/renderer/materials/sky.filamat",
+    "src/linkpoint/renderer/materials/terrain.filamat",
+    "src/linkpoint/renderer/materials/water.filamat"
+   ],
+   "sha": "a0f4dcbc5fd1ea5f621d2806071605ced15372ab",
+   "short": "a0f4dcb",
+   "subject": "fix(android-kotlin): align Filament 1.53.4, HTTP redirects/policy, asset retries, and SL codecs",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/a0f4dcbc5fd1ea5f621d2806071605ced15372ab"
+  },
+  {
+   "also": [
+    "platform",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-23",
+   "done": false,
+   "files": [
+    "core/sl-actions.cjs",
+    "core/sl-interactions.cjs",
+    "core/viewer-api.cjs",
+    "core/viewer-session.cjs",
+    "package.json",
+    "scripts/patch-metaverse.cjs",
+    "server.ts",
+    "src/linkpoint/__tests__/active-group-selection.test.tsx",
+    "src/linkpoint/__tests__/economy-manager.test.ts",
+    "src/linkpoint/__tests__/leave-group-request.test.tsx",
+    "src/linkpoint/__tests__/parcel-dual-transport.test.ts",
+    "src/linkpoint/__tests__/parcel-transactions.test.ts",
+    "src/linkpoint/__tests__/protocol-audit-regressions.test.ts",
+    "src/linkpoint/__tests__/proxy-headers-redirects.test.ts",
+    "src/linkpoint/__tests__/proxy-permit.test.ts",
+    "src/linkpoint/__tests__/proxy-policy.test.ts",
+    "src/linkpoint/__tests__/search.test.ts",
+    "src/linkpoint/__tests__/sl-interactions.test.ts",
+    "src/linkpoint/__tests__/sl-message-types.test.ts",
+    "src/linkpoint/__tests__/sl-protocol-real.test.ts",
+    "src/linkpoint/__tests__/typing-protocol.test.ts",
+    "src/linkpoint/__tests__/viewer-session-notecard.test.ts",
+    "src/linkpoint/__tests__/viewer-session.test.ts",
+    "src/linkpoint/__tests__/xmlrpc-client.test.ts",
+    "src/linkpoint/cors-handler.ts",
+    "src/linkpoint/economy-manager.ts",
+    "src/linkpoint/proxy-permit.ts",
+    "src/linkpoint/proxy-policy.ts",
+    "src/linkpoint/search.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/sl-connection-full.ts",
+    "src/linkpoint/sl-message-types.ts",
+    "src/linkpoint/sl-protocol-real.ts",
+    "src/linkpoint/world.ts",
+    "src/linkpoint/xmlrpc-client.ts"
+   ],
+   "sha": "635bb3e34ccd3f8c7206790d040fc2cbe15cc7e6",
+   "short": "635bb3e",
+   "subject": "fix(protocol): align SL login, capabilities, proxy guardrails, and UDP serializers with official specs",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/635bb3e34ccd3f8c7206790d040fc2cbe15cc7e6"
+  },
+  {
+   "also": [],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-23",
+   "done": false,
+   "files": [
+    "src/linkpoint/__tests__/audio.test.ts",
+    "src/linkpoint/audio.ts"
+   ],
+   "sha": "481227f8628a77fa58ce6443678465f1ec5c028c",
+   "short": "481227f",
+   "subject": "fix(audio): guard window access in AudioManager.init() and clean up unlock listeners",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/481227f8628a77fa58ce6443678465f1ec5c028c"
+  },
+  {
+   "also": [],
+   "area": "screens",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/screens/Radar.jsx",
+    "src/screens/__tests__/SearchRadarTouchTarget.test.tsx"
+   ],
+   "sha": "86e6dca7921d0f2b77d5db76f65ae1dcc34a28f9",
+   "short": "86e6dca",
+   "subject": "feat(radar): expose accessible moderator disclosure and 24px TouchTarget controls",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/86e6dca7921d0f2b77d5db76f65ae1dcc34a28f9"
+  },
+  {
+   "also": [],
+   "area": "screens",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/screens/LiveScreens.jsx",
+    "src/screens/__tests__/LiveScreensA11y.test.tsx"
+   ],
+   "sha": "142f23f0564dca77672ce8f76c4bc3a1b095a348",
+   "short": "142f23f",
+   "subject": "Fix friend row controls, status contrast, and world canvas accessibility",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/142f23f0564dca77672ce8f76c4bc3a1b095a348"
+  },
+  {
+   "also": [
+    "screens"
+   ],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/ErrorRecoveryBanner.tsx",
+    "src/components/ErrorRecoveryModal.tsx",
+    "src/components/FormField.jsx",
+    "src/components/StateBlock.jsx",
+    "src/components/StatusMessage.jsx",
+    "src/components/SystemDialog.jsx",
+    "src/components/__tests__/AccessibilityPrimitivesSemantics.test.tsx",
+    "src/screens/CacheScreen.jsx",
+    "src/screens/CalendarScreen.jsx",
+    "src/screens/DiagnosticsPanel.jsx",
+    "src/screens/Search.jsx",
+    "src/screens/Settings.jsx"
+   ],
+   "sha": "aa309bfbffe3cbddf1ddb1878d3ade9b74636a0e",
+   "short": "aa309bf",
+   "subject": "Standardize status, error, and heading semantics with shared a11y primitives",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/aa309bfbffe3cbddf1ddb1878d3ade9b74636a0e"
+  },
+  {
+   "also": [],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/FloaterChrome.tsx",
+    "src/components/FloatersDesktop.jsx",
+    "src/components/ItemPropertiesFloater.tsx",
+    "src/components/LandmarkFloater.jsx",
+    "src/components/NotecardFloater.jsx",
+    "src/components/TeleportHistoryFloater.jsx",
+    "src/components/__tests__/FloaterChrome.test.tsx",
+    "src/components/__tests__/FloatersDesktopAccessibility.test.tsx",
+    "src/components/__tests__/FocusRingIntegration.test.tsx",
+    "src/components/__tests__/TouchTargetSizes.test.tsx"
+   ],
+   "sha": "e984c3dd18bb0d900e48f5145fbab3927d11d310",
+   "short": "e984c3d",
+   "subject": "Extract shared accessible FloaterChrome component for desktop floaters",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/e984c3dd18bb0d900e48f5145fbab3927d11d310"
+  },
+  {
+   "also": [
+    "viewer"
+   ],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/InventoryTree.tsx",
+    "src/components/__tests__/ItemPropertiesFloater.test.tsx",
+    "src/linkpoint/__tests__/inventory-soft-delete.test.tsx",
+    "src/linkpoint/__tests__/inventory-tree.test.tsx"
+   ],
+   "sha": "27230a4af4635c21a40ca56045f1fbc4fdf90c87",
+   "short": "27230a4",
+   "subject": "fix(a11y): refactor InventoryTree controls, keyboard parity, and touch targets",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/27230a4af4635c21a40ca56045f1fbc4fdf90c87"
+  },
+  {
+   "also": [
+    "platform",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "core/serializers.cjs",
+    "core/sl-appearance.cjs",
+    "core/sl-outfit.cjs",
+    "core/viewer-session.cjs",
+    "scripts/patch-metaverse.cjs",
+    "src/linkpoint/__tests__/appearance-manager.test.ts",
+    "src/linkpoint/__tests__/serializers-assets.test.ts",
+    "src/linkpoint/__tests__/sl-appearance.test.ts",
+    "src/linkpoint/__tests__/sl-outfit.test.ts",
+    "src/linkpoint/__tests__/world-avatar-body.test.ts",
+    "src/linkpoint/__tests__/world-subject-cache.test.ts",
+    "src/linkpoint/appearance-manager.ts",
+    "src/linkpoint/world.ts"
+   ],
+   "sha": "b32ba8d0773becaef61678f41fd2e86ccd6bff8e",
+   "short": "b32ba8d",
+   "subject": "Implement Server Bakes-on-Mesh and AISv3 COF pipeline",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/b32ba8d0773becaef61678f41fd2e86ccd6bff8e"
+  },
+  {
+   "also": [
+    "platform",
+    "docs",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "Dockerfile",
+    "android-kotlin/app/src/debug/AndroidManifest.xml",
+    "android-kotlin/app/src/debug/res/xml/network_security_config.xml",
+    "android-kotlin/app/src/main/AndroidManifest.xml",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/login/Login.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/LoginTest.kt",
+    "core/sl-actions.cjs",
+    "docs/backend-deployment.md",
+    "package.json",
+    "scripts/patch-metaverse.cjs",
+    "scripts/validate-electron-config.mjs",
+    "server.ts",
+    "src/linkpoint/__tests__/cache-clearing.test.ts",
+    "src/linkpoint/__tests__/desktop-packaging.test.ts",
+    "src/linkpoint/__tests__/server-payload-limit.test.ts",
+    "src/linkpoint/__tests__/server-retired-endpoints.test.ts",
+    "src/linkpoint/__tests__/sl-login.test.ts",
+    "src/linkpoint/__tests__/sl-protocol-real.test.ts",
+    "src/linkpoint/__tests__/xmlrpc-client.test.ts",
+    "src/linkpoint/local-cache.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/sl-connection-full.ts",
+    "src/linkpoint/sl-protocol-real.ts",
+    "src/linkpoint/xmlrpc-client.test.ts",
+    "src/linkpoint/xmlrpc-client.ts"
+   ],
+   "sha": "da3b081d453e876b04d70fcb9cfd9100b2e49d91",
+   "short": "da3b081",
+   "subject": "Retire raw relays and unify TPV login identity, HTTPS enforcement, and version 2.0.0",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/da3b081d453e876b04d70fcb9cfd9100b2e49d91"
+  },
+  {
+   "also": [],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/ChipRow.jsx",
+    "src/components/ConsoleFrame.jsx",
+    "src/components/PresenceIndicator.jsx",
+    "src/components/SplitActionChip.jsx",
+    "src/components/__tests__/SplitActionChip.test.tsx"
+   ],
+   "sha": "7d86843d854257b5488e7e7d8e8621fe8cb57529",
+   "short": "7d86843",
+   "subject": "Extract shared SplitActionChip and PresenceIndicator components",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/7d86843d854257b5488e7e7d8e8621fe8cb57529"
+  },
+  {
+   "also": [
+    "components",
+    "theme",
+    "tests",
+    "other"
+   ],
+   "area": "screens",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "packages/design-system/src/__tests__/FocusRing.test.tsx",
+    "packages/design-system/src/__tests__/design-system.test.ts",
+    "packages/design-system/src/components/FocusRing.tsx",
+    "packages/design-system/src/css/index.ts",
+    "packages/design-system/src/tokens/contrast.ts",
+    "packages/design-system/src/tokens/index.ts",
+    "src/components/OutfitCarouselDrawer.tsx",
+    "src/components/Toggle.jsx",
+    "src/components/ViewModeSwitcher.jsx",
+    "src/components/WindowLayoutDialog.jsx",
+    "src/index.css",
+    "src/screens/CapabilityExplorer.jsx",
+    "src/screens/Chat.jsx",
+    "src/screens/ContactsScreen.jsx",
+    "src/screens/OutfitViewer.jsx",
+    "src/screens/Search.jsx",
+    "src/screens/World3D.jsx",
+    "src/theme/__tests__/contrast.test.ts"
+   ],
+   "sha": "1fd73194e68632cf588c8fe4b8cfff34d7426a64",
+   "short": "1fd7319",
+   "subject": "feat(a11y): add semantic contrast tokens, unify focus-visible ring, and fix reduced-motion transforms",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/1fd73194e68632cf588c8fe4b8cfff34d7426a64"
+  },
+  {
+   "also": [
+    "screens",
+    "viewer"
+   ],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/BottomTabs.jsx",
+    "src/components/DesktopChrome.jsx",
+    "src/components/Header.jsx",
+    "src/components/ScreenBody.jsx",
+    "src/components/SegmentedTabs.jsx",
+    "src/components/TabPanel.tsx",
+    "src/components/TileNav.jsx",
+    "src/components/__tests__/TouchTargetSizes.test.tsx",
+    "src/linkpoint/__tests__/accessible-nav-components.test.tsx",
+    "src/linkpoint/__tests__/diagnostics-container.test.tsx",
+    "src/screens/DiagnosticsContainer.jsx",
+    "src/screens/Profile.jsx",
+    "src/screens/Radar.jsx",
+    "src/screens/Search.jsx"
+   ],
+   "sha": "5448d109f49347d2da82127d7b6bb1865fb50668",
+   "short": "5448d10",
+   "subject": "fix(a11y): use semantic bottom nav and shared tabpanel contract",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/5448d109f49347d2da82127d7b6bb1865fb50668"
+  },
+  {
+   "also": [
+    "viewer",
+    "platform"
+   ],
+   "area": "other",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/InventoryRepository.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/UdpInventoryDataSource.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/llsd/LlsdBinary.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Caps.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Http.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Messages.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Wire.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/ObjectDecoder.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/LlsdBinaryTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/MeshAndSceneTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/RegionSwitchTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/SessionRobustnessTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/SessionTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/SocialTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/WireTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/inventory/AisClientTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/inventory/InventoryRepositoryTest.kt",
+    "scripts/check-fake-data.mjs",
+    "scripts/fake-data-rules.mjs",
+    "src/linkpoint/__tests__/fake-data-scanner.test.ts"
+   ],
+   "sha": "0ffd47cca1d2cd812b2fb53e87a3839572295bcd",
+   "short": "0ffd47c",
+   "subject": "Fix native Kotlin protocol, inventory transport, LLSD codecs, and fake-data scanner",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/0ffd47cca1d2cd812b2fb53e87a3839572295bcd"
+  },
+  {
+   "also": [
+    "viewer"
+   ],
+   "area": "screens",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/linkpoint/__tests__/ao-floater.test.tsx",
+    "src/screens/AOFloater.jsx",
+    "src/screens/__tests__/AOFloaterA11y.test.tsx"
+   ],
+   "sha": "9b8430b86b7906b073a7b0a73c82bd301a98d80f",
+   "short": "9b8430b",
+   "subject": "fix(a11y): remediate WCAG 2.2 label, color, and target size defects in AOFloater",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/9b8430b86b7906b073a7b0a73c82bd301a98d80f"
+  },
+  {
+   "also": [
+    "screens",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "core/viewer-api.cjs",
+    "core/viewer-session.cjs",
+    "src/linkpoint/__tests__/backend-capability-broker.test.tsx",
+    "src/linkpoint/app.ts",
+    "src/linkpoint/services/group-admin-capability-service.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/sl-connection-full.ts",
+    "src/linkpoint/world.ts",
+    "src/screens/CapabilityExplorer.jsx"
+   ],
+   "sha": "b432f9400fd890dff2be4fdd4a7afa66b391e8ec",
+   "short": "b432f94",
+   "subject": "feat: implement backend capability and event queue broker",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/b432f9400fd890dff2be4fdd4a7afa66b391e8ec"
+  },
+  {
+   "also": [
+    "screens",
+    "components",
+    "docs",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "core/viewer-session.cjs",
+    "docs/official-sources.md",
+    "src/components/FloatersDesktop.jsx",
+    "src/linkpoint/__tests__/camera-3d.test.ts",
+    "src/linkpoint/__tests__/sl-neighbors.test.ts",
+    "src/linkpoint/__tests__/voice-protocol.test.ts",
+    "src/linkpoint/__tests__/voice.test.ts",
+    "src/linkpoint/app.ts",
+    "src/linkpoint/camera-3d.ts",
+    "src/linkpoint/voice-protocol.ts",
+    "src/linkpoint/voice.ts",
+    "src/linkpoint/world.ts",
+    "src/screens/Chat.jsx",
+    "src/screens/World3D.jsx"
+   ],
+   "sha": "d3ddbe19f5ad63204d02c9f84564e4f1f9896412",
+   "short": "d3ddbe1",
+   "subject": "Fix WebRTC spatial pose, SimulatorFeatures gating, camera ear, and grid STUN wiring",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/d3ddbe19f5ad63204d02c9f84564e4f1f9896412"
   }
  ],
- "last_sha": "e61b2e717b96861007ef327baf1a5a8a94aa0e12",
+ "last_sha": "a3aa7d350485bb98fc522ecb161f27f060c7f6ba",
  "upstream": {
   "branch": "main",
   "url": "https://github.com/Kaleaon/react-linkpoint"
