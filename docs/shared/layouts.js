@@ -297,7 +297,7 @@ export const LAYOUTS = {
       rs: "14px",
       rl: "22px",
       rp: "18px",
-      navr: "14px",
+      navr: "999px",
       pad: "14px",
       tls: ".04em",
     },
@@ -477,7 +477,7 @@ export const LAYOUTS = {
       tls: ".09em",
     },
     look: {
-      card: "box",
+      card: "bevel",
       head: "stack",
       seg: "fill",
       chips: true,

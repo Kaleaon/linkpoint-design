@@ -30,7 +30,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-describe("Android schema v4 token exporter", () => {
+describe("Android schema v6 token exporter", () => {
   it("parses CSS px values and 1/2/3/4-value border-radius shorthands accurately", () => {
     assert.equal(parsePxToDp("0"), 0);
     assert.equal(parsePxToDp("0px"), 0);
@@ -89,7 +89,7 @@ describe("Android schema v4 token exporter", () => {
     );
   });
 
-  it("exports a deterministic schema v4 bundle that passes JSON Schema validation", async () => {
+  it("exports a deterministic schema v6 bundle that passes JSON Schema validation", async () => {
     const fixedCommit = "0123456789abcdef0123456789abcdef01234567";
     const otherCommit = "fedcba9876543210fedcba9876543210fedcba98";
 
@@ -127,7 +127,7 @@ describe("Android schema v4 token exporter", () => {
     assert.equal(
       validation.valid,
       true,
-      `Schema v4 validation errors:\n${validation.errors.join("\n")}`
+      `Schema v6 validation errors:\n${validation.errors.join("\n")}`
     );
   });
 
@@ -195,7 +195,7 @@ describe("Android schema v4 token exporter", () => {
       assert.equal(
         "navrDp" in layout,
         false,
-        `Layout "${layout.canonicalId}" must not emit flattened scalar navrDp in schema v4`
+        `Layout "${layout.canonicalId}" must not emit flattened scalar navrDp in schema v6`
       );
       assert.deepEqual(
         Object.keys(layout.navIndicatorRadiusDp),
@@ -344,11 +344,11 @@ describe("Android schema v4 token exporter", () => {
         ],
         { cwd: REPO_ROOT, encoding: "utf8" }
       );
-      assert.match(stdout, /Wrote schema v4 bundle/);
+      assert.match(stdout, /Wrote schema v6 bundle/);
       assert.ok(fs.existsSync(outFile), "Expected output file to be written");
 
       const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
-      assert.equal(parsed.schemaVersion, 4);
+      assert.equal(parsed.schemaVersion, 6);
       assert.equal(parsed.palettes.length, 64);
       assert.equal(parsed.layouts.length, 21);
 

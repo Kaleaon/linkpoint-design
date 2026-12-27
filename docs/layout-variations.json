@@ -97,7 +97,7 @@
       "navModel": "TABS",
       "cornerProfile": "ROUNDED",
       "densityProfile": "COMFORTABLE",
-      "motionProfile": "STANDARD",
+      "motionProfile": "EXPRESSIVE",
       "font": "\"Roboto\", system-ui, sans-serif",
       "displayFont": "\"Roboto\", system-ui, sans-serif",
       "cardLook": "tonal",
@@ -352,7 +352,7 @@
         "elbowWidth": 30,
         "titleCapRadius": "10px",
         "accentBand": "primary",
-        "showElbowBar": true
+        "showElbowBar": false
       }
     }
   },

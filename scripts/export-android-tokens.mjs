@@ -1,21 +1,25 @@
 #!/usr/bin/env node
 /**
- * Deterministic Schema v4 Android Design Token Exporter
+ * Deterministic Schema v6 Android Design Token Exporter
  *
  * Reads canonical design sources in Kaleaon/linkpoint-design:
  *   - docs/shared/palettes.js       (64 palettes × 34 color keys + families)
  *   - docs/shared/themeRegistry.js  (canonical palette & layout aliases)
  *   - docs/react/src/theme/layouts.js (21 canonical layouts + geometry + navr)
- *   - docs/layout-variations.json   (corner/density/motion profiles)
- *   - docs/*.json                   (per-palette Ktheme effects metadata)
+ *   - docs/layout-variations.json   (corner/density/motion profiles +
+ *     top-level adaptation.desktopAdaptation)
+ *   - docs/*.json                   (per-palette Ktheme effects metadata +
+ *     per-palette adaptation.desktopAdaptation)
  *
- * Produces a deterministic schema v4 `canonical-tokens.json` bundle for
+ * Produces a deterministic schema v6 `canonical-tokens.json` bundle for
  * Kaleaon/Linkpoint-Android with:
  *   - All 34 color keys per palette (27 in `colors` including muted, onok,
  *     onerr, onwarn + 7 in `surfaceTokens`)
  *   - Explicit four-corner `navIndicatorRadiusDp` ({ topStart, topEnd,
  *     bottomEnd, bottomStart }) preserving asymmetric radii such as `lcars`
  *   - Backward-compatible `layoutAliases` and `paletteAliases`
+ *   - Schema v6 `desktopAdaptation` (top-level default + per palette),
+ *     layout `displayFontToken`/`bodyFontToken` and `shadowPolicy`
  *   - Upstream provenance metadata (`sourceCommit`, `contentHash`)
  *
  * Usage:
@@ -35,9 +39,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 6;
 export const SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v4.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v6.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
 
 export const PALETTE_COLOR_KEYS = [
@@ -107,13 +111,16 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "terminal",
     constName: "TERMINAL",
     name: "Terminal",
-    subtitle: "Sharp 2dp wireframes, monospace telemetry, command bar",
+    subtitle: "1dp wireframes, 4dp corners, monospace telemetry, command bar",
     navChrome: "BOTTOM_TERMINAL",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: true,
     displayFontFamily: "Monospace",
     bodyFontFamily: "Monospace",
+    displayFontToken: "JETBRAINS_MONO",
+    bodyFontToken: "JETBRAINS_MONO",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.2,
   },
   pipboy: {
@@ -127,48 +134,57 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: true,
     displayFontFamily: "Monospace",
     bodyFontFamily: "Monospace",
+    displayFontToken: "SHARE_TECH_MONO",
+    bodyFontToken: "SHARE_TECH_MONO",
+    shadowPolicy: "NONE",
     headerLetterSpacing: 1.3,
   },
   swiss: {
     androidKey: "swiss",
     constName: "SWISS",
     name: "Swiss Grid",
-    subtitle:
-      "Strict left rail, zero corner radius, grotesque type & hairline rules",
+    subtitle: "Strict left rail, zero corner radius, grotesque type & hairline rules",
     navChrome: "SWISS_GRID",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "INTER",
+    bodyFontToken: "INTER",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.2,
   },
   brutalist: {
     androidKey: "brutalist",
     constName: "BRUTALIST",
     name: "Brutalist",
-    subtitle:
-      "Raw 1dp sharp grid, hard borders, mono display & exposed structure",
+    subtitle: "Raw 1dp sharp grid, hard borders, mono display & exposed structure",
     navChrome: "BRUTALIST",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: true,
     displayFontFamily: "Monospace",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "MONOSPACE",
+    bodyFontToken: "SANS_SERIF",
+    shadowPolicy: "NONE",
     headerLetterSpacing: 0,
   },
   skeuomorph: {
     androidKey: "skeuomorph",
     constName: "SKEUOMORPH",
     name: "Skeuomorph",
-    subtitle:
-      "Soft tactile rounded chrome, filled segmented controls & physical depth",
+    subtitle: "Soft tactile rounded chrome, filled segmented controls & physical depth",
     navChrome: "SKEUOMORPH",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "SANS_SERIF",
+    bodyFontToken: "SANS_SERIF",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.1,
   },
   lcars: {
@@ -182,6 +198,9 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: true,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "ANTONIO",
+    bodyFontToken: "NUNITO_SANS",
+    shadowPolicy: "NONE",
     headerLetterSpacing: 1.5,
   },
   metro: {
@@ -195,6 +214,9 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "OPEN_SANS",
+    bodyFontToken: "OPEN_SANS",
+    shadowPolicy: "NONE",
     headerLetterSpacing: -0.25,
   },
   frutiger_aero: {
@@ -208,7 +230,10 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
-    headerLetterSpacing: 0.2,
+    displayFontToken: "NUNITO_SANS",
+    bodyFontToken: "NUNITO_SANS",
+    shadowPolicy: "ELEVATED",
+    headerLetterSpacing: 0.96,
   },
   art_deco: {
     androidKey: "rule_rail",
@@ -221,6 +246,9 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: true,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "JOST",
+    bodyFontToken: "JOST",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.4,
   },
   press: {
@@ -234,21 +262,26 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "Serif",
+    displayFontToken: "JOST",
+    bodyFontToken: "SOURCE_SERIF_4",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.4,
   },
   modern_glass: {
     androidKey: "liquid_glass",
     constName: "LIQUID_GLASS",
     name: "Liquid Glass",
-    subtitle:
-      "Frosted refractive AGSL glass capsules, specular rims & HUD lenses",
+    subtitle: "Frosted refractive AGSL glass capsules, specular rims & HUD lenses",
     navChrome: "LIQUID_GLASS",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
-    headerLetterSpacing: 0.15,
+    displayFontToken: "SANS_SERIF",
+    bodyFontToken: "SANS_SERIF",
+    shadowPolicy: "ELEVATED",
+    headerLetterSpacing: 0.64,
   },
   material3: {
     androidKey: "m3_expressive",
@@ -256,12 +289,15 @@ const ANDROID_LAYOUT_METADATA = {
     name: "Material 3 Expressive",
     subtitle: "Bold pill indicators, expressive type & tactile M3 depth",
     navChrome: "M3_EXPRESSIVE",
-    borderWidthDp: 1,
+    borderWidthDp: 0,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
-    headerLetterSpacing: 0.1,
+    displayFontToken: "ROBOTO",
+    bodyFontToken: "ROBOTO",
+    shadowPolicy: "ELEVATED",
+    headerLetterSpacing: 0,
   },
   cyberpunk: {
     androidKey: "cyberpunk",
@@ -274,6 +310,9 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: true,
     displayFontFamily: "Monospace",
     bodyFontFamily: "Monospace",
+    displayFontToken: "JETBRAINS_MONO",
+    bodyFontToken: "JETBRAINS_MONO",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.2,
   },
   retro_os: {
@@ -287,6 +326,9 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "SANS_SERIF",
+    bodyFontToken: "SANS_SERIF",
+    shadowPolicy: "BEVEL",
     headerLetterSpacing: 0,
   },
   polished: {
@@ -300,90 +342,105 @@ const ANDROID_LAYOUT_METADATA = {
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "INTER",
+    bodyFontToken: "INTER",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.2,
   },
   orbital: {
     androidKey: "orbital",
     constName: "ORBITAL",
     name: "Orbital HUD",
-    subtitle:
-      "Floating translucent canopy, capsule chips, and wide 3D viewport",
-    navChrome: "ORBITAL",
+    subtitle: "Floating translucent canopy, capsule chips, and wide 3D viewport",
+    navChrome: "ORBITAL_HUD",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: true,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "INTER",
+    bodyFontToken: "INTER",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.8,
   },
   compact: {
     androidKey: "compact",
     constName: "COMPACT",
     name: "Compact Dock",
-    subtitle:
-      "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
+    subtitle: "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
     navChrome: "COMPACT_DOCK",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "INTER",
+    bodyFontToken: "INTER",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.2,
   },
   stargate: {
     androidKey: "stargate",
     constName: "STARGATE",
     name: "Stargate Command",
-    subtitle:
-      "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
-    navChrome: "STARGATE",
+    subtitle: "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
+    navChrome: "STARGATE_COMMAND",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: true,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "INTER",
+    bodyFontToken: "INTER",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.2,
   },
   winamp: {
     androidKey: "winamp",
     constName: "WINAMP",
     name: "Winamp Classic",
-    subtitle:
-      "3D beveled audio chassis with compact monospaced readout and transport dock",
-    navChrome: "WINAMP",
+    subtitle: "3D beveled audio chassis with compact monospaced readout and transport dock",
+    navChrome: "WINAMP_CLASSIC",
     borderWidthDp: 1.5,
     useVoidBackground: false,
     uppercaseHeaders: true,
     displayFontFamily: "Monospace",
     bodyFontFamily: "Monospace",
+    displayFontToken: "JETBRAINS_MONO",
+    bodyFontToken: "JETBRAINS_MONO",
+    shadowPolicy: "BEVEL",
     headerLetterSpacing: 0.9,
   },
   psp_xmb: {
     androidKey: "psp_xmb",
     constName: "PSP_XMB",
     name: "PSP XMB",
-    subtitle:
-      "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
+    subtitle: "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
     navChrome: "PSP_XMB",
     borderWidthDp: 0,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "INTER",
+    bodyFontToken: "INTER",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.4,
   },
   mac_aqua: {
     androidKey: "mac_aqua",
     constName: "MAC_AQUA",
     name: "Mac OS Aqua",
-    subtitle:
-      "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
+    subtitle: "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
     navChrome: "MAC_AQUA",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",
     bodyFontFamily: "SansSerif",
+    displayFontToken: "SANS_SERIF",
+    bodyFontToken: "SANS_SERIF",
+    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.1,
   },
 };
@@ -539,6 +596,221 @@ export function computeContentHash(payloadWithoutProvenance) {
   return `sha256:${digest}`;
 }
 
+
+/**
+ * Convert a CSS/kebab-case token (e.g. "terminal-bar") to the Android enum
+ * token form ("TERMINAL_BAR").
+ */
+export function toEnumToken(rawValue, label = "token") {
+  if (typeof rawValue !== "string" || rawValue.trim() === "") {
+    throw new Error(
+      `Invalid enum token for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  return rawValue
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function requireFiniteNumber(rawValue, label) {
+  if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
+    throw new Error(
+      `Invalid number for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  return rawValue;
+}
+
+/**
+ * Parse a CSS box-shadow string (e.g. "0 12px 32px rgba(0, 0, 0, 0.6)" or
+ * "none") into the schema v6 shadow object with an #RRGGBBAA color.
+ */
+export function parseCssShadow(rawValue, label = "shadow") {
+  if (typeof rawValue !== "string" || rawValue.trim() === "") {
+    throw new Error(
+      `Invalid CSS shadow for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  const normalized = rawValue.trim();
+  if (normalized.toLowerCase() === "none") {
+    return {
+      enabled: false,
+      offsetXDp: 0,
+      offsetYDp: 0,
+      blurRadiusDp: 0,
+      color: "#00000000",
+    };
+  }
+  const match = normalized.match(
+    /^(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(\d+(?:\.\d+)?)(?:px)?\s+(?:\d+(?:\.\d+)?(?:px)?\s+)?(.+)$/
+  );
+  if (!match) {
+    throw new Error(`Unsupported CSS shadow for ${label}: "${rawValue}"`);
+  }
+  const [, offsetX, offsetY, blur, rawColor] = match;
+  const colorToken = rawColor.trim();
+  let color;
+  const rgba = colorToken.match(
+    /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*(?:,\s*(\d+(?:\.\d+)?|\.\d+)\s*)?\)$/i
+  );
+  if (rgba) {
+    const alpha = rgba[4] === undefined ? 1 : Number(rgba[4]);
+    const byte = (v) =>
+      Math.round(Number(v)).toString(16).toUpperCase().padStart(2, "0");
+    color = `#${byte(rgba[1])}${byte(rgba[2])}${byte(rgba[3])}${byte(
+      alpha * 255
+    )}`;
+  } else if (/^#[0-9A-Fa-f]{6}$/.test(colorToken)) {
+    color = `${colorToken.toUpperCase()}FF`;
+  } else if (/^#[0-9A-Fa-f]{8}$/.test(colorToken)) {
+    color = colorToken.toUpperCase();
+  } else {
+    throw new Error(
+      `Unsupported CSS shadow color for ${label}: "${rawColor}"`
+    );
+  }
+  return {
+    enabled: true,
+    offsetXDp: Number(offsetX),
+    offsetYDp: Number(offsetY),
+    blurRadiusDp: Number(blur),
+    color,
+  };
+}
+
+function parseEmToNumber(rawValue, label) {
+  if (typeof rawValue === "number" && Number.isFinite(rawValue)) {
+    return rawValue;
+  }
+  const match =
+    typeof rawValue === "string" && rawValue.trim().match(/^(-?\d+(?:\.\d+)?)em$/i);
+  if (!match) {
+    throw new Error(
+      `Invalid CSS em value for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  return Number(match[1]);
+}
+
+/**
+ * Convert a canonical `adaptation.desktopAdaptation` source block (CSS-ish
+ * values in docs/layout-variations.json and docs/*.json) into the schema v6
+ * Android desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
+ * shadow colors).
+ */
+export function convertDesktopAdaptation(rawAdaptation, label = "desktopAdaptation") {
+  if (!rawAdaptation || typeof rawAdaptation !== "object") {
+    throw new Error(`Missing ${label} block in canonical design sources`);
+  }
+  const { windowChrome, menuBar, taskbar, cameraHud, sweep } = rawAdaptation;
+  for (const [sectionName, section] of Object.entries({
+    windowChrome,
+    menuBar,
+    taskbar,
+    cameraHud,
+    sweep,
+  })) {
+    if (!section || typeof section !== "object") {
+      throw new Error(`Missing ${label}.${sectionName} block`);
+    }
+  }
+  return {
+    windowChrome: {
+      titleBarHeightDp: requireFiniteNumber(
+        windowChrome.titleBarHeight,
+        `${label}.windowChrome.titleBarHeight`
+      ),
+      headerStyle: toEnumToken(
+        windowChrome.headerStyle,
+        `${label}.windowChrome.headerStyle`
+      ),
+      cornerStyle: toEnumToken(
+        windowChrome.cornerStyle,
+        `${label}.windowChrome.cornerStyle`
+      ),
+      panelRadiusDp: requireFiniteNumber(
+        windowChrome.panelRadius,
+        `${label}.windowChrome.panelRadius`
+      ),
+      controlRadiusDp: requireFiniteNumber(
+        windowChrome.controlRadius,
+        `${label}.windowChrome.controlRadius`
+      ),
+      borderWidthDp: requireFiniteNumber(
+        windowChrome.borderWidth,
+        `${label}.windowChrome.borderWidth`
+      ),
+      shadow: parseCssShadow(
+        windowChrome.shadow,
+        `${label}.windowChrome.shadow`
+      ),
+    },
+    menuBar: {
+      heightDp: requireFiniteNumber(menuBar.height, `${label}.menuBar.height`),
+      fontSizeSp: requireFiniteNumber(
+        menuBar.fontSize,
+        `${label}.menuBar.fontSize`
+      ),
+      letterSpacingEm: parseEmToNumber(
+        menuBar.letterSpacing,
+        `${label}.menuBar.letterSpacing`
+      ),
+      textTransform: toEnumToken(
+        menuBar.textTransform,
+        `${label}.menuBar.textTransform`
+      ),
+      dropdownRadiusDp: requireFiniteNumber(
+        menuBar.dropdownRadius,
+        `${label}.menuBar.dropdownRadius`
+      ),
+      dropdownShadow: parseCssShadow(
+        menuBar.dropdownShadow,
+        `${label}.menuBar.dropdownShadow`
+      ),
+    },
+    taskbar: {
+      heightDp: requireFiniteNumber(taskbar.height, `${label}.taskbar.height`),
+      buttonRadiusDp: requireFiniteNumber(
+        taskbar.buttonRadius,
+        `${label}.taskbar.buttonRadius`
+      ),
+      dockAlignment: toEnumToken(
+        taskbar.dockAlignment,
+        `${label}.taskbar.dockAlignment`
+      ),
+      quickChatBorderRadiusDp: requireFiniteNumber(
+        taskbar.quickChatBorderRadius,
+        `${label}.taskbar.quickChatBorderRadius`
+      ),
+    },
+    cameraHud: {
+      panelRadiusDp: requireFiniteNumber(
+        cameraHud.panelRadius,
+        `${label}.cameraHud.panelRadius`
+      ),
+      buttonRadiusDp: requireFiniteNumber(
+        cameraHud.buttonRadius,
+        `${label}.cameraHud.buttonRadius`
+      ),
+      shadow: parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`),
+    },
+    sweep: {
+      elbowWidthDp: requireFiniteNumber(
+        sweep.elbowWidth,
+        `${label}.sweep.elbowWidth`
+      ),
+      titleCapRadiusDp: parsePxToDp(
+        sweep.titleCapRadius,
+        `${label}.sweep.titleCapRadius`
+      ),
+      accentBand: toEnumToken(sweep.accentBand, `${label}.sweep.accentBand`),
+      showElbowBar: Boolean(sweep.showElbowBar),
+    },
+  };
+}
+
 function buildPaletteJsonMap(docsDir, paletteAliases) {
   const keyToJsonId = new Map();
   for (const [alias, canonicalKey] of Object.entries(paletteAliases)) {
@@ -595,7 +867,7 @@ function buildPaletteAliases(registryPaletteAliases) {
 }
 
 /**
- * Export the deterministic schema v4 Android canonical-tokens bundle.
+ * Export the deterministic schema v6 Android canonical-tokens bundle.
  */
 export async function exportAndroidTokens({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -697,12 +969,15 @@ export async function exportAndroidTokens({
       uppercaseHeaders: meta.uppercaseHeaders,
       displayFontFamily: meta.displayFontFamily,
       bodyFontFamily: meta.bodyFontFamily,
+      displayFontToken: meta.displayFontToken,
+      bodyFontToken: meta.bodyFontToken,
       spacingUnitDp: parsePxToDp(layoutDef.s.pad, `${canonicalId}.s.pad`),
       headerLetterSpacing: meta.headerLetterSpacing,
       look,
       cornerProfile: profileDef.cornerProfile,
       densityProfile: profileDef.densityProfile,
       motionProfile: profileDef.motionProfile,
+      shadowPolicy: meta.shadowPolicy,
     };
   });
 
@@ -751,6 +1026,10 @@ export async function exportAndroidTokens({
       canonicalJson.effects && typeof canonicalJson.effects === "object"
         ? structuredClone(canonicalJson.effects)
         : {};
+    const desktopAdaptation = convertDesktopAdaptation(
+      canonicalJson.adaptation?.desktopAdaptation,
+      `palettes.${canonicalId}.desktopAdaptation`
+    );
 
     return {
       canonicalId,
@@ -762,6 +1041,7 @@ export async function exportAndroidTokens({
       colors,
       surfaceTokens,
       effects,
+      desktopAdaptation,
     };
   });
 
@@ -773,10 +1053,16 @@ export async function exportAndroidTokens({
       ? sourceCommit.trim()
       : resolveSourceCommit(repoRoot);
 
+  const desktopAdaptation = convertDesktopAdaptation(
+    layoutVariations.adaptation?.desktopAdaptation,
+    "desktopAdaptation"
+  );
+
   const payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
+    desktopAdaptation,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -790,6 +1076,7 @@ export async function exportAndroidTokens({
     schemaVersion: SCHEMA_VERSION,
     sourceCommit: resolvedCommit,
     contentHash,
+    desktopAdaptation,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -798,15 +1085,15 @@ export async function exportAndroidTokens({
 }
 
 /**
- * Validate an exported schema v4 Android token bundle against
- * schemas/android-canonical-tokens.schema.v4.json.
+ * Validate an exported schema v6 Android token bundle against
+ * schemas/android-canonical-tokens.schema.v6.json.
  */
 export function validateAndroidTokenBundle(
   bundle,
   schemaPath = path.join(
     DEFAULT_REPO_ROOT,
     "schemas",
-    "android-canonical-tokens.schema.v4.json"
+    "android-canonical-tokens.schema.v6.json"
   )
 ) {
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
@@ -865,7 +1152,7 @@ async function main() {
         "",
         "Options:",
         "  --out <path>           Write canonical-tokens.json to <path> instead of stdout",
-        "  --validate             Validate exported bundle against schemas/android-canonical-tokens.schema.v4.json",
+        "  --validate             Validate exported bundle against schemas/android-canonical-tokens.schema.v6.json",
         "  --source-commit <sha>  Override git commit SHA in provenance metadata",
         "  -h, --help             Show this help message",
       ].join("\n")
@@ -882,7 +1169,7 @@ async function main() {
     const result = validateAndroidTokenBundle(bundle);
     if (!result.valid) {
       console.error(
-        `[export-android-tokens] Schema v4 validation failed (${result.errors.length} error(s)):`
+        `[export-android-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);
