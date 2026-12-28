@@ -122,3 +122,60 @@ describe("VoiceChatBar keyboard Push-to-Talk", () => {
     expect(pttButton.getAttribute("aria-pressed")).toBe("false");
   });
 });
+
+describe("VoiceChatBar narrow-pane adaptive reflow", () => {
+  it("enables flex-wrap, minimum channel-label width, and 44px target heights", () => {
+    const actions = { notify: vi.fn() };
+    render(
+      <AppContext.Provider value={{ state: {}, actions }}>
+        <ThemeContext.Provider value={mockTheme}>
+          <div style={{ width: "320px" }}>
+            <VoiceChatBar channelName="Spatial Voice — Caledon Oxbridge Plaza" />
+          </div>
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const bar = screen.getByTestId("voice-chat-bar");
+    expect(bar.style.flexWrap).toBe("wrap");
+    expect(bar.style.boxSizing).toBe("border-box");
+
+    const channel = screen.getByTestId("voice-chat-bar-channel");
+    expect(channel.style.minWidth).toBe("120px");
+    expect(channel.style.flex).toContain("140px");
+
+    const modeBtn = screen.getByRole("button", { name: /Toggle voice mode/i });
+    const muteBtn = screen.getByRole("button", { name: "Unmute microphone" });
+    expect(modeBtn.style.minHeight).toBe("44px");
+    expect(muteBtn.style.minHeight).toBe("44px");
+
+    // Cycle muted -> active -> ptt and verify HOLD TO TALK also enforces 44px minimum height
+    fireEvent.click(modeBtn);
+    fireEvent.click(modeBtn);
+    const pttBtn = screen.getByRole("button", { name: "Push to talk button" });
+    expect(pttBtn.style.minHeight).toBe("44px");
+    expect(pttBtn.style.flex).toBe("0 0 auto");
+  });
+
+  it("preserves wrapping and 44px targets in compact mode", () => {
+    const actions = { notify: vi.fn() };
+    render(
+      <AppContext.Provider value={{ state: {}, actions }}>
+        <ThemeContext.Provider value={mockTheme}>
+          <div style={{ width: "280px" }}>
+            <VoiceChatBar compact channelName="Group Voice — Builders Guild" />
+          </div>
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const bar = screen.getByTestId("voice-chat-bar");
+    expect(bar.style.flexWrap).toBe("wrap");
+    expect(bar.style.rowGap).toBe("6px");
+
+    const modeBtn = screen.getByRole("button", { name: /Toggle voice mode/i });
+    const muteBtn = screen.getByRole("button", { name: "Unmute microphone" });
+    expect(modeBtn.style.minHeight).toBe("44px");
+    expect(muteBtn.style.minHeight).toBe("44px");
+  });
+});
