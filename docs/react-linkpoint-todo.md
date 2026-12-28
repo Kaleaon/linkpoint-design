@@ -14,8 +14,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-27T07:22:03Z — upstream read through [`a3aa7d3`](https://github.com/Kaleaon/react-linkpoint/commit/a3aa7d350485bb98fc522ecb161f27f060c7f6ba)
-- **Open:** 593 · **Completed:** 3
+- **Last change:** 2026-12-28T06:18:23Z — upstream read through [`8caaa42`](https://github.com/Kaleaon/react-linkpoint/commit/8caaa4233115b4650e2929f55138a36b2035bae3)
+- **Open:** 598 · **Completed:** 3
 
 ## Open
 
@@ -284,9 +284,15 @@ Mirror into: `docs/index.html` — screen templates + `SCREENS`/`CSUB` · `docs/
 
 Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `docs/react/src/components/`
 
+- [ ] **`f12390d`** fix(a11y): add live regions, theme contrast, and toggle states in PayDialog
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/f12390d9e7440f981f4c2fd7726032b5b8db0c90)
+  - 2 files: `src/components/PayDialog.jsx`, `src/components/__tests__/PayDialog.test.tsx`
 - [ ] **`e984c3d`** Extract shared accessible FloaterChrome component for desktop floaters
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e984c3dd18bb0d900e48f5145fbab3927d11d310)
   - 10 files: `src/components/FloaterChrome.tsx`, `src/components/FloatersDesktop.jsx`, `src/components/ItemPropertiesFloater.tsx`, `src/components/LandmarkFloater.jsx`, `src/components/NotecardFloater.jsx`, `src/components/TeleportHistoryFloater.jsx` _(+4 more)_
+- [ ] **`c4623d1`** fix(a11y): wrap ObjectInspector confirmation modal in FocusTrap
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/c4623d1e946a23b4a745eaac281ed7f81fdeca78)
+  - 2 files: `src/components/ObjectInspector.tsx`, `src/components/__tests__/ObjectInspector-edit.test.tsx`
 - [ ] **`aa309bf`** Standardize status, error, and heading semantics with shared a11y primitives
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/aa309bfbffe3cbddf1ddb1878d3ade9b74636a0e)
   - 12 files: `src/components/ErrorRecoveryBanner.tsx`, `src/components/ErrorRecoveryModal.tsx`, `src/components/FormField.jsx`, `src/components/StateBlock.jsx`, `src/components/StatusMessage.jsx`, `src/components/SystemDialog.jsx` _(+6 more)_
@@ -783,6 +789,14 @@ Mirror into: `docs/index.html` — the `render()` view-model · `docs/react/src/
 
 Mirror into: `docs/ROADMAP.md` — decide whether the mockup has to model this surface yet
 
+- [ ] **`eca1baa`** feat(scripting): implement LSL/SLua workbench, runtime permissions, debug console, and control flags
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/eca1baaee20cc4c3ee0bd581b4e26d716a39087a)
+  - 32 files: `core/sl-interactions.cjs`, `core/viewer-api.cjs`, `core/viewer-session.cjs`, `docs/official-sources.md`, `docs/viewer-screen-inventory.csv`, `src/components/DeviceFrame.jsx` _(+26 more)_
+  - also touches: Screens, Components, Theme & tokens, State & data, Docs & specs, Unclassified
+- [ ] **`db13514`** Repair custom UDP serializers, harden /api/udp-proxy, and expand protocol verification
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/db13514de22cd5b485be9711b316994c384f85b5)
+  - 28 files: `android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Wire.kt`, `core/sl-actions.cjs`, `core/sl-interactions.cjs`, `core/viewer-session.cjs`, `scripts/patch-metaverse.cjs`, `scripts/verify-sl-sources.mjs` _(+22 more)_
+  - also touches: Build & platform, Unclassified
 - [ ] **`da3b081`** Retire raw relays and unify TPV login identity, HTTPS enforcement, and version 2.0.0
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/da3b081d453e876b04d70fcb9cfd9100b2e49d91)
   - 25 files: `Dockerfile`, `android-kotlin/app/src/debug/AndroidManifest.xml`, `android-kotlin/app/src/debug/res/xml/network_security_config.xml`, `android-kotlin/app/src/main/AndroidManifest.xml`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/login/Login.kt`, `android-kotlin/core/src/test/kotlin/app/linkpoint/core/LoginTest.kt` _(+19 more)_
@@ -1938,6 +1952,10 @@ Mirror into: `docs/ROADMAP.md` · `docs/github.md` · `docs/mockup-to-react.yaml
 
 Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json`
 
+- [ ] **`e2c2442`** Wire communicator events, offline IMs, typing state, mute list silence, and avatar name resolution
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e2c2442193f80565361df552736ddda319a95e3a)
+  - 29 files: `android-kotlin/app/src/main/assets/materials/sky.filamat`, `android-kotlin/app/src/main/assets/materials/terrain.filamat`, `android-kotlin/app/src/main/assets/materials/water.filamat`, `android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/ChatScreen.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/model/Models.kt` _(+23 more)_
+  - also touches: Screens, Viewer & protocol features, Build & platform, Docs & specs
 - [ ] **`0ffd47c`** Fix native Kotlin protocol, inventory transport, LLSD codecs, and fake-data scanner
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/0ffd47cca1d2cd812b2fb53e87a3839572295bcd)
   - 22 files: `android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/InventoryRepository.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/UdpInventoryDataSource.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/llsd/LlsdBinary.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Caps.kt` _(+16 more)_
@@ -2196,7 +2214,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-12-27T07:22:03Z",
+ "generated": "2026-12-28T06:18:23Z",
  "items": [
   {
    "also": [
@@ -15526,9 +15544,182 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
    "short": "d3ddbe1",
    "subject": "Fix WebRTC spatial pose, SimulatorFeatures gating, camera ear, and grid STUN wiring",
    "url": "https://github.com/Kaleaon/react-linkpoint/commit/d3ddbe19f5ad63204d02c9f84564e4f1f9896412"
+  },
+  {
+   "also": [],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/ObjectInspector.tsx",
+    "src/components/__tests__/ObjectInspector-edit.test.tsx"
+   ],
+   "sha": "c4623d1e946a23b4a745eaac281ed7f81fdeca78",
+   "short": "c4623d1",
+   "subject": "fix(a11y): wrap ObjectInspector confirmation modal in FocusTrap",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/c4623d1e946a23b4a745eaac281ed7f81fdeca78"
+  },
+  {
+   "also": [],
+   "area": "components",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "src/components/PayDialog.jsx",
+    "src/components/__tests__/PayDialog.test.tsx"
+   ],
+   "sha": "f12390d9e7440f981f4c2fd7726032b5b8db0c90",
+   "short": "f12390d",
+   "subject": "fix(a11y): add live regions, theme contrast, and toggle states in PayDialog",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/f12390d9e7440f981f4c2fd7726032b5b8db0c90"
+  },
+  {
+   "also": [
+    "platform",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Wire.kt",
+    "core/sl-actions.cjs",
+    "core/sl-interactions.cjs",
+    "core/viewer-session.cjs",
+    "scripts/patch-metaverse.cjs",
+    "scripts/verify-sl-sources.mjs",
+    "server.ts",
+    "src/linkpoint/__tests__/active-group-selection.test.tsx",
+    "src/linkpoint/__tests__/decline-teleport-lure.test.ts",
+    "src/linkpoint/__tests__/economy-manager.test.ts",
+    "src/linkpoint/__tests__/friend-rights.test.tsx",
+    "src/linkpoint/__tests__/interactions.test.ts",
+    "src/linkpoint/__tests__/leave-group-request.test.tsx",
+    "src/linkpoint/__tests__/parcel-dual-transport.test.ts",
+    "src/linkpoint/__tests__/parcel-transactions.test.ts",
+    "src/linkpoint/__tests__/search.test.ts",
+    "src/linkpoint/__tests__/sl-interactions.test.ts",
+    "src/linkpoint/__tests__/typing-protocol.test.ts",
+    "src/linkpoint/__tests__/udp-serializers-verification.test.ts",
+    "src/linkpoint/__tests__/viewer-session-landmark.test.ts",
+    "src/linkpoint/economy-manager.ts",
+    "src/linkpoint/interactions.ts",
+    "src/linkpoint/inventory.ts",
+    "src/linkpoint/phase2/friends-extended.ts",
+    "src/linkpoint/search.ts",
+    "src/linkpoint/sl-message-types.ts",
+    "src/linkpoint/world.ts",
+    "test-vectors/protocol/master_message_template_vectors.json"
+   ],
+   "sha": "db13514de22cd5b485be9711b316994c384f85b5",
+   "short": "db13514",
+   "subject": "Repair custom UDP serializers, harden /api/udp-proxy, and expand protocol verification",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/db13514de22cd5b485be9711b316994c384f85b5"
+  },
+  {
+   "also": [
+    "screens",
+    "viewer",
+    "platform",
+    "docs"
+   ],
+   "area": "other",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "android-kotlin/app/src/main/assets/materials/sky.filamat",
+    "android-kotlin/app/src/main/assets/materials/terrain.filamat",
+    "android-kotlin/app/src/main/assets/materials/water.filamat",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/ChatScreen.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/model/Models.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Messages.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Wire.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/SessionRobustnessTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/SocialTest.kt",
+    "android-kotlin/gradle/libs.versions.toml",
+    "core/sl-mutelist.cjs",
+    "core/viewer-session.cjs",
+    "docs/official-sources.md",
+    "scripts/build-materials.mjs",
+    "scripts/patch-metaverse.cjs",
+    "src/linkpoint/__tests__/communicator-wiring.test.tsx",
+    "src/linkpoint/__tests__/sl-mutelist.test.ts",
+    "src/linkpoint/__tests__/viewer-session.test.ts",
+    "src/linkpoint/chat-protocol-adapter.ts",
+    "src/linkpoint/chat.ts",
+    "src/linkpoint/renderer/materials/sky.filamat",
+    "src/linkpoint/renderer/materials/terrain.filamat",
+    "src/linkpoint/renderer/materials/water.filamat",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/sl-connection-full.ts",
+    "src/linkpoint/sl-message-types.ts",
+    "src/screens/LiveScreens.jsx",
+    "test-vectors/protocol/master_message_template_vectors.json"
+   ],
+   "sha": "e2c2442193f80565361df552736ddda319a95e3a",
+   "short": "e2c2442",
+   "subject": "Wire communicator events, offline IMs, typing state, mute list silence, and avatar name resolution",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/e2c2442193f80565361df552736ddda319a95e3a"
+  },
+  {
+   "also": [
+    "screens",
+    "components",
+    "theme",
+    "state",
+    "docs",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "core/sl-interactions.cjs",
+    "core/viewer-api.cjs",
+    "core/viewer-session.cjs",
+    "docs/official-sources.md",
+    "docs/viewer-screen-inventory.csv",
+    "src/components/DeviceFrame.jsx",
+    "src/components/FloatersDesktop.jsx",
+    "src/components/InteractionDialog.jsx",
+    "src/components/ObjectInspector.tsx",
+    "src/components/ScriptControlPill.jsx",
+    "src/components/ScriptDebugFloater.jsx",
+    "src/components/ScriptFloater.jsx",
+    "src/components/SystemDialog.jsx",
+    "src/components/__tests__/ScriptWorkbenchUI.test.jsx",
+    "src/data/slTypes.ts",
+    "src/hooks/useAppState.js",
+    "src/linkpoint/__tests__/agent-controls.test.ts",
+    "src/linkpoint/__tests__/agent-keyboard.test.ts",
+    "src/linkpoint/__tests__/script-workbench.test.ts",
+    "src/linkpoint/agent-controls.ts",
+    "src/linkpoint/agent-keyboard.ts",
+    "src/linkpoint/app.ts",
+    "src/linkpoint/chat.ts",
+    "src/linkpoint/interactions.ts",
+    "src/linkpoint/script-debug.ts",
+    "src/linkpoint/script-syntax.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/sl-connection-full.ts",
+    "src/screens/Inventory.jsx",
+    "src/screens/Settings.jsx",
+    "src/theme/constants.js",
+    "src/theme/dialogs.js"
+   ],
+   "sha": "eca1baaee20cc4c3ee0bd581b4e26d716a39087a",
+   "short": "eca1baa",
+   "subject": "feat(scripting): implement LSL/SLua workbench, runtime permissions, debug console, and control flags",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/eca1baaee20cc4c3ee0bd581b4e26d716a39087a"
   }
  ],
- "last_sha": "a3aa7d350485bb98fc522ecb161f27f060c7f6ba",
+ "last_sha": "8caaa4233115b4650e2929f55138a36b2035bae3",
  "upstream": {
   "branch": "main",
   "url": "https://github.com/Kaleaon/react-linkpoint"
