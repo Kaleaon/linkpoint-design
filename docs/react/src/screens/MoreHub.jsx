@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { MORE_CATEGORIES, SCREEN_REGISTRY } from "../theme/constants.js";
 import { DESIGN_MORE_HUB_IDS } from "../../../shared/navigationTaxonomy.js";
+import { isMoreCategoryDefaultExpanded } from "../theme/declutterContracts.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
 import FocusableScrollRegion from "../components/FocusableScrollRegion.jsx";
@@ -20,6 +22,22 @@ export default function MoreHub() {
   const isRetroOs = state.layout === "retro_os";
   const isSharp = V.rs === "0px";
   const gap = LK?.gap || "12px";
+
+  const [expandedByCategory, setExpandedByCategory] = useState(() =>
+    Object.fromEntries(
+      MORE_CATEGORIES.map((category) => [
+        category,
+        isMoreCategoryDefaultExpanded(category),
+      ])
+    )
+  );
+
+  const toggleCategory = (category) => {
+    setExpandedByCategory((prev) => ({
+      ...prev,
+      [category]: !prev[category],
+    }));
+  };
 
   const hubScreens = SCREEN_REGISTRY.filter(
     (s) => s.inMoreHub && DESIGN_MORE_HUB_SET.has(s.id)
@@ -48,24 +66,37 @@ export default function MoreHub() {
         if (!entries.length) return null;
         const headingId =
           "more-cat-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const isExpanded = Boolean(expandedByCategory[category]);
         return (
           <SurfacePanel
             as="section"
             key={category}
             aria-labelledby={headingId}
+            data-testid={`more-section-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
             style={{
               display: "flex",
               flexDirection: "column",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div
+            <ActionButton
+              as="button"
+              compact
+              aria-expanded={isExpanded}
+              data-testid={`more-section-toggle-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+              onClick={() => toggleCategory(category)}
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                paddingBottom: "4px",
-                borderBottom: "1px solid " + V.outv,
+                width: "100%",
+                minHeight: "44px",
+                padding: `0 0 calc(${pad} * 0.35) 0`,
+                background: "transparent",
+                border: "none",
+                borderBottom: isExpanded ? "1px solid " + V.outv : "none",
+                cursor: "pointer",
+                textAlign: "left",
               }}
             >
               <Heading
@@ -88,6 +119,9 @@ export default function MoreHub() {
               </Heading>
               <span
                 style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
                   ...createTypographyStyle({
                     weight: "500",
                     size: "var(--ktheme-font-size-micro, 10px)",
@@ -97,97 +131,103 @@ export default function MoreHub() {
                   color: V.ink2,
                 }}
               >
-                {entries.length}
+                <span>{entries.length}</span>
+                <Icon
+                  name={isExpanded ? "chevron-down" : "chevron-right"}
+                  size={14}
+                />
               </span>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))",
-                gap,
-              }}
-            >
-              {entries.map((entry) => (
-                <ActionButton
-                  as="button"
-                  key={entry.id}
-                  label={entry.label}
-                  onClick={() => handleOpen(entry)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    minHeight: "56px",
-                    padding: `${pad} ${pad}`,
-                    width: "100%",
-                    textAlign: "left",
-                    textTransform: "none",
-                    letterSpacing: "normal",
-                    whiteSpace: "normal",
-                  }}
-                >
-                  <span
-                    aria-hidden="true"
+            </ActionButton>
+            {isExpanded && (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))",
+                  gap,
+                }}
+              >
+                {entries.map((entry) => (
+                  <ActionButton
+                    as="button"
+                    key={entry.id}
+                    label={entry.label}
+                    onClick={() => handleOpen(entry)}
                     style={{
-                      flex: "none",
-                      width: "32px",
-                      height: "32px",
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: isSharp || isRetroOs ? "0px" : V.rs,
-                      background: V.surf2 || V.bg,
-                      color: V.pri,
-                    }}
-                  >
-                    <Icon name={entry.icon} size={18} />
-                  </span>
-                  <span
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                      justifyContent: "flex-start",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      minHeight: "56px",
+                      padding: `${pad} ${pad}`,
+                      width: "100%",
+                      textAlign: "left",
+                      textTransform: "none",
+                      letterSpacing: "normal",
+                      whiteSpace: "normal",
                     }}
                   >
                     <span
+                      aria-hidden="true"
                       style={{
-                        ...createTypographyStyle({
-                          weight: "600",
-                          size: "var(--ktheme-font-size-body, 13px)",
-                          lineHeight: "1.2",
-                          family: t.font,
-                        }),
-                        color: V.ink,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        flex: "none",
+                        width: "32px",
+                        height: "32px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: isSharp || isRetroOs ? "0px" : V.rs,
+                        background: V.surf2 || V.bg,
+                        color: V.pri,
                       }}
                     >
-                      {entry.label}
+                      <Icon name={entry.icon} size={18} />
                     </span>
                     <span
                       style={{
-                        ...createTypographyStyle({
-                          weight: "400",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1.25",
-                          family: t.font,
-                        }),
-                        color: V.ink2,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        flex: 1,
+                        minWidth: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                       }}
                     >
-                      {entry.description}
+                      <span
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-body, 13px)",
+                            lineHeight: "1.2",
+                            family: t.font,
+                          }),
+                          color: V.ink,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {entry.label}
+                      </span>
+                      <span
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.25",
+                            family: t.font,
+                          }),
+                          color: V.ink2,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {entry.description}
+                      </span>
                     </span>
-                  </span>
-                </ActionButton>
-              ))}
-            </div>
+                  </ActionButton>
+                ))}
+              </div>
+            )}
           </SurfacePanel>
         );
       })}

@@ -7,19 +7,30 @@ import RadarScope from "./RadarScope.jsx";
 import { SkeletonDetail } from "./Skeletons.jsx";
 import Heading from "./Heading.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { DECLUTTER_CONTRACTS } from "../theme/declutterContracts.js";
 
-// Ported from the `isSplit` <sc-if> block — the 44% detail pane shown next to
-// the main screen on split (tablet/foldable) devices. D221 (W12 piece 1):
-// the pane is persistent — every screen except Login (no grid session yet)
-// gets it. Screens with detail data keep their detail rows; the rest get
-// the radar/map pane (shared RadarScope + MINI position readout).
-// D222 (W12 piece 2): the radar/map pane has a scope switch — the header's
-// ⌘K chip and the ⌘K / Ctrl+K shortcut cycle both → radar → map → both.
-export default function SplitDetail() {
+// Opt-in 44% detail / radar-map pane beside the main screen on split
+// (tablet/foldable) devices. Per docs/declutter-contracts.v1.json, the pane
+// starts collapsed (defaultVisible: false) behind an accessible toggle rail
+// and preserves Ctrl+K / Cmd+K scope cycling whenever the pane is open.
+export default function SplitDetail({ defaultOpen } = {}) {
   const { V, t, d, isFloat, scr } = useTheme();
   const { state, actions } = useApp();
 
   const isSplit = d.split && !isFloat && scr !== "Login";
+  const isOpen =
+    defaultOpen !== undefined
+      ? Boolean(defaultOpen)
+      : state?.splitPaneVisible !== undefined
+        ? Boolean(state.splitPaneVisible)
+        : Boolean(DECLUTTER_CONTRACTS.splitPane.defaultVisible);
+  const toggleSplitPane = () => {
+    if (typeof actions?.toggleSplitPaneVisible === "function") {
+      actions.toggleSplitPaneVisible();
+    } else if (typeof actions?.setSplitPaneVisible === "function") {
+      actions.setSplitPaneVisible(!isOpen);
+    }
+  };
   const isLoading = state?.cond === "loading";
   const dd = DETAIL[scr];
   const paneMode = state?.paneMode || "both";
@@ -36,11 +47,9 @@ export default function SplitDetail() {
     ". Activate to switch, or press Command K";
 
   // D222: ⌘K / Ctrl+K cycles the pane scope while the radar/map pane is
-  // mounted. Typing fields keep the key (never hijack text entry). The
-  // effect lives here, not in App, so the shortcut only exists when the
-  // pane does — the RadialPieMenu window-keydown pattern (D42).
+  // open. Typing fields keep the key (never hijack text entry).
   useEffect(() => {
-    if (!isSplit || isLoading || dd || !cyclePaneMode) return;
+    if (!isSplit || !isOpen || isLoading || dd || !cyclePaneMode) return;
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
         const tg = e.target;
@@ -58,9 +67,49 @@ export default function SplitDetail() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isSplit, isLoading, dd, cyclePaneMode]);
+  }, [isSplit, isOpen, isLoading, dd, cyclePaneMode]);
 
   if (!isSplit) return null;
+
+  if (!isOpen) {
+    return (
+      <div
+        data-testid="split-pane-collapsed-rail"
+        style={{
+          flex: "none",
+          width: "48px",
+          borderLeft: "1px solid " + V.outv,
+          background: V.surf,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          paddingTop: "12px",
+        }}
+      >
+        <button
+          type="button"
+          data-testid="split-pane-toggle-btn"
+          aria-expanded={false}
+          aria-label="Expand split detail pane"
+          onClick={toggleSplitPane}
+          style={{
+            minWidth: "40px",
+            minHeight: "44px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            background: V.bg,
+            color: V.pri,
+            cursor: "pointer",
+          }}
+        >
+          <Icon name="chevron-left" size={18} />
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -158,6 +207,28 @@ export default function SplitDetail() {
             >
               ⌘K
             </div>
+            <button
+              type="button"
+              data-testid="split-pane-toggle-btn"
+              aria-expanded={true}
+              aria-label="Collapse split detail pane"
+              onClick={toggleSplitPane}
+              style={{
+                flex: "none",
+                minHeight: "44px",
+                minWidth: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.bg,
+                color: V.ink2,
+                cursor: "pointer",
+              }}
+            >
+              <Icon name="chevron-right" size={16} />
+            </button>
           </div>
           <div
             style={{
@@ -284,20 +355,45 @@ export default function SplitDetail() {
           borderBottom: "1px solid " + V.outv,
         }}
       >
-        <Heading
-          level={2}
-          style={{
-            ...createTypographyStyle({
-              weight: "600",
-              size: "var(--ktheme-font-size-body, 13px)",
-              lineHeight: "1.2",
-              family: t.font,
-            }),
-            color: V.ink,
-          }}
-        >
-          {dd.title}
-        </Heading>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Heading
+            level={2}
+            style={{
+              flex: 1,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.2",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          >
+            {dd.title}
+          </Heading>
+          <button
+            type="button"
+            data-testid="split-pane-toggle-btn"
+            aria-expanded={true}
+            aria-label="Collapse split detail pane"
+            onClick={toggleSplitPane}
+            style={{
+              flex: "none",
+              minHeight: "44px",
+              minWidth: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.bg,
+              color: V.ink2,
+              cursor: "pointer",
+            }}
+          >
+            <Icon name="chevron-right" size={16} />
+          </button>
+        </div>
         <div
           style={{
             ...createTypographyStyle({

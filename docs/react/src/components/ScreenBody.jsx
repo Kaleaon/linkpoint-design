@@ -8,6 +8,7 @@ import {
 } from "../theme/constants.js";
 import Header from "./Header.jsx";
 import ParcelAudioBar from "./ParcelAudioBar.jsx";
+import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChipRow from "./ChipRow.jsx";
 import StateBlock, { GlobalErrorBoundary } from "./StateBlock.jsx";
@@ -110,7 +111,9 @@ export default function ScreenBody() {
           <Header subScreenBack={subScreenBack} />
           <SegmentedTabs />
           <ChipRow />
-          {norm && scr !== "Login" && (
+          {norm &&
+            scr !== "Login" &&
+            shouldShowParcelAudioBar(state?.parcelAudio) && (
             <div
               style={{
                 flex: "none",

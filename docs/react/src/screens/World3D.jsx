@@ -24,6 +24,10 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import {
+  DECLUTTER_CONTRACTS,
+  getDefaultWorldHudTopEssentials,
+} from "../theme/declutterContracts.js";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -104,10 +108,19 @@ export default function World3D() {
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const [pieMenu, setPieMenu] = useState(null);
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
-  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(
+    () => DECLUTTER_CONTRACTS.worldHud.transientOverlayDefaults.hudMenuOpen
+  );
+  const [camControlsExpanded, setCamControlsExpanded] = useState(
+    () =>
+      DECLUTTER_CONTRACTS.worldHud.transientOverlayDefaults.camControlsExpanded
+  );
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
+  const isTabletViewport =
+    state.device === "tab" || state.device === "desk" || state.device === "fold";
+  const topEssentialsChips = getDefaultWorldHudTopEssentials(isTabletViewport);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
   const overlayBtn = {
@@ -751,10 +764,135 @@ export default function World3D() {
           }}
         />
       </SurfacePanel>
-      {/* 3D View is immersive: there is no header to hang a tab strip under, so
-          its CAM/GFX sub-views switch from a pill inside the scene, right above
-          the strip they control. The LCARS rail drives the same state. */}
+      {/* Progressive-disclosure top essentials cluster (declutter-contracts.v1.json) */}
       <div
+        data-testid="world-hud-top-essentials"
+        style={{
+          position: "absolute",
+          left: "14px",
+          top: "68px",
+          zIndex: 7,
+          display: "flex",
+          alignItems: "center",
+          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
+          flexWrap: "wrap",
+        }}
+      >
+        {topEssentialsChips.map((chipId) => {
+          const isQuickPrefs = chipId === "QUICK_PREFS";
+          const isTools = chipId === "TOOLS_MENU";
+          const isVoice = chipId === "VOICE";
+          const isAudioMute = chipId === "AUDIO_MUTE";
+          const active =
+            (isQuickPrefs && activeDrawer === "quick_prefs") ||
+            (isTools && toolsMenuOpen);
+          const label = isAudioMute
+            ? "MUTE"
+            : isVoice
+              ? "VOICE"
+              : isQuickPrefs
+                ? "QUICK"
+                : "TOOLS";
+          const iconName = isAudioMute
+            ? "volume-x"
+            : isVoice
+              ? "mic"
+              : isQuickPrefs
+                ? "sliders-horizontal"
+                : "wrench";
+          return (
+            <KInteractive
+              key={chipId}
+              as="button"
+              data-testid={`world-hud-essential-${chipId.toLowerCase()}`}
+              label={label}
+              onClick={() => {
+                if (isTools) {
+                  actions.setHudPicker(false);
+                  setActionSheetTarget(null);
+                  setCamControlsExpanded(false);
+                  setToolsMenuOpen((prev) => !prev);
+                } else if (isQuickPrefs) {
+                  setToolsMenuOpen(false);
+                  setCamControlsExpanded(false);
+                  setActiveDrawer((prev) =>
+                    prev === "quick_prefs" ? null : "quick_prefs"
+                  );
+                } else if (isVoice) {
+                  actions?.setVoiceSessionState?.(
+                    state?.voiceSessionState === "connected"
+                      ? "idle"
+                      : "connected"
+                  );
+                  actions.notify("Toggled spatial voice session");
+                } else if (isAudioMute) {
+                  actions.toggleSetting("audioMuted");
+                }
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.65)`,
+                minHeight: "34px",
+                padding: `0 calc(${pad} * 0.85)`,
+                borderRadius: V.rs,
+                border: "1px solid " + (active ? V.pri : V.outv),
+                background: active ? V.priC : V.surf,
+                color: active ? V.onpriC : V.ink,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".08em",
+              }}
+            >
+              <Icon name={iconName} size={13} />
+              <span>{label}</span>
+            </KInteractive>
+          );
+        })}
+        <KInteractive
+          as="button"
+          data-testid="world-cam-controls-toggle"
+          aria-expanded={camControlsExpanded}
+          label="Toggle camera and graphics controls"
+          onClick={() => {
+            setToolsMenuOpen(false);
+            setActiveDrawer(null);
+            setCamControlsExpanded((prev) => !prev);
+          }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.65)`,
+            minHeight: "34px",
+            padding: `0 calc(${pad} * 0.85)`,
+            borderRadius: V.rs,
+            border: "1px solid " + (camControlsExpanded ? V.pri : V.outv),
+            background: camControlsExpanded ? V.priC : V.surf,
+            color: camControlsExpanded ? V.onpriC : V.ink,
+            cursor: "pointer",
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".08em",
+          }}
+        >
+          <Icon name="camera" size={13} />
+          <span>CAM</span>
+        </KInteractive>
+      </div>
+
+      {/* 3D View inline CAM/GFX cluster: collapsed by default per declutter-contracts.v1.json */}
+      {camControlsExpanded && (
+      <div
+        data-testid="world-inline-cam-gfx-cluster"
         style={{
           position: "absolute",
           left: 0,
@@ -913,6 +1051,7 @@ export default function World3D() {
           </div>
         )}
       </div>
+      )}
 
       {hudPanels.map((h) => {
         const p = state.hudPos[h.id] || { x: h.x, y: h.y };

@@ -5,10 +5,13 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { shouldShowVoiceChatBar } from "../theme/declutterContracts.js";
 
 export default function VoiceChatBar({
   compact = false,
   channelName = "Spatial Voice",
+  sessionState,
+  pttActive = false,
 }) {
   const { actions } = useApp();
   const { V, t, ink } = useTheme();
@@ -56,6 +59,16 @@ export default function VoiceChatBar({
     : voiceMode === "ptt"
       ? "PTT READY"
       : "MUTED";
+
+  if (
+    sessionState !== undefined &&
+    !shouldShowVoiceChatBar({
+      sessionState,
+      pttActive: pttActive || isPttHeld,
+    })
+  ) {
+    return null;
+  }
 
   return (
     <div

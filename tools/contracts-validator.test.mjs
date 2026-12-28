@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   validateBrandSkinContracts,
+  validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
 } from "./contracts-validator.mjs";
@@ -38,6 +39,8 @@ function makeTempContractsRepo() {
     "icon-registry-schema.v1.json",
     "skin-contracts.v1.json",
     "skin-contracts-schema.v1.json",
+    "declutter-contracts.v1.json",
+    "declutter-contracts-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -67,6 +70,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 33);
     assert.equal(result.skins.counts.surfaceTreatments, 4);
+    assert.equal(result.declutter.counts.contracts, 6);
+    assert.equal(result.declutter.counts.moreHubCategories, 3);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -154,6 +159,41 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes("LIQUID_GLASS")),
         `Expected missing LIQUID_GLASS error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when declutter-contracts.v1.json violates schema or category partition invariants", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.splitPane.defaultVisible = true;
+      declutter.moreHub.defaultExpandedCategories.push("System and Account");
+      declutter.voiceBar.hiddenSessionStates.push("connected");
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("splitPane.defaultVisible")),
+        `Expected splitPane.defaultVisible error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('moreHub category "System and Account"')
+        ),
+        `Expected moreHub overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes('voiceBar state "connected"')),
+        `Expected voiceBar overlap error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

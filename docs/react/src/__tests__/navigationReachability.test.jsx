@@ -157,6 +157,11 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       // Ensure we are on More hub first
       fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
       const meta = getScreenMeta(screenId);
+      if (!screen.queryByRole("button", { name: meta.label })) {
+        fireEvent.click(
+          screen.getByTestId("more-section-toggle-system-and-account")
+        );
+      }
       const hubBtn = screen.getByRole("button", { name: meta.label });
       fireEvent.click(hubBtn);
 
@@ -167,6 +172,11 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     // Verify Settings preserves its direct link to Cache
     fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+    if (!screen.queryByRole("button", { name: "Settings" })) {
+      fireEvent.click(
+        screen.getByTestId("more-section-toggle-system-and-account")
+      );
+    }
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     fireEvent.click(screen.getByRole("button", { name: /NETWORK/i }));
     const cacheBtn = screen.getByRole("button", {
@@ -195,10 +205,13 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       within(nav).getByRole("button", { name: "MORE" })
     ).not.toHaveAttribute("aria-current", "page");
 
-    // Clicking MORE opens the categorized hub with Diagnostics, Teleport, Groups, Notices, Offline Grid, Grid Console, Login
+    // Clicking MORE opens the categorized hub; System and Account starts collapsed by default
     const moreBtn = within(nav).getByRole("button", { name: "MORE" });
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
 
     for (const label of [
       "Diagnostics",
@@ -243,6 +256,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(
       screen.getByRole("heading", { name: "System and Account" })
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
     fireEvent.click(screen.getByRole("button", { name: "Offline Grid" }));
     expect(navActive("Offline Grid", "More", NAV_ALL_IDS)).toBe(true);
   });

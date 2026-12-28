@@ -11,6 +11,46 @@ import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import FormSelect from "../components/FormSelect.jsx";
 import FormSwitch from "../components/FormSwitch.jsx";
+import { isSettingsPanelExpanded } from "../theme/declutterContracts.js";
+
+const SETTINGS_PANELS = [
+  {
+    id: "appearance",
+    category: "THEMES",
+    title: "APPEARANCE & THEMES",
+    keywords: "appearance themes theme studio palette colors skin",
+  },
+  {
+    id: "graphics",
+    category: "GRAPHICS",
+    title: "RENDER QUALITY & DRAW DISTANCE",
+    keywords: "graphics draw distance quality preset framerate fps complexity shadows battery",
+  },
+  {
+    id: "audio_voice",
+    category: "AUDIO & VOICE",
+    title: "VOLUME & SPATIAL AUDIO",
+    keywords: "audio voice volume spatial vivox media autoplay parcel music",
+  },
+  {
+    id: "network",
+    category: "NETWORK",
+    title: "BANDWIDTH & CONNECTION LIMITS",
+    keywords: "network bandwidth disk cache capacity storage",
+  },
+  {
+    id: "general",
+    category: "GENERAL",
+    title: "CONTENT RATINGS & PRIVACY",
+    keywords: "general maturity rating privacy rlv restrainedlove",
+  },
+  {
+    id: "ui_density",
+    category: "UI & DENSITY",
+    title: "LAYOUT PACK & THEME DENSITY",
+    keywords: "ui density compact large type high contrast accessibility",
+  },
+];
 
 export default function Settings() {
   const { state, actions } = useApp();
@@ -24,13 +64,96 @@ export default function Settings() {
   } = useTheme();
 
   const { prefs, toggles, dense } = state;
-  const [activeCategory, setActiveCategory] = useState("GRAPHICS");
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [manualOverrides, setManualOverrides] = useState({});
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
   const handleSavePreferences = () => {
     const ok = actions.savePreferences();
     setSaveError(ok === false);
+  };
+
+  const togglePanel = (panelId) => {
+    const currentlyExpanded = isSettingsPanelExpanded({
+      panelId,
+      selectedCategory,
+      searchQuery,
+      manualOverrides,
+    });
+    setManualOverrides((prev) => ({
+      ...prev,
+      [panelId]: !currentlyExpanded,
+    }));
+  };
+
+  const selectCategory = (cat) => {
+    setSelectedCategory(cat);
+    setManualOverrides({});
+  };
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visiblePanels = SETTINGS_PANELS.filter((panel) => {
+    if (selectedCategory && panel.category !== selectedCategory) return false;
+    if (!normalizedQuery) return true;
+    const haystack = `${panel.title} ${panel.category} ${panel.keywords}`.toLowerCase();
+    return normalizedQuery
+      .split(/\s+/)
+      .every((token) => haystack.includes(token));
+  });
+  const isPanelVisible = (panelId) => visiblePanels.some((p) => p.id === panelId);
+  const panelExpanded = (panelId) =>
+    isSettingsPanelExpanded({
+      panelId,
+      selectedCategory,
+      searchQuery,
+      manualOverrides,
+    });
+
+  const renderPanelHeader = (panelId, title) => {
+    const expanded = panelExpanded(panelId);
+    return (
+      <ActionButton
+        as="button"
+        compact
+        aria-expanded={expanded}
+        data-testid={`settings-panel-toggle-${panelId}`}
+        onClick={() => togglePanel(panelId)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%",
+          minHeight: "40px",
+          padding: 0,
+          background: "transparent",
+          border: "none",
+          cursor: "pointer",
+          textAlign: "left",
+        }}
+      >
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            color: V.ink2,
+            letterSpacing: ".08em",
+          }}
+        >
+          {title}
+        </span>
+        <Icon
+          name={expanded ? "chevron-down" : "chevron-right"}
+          size={15}
+          style={{ color: V.ink2 }}
+        />
+      </ActionButton>
+    );
   };
 
   const selectStyle = {
@@ -50,12 +173,12 @@ export default function Settings() {
   };
 
   const categories = [
+    "THEMES",
     "GRAPHICS",
     "AUDIO & VOICE",
     "NETWORK",
     "GENERAL",
     "UI & DENSITY",
-    "THEMES",
   ];
 
   return (
@@ -164,50 +287,164 @@ export default function Settings() {
         </div>
       )}
 
-      {/* Category Pills */}
+      {/* Search + Single-row Category Pills */}
       <div
+        data-testid="settings-filter-header"
         style={{
           display: "flex",
+          flexDirection: "column",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          overflowX: "auto",
-          paddingBottom: "2px",
         }}
       >
-        {categories.map((cat) => {
-          const active = activeCategory === cat;
-          return (
-            <ActionButton
-              compact
-              primary={active}
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              style={{
-                minHeight: "36px",
-                padding: `0 ${pad}`,
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf2,
-                color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
-                border: "1px solid " + (active ? V.pri : V.outv),
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                letterSpacing: ".08em",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {cat}
-            </ActionButton>
-          );
-        })}
+        <FormInput
+          type="text"
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setManualOverrides({});
+          }}
+          placeholder="Search settings…"
+          aria-label="Search settings"
+          data-testid="settings-search-input"
+          style={{ width: "100%" }}
+        />
+        <div
+          data-testid="settings-category-pills"
+          style={{
+            display: "flex",
+            flexWrap: "nowrap",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            overflowX: "auto",
+            paddingBottom: "2px",
+          }}
+        >
+          <ActionButton
+            compact
+            primary={selectedCategory === null}
+            onClick={() => selectCategory(null)}
+            style={{
+              minHeight: "36px",
+              padding: `0 ${pad}`,
+              borderRadius: V.rs,
+              background: selectedCategory === null ? V.pri : V.surf2,
+              color:
+                selectedCategory === null
+                  ? ink(V.pri, [V.bg, V.onpri, V.ink])
+                  : V.ink2,
+              border: "1px solid " + (selectedCategory === null ? V.pri : V.outv),
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              letterSpacing: ".08em",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ALL
+          </ActionButton>
+          {categories.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <ActionButton
+                compact
+                primary={active}
+                key={cat}
+                onClick={() => selectCategory(active ? null : cat)}
+                style={{
+                  minHeight: "36px",
+                  padding: `0 ${pad}`,
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf2,
+                  color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".08em",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {cat}
+              </ActionButton>
+            );
+          })}
+        </div>
       </div>
 
+      {/* APPEARANCE / THEMES (Expanded by default per declutter-contracts.v1.json) */}
+      {isPanelVisible("appearance") && (
+        <SurfacePanel
+          data-testid="settings-panel-appearance"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
+          {renderPanelHeader("appearance", "APPEARANCE & THEMES")}
+          {panelExpanded("appearance") && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-medium, 14px)",
+                      lineHeight: "1.2",
+                      family: t.dfont,
+                    }),
+                    color: V.ink,
+                  }}
+                >
+                  Appearance
+                </div>
+                <div
+                  style={{
+                    marginTop: "4px",
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.4",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
+                  {state.customTheme?.name || "Current theme"}
+                </div>
+              </div>
+              <ActionButton
+                primary
+                type="button"
+                onClick={() => setThemeStudioOpen(true)}
+                style={{ minWidth: "164px" }}
+              >
+                <Icon name="settings" size={18} />
+                Open Theme Studio
+              </ActionButton>
+            </div>
+          )}
+        </SurfacePanel>
+      )}
+
       {/* GRAPHICS PREFERENCES */}
-      {activeCategory === "GRAPHICS" && (
+      {isPanelVisible("graphics") && (
         <div
+          data-testid="settings-panel-graphics"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -221,20 +458,9 @@ export default function Settings() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                color: V.ink2,
-                letterSpacing: ".08em",
-              }}
-            >
-              RENDER QUALITY & DRAW DISTANCE
-            </div>
+            {renderPanelHeader("graphics", "RENDER QUALITY & DRAW DISTANCE")}
+            {panelExpanded("graphics") && (
+              <>
 
             <div
               style={{
@@ -416,13 +642,16 @@ export default function Settings() {
                 <span>Battery & Thermal Throttle Protection</span>
               </label>
             </div>
+              </>
+            )}
           </SurfacePanel>
         </div>
       )}
 
       {/* AUDIO & VOICE PREFERENCES */}
-      {activeCategory === "AUDIO & VOICE" && (
+      {isPanelVisible("audio_voice") && (
         <div
+          data-testid="settings-panel-audio_voice"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -436,20 +665,9 @@ export default function Settings() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                color: V.ink2,
-                letterSpacing: ".08em",
-              }}
-            >
-              VOLUME & SPATIAL AUDIO
-            </div>
+            {renderPanelHeader("audio_voice", "VOLUME & SPATIAL AUDIO")}
+            {panelExpanded("audio_voice") && (
+              <>
 
             <div
               style={{
@@ -575,13 +793,16 @@ export default function Settings() {
                 <span>Autoplay Parcel Music & Shared Media (MOAP)</span>
               </label>
             </div>
+              </>
+            )}
           </SurfacePanel>
         </div>
       )}
 
       {/* NETWORK PREFERENCES */}
-      {activeCategory === "NETWORK" && (
+      {isPanelVisible("network") && (
         <div
+          data-testid="settings-panel-network"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -595,20 +816,9 @@ export default function Settings() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                color: V.ink2,
-                letterSpacing: ".08em",
-              }}
-            >
-              BANDWIDTH & CONNECTION LIMITS
-            </div>
+            {renderPanelHeader("network", "BANDWIDTH & CONNECTION LIMITS")}
+            {panelExpanded("network") && (
+              <>
 
             <div
               style={{
@@ -695,13 +905,16 @@ export default function Settings() {
                 <span>OPEN ADVANCED CACHE MANAGER...</span>
               </ActionButton>
             </div>
+              </>
+            )}
           </SurfacePanel>
         </div>
       )}
 
       {/* GENERAL PREFERENCES */}
-      {activeCategory === "GENERAL" && (
+      {isPanelVisible("general") && (
         <div
+          data-testid="settings-panel-general"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -715,20 +928,9 @@ export default function Settings() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                color: V.ink2,
-                letterSpacing: ".08em",
-              }}
-            >
-              CONTENT RATINGS & PRIVACY
-            </div>
+            {renderPanelHeader("general", "CONTENT RATINGS & PRIVACY")}
+            {panelExpanded("general") && (
+              <>
 
             <div
               style={{
@@ -821,13 +1023,16 @@ export default function Settings() {
                 </div>
               </div>
             </div>
+              </>
+            )}
           </SurfacePanel>
         </div>
       )}
 
       {/* UI & DENSITY PREFERENCES */}
-      {activeCategory === "UI & DENSITY" && (
+      {isPanelVisible("ui_density") && (
         <div
+          data-testid="settings-panel-ui_density"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -841,20 +1046,9 @@ export default function Settings() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                color: V.ink2,
-                letterSpacing: ".08em",
-              }}
-            >
-              LAYOUT PACK & THEME DENSITY
-            </div>
+            {renderPanelHeader("ui_density", "LAYOUT PACK & THEME DENSITY")}
+            {panelExpanded("ui_density") && (
+              <>
 
             <div
               style={{
@@ -974,65 +1168,10 @@ export default function Settings() {
                 </div>
               </div>
             </div>
+              </>
+            )}
           </SurfacePanel>
         </div>
-      )}
-      {activeCategory === "THEMES" && (
-        <SurfacePanel
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-medium, 14px)",
-                    lineHeight: "1.2",
-                    family: t.dfont,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                Appearance
-              </div>
-              <div
-                style={{
-                  marginTop: "4px",
-                  ...createTypographyStyle({
-                    weight: "500",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1.4",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                }}
-              >
-                {state.customTheme?.name || "Current theme"}
-              </div>
-            </div>
-            <ActionButton
-              primary
-              type="button"
-              onClick={() => setThemeStudioOpen(true)}
-              style={{ minWidth: "164px" }}
-            >
-              <Icon name="settings" size={18} />
-              Open Theme Studio
-            </ActionButton>
-          </div>
-        </SurfacePanel>
       )}
       <ThemeStudio
         open={themeStudioOpen}

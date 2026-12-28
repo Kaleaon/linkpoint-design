@@ -19,6 +19,10 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
+import {
+  shouldShowChatAssistStrip,
+  shouldShowVoiceChatBar,
+} from "../theme/declutterContracts.js";
 export function parseChannelPrefix(rawText) {
   const trimmed = (rawText || "").trim();
   if (!trimmed) {
@@ -425,6 +429,11 @@ export default function Chat() {
   const [rosterOpen, setRosterOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [composeText, setComposeText] = useState("");
+  const [chromeMenuOpen, setChromeMenuOpen] = useState(false);
+  const [autoTranslateEnabled, setAutoTranslateEnabled] = useState(false);
+  const [transcriptSearchOpen, setTranscriptSearchOpen] = useState(false);
+  const [transcriptQuery, setTranscriptQuery] = useState("");
+  const [isRecallingHistory, setIsRecallingHistory] = useState(false);
 
   const curTab = state.tabs.Chat;
   const chipList =
@@ -571,23 +580,98 @@ export default function Chat() {
       : curTab === "GROUP"
         ? `Group Voice · ${activeChip}`
         : "Spatial Voice · Heliotrope";
+  const voiceSessionState = state?.voiceSessionState || "idle";
+  const showVoiceBar = shouldShowVoiceChatBar({
+    sessionState: voiceSessionState,
+    pttActive: false,
+  });
+  const mentionCandidates =
+    curTab === "GROUP"
+      ? participants.map((p) => p.name)
+      : Array.from(
+          new Set(
+            LOCAL_MSGS.map((m) => m.sender).filter(
+              (name) => Boolean(name) && name !== "System"
+            )
+          )
+        );
+  const mentionQueryMatch = composeText.match(/@([a-z0-9_]*)$/i);
+  const mentionSuggestions = mentionQueryMatch
+    ? mentionCandidates.filter((name) =>
+        name.toLowerCase().includes(mentionQueryMatch[1].toLowerCase())
+      )
+    : [];
+  const showAssistStrip = shouldShowChatAssistStrip({
+    mentionSuggestions,
+    isRecalling: isRecallingHistory,
+  });
 
   return (
     <>
+      {/* Chat top chrome bar: presence + search + single overflow menu */}
       <div
+        data-testid="chat-top-chrome"
         style={{
           flex: "none",
           padding: bleed
-            ? `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.35)`
-            : `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.5)`,
+            ? `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.25)`
+            : `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.25)`,
           display: "flex",
           alignItems: "center",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          position: "relative",
         }}
       >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <VoiceChatBar channelName={voiceChannel} />
-        </div>
+        <span
+          data-testid="chat-presence-pill"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
+            minHeight: "32px",
+            padding: `0 calc(${pad} * 0.65)`,
+            borderRadius: V.rs,
+            border: "1px solid " + V.outv,
+            background: V.surf,
+            color: V.ink,
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".06em",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: "7px",
+              height: "7px",
+              borderRadius: "50%",
+              background: V.ok || V.pri,
+            }}
+          />
+          ONLINE
+        </span>
+        <div style={{ flex: 1 }} />
+        <ActionButton
+          compact
+          type="button"
+          data-testid="chat-search-btn"
+          aria-label="Search chat transcript"
+          aria-pressed={transcriptSearchOpen}
+          onClick={() => setTranscriptSearchOpen((prev) => !prev)}
+          style={{
+            minHeight: "36px",
+            padding: `0 calc(${pad} * 0.65)`,
+            border: "1px solid " + (transcriptSearchOpen ? V.pri : V.outv),
+            background: transcriptSearchOpen ? V.priC : V.surf,
+            color: transcriptSearchOpen ? V.onpriC : V.ink,
+          }}
+        >
+          <Icon name="search" size={14} />
+        </ActionButton>
         {curTab === "GROUP" && (
           <ActionButton
             compact
@@ -641,7 +725,164 @@ export default function Chat() {
             </span>
           </ActionButton>
         )}
+        <div style={{ position: "relative" }}>
+          <ActionButton
+            compact
+            type="button"
+            data-testid="chat-chrome-overflow-btn"
+            aria-label="Chat actions menu"
+            aria-expanded={chromeMenuOpen}
+            aria-haspopup="menu"
+            onClick={() => setChromeMenuOpen((prev) => !prev)}
+            style={{
+              minHeight: "36px",
+              minWidth: "36px",
+              padding: `0 calc(${pad} * 0.5)`,
+              border: "1px solid " + (chromeMenuOpen ? V.pri : V.outv),
+              background: chromeMenuOpen ? V.priC : V.surf,
+              color: chromeMenuOpen ? V.onpriC : V.ink,
+            }}
+          >
+            <Icon name="more-vertical" size={14} />
+          </ActionButton>
+          {chromeMenuOpen && (
+            <div
+              role="menu"
+              data-testid="chat-chrome-overflow-menu"
+              style={{
+                position: "absolute",
+                right: 0,
+                top: "40px",
+                zIndex: 30,
+                minWidth: "180px",
+                padding: `calc(${pad} * 0.5)`,
+                borderRadius: V.rs,
+                border: "1px solid " + V.outv,
+                background: V.surf,
+                boxShadow: "0 6px 18px rgba(0, 0, 0, 0.35)",
+                display: "flex",
+                flexDirection: "column",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+              }}
+            >
+              <ActionButton
+                as="button"
+                compact
+                role="menuitem"
+                data-testid="chat-overflow-auto-translate"
+                onClick={() => {
+                  const next = !autoTranslateEnabled;
+                  setAutoTranslateEnabled(next);
+                  setChromeMenuOpen(false);
+                  actions?.notify?.(
+                    next ? "Auto-translate enabled" : "Auto-translate disabled"
+                  );
+                }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  minHeight: "36px",
+                  padding: `0 calc(${pad} * 0.85)`,
+                  border: "none",
+                  borderRadius: V.rs,
+                  background: autoTranslateEnabled ? V.priC : "transparent",
+                  color: autoTranslateEnabled ? V.onpriC : V.ink,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                <Icon name="languages" size={13} />
+                <span>
+                  {autoTranslateEnabled
+                    ? "Auto-Translate: ON"
+                    : "Auto-Translate"}
+                </span>
+              </ActionButton>
+              <ActionButton
+                as="button"
+                compact
+                role="menuitem"
+                data-testid="chat-overflow-logs"
+                onClick={() => {
+                  setChromeMenuOpen(false);
+                  actions?.notify?.("Opened chat logs");
+                }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  minHeight: "36px",
+                  padding: `0 calc(${pad} * 0.85)`,
+                  border: "none",
+                  borderRadius: V.rs,
+                  background: "transparent",
+                  color: V.ink,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                <Icon name="history" size={13} />
+                <span>Chat Logs</span>
+              </ActionButton>
+            </div>
+          )}
+        </div>
       </div>
+
+      {transcriptSearchOpen && (
+        <div
+          data-testid="chat-transcript-search-bar"
+          style={{
+            flex: "none",
+            padding: `0 ${pad} calc(${pad} * 0.35)`,
+          }}
+        >
+          <FormInput
+            type="text"
+            value={transcriptQuery}
+            onChange={(e) => setTranscriptQuery(e.target.value)}
+            placeholder="Filter messages…"
+            aria-label="Filter chat transcript"
+            style={{ width: "100%" }}
+          />
+        </div>
+      )}
+
+      {showVoiceBar && (
+        <div
+          style={{
+            flex: "none",
+            padding: bleed
+              ? `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.35)`
+              : `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.5)`,
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <VoiceChatBar
+              channelName={voiceChannel}
+              sessionState={voiceSessionState}
+            />
+          </div>
+        </div>
+      )}
 
       <div
         style={{
@@ -1318,6 +1559,75 @@ export default function Chat() {
           </>
         )}
       </div>
+
+      {showAssistStrip && (
+        <div
+          data-testid="chat-composer-assist-strip"
+          style={{
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
+            padding: `calc(${pad} * 0.35) ${pad}`,
+            borderTop: "1px solid " + V.outv,
+            background: V.surf2,
+            overflowX: "auto",
+          }}
+        >
+          {mentionSuggestions.map((name) => (
+            <ActionButton
+              key={name}
+              as="button"
+              compact
+              onClick={() =>
+                setComposeText((prev) =>
+                  prev.replace(/@[a-z0-9_]*$/i, `@${name} `)
+                )
+              }
+              style={{
+                padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+                borderRadius: V.rs,
+                border: "1px solid " + V.outv,
+                background: V.surf,
+                color: V.ink,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+              }}
+            >
+              @{name}
+            </ActionButton>
+          ))}
+          {isRecallingHistory && (
+            <ActionButton
+              as="button"
+              compact
+              onClick={() => setIsRecallingHistory(false)}
+              style={{
+                marginLeft: "auto",
+                padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+                borderRadius: V.rs,
+                border: "1px solid " + V.outv,
+                background: V.surf,
+                color: V.ink2,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+              }}
+            >
+              HISTORY RECALL · ESC
+            </ActionButton>
+          )}
+        </div>
+      )}
 
       <div style={composerStyle}>
         <div style={composerFieldStyle}>

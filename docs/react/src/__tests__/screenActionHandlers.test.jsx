@@ -204,6 +204,8 @@ describe("Screen Action Handlers & Unified Shared State", () => {
     it("persists prefs, toggles, and dense to localStorage and hydrates them on remount", () => {
       const { unmount } = render(wrap(<SettingsHarness />));
 
+      // Expand GRAPHICS panel (collapsed by default per declutter-contracts.v1.json)
+      fireEvent.click(screen.getByTestId("settings-panel-toggle-graphics"));
       // Change draw distance pref
       fireEvent.change(screen.getByLabelText("Draw Distance"), {
         target: { value: "256 m" },

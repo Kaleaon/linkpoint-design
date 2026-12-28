@@ -267,26 +267,58 @@ describe("ParcelAudioBar", () => {
       </AppProvider>
     );
 
-    const slider = screen.getByRole("slider", {
-      name: "Parcel audio volume",
-    });
-    fireEvent.change(slider, { target: { value: "50" } });
-    expect(screen.getByTestId("shared-volume")).toHaveTextContent("50%");
+    // Idle parcel audio (empty URL) hides the bar until a stream URL is configured
+    expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("change-url-btn"));
     expect(screen.getByTestId("parcel-audio-title")).toHaveTextContent(
       "radio.baycity.example/jazz"
     );
+
+    const slider = screen.getByRole("slider", {
+      name: "Parcel audio volume",
+    });
+    fireEvent.change(slider, { target: { value: "50" } });
+    expect(screen.getByTestId("shared-volume")).toHaveTextContent("50%");
   });
 
-  it("renders in ScreenBody top viewer chrome alongside VoiceChatBar on Chat screen", () => {
+  it("renders in ScreenBody top viewer chrome alongside VoiceChatBar on Chat screen when active", () => {
+    function ActiveChromeHarness() {
+      const { actions } = useApp();
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="activate-media-and-voice"
+            onClick={() => {
+              actions.setParcelAudioUrl(
+                "https://radio.baycity.example/jazz.mp3"
+              );
+              actions.setVoiceSessionState("connected");
+            }}
+          >
+            Activate
+          </button>
+          <ScreenBody />
+        </div>
+      );
+    }
+
     render(
       <AppProvider>
         <ThemeProvider>
-          <ScreenBody />
+          <ActiveChromeHarness />
         </ThemeProvider>
       </AppProvider>
     );
+
+    // Both bars stay hidden when idle per declutter-contracts.v1.json
+    expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Toggle voice mode/i })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("activate-media-and-voice"));
 
     expect(screen.getByTestId("parcel-audio-bar")).toBeInTheDocument();
     expect(

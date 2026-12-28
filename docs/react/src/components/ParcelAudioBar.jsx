@@ -10,6 +10,7 @@ import {
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
 
 export function validateStreamUrl(url) {
   const trimmed = String(url ?? "").trim();
@@ -79,6 +80,13 @@ export default function ParcelAudioBar({
   const error = hasSharedAudio ? state.parcelAudio.error : localError;
   const volume = hasSharedAudio ? state.parcelAudio.volume : localVolume;
   const muted = hasSharedAudio ? state.parcelAudio.muted : localMuted;
+  const meteredPaused = hasSharedAudio
+    ? Boolean(state.parcelAudio.meteredPaused)
+    : false;
+  const isVisible =
+    streamUrlProp !== undefined ||
+    !hasSharedAudio ||
+    shouldShowParcelAudioBar({ url, status, meteredPaused, error });
 
   const effectiveVolume = muted ? 0 : volume;
   const isPlaying = status === "playing" || status === "loading";
@@ -232,6 +240,8 @@ export default function ParcelAudioBar({
       : effectiveVolume < 50
         ? "volume-1"
         : "volume-2";
+
+  if (!isVisible) return null;
 
   return (
     <div
