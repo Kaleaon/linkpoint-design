@@ -15,13 +15,25 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // the radar/map pane (shared RadarScope + MINI position readout).
 // D222 (W12 piece 2): the radar/map pane has a scope switch — the header's
 // ⌘K chip and the ⌘K / Ctrl+K shortcut cycle both → radar → map → both.
-export default function SplitDetail() {
+export default function SplitDetail({
+  sidePaneVisible: sidePaneVisibleProp,
+  onToggleSidePane,
+} = {}) {
   const { V, t, d, isFloat, scr } = useTheme();
   const { state, actions } = useApp();
 
   const isSplit = d.split && !isFloat && scr !== "Login";
   const isLoading = state?.cond === "loading";
   const dd = DETAIL[scr];
+  const isChatScreen = scr === "Chat";
+  const isSidePaneOpen = isChatScreen
+    ? Boolean(
+        sidePaneVisibleProp !== undefined
+          ? sidePaneVisibleProp
+          : state?.sidePaneVisible
+      )
+    : true;
+  const toggleSidePane = onToggleSidePane || actions?.toggleSidePaneVisible;
   const paneMode = state?.paneMode || "both";
   const cyclePaneMode = actions.cyclePaneMode;
   const paneTitle =
@@ -61,6 +73,50 @@ export default function SplitDetail() {
   }, [isSplit, isLoading, dd, cyclePaneMode]);
 
   if (!isSplit) return null;
+
+  if (isChatScreen && !isSidePaneOpen) {
+    return (
+      <div
+        style={{
+          flex: "none",
+          width: "48px",
+          minWidth: "48px",
+          borderLeft: "1px solid " + V.outv,
+          background: V.surf,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          paddingTop: "12px",
+        }}
+      >
+        <div
+          role="button"
+          tabIndex={0}
+          data-testid="chat-side-pane-toggle"
+          aria-expanded={false}
+          aria-label="Expand chat thread context"
+          onClick={() => toggleSidePane && toggleSidePane()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (toggleSidePane) toggleSidePane();
+            }
+          }}
+          style={{
+            minWidth: "48px",
+            minHeight: "48px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: V.ink,
+            cursor: "pointer",
+          }}
+        >
+          <Icon name="chevron-left" size={20} />
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -267,6 +323,7 @@ export default function SplitDetail() {
 
   return (
     <div
+      data-testid={isChatScreen ? "chat-thread-context-pane" : undefined}
       style={{
         flex: "none",
         width: "44%",
@@ -284,20 +341,54 @@ export default function SplitDetail() {
           borderBottom: "1px solid " + V.outv,
         }}
       >
-        <Heading
-          level={2}
-          style={{
-            ...createTypographyStyle({
-              weight: "600",
-              size: "var(--ktheme-font-size-body, 13px)",
-              lineHeight: "1.2",
-              family: t.font,
-            }),
-            color: V.ink,
-          }}
-        >
-          {dd.title}
-        </Heading>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Heading
+            level={2}
+            style={{
+              flex: 1,
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.2",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          >
+            {dd.title}
+          </Heading>
+          {isChatScreen && (
+            <div
+              role="button"
+              tabIndex={0}
+              data-testid="chat-side-pane-toggle"
+              aria-expanded={true}
+              aria-label="Collapse chat thread context"
+              onClick={() => toggleSidePane && toggleSidePane()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  if (toggleSidePane) toggleSidePane();
+                }
+              }}
+              style={{
+                flex: "none",
+                minHeight: "48px",
+                minWidth: "48px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.bg,
+                color: V.ink2,
+                cursor: "pointer",
+              }}
+            >
+              <Icon name="chevron-right" size={18} />
+            </div>
+          )}
+        </div>
         <div
           style={{
             ...createTypographyStyle({
@@ -364,52 +455,121 @@ export default function SplitDetail() {
             </div>
           </div>
         ))}
+        {isChatScreen && Array.isArray(dd.quickActions) && (
+          <div
+            data-testid="chat-context-quick-actions"
+            style={{
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              padding: "10px",
+              background: V.bg,
+            }}
+          >
+            <Heading
+              level={3}
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.pri,
+              }}
+            >
+              QUICK ACTIONS
+            </Heading>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "8px",
+                marginTop: "8px",
+              }}
+            >
+              {dd.quickActions.map((act) => (
+                <button
+                  key={act.id}
+                  type="button"
+                  data-testid={"chat-context-action-" + act.id}
+                  onClick={() => {
+                    if (act.screen && actions?.screenPick) {
+                      actions.screenPick(act.screen);
+                    } else if (actions?.notify) {
+                      actions.notify(act.label);
+                    }
+                  }}
+                  style={{
+                    minHeight: "48px",
+                    minWidth: "48px",
+                    padding: "0 12px",
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: V.surf,
+                    color: V.ink,
+                    cursor: "pointer",
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  {act.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-      <div
-        style={{
-          flex: "none",
-          display: "flex",
-          gap: "8px",
-          padding: "12px",
-          borderTop: "1px solid " + V.outv,
-        }}
-      >
+      {!isChatScreen && (
         <div
           style={{
-            flex: 1,
-            minHeight: "42px",
+            flex: "none",
             display: "flex",
-            alignItems: "center",
-            padding: "0 12px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rs,
-            background: V.bg,
-            ...createTypographyStyle({
-              weight: "400",
-              size: "var(--ktheme-font-size-small, 12px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            color: V.ink2,
+            gap: "8px",
+            padding: "12px",
+            borderTop: "1px solid " + V.outv,
           }}
         >
-          reply · ↩ sends
+          <div
+            style={{
+              flex: 1,
+              minHeight: "42px",
+              display: "flex",
+              alignItems: "center",
+              padding: "0 12px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.bg,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
+            reply · ↩ sends
+          </div>
+          <div
+            style={{
+              width: "44px",
+              height: "42px",
+              borderRadius: V.rs,
+              background: V.pri,
+              color: V.onpri,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon name="send" size={18} />
+          </div>
         </div>
-        <div
-          style={{
-            width: "44px",
-            height: "42px",
-            borderRadius: V.rs,
-            background: V.pri,
-            color: V.onpri,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Icon name="send" size={18} />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

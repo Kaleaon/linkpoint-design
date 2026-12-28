@@ -41,7 +41,7 @@ describe("Heading Hierarchy Integration Tests", () => {
     render(
       <AppProvider>
         <ThemeContext.Provider value={mockThemeValue}>
-          <SplitDetail />
+          <SplitDetail sidePaneVisible={true} />
         </ThemeContext.Provider>
       </AppProvider>
     );

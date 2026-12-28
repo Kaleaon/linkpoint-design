@@ -559,9 +559,15 @@ split's right-hand 44% pane is persistent: it shows on every screen
 except Login, which has no grid session yet and so no region to show.
 The pane has two contents, picked by screen:
 
-- **Detail pane** — the eight screens with detail data (Chat, Inventory,
-  Radar, Outfits, Objects, Parcel, Transactions, Mute List) keep their
-  existing detail rows, header and composer-echo footer, unchanged.
+- **Detail pane** — the detail-capable screens (Inventory, Radar, Outfits,
+  Objects, Parcel, Transactions, Mute List) keep their existing detail rows,
+  header and footer unchanged. **Chat** is an exception: on split devices the
+  Chat side pane is **opt-in and collapsed by default** (`sidePaneVisible:
+  false`) so the primary conversation fills the viewport beside a compact
+  48dp keyboard-accessible toggle rail. When expanded, the 44% Chat pane
+  renders a **Chat Thread Context** panel (thread status, participants,
+  region metadata, and quick actions) with an explicit collapse control — it
+  never repeats the active message transcript or reply composer echo.
 - **Radar/map pane** — every other screen gets spatial awareness beside
   it: the header reads `RADAR · MAP` with the live count (`6 avatars ·
 2 in chat range`), then the Radar scope itself (rings, blips, range
