@@ -219,7 +219,12 @@ export default function AssetBlacklist() {
       <div style={{ display: "flex", flexDirection: "column", gap }}>
         {filtered.length === 0 ? (
           <SurfacePanel>
-            <div style={{ color: V.ink2, fontSize: "12px" }}>
+            <div
+              style={{
+                color: V.ink2,
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+              }}
+            >
               No blacklisted assets match the current filters.
             </div>
           </SurfacePanel>

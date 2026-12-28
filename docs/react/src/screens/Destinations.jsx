@@ -272,7 +272,12 @@ export default function Destinations() {
                 </ActionButton>
               </div>
             </div>
-            <div style={{ fontSize: "12px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+                color: V.ink2,
+              }}
+            >
               {dest.summary}
             </div>
           </SurfacePanel>

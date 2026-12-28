@@ -54,7 +54,7 @@ export default function AssetUpload() {
         style={{ display: "flex", flexDirection: "column", gap }}
       >
         <div style={{ display: "flex", alignItems: "center", gap }}>
-          <Icon name="upload" size={18} style={{ color: V.pri }} />
+          <Icon name="file-up" size={18} style={{ color: V.pri }} />
           <div>
             <div
               style={{
@@ -69,7 +69,12 @@ export default function AssetUpload() {
             >
               Asset Upload Studio
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
               Estimated upload fee: L${activeKind.fee} · Destination: My
               Inventory
             </div>
@@ -114,7 +119,7 @@ export default function AssetUpload() {
       <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
         <div
           style={{
-            fontSize: "11px",
+            fontSize: "var(--ktheme-font-size-micro, 11px)",
             fontWeight: 700,
             color: V.pri,
             letterSpacing: ".12em",
@@ -135,10 +140,21 @@ export default function AssetUpload() {
           >
             <div>
               <div style={{ fontWeight: 600, color: V.ink }}>{item.name}</div>
-              <div style={{ fontSize: "11px", color: V.ink2 }}>{item.kind}</div>
+              <div
+                style={{
+                  fontSize: "var(--ktheme-font-size-micro, 11px)",
+                  color: V.ink2,
+                }}
+              >
+                {item.kind}
+              </div>
             </div>
             <div
-              style={{ fontFamily: t.mfont, fontSize: "12px", color: V.pri }}
+              style={{
+                fontFamily: t.mfont,
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+                color: V.pri,
+              }}
             >
               L${item.fee}
             </div>

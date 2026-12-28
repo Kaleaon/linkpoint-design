@@ -659,7 +659,7 @@ export const EXTENDED_SCREEN_REGISTRY = [
   {
     id: "ASSET_UPLOAD",
     label: "Asset Upload",
-    icon: "upload",
+    icon: "file-up",
     description: "Upload textures, sounds, animations & mesh with L$ fee",
     category: "World and Assets",
     sourceKind: "more-route",
@@ -667,7 +667,7 @@ export const EXTENDED_SCREEN_REGISTRY = [
   {
     id: "CONTROLS",
     label: "Controls",
-    icon: "gamepad-2",
+    icon: "sliders",
     description: "Touch joystick, camera sensitivity & gamepad presets",
     category: "World and Assets",
     sourceKind: "more-route",
@@ -683,7 +683,7 @@ export const EXTENDED_SCREEN_REGISTRY = [
   {
     id: "CALENDAR",
     label: "Calendar",
-    icon: "calendar",
+    icon: "clock",
     description: "Upcoming in-world events, maturity filters & reminders",
     category: "Social and Grid",
     sourceKind: "more-route",
@@ -691,7 +691,7 @@ export const EXTENDED_SCREEN_REGISTRY = [
   {
     id: "MCP_AGENT",
     label: "MCP Agent",
-    icon: "cpu",
+    icon: "terminal",
     description: "Local MCP bridge endpoints, permissions & kill-switch",
     category: "System and Account",
     sourceKind: "more-route",
@@ -699,7 +699,7 @@ export const EXTENDED_SCREEN_REGISTRY = [
   {
     id: "HELP_GRID_STATUS",
     label: "Help & Grid Status",
-    icon: "help-circle",
+    icon: "info",
     description: "Live grid status notices, docs & version diagnostics",
     category: "System and Account",
     sourceKind: "more-route",

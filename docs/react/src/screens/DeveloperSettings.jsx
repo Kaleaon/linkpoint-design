@@ -79,7 +79,12 @@ export default function DeveloperSettings() {
             >
               Developer Settings
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
               Advanced diagnostics & renderer flags — may affect frame rate
             </div>
           </div>
@@ -103,10 +108,21 @@ export default function DeveloperSettings() {
             }}
           >
             <div>
-              <div style={{ fontWeight: 600, fontSize: "12px", color: V.ink }}>
+              <div
+                style={{
+                  fontWeight: 600,
+                  fontSize: "var(--ktheme-font-size-small, 12px)",
+                  color: V.ink,
+                }}
+              >
                 {flag.label}
               </div>
-              <div style={{ fontSize: "10px", color: V.ink2 }}>
+              <div
+                style={{
+                  fontSize: "var(--ktheme-font-size-micro, 10px)",
+                  color: V.ink2,
+                }}
+              >
                 {flag.group}
               </div>
             </div>

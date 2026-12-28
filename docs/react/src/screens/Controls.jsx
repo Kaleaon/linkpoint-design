@@ -32,7 +32,7 @@ export default function Controls() {
         style={{ display: "flex", flexDirection: "column", gap }}
       >
         <div style={{ display: "flex", alignItems: "center", gap }}>
-          <Icon name="gamepad-2" size={18} style={{ color: V.pri }} />
+          <Icon name="sliders" size={18} style={{ color: V.pri }} />
           <div>
             <div
               style={{
@@ -47,7 +47,12 @@ export default function Controls() {
             >
               Input & Controls
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
               Movement: {style} · Sensitivity: {sensitivity}%
             </div>
           </div>
@@ -76,7 +81,7 @@ export default function Controls() {
             flexDirection: "column",
             gap,
             color: V.ink,
-            fontSize: "12px",
+            fontSize: "var(--ktheme-font-size-small, 12px)",
           }}
         >
           <span>Camera Orbit Sensitivity: {sensitivity}%</span>
@@ -97,7 +102,12 @@ export default function Controls() {
             gap,
           }}
         >
-          <span style={{ fontSize: "12px", color: V.ink }}>
+          <span
+            style={{
+              fontSize: "var(--ktheme-font-size-small, 12px)",
+              color: V.ink,
+            }}
+          >
             Invert Camera Y-Axis
           </span>
           <ActionButton
@@ -113,7 +123,7 @@ export default function Controls() {
       <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
         <div
           style={{
-            fontSize: "11px",
+            fontSize: "var(--ktheme-font-size-micro, 11px)",
             fontWeight: 700,
             color: V.pri,
             letterSpacing: ".12em",

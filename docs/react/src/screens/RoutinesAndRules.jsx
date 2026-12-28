@@ -166,7 +166,7 @@ export default function RoutinesAndRules() {
               borderRadius: V.rs,
               background: V.surf2,
               border: "1px solid " + V.outv,
-              fontSize: "12px",
+              fontSize: "var(--ktheme-font-size-small, 12px)",
               color: V.ink,
             }}
           >
@@ -213,7 +213,12 @@ export default function RoutinesAndRules() {
             >
               <div>
                 <div style={{ fontWeight: 700, color: V.ink }}>{rule.name}</div>
-                <div style={{ fontSize: "11px", color: V.ink2 }}>
+                <div
+                  style={{
+                    fontSize: "var(--ktheme-font-size-micro, 11px)",
+                    color: V.ink2,
+                  }}
+                >
                   When: {rule.trigger} → {rule.action}
                 </div>
               </div>
@@ -247,7 +252,12 @@ export default function RoutinesAndRules() {
                 <div style={{ fontWeight: 700, color: V.ink }}>
                   {routine.name}
                 </div>
-                <div style={{ fontSize: "11px", color: V.ink2 }}>
+                <div
+                  style={{
+                    fontSize: "var(--ktheme-font-size-micro, 11px)",
+                    color: V.ink2,
+                  }}
+                >
                   {routine.steps} · Last run: {routine.lastRun}
                 </div>
               </div>

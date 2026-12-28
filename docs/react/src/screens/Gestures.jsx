@@ -72,7 +72,12 @@ export default function Gestures() {
               >
                 Avatar Gestures
               </div>
-              <div style={{ fontSize: "11px", color: V.ink2 }}>
+              <div
+                style={{
+                  fontSize: "var(--ktheme-font-size-micro, 11px)",
+                  color: V.ink2,
+                }}
+              >
                 {gestures.filter((g) => g.active).length} active ·{" "}
                 {gestures.length} total
               </div>
@@ -119,7 +124,11 @@ export default function Gestures() {
             <div>
               <div style={{ fontWeight: 700, color: V.ink }}>{g.name}</div>
               <div
-                style={{ fontSize: "11px", color: V.ink2, fontFamily: t.mfont }}
+                style={{
+                  fontSize: "var(--ktheme-font-size-micro, 11px)",
+                  color: V.ink2,
+                  fontFamily: t.mfont,
+                }}
               >
                 Trigger: {g.trigger} · Shortcut: {g.key}
               </div>

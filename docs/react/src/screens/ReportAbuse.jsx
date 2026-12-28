@@ -55,7 +55,11 @@ export default function ReportAbuse() {
               Report Abuse
             </div>
             <div
-              style={{ fontSize: "11px", color: V.ink2, fontFamily: t.mfont }}
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+                fontFamily: t.mfont,
+              }}
             >
               Location: Da Boom &lt;128, 128, 25&gt;
             </div>

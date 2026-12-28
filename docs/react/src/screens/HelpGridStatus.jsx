@@ -41,7 +41,7 @@ export default function HelpGridStatus() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap }}>
-          <Icon name="help-circle" size={18} style={{ color: V.pri }} />
+          <Icon name="info" size={18} style={{ color: V.pri }} />
           <div>
             <div
               style={{
@@ -56,7 +56,12 @@ export default function HelpGridStatus() {
             >
               Help & Grid Status
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
               Grid status: Operational · Last checked {checkedAt}
             </div>
           </div>
@@ -75,7 +80,7 @@ export default function HelpGridStatus() {
       <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
         <div
           style={{
-            fontSize: "11px",
+            fontSize: "var(--ktheme-font-size-micro, 11px)",
             fontWeight: 700,
             color: V.pri,
             letterSpacing: ".12em",
@@ -88,10 +93,23 @@ export default function HelpGridStatus() {
             key={n.id}
             style={{ paddingTop: "6px", borderTop: "1px solid " + V.outv }}
           >
-            <div style={{ fontWeight: 600, fontSize: "12px", color: V.ink }}>
+            <div
+              style={{
+                fontWeight: 600,
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+                color: V.ink,
+              }}
+            >
               [{n.severity}] {n.title}
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>{n.time}</div>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
+              {n.time}
+            </div>
           </div>
         ))}
       </SurfacePanel>
@@ -105,7 +123,13 @@ export default function HelpGridStatus() {
           flexWrap: "wrap",
         }}
       >
-        <div style={{ fontSize: "11px", color: V.ink2, fontFamily: t.mfont }}>
+        <div
+          style={{
+            fontSize: "var(--ktheme-font-size-micro, 11px)",
+            color: V.ink2,
+            fontFamily: t.mfont,
+          }}
+        >
           Linkpoint Viewer · Protocol v4 · Region: Da Boom
         </div>
         <ActionButton

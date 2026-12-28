@@ -63,7 +63,12 @@ export default function Sound() {
             >
               Audio & Media Mixer
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
               Parcel stream: SL Radio Live (
               {streamPlaying ? "Playing" : "Paused"})
             </div>
@@ -97,7 +102,13 @@ export default function Sound() {
                 gap,
               }}
             >
-              <span style={{ fontWeight: 600, fontSize: "12px", color: V.ink }}>
+              <span
+                style={{
+                  fontWeight: 600,
+                  fontSize: "var(--ktheme-font-size-small, 12px)",
+                  color: V.ink,
+                }}
+              >
                 {ch.label} ({ch.muted ? "Muted" : `${ch.value}%`})
               </span>
               <ActionButton

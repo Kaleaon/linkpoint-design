@@ -65,7 +65,7 @@ export default function Calendar() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap }}>
-          <Icon name="calendar" size={18} style={{ color: V.pri }} />
+          <Icon name="clock" size={18} style={{ color: V.pri }} />
           <div>
             <div
               style={{
@@ -80,7 +80,12 @@ export default function Calendar() {
             >
               In-World Events Calendar
             </div>
-            <div style={{ fontSize: "11px", color: V.ink2 }}>
+            <div
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+              }}
+            >
               {filtered.length} upcoming events · SLT schedule
             </div>
           </div>
@@ -113,7 +118,12 @@ export default function Calendar() {
           >
             <div>
               <div style={{ fontWeight: 700, color: V.ink }}>{ev.title}</div>
-              <div style={{ fontSize: "11px", color: V.ink2 }}>
+              <div
+                style={{
+                  fontSize: "var(--ktheme-font-size-micro, 11px)",
+                  color: V.ink2,
+                }}
+              >
                 {ev.time} · {ev.region} · Rating {ev.rating}
               </div>
             </div>

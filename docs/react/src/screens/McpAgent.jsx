@@ -45,7 +45,7 @@ export default function McpAgent() {
       >
         <div style={{ display: "flex", alignItems: "center", gap }}>
           <Icon
-            name="cpu"
+            name="terminal"
             size={18}
             style={{ color: killSwitch ? V.err : V.pri }}
           />
@@ -64,7 +64,11 @@ export default function McpAgent() {
               MCP Agent Control Center
             </div>
             <div
-              style={{ fontSize: "11px", color: V.ink2, fontFamily: t.mfont }}
+              style={{
+                fontSize: "var(--ktheme-font-size-micro, 11px)",
+                color: V.ink2,
+                fontFamily: t.mfont,
+              }}
             >
               Bridge: http://127.0.0.1:4190 ·{" "}
               {killSwitch ? "HALTED" : "CONNECTED"}
@@ -88,7 +92,7 @@ export default function McpAgent() {
       <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
         <div
           style={{
-            fontSize: "11px",
+            fontSize: "var(--ktheme-font-size-micro, 11px)",
             fontWeight: 700,
             color: V.pri,
             letterSpacing: ".12em",
@@ -108,7 +112,14 @@ export default function McpAgent() {
               borderTop: "1px solid " + V.outv,
             }}
           >
-            <span style={{ fontSize: "12px", color: V.ink }}>{s.label}</span>
+            <span
+              style={{
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+                color: V.ink,
+              }}
+            >
+              {s.label}
+            </span>
             <ActionButton
               compact
               primary={s.granted && !killSwitch}

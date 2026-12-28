@@ -450,7 +450,12 @@ export default function ContactsScreen() {
                 <div style={{ fontWeight: 600, color: V.ink }}>
                   {group.name} {group.active ? "· ACTIVE" : ""}
                 </div>
-                <div style={{ fontSize: "11px", color: V.ink2 }}>
+                <div
+                  style={{
+                    fontSize: "var(--ktheme-font-size-micro, 11px)",
+                    color: V.ink2,
+                  }}
+                >
                   {group.members} members · Role: {group.role}
                 </div>
               </div>
@@ -466,7 +471,12 @@ export default function ContactsScreen() {
       {subTab === "BLOCKED" && (
         <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
           {filteredBlocked.length === 0 ? (
-            <div style={{ color: V.ink2, fontSize: "12px" }}>
+            <div
+              style={{
+                color: V.ink2,
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+              }}
+            >
               No blocked contacts.
             </div>
           ) : (
@@ -484,7 +494,12 @@ export default function ContactsScreen() {
                   <div style={{ fontWeight: 600, color: V.ink }}>
                     {entry.name}
                   </div>
-                  <div style={{ fontSize: "11px", color: V.ink2 }}>
+                  <div
+                    style={{
+                      fontSize: "var(--ktheme-font-size-micro, 11px)",
+                      color: V.ink2,
+                    }}
+                  >
                     {entry.reason} · {entry.date}
                   </div>
                 </div>
