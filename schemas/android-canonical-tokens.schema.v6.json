@@ -212,7 +212,9 @@
             "dockAlignment": {
               "type": "string",
               "enum": [
-                "LEFT"
+                "CENTER",
+                "LEFT",
+                "RIGHT"
               ]
             },
             "quickChatBorderRadiusDp": {
@@ -392,7 +394,29 @@
         },
         "navChrome": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "BOTTOM_DOCK",
+            "BOTTOM_EDITORIAL",
+            "BOTTOM_TERMINAL",
+            "BRUTALIST",
+            "COMPACT_DOCK",
+            "CYBERPUNK",
+            "FRUTIGER_AERO",
+            "LCARS_SPLIT_FRAME",
+            "LEFT_RAIL",
+            "LIQUID_GLASS",
+            "M3_EXPRESSIVE",
+            "MAC_AQUA",
+            "ORBITAL_HUD",
+            "PIP_BOY",
+            "PSP_XMB",
+            "SKEUOMORPH",
+            "STARGATE_COMMAND",
+            "SWISS_GRID",
+            "TOP_PIVOT",
+            "WIN95_CLASSIC",
+            "WINAMP_CLASSIC"
+          ]
         },
         "cornerSmallDp": {
           "type": "number",
@@ -447,6 +471,7 @@
             "OPEN_SANS",
             "ROBOTO",
             "SANS_SERIF",
+            "SERIF",
             "SHARE_TECH_MONO",
             "SOURCE_SERIF_4"
           ]
@@ -463,6 +488,7 @@
             "OPEN_SANS",
             "ROBOTO",
             "SANS_SERIF",
+            "SERIF",
             "SHARE_TECH_MONO",
             "SOURCE_SERIF_4"
           ]
