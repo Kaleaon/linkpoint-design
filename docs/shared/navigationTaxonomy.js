@@ -34,7 +34,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Inventory",
       label: "Inventory",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Teleport",
@@ -46,19 +46,19 @@ export const NAVIGATION_TAXONOMY = {
       id: "Outfits",
       label: "Outfits",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Objects",
       label: "Objects",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Parcel",
       label: "Parcel",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Profile",
@@ -70,7 +70,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Groups",
       label: "Groups",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Notices",
@@ -88,19 +88,19 @@ export const NAVIGATION_TAXONOMY = {
       id: "Mute List",
       label: "Mute List",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Search",
       label: "Search",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Settings",
       label: "Settings",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Cache",
@@ -112,7 +112,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Diagnostics",
       label: "Diagnostics",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Offline Grid",

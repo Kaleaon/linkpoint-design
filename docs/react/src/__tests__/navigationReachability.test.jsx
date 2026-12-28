@@ -349,7 +349,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
     expect(sharedWithDesign).toHaveLength(27);
-    expect(crossPlatformMobile).toHaveLength(11);
+    expect(crossPlatformMobile).toHaveLength(20);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly
