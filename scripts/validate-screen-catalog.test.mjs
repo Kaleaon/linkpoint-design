@@ -49,6 +49,7 @@ describe("validate-screen-catalog parity validator", () => {
         "docs/react/src/components/CreativeStudioSheet.jsx",
         "docs/react/src/components/CommerceConfirmationModal.jsx",
         "docs/react/src/components/ContentReaderSheet.jsx",
+        "docs/react/src/components/TopOverlayStack.jsx",
         "docs/react/src/screens/MoreHub.jsx",
         "docs/react/src/theme/constants.js",
         "docs/react/src/theme/layouts.js",

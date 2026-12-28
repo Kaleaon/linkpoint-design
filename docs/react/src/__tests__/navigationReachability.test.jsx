@@ -369,7 +369,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
     expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
     expect(catalogJson.androidUnmodeledScreens).toHaveLength(14);
-    expect(catalogJson.overlayArchetypes).toHaveLength(4);
+    expect(catalogJson.overlayArchetypes).toHaveLength(5);
     expect(catalogJson.androidOverlays).toHaveLength(22);
   });
 });
