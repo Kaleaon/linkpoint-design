@@ -10,6 +10,7 @@ import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
+import SoundSheet from "./SoundSheet.jsx";
 import { retroBevelRaised } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
@@ -24,6 +25,62 @@ export function shouldCollapseHeaderActions(
     viewportWidth < HEADER_COLLAPSE_WIDTH_PX ||
     fontScale > HEADER_COLLAPSE_FONT_SCALE
   );
+}
+
+export function resolveHeaderSoundIndicator({
+  audioMuted = false,
+  parcelAudioStatus = "stopped",
+  voiceStatus = "idle",
+  voicePttActive = false,
+} = {}) {
+  const hasError = parcelAudioStatus === "error" || voiceStatus === "failed";
+  if (hasError) {
+    return {
+      state: "error",
+      icon: "alert-circle",
+      label: "Sound controls (error)",
+      shortText: "Sound · Error",
+      indicatorTone: "error",
+    };
+  }
+  if (audioMuted) {
+    return {
+      state: "muted",
+      icon: "volume-x",
+      label: "Sound controls (master muted)",
+      shortText: "Sound · Muted",
+      indicatorTone: "error",
+    };
+  }
+  if (
+    voicePttActive ||
+    voiceStatus === "connected" ||
+    voiceStatus === "connecting"
+  ) {
+    return {
+      state: "voice",
+      icon: "mic",
+      label: "Sound controls (voice active)",
+      shortText: "Sound · Voice",
+      indicatorTone: "ok",
+    };
+  }
+  if (parcelAudioStatus === "playing" || parcelAudioStatus === "loading") {
+    return {
+      state: "music",
+      icon: "radio",
+      label: "Sound controls (music playing)",
+      shortText: "Sound · Music",
+      indicatorTone: "pri",
+    };
+  }
+  return {
+    state: "idle",
+    icon: "volume-2",
+    label: "Sound controls",
+    shortText: "Sound",
+    indicatorTone: null,
+  };
 }
 
 function getHeaderIcons(scr, actions) {
@@ -181,6 +238,7 @@ function HeaderActionSlots({
   variant = "stack",
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [localSoundSheetOpen, setLocalSoundSheetOpen] = useState(false);
   const menuContainerRef = useRef(null);
 
   useEffect(() => {
@@ -214,7 +272,28 @@ function HeaderActionSlots({
   const showLink = scr === "Chat";
   const headerIcons = getHeaderIcons(scr, actions);
   const audioMuted = Boolean(state?.toggles?.audioMuted);
-  const voiceOn = state?.toggles?.voice !== false;
+  const parcelAudioStatus = state?.parcelAudio?.status || "stopped";
+  const voiceStatus = state?.voice?.status || "idle";
+  const voicePttActive = Boolean(state?.voice?.pttActive);
+  const soundIndicator = resolveHeaderSoundIndicator({
+    audioMuted,
+    parcelAudioStatus,
+    voiceStatus,
+    voicePttActive,
+  });
+  const hasSharedSoundSheet =
+    typeof actions?.setSoundSheetOpen === "function" &&
+    typeof state?.soundSheetOpen === "boolean";
+  const soundSheetOpen = hasSharedSoundSheet
+    ? state.soundSheetOpen
+    : localSoundSheetOpen;
+  const setSoundSheetOpen = (nextOpen) => {
+    if (hasSharedSoundSheet) {
+      actions.setSoundSheetOpen(nextOpen);
+    } else {
+      setLocalSoundSheetOpen(nextOpen);
+    }
+  };
   const balanceText = `L$ ${Number(
     state?.lindenBalance ?? 0
   ).toLocaleString()}`;
@@ -222,21 +301,16 @@ function HeaderActionSlots({
   const radius =
     isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
 
+  const soundBadgeColor =
+    soundIndicator.indicatorTone === "error"
+      ? V.err || "#ef4444"
+      : soundIndicator.indicatorTone === "ok"
+        ? V.ok || V.pri
+        : soundIndicator.indicatorTone === "pri"
+          ? V.pri
+          : null;
+
   const secondaryActions = [
-    {
-      id: "audio-mute",
-      icon: audioMuted ? "volume-x" : "volume-2",
-      label: audioMuted ? "Unmute master audio" : "Mute master audio",
-      shortText: audioMuted ? "Audio muted" : "Master audio",
-      onClick: () => actions?.toggleSetting?.("audioMuted"),
-    },
-    {
-      id: "voice-status",
-      icon: voiceOn ? "mic" : "mic-off",
-      label: voiceOn ? "Mute voice" : "Unmute voice",
-      shortText: voiceOn ? "Voice active" : "Voice muted",
-      onClick: () => actions?.toggleSetting?.("voice"),
-    },
     {
       id: "linden-balance",
       icon: "wallet",
@@ -505,6 +579,42 @@ function HeaderActionSlots({
       }}
     >
       {renderLinkPill()}
+      <KInteractive
+        as="button"
+        data-testid="topbar_sound_button"
+        data-sound-state={soundIndicator.state}
+        aria-haspopup="dialog"
+        aria-expanded={soundSheetOpen}
+        onClick={() => setSoundSheetOpen(!soundSheetOpen)}
+        label={soundIndicator.label}
+        title={soundIndicator.label}
+        className={isRetro ? "retro-bevel-btn" : undefined}
+        style={{
+          ...iconBtnStyle(false),
+          position: "relative",
+          color:
+            soundIndicator.indicatorTone === "error"
+              ? V.err || "#ef4444"
+              : iconBtnStyle(false).color,
+        }}
+      >
+        <Icon name={soundIndicator.icon} size={16} />
+        {soundBadgeColor ? (
+          <span
+            aria-hidden="true"
+            data-testid="topbar_sound_indicator"
+            style={{
+              position: "absolute",
+              top: "5px",
+              right: "5px",
+              width: "6px",
+              height: "6px",
+              borderRadius: isRetro || isRule ? "0px" : "999px",
+              background: soundBadgeColor,
+            }}
+          />
+        ) : null}
+      </KInteractive>
       {headerIcons
         ? headerIcons.map((hi) => (
             <KInteractive
@@ -661,6 +771,10 @@ function HeaderActionSlots({
           ) : null}
         </>
       ) : null}
+      <SoundSheet
+        open={soundSheetOpen}
+        onClose={() => setSoundSheetOpen(false)}
+      />
     </div>
   );
 }

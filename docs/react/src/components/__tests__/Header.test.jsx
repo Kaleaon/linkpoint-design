@@ -4,6 +4,7 @@ import Header, {
   FavoritesBar,
   HEADER_COLLAPSE_FONT_SCALE,
   HEADER_COLLAPSE_WIDTH_PX,
+  resolveHeaderSoundIndicator,
   shouldCollapseHeaderActions,
 } from "../Header.jsx";
 import ScreenBody from "../ScreenBody.jsx";
@@ -187,13 +188,17 @@ describe("Header unified action slot contract and sub-screen back affordance", (
 
     const overflowBtn = screen.getByTestId("topbar_more_actions_button");
     expect(overflowBtn).toBeTruthy();
+    expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
     expect(screen.queryByTestId("topbar_action_audio-mute")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
 
     fireEvent.click(overflowBtn);
     expect(screen.getByTestId("topbar_overflow_menu")).toBeTruthy();
+    expect(screen.queryByTestId("topbar_overflow_audio-mute")).toBeNull();
+    expect(screen.queryByTestId("topbar_overflow_voice-status")).toBeNull();
 
-    fireEvent.click(screen.getByTestId("topbar_overflow_audio-mute"));
-    expect(toggleSetting).toHaveBeenCalledWith("audioMuted");
+    fireEvent.click(screen.getByTestId("topbar_overflow_notifications"));
+    expect(setScreen).toHaveBeenCalledWith("Notices");
     expect(screen.queryByTestId("topbar_overflow_menu")).toBeNull();
 
     // Large font scale (>1.3x) on wide viewport also collapses secondary actions
@@ -233,14 +238,73 @@ describe("Header unified action slot contract and sub-screen back affordance", (
     );
 
     expect(screen.queryByTestId("topbar_more_actions_button")).toBeNull();
-    expect(screen.getByTestId("topbar_action_audio-mute")).toBeTruthy();
-    expect(screen.getByTestId("topbar_action_voice-status")).toBeTruthy();
+    expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
+    expect(screen.queryByTestId("topbar_action_audio-mute")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
     expect(screen.getByTestId("topbar_action_linden-balance")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_account-hub")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("topbar_action_notifications"));
     expect(setScreen).toHaveBeenCalledWith("Notices");
+  });
+
+  it("resolves combined Sound header indicator state and opens unified SoundSheet with Master, Parcel Music, and Voice", () => {
+    expect(resolveHeaderSoundIndicator({}).state).toBe("idle");
+    expect(
+      resolveHeaderSoundIndicator({ audioMuted: true }).state
+    ).toBe("muted");
+    expect(
+      resolveHeaderSoundIndicator({ parcelAudioStatus: "playing" }).state
+    ).toBe("music");
+    expect(
+      resolveHeaderSoundIndicator({ voiceStatus: "connected" }).state
+    ).toBe("voice");
+    expect(
+      resolveHeaderSoundIndicator({
+        parcelAudioStatus: "error",
+        voiceStatus: "connected",
+      }).state
+    ).toBe("error");
+
+    render(
+      <AppProvider>
+        <ThemeProvider>
+          <ScreenBody />
+        </ThemeProvider>
+      </AppProvider>
+    );
+
+    // Idle Chat: one Sound button, zero audio or voice bars
+    const soundBtn = screen.getByTestId("topbar_sound_button");
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("idle");
+    expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
+    expect(screen.queryByTestId("voice-chat-bar")).toBeNull();
+
+    // Open unified Sound sheet
+    fireEvent.click(soundBtn);
+    expect(screen.getByTestId("sound-sheet")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-master-section")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-music-section")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-voice-section")).toBeTruthy();
+
+    // Starting parcel music mounts ParcelAudioBar
+    fireEvent.click(screen.getByTestId("sound-sheet-music-play"));
+    expect(screen.getByTestId("parcel-audio-bar")).toBeTruthy();
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("music");
+
+    // Joining voice mounts VoiceChatBar and updates indicator
+    fireEvent.click(screen.getByTestId("sound-sheet-voice-connect"));
+    expect(screen.getByTestId("voice-chat-bar")).toBeTruthy();
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("voice");
+
+    // Master mute updates indicator
+    fireEvent.click(screen.getByTestId("sound-sheet-master-mute"));
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("muted");
+
+    // Close sheet
+    fireEvent.click(screen.getByTestId("sound-sheet-close"));
+    expect(screen.queryByTestId("sound-sheet")).toBeNull();
   });
 
   it("renders a single-row sub-screen back affordance and optional return-tab chip inside ScreenBody without stacked back bars", () => {

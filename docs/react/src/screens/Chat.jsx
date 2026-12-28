@@ -12,7 +12,9 @@ import {
   parseSlurl,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
-import VoiceChatBar from "../components/VoiceChatBar.jsx";
+import VoiceChatBar, {
+  shouldShowVoiceChatBar,
+} from "../components/VoiceChatBar.jsx";
 import { TabPanel } from "../components/TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -571,24 +573,29 @@ export default function Chat() {
       : curTab === "GROUP"
         ? `Group Voice · ${activeChip}`
         : "Spatial Voice · Heliotrope";
+  const showVoiceBar = shouldShowVoiceChatBar(state?.voice);
 
   return (
     <>
-      <div
-        style={{
-          flex: "none",
-          padding: bleed
-            ? `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.35)`
-            : `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.5)`,
-          display: "flex",
-          alignItems: "center",
-          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <VoiceChatBar channelName={voiceChannel} />
-        </div>
-        {curTab === "GROUP" && (
+      {showVoiceBar || curTab === "GROUP" ? (
+        <div
+          style={{
+            flex: "none",
+            padding: bleed
+              ? `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.35)`
+              : `calc(${pad} * 0.35) ${pad} calc(${pad} * 0.5)`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: showVoiceBar ? "space-between" : "flex-end",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
+          {showVoiceBar ? (
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <VoiceChatBar channelName={voiceChannel} />
+            </div>
+          ) : null}
+          {curTab === "GROUP" && (
           <ActionButton
             compact
             type="button"
@@ -641,7 +648,8 @@ export default function Chat() {
             </span>
           </ActionButton>
         )}
-      </div>
+        </div>
+      ) : null}
 
       <div
         style={{
