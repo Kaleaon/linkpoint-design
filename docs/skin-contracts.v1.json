@@ -398,6 +398,22 @@
       {
         "name": "CYBERPUNK_HUD",
         "description": "Chamfered cyberpunk telemetry HUD header."
+      },
+      {
+        "name": "DOCK_PILL",
+        "description": "Polished rounded glass dock capsule header."
+      },
+      {
+        "name": "COMPACT_STRIP",
+        "description": "Ultra-slim compact dock header strip."
+      },
+      {
+        "name": "ART_DECO_RULE",
+        "description": "Architectural Art Deco ruled geometric header."
+      },
+      {
+        "name": "METRO_PIVOT",
+        "description": "Windows Phone Metro lowercase pivot header."
       }
     ],
     "PreviewCardChrome": [
@@ -422,6 +438,10 @@
         "description": "Minimal hairline-ruled Swiss grid preview card."
       },
       {
+        "name": "ART_DECO_STEPPED",
+        "description": "Stepped geometric Art Deco preview card with metallic gold corner hairlines."
+      },
+      {
         "name": "BRUTALIST_FRAME",
         "description": "Sharp thick-bordered brutalist preview card frame."
       },
@@ -432,7 +452,134 @@
       {
         "name": "CYBERPUNK_CHAMFER",
         "description": "Cut-corner chamfered cyberpunk preview card."
+      },
+      {
+        "name": "STARGATE_COMMAND",
+        "description": "Elevated chamfered Stargate Command preview card with tactical accent border."
+      },
+      {
+        "name": "LCARS_CAP",
+        "description": "LCARS Sweep capped bar and pill-end preview card."
+      },
+      {
+        "name": "MAC_AQUA_PINSTRIPE",
+        "description": "Classic Mac Aqua brushed pinstripe preview card."
+      },
+      {
+        "name": "CRT_TERMINAL",
+        "description": "Monospace phosphor CRT terminal preview card."
+      },
+      {
+        "name": "METRO_FLAT",
+        "description": "Flat sharp-cornered Windows Phone Metro preview card."
+      },
+      {
+        "name": "PSP_XMB_FROSTED",
+        "description": "Frosted translucent PSP XMB preview card."
       }
+    ],
+    "PresetGroupHeaderIndicator": [
+      { "name": "LCARS_PILL_CAP", "description": "LCARS pill-capped leading preset group indicator." },
+      { "name": "TERMINAL_COLONS", "description": "Monospace double-colon terminal preset group indicator." },
+      { "name": "PIP_BOY_BRACKETS", "description": "Pip-Boy CRT bracketed preset group indicator." },
+      { "name": "STARGATE_CHEVRON", "description": "Stargate Command locked chevron preset group indicator." },
+      { "name": "VERTICAL_RULE", "description": "Editorial or Swiss vertical hairline rule indicator." },
+      { "name": "METRO_BAR", "description": "Flat Metro accent bar preset group indicator." },
+      { "name": "MAC_AQUA_GEL", "description": "Classic Mac Aqua gel-pill preset group indicator." },
+      { "name": "FRUTIGER_AERO_GLOSS", "description": "Glossy Frutiger Aero orb preset group indicator." },
+      { "name": "CYBERPUNK_SLASH", "description": "Angled cyberpunk slash preset group indicator." },
+      { "name": "M3_EXPRESSIVE_PILL", "description": "Material 3 Expressive tonal pill indicator." },
+      { "name": "WINAMP_LED_BAR", "description": "Winamp segmented LED bar indicator." },
+      { "name": "WIN95_BEVEL_SQUARE", "description": "Windows 95 3D beveled square indicator." },
+      { "name": "ORBITAL_BEACON", "description": "Orbital HUD luminous beacon dot indicator." },
+      { "name": "BRUTALIST_BLOCK", "description": "High-contrast sharp brutalist block indicator." },
+      { "name": "TACTILE_DOT", "description": "Skeuomorphic recessed tactile dot indicator." },
+      { "name": "SOFT_BADGE_DOT", "description": "Soft translucent badge dot indicator." }
+    ],
+    "ToolPanelLeadingBadge": [
+      { "name": "NONE", "description": "No leading badge ornament on tool panel header." },
+      { "name": "ORBITAL_DOT", "description": "Orbital HUD telemetry dot badge." },
+      { "name": "STARGATE_CHEVRON", "description": "Stargate Command tactical chevron badge." },
+      { "name": "WINAMP_BAR", "description": "Winamp striped bar badge." },
+      { "name": "MAC_AQUA_TRAFFIC_LIGHTS", "description": "Classic Mac Aqua three-dot traffic-light badge." },
+      { "name": "M3_PILL", "description": "Material 3 Expressive pill badge." },
+      { "name": "PSP_DOT", "description": "PSP XMB axis dot badge." },
+      { "name": "CYBERPUNK_BRACKET", "description": "Cyberpunk angled bracket badge." },
+      { "name": "ART_DECO_DIAMOND", "description": "Art Deco geometric diamond badge." }
+    ],
+    "SurfaceCornerFrame": [
+      { "name": "NONE", "description": "No decorative corner-frame overlay." },
+      { "name": "PIP_BOY_BRACKETS", "description": "Pip-Boy CRT corner bracket overlay." },
+      { "name": "STARGATE_TACTICAL_FRAME", "description": "Stargate Command notched octagonal tactical perimeter frame." },
+      { "name": "CYBERPUNK_CORNER_TICKS", "description": "Cyberpunk chamfered corner tick marks." },
+      { "name": "ART_DECO_STEPPED_FRAME", "description": "Art Deco stepped geometric corner frame." }
+    ],
+    "WorldChatBarChromeStyle": [
+      { "name": "FROSTED_GLASS", "description": "Refractive frosted Liquid Glass world chat bar." },
+      { "name": "FRUTIGER_AERO_GLOSS", "description": "Wet-glass glossy Frutiger Aero world chat bar." },
+      { "name": "PSP_XMB_FROSTED", "description": "Translucent PSP XMB world chat bar." },
+      { "name": "TOP_PIVOT_ACCENT", "description": "Metro top-pivot accented world chat bar." },
+      { "name": "BEVEL_3D", "description": "Directional 3D beveled Retro OS / Winamp world chat bar." },
+      { "name": "SKEUOMORPH_BEVEL", "description": "Tactile skeuomorphic beveled world chat bar." },
+      { "name": "PIP_BOY_BRACKETS", "description": "Pip-Boy CRT bracketed world chat bar." },
+      { "name": "STARGATE_FRAME", "description": "Stargate Command tactical notched world chat bar." },
+      { "name": "CYBERPUNK_TICKS", "description": "Cyberpunk corner-ticked world chat bar." },
+      { "name": "ART_DECO_STEPPED", "description": "Art Deco stepped-frame world chat bar." },
+      { "name": "STANDARD", "description": "Default bordered world chat bar." }
+    ],
+    "NearbyChatToastChromeStyle": [
+      { "name": "BEVEL_3D", "description": "Directional 3D beveled nearby chat toast." },
+      { "name": "SKEUOMORPH_BEVEL", "description": "Tactile skeuomorphic nearby chat toast." },
+      { "name": "FRUTIGER_AERO_GLOSS", "description": "Glossy Frutiger Aero nearby chat toast." },
+      { "name": "PSP_XMB_FROSTED", "description": "Frosted PSP XMB nearby chat toast." },
+      { "name": "MAC_AQUA_GEL", "description": "Classic Mac Aqua gel-styled nearby chat toast." },
+      { "name": "PIP_BOY_BRACKETS", "description": "Pip-Boy CRT bracketed nearby chat toast." },
+      { "name": "STARGATE_FRAME", "description": "Stargate Command tactical notched nearby chat toast." },
+      { "name": "CYBERPUNK_TICKS", "description": "Cyberpunk corner-ticked nearby chat toast." },
+      { "name": "ART_DECO_STEPPED", "description": "Art Deco stepped-frame nearby chat toast." },
+      { "name": "STANDARD", "description": "Default bordered nearby chat toast." }
+    ],
+    "SectionTitleLeadingIndicator": [
+      { "name": "NONE", "description": "No leading ornament before section title." },
+      { "name": "LCARS_PILL_CAP", "description": "LCARS pill-cap section title indicator." },
+      { "name": "CIRCLE_DOT", "description": "Circular dot section title indicator." },
+      { "name": "STARGATE_CHEVRON", "description": "Stargate Command chevron section title indicator." },
+      { "name": "ART_DECO_DIAMOND", "description": "Art Deco geometric diamond section title indicator." },
+      { "name": "TERMINAL_PROMPT", "description": "Monospace terminal prompt section title indicator." },
+      { "name": "WINAMP_LED_DOT", "description": "Winamp LED dot section title indicator." },
+      { "name": "M3_EXPRESSIVE_PILL", "description": "Material 3 Expressive pill section title indicator." },
+      { "name": "CYBERPUNK_CHAMFER", "description": "Cyberpunk chamfered section title indicator." },
+      { "name": "METRO_BAR", "description": "Flat Metro accent bar section title indicator." }
+    ],
+    "RadarPerimeterStyle": [
+      { "name": "PIP_BOY_SCOPE", "description": "Pip-Boy phosphor scope radar perimeter." },
+      { "name": "STARGATE_CHEVRONS", "description": "Stargate Command 7-chevron lock radar perimeter." },
+      { "name": "LIQUID_GLASS_HALO", "description": "Refractive Liquid Glass halo radar perimeter." },
+      { "name": "ORBITAL_DUAL_RING", "description": "Orbital HUD dual concentric ring radar perimeter." },
+      { "name": "M3_SUBTLE_FILL", "description": "Material 3 subtle tonal fill radar perimeter." },
+      { "name": "RETRO_BEVEL_RING", "description": "Retro 3D beveled ring radar perimeter." },
+      { "name": "GLOSS_SPECULAR_RING", "description": "Glossy specular ring radar perimeter." },
+      { "name": "XMB_SILK_RING", "description": "PSP XMB translucent silk ring radar perimeter." },
+      { "name": "CYBERPUNK_CHAMFER", "description": "Cyberpunk chamfered octagonal radar perimeter." },
+      { "name": "TOP_PIVOT_TICKS", "description": "Metro cardinal tick radar perimeter." },
+      { "name": "ART_DECO_PERIMETER", "description": "Art Deco geometric stepped radar perimeter." },
+      { "name": "STANDARD", "description": "Default hairline circular radar perimeter." }
+    ],
+    "SoundRadarReticleStyle": [
+      { "name": "STARGATE_CHEVRONS", "description": "Stargate Command chevron peripheral sound reticle." },
+      { "name": "PIP_BOY_COMPASS", "description": "Pip-Boy CRT compass peripheral sound reticle." },
+      { "name": "CYBERPUNK_OCTAGON", "description": "Cyberpunk octagonal peripheral sound reticle." },
+      { "name": "FRUTIGER_AERO_ORB", "description": "Frutiger Aero glossy orb peripheral sound reticle." },
+      { "name": "ART_DECO_PERIMETER", "description": "Art Deco geometric peripheral sound reticle." },
+      { "name": "CARDINAL_TICKS", "description": "Standard cardinal tick peripheral sound reticle." }
+    ],
+    "RadarCrosshairStyle": [
+      { "name": "STARGATE_RETICLE", "description": "Stargate Command tactical gate-lock radar crosshair." },
+      { "name": "CYBERPUNK", "description": "Cyberpunk neon radar crosshair." },
+      { "name": "TOP_PIVOT_PRIMARY", "description": "Metro primary-accent radar crosshair." },
+      { "name": "ART_DECO", "description": "Art Deco stepped radar crosshair." },
+      { "name": "PIP_BOY_DELEGATED", "description": "Pip-Boy phosphor radar crosshair." },
+      { "name": "STANDARD_OUTLINE", "description": "Default outline-tinted radar crosshair." }
     ]
   },
   "surfaceTreatments": [

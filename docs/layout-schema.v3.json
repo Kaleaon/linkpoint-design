@@ -280,6 +280,181 @@
             "description": "Desktop floater and structural shadow policy: none (zero drop shadow), bevel (directional 3D bevel), or elevated (layered drop shadow).",
             "enum": ["none", "bevel", "elevated"],
             "type": "string"
+          },
+          "desktopAdaptation": {
+            "description": "Optional per-layout desktop chrome override (e.g., Stargate sharp chamfered window chrome).",
+            "additionalProperties": false,
+            "properties": {
+              "cameraHud": {
+                "additionalProperties": false,
+                "properties": {
+                  "buttonRadius": { "minimum": 0, "type": "integer" },
+                  "panelRadius": { "minimum": 0, "type": "integer" },
+                  "shadow": { "minLength": 1, "type": "string" }
+                },
+                "required": ["panelRadius", "buttonRadius", "shadow"],
+                "type": "object"
+              },
+              "menuBar": {
+                "additionalProperties": false,
+                "properties": {
+                  "dropdownRadius": { "minimum": 0, "type": "integer" },
+                  "dropdownShadow": { "minLength": 1, "type": "string" },
+                  "fontSize": { "minimum": 1, "type": "integer" },
+                  "height": { "minimum": 0, "type": "integer" },
+                  "letterSpacing": { "minLength": 1, "type": "string" },
+                  "textTransform": { "minLength": 1, "type": "string" }
+                },
+                "required": [
+                  "height",
+                  "fontSize",
+                  "letterSpacing",
+                  "textTransform",
+                  "dropdownRadius",
+                  "dropdownShadow"
+                ],
+                "type": "object"
+              },
+              "sweep": {
+                "additionalProperties": false,
+                "properties": {
+                  "accentBand": { "minLength": 1, "type": "string" },
+                  "elbowWidth": { "minimum": 0, "type": "integer" },
+                  "showElbowBar": { "type": "boolean" },
+                  "titleCapRadius": { "minLength": 1, "type": "string" }
+                },
+                "required": [
+                  "elbowWidth",
+                  "titleCapRadius",
+                  "accentBand",
+                  "showElbowBar"
+                ],
+                "type": "object"
+              },
+              "taskbar": {
+                "additionalProperties": false,
+                "properties": {
+                  "buttonRadius": { "minimum": 0, "type": "integer" },
+                  "dockAlignment": { "minLength": 1, "type": "string" },
+                  "height": { "minimum": 0, "type": "integer" },
+                  "quickChatBorderRadius": { "minimum": 0, "type": "integer" }
+                },
+                "required": [
+                  "height",
+                  "buttonRadius",
+                  "dockAlignment",
+                  "quickChatBorderRadius"
+                ],
+                "type": "object"
+              },
+              "windowChrome": {
+                "additionalProperties": false,
+                "properties": {
+                  "borderWidth": { "minimum": 0, "type": "integer" },
+                  "controlRadius": { "minimum": 0, "type": "integer" },
+                  "cornerStyle": { "minLength": 1, "type": "string" },
+                  "headerStyle": { "minLength": 1, "type": "string" },
+                  "panelRadius": { "minimum": 0, "type": "integer" },
+                  "shadow": { "minLength": 1, "type": "string" },
+                  "titleBarHeight": { "minimum": 0, "type": "integer" }
+                },
+                "required": [
+                  "titleBarHeight",
+                  "headerStyle",
+                  "cornerStyle",
+                  "panelRadius",
+                  "controlRadius",
+                  "borderWidth",
+                  "shadow"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "windowChrome",
+              "menuBar",
+              "taskbar",
+              "cameraHud",
+              "sweep"
+            ],
+            "type": "object"
+          },
+          "stargateTelemetry": {
+            "description": "Canonical Stargate Command chevron geometry, tactical notch metrics, header compaction breakpoints, and desktop menu breakpoints.",
+            "additionalProperties": false,
+            "properties": {
+              "chevronCount": { "minimum": 1, "type": "integer" },
+              "narrowWidthThresholdDp": { "minimum": 0, "type": "number" },
+              "fullPreferredGapDp": { "minimum": 0, "type": "number" },
+              "narrowMinGapDp": { "minimum": 0, "type": "number" },
+              "narrowMaxGapDp": { "minimum": 0, "type": "number" },
+              "tipMaxWidthRatio": { "minimum": 0, "maximum": 1, "type": "number" },
+              "tipMaxHeightRatio": { "minimum": 0, "maximum": 1, "type": "number" },
+              "maxTipDp": { "minimum": 0, "type": "number" },
+              "tacticalFrameChamferDp": { "minimum": 0, "type": "number" },
+              "tacticalFrameStrokeWidthDp": { "minimum": 0, "type": "number" },
+              "bracketArmRatio": { "minimum": 0, "type": "number" },
+              "bracketMaxArmRatio": { "minimum": 0, "maximum": 1, "type": "number" },
+              "notchMinSurfaceWidthDp": { "minimum": 0, "type": "number" },
+              "notchMinSurfaceHeightDp": { "minimum": 0, "type": "number" },
+              "notchWidthDp": { "minimum": 0, "type": "number" },
+              "notchHeightDp": { "minimum": 0, "type": "number" },
+              "notchGapDp": { "minimum": 0, "type": "number" },
+              "notchTipDp": { "minimum": 0, "type": "number" },
+              "notchCount": { "minimum": 1, "type": "integer" },
+              "notchSideAlpha": { "minimum": 0, "maximum": 1, "type": "number" },
+              "compactInlineMinWidthDp": { "minimum": 0, "type": "number" },
+              "compactInlineWideWidthDp": { "minimum": 0, "type": "number" },
+              "compactInlineStripWideWidthDp": { "minimum": 0, "type": "number" },
+              "compactInlineStripCompactWidthDp": { "minimum": 0, "type": "number" },
+              "compactInlineStripHeightDp": { "minimum": 0, "type": "number" },
+              "compactHairlineStripHeightDp": { "minimum": 0, "type": "number" },
+              "fullStripHeightDp": { "minimum": 0, "type": "number" },
+              "desktopMenuReadoutBreakpointDp": { "minimum": 0, "type": "number" },
+              "desktopMenuMediumBreakpointDp": { "minimum": 0, "type": "number" },
+              "desktopMenuStripMinBreakpointDp": { "minimum": 0, "type": "number" },
+              "desktopMenuStripWideWidthDp": { "minimum": 0, "type": "number" },
+              "desktopMenuStripMediumWidthDp": { "minimum": 0, "type": "number" },
+              "desktopMenuStripCompactWidthDp": { "minimum": 0, "type": "number" },
+              "desktopMenuReadoutMaxWidthDp": { "minimum": 0, "type": "number" }
+            },
+            "required": [
+              "chevronCount",
+              "narrowWidthThresholdDp",
+              "fullPreferredGapDp",
+              "narrowMinGapDp",
+              "narrowMaxGapDp",
+              "tipMaxWidthRatio",
+              "tipMaxHeightRatio",
+              "maxTipDp",
+              "tacticalFrameChamferDp",
+              "tacticalFrameStrokeWidthDp",
+              "bracketArmRatio",
+              "bracketMaxArmRatio",
+              "notchMinSurfaceWidthDp",
+              "notchMinSurfaceHeightDp",
+              "notchWidthDp",
+              "notchHeightDp",
+              "notchGapDp",
+              "notchTipDp",
+              "notchCount",
+              "notchSideAlpha",
+              "compactInlineMinWidthDp",
+              "compactInlineWideWidthDp",
+              "compactInlineStripWideWidthDp",
+              "compactInlineStripCompactWidthDp",
+              "compactInlineStripHeightDp",
+              "compactHairlineStripHeightDp",
+              "fullStripHeightDp",
+              "desktopMenuReadoutBreakpointDp",
+              "desktopMenuMediumBreakpointDp",
+              "desktopMenuStripMinBreakpointDp",
+              "desktopMenuStripWideWidthDp",
+              "desktopMenuStripMediumWidthDp",
+              "desktopMenuStripCompactWidthDp",
+              "desktopMenuReadoutMaxWidthDp"
+            ],
+            "type": "object"
           }
         },
         "required": [

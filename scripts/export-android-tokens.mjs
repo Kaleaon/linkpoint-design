@@ -694,6 +694,83 @@ function parseEmToNumber(rawValue, label) {
   return Number(match[1]);
 }
 
+export const STARGATE_TELEMETRY_KEYS = [
+  "chevronCount",
+  "narrowWidthThresholdDp",
+  "fullPreferredGapDp",
+  "narrowMinGapDp",
+  "narrowMaxGapDp",
+  "tipMaxWidthRatio",
+  "tipMaxHeightRatio",
+  "maxTipDp",
+  "tacticalFrameChamferDp",
+  "tacticalFrameStrokeWidthDp",
+  "bracketArmRatio",
+  "bracketMaxArmRatio",
+  "notchMinSurfaceWidthDp",
+  "notchMinSurfaceHeightDp",
+  "notchWidthDp",
+  "notchHeightDp",
+  "notchGapDp",
+  "notchTipDp",
+  "notchCount",
+  "notchSideAlpha",
+  "compactInlineMinWidthDp",
+  "compactInlineWideWidthDp",
+  "compactInlineStripWideWidthDp",
+  "compactInlineStripCompactWidthDp",
+  "compactInlineStripHeightDp",
+  "compactHairlineStripHeightDp",
+  "fullStripHeightDp",
+  "desktopMenuReadoutBreakpointDp",
+  "desktopMenuMediumBreakpointDp",
+  "desktopMenuStripMinBreakpointDp",
+  "desktopMenuStripWideWidthDp",
+  "desktopMenuStripMediumWidthDp",
+  "desktopMenuStripCompactWidthDp",
+  "desktopMenuReadoutMaxWidthDp",
+];
+
+/**
+ * Validate and normalize a Stargate telemetry token block, asserting exact
+ * parity when both docs/shared/layouts.js and docs/layout-variations.json
+ * provide it.
+ */
+export function convertStargateTelemetry(
+  rawFromVariations,
+  rawFromLayoutsJs,
+  label = "stargate.stargateTelemetry"
+) {
+  if (!rawFromVariations || typeof rawFromVariations !== "object") {
+    throw new Error(
+      `Missing ${label} in docs/layout-variations.json`
+    );
+  }
+  if (!rawFromLayoutsJs || typeof rawFromLayoutsJs !== "object") {
+    throw new Error(
+      `Missing ${label} in docs/shared/layouts.js`
+    );
+  }
+  const result = {};
+  for (const key of STARGATE_TELEMETRY_KEYS) {
+    const variationVal = requireFiniteNumber(
+      rawFromVariations[key],
+      `${label}.${key} (layout-variations.json)`
+    );
+    const layoutsJsVal = requireFiniteNumber(
+      rawFromLayoutsJs[key],
+      `${label}.${key} (layouts.js)`
+    );
+    if (variationVal !== layoutsJsVal) {
+      throw new Error(
+        `Parity mismatch for ${label}.${key}: layout-variations.json has ${variationVal} vs layouts.js ${layoutsJsVal}`
+      );
+    }
+    result[key] = variationVal;
+  }
+  return result;
+}
+
 /**
  * Convert a canonical `adaptation.desktopAdaptation` source block (CSS-ish
  * values in docs/layout-variations.json and docs/*.json) into the schema v6
@@ -949,7 +1026,7 @@ export async function exportAndroidTokens({
       );
     }
 
-    return {
+    const layoutEntry = {
       canonicalId,
       androidKey: meta.androidKey,
       constName: meta.constName,
@@ -979,6 +1056,43 @@ export async function exportAndroidTokens({
       motionProfile: profileDef.motionProfile,
       shadowPolicy: meta.shadowPolicy,
     };
+    if (profileDef.desktopAdaptation) {
+      const baseDesktop = layoutVariations.adaptation?.desktopAdaptation || {};
+      const mergedDesktop = {
+        windowChrome: {
+          ...(baseDesktop.windowChrome || {}),
+          ...(profileDef.desktopAdaptation.windowChrome || {}),
+        },
+        menuBar: {
+          ...(baseDesktop.menuBar || {}),
+          ...(profileDef.desktopAdaptation.menuBar || {}),
+        },
+        taskbar: {
+          ...(baseDesktop.taskbar || {}),
+          ...(profileDef.desktopAdaptation.taskbar || {}),
+        },
+        cameraHud: {
+          ...(baseDesktop.cameraHud || {}),
+          ...(profileDef.desktopAdaptation.cameraHud || {}),
+        },
+        sweep: {
+          ...(baseDesktop.sweep || {}),
+          ...(profileDef.desktopAdaptation.sweep || {}),
+        },
+      };
+      layoutEntry.desktopAdaptation = convertDesktopAdaptation(
+        mergedDesktop,
+        `layouts.${canonicalId}.desktopAdaptation`
+      );
+    }
+    if (profileDef.stargateTelemetry || layoutDef.stargateTelemetry) {
+      layoutEntry.stargateTelemetry = convertStargateTelemetry(
+        profileDef.stargateTelemetry,
+        layoutDef.stargateTelemetry,
+        `layouts.${canonicalId}.stargateTelemetry`
+      );
+    }
+    return layoutEntry;
   });
 
   // Export 64 canonical palettes in deterministic PALETTES order

@@ -335,6 +335,83 @@
         }
       }
     },
+    "stargateTelemetry": {
+      "type": "object",
+      "description": "Canonical Stargate Command chevron geometry, tactical notch metrics, header compaction breakpoints, and desktop menu breakpoints.",
+      "required": [
+        "chevronCount",
+        "narrowWidthThresholdDp",
+        "fullPreferredGapDp",
+        "narrowMinGapDp",
+        "narrowMaxGapDp",
+        "tipMaxWidthRatio",
+        "tipMaxHeightRatio",
+        "maxTipDp",
+        "tacticalFrameChamferDp",
+        "tacticalFrameStrokeWidthDp",
+        "bracketArmRatio",
+        "bracketMaxArmRatio",
+        "notchMinSurfaceWidthDp",
+        "notchMinSurfaceHeightDp",
+        "notchWidthDp",
+        "notchHeightDp",
+        "notchGapDp",
+        "notchTipDp",
+        "notchCount",
+        "notchSideAlpha",
+        "compactInlineMinWidthDp",
+        "compactInlineWideWidthDp",
+        "compactInlineStripWideWidthDp",
+        "compactInlineStripCompactWidthDp",
+        "compactInlineStripHeightDp",
+        "compactHairlineStripHeightDp",
+        "fullStripHeightDp",
+        "desktopMenuReadoutBreakpointDp",
+        "desktopMenuMediumBreakpointDp",
+        "desktopMenuStripMinBreakpointDp",
+        "desktopMenuStripWideWidthDp",
+        "desktopMenuStripMediumWidthDp",
+        "desktopMenuStripCompactWidthDp",
+        "desktopMenuReadoutMaxWidthDp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chevronCount": { "type": "integer", "minimum": 1 },
+        "narrowWidthThresholdDp": { "type": "number", "minimum": 0 },
+        "fullPreferredGapDp": { "type": "number", "minimum": 0 },
+        "narrowMinGapDp": { "type": "number", "minimum": 0 },
+        "narrowMaxGapDp": { "type": "number", "minimum": 0 },
+        "tipMaxWidthRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "tipMaxHeightRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "maxTipDp": { "type": "number", "minimum": 0 },
+        "tacticalFrameChamferDp": { "type": "number", "minimum": 0 },
+        "tacticalFrameStrokeWidthDp": { "type": "number", "minimum": 0 },
+        "bracketArmRatio": { "type": "number", "minimum": 0 },
+        "bracketMaxArmRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "notchMinSurfaceWidthDp": { "type": "number", "minimum": 0 },
+        "notchMinSurfaceHeightDp": { "type": "number", "minimum": 0 },
+        "notchWidthDp": { "type": "number", "minimum": 0 },
+        "notchHeightDp": { "type": "number", "minimum": 0 },
+        "notchGapDp": { "type": "number", "minimum": 0 },
+        "notchTipDp": { "type": "number", "minimum": 0 },
+        "notchCount": { "type": "integer", "minimum": 1 },
+        "notchSideAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+        "compactInlineMinWidthDp": { "type": "number", "minimum": 0 },
+        "compactInlineWideWidthDp": { "type": "number", "minimum": 0 },
+        "compactInlineStripWideWidthDp": { "type": "number", "minimum": 0 },
+        "compactInlineStripCompactWidthDp": { "type": "number", "minimum": 0 },
+        "compactInlineStripHeightDp": { "type": "number", "minimum": 0 },
+        "compactHairlineStripHeightDp": { "type": "number", "minimum": 0 },
+        "fullStripHeightDp": { "type": "number", "minimum": 0 },
+        "desktopMenuReadoutBreakpointDp": { "type": "number", "minimum": 0 },
+        "desktopMenuMediumBreakpointDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripMinBreakpointDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripWideWidthDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripMediumWidthDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripCompactWidthDp": { "type": "number", "minimum": 0 },
+        "desktopMenuReadoutMaxWidthDp": { "type": "number", "minimum": 0 }
+      }
+    },
     "layoutEntry": {
       "type": "object",
       "required": [
@@ -508,6 +585,12 @@
             "ELEVATED",
             "NONE"
           ]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        },
+        "stargateTelemetry": {
+          "$ref": "#/$defs/stargateTelemetry"
         }
       }
     },

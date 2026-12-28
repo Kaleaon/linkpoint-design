@@ -231,6 +231,80 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(press.look.measureDp, 520);
   });
 
+  it("exports canonical Stargate telemetry, per-layout desktopAdaptation, and non-glass Stargate palette chrome", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.ok(stargate, "Missing stargate layout");
+
+    // Per-layout desktopAdaptation must enforce sharp 6dp chamfered tactical chrome
+    assert.ok(
+      stargate.desktopAdaptation,
+      "stargate layout must export per-layout desktopAdaptation"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.headerStyle, "STANDARD");
+    assert.equal(stargate.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(stargate.desktopAdaptation.windowChrome.panelRadiusDp, 6);
+    assert.equal(stargate.desktopAdaptation.windowChrome.controlRadiusDp, 4);
+    assert.equal(stargate.desktopAdaptation.windowChrome.borderWidthDp, 1);
+    assert.equal(stargate.desktopAdaptation.menuBar.dropdownRadiusDp, 6);
+    assert.equal(stargate.desktopAdaptation.taskbar.buttonRadiusDp, 4);
+    assert.equal(stargate.desktopAdaptation.cameraHud.panelRadiusDp, 6);
+    assert.equal(stargate.desktopAdaptation.cameraHud.buttonRadiusDp, 4);
+
+    // Canonical Stargate telemetry geometry and compaction breakpoints
+    assert.ok(
+      stargate.stargateTelemetry,
+      "stargate layout must export stargateTelemetry"
+    );
+    assert.deepEqual(
+      stargate.stargateTelemetry,
+      LAYOUTS.stargate.stargateTelemetry,
+      "Exported stargateTelemetry must match docs/shared/layouts.js exactly"
+    );
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.compactInlineMinWidthDp, 480);
+    assert.equal(stargate.stargateTelemetry.compactInlineWideWidthDp, 600);
+    assert.equal(stargate.stargateTelemetry.desktopMenuReadoutBreakpointDp, 960);
+    assert.equal(stargate.stargateTelemetry.desktopMenuMediumBreakpointDp, 700);
+    assert.equal(stargate.stargateTelemetry.desktopMenuStripMinBreakpointDp, 560);
+    assert.equal(stargate.stargateTelemetry.tacticalFrameChamferDp, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
+
+    // Other 20 layouts must not emit stargateTelemetry
+    for (const layout of bundle.layouts) {
+      if (layout.canonicalId !== "stargate") {
+        assert.equal(
+          "stargateTelemetry" in layout,
+          false,
+          `Non-stargate layout "${layout.canonicalId}" must not emit stargateTelemetry`
+        );
+      }
+    }
+
+    // All three Stargate palettes must agree on sharp standard windowChrome (never GLASS/ROUNDED)
+    for (const paletteId of [
+      "stargate_sg1",
+      "stargate_atlantis",
+      "stargate_destiny",
+    ]) {
+      const palette = bundle.palettes.find((p) => p.canonicalId === paletteId);
+      assert.ok(palette, `Missing palette "${paletteId}"`);
+      assert.equal(
+        palette.desktopAdaptation.windowChrome.headerStyle,
+        "STANDARD",
+        `Palette "${paletteId}" must use STANDARD headerStyle, not GLASS`
+      );
+      assert.equal(
+        palette.desktopAdaptation.windowChrome.cornerStyle,
+        "SHARP",
+        `Palette "${paletteId}" must use SHARP cornerStyle`
+      );
+      assert.equal(palette.desktopAdaptation.windowChrome.panelRadiusDp, 6);
+      assert.equal(palette.desktopAdaptation.windowChrome.controlRadiusDp, 4);
+      assert.equal(palette.desktopAdaptation.windowChrome.borderWidthDp, 1);
+    }
+  });
+
   it("preserves backward-compatible Android layout and palette aliases", async () => {
     const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
 

@@ -269,7 +269,76 @@
       "headLook": "sweep",
       "segLook": "fill",
       "shadowPolicy": "elevated",
-      "description": "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock with expressive motion."
+      "description": "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock with expressive motion.",
+      "stargateTelemetry": {
+        "chevronCount": 7,
+        "narrowWidthThresholdDp": 140,
+        "fullPreferredGapDp": 6,
+        "narrowMinGapDp": 2,
+        "narrowMaxGapDp": 3,
+        "tipMaxWidthRatio": 0.22,
+        "tipMaxHeightRatio": 0.4,
+        "maxTipDp": 4,
+        "tacticalFrameChamferDp": 7,
+        "tacticalFrameStrokeWidthDp": 1.5,
+        "bracketArmRatio": 1.4,
+        "bracketMaxArmRatio": 0.35,
+        "notchMinSurfaceWidthDp": 64,
+        "notchMinSurfaceHeightDp": 20,
+        "notchWidthDp": 8,
+        "notchHeightDp": 2.5,
+        "notchGapDp": 4,
+        "notchTipDp": 2,
+        "notchCount": 3,
+        "notchSideAlpha": 0.72,
+        "compactInlineMinWidthDp": 480,
+        "compactInlineWideWidthDp": 600,
+        "compactInlineStripWideWidthDp": 112,
+        "compactInlineStripCompactWidthDp": 92,
+        "compactInlineStripHeightDp": 10,
+        "compactHairlineStripHeightDp": 6,
+        "fullStripHeightDp": 10,
+        "desktopMenuReadoutBreakpointDp": 960,
+        "desktopMenuMediumBreakpointDp": 700,
+        "desktopMenuStripMinBreakpointDp": 560,
+        "desktopMenuStripWideWidthDp": 96,
+        "desktopMenuStripMediumWidthDp": 76,
+        "desktopMenuStripCompactWidthDp": 64,
+        "desktopMenuReadoutMaxWidthDp": 224
+      },
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "standard",
+          "cornerStyle": "sharp",
+          "panelRadius": 6,
+          "controlRadius": 4,
+          "borderWidth": 1
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.08em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 6
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 4,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 4
+        },
+        "cameraHud": {
+          "panelRadius": 6,
+          "buttonRadius": 4
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "4px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "winamp",
