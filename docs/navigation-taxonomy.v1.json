@@ -34,7 +34,7 @@
       "id": "Inventory",
       "label": "Inventory",
       "category": "World and Assets",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -48,21 +48,21 @@
       "id": "Outfits",
       "label": "Outfits",
       "category": "World and Assets",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
       "id": "Objects",
       "label": "Objects",
       "category": "World and Assets",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
       "id": "Parcel",
       "label": "Parcel",
       "category": "World and Assets",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -76,7 +76,7 @@
       "id": "Groups",
       "label": "Groups",
       "category": "Social and Grid",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -97,21 +97,21 @@
       "id": "Mute List",
       "label": "Mute List",
       "category": "Social and Grid",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
       "id": "Search",
       "label": "Search",
       "category": "Social and Grid",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
       "id": "Settings",
       "label": "Settings",
       "category": "System and Account",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -125,7 +125,7 @@
       "id": "Diagnostics",
       "label": "Diagnostics",
       "category": "System and Account",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": true
     },
     {
@@ -153,21 +153,21 @@
       "id": "GESTURES",
       "label": "Gestures",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": false
     },
     {
       "id": "ASSET_UPLOAD",
       "label": "Asset Upload",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": false
     },
     {
       "id": "CONTROLS",
       "label": "Controls",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": false
     },
     {
@@ -181,7 +181,7 @@
       "id": "SOUND",
       "label": "Sound",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": false
     },
     {
@@ -195,7 +195,7 @@
       "id": "CALENDAR",
       "label": "Calendar",
       "category": "Social and Grid",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": false
     },
     {
@@ -223,7 +223,7 @@
       "id": "DEVELOPER_SETTINGS",
       "label": "Developer Settings",
       "category": "System and Account",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": true
     }
   ]
