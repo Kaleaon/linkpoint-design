@@ -333,21 +333,51 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       `navigation-taxonomy.v1.json: expected 5 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
     );
   }
-  if (
-    !arraysEqual(taxonomy.moreCategories, [
-      "World and Assets",
-      "Social and Grid",
-      "System and Account",
-    ])
-  ) {
+  const expectedMoreCategoryIds = [
+    "World and Assets",
+    "Social and Grid",
+    "System and Account",
+  ];
+  const taxonomyCategoryIds = Array.isArray(taxonomy.moreCategories)
+    ? taxonomy.moreCategories.map((c) => (typeof c === "string" ? c : c?.id))
+    : [];
+  if (!arraysEqual(taxonomyCategoryIds, expectedMoreCategoryIds)) {
     errors.push(
       "navigation-taxonomy.v1.json: moreCategories must match the 3 canonical headings"
     );
+  }
+  if (Array.isArray(taxonomy.moreCategories)) {
+    for (const cat of taxonomy.moreCategories) {
+      if (
+        !cat ||
+        typeof cat !== "object" ||
+        typeof cat.id !== "string" ||
+        typeof cat.defaultExpanded !== "boolean"
+      ) {
+        errors.push(
+          `navigation-taxonomy.v1.json: moreCategories entry must be an object with string "id" and boolean "defaultExpanded" (found ${JSON.stringify(cat)})`
+        );
+      } else if (
+        cat.id === "System and Account" &&
+        cat.defaultExpanded !== false
+      ) {
+        errors.push(
+          'navigation-taxonomy.v1.json: moreCategories "System and Account" must specify defaultExpanded: false'
+        );
+      }
+    }
   }
   if (taxonomy.moreHubDestinations.length !== 28) {
     errors.push(
       `navigation-taxonomy.v1.json: expected 28 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
     );
+  }
+  for (const dest of taxonomy.moreHubDestinations) {
+    if (typeof dest.requiresDeveloperMode !== "boolean") {
+      errors.push(
+        `navigation-taxonomy.v1.json: destination "${dest.id}" must specify boolean "requiresDeveloperMode"`
+      );
+    }
   }
 
   const sharedTaxModule = await import(
@@ -370,7 +400,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     }
   }
 
-  if (!arraysEqual(MORE_CATEGORIES, taxonomy.moreCategories)) {
+  if (!arraysEqual(MORE_CATEGORIES, taxonomyCategoryIds)) {
     errors.push(
       "constants.js MORE_CATEGORIES does not match docs/navigation-taxonomy.v1.json"
     );

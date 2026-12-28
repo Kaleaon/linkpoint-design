@@ -100,4 +100,67 @@ describe("validate-screen-catalog parity validator", () => {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  it("fails when taxonomy omits defaultExpanded, expands System and Account by default, or omits requiresDeveloperMode", async () => {
+    const tmpRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-taxonomy-contract-")
+    );
+    try {
+      const filesToCopy = [
+        "docs/screen-catalog.json",
+        "docs/screen-catalog.schema.json",
+        "docs/navigation-taxonomy.v1.json",
+        "docs/shared/navigationTaxonomy.js",
+        "docs/shared/layouts.js",
+        "docs/shared/palettes.js",
+        "docs/shared/themeRegistry.js",
+        "docs/index.html",
+        "docs/screen-inventory.md",
+        "docs/mockup-to-react.yaml",
+        "docs/react/src/components/ScreenBody.jsx",
+        "docs/react/src/components/PivotHeader.jsx",
+        "docs/react/src/components/WorldHudDrawer.jsx",
+        "docs/react/src/components/CreativeStudioSheet.jsx",
+        "docs/react/src/components/CommerceConfirmationModal.jsx",
+        "docs/react/src/components/ContentReaderSheet.jsx",
+        "docs/react/src/screens/MoreHub.jsx",
+        "docs/react/src/theme/constants.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/react/src/theme/palettes.js",
+        "docs/react/src/data/content.js",
+      ];
+      for (const rel of filesToCopy) {
+        copyFileIntoTmp(tmpRoot, rel);
+      }
+
+      const taxPath = path.join(tmpRoot, "docs/navigation-taxonomy.v1.json");
+      const tax = JSON.parse(fs.readFileSync(taxPath, "utf8"));
+      tax.moreCategories[2].defaultExpanded = true;
+      delete tax.moreHubDestinations[0].requiresDeveloperMode;
+      fs.writeFileSync(taxPath, JSON.stringify(tax, null, 2), "utf8");
+
+      const result = await validateScreenCatalog({ rootDir: tmpRoot });
+      assert.equal(result.ok, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('"System and Account" must specify defaultExpanded: false')
+        ),
+        "Expected System and Account defaultExpanded error"
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('must specify boolean "requiresDeveloperMode"')
+        ),
+        "Expected missing requiresDeveloperMode error"
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('docs/shared/navigationTaxonomy.js "moreCategories" drifts')
+        ),
+        "Expected JS/JSON parity drift error"
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });
