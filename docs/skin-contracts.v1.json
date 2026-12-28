@@ -9,7 +9,7 @@
     "references": {
       "layoutSchema": "docs/layout-schema.v3.json",
       "webLookHelpers": "docs/shared/look.js",
-      "androidShaders": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaders.kt",
+      "androidShaders": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
       "androidLookResolver": "app/src/main/kotlin/app/linkpoint/viewer/theme/LookResolver.kt",
       "androidSkinControls": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/SkinNativeControls.kt"
     }
@@ -18,7 +18,7 @@
     "REFRACTIVE_GLASS_AGSL": {
       "id": "REFRACTIVE_GLASS_AGSL",
       "sourceSymbol": "LiquidGlassShaderSources.REFRACTIVE_GLASS_AGSL",
-      "sourceFile": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaders.kt",
+      "sourceFile": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
       "minApiLevel": 33,
       "fallbackMinApiLevel": 26,
       "fallbackStrategy": "Multi-stop translucent vertical gradient fill + top specular cap brush + 1dp hairline border stroke",
@@ -99,11 +99,11 @@
     "FRUTIGER_AERO_GLOSS_AGSL": {
       "id": "FRUTIGER_AERO_GLOSS_AGSL",
       "sourceSymbol": "LiquidGlassShaderSources.FRUTIGER_AERO_GLOSS_AGSL",
-      "sourceFile": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaders.kt",
+      "sourceFile": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
       "minApiLevel": 33,
       "fallbackMinApiLevel": 26,
       "fallbackStrategy": "Solid base round-rect fill + 4-stop vertical wet-glass horizon gradient overlay",
-      "defaultCornerRadiusDp": 14,
+      "defaultCornerRadiusDp": 12,
       "uniforms": [
         {
           "name": "uResolution",
@@ -132,7 +132,7 @@
         {
           "name": "uHighlight",
           "glslType": "float4",
-          "colorRole": "onSurface",
+          "colorRole": "specularHighlight",
           "alphaMin": 0.0,
           "alphaMax": 1.0,
           "description": "Curved upper wet-glass specular horizon highlight RGBA."
@@ -141,8 +141,12 @@
       "derivedBounds": {
         "horizonBaseY": 0.46,
         "horizonCurveAmplitude": 0.05,
-        "upperGlossPeak": 0.34,
-        "bottomAuroraPeak": 0.22
+        "upperGlossPeak": 0.22,
+        "upperGlossPeakDark": 0.14,
+        "upperGlossPeakLight": 0.22,
+        "bottomAuroraPeak": 0.16,
+        "bottomAuroraPeakDark": 0.12,
+        "bottomAuroraPeakLight": 0.16
       }
     }
   },
