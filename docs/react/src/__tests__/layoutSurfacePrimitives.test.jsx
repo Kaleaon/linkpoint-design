@@ -309,14 +309,14 @@ describe("Shared layout surface primitives contract", () => {
     });
   });
 
-  describe("Static source audit for all 23 live screens (22 SL screens + MoreHub) and ScreenBody", () => {
+  describe("Static source audit for all 36 live screens (23 core + 13 extended cross-platform) and ScreenBody", () => {
     const liveScreens = fs
       .readdirSync(SCREENS_DIR)
       .filter((f) => f.endsWith(".jsx") && !f.endsWith(".test.jsx"))
       .sort();
 
-    it("covers all 23 live screens with ScreenContainer, SurfacePanel, and ActionButton and zero local actBtn helpers", () => {
-      expect(liveScreens.length).toBe(23);
+    it("covers all 36 live screens with ScreenContainer, SurfacePanel, and ActionButton and zero local actBtn helpers", () => {
+      expect(liveScreens.length).toBe(36);
       for (const file of liveScreens) {
         const src = fs.readFileSync(path.join(SCREENS_DIR, file), "utf8");
         expect(src, `${file} should use ScreenContainer`).toContain(

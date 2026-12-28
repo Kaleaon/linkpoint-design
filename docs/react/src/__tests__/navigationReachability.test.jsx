@@ -318,10 +318,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const docsDir = path.resolve(here, "../../..");
     const taxonomyJson = JSON.parse(
-      fs.readFileSync(
-        path.join(docsDir, "navigation-taxonomy.v1.json"),
-        "utf8"
-      )
+      fs.readFileSync(path.join(docsDir, "navigation-taxonomy.v1.json"), "utf8")
     );
     const catalogJson = JSON.parse(
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
@@ -339,20 +336,20 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     // All 28 combined More hub destinations with platform visibility flags
     expect(taxonomyJson.moreHubDestinations).toHaveLength(28);
-    const shared = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        d.platforms.includes("android") && d.platforms.includes("design")
+    const sharedWithDesign = taxonomyJson.moreHubDestinations.filter(
+      (d) => d.platforms.includes("android") && d.platforms.includes("design")
     );
-    const androidOnly = taxonomyJson.moreHubDestinations.filter(
+    const crossPlatformMobile = taxonomyJson.moreHubDestinations.filter(
       (d) =>
-        d.platforms.includes("android") && !d.platforms.includes("design")
+        d.platforms.includes("android") &&
+        d.platforms.includes("apple") &&
+        d.platforms.includes("design")
     );
     const designOnly = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        !d.platforms.includes("android") && d.platforms.includes("design")
+      (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
-    expect(shared).toHaveLength(16);
-    expect(androidOnly).toHaveLength(11);
+    expect(sharedWithDesign).toHaveLength(27);
+    expect(crossPlatformMobile).toHaveLength(11);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly
@@ -364,11 +361,14 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       taxonomyJson.moreHubDestinations
     );
 
-    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) match screen-catalog.json
+    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) + 13 extended cross-platform routes + 1 Android-only screen
     expect(CANONICAL_ROUTES).toHaveLength(23);
     expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
     expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
-    expect(catalogJson.androidUnmodeledScreens).toHaveLength(14);
+    expect(catalogJson.extendedScreens).toHaveLength(13);
+    expect(catalogJson.androidUnmodeledScreens.map((s) => s.id)).toEqual([
+      "PlanetScreen",
+    ]);
     expect(catalogJson.overlayArchetypes).toHaveLength(4);
     expect(catalogJson.androidOverlays).toHaveLength(22);
   });

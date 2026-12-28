@@ -4,16 +4,20 @@
  *
  * Validates:
  *   1. docs/screen-catalog.json against docs/screen-catalog.schema.json
- *   2. Parity between docs/screen-catalog.json, docs/index.html (SCREENS),
+ *   2. Schema-driven tiered parity between docs/screen-catalog.json (screens + extendedScreens),
+ *      docs/index.html (SCREENS, scoped strictly to inIndexHtml: true entries),
  *      docs/react/src/theme/constants.js (SCREEN_REGISTRY, CANONICAL_ROUTES, CSUB),
  *      docs/react/src/components/ScreenBody.jsx (rendered routes),
- *      docs/screen-inventory.md, and docs/mockup-to-react.yaml
+ *      docs/screen-inventory.md, docs/mockup-to-react.yaml, and React screen files on disk
  *   3. Parity between docs/navigation-taxonomy.v1.json, docs/shared/navigationTaxonomy.js,
- *      constants.js, content.js, PivotHeader.jsx, and MoreHub.jsx
- *   4. Presence of all 4 interactive overlay archetype reference views under docs/react/src/components/
+ *      constants.js, content.js, PivotHeader.jsx, MoreHub.jsx, and extendedScreens platforms
+ *   4. Presence of all overlay archetype reference views under docs/react/src/components/
+ *   5. Optional cross-repository verification against Android/Apple route manifests or local repos
  *
  * Usage:
  *   node scripts/validate-screen-catalog.mjs
+ *   node scripts/validate-screen-catalog.mjs --android-manifest <file> --apple-manifest <file>
+ *   node scripts/validate-screen-catalog.mjs --android-repo <dir> --apple-repo <dir>
  */
 
 import fs from "node:fs";
@@ -32,12 +36,16 @@ function arraysEqual(a, b) {
   return a.every((v, i) => v === b[i]);
 }
 
+function sortedCopy(arr) {
+  return [...arr].sort();
+}
+
 function extractIndexHtmlScreens(indexHtml) {
   const match = indexHtml.match(/const\s+SCREENS\s*=\s*(\[[^\]]*\])\s*;/);
   if (!match) return null;
   try {
     return JSON.parse(match[1]);
-  } catch (_) {
+  } catch {
     return null;
   }
 }
@@ -78,7 +86,7 @@ function extractMockupToReactScreens(yamlText) {
         break;
       }
       const m = line.match(
-        /^\s{4}(?:"([^"]+)"|'([^']+)'|([^:]+)):\s*(docs\/react\/src\/screens\/[A-Za-z0-9_]+\.jsx)\s*$/
+        /^\s{4}(?:"([^"]+)"|'([^']+)'|([^:#]+)):\s*(docs\/react\/src\/screens\/[A-Za-z0-9_]+\.jsx)\s*$/
       );
       if (m) {
         const key = (m[1] || m[2] || m[3]).trim();
@@ -89,7 +97,136 @@ function extractMockupToReactScreens(yamlText) {
   return screens;
 }
 
-export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
+function normalizeManifestEntries(manifest, defaultPlatform) {
+  if (!manifest) return null;
+  const parsed =
+    typeof manifest === "string"
+      ? JSON.parse(fs.readFileSync(manifest, "utf8"))
+      : manifest;
+  const platform = parsed.platform || defaultPlatform;
+  const rawScreens = Array.isArray(parsed.screens) ? parsed.screens : [];
+  const screens = rawScreens.map((entry) => {
+    if (typeof entry === "string") {
+      return { id: entry, ships: true, source: null };
+    }
+    return {
+      id: entry.id,
+      ships: entry.ships !== false,
+      source: entry.source || null,
+    };
+  });
+  return { platform, screens };
+}
+
+/**
+ * Builds a lightweight route manifest from a local Linkpoint-Android checkout
+ * by verifying declared androidSource files under app/src/main/kotlin/app/linkpoint/viewer/ui/.
+ */
+export function extractAndroidRouteManifest(repoDir, catalog) {
+  const uiDir = path.join(
+    repoDir,
+    "app/src/main/kotlin/app/linkpoint/viewer/ui"
+  );
+  const screens = [];
+  const allEntries = [
+    ...(catalog.extendedScreens || []),
+    ...(catalog.androidUnmodeledScreens || []),
+  ];
+  for (const entry of allEntries) {
+    if (!entry.androidSource) continue;
+    const exists = fs.existsSync(path.join(uiDir, entry.androidSource));
+    screens.push({
+      id: entry.id,
+      source: entry.androidSource,
+      ships: exists,
+    });
+  }
+  return { platform: "android", screens };
+}
+
+/**
+ * Builds a lightweight route manifest from a local Linkpoint-Apple checkout
+ * by verifying declared appleSource files under Linkpoint/.
+ */
+export function extractAppleRouteManifest(repoDir, catalog) {
+  const appleDir = path.join(repoDir, "Linkpoint");
+  const screens = [];
+  const allEntries = [
+    ...(catalog.extendedScreens || []),
+    ...(catalog.androidUnmodeledScreens || []),
+  ];
+  for (const entry of allEntries) {
+    const source = entry.appleSource;
+    const exists = Boolean(
+      source && fs.existsSync(path.join(appleDir, source))
+    );
+    screens.push({
+      id: entry.id,
+      source: source || null,
+      ships: exists,
+    });
+  }
+  return { platform: "apple", screens };
+}
+
+/**
+ * Validates cross-repository manifest entries against docs/screen-catalog.json.
+ * Flags:
+ *  - Shipping client screens missing from the catalog
+ *  - Catalog entries missing a platform tag when the client manifest reports ships: true
+ *  - Catalog entries claiming a platform tag when the client manifest reports ships: false
+ */
+export function validateCrossRepoParity(catalog, manifests = []) {
+  const errors = [];
+  const catalogById = new Map();
+  for (const s of catalog.screens || []) catalogById.set(s.id, s);
+  for (const s of catalog.extendedScreens || []) catalogById.set(s.id, s);
+  for (const s of catalog.androidUnmodeledScreens || []) {
+    catalogById.set(s.id, s);
+  }
+
+  for (const rawManifest of manifests) {
+    if (!rawManifest) continue;
+    const { platform, screens } = rawManifest;
+    for (const item of screens) {
+      const entry = catalogById.get(item.id);
+      if (!entry) {
+        if (item.ships) {
+          errors.push(
+            `Cross-repo (${platform}): shipping screen "${item.id}"${
+              item.source ? ` (${item.source})` : ""
+            } is missing from docs/screen-catalog.json`
+          );
+        }
+        continue;
+      }
+      const hasPlatform =
+        Array.isArray(entry.platforms) && entry.platforms.includes(platform);
+      if (item.ships && !hasPlatform) {
+        errors.push(
+          `Cross-repo (${platform}): screen "${
+            item.id
+          }" ships on ${platform} but docs/screen-catalog.json platforms=${JSON.stringify(
+            entry.platforms
+          )} omits "${platform}"`
+        );
+      } else if (!item.ships && hasPlatform) {
+        errors.push(
+          `Cross-repo (${platform}): docs/screen-catalog.json tags "${item.id}" with "${platform}" but ${platform} manifest reports it does not ship`
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+export async function validateScreenCatalog({
+  rootDir = DEFAULT_ROOT,
+  androidManifest = null,
+  appleManifest = null,
+  androidRepoDir = null,
+  appleRepoDir = null,
+} = {}) {
   const errors = [];
 
   const catalogPath = path.join(rootDir, "docs/screen-catalog.json");
@@ -102,10 +239,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     rootDir,
     "docs/react/src/components/ScreenBody.jsx"
   );
-  const constantsPath = path.join(
-    rootDir,
-    "docs/react/src/theme/constants.js"
-  );
+  const constantsPath = path.join(rootDir, "docs/react/src/theme/constants.js");
   const contentPath = path.join(rootDir, "docs/react/src/data/content.js");
   const pivotHeaderPath = path.join(
     rootDir,
@@ -146,36 +280,37 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     errors.push(`docs/screen-catalog.json schema error: ${err}`);
   }
 
-  // Verify exact counts and uniqueness
-  const catalogScreenIds = catalog.screens.map((s) => s.id);
-  const catalogScreenSet = new Set(catalogScreenIds);
-  if (catalogScreenSet.size !== catalogScreenIds.length) {
-    errors.push("docs/screen-catalog.json: duplicate screen IDs in screens[]");
-  }
-  if (catalog.screens.length !== 23) {
-    errors.push(
-      `docs/screen-catalog.json: expected 23 canonical screens (including More), found ${catalog.screens.length}`
-    );
-  }
-  if (catalog.androidUnmodeledScreens.length !== 14) {
-    errors.push(
-      `docs/screen-catalog.json: expected 14 androidUnmodeledScreens, found ${catalog.androidUnmodeledScreens.length}`
-    );
-  }
-  if (catalog.overlayArchetypes.length !== 4) {
-    errors.push(
-      `docs/screen-catalog.json: expected 4 overlayArchetypes, found ${catalog.overlayArchetypes.length}`
-    );
-  }
-  if (catalog.androidOverlays.length !== 22) {
-    errors.push(
-      `docs/screen-catalog.json: expected 22 androidOverlays, found ${catalog.androidOverlays.length}`
-    );
+  const coreScreens = Array.isArray(catalog.screens) ? catalog.screens : [];
+  const extendedScreens = Array.isArray(catalog.extendedScreens)
+    ? catalog.extendedScreens
+    : [];
+  const unmodeledScreens = Array.isArray(catalog.androidUnmodeledScreens)
+    ? catalog.androidUnmodeledScreens
+    : [];
+  const allReactScreens = [...coreScreens, ...extendedScreens];
+
+  // Verify global uniqueness of screen IDs across all tiers
+  const seenIds = new Set();
+  for (const entry of [...allReactScreens, ...unmodeledScreens]) {
+    if (seenIds.has(entry.id)) {
+      errors.push(
+        `docs/screen-catalog.json: duplicate screen ID "${entry.id}" across catalog tiers`
+      );
+    }
+    seenIds.add(entry.id);
   }
 
-  // Verify all 4 overlay archetype reference components exist
-  const archetypeIds = new Set(catalog.overlayArchetypes.map((a) => a.id));
-  for (const archetype of catalog.overlayArchetypes) {
+  const coreScreenIds = coreScreens.map((s) => s.id);
+  const reactScreenById = new Map(allReactScreens.map((s) => [s.id, s]));
+  const indexHtmlCatalogIds = new Set(
+    allReactScreens.filter((s) => s.inIndexHtml).map((s) => s.id)
+  );
+
+  // Verify overlay archetypes and overlays
+  const archetypeIds = new Set(
+    (catalog.overlayArchetypes || []).map((a) => a.id)
+  );
+  for (const archetype of catalog.overlayArchetypes || []) {
     const absRef = path.join(rootDir, archetype.referenceComponent);
     if (!fs.existsSync(absRef)) {
       errors.push(
@@ -183,7 +318,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       );
     }
   }
-  for (const overlay of catalog.androidOverlays) {
+  for (const overlay of catalog.androidOverlays || []) {
     if (!archetypeIds.has(overlay.archetype)) {
       errors.push(
         `docs/screen-catalog.json: overlay "${overlay.id}" references unknown archetype "${overlay.archetype}"`
@@ -191,28 +326,36 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     }
   }
 
-  // 2. Check parity with docs/index.html SCREENS
+  // 2. Check parity with docs/index.html SCREENS based on each entry's inIndexHtml flag
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
   const indexScreens = extractIndexHtmlScreens(indexHtml);
   if (!indexScreens) {
     errors.push("docs/index.html: unable to parse const SCREENS array");
   } else {
     const indexScreenSet = new Set(indexScreens);
-    for (const id of catalogScreenIds) {
-      if (!indexScreenSet.has(id)) {
-        errors.push(`docs/index.html SCREENS is missing canonical route "${id}"`);
+    for (const s of allReactScreens) {
+      if (s.inIndexHtml && !indexScreenSet.has(s.id)) {
+        errors.push(
+          `docs/index.html SCREENS is missing inIndexHtml route "${s.id}"`
+        );
+      }
+      if (!s.inIndexHtml && indexScreenSet.has(s.id)) {
+        errors.push(
+          `docs/index.html SCREENS must not include React-only extended route "${s.id}" (inIndexHtml: false)`
+        );
       }
     }
     for (const id of indexScreens) {
-      if (!catalogScreenSet.has(id)) {
+      if (!indexHtmlCatalogIds.has(id)) {
         errors.push(
-          `docs/index.html SCREENS contains undocumented route "${id}"`
+          `docs/index.html SCREENS contains undocumented or non-indexHtml route "${id}"`
         );
       }
     }
   }
 
-  // 3. Check parity with ScreenBody.jsx
+  // 3. Check schema-driven parity with ScreenBody.jsx, React screen files,
+  //    docs/screen-inventory.md, and docs/mockup-to-react.yaml
   const screenBodySrc = fs.readFileSync(screenBodyPath, "utf8");
   const screenBodyRoutes = extractScreenBodyRoutes(screenBodySrc);
   const screenBodySet = new Set(screenBodyRoutes);
@@ -223,12 +366,17 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
   );
 
   for (const route of screenBodyRoutes) {
-    if (!catalogScreenSet.has(route)) {
+    const catalogEntry = reactScreenById.get(route);
+    if (!catalogEntry) {
       errors.push(
         `ScreenBody.jsx renders route "${route}" which is missing from docs/screen-catalog.json`
       );
     }
-    if (indexScreens && !indexScreens.includes(route)) {
+    if (
+      indexScreens &&
+      (!catalogEntry || catalogEntry.inIndexHtml) &&
+      !indexScreens.includes(route)
+    ) {
       errors.push(
         `ScreenBody.jsx renders route "${route}" which is missing from docs/index.html SCREENS`
       );
@@ -245,16 +393,20 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     }
   }
 
-  for (const s of catalog.screens) {
+  for (const s of allReactScreens) {
+    const absComponent = path.join(rootDir, s.reactComponent);
+    if (!fs.existsSync(absComponent)) {
+      errors.push(
+        `docs/screen-catalog.json references missing React component for "${s.id}": ${s.reactComponent}`
+      );
+    }
     if (!screenBodySet.has(s.id)) {
       errors.push(
-        `docs/screen-catalog.json lists canonical route "${s.id}" not rendered in ScreenBody.jsx`
+        `docs/screen-catalog.json lists route "${s.id}" not rendered in ScreenBody.jsx`
       );
     }
     if (!inventoryScreens.has(s.id)) {
-      errors.push(
-        `docs/screen-inventory.md table is missing canonical route "${s.id}"`
-      );
+      errors.push(`docs/screen-inventory.md table is missing route "${s.id}"`);
     }
     if (yamlScreens.get(s.id) !== s.reactComponent) {
       errors.push(
@@ -277,14 +429,19 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     CSUB,
   } = constantsModule;
 
-  if (!Array.isArray(CANONICAL_ROUTES) || CANONICAL_ROUTES.length !== 23) {
+  if (
+    !Array.isArray(CANONICAL_ROUTES) ||
+    CANONICAL_ROUTES.length !== coreScreenIds.length
+  ) {
     errors.push(
-      `constants.js: CANONICAL_ROUTES must list all 23 canonical routes (found ${
+      `constants.js: CANONICAL_ROUTES length (${
         CANONICAL_ROUTES ? CANONICAL_ROUTES.length : "none"
+      }) must match docs/screen-catalog.json screens[] length (${
+        coreScreenIds.length
       })`
     );
   } else {
-    for (const id of catalogScreenIds) {
+    for (const id of coreScreenIds) {
       if (!CANONICAL_ROUTES.includes(id)) {
         errors.push(`constants.js CANONICAL_ROUTES is missing "${id}"`);
       }
@@ -292,7 +449,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
   }
 
   const registryIds = new Set(SCREEN_REGISTRY.map((s) => s.id));
-  for (const s of catalog.screens) {
+  for (const s of coreScreens) {
     if (s.id === MORE_HUB_ID) continue;
     if (!registryIds.has(s.id)) {
       errors.push(`constants.js SCREEN_REGISTRY is missing "${s.id}"`);
@@ -309,30 +466,17 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
   }
 
   // 5. Validate docs/navigation-taxonomy.v1.json and parity with shared/navigationTaxonomy.js,
-  //    constants.js, content.js, PivotHeader.jsx, and MoreHub.jsx
+  //    constants.js, content.js, PivotHeader.jsx, MoreHub.jsx, and extendedScreens
   let taxonomy;
   try {
     taxonomy = JSON.parse(fs.readFileSync(taxonomyPath, "utf8"));
   } catch (err) {
-    errors.push(`Failed to read docs/navigation-taxonomy.v1.json: ${err.message}`);
+    errors.push(
+      `Failed to read docs/navigation-taxonomy.v1.json: ${err.message}`
+    );
     return { ok: false, errors };
   }
 
-  if (taxonomy.wideRailIds.length !== 12) {
-    errors.push(
-      `navigation-taxonomy.v1.json: expected 12 wideRailIds, found ${taxonomy.wideRailIds.length}`
-    );
-  }
-  if (taxonomy.compactTabIds.length !== 6) {
-    errors.push(
-      `navigation-taxonomy.v1.json: expected 6 compactTabIds, found ${taxonomy.compactTabIds.length}`
-    );
-  }
-  if (taxonomy.compactPivotSections.length !== 5) {
-    errors.push(
-      `navigation-taxonomy.v1.json: expected 5 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
-    );
-  }
   if (
     !arraysEqual(taxonomy.moreCategories, [
       "World and Assets",
@@ -344,10 +488,30 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       "navigation-taxonomy.v1.json: moreCategories must match the 3 canonical headings"
     );
   }
-  if (taxonomy.moreHubDestinations.length !== 28) {
-    errors.push(
-      `navigation-taxonomy.v1.json: expected 28 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
-    );
+
+  const taxonomyDestById = new Map(
+    (taxonomy.moreHubDestinations || []).map((d) => [d.id, d])
+  );
+  for (const ext of extendedScreens) {
+    if (ext.sourceKind !== "more-route") continue;
+    const taxDest = taxonomyDestById.get(ext.id);
+    if (!taxDest) {
+      errors.push(
+        `docs/navigation-taxonomy.v1.json is missing more-route "${ext.id}" from extendedScreens`
+      );
+    } else if (
+      !arraysEqual(sortedCopy(taxDest.platforms), sortedCopy(ext.platforms))
+    ) {
+      errors.push(
+        `docs/navigation-taxonomy.v1.json platforms for "${
+          ext.id
+        }" (${JSON.stringify(
+          taxDest.platforms
+        )}) drift from docs/screen-catalog.json (${JSON.stringify(
+          ext.platforms
+        )})`
+      );
+    }
   }
 
   const sharedTaxModule = await import(
@@ -404,15 +568,60 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     );
   }
 
-  return { ok: errors.length === 0, errors };
+  // 6. Optional cross-repository manifest / local repo verification
+  const manifests = [];
+  if (androidManifest) {
+    manifests.push(normalizeManifestEntries(androidManifest, "android"));
+  }
+  if (appleManifest) {
+    manifests.push(normalizeManifestEntries(appleManifest, "apple"));
+  }
+  if (androidRepoDir) {
+    manifests.push(extractAndroidRouteManifest(androidRepoDir, catalog));
+  }
+  if (appleRepoDir) {
+    manifests.push(extractAppleRouteManifest(appleRepoDir, catalog));
+  }
+  if (manifests.length > 0) {
+    errors.push(...validateCrossRepoParity(catalog, manifests));
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    counts: {
+      coreScreens: coreScreens.length,
+      extendedScreens: extendedScreens.length,
+      androidUnmodeledScreens: unmodeledScreens.length,
+      overlayArchetypes: (catalog.overlayArchetypes || []).length,
+      androidOverlays: (catalog.androidOverlays || []).length,
+    },
+  };
+}
+
+function parseCliArgs(argv) {
+  const opts = {};
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--android-manifest" && argv[i + 1]) {
+      opts.androidManifest = argv[++i];
+    } else if (arg === "--apple-manifest" && argv[i + 1]) {
+      opts.appleManifest = argv[++i];
+    } else if (arg === "--android-repo" && argv[i + 1]) {
+      opts.androidRepoDir = argv[++i];
+    } else if (arg === "--apple-repo" && argv[i + 1]) {
+      opts.appleRepoDir = argv[++i];
+    }
+  }
+  return opts;
 }
 
 const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(__filename);
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 
 if (isMain) {
-  const result = await validateScreenCatalog();
+  const cliOpts = parseCliArgs(process.argv.slice(2));
+  const result = await validateScreenCatalog(cliOpts);
   if (!result.ok) {
     console.error("[screen-catalog-parity] FAILED:");
     for (const err of result.errors) {
@@ -420,7 +629,8 @@ if (isMain) {
     }
     process.exit(1);
   }
+  const c = result.counts;
   console.log(
-    "[screen-catalog-parity] PASS: 23 canonical routes (including MoreHub), 14 Android full screens, 4 overlay archetypes, 22 Android overlays, and navigation-taxonomy.v1.json are in full parity."
+    `[screen-catalog-parity] PASS: ${c.coreScreens} core routes (inIndexHtml), ${c.extendedScreens} cross-platform React-only routes, ${c.androidUnmodeledScreens} Android-only unmodeled screen(s), ${c.overlayArchetypes} overlay archetypes, ${c.androidOverlays} Android overlays, and navigation-taxonomy.v1.json are in full parity.`
   );
 }

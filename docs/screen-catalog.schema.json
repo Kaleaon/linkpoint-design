@@ -2,13 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kaleaon.github.io/linkpoint-design/screen-catalog.schema.json",
   "title": "Linkpoint Canonical Screen and Overlay Archetype Catalog",
-  "description": "Schema for docs/screen-catalog.json declaring all canonical screens (23 existing routes including MoreHub), 14 unmodeled Android full screens, 4 reusable overlay archetypes, and 22 mapped Android overlays.",
+  "description": "Schema for docs/screen-catalog.json declaring tiered canonical screens (core mockup+React routes, extended cross-platform React-only routes, and remaining Android-only unmodeled screens), 4 reusable overlay archetypes, and mapped Android overlays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "schemaVersion",
     "screens",
+    "extendedScreens",
     "androidUnmodeledScreens",
     "overlayArchetypes",
     "androidOverlays"
@@ -142,6 +143,132 @@
             "$ref": "#/$defs/subView"
           }
         },
+        "androidSource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appleSource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "presentationModel": {
+          "$ref": "#/$defs/presentationModel"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "presentationModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mobile", "tablet", "desktop", "canonicalLayout"],
+      "properties": {
+        "mobile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tablet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "desktop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonicalLayout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "divergenceNotes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "extendedScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "sourceKind",
+        "androidSource",
+        "appleSource",
+        "tier",
+        "category",
+        "platforms",
+        "status",
+        "reactComponent",
+        "inIndexHtml",
+        "presentationModel",
+        "subViews",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": ["more-route", "standalone-screen"]
+        },
+        "androidRoute": {
+          "type": "string",
+          "minLength": 1
+        },
+        "androidSource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appleSource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tier": {
+          "$ref": "#/$defs/navigationTier"
+        },
+        "category": {
+          "$ref": "#/$defs/moreCategory"
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/platform"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["cross-platform", "react-prototyped"]
+        },
+        "reactComponent": {
+          "type": "string",
+          "pattern": "^docs/react/src/screens/[A-Za-z0-9_]+\\.jsx$"
+        },
+        "inIndexHtml": {
+          "type": "boolean",
+          "const": false
+        },
+        "presentationModel": {
+          "$ref": "#/$defs/presentationModel"
+        },
+        "subViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subView"
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
         "notes": {
           "type": "string"
         }
@@ -209,6 +336,12 @@
         "summary": {
           "type": "string",
           "minLength": 1
+        },
+        "appleSource": {
+          "type": ["string", "null"]
+        },
+        "notes": {
+          "type": "string"
         }
       }
     },
@@ -372,14 +505,21 @@
     },
     "screens": {
       "type": "array",
-      "minItems": 23,
+      "minItems": 1,
       "items": {
         "$ref": "#/$defs/canonicalScreen"
       }
     },
+    "extendedScreens": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/extendedScreen"
+      }
+    },
     "androidUnmodeledScreens": {
       "type": "array",
-      "minItems": 14,
+      "minItems": 0,
       "items": {
         "$ref": "#/$defs/androidUnmodeledScreen"
       }

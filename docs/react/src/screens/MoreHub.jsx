@@ -1,6 +1,10 @@
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { MORE_CATEGORIES, SCREEN_REGISTRY } from "../theme/constants.js";
+import {
+  EXTENDED_SCREEN_REGISTRY,
+  MORE_CATEGORIES,
+  SCREEN_REGISTRY,
+} from "../theme/constants.js";
 import { DESIGN_MORE_HUB_IDS } from "../../../shared/navigationTaxonomy.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
@@ -21,9 +25,15 @@ export default function MoreHub() {
   const isSharp = V.rs === "0px";
   const gap = LK?.gap || "12px";
 
-  const hubScreens = SCREEN_REGISTRY.filter(
-    (s) => s.inMoreHub && DESIGN_MORE_HUB_SET.has(s.id)
-  );
+  const hubScreens = [
+    ...SCREEN_REGISTRY.filter(
+      (s) => s.inMoreHub && DESIGN_MORE_HUB_SET.has(s.id)
+    ),
+    ...EXTENDED_SCREEN_REGISTRY.filter(
+      (s) =>
+        s.sourceKind === "standalone-screen" || DESIGN_MORE_HUB_SET.has(s.id)
+    ),
+  ];
 
   const handleOpen = (entry) => {
     if (entry.id === "Search") {

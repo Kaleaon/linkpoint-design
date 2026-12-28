@@ -146,6 +146,20 @@ file_map:
     "Offline Grid": docs/react/src/screens/OfflineGrid.jsx
     "Grid Console": docs/react/src/screens/GridConsole.jsx
     More: docs/react/src/screens/MoreHub.jsx
+    # Extended cross-platform React-only tier (inIndexHtml: false)
+    ContactsScreen: docs/react/src/screens/ContactsScreen.jsx
+    ASSET_BLACKLIST: docs/react/src/screens/AssetBlacklist.jsx
+    DESTINATIONS: docs/react/src/screens/Destinations.jsx
+    RoutinesAndRulesScreen: docs/react/src/screens/RoutinesAndRules.jsx
+    GESTURES: docs/react/src/screens/Gestures.jsx
+    ASSET_UPLOAD: docs/react/src/screens/AssetUpload.jsx
+    CONTROLS: docs/react/src/screens/Controls.jsx
+    SOUND: docs/react/src/screens/Sound.jsx
+    CALENDAR: docs/react/src/screens/Calendar.jsx
+    MCP_AGENT: docs/react/src/screens/McpAgent.jsx
+    HELP_GRID_STATUS: docs/react/src/screens/HelpGridStatus.jsx
+    REPORT_ABUSE: docs/react/src/screens/ReportAbuse.jsx
+    DEVELOPER_SETTINGS: docs/react/src/screens/DeveloperSettings.jsx
   shell_chrome:
     sweep_console_frame: docs/react/src/components/ConsoleFrame.jsx
     desktop_floaters: docs/react/src/components/FloatersDesktop.jsx
