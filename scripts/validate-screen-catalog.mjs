@@ -102,10 +102,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     rootDir,
     "docs/react/src/components/ScreenBody.jsx"
   );
-  const constantsPath = path.join(
-    rootDir,
-    "docs/react/src/theme/constants.js"
-  );
+  const constantsPath = path.join(rootDir, "docs/react/src/theme/constants.js");
   const contentPath = path.join(rootDir, "docs/react/src/data/content.js");
   const pivotHeaderPath = path.join(
     rootDir,
@@ -200,7 +197,9 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     const indexScreenSet = new Set(indexScreens);
     for (const id of catalogScreenIds) {
       if (!indexScreenSet.has(id)) {
-        errors.push(`docs/index.html SCREENS is missing canonical route "${id}"`);
+        errors.push(
+          `docs/index.html SCREENS is missing canonical route "${id}"`
+        );
       }
     }
     for (const id of indexScreens) {
@@ -314,13 +313,31 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
   try {
     taxonomy = JSON.parse(fs.readFileSync(taxonomyPath, "utf8"));
   } catch (err) {
-    errors.push(`Failed to read docs/navigation-taxonomy.v1.json: ${err.message}`);
+    errors.push(
+      `Failed to read docs/navigation-taxonomy.v1.json: ${err.message}`
+    );
     return { ok: false, errors };
   }
 
-  if (taxonomy.wideRailIds.length !== 12) {
+  if (taxonomy.wideRailIds.length !== 6) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 12 wideRailIds, found ${taxonomy.wideRailIds.length}`
+      `navigation-taxonomy.v1.json: expected 6 wideRailIds, found ${taxonomy.wideRailIds.length}`
+    );
+  }
+  if (!arraysEqual(taxonomy.wideRailIds, taxonomy.compactTabIds)) {
+    errors.push(
+      "navigation-taxonomy.v1.json: wideRailIds must match compactTabIds"
+    );
+  }
+  const wideRailIdSet = new Set(taxonomy.wideRailIds);
+  const overlappingMoreIds = taxonomy.moreHubDestinations
+    .filter((d) => wideRailIdSet.has(d.id))
+    .map((d) => d.id);
+  if (overlappingMoreIds.length > 0) {
+    errors.push(
+      `navigation-taxonomy.v1.json: wideRailIds must not overlap with moreHubDestinations (${overlappingMoreIds.join(
+        ", "
+      )})`
     );
   }
   if (taxonomy.compactTabIds.length !== 6) {
@@ -408,8 +425,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
 }
 
 const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(__filename);
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 
 if (isMain) {
   const result = await validateScreenCatalog();

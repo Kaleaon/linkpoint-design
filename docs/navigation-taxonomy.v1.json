@@ -1,21 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "linkpoint-navigation-taxonomy-v1",
-  "description": "Shared navigation taxonomy contract governing primary wide-rail items (12), compact bottom tabs (6), compact Metro pivot sections (5), canonical More hub categories (3), and all 28 combined More hub destinations with explicit platform visibility flags.",
-  "wideRailIds": [
-    "Chat",
-    "Friends",
-    "Radar",
-    "Map",
-    "3D View",
-    "Inventory",
-    "Outfits",
-    "Objects",
-    "Parcel",
-    "Transactions",
-    "Mute List",
-    "More"
-  ],
+  "description": "Shared navigation taxonomy contract governing primary wide-rail items (6), compact bottom tabs (6), compact Metro pivot sections (5), canonical More hub categories (3), and all 28 combined More hub destinations with explicit platform visibility flags and zero overlap with wideRailIds.",
+  "wideRailIds": ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
   "compactTabIds": ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
   "compactPivotSections": [
     { "id": "3d", "screen": "3D View" },
