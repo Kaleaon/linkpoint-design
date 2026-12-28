@@ -363,10 +363,13 @@ describe("Android schema v6 token exporter", () => {
     const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
 
     // Top-level desktopAdaptation block required by schema v6
-    assert.deepEqual(
-      Object.keys(bundle.desktopAdaptation).sort(),
-      ["cameraHud", "menuBar", "sweep", "taskbar", "windowChrome"]
-    );
+    assert.deepEqual(Object.keys(bundle.desktopAdaptation).sort(), [
+      "cameraHud",
+      "menuBar",
+      "sweep",
+      "taskbar",
+      "windowChrome",
+    ]);
 
     const legacyNavChromeAliases = new Set([
       "POLISHED",
@@ -472,11 +475,15 @@ describe("Android schema v6 token exporter", () => {
     );
     assert.ok(
       vsSurf >= 3.99,
-      `Expected winamp_classic outv vs surf >= 4.00:1, got ${vsSurf.toFixed(2)}:1`
+      `Expected winamp_classic outv vs surf >= 4.00:1, got ${vsSurf.toFixed(
+        2
+      )}:1`
     );
     assert.ok(
       vsSurf2 >= 3.21,
-      `Expected winamp_classic outv vs surf2 >= 3.22:1, got ${vsSurf2.toFixed(2)}:1`
+      `Expected winamp_classic outv vs surf2 >= 3.22:1, got ${vsSurf2.toFixed(
+        2
+      )}:1`
     );
   });
 
