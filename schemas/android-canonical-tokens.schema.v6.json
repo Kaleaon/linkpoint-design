@@ -665,6 +665,37 @@
         }
       }
     },
+    "paletteColorScheme": {
+      "type": "object",
+      "description": "Optional canonical Material 3 colorScheme role overrides sourced from docs/*.json.",
+      "additionalProperties": false,
+      "properties": {
+        "secondaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onSecondaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "tertiaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onTertiaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "errorContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onErrorContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceVariant": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "outline": {
+          "$ref": "#/$defs/hexColor"
+        }
+      }
+    },
     "paletteEntry": {
       "type": "object",
       "required": [
@@ -714,6 +745,9 @@
         },
         "surfaceTokens": {
           "$ref": "#/$defs/surfaceTokens"
+        },
+        "colorScheme": {
+          "$ref": "#/$defs/paletteColorScheme"
         },
         "effects": {
           "type": "object",

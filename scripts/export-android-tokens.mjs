@@ -84,6 +84,17 @@ export const SURFACE_TOKEN_KEYS = [
   "surfaceBright",
 ];
 
+export const COLOR_SCHEME_OVERRIDE_KEYS = [
+  "secondaryContainer",
+  "onSecondaryContainer",
+  "tertiaryContainer",
+  "onTertiaryContainer",
+  "errorContainer",
+  "onErrorContainer",
+  "surfaceVariant",
+  "outline",
+];
+
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
 
 const FAMILY_NAME_TO_ANDROID_ENUM = {
@@ -822,6 +833,31 @@ function buildPaletteJsonMap(docsDir, paletteAliases) {
   return keyToJsonId;
 }
 
+function extractColorSchemeOverrides(canonicalJson, canonicalId) {
+  const raw = canonicalJson?.colorScheme;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+
+  const overrides = {};
+  for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
+    const val = raw[roleKey];
+    if (val === undefined || val === null) {
+      continue;
+    }
+    if (typeof val !== "string" || !HEX6_RE.test(val)) {
+      throw new Error(
+        `Palette "${canonicalId}" invalid colorScheme.${roleKey} hex color: ${JSON.stringify(
+          val
+        )}`
+      );
+    }
+    overrides[roleKey] = val;
+  }
+
+  return Object.keys(overrides).length > 0 ? overrides : null;
+}
+
 function loadCanonicalPaletteJson(docsDir, canonicalKey, keyToJsonId) {
   const jsonId =
     keyToJsonId.get(canonicalKey) || canonicalKey.replace(/_/g, "-");
@@ -1022,6 +1058,7 @@ export async function exportAndroidTokens({
       canonicalId,
       keyToJsonId
     );
+    const colorScheme = extractColorSchemeOverrides(canonicalJson, canonicalId);
     const effects =
       canonicalJson.effects && typeof canonicalJson.effects === "object"
         ? structuredClone(canonicalJson.effects)
@@ -1031,7 +1068,7 @@ export async function exportAndroidTokens({
       `palettes.${canonicalId}.desktopAdaptation`
     );
 
-    return {
+    const entry = {
       canonicalId,
       androidKey: ANDROID_PALETTE_KEY_OVERRIDES[canonicalId] || canonicalId,
       name: pal.name,
@@ -1043,6 +1080,10 @@ export async function exportAndroidTokens({
       effects,
       desktopAdaptation,
     };
+    if (colorScheme) {
+      entry.colorScheme = colorScheme;
+    }
+    return entry;
   });
 
   const layoutAliases = buildLayoutAliases(registry.LAYOUT_ALIASES);
