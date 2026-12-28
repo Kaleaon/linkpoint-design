@@ -296,8 +296,8 @@ describe("Header unified action slot contract and sub-screen back affordance", (
 });
 
 describe("Header Landmark FavoritesBar", () => {
-  it.each(["stack", "sweep", "pivot", "rule", "editorial"])(
-    "renders pinned landmark chips in Header (%s layout)",
+  it.each(["stack", "sweep", "pivot", "rule", "editorial", "titlebar"])(
+    "hides FavoritesBar on Chat by default in Header (%s layout)",
     (headLook) => {
       const teleportToRegion = vi.fn();
       render(
@@ -309,6 +309,52 @@ describe("Header Landmark FavoritesBar", () => {
         >
           <ThemeContext.Provider
             value={{ ...BASE_THEME_CONTEXT, scr: "Chat", headLook }}
+          >
+            <Header />
+          </ThemeContext.Provider>
+        </AppContext.Provider>
+      );
+
+      expect(screen.queryByTestId("header-favorites-bar")).toBeNull();
+    }
+  );
+
+  it("renders FavoritesBar on Chat when toggles.showFavoritesOnChat is explicitly enabled", () => {
+    const teleportToRegion = vi.fn();
+    render(
+      <AppContext.Provider
+        value={{
+          state: {
+            ...BASE_STATE,
+            toggles: { ...BASE_STATE.toggles, showFavoritesOnChat: true },
+          },
+          actions: { teleportToRegion, setScreen: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider
+          value={{ ...BASE_THEME_CONTEXT, scr: "Chat", headLook: "stack" }}
+        >
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    expect(screen.getByTestId("header-favorites-bar")).toBeTruthy();
+  });
+
+  it.each(["stack", "sweep", "pivot", "rule", "editorial", "titlebar"])(
+    "renders pinned landmark chips in Header on non-Chat screens (%s layout)",
+    (headLook) => {
+      const teleportToRegion = vi.fn();
+      render(
+        <AppContext.Provider
+          value={{
+            state: BASE_STATE,
+            actions: { teleportToRegion, setScreen: vi.fn() },
+          }}
+        >
+          <ThemeContext.Provider
+            value={{ ...BASE_THEME_CONTEXT, scr: "Map", headLook }}
           >
             <Header />
           </ThemeContext.Provider>
@@ -345,7 +391,7 @@ describe("Header Landmark FavoritesBar", () => {
           actions: { teleportToRegion },
         }}
       >
-        <ThemeContext.Provider value={{ ...BASE_THEME_CONTEXT, scr: "Chat" }}>
+        <ThemeContext.Provider value={{ ...BASE_THEME_CONTEXT, scr: "Map" }}>
           <Header />
         </ThemeContext.Provider>
       </AppContext.Provider>
@@ -453,6 +499,9 @@ describe("Header Landmark FavoritesBar", () => {
         <div>
           <div data-testid="screen">{state.screen}</div>
           <div data-testid="toast">{state.toast}</div>
+          <button type="button" onClick={() => actions.setScreen("Radar")}>
+            Go Radar
+          </button>
           <button
             type="button"
             onClick={() => actions.toggleLandmarkPin("lm-ahern")}
@@ -471,6 +520,9 @@ describe("Header Landmark FavoritesBar", () => {
         </ThemeProvider>
       </AppProvider>
     );
+
+    // Switch to a non-Chat screen where FavoritesBar is visible by default
+    fireEvent.click(screen.getByRole("button", { name: "Go Radar" }));
 
     // Initially Ahern is unpinned
     expect(
