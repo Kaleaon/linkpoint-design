@@ -55,28 +55,28 @@
         "titleBarHeight": 26,
         "headerStyle": "standard",
         "cornerStyle": "rounded",
-        "panelRadius": 10,
-        "controlRadius": 8,
-        "borderWidth": 1,
+        "panelRadius": 24,
+        "controlRadius": 12,
+        "borderWidth": 0,
         "shadow": "0 14px 36px rgba(0,0,0,0.5)"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.06em",
-        "textTransform": "uppercase",
-        "dropdownRadius": 10,
+        "letterSpacing": "0em",
+        "textTransform": "none",
+        "dropdownRadius": 16,
         "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
       },
       "taskbar": {
         "height": 40,
-        "buttonRadius": 8,
+        "buttonRadius": 16,
         "dockAlignment": "left",
-        "quickChatBorderRadius": 8
+        "quickChatBorderRadius": 16
       },
       "cameraHud": {
-        "panelRadius": 10,
-        "buttonRadius": 8,
+        "panelRadius": 20,
+        "buttonRadius": 12,
         "shadow": "0 8px 20px rgba(0,0,0,0.3)"
       },
       "sweep": {

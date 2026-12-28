@@ -574,6 +574,29 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
   return base;
 }
 
+function isLightFloaterSurface(V, options) {
+  if (typeof options?.isLight === "boolean") return options.isLight;
+  if (typeof V?.isLight === "boolean") return V.isLight;
+  if (typeof V?.light === "boolean") return V.light;
+  const hex = V?.surf || V?.bg;
+  if (typeof hex !== "string") return false;
+  const match = hex.trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+  if (!match) return false;
+  const raw = match[1];
+  const full =
+    raw.length === 3
+      ? raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2]
+      : raw;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const toLinear = (c) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const luminance =
+    0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return luminance >= 0.45;
+}
+
 export function floaterWindowChromeStyle(V, LK, options = {}) {
   const {
     isActive = false,
@@ -582,6 +605,9 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     layoutId,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isTonal =
+    LK?.card === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
+  const isLight = isLightFloaterSurface(V, options);
   const shadowPolicy =
     LK?.shadowPolicy ||
     (LK?.head === "titlebar"
@@ -606,13 +632,20 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
   const boxShadow =
     shadowPolicy === "none"
       ? "none"
-      : isActive
-        ? "0 18px 48px rgba(0,0,0,.65)"
-        : "0 6px 18px rgba(0,0,0,.34)";
+      : isLight
+        ? isActive
+          ? "0 10px 26px rgba(0,0,0,.20)"
+          : "0 4px 12px rgba(0,0,0,.13)"
+        : isActive
+          ? "0 18px 48px rgba(0,0,0,.65)"
+          : "0 6px 18px rgba(0,0,0,.34)";
 
   return {
-    border:
-      (isSweepDesk ? "2px solid " : "1px solid ") + (isActive ? V.pri : V.outv),
+    border: isSweepDesk
+      ? "2px solid " + (isActive ? V.pri : V.outv)
+      : isTonal
+        ? "none"
+        : "1px solid " + (isActive ? V.pri : V.outv),
     borderRadius: isSweepDesk
       ? isShaded
         ? "22px"

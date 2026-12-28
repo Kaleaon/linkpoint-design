@@ -312,4 +312,52 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     expect(termInactiveWin.style.boxShadow).toContain("0 6px 18px");
     termInactive.unmount();
   });
+
+  it("omits border on tonal material3 floaters and uses daylight shadows on light palettes", () => {
+    const lightTokens = computeThemeTokens({
+      layout: "material3",
+      palette: "material_design",
+      screen: "Chat",
+      device: "desk",
+    });
+    const lightActive = floaterWindowChromeStyle(
+      lightTokens.V,
+      lightTokens.LK,
+      {
+        isActive: true,
+        isShaded: false,
+        isSweepDesk: false,
+        layoutId: "material3",
+      }
+    );
+    const lightInactive = floaterWindowChromeStyle(
+      lightTokens.V,
+      lightTokens.LK,
+      {
+        isActive: false,
+        isShaded: false,
+        isSweepDesk: false,
+        layoutId: "material3",
+      }
+    );
+    expect(lightActive.border).toBe("none");
+    expect(lightInactive.border).toBe("none");
+    expect(lightActive.boxShadow).toBe("0 10px 26px rgba(0,0,0,.20)");
+    expect(lightInactive.boxShadow).toBe("0 4px 12px rgba(0,0,0,.13)");
+
+    const darkTokens = computeThemeTokens({
+      layout: "material3",
+      palette: "material_design_dark",
+      screen: "Chat",
+      device: "desk",
+    });
+    const darkActive = floaterWindowChromeStyle(darkTokens.V, darkTokens.LK, {
+      isActive: true,
+      isShaded: false,
+      isSweepDesk: false,
+      layoutId: "material3",
+    });
+    expect(darkActive.border).toBe("none");
+    expect(darkActive.boxShadow).toBe("0 18px 48px rgba(0,0,0,.65)");
+  });
 });
