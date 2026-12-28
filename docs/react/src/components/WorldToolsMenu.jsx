@@ -5,6 +5,19 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
+import AccordionSection from "./AccordionSection.jsx";
+import { MAX_PRIMARY_ACTIONS } from "./WorldActionSheet.jsx";
+
+export { MAX_PRIMARY_ACTIONS };
+
+export const QUICK_TOOLS_IDS = [
+  "phototools",
+  "snapshot",
+  "places",
+  "world_map",
+  "poser",
+  "quick_prefs",
+];
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -161,6 +174,31 @@ export default function WorldToolsMenu({
   };
 
   const [subPanel, setSubPanel] = useState(null);
+  const [expandedCategories, setExpandedCategories] = useState({});
+
+  const toggleCategory = (categoryId) => {
+    setExpandedCategories((prev) => ({
+      ...prev,
+      [categoryId]: !prev[categoryId],
+    }));
+  };
+
+  const allToolsById = new Map(
+    TOOLS_MENU_CATEGORIES.flatMap((category) =>
+      category.tools.map((tool) => [tool.id, tool])
+    )
+  );
+  const quickTools = QUICK_TOOLS_IDS.map((id) => allToolsById.get(id))
+    .filter(Boolean)
+    .slice(0, MAX_PRIMARY_ACTIONS);
+
+  const handleToolClick = (tool) => {
+    if (tool.opensSubPanel) {
+      setSubPanel(tool.opensSubPanel);
+      return;
+    }
+    onSelectTool(tool);
+  };
 
   return (
     <div
@@ -324,97 +362,151 @@ export default function WorldToolsMenu({
           </div>
         ) : (
           <div
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
           >
-            {TOOLS_MENU_CATEGORIES.map((category) => (
-              <section
-                key={category.id}
-                aria-label={category.label}
-                data-testid={`tools-category-${category.id}`}
+            {/* Pinned Quick Tools primary group (<= MAX_PRIMARY_ACTIONS) */}
+            <section
+              aria-label="Quick Tools"
+              data-testid="world-tools-quick-tools"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+              }}
+            >
+              <div
                 style={{
                   display: "flex",
-                  flexDirection: "column",
+                  alignItems: "center",
                   gap: "6px",
+                  color: V.ink2,
                 }}
               >
-                <div
+                <Icon name="zap" size={13} style={{ color: V.pri }} />
+                <span
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    color: V.ink2,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    letterSpacing: ".14em",
+                    textTransform: "uppercase",
                   }}
                 >
-                  <Icon
-                    name={category.icon}
-                    size={13}
-                    style={{ color: V.pri }}
-                  />
-                  <span
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "700",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.2",
-                        family: t.font,
-                      }),
-                      letterSpacing: ".14em",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {category.label}
-                  </span>
-                </div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                    gap: "8px",
-                  }}
-                >
-                  {category.tools.map((tool) => {
-                    const isActive =
-                      !!tool.drawerId && activeDrawer === tool.drawerId;
-                    return (
-                      <ActionButton
-                        key={tool.id}
-                        data-testid={tool.testTag}
-                        variant={isActive ? "primary" : "default"}
-                        label={tool.label}
-                        onClick={() => {
-                          if (tool.opensSubPanel) {
-                            setSubPanel(tool.opensSubPanel);
-                            return;
-                          }
-                          onSelectTool(tool);
-                        }}
+                  Quick Tools
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                  gap: "8px",
+                }}
+              >
+                {quickTools.map((tool) => {
+                  const isActive =
+                    !!tool.drawerId && activeDrawer === tool.drawerId;
+                  return (
+                    <ActionButton
+                      key={`quick-${tool.id}`}
+                      data-testid={tool.testTag}
+                      variant={isActive ? "primary" : "default"}
+                      label={tool.label}
+                      onClick={() => handleToolClick(tool)}
+                      style={{
+                        minHeight: "48px",
+                        flexDirection: "column",
+                        padding: "6px 8px",
+                        gap: "4px",
+                        whiteSpace: "normal",
+                      }}
+                    >
+                      <Icon name={tool.icon} size={16} />
+                      <span
                         style={{
-                          minHeight: "48px",
-                          flexDirection: "column",
-                          padding: "6px 8px",
-                          gap: "4px",
-                          whiteSpace: "normal",
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.1",
+                            family: t.font,
+                          }),
                         }}
                       >
-                        <Icon name={tool.icon} size={16} />
-                        <span
+                        {tool.label}
+                      </span>
+                    </ActionButton>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Collapsible Category Accordions */}
+            {TOOLS_MENU_CATEGORIES.map((category) => {
+              const hasActiveTool = category.tools.some(
+                (tool) => !!tool.drawerId && activeDrawer === tool.drawerId
+              );
+              return (
+                <AccordionSection
+                  key={category.id}
+                  id={category.id}
+                  title={category.label}
+                  icon={category.icon}
+                  expanded={!!expandedCategories[category.id]}
+                  onToggle={() => toggleCategory(category.id)}
+                  count={category.tools.length}
+                  hasActiveOverride={hasActiveTool}
+                  testIdPrefix="tools-accordion"
+                  containerTestId={`tools-category-${category.id}`}
+                  V={V}
+                  t={t}
+                >
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                      gap: "8px",
+                    }}
+                  >
+                    {category.tools.map((tool) => {
+                      const isActive =
+                        !!tool.drawerId && activeDrawer === tool.drawerId;
+                      return (
+                        <ActionButton
+                          key={tool.id}
+                          data-testid={tool.testTag}
+                          variant={isActive ? "primary" : "default"}
+                          label={tool.label}
+                          onClick={() => handleToolClick(tool)}
                           style={{
-                            ...createTypographyStyle({
-                              weight: "600",
-                              size: "var(--ktheme-font-size-micro, 10px)",
-                              lineHeight: "1.1",
-                              family: t.font,
-                            }),
+                            minHeight: "48px",
+                            flexDirection: "column",
+                            padding: "6px 8px",
+                            gap: "4px",
+                            whiteSpace: "normal",
                           }}
                         >
-                          {tool.label}
-                        </span>
-                      </ActionButton>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+                          <Icon name={tool.icon} size={16} />
+                          <span
+                            style={{
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1.1",
+                                family: t.font,
+                              }),
+                            }}
+                          >
+                            {tool.label}
+                          </span>
+                        </ActionButton>
+                      );
+                    })}
+                  </div>
+                </AccordionSection>
+              );
+            })}
           </div>
         )}
       </SurfacePanel>
