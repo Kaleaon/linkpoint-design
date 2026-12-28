@@ -24,7 +24,7 @@ export const TOP_OVERLAY_SAMPLE_TOASTS = [
     id: "toast-dm-1",
     kind: "direct-im",
     channelLabel: "Direct IM",
-    icon: "message-circle",
+    icon: "message-square",
     title: "Ada Resident",
     body: "See you at the landing pad in two minutes!",
     messageCount: 1,
@@ -155,7 +155,9 @@ export default function TopOverlayStack({
   const handleSendReply = (toast) => {
     const trimmed = (drafts[toast.id] || "").trim();
     if (!trimmed) return;
-    const ok = onSendQuickReply ? onSendQuickReply(toast, trimmed) !== false : true;
+    const ok = onSendQuickReply
+      ? onSendQuickReply(toast, trimmed) !== false
+      : true;
     if (ok) {
       setDrafts((prev) => ({ ...prev, [toast.id]: "" }));
       setErrors((prev) => ({ ...prev, [toast.id]: null }));
@@ -164,7 +166,8 @@ export default function TopOverlayStack({
     } else {
       setErrors((prev) => ({
         ...prev,
-        [toast.id]: "Could not send reply. Check your connection and try again.",
+        [toast.id]:
+          "Could not send reply. Check your connection and try again.",
       }));
     }
   };
@@ -231,12 +234,32 @@ export default function TopOverlayStack({
             gap: "10px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-            <span style={{ paddingTop: "2px", flexShrink: 0 }} aria-hidden="true">
+          <div
+            style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}
+          >
+            <span
+              style={{ paddingTop: "2px", flexShrink: 0 }}
+              aria-hidden="true"
+            >
               <Icon name="alert-triangle" size={18} color={V.err} />
             </span>
-            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
-              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+            <div
+              style={{
+                flex: 1,
+                minWidth: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                }}
+              >
                 <span
                   style={{
                     ...createTypographyStyle({
@@ -283,7 +306,14 @@ export default function TopOverlayStack({
               <Icon name="x" size={16} color={V.ink2} />
             </button>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
             <button
               type="button"
               onClick={() => onTeleportHome?.(restartBanner)}
@@ -338,7 +368,12 @@ export default function TopOverlayStack({
       {toasts.length > 0 && (
         <div
           data-testid="unified-toast-stack"
-          style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%" }}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+            width: "100%",
+          }}
         >
           {toasts.map((toast) => {
             const expanded = Boolean(expandedIds[toast.id]);
@@ -361,8 +396,17 @@ export default function TopOverlayStack({
                   gap: "8px",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                  <span style={{ paddingTop: "2px", flexShrink: 0 }} aria-hidden="true">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "10px",
+                  }}
+                >
+                  <span
+                    style={{ paddingTop: "2px", flexShrink: 0 }}
+                    aria-hidden="true"
+                  >
                     <Icon name={toast.icon || "bell"} size={18} color={V.pri} />
                   </span>
                   <button
@@ -436,12 +480,18 @@ export default function TopOverlayStack({
                     <button
                       type="button"
                       data-testid={`top-overlay-reply-toggle-${toast.id}`}
-                      aria-label={expanded ? "Collapse quick reply" : "Quick reply"}
+                      aria-label={
+                        expanded ? "Collapse quick reply" : "Quick reply"
+                      }
                       aria-expanded={expanded}
                       onClick={() => handleToggleReply(toast.id)}
                       style={{ ...iconButtonStyle, color: V.pri }}
                     >
-                      <Icon name={expanded ? "chevron-up" : "corner-up-left"} size={16} color={V.pri} />
+                      <Icon
+                        name={expanded ? "chevron-up" : "corner-up-left"}
+                        size={16}
+                        color={V.pri}
+                      />
                     </button>
                   )}
 
@@ -466,23 +516,38 @@ export default function TopOverlayStack({
                       paddingRight: "6px",
                     }}
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
                       <input
                         type="text"
                         aria-label={`Reply to ${toast.title}`}
                         placeholder="Reply…"
                         value={draft}
                         onFocus={() =>
-                          setFocusedIds((prev) => ({ ...prev, [toast.id]: true }))
+                          setFocusedIds((prev) => ({
+                            ...prev,
+                            [toast.id]: true,
+                          }))
                         }
                         onBlur={() =>
-                          setFocusedIds((prev) => ({ ...prev, [toast.id]: false }))
+                          setFocusedIds((prev) => ({
+                            ...prev,
+                            [toast.id]: false,
+                          }))
                         }
                         onChange={(e) => {
                           const value = e.target.value;
                           setDrafts((prev) => ({ ...prev, [toast.id]: value }));
                           if (sendError) {
-                            setErrors((prev) => ({ ...prev, [toast.id]: null }));
+                            setErrors((prev) => ({
+                              ...prev,
+                              [toast.id]: null,
+                            }));
                           }
                         }}
                         onKeyDown={(e) => {
@@ -519,7 +584,8 @@ export default function TopOverlayStack({
                           border: "none",
                           background: draft.trim().length > 0 ? V.pri : V.outv,
                           color: draft.trim().length > 0 ? V.onpri : V.ink2,
-                          cursor: draft.trim().length > 0 ? "pointer" : "not-allowed",
+                          cursor:
+                            draft.trim().length > 0 ? "pointer" : "not-allowed",
                           ...createTypographyStyle({
                             weight: "600",
                             size: "var(--ktheme-font-size-small, 13px)",

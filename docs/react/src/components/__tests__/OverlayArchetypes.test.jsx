@@ -127,7 +127,9 @@ describe("Overlay Archetype Reference Views", () => {
 
     const textScaleBtn = screen.getByRole("button", { name: "Aa NORMAL" });
     fireEvent.click(textScaleBtn);
-    expect(screen.getByRole("button", { name: "Aa LARGE" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Aa LARGE" })
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "TELEPORT HERE" }));
     expect(onAction).toHaveBeenCalledWith("landmark-detail-sheet");
@@ -188,7 +190,9 @@ describe("Overlay Archetype Reference Views", () => {
     );
 
     // Failed send preserves draft and surfaces polite error
-    const input = screen.getByRole("textbox", { name: /Reply to Ada Resident/i });
+    const input = screen.getByRole("textbox", {
+      name: /Reply to Ada Resident/i,
+    });
     fireEvent.change(input, { target: { value: "On my way" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(onSendQuickReply).toHaveBeenCalledTimes(1);
