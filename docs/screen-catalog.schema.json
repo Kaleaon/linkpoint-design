@@ -209,6 +209,10 @@
         "summary": {
           "type": "string",
           "minLength": 1
+        },
+        "referenceComponent": {
+          "type": "string",
+          "pattern": "^docs/react/src/components/[A-Za-z0-9_]+\\.jsx$"
         }
       }
     },

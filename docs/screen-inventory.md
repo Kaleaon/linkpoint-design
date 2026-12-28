@@ -50,11 +50,19 @@ Cache, Diagnostics, Offline Grid, Grid Console, Login, Search, **More**
 To keep `docs/index.html` lightweight while maintaining a single cross-platform
 source of truth, `docs/screen-catalog.json` also registers:
 
-- **14 unmodeled Android full screens**: 11 Android-only `MoreScreen` routes
+- **14 Android-specific full screens** (13 unmodeled + 1 spec-registered
+  reference): 11 Android-only `MoreScreen` routes
   (`GESTURES`, `ASSET_UPLOAD`, `CONTROLS`, `DESTINATIONS`, `SOUND`,
   `ASSET_BLACKLIST`, `CALENDAR`, `MCP_AGENT`, `HELP_GRID_STATUS`,
   `REPORT_ABUSE`, `DEVELOPER_SETTINGS`) and 3 standalone screens
   (`PlanetScreen`, `ContactsScreen`, `RoutinesAndRulesScreen`).
+  - **Sound (`SOUND`, `SoundScreen.kt`)** is modeled via the interactive
+    reference component `docs/react/src/components/SoundMixerReference.jsx`:
+    `VoiceControlsSheet` and `master_mixer` stay expanded by default, the
+    other seven panels start collapsed with live summary subtitles (and
+    auto-expand on deep-link such as `sound_notifications_panel`), and
+    bookmark / recent-track rows use one primary action button plus one
+    overflow menu trigger (`>= 44px` web / `>= 48dp` Android).
 - **4 reusable overlay archetypes** documented in `docs/DESIGN_LANGUAGE.md`
   with interactive reference components under `docs/react/src/components/`:
   - **World HUD Drawer** (`WorldHudDrawer.jsx`) — 5 drawers (`PhototoolsDrawer.kt`, `PlacesDrawer.kt`, `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`)
