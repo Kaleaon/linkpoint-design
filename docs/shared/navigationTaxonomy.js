@@ -38,7 +38,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Inventory",
       label: "Inventory",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Teleport",
@@ -50,19 +50,19 @@ export const NAVIGATION_TAXONOMY = {
       id: "Outfits",
       label: "Outfits",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Objects",
       label: "Objects",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Parcel",
       label: "Parcel",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Profile",
@@ -74,7 +74,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Groups",
       label: "Groups",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Notices",
@@ -92,19 +92,19 @@ export const NAVIGATION_TAXONOMY = {
       id: "Mute List",
       label: "Mute List",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Search",
       label: "Search",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Settings",
       label: "Settings",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Cache",
@@ -116,7 +116,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Diagnostics",
       label: "Diagnostics",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
     },
     {
       id: "Offline Grid",
@@ -140,19 +140,19 @@ export const NAVIGATION_TAXONOMY = {
       id: "GESTURES",
       label: "Gestures",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
     },
     {
       id: "ASSET_UPLOAD",
       label: "Asset Upload",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
     },
     {
       id: "CONTROLS",
       label: "Controls",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
     },
     {
       id: "DESTINATIONS",
@@ -164,7 +164,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "SOUND",
       label: "Sound",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
     },
     {
       id: "ASSET_BLACKLIST",
@@ -176,7 +176,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "CALENDAR",
       label: "Calendar",
       category: "Social and Grid",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
     },
     {
       id: "MCP_AGENT",
@@ -200,7 +200,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "DEVELOPER_SETTINGS",
       label: "Developer Settings",
       category: "System and Account",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
     },
   ],
 };
