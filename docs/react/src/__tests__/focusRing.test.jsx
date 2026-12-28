@@ -347,17 +347,13 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
     expect(cssContent).toContain('[role="region"]:focus-visible');
   });
 
-  it("verifies docs/index.html keeps focus-visible selector parity with index.css", () => {
+  it("verifies hosted docs/index.html loads the canonical React stylesheet with focus-visible rules", () => {
     const htmlPath = path.resolve(__dirname, "../../../index.html");
     const htmlContent = fs.readFileSync(htmlPath, "utf-8");
 
-    expect(htmlContent).toContain("var(--k-focus-ring");
-    expect(htmlContent).toContain("var(--k-focus-ring-shadow");
-    expect(htmlContent).toContain("a:focus-visible");
-    expect(htmlContent).toContain('[role="tab"]:focus-visible');
-    expect(htmlContent).toContain('[role="tabpanel"]:focus-visible');
-    expect(htmlContent).toContain('[role="region"]:focus-visible');
-    expect(htmlContent).toContain("textarea:focus-visible");
+    expect(htmlContent).not.toMatch(/<x-dc[\s>]/i);
+    expect(htmlContent).toContain("./app/assets/index.css");
+    expect(htmlContent).toContain("./app/assets/app.js");
   });
 
   it("verifies dark-surface static pages define high-contrast two-color focus-visible rules", () => {

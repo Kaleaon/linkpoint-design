@@ -26,7 +26,7 @@
     "validate:android-tokens": "node scripts/export-android-tokens.mjs --validate",
     "test:android-tokens": "node --test scripts/export-android-tokens.test.mjs",
     "lint": "eslint .",
-    "build": "npm --prefix docs/react run build"
+    "build": "node scripts/build-hosted-app.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

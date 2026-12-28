@@ -4,10 +4,11 @@
  *
  * Validates:
  *   1. docs/screen-catalog.json against docs/screen-catalog.schema.json
- *   2. Parity between docs/screen-catalog.json, docs/index.html (SCREENS),
+ *   2. Parity between docs/screen-catalog.json,
  *      docs/react/src/theme/constants.js (SCREEN_REGISTRY, CANONICAL_ROUTES, CSUB),
  *      docs/react/src/components/ScreenBody.jsx (rendered routes),
- *      docs/screen-inventory.md, and docs/mockup-to-react.yaml
+ *      docs/screen-inventory.md, docs/mockup-to-react.yaml, and the hosted
+ *      React entry in docs/index.html (no legacy <x-dc> markup)
  *   3. Parity between docs/navigation-taxonomy.v1.json, docs/shared/navigationTaxonomy.js,
  *      constants.js, content.js, PivotHeader.jsx, and MoreHub.jsx
  *   4. Presence of all 4 interactive overlay archetype reference views under docs/react/src/components/
@@ -30,16 +31,6 @@ function arraysEqual(a, b) {
     return false;
   }
   return a.every((v, i) => v === b[i]);
-}
-
-function extractIndexHtmlScreens(indexHtml) {
-  const match = indexHtml.match(/const\s+SCREENS\s*=\s*(\[[^\]]*\])\s*;/);
-  if (!match) return null;
-  try {
-    return JSON.parse(match[1]);
-  } catch (_) {
-    return null;
-  }
 }
 
 function extractScreenBodyRoutes(screenBodySrc) {
@@ -191,25 +182,17 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     }
   }
 
-  // 2. Check parity with docs/index.html SCREENS
+  // 2. Verify docs/index.html is a clean React host entry (no legacy <x-dc> mockup)
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
-  const indexScreens = extractIndexHtmlScreens(indexHtml);
-  if (!indexScreens) {
-    errors.push("docs/index.html: unable to parse const SCREENS array");
-  } else {
-    const indexScreenSet = new Set(indexScreens);
-    for (const id of catalogScreenIds) {
-      if (!indexScreenSet.has(id)) {
-        errors.push(`docs/index.html SCREENS is missing canonical route "${id}"`);
-      }
-    }
-    for (const id of indexScreens) {
-      if (!catalogScreenSet.has(id)) {
-        errors.push(
-          `docs/index.html SCREENS contains undocumented route "${id}"`
-        );
-      }
-    }
+  if (/<x-dc[\s>]/i.test(indexHtml) || indexHtml.includes("support.js")) {
+    errors.push(
+      "docs/index.html: legacy <x-dc> / support.js mockup markup must not remain in the hosted React entry"
+    );
+  }
+  if (!indexHtml.includes('id="root"')) {
+    errors.push(
+      'docs/index.html: hosted React entry must contain <div id="root">'
+    );
   }
 
   // 3. Check parity with ScreenBody.jsx
@@ -226,11 +209,6 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     if (!catalogScreenSet.has(route)) {
       errors.push(
         `ScreenBody.jsx renders route "${route}" which is missing from docs/screen-catalog.json`
-      );
-    }
-    if (indexScreens && !indexScreens.includes(route)) {
-      errors.push(
-        `ScreenBody.jsx renders route "${route}" which is missing from docs/index.html SCREENS`
       );
     }
     if (!inventoryScreens.has(route)) {

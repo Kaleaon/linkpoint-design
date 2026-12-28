@@ -27,7 +27,7 @@ describe("validate-screen-catalog parity validator", () => {
     );
   });
 
-  it("fails when a route is added to ScreenBody.jsx without matching catalog, index.html, and inventory entries", async () => {
+  it("fails when a route is added to ScreenBody.jsx without matching catalog, yaml, and inventory entries", async () => {
     const tmpRoot = fs.mkdtempSync(
       path.join(os.tmpdir(), "linkpoint-catalog-parity-")
     );
@@ -76,23 +76,26 @@ describe("validate-screen-catalog parity validator", () => {
       const result = await validateScreenCatalog({ rootDir: tmpRoot });
       assert.equal(result.ok, false);
       assert.ok(
-        result.errors.some((e) =>
-          e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-          e.includes("docs/screen-catalog.json")
+        result.errors.some(
+          (e) =>
+            e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
+            e.includes("docs/screen-catalog.json")
         ),
         "Expected missing catalog entry error"
       );
       assert.ok(
-        result.errors.some((e) =>
-          e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-          e.includes("docs/index.html")
+        result.errors.some(
+          (e) =>
+            e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
+            e.includes("docs/mockup-to-react.yaml")
         ),
-        "Expected missing index.html entry error"
+        "Expected missing mockup-to-react.yaml entry error"
       );
       assert.ok(
-        result.errors.some((e) =>
-          e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-          e.includes("docs/screen-inventory.md")
+        result.errors.some(
+          (e) =>
+            e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
+            e.includes("docs/screen-inventory.md")
         ),
         "Expected missing screen-inventory.md entry error"
       );
