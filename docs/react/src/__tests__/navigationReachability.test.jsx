@@ -84,10 +84,10 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(getScreenMeta("3D View").desktopMode).toBe("scene");
   });
 
-  it("keeps BottomTabs at <= 6 items and NAV_ALL at 12 items within LCARS rail height budget", () => {
-    expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(6);
+  it("keeps BottomTabs at <= 5 items and NAV_ALL at 11 items within LCARS rail height budget", () => {
+    expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(5);
     expect(TABS_NAV_IDS).toContain(MORE_HUB_ID);
-    expect(NAV_ALL).toHaveLength(12);
+    expect(NAV_ALL).toHaveLength(11);
     expect(NAV_ALL_IDS).toContain(MORE_HUB_ID);
 
     // Verify LCARS fitRailHeights stays within tablet & phone budgets
@@ -117,7 +117,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       name: "Bottom Tabs Navigation",
     });
     const tabs = within(nav).getAllByRole("tab");
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(5);
 
     // Every bottom tab has at least 44px touch target height
     for (const tab of tabs) {
@@ -151,7 +151,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     ];
 
     const hubEntries = SCREEN_REGISTRY.filter((s) => s.inMoreHub);
-    expect(hubEntries.length + (TABS_NAV_IDS.length - 1)).toBe(22);
+    // 17 More hub screens + 4 direct bottom tabs + Radar hosted under People Nearby = 22
+    expect(hubEntries.length + (TABS_NAV_IDS.length - 1) + 1).toBe(22);
 
     for (const screenId of hubScreensToTest) {
       // Ensure we are on More hub first
@@ -185,7 +186,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
     const railButtons = within(nav).getAllByRole("button");
-    expect(railButtons).toHaveLength(12);
+    expect(railButtons).toHaveLength(11);
 
     // Direct rail item highlights itself and NOT MORE
     const invBtn = within(nav).getByRole("button", { name: "INV" });
@@ -202,7 +203,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     for (const label of [
       "Diagnostics",
-      "Teleport",
+      "Places",
       "Groups",
       "Notices",
       "Offline Grid",
@@ -232,7 +233,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(
       screen.getByRole("heading", { name: "System and Account" })
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Teleport" }));
+    fireEvent.click(screen.getByRole("button", { name: "Places" }));
     expect(moreTile).toHaveAttribute("aria-current", "page");
     unmount();
 
@@ -327,18 +328,18 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
     );
 
-    // 12 wide-rail IDs, 6 compact tabs, 5 Metro pivots, 3 More hub categories
-    expect(taxonomyJson.wideRailIds).toHaveLength(12);
-    expect(taxonomyJson.compactTabIds).toHaveLength(6);
-    expect(taxonomyJson.compactPivotSections).toHaveLength(5);
+    // 11 wide-rail IDs, 5 compact tabs, 4 Metro pivots, 3 More hub categories
+    expect(taxonomyJson.wideRailIds).toHaveLength(11);
+    expect(taxonomyJson.compactTabIds).toHaveLength(5);
+    expect(taxonomyJson.compactPivotSections).toHaveLength(4);
     expect(taxonomyJson.moreCategories).toEqual([
       "World and Assets",
       "Social and Grid",
       "System and Account",
     ]);
 
-    // All 28 combined More hub destinations with platform visibility flags
-    expect(taxonomyJson.moreHubDestinations).toHaveLength(28);
+    // All 27 combined More hub destinations with platform visibility flags
+    expect(taxonomyJson.moreHubDestinations).toHaveLength(27);
     const shared = taxonomyJson.moreHubDestinations.filter(
       (d) =>
         d.platforms.includes("android") && d.platforms.includes("design")
@@ -352,7 +353,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
         !d.platforms.includes("android") && d.platforms.includes("design")
     );
     expect(shared).toHaveLength(16);
-    expect(androidOnly).toHaveLength(11);
+    expect(androidOnly).toHaveLength(10);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly

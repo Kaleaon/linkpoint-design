@@ -22,7 +22,10 @@ export default function MoreHub() {
   const gap = LK?.gap || "12px";
 
   const hubScreens = SCREEN_REGISTRY.filter(
-    (s) => s.inMoreHub && DESIGN_MORE_HUB_SET.has(s.id)
+    (s) =>
+      s.inMoreHub &&
+      (DESIGN_MORE_HUB_SET.has(s.id) ||
+        (s.id === "Teleport" && DESIGN_MORE_HUB_SET.has("Places")))
   );
 
   const handleOpen = (entry) => {

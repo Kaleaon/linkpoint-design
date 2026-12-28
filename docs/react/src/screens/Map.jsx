@@ -34,6 +34,8 @@ export default function Map() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState("Da Boom");
   const [targetCoords, setTargetCoords] = useState(null);
+  const [showControlsSheet, setShowControlsSheet] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
 
   const mini = subView(state, "Map") === "MINI";
 
@@ -159,6 +161,13 @@ export default function Map() {
     setShowSuggestions(false);
     actions.notify("Centered on current location");
   };
+
+  const handlePanStep = (dx, dy, direction) => {
+    setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
+    actions.notify(`Panned map ${direction}`);
+  };
+
+  const currentSlurl = `secondlife://${encodeURIComponent(selectedRegion)}/128/128/26`;
 
   // Viewport drag pan handlers
   const handleMouseDown = (e) => {
@@ -603,9 +612,10 @@ export default function Map() {
           </SurfacePanel>
         ) : null}
 
-        {/* Floating Zoom and Pan Controls (Plus, Minus, Reset) */}
+        {/* Floating Zoom, Recenter, and Map Controls (capped at 4 buttons) */}
         <div
           className="map-control-overlay"
+          data-testid="map-floating-controls"
           style={{
             position: "absolute",
             right: "10px",
@@ -650,7 +660,146 @@ export default function Map() {
           >
             <Icon name="locate-fixed" size={16} />
           </ActionButton>
+          <ActionButton
+            data-testid="map-controls-button"
+            onClick={() => setShowControlsSheet((v) => !v)}
+            label="Map controls"
+            style={{
+              width: "44px",
+              height: "44px",
+              padding: 0,
+              color: showControlsSheet ? "var(--ktheme-pri)" : undefined,
+            }}
+          >
+            <Icon name="sliders" size={16} />
+          </ActionButton>
         </div>
+
+        {/* Map Controls Sheet (Refresh, Jump to Grid, Legend, Directional Pan) */}
+        {showControlsSheet ? (
+          <SurfacePanel
+            className="map-control-overlay"
+            role="dialog"
+            aria-label="Map controls"
+            data-testid="map-controls-sheet"
+            pad="10px"
+            style={{
+              position: "absolute",
+              right: "62px",
+              top: "10px",
+              zIndex: 15,
+              minWidth: "200px",
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.35)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <span
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: "var(--ktheme-font, system-ui, sans-serif)",
+                  }),
+                  letterSpacing: ".14em",
+                  color: "var(--ktheme-pri)",
+                }}
+              >
+                MAP CONTROLS
+              </span>
+              <ActionButton
+                compact
+                onClick={() => setShowControlsSheet(false)}
+                label="Close map controls"
+              >
+                <Icon name="x" size={13} />
+              </ActionButton>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <ActionButton
+                compact
+                onClick={() => {
+                  actions.notify("Refreshed map tiles");
+                  setShowControlsSheet(false);
+                }}
+                label="Refresh map"
+              >
+                REFRESH
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => {
+                  actions.notify("Jump to grid coordinates");
+                  setShowControlsSheet(false);
+                }}
+                label="Jump to grid"
+              >
+                JUMP TO GRID
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => {
+                  actions.notify("Opened map legend");
+                  setShowControlsSheet(false);
+                }}
+                label="Map legend"
+              >
+                LEGEND
+              </ActionButton>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                justifyContent: "center",
+              }}
+            >
+              <ActionButton
+                compact
+                onClick={() => handlePanStep(40, 0, "west")}
+                label="Pan west"
+              >
+                W
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => handlePanStep(0, 40, "north")}
+                label="Pan north"
+              >
+                N
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => handlePanStep(0, -40, "south")}
+                label="Pan south"
+              >
+                S
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => handlePanStep(-40, 0, "east")}
+                label="Pan east"
+              >
+                E
+              </ActionButton>
+            </div>
+          </SurfacePanel>
+        ) : null}
 
         {/* Map Attribution and Zoom Status Note — under the search field
             in the full map (top:64), clear of the bottom-row region
@@ -686,6 +835,74 @@ export default function Map() {
       {/* Teleport Error Recovery Sheet */}
       <TeleportRecoverySheet style={{ margin: "8px 16px 0", flexShrink: 0 }} />
 
+      {/* Compact Share Overflow Menu (Copy SLURL, Show QR, Scan QR) */}
+      {showShareMenu ? (
+        <SurfacePanel
+          role="dialog"
+          aria-label="Share location"
+          data-testid="map-share-menu"
+          pad="10px"
+          style={{
+            margin: "8px 16px 0",
+            flexShrink: 0,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            <ActionButton
+              compact
+              onClick={() => {
+                actions.notify(`Copied SLURL: ${currentSlurl}`);
+                setShowShareMenu(false);
+              }}
+              label="Copy SLURL"
+            >
+              <Icon name="copy" size={13} />
+              <span>COPY SLURL</span>
+            </ActionButton>
+            <ActionButton
+              compact
+              onClick={() => {
+                actions.notify(`Showing QR for ${selectedRegion}`);
+                setShowShareMenu(false);
+              }}
+              label="Show QR"
+            >
+              <Icon name="qr-code" size={13} />
+              <span>SHOW QR</span>
+            </ActionButton>
+            <ActionButton
+              compact
+              onClick={() => {
+                actions.notify("Opened QR scanner");
+                setShowShareMenu(false);
+              }}
+              label="Scan QR"
+            >
+              <Icon name="scan" size={13} />
+              <span>SCAN QR</span>
+            </ActionButton>
+          </div>
+          <ActionButton
+            compact
+            onClick={() => setShowShareMenu(false)}
+            label="Close share menu"
+          >
+            <Icon name="x" size={13} />
+          </ActionButton>
+        </SurfacePanel>
+      ) : null}
+
       {/* Map Action Footer */}
       <div style={mapFootStyle}>
         <ActionButton
@@ -712,6 +929,34 @@ export default function Map() {
         >
           <Icon name="zap" size={16} />
           TELEPORT
+        </ActionButton>
+        <ActionButton
+          data-testid="map-open-places-button"
+          onClick={() => actions.setScreen("Teleport")}
+          label="Open Places"
+          style={{
+            flexShrink: 0,
+            height: "46px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          }}
+        >
+          <Icon name="map-pin" size={16} />
+          <span>PLACES</span>
+        </ActionButton>
+        <ActionButton
+          data-testid="map-share-button"
+          onClick={() => setShowShareMenu((v) => !v)}
+          label="Share SLURL or QR"
+          style={{
+            flexShrink: 0,
+            minWidth: "46px",
+            height: "46px",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            color: showShareMenu ? "var(--ktheme-pri)" : undefined,
+          }}
+        >
+          <Icon name="share-2" size={16} />
+          <span>SHARE</span>
         </ActionButton>
         <ActionButton
           onClick={() => actions.saveLandmark(selectedRegion)}

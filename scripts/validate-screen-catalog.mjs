@@ -318,19 +318,19 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     return { ok: false, errors };
   }
 
-  if (taxonomy.wideRailIds.length !== 12) {
+  if (taxonomy.wideRailIds.length !== 11) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 12 wideRailIds, found ${taxonomy.wideRailIds.length}`
+      `navigation-taxonomy.v1.json: expected 11 wideRailIds, found ${taxonomy.wideRailIds.length}`
     );
   }
-  if (taxonomy.compactTabIds.length !== 6) {
+  if (taxonomy.compactTabIds.length !== 5) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 6 compactTabIds, found ${taxonomy.compactTabIds.length}`
+      `navigation-taxonomy.v1.json: expected 5 compactTabIds, found ${taxonomy.compactTabIds.length}`
     );
   }
-  if (taxonomy.compactPivotSections.length !== 5) {
+  if (taxonomy.compactPivotSections.length !== 4) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 5 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
+      `navigation-taxonomy.v1.json: expected 4 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
     );
   }
   if (
@@ -344,9 +344,9 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       "navigation-taxonomy.v1.json: moreCategories must match the 3 canonical headings"
     );
   }
-  if (taxonomy.moreHubDestinations.length !== 28) {
+  if (taxonomy.moreHubDestinations.length !== 27) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 28 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
+      `navigation-taxonomy.v1.json: expected 27 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
     );
   }
 

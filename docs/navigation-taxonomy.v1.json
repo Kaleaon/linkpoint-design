@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "linkpoint-navigation-taxonomy-v1",
-  "description": "Shared navigation taxonomy contract governing primary wide-rail items (12), compact bottom tabs (6), compact Metro pivot sections (5), canonical More hub categories (3), and all 28 combined More hub destinations with explicit platform visibility flags.",
+  "description": "Shared navigation taxonomy contract governing primary wide-rail items (11), compact bottom tabs (5), compact Metro pivot sections (4), canonical More hub categories (3), and all 27 combined More hub destinations with explicit platform visibility flags.",
   "wideRailIds": [
     "Chat",
     "Friends",
-    "Radar",
     "Map",
     "3D View",
     "Inventory",
@@ -16,11 +15,10 @@
     "Mute List",
     "More"
   ],
-  "compactTabIds": ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
+  "compactTabIds": ["Chat", "Friends", "Map", "3D View", "More"],
   "compactPivotSections": [
     { "id": "3d", "screen": "3D View" },
     { "id": "chat", "screen": "Chat" },
-    { "id": "radar", "screen": "Radar" },
     { "id": "people", "screen": "Friends" },
     { "id": "inventory", "screen": "Inventory" }
   ],
@@ -37,8 +35,8 @@
       "platforms": ["android", "design"]
     },
     {
-      "id": "Teleport",
-      "label": "Teleport",
+      "id": "Places",
+      "label": "Places",
       "category": "World and Assets",
       "platforms": ["android", "design"]
     },
@@ -147,12 +145,6 @@
     {
       "id": "CONTROLS",
       "label": "Controls",
-      "category": "World and Assets",
-      "platforms": ["android"]
-    },
-    {
-      "id": "DESTINATIONS",
-      "label": "Destinations",
       "category": "World and Assets",
       "platforms": ["android"]
     },

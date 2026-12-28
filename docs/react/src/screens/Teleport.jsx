@@ -64,6 +64,11 @@ export default function Teleport() {
     ? state.landmarks
     : localLandmarks;
   const [keypadConfig, setKeypadConfig] = useState(null);
+  const [showShareMenu, setShowShareMenu] = useState(false);
+
+  const activeRegionName = state.currentRegion?.name || "Da Boom";
+  const activeRegionCoords = state.currentRegion?.coords || "<128, 128, 26>";
+  const activeSlurl = `secondlife://${encodeURIComponent(activeRegionName)}/128/128/26`;
 
   const handleSlurlTeleport = (e) => {
     e?.preventDefault();
@@ -180,7 +185,7 @@ export default function Teleport() {
                   marginTop: "2px",
                 }}
               >
-                Teleport &amp; Places
+                Places
               </div>
               <div
                 style={{
@@ -230,8 +235,87 @@ export default function Teleport() {
               <Icon name="map-pin" size={13} />
               <span>SET HOME HERE</span>
             </ActionButton>
+
+            <ActionButton
+              data-testid="places-share-button"
+              onClick={() => setShowShareMenu((v) => !v)}
+              aria-label="Share SLURL or QR"
+            >
+              <Icon name="share-2" size={13} />
+              <span>SHARE</span>
+            </ActionButton>
           </div>
         </div>
+
+        {showShareMenu && (
+          <div
+            role="dialog"
+            aria-label="Share place"
+            data-testid="places-share-menu"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              padding: pad,
+              borderRadius: V.rs,
+              background: V.surf2,
+              border: "1px solid " + V.outv,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <ActionButton
+                compact
+                onClick={() => {
+                  actions.notify(`Copied SLURL: ${activeSlurl}`);
+                  setShowShareMenu(false);
+                }}
+                aria-label="Copy SLURL"
+              >
+                <Icon name="copy" size={13} />
+                <span>COPY SLURL</span>
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => {
+                  actions.notify(
+                    `Showing QR for ${activeRegionName} ${activeRegionCoords}`
+                  );
+                  setShowShareMenu(false);
+                }}
+                aria-label="Show QR"
+              >
+                <Icon name="qr-code" size={13} />
+                <span>SHOW QR</span>
+              </ActionButton>
+              <ActionButton
+                compact
+                onClick={() => {
+                  actions.notify("Opened QR scanner");
+                  setShowShareMenu(false);
+                }}
+                aria-label="Scan QR"
+              >
+                <Icon name="scan" size={13} />
+                <span>SCAN QR</span>
+              </ActionButton>
+            </div>
+            <ActionButton
+              compact
+              onClick={() => setShowShareMenu(false)}
+              aria-label="Close share menu"
+            >
+              <Icon name="x" size={13} />
+            </ActionButton>
+          </div>
+        )}
 
         {/* SLURL Input Bar */}
         <form

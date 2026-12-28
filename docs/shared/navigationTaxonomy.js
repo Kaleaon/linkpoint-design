@@ -9,7 +9,6 @@ export const NAVIGATION_TAXONOMY = {
   wideRailIds: [
     "Chat",
     "Friends",
-    "Radar",
     "Map",
     "3D View",
     "Inventory",
@@ -20,11 +19,10 @@ export const NAVIGATION_TAXONOMY = {
     "Mute List",
     "More",
   ],
-  compactTabIds: ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
+  compactTabIds: ["Chat", "Friends", "Map", "3D View", "More"],
   compactPivotSections: [
     { id: "3d", screen: "3D View" },
     { id: "chat", screen: "Chat" },
-    { id: "radar", screen: "Radar" },
     { id: "people", screen: "Friends" },
     { id: "inventory", screen: "Inventory" },
   ],
@@ -41,8 +39,8 @@ export const NAVIGATION_TAXONOMY = {
       platforms: ["android", "design"],
     },
     {
-      id: "Teleport",
-      label: "Teleport",
+      id: "Places",
+      label: "Places",
       category: "World and Assets",
       platforms: ["android", "design"],
     },
@@ -151,12 +149,6 @@ export const NAVIGATION_TAXONOMY = {
     {
       id: "CONTROLS",
       label: "Controls",
-      category: "World and Assets",
-      platforms: ["android"],
-    },
-    {
-      id: "DESTINATIONS",
-      label: "Destinations",
       category: "World and Assets",
       platforms: ["android"],
     },

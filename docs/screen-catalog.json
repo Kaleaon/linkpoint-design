@@ -36,7 +36,8 @@
       "desktopMode": "floater",
       "subViews": [
         { "label": "ALL", "code": "· 01" },
-        { "label": "ONLINE", "code": "· 02" }
+        { "label": "ONLINE", "code": "· 02" },
+        { "label": "NEARBY", "code": "· 03" }
       ]
     },
     {
@@ -48,8 +49,8 @@
       "reactComponent": "docs/react/src/screens/Radar.jsx",
       "inIndexHtml": true,
       "inScreenRegistry": true,
-      "inTabs": true,
-      "inRail": true,
+      "inTabs": false,
+      "inRail": false,
       "inMoreHub": false,
       "desktopMode": "floater",
       "subViews": [
@@ -168,7 +169,7 @@
     },
     {
       "id": "Teleport",
-      "label": "Teleport",
+      "label": "Places",
       "tier": "secondary",
       "category": "World and Assets",
       "platforms": ["android", "apple", "web", "desktop", "design"],
