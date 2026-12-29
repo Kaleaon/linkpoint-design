@@ -4,13 +4,13 @@
   "metadata": {
     "id": "linkpoint-skin-contracts",
     "name": "Linkpoint Canonical Skin-Control & AGSL Shader Contracts",
-    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders, all 21 NavChrome values, and all 33 chrome enum values across SliderTrackStyle, LoginHeaderStyle, and PreviewCardChrome, paired with docs/layout-schema.v3.json and docs/shared/look.js.",
+    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders, all 21 NavChrome values, and all 44 chrome enum values across SliderTrackStyle, LoginHeaderStyle, and PreviewCardChrome, paired with docs/layout-schema.v3.json and docs/shared/look.js.",
     "version": "1.0.0",
     "references": {
       "layoutSchema": "docs/layout-schema.v3.json",
       "webLookHelpers": "docs/shared/look.js",
-      "androidShaders": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaders.kt",
-      "androidLookResolver": "app/src/main/kotlin/app/linkpoint/viewer/theme/LookResolver.kt",
+      "androidShaders": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
+      "androidLookResolver": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/LookResolver.kt",
       "androidSkinControls": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/SkinNativeControls.kt"
     }
   },
@@ -18,7 +18,7 @@
     "REFRACTIVE_GLASS_AGSL": {
       "id": "REFRACTIVE_GLASS_AGSL",
       "sourceSymbol": "LiquidGlassShaderSources.REFRACTIVE_GLASS_AGSL",
-      "sourceFile": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaders.kt",
+      "sourceFile": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
       "minApiLevel": 33,
       "fallbackMinApiLevel": 26,
       "fallbackStrategy": "Multi-stop translucent vertical gradient fill + top specular cap brush + 1dp hairline border stroke",
@@ -39,7 +39,25 @@
           "min": 0,
           "max": 128,
           "default": 22,
-          "description": "Rounded-rectangle SDF corner radius in pixels, clamped to min(halfSize.x, halfSize.y) in shader."
+          "description": "Top rounded-rectangle SDF corner radius in pixels, clamped to min(halfSize.x, halfSize.y) and 128px."
+        },
+        {
+          "name": "uBottomCornerRadius",
+          "glslType": "float",
+          "unit": "px",
+          "min": 0,
+          "max": 128,
+          "default": 22,
+          "description": "Bottom rounded-rectangle SDF corner radius in pixels (0 for flat-bottom docked sheets), clamped to min(halfSize.x, halfSize.y) and 128px."
+        },
+        {
+          "name": "uCornerRadii",
+          "glslType": "float4",
+          "unit": "px",
+          "min": [0, 0, 0, 0],
+          "max": [128, 128, 128, 128],
+          "default": [22, 22, 22, 22],
+          "description": "Per-corner physical rounded-rectangle SDF radii in pixels ordered as (topLeft, topRight, bottomRight, bottomLeft), each clamped to min(halfSize.x, halfSize.y) and 128px."
         },
         {
           "name": "uTint",
@@ -99,11 +117,11 @@
     "FRUTIGER_AERO_GLOSS_AGSL": {
       "id": "FRUTIGER_AERO_GLOSS_AGSL",
       "sourceSymbol": "LiquidGlassShaderSources.FRUTIGER_AERO_GLOSS_AGSL",
-      "sourceFile": "app/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaders.kt",
+      "sourceFile": "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
       "minApiLevel": 33,
       "fallbackMinApiLevel": 26,
       "fallbackStrategy": "Solid base round-rect fill + 4-stop vertical wet-glass horizon gradient overlay",
-      "defaultCornerRadiusDp": 14,
+      "defaultCornerRadiusDp": 12,
       "uniforms": [
         {
           "name": "uResolution",
@@ -132,7 +150,7 @@
         {
           "name": "uHighlight",
           "glslType": "float4",
-          "colorRole": "onSurface",
+          "colorRole": "specularHighlight",
           "alphaMin": 0.0,
           "alphaMax": 1.0,
           "description": "Curved upper wet-glass specular horizon highlight RGBA."
@@ -141,16 +159,20 @@
       "derivedBounds": {
         "horizonBaseY": 0.46,
         "horizonCurveAmplitude": 0.05,
-        "upperGlossPeak": 0.34,
-        "bottomAuroraPeak": 0.22
+        "upperGlossPeak": 0.22,
+        "upperGlossPeakDark": 0.14,
+        "upperGlossPeakLight": 0.22,
+        "bottomAuroraPeak": 0.16,
+        "bottomAuroraPeakDark": 0.12,
+        "bottomAuroraPeakLight": 0.16
       }
     }
   },
   "navChrome": [
     {
       "name": "BOTTOM_DOCK",
-      "surfaceTreatment": "STANDARD",
-      "webCardLook": "box",
+      "surfaceTreatment": "FROSTED",
+      "webCardLook": "soft",
       "requiresExplicitControlBranch": true,
       "description": "Standard floating or docked bottom navigation bar."
     },
@@ -173,7 +195,7 @@
       "surfaceTreatment": "STANDARD",
       "webCardLook": "box",
       "requiresExplicitControlBranch": true,
-      "description": "High-contrast thick-border brutalist chrome with zero border radius."
+      "description": "High-contrast sharp 1dp-bordered brutalist chrome with zero border radius."
     },
     {
       "name": "COMPACT_DOCK",
@@ -226,10 +248,10 @@
     },
     {
       "name": "MAC_AQUA",
-      "surfaceTreatment": "GLOSS",
-      "webCardLook": "gloss",
+      "surfaceTreatment": "AQUA_PORCELAIN",
+      "webCardLook": "soft",
       "requiresExplicitControlBranch": true,
-      "description": "Classic Mac Aqua glossy titlebar and pill control chrome."
+      "description": "Classic Mac Aqua brushed porcelain containers with pinstripe titlebar and gel pill chrome."
     },
     {
       "name": "ORBITAL_HUD",
@@ -389,7 +411,7 @@
       },
       {
         "name": "BRUTALIST_BLOCK",
-        "description": "Heavy black-bordered brutalist header block."
+        "description": "Sharp 1dp-bordered brutalist header block."
       },
       {
         "name": "SKEUOMORPH_BEZEL",
@@ -398,6 +420,22 @@
       {
         "name": "CYBERPUNK_HUD",
         "description": "Chamfered cyberpunk telemetry HUD header."
+      },
+      {
+        "name": "DOCK_PILL",
+        "description": "Polished rounded glass dock capsule header."
+      },
+      {
+        "name": "COMPACT_STRIP",
+        "description": "Ultra-slim compact dock header strip."
+      },
+      {
+        "name": "ART_DECO_RULE",
+        "description": "Architectural Art Deco ruled geometric header."
+      },
+      {
+        "name": "METRO_PIVOT",
+        "description": "Windows Phone Metro lowercase pivot header."
       }
     ],
     "PreviewCardChrome": [
@@ -422,8 +460,12 @@
         "description": "Minimal hairline-ruled Swiss grid preview card."
       },
       {
+        "name": "ART_DECO_STEPPED",
+        "description": "Stepped geometric Art Deco preview card with metallic gold corner hairlines."
+      },
+      {
         "name": "BRUTALIST_FRAME",
-        "description": "Sharp thick-bordered brutalist preview card frame."
+        "description": "Sharp 1dp-bordered brutalist preview card frame."
       },
       {
         "name": "SKEUOMORPH_TACTILE",
@@ -432,6 +474,30 @@
       {
         "name": "CYBERPUNK_CHAMFER",
         "description": "Cut-corner chamfered cyberpunk preview card."
+      },
+      {
+        "name": "STARGATE_COMMAND",
+        "description": "Elevated chamfered Stargate Command preview card with tactical accent border."
+      },
+      {
+        "name": "LCARS_CAP",
+        "description": "LCARS Sweep capped bar and pill-end preview card."
+      },
+      {
+        "name": "MAC_AQUA_PINSTRIPE",
+        "description": "Classic Mac Aqua brushed pinstripe preview card."
+      },
+      {
+        "name": "CRT_TERMINAL",
+        "description": "Recessed phosphor CRT terminal preview card."
+      },
+      {
+        "name": "METRO_FLAT",
+        "description": "Flat sharp-cornered Metro accent-bar preview card."
+      },
+      {
+        "name": "PSP_XMB_FROSTED",
+        "description": "Frosted PSP XMB silk-wave preview card clipped inside the card surface."
       }
     ]
   },
@@ -468,6 +534,12 @@
       "webCardLooks": ["frosted", "soft"],
       "shaderId": "REFRACTIVE_GLASS_AGSL",
       "description": "Translucent frosted refractive glass surface matching frosted/soft in docs/shared/look.js."
+    },
+    {
+      "name": "AQUA_PORCELAIN",
+      "webCardLooks": ["soft"],
+      "shaderId": null,
+      "description": "Opaque Mac OS Aqua brushed porcelain sheen with preserved elevated shadows matching soft in docs/shared/look.js."
     }
   ],
   "accessibilityGuardrails": {
