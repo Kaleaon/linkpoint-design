@@ -666,7 +666,7 @@ export default function Chat() {
         >
           <ScreenContainer
             padding={bleed ? 0 : "8px 12px"}
-            gap={bleed ? C.gap + "px" : (LK?.gap ?? "6px")}
+            gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
             style={{ background: bleed ? V.bg : undefined }}
           >
             {parsedMessages.map(({ msg: m, slurlData }, i) => {
@@ -986,7 +986,9 @@ export default function Chat() {
                               textOverflow: "ellipsis",
                               display: "flex",
                               alignItems: "center",
-                              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                              gap: `calc(${
+                                LK?.gap || "var(--ktheme-gap, 8px)"
+                              } * 0.5)`,
                             }}
                           >
                             <span>{member.name}</span>
@@ -1010,7 +1012,9 @@ export default function Chat() {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                              gap: `calc(${
+                                LK?.gap || "var(--ktheme-gap, 8px)"
+                              } * 0.5)`,
                               marginTop: "3px",
                             }}
                           >
@@ -1084,7 +1088,9 @@ export default function Chat() {
                             border: "1px solid " + V.outv,
                             display: "flex",
                             flexDirection: "column",
-                            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
                             boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
                           }}
                         >
