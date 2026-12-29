@@ -184,7 +184,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       );
       assert.ok(
         result.errors.some((e) => e.includes("AQUA_PORCELAIN")),
-        `Expected missing AQUA_PORCELAIN error, got: ${result.errors.join("; ")}`
+        `Expected missing AQUA_PORCELAIN error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -205,7 +207,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.equal(result.valid, false);
       assert.ok(
         result.errors.some(
-          (e) => e.includes('NavChrome "MAC_AQUA"') && e.includes('layout "mac_aqua"')
+          (e) =>
+            e.includes('NavChrome "MAC_AQUA"') &&
+            e.includes('layout "mac_aqua"')
         ),
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
           "; "

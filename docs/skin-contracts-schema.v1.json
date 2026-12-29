@@ -247,13 +247,7 @@
           "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
           "surfaceTreatment": {
             "type": "string",
-            "enum": [
-              "STANDARD",
-              "BEVEL",
-              "GLOSS",
-              "FROSTED",
-              "AQUA_PORCELAIN"
-            ]
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED", "AQUA_PORCELAIN"]
           },
           "webCardLook": {
             "type": "string",
@@ -313,13 +307,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "enum": [
-              "STANDARD",
-              "BEVEL",
-              "GLOSS",
-              "FROSTED",
-              "AQUA_PORCELAIN"
-            ]
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED", "AQUA_PORCELAIN"]
           },
           "webCardLooks": {
             "type": "array",

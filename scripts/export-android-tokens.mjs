@@ -144,7 +144,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "swiss",
     constName: "SWISS",
     name: "Swiss Grid",
-    subtitle: "Strict left rail, zero corner radius, grotesque type & hairline rules",
+    subtitle:
+      "Strict left rail, zero corner radius, grotesque type & hairline rules",
     navChrome: "SWISS_GRID",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -160,7 +161,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "brutalist",
     constName: "BRUTALIST",
     name: "Brutalist",
-    subtitle: "Raw 1dp sharp grid, hard borders, mono display & exposed structure",
+    subtitle:
+      "Raw 1dp sharp grid, hard borders, mono display & exposed structure",
     navChrome: "BRUTALIST",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -176,7 +178,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "skeuomorph",
     constName: "SKEUOMORPH",
     name: "Skeuomorph",
-    subtitle: "Soft tactile rounded chrome, filled segmented controls & physical depth",
+    subtitle:
+      "Soft tactile rounded chrome, filled segmented controls & physical depth",
     navChrome: "SKEUOMORPH",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -272,7 +275,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "liquid_glass",
     constName: "LIQUID_GLASS",
     name: "Liquid Glass",
-    subtitle: "Frosted refractive AGSL glass capsules, specular rims & HUD lenses",
+    subtitle:
+      "Frosted refractive AGSL glass capsules, specular rims & HUD lenses",
     navChrome: "LIQUID_GLASS",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -352,7 +356,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "orbital",
     constName: "ORBITAL",
     name: "Orbital HUD",
-    subtitle: "Floating translucent canopy, capsule chips, and wide 3D viewport",
+    subtitle:
+      "Floating translucent canopy, capsule chips, and wide 3D viewport",
     navChrome: "ORBITAL_HUD",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -368,7 +373,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "compact",
     constName: "COMPACT",
     name: "Compact Dock",
-    subtitle: "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
+    subtitle:
+      "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
     navChrome: "COMPACT_DOCK",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -384,7 +390,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "stargate",
     constName: "STARGATE",
     name: "Stargate Command",
-    subtitle: "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
+    subtitle:
+      "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
     navChrome: "STARGATE_COMMAND",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -400,7 +407,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "winamp",
     constName: "WINAMP",
     name: "Winamp Classic",
-    subtitle: "3D beveled audio chassis with compact monospaced readout and transport dock",
+    subtitle:
+      "3D beveled audio chassis with compact monospaced readout and transport dock",
     navChrome: "WINAMP_CLASSIC",
     borderWidthDp: 1.5,
     useVoidBackground: false,
@@ -416,7 +424,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "psp_xmb",
     constName: "PSP_XMB",
     name: "PSP XMB",
-    subtitle: "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
+    subtitle:
+      "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
     navChrome: "PSP_XMB",
     borderWidthDp: 0,
     useVoidBackground: false,
@@ -432,7 +441,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "mac_aqua",
     constName: "MAC_AQUA",
     name: "Mac OS Aqua",
-    subtitle: "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
+    subtitle:
+      "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
     navChrome: "MAC_AQUA",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -613,7 +623,9 @@ export function canonicalizeJsonForContentHash(value) {
   }
   if (typeof value === "string") return JSON.stringify(value);
   if (Array.isArray(value)) {
-    return `[${value.map((item) => canonicalizeJsonForContentHash(item)).join(",")}]`;
+    return `[${value
+      .map((item) => canonicalizeJsonForContentHash(item))
+      .join(",")}]`;
   }
   if (typeof value === "object") {
     const keys = Object.keys(value).sort();
@@ -661,7 +673,11 @@ export function exportAndroidSkinContracts({
   repoRoot = DEFAULT_REPO_ROOT,
   sourceCommit,
 } = {}) {
-  const skinContractsPath = path.join(repoRoot, "docs", "skin-contracts.v1.json");
+  const skinContractsPath = path.join(
+    repoRoot,
+    "docs",
+    "skin-contracts.v1.json"
+  );
   const raw = JSON.parse(fs.readFileSync(skinContractsPath, "utf8"));
   const resolvedCommit =
     typeof sourceCommit === "string" && sourceCommit.trim() !== ""
@@ -686,7 +702,6 @@ export function serializeSkinContracts(contracts) {
   return `${JSON.stringify(contracts, null, 2)}\n`;
 }
 
-
 /**
  * Convert a CSS/kebab-case token (e.g. "terminal-bar") to the Android enum
  * token form ("TERMINAL_BAR").
@@ -706,9 +721,7 @@ export function toEnumToken(rawValue, label = "token") {
 
 function requireFiniteNumber(rawValue, label) {
   if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
-    throw new Error(
-      `Invalid number for ${label}: ${JSON.stringify(rawValue)}`
-    );
+    throw new Error(`Invalid number for ${label}: ${JSON.stringify(rawValue)}`);
   }
   return rawValue;
 }
@@ -757,9 +770,7 @@ export function parseCssShadow(rawValue, label = "shadow") {
   } else if (/^#[0-9A-Fa-f]{8}$/.test(colorToken)) {
     color = colorToken.toUpperCase();
   } else {
-    throw new Error(
-      `Unsupported CSS shadow color for ${label}: "${rawColor}"`
-    );
+    throw new Error(`Unsupported CSS shadow color for ${label}: "${rawColor}"`);
   }
   return {
     enabled: true,
@@ -775,7 +786,8 @@ function parseEmToNumber(rawValue, label) {
     return rawValue;
   }
   const match =
-    typeof rawValue === "string" && rawValue.trim().match(/^(-?\d+(?:\.\d+)?)em$/i);
+    typeof rawValue === "string" &&
+    rawValue.trim().match(/^(-?\d+(?:\.\d+)?)em$/i);
   if (!match) {
     throw new Error(
       `Invalid CSS em value for ${label}: ${JSON.stringify(rawValue)}`
@@ -790,7 +802,10 @@ function parseEmToNumber(rawValue, label) {
  * Android desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
  * shadow colors).
  */
-export function convertDesktopAdaptation(rawAdaptation, label = "desktopAdaptation") {
+export function convertDesktopAdaptation(
+  rawAdaptation,
+  label = "desktopAdaptation"
+) {
   if (!rawAdaptation || typeof rawAdaptation !== "object") {
     throw new Error(`Missing ${label} block in canonical design sources`);
   }
@@ -1223,7 +1238,9 @@ function parseCliArgs(argv) {
     } else if (arg === "--skin-contracts-out") {
       const next = argv[i + 1];
       if (!next) {
-        throw new Error("--skin-contracts-out requires a destination file path");
+        throw new Error(
+          "--skin-contracts-out requires a destination file path"
+        );
       }
       options.skinContractsOutPath = next;
       i += 1;
