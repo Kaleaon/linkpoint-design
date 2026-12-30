@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import ParcelAudioBar, { validateStreamUrl } from "../ParcelAudioBar.jsx";
+import ParcelAudioBar, {
+  shouldShowParcelAudioBar,
+  validateStreamUrl,
+} from "../ParcelAudioBar.jsx";
 import ScreenBody from "../ScreenBody.jsx";
 import { AppContext, AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
@@ -99,7 +102,7 @@ describe("ParcelAudioBar", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders stream title, play button, status badge, and volume slider with defaults", () => {
+  it("renders stream title, play button, and status badge in a single compact row by default without an expanded volume slider", () => {
     renderStandalone();
 
     expect(screen.getByTestId("parcel-audio-title")).toHaveTextContent(
@@ -115,6 +118,13 @@ describe("ParcelAudioBar", () => {
     expect(playBtn).toHaveAttribute("aria-pressed", "false");
     expect(playBtn).toHaveTextContent("PLAY");
 
+    // Collapsed by default: no expanded volume slider row until toggled
+    expect(screen.queryByTestId("parcel-audio-volume-row")).toBeNull();
+    expect(
+      screen.queryByRole("slider", { name: "Parcel audio volume" })
+    ).toBeNull();
+
+    fireEvent.click(screen.getByTestId("parcel-audio-expand-btn"));
     const slider = screen.getByRole("slider", {
       name: "Parcel audio volume",
     });
@@ -153,7 +163,7 @@ describe("ParcelAudioBar", () => {
   });
 
   it("updates audio volume via slider and supports mute/unmute toggle", () => {
-    renderStandalone({ initialVolume: 70 });
+    renderStandalone({ initialVolume: 70, initialExpanded: true });
 
     const audioEl = screen.getByTestId("parcel-audio-element");
     const slider = screen.getByRole("slider", {
@@ -275,6 +285,7 @@ describe("ParcelAudioBar", () => {
       "radio.baycity.example/jazz"
     );
 
+    fireEvent.click(screen.getByTestId("parcel-audio-expand-btn"));
     const slider = screen.getByRole("slider", {
       name: "Parcel audio volume",
     });
@@ -282,47 +293,31 @@ describe("ParcelAudioBar", () => {
     expect(screen.getByTestId("shared-volume")).toHaveTextContent("50%");
   });
 
-  it("renders in ScreenBody top viewer chrome alongside VoiceChatBar on Chat screen when active", () => {
-    function ActiveChromeHarness() {
-      const { actions } = useApp();
-      return (
-        <div>
-          <button
-            type="button"
-            data-testid="activate-media-and-voice"
-            onClick={() => {
-              actions.setParcelAudioUrl(
-                "https://radio.baycity.example/jazz.mp3"
-              );
-              actions.setVoiceSessionState("connected");
-            }}
-          >
-            Activate
-          </button>
-          <ScreenBody />
-        </div>
-      );
-    }
+  it("gates ParcelAudioBar and VoiceChatBar on active states in ScreenBody", () => {
+    expect(shouldShowParcelAudioBar({ status: "stopped" })).toBe(false);
+    expect(shouldShowParcelAudioBar({ status: "paused" })).toBe(false);
+    expect(shouldShowParcelAudioBar({ status: "playing" })).toBe(true);
+    expect(shouldShowParcelAudioBar({ status: "loading" })).toBe(true);
+    expect(shouldShowParcelAudioBar({ status: "error" })).toBe(true);
 
     render(
       <AppProvider>
         <ThemeProvider>
-          <ActiveChromeHarness />
+          <ScreenBody />
         </ThemeProvider>
       </AppProvider>
     );
 
-    // Both bars stay hidden when idle per declutter-contracts.v1.json
-    expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Toggle voice mode/i })
-    ).not.toBeInTheDocument();
+    // Idle Chat hides both ParcelAudioBar and VoiceChatBar per declutter-contracts.v1.json
+    expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
+    expect(screen.queryByTestId("voice-chat-bar")).toBeNull();
 
-    fireEvent.click(screen.getByTestId("activate-media-and-voice"));
+    // Open unified Sound sheet and start music + join voice
+    fireEvent.click(screen.getByTestId("topbar_sound_button"));
+    fireEvent.click(screen.getByTestId("sound-sheet-music-play"));
+    fireEvent.click(screen.getByTestId("sound-sheet-voice-connect"));
 
     expect(screen.getByTestId("parcel-audio-bar")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Toggle voice mode/i })
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("voice-chat-bar")).toBeInTheDocument();
   });
 });

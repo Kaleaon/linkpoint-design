@@ -6,14 +6,16 @@ export const DECLUTTER_CONTRACTS = declutterContracts;
  * Parcel audio bar visibility predicate matching declutter-contracts.v1.json.
  * Stays hidden when idle (no configured URL, not active/loading, not metered-held, no error).
  */
-export function shouldShowParcelAudioBar({
-  url = "",
-  status = "stopped",
-  meteredPaused = false,
-  error = null,
-  imeVisible = false,
-  availableHeightDp = 900,
-} = {}) {
+export function shouldShowParcelAudioBar(input) {
+  if (!input) return false;
+  const {
+    url = "",
+    status = "stopped",
+    meteredPaused = false,
+    error = null,
+    imeVisible = false,
+    availableHeightDp = 900,
+  } = input;
   const cfg = DECLUTTER_CONTRACTS.parcelAudioBar;
   const triggers = new Set(cfg.showWhen || []);
   const hasUrl =
@@ -41,13 +43,12 @@ export function shouldShowParcelAudioBar({
  * Voice chat bar visibility predicate matching declutter-contracts.v1.json.
  * Stays hidden in idle/closing/closed session states unless PTT is active.
  */
-export function shouldShowVoiceChatBar({
-  sessionState = "idle",
-  pttActive = false,
-} = {}) {
+export function shouldShowVoiceChatBar(input) {
+  if (!input) return false;
+  const { sessionState, status, pttActive = false } = input;
   const cfg = DECLUTTER_CONTRACTS.voiceBar;
   if (cfg.visibleWhenPttActive && pttActive) return true;
-  const normalized = String(sessionState || "idle").toLowerCase();
+  const normalized = String(sessionState ?? status ?? "idle").toLowerCase();
   if ((cfg.visibleSessionStates || []).includes(normalized)) return true;
   if ((cfg.hiddenSessionStates || []).includes(normalized)) return false;
   return Boolean(cfg.defaultVisibleWhenIdle);

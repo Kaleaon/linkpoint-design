@@ -411,7 +411,6 @@ export function useAppState() {
       lastNonZeroVolume: initialVol > 0 ? initialVol : 70,
     };
   });
-  const [voiceSessionState, setVoiceSessionState] = useState("idle");
   const [splitPaneVisible, setSplitPaneVisible] = useState(
     () => DECLUTTER_CONTRACTS.splitPane.defaultVisible
   );
@@ -419,6 +418,20 @@ export function useAppState() {
     () => setSplitPaneVisible((prev) => !prev),
     []
   );
+  const [masterVolume, setMasterVolumeState] = useState(80);
+  const [voice, setVoice] = useState(() => ({
+    status: "idle",
+    mode: "muted",
+    pttActive: false,
+    error: null,
+  }));
+  const setVoiceSessionState = useCallback((status) => {
+    setVoice((prev) => ({
+      ...prev,
+      status: status || "idle",
+    }));
+  }, []);
+  const [soundSheetOpen, setSoundSheetOpen] = useState(false);
   const [cacheCleared, setCacheCleared] = useState({});
   const [camPreset, setCamPreset] = useState("ORBIT");
   const [cond, setCond] = useState("normal");
@@ -1103,6 +1116,32 @@ export function useAppState() {
           prev.volume > 0 ? prev.volume : prev.lastNonZeroVolume,
       };
     });
+  }, []);
+  const setMasterVolume = useCallback((volume) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+    setMasterVolumeState(clamped);
+  }, []);
+  const setVoiceStatus = useCallback((status, error = null) => {
+    setVoice((prev) => ({
+      ...prev,
+      status,
+      error: error || null,
+      pttActive:
+        status === "idle" || status === "failed" ? false : prev.pttActive,
+    }));
+  }, []);
+  const setVoiceMode = useCallback((mode) => {
+    setVoice((prev) => ({
+      ...prev,
+      mode,
+      pttActive: mode === "ptt" ? prev.pttActive : false,
+    }));
+  }, []);
+  const setVoicePttActive = useCallback((pttActive) => {
+    setVoice((prev) => ({
+      ...prev,
+      pttActive: Boolean(pttActive),
+    }));
   }, []);
   const pin = useCallback(
     (key) => setPinned((s) => ({ ...s, [key]: !s[key] })),
@@ -2806,6 +2845,11 @@ export function useAppState() {
       setVoiceSessionState,
       setSplitPaneVisible,
       toggleSplitPaneVisible,
+      setMasterVolume,
+      setVoiceStatus,
+      setVoiceMode,
+      setVoicePttActive,
+      setSoundSheetOpen,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -2945,6 +2989,12 @@ export function useAppState() {
       setParcelAudioStatus,
       setParcelAudioVolume,
       toggleParcelAudioMute,
+      setMasterVolume,
+      setVoiceSessionState,
+      setVoiceStatus,
+      setVoiceMode,
+      setVoicePttActive,
+      setSoundSheetOpen,
       setTelemetryVerbosity,
       clearCache,
       clearAllCache,
@@ -3075,8 +3125,11 @@ export function useAppState() {
       consoleLogs,
       prefs,
       parcelAudio,
-      voiceSessionState,
+      voiceSessionState: voice.status,
       splitPaneVisible,
+      masterVolume,
+      voice,
+      soundSheetOpen,
       cacheCleared,
       camPreset,
       lindenBalance,

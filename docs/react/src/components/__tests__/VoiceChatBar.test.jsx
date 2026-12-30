@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, createEvent } from "@testing-library/react";
-import VoiceChatBar from "../VoiceChatBar.jsx";
+import VoiceChatBar, { shouldShowVoiceChatBar } from "../VoiceChatBar.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
 import { ThemeContext } from "../../context/ThemeContext.jsx";
 
@@ -49,6 +49,27 @@ function renderVoiceChatBar() {
     pttButton: screen.getByRole("button", { name: "Push to talk button" }),
   };
 }
+
+describe("shouldShowVoiceChatBar", () => {
+  it("hides when idle and shows for connecting, connected, failed, or PTT active states", () => {
+    expect(shouldShowVoiceChatBar(null)).toBe(false);
+    expect(shouldShowVoiceChatBar({ status: "idle", pttActive: false })).toBe(
+      false
+    );
+    expect(
+      shouldShowVoiceChatBar({ status: "connecting", pttActive: false })
+    ).toBe(true);
+    expect(
+      shouldShowVoiceChatBar({ status: "connected", pttActive: false })
+    ).toBe(true);
+    expect(
+      shouldShowVoiceChatBar({ status: "failed", pttActive: false })
+    ).toBe(true);
+    expect(shouldShowVoiceChatBar({ status: "idle", pttActive: true })).toBe(
+      true
+    );
+  });
+});
 
 describe("VoiceChatBar keyboard Push-to-Talk", () => {
   it("supports Space hold-to-talk with repeat suppression and keyup release", () => {

@@ -580,11 +580,14 @@ export default function Chat() {
       : curTab === "GROUP"
         ? `Group Voice · ${activeChip}`
         : "Spatial Voice · Heliotrope";
-  const voiceSessionState = state?.voiceSessionState || "idle";
-  const showVoiceBar = shouldShowVoiceChatBar({
-    sessionState: voiceSessionState,
-    pttActive: false,
-  });
+  const voiceSessionState =
+    state?.voice?.status || state?.voiceSessionState || "idle";
+  const showVoiceBar = shouldShowVoiceChatBar(
+    state?.voice || {
+      sessionState: voiceSessionState,
+      pttActive: false,
+    }
+  );
   const mentionCandidates =
     curTab === "GROUP"
       ? participants.map((p) => p.name)
@@ -879,6 +882,7 @@ export default function Chat() {
             <VoiceChatBar
               channelName={voiceChannel}
               sessionState={voiceSessionState}
+              pttActive={Boolean(state?.voice?.pttActive)}
             />
           </div>
         </div>

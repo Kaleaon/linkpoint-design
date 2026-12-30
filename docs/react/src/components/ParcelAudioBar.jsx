@@ -12,6 +12,8 @@ import KInteractive from "./KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
 
+export { shouldShowParcelAudioBar };
+
 export function validateStreamUrl(url) {
   const trimmed = String(url ?? "").trim();
   if (!trimmed) {
@@ -39,11 +41,13 @@ export default function ParcelAudioBar({
   streamUrl: streamUrlProp,
   streamTitle: streamTitleProp,
   initialVolume = 70,
+  initialExpanded = false,
 }) {
   const { state, actions } = useApp();
   const { V, t } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const audioRef = useRef(null);
+  const [expanded, setExpanded] = useState(Boolean(initialExpanded));
 
   const hasSharedAudio =
     Boolean(state?.parcelAudio) &&
@@ -250,25 +254,33 @@ export default function ParcelAudioBar({
       data-testid="parcel-audio-bar"
       style={{
         display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: compact ? "6px" : "8px",
+        flexDirection: "column",
+        gap: expanded ? "6px" : "0px",
         padding: compact ? "4px 8px" : "5px 10px",
         background: V.surf,
         border: "1px solid " + (hasError ? V.err : isPlaying ? V.pri : V.outv),
         borderRadius: V.rs,
-        minHeight: "44px",
+        minHeight: "48px",
         boxSizing: "border-box",
         minWidth: 0,
       }}
     >
-      <audio
-        ref={audioRef}
-        preload="none"
-        data-testid="parcel-audio-element"
-        onError={handleAudioError}
-        style={{ display: "none" }}
-      />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: compact ? "6px" : "8px",
+          minWidth: 0,
+        }}
+      >
+        <audio
+          ref={audioRef}
+          preload="none"
+          data-testid="parcel-audio-element"
+          onError={handleAudioError}
+          style={{ display: "none" }}
+        />
 
       {/* Left: Play / Pause control */}
       <KInteractive
@@ -415,7 +427,7 @@ export default function ParcelAudioBar({
         </div>
       </div>
 
-      {/* Right: Mute toggle + Volume slider + readout */}
+      {/* Right: Mute toggle + Expand volume slider button */}
       <div
         style={{
           flex: "none",
@@ -434,8 +446,8 @@ export default function ParcelAudioBar({
           data-testid="parcel-audio-mute-btn"
           style={{
             flex: "none",
-            minWidth: "32px",
-            minHeight: "36px",
+            minWidth: "48px",
+            minHeight: "48px",
             padding: "0 6px",
             display: "flex",
             alignItems: "center",
@@ -450,44 +462,86 @@ export default function ParcelAudioBar({
           <Icon name={volumeIcon} size={14} />
         </KInteractive>
 
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={effectiveVolume}
-          onChange={(e) => updateVolume(Number(e.target.value))}
-          aria-label="Parcel audio volume"
-          aria-valuetext={
-            effectiveVolume === 0 ? "Muted" : `${effectiveVolume}%`
+        <KInteractive
+          as="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          label={
+            expanded
+              ? "Hide parcel audio volume slider"
+              : "Show parcel audio volume slider"
           }
-          data-testid="parcel-audio-volume-slider"
+          data-testid="parcel-audio-expand-btn"
           style={{
-            width: compact ? "48px" : "60px",
-            accentColor: V.pri,
-            cursor: "pointer",
-            margin: 0,
-          }}
-        />
-
-        <span
-          data-testid="parcel-audio-volume-label"
-          style={{
-            minWidth: "30px",
-            textAlign: "right",
-            ...createTypographyStyle({
-              weight: "600",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.dfont,
-            }),
+            flex: "none",
+            minWidth: "48px",
+            minHeight: "48px",
+            padding: "0 6px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: expanded ? V.surf2 : "transparent",
             color: V.ink2,
-            fontVariantNumeric: "tabular-nums",
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            cursor: "pointer",
           }}
         >
-          {effectiveVolume === 0 ? "MUTE" : `${effectiveVolume}%`}
-        </span>
+          <Icon name={expanded ? "chevron-up" : "chevron-down"} size={14} />
+        </KInteractive>
       </div>
+      </div>
+
+      {expanded ? (
+        <div
+          data-testid="parcel-audio-volume-row"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            paddingTop: "4px",
+            borderTop: "1px solid " + V.outv,
+          }}
+        >
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={effectiveVolume}
+            onChange={(e) => updateVolume(Number(e.target.value))}
+            aria-label="Parcel audio volume"
+            aria-valuetext={
+              effectiveVolume === 0 ? "Muted" : `${effectiveVolume}%`
+            }
+            data-testid="parcel-audio-volume-slider"
+            style={{
+              flex: 1,
+              accentColor: V.pri,
+              cursor: "pointer",
+              margin: 0,
+            }}
+          />
+
+          <span
+            data-testid="parcel-audio-volume-label"
+            style={{
+              minWidth: "34px",
+              textAlign: "right",
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              color: V.ink2,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {effectiveVolume === 0 ? "MUTE" : `${effectiveVolume}%`}
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }

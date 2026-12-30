@@ -7,19 +7,49 @@ import KInteractive from "./KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { shouldShowVoiceChatBar } from "../theme/declutterContracts.js";
 
+export { shouldShowVoiceChatBar };
+
 export default function VoiceChatBar({
   compact = false,
   channelName = "Spatial Voice",
   sessionState,
   pttActive = false,
 }) {
-  const { actions } = useApp();
+  const { state, actions } = useApp();
   const { V, t, ink } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
 
+  const hasSharedVoice =
+    Boolean(state?.voice) &&
+    typeof actions?.setVoiceMode === "function" &&
+    typeof actions?.setVoicePttActive === "function";
+
   // Voice modes: 'muted', 'active', 'ptt'
-  const [voiceMode, setVoiceMode] = useState("muted");
-  const [isPttHeld, setIsPttHeld] = useState(false);
+  const [localVoiceMode, setLocalVoiceMode] = useState("muted");
+  const [localPttHeld, setLocalPttHeld] = useState(false);
+
+  const voiceMode = hasSharedVoice ? state.voice.mode : localVoiceMode;
+  const isPttHeld = hasSharedVoice ? Boolean(state.voice.pttActive) : localPttHeld;
+
+  const setVoiceMode = (nextMode) => {
+    if (hasSharedVoice) {
+      actions.setVoiceMode(nextMode);
+    } else {
+      setLocalVoiceMode(nextMode);
+    }
+  };
+
+  const setIsPttHeld = (nextHeldOrFn) => {
+    const nextHeld =
+      typeof nextHeldOrFn === "function"
+        ? nextHeldOrFn(isPttHeld)
+        : nextHeldOrFn;
+    if (hasSharedVoice) {
+      actions.setVoicePttActive(nextHeld);
+    } else {
+      setLocalPttHeld(nextHeld);
+    }
+  };
 
   const isSpeaking =
     voiceMode === "active" || (voiceMode === "ptt" && isPttHeld);
@@ -27,38 +57,50 @@ export default function VoiceChatBar({
   const cycleMode = () => {
     if (voiceMode === "muted") {
       setVoiceMode("active");
-      actions.notify("Microphone active (Open Mic)");
+      actions?.notify?.("Microphone active (Open Mic)");
     } else if (voiceMode === "active") {
       setVoiceMode("ptt");
-      actions.notify("Microphone in Push-to-Talk mode");
+      actions?.notify?.("Microphone in Push-to-Talk mode");
     } else {
       setIsPttHeld(false);
       setVoiceMode("muted");
-      actions.notify("Microphone muted");
+      actions?.notify?.("Microphone muted");
     }
   };
 
   const toggleMute = () => {
     if (voiceMode === "muted") {
       setVoiceMode("active");
-      actions.notify("Microphone active (Open Mic)");
+      actions?.notify?.("Microphone active (Open Mic)");
     } else {
       setIsPttHeld(false);
       setVoiceMode("muted");
-      actions.notify("Microphone muted");
+      actions?.notify?.("Microphone muted");
     }
   };
 
-  const modeColor = isSpeaking
-    ? V.ok || "var(--ktheme-ok, #22c55e)"
-    : voiceMode === "ptt"
+  const voiceStatus = state?.voice?.status || "idle";
+  const isConnecting = voiceStatus === "connecting";
+  const isFailed = voiceStatus === "failed";
+
+  const modeColor = isFailed
+    ? V.err || "var(--ktheme-err, #ef4444)"
+    : isConnecting
       ? V.warn || V.secText || "var(--ktheme-warn, #f59e0b)"
-      : V.err || "var(--ktheme-err, #ef4444)";
-  const modeLabel = isSpeaking
-    ? "SPEAKING"
-    : voiceMode === "ptt"
-      ? "PTT READY"
-      : "MUTED";
+      : isSpeaking
+        ? V.ok || "var(--ktheme-ok, #22c55e)"
+        : voiceMode === "ptt"
+          ? V.warn || V.secText || "var(--ktheme-warn, #f59e0b)"
+          : V.err || "var(--ktheme-err, #ef4444)";
+  const modeLabel = isFailed
+    ? "ERROR"
+    : isConnecting
+      ? "CONNECTING"
+      : isSpeaking
+        ? "SPEAKING"
+        : voiceMode === "ptt"
+          ? "PTT READY"
+          : "MUTED";
 
   if (
     sessionState !== undefined &&
@@ -72,6 +114,7 @@ export default function VoiceChatBar({
 
   return (
     <div
+      data-testid="voice-chat-bar"
       style={{
         display: "flex",
         alignItems: "center",
