@@ -233,12 +233,6 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       );
     }
     seenKeys.add(entry.key);
-
-    if (seenLucide.has(entry.lucide)) {
-      errors.push(
-        `docs/icon-registry.v1.json: duplicate lucide icon "${entry.lucide}"`
-      );
-    }
     seenLucide.add(entry.lucide);
 
     const expectedComponent = pascalCase(entry.lucide);

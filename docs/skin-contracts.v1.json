@@ -63,7 +63,7 @@
           "name": "uTint",
           "glslType": "float4",
           "colorRole": "surface",
-          "alphaMin": 0.0,
+          "alphaMin": 0,
           "alphaMax": 0.98,
           "description": "Base frosted glass surface tint RGBA."
         },
@@ -71,47 +71,47 @@
           "name": "uAccent",
           "glslType": "float4",
           "colorRole": "primary",
-          "alphaMin": 0.0,
-          "alphaMax": 1.0,
+          "alphaMin": 0,
+          "alphaMax": 1,
           "description": "Chromatic edge dispersion and bottom internal caustic accent RGBA."
         },
         {
           "name": "uHighlight",
           "glslType": "float4",
           "colorRole": "onSurface",
-          "alphaMin": 0.0,
-          "alphaMax": 1.0,
+          "alphaMin": 0,
+          "alphaMax": 1,
           "description": "Upper specular meniscus and inner refractive rim highlight RGBA."
         },
         {
           "name": "uRefraction",
           "glslType": "float",
           "unit": "ratio",
-          "min": 0.0,
+          "min": 0,
           "max": 1.5,
-          "default": 1.0,
+          "default": 1,
           "description": "Fresnel refraction, specular meniscus, caustic, and micro-grain strength multiplier."
         },
         {
           "name": "uIsLight",
           "glslType": "float",
           "unit": "flag",
-          "min": 0.0,
-          "max": 1.0,
-          "default": 0.0,
+          "min": 0,
+          "max": 1,
+          "default": 0,
           "description": "Light-mode indicator (0.0 for dark themes, 1.0 for light themes) boosting top specular reflectance."
         }
       ],
       "derivedBounds": {
-        "fresnelRimMinPx": 14.0,
+        "fresnelRimMinPx": 14,
         "fresnelCornerRatio": 0.65,
         "fresnelExponent": 2.2,
         "meniscusBaseY": 0.24,
         "meniscusCurveAmplitude": 0.07,
         "frostGrainAmplitude": 0.018,
         "outputAlphaMax": 0.98,
-        "outerBorderStrokeDp": 1.0,
-        "outerBorderMinContrast": 3.0
+        "outerBorderStrokeDp": 1,
+        "outerBorderMinContrast": 3
       }
     },
     "FRUTIGER_AERO_GLOSS_AGSL": {
@@ -135,24 +135,24 @@
           "name": "uBase",
           "glslType": "float4",
           "colorRole": "surface",
-          "alphaMin": 0.0,
-          "alphaMax": 1.0,
+          "alphaMin": 0,
+          "alphaMax": 1,
           "description": "Base glossy surface RGBA preserved in shader output alpha."
         },
         {
           "name": "uAccent",
           "glslType": "float4",
           "colorRole": "secondary",
-          "alphaMin": 0.0,
-          "alphaMax": 1.0,
+          "alphaMin": 0,
+          "alphaMax": 1,
           "description": "Luminous aurora bottom reflection accent RGBA."
         },
         {
           "name": "uHighlight",
           "glslType": "float4",
           "colorRole": "specularHighlight",
-          "alphaMin": 0.0,
-          "alphaMax": 1.0,
+          "alphaMin": 0,
+          "alphaMax": 1,
           "description": "Curved upper wet-glass specular horizon highlight RGBA."
         }
       ],
@@ -544,7 +544,7 @@
   ],
   "accessibilityGuardrails": {
     "minTouchTargetDp": 48,
-    "minChromeContrastRatio": 3.0,
+    "minChromeContrastRatio": 3,
     "minTextContrastRatio": 4.5,
     "requiredSemantics": [
       "Role.Switch",
