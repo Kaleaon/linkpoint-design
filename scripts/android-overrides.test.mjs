@@ -208,18 +208,22 @@ describe("Android design token overrides", () => {
     const baseAeroAurora = baseBundle.palettes.find(
       (p) => p.canonicalId === "aero_aurora"
     );
-    assert.notEqual(
+    // Canonical aero-aurora desktopAdaptation is GLASS since the Frutiger
+    // Aero alignment (#246), so the base export carries it without overrides.
+    assert.equal(
       baseAeroAurora.desktopAdaptation.windowChrome.headerStyle,
       "GLASS",
-      "Base export without overrides must not include Android-side aero_aurora GLASS override"
+      "Base export must carry canonical aero_aurora GLASS headerStyle"
     );
     const baseWin95Classic = baseBundle.palettes.find(
       (p) => p.canonicalId === "win95_classic"
     );
-    assert.notEqual(
+    // Canonical win95-classic titleBarHeight is 32 since the retro-os
+    // alignment (#249), so the base export carries it without overrides.
+    assert.equal(
       baseWin95Classic.desktopAdaptation.windowChrome.titleBarHeightDp,
       32,
-      "Base export without overrides must not include Android-side win95_classic 32dp titleBarHeightDp override"
+      "Base export must carry canonical win95_classic 32dp titleBarHeightDp"
     );
 
     // Invalid hex color in colorScheme must be rejected by schema v6

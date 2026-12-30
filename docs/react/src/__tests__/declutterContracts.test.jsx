@@ -154,11 +154,11 @@ describe("Declutter Contracts v1 React Parity", () => {
         screen.queryByRole("heading", { level: 2 })
       ).not.toBeInTheDocument();
 
-      fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
+      fireEvent.click(screen.getByTestId("chat-side-pane-toggle"));
       expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
 
       // Collapse again
-      fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
+      fireEvent.click(screen.getByTestId("chat-side-pane-toggle"));
       expect(
         screen.getByTestId("split-pane-collapsed-rail")
       ).toBeInTheDocument();

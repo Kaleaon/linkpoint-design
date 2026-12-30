@@ -792,6 +792,11 @@ export default function Header({
     effectiveFontScale
   );
 
+  const showFavorites = shouldShowFavoritesBar(
+    scr,
+    state?.toggles?.showFavoritesOnChat
+  );
+
   if (headLook === "none" || headLook === "sweep") {
     // "sweep" head only renders outside the console frame (isSweepHead requires
     // !isConsole); when isConsole is true the console chrome draws its own title.
@@ -805,7 +810,7 @@ export default function Header({
             subScreenBack={subScreenBack}
             collapseSecondary={collapseSecondary}
           />
-          <FavoritesBar headLook="sweep" />
+          {showFavorites && <FavoritesBar headLook="sweep" />}
         </>
       );
     }
@@ -815,7 +820,7 @@ export default function Header({
     return (
       <>
         <PivotHeader subtitle={subtitle} subScreenBack={subScreenBack} />
-        <FavoritesBar headLook="pivot" />
+        {showFavorites && <FavoritesBar headLook="pivot" />}
       </>
     );
   }
@@ -829,7 +834,7 @@ export default function Header({
           subScreenBack={subScreenBack}
           collapseSecondary={collapseSecondary}
         />
-        <FavoritesBar headLook="rule" />
+        {showFavorites && <FavoritesBar headLook="rule" />}
       </>
     );
   }
@@ -843,7 +848,7 @@ export default function Header({
           subScreenBack={subScreenBack}
           collapseSecondary={collapseSecondary}
         />
-        <FavoritesBar headLook="editorial" />
+        {showFavorites && <FavoritesBar headLook="editorial" />}
       </>
     );
   }
@@ -857,7 +862,7 @@ export default function Header({
           subScreenBack={subScreenBack}
           collapseSecondary={collapseSecondary}
         />
-        <FavoritesBar headLook="titlebar" />
+        {showFavorites && <FavoritesBar headLook="titlebar" />}
       </>
     );
   }
@@ -870,9 +875,13 @@ export default function Header({
         subScreenBack={subScreenBack}
         collapseSecondary={collapseSecondary}
       />
-      <FavoritesBar headLook="stack" />
+      {showFavorites && <FavoritesBar headLook="stack" />}
     </>
   );
+}
+
+export function shouldShowFavoritesBar(scr, showFavoritesOnChat = false) {
+  return scr !== "Chat" || Boolean(showFavoritesOnChat);
 }
 
 export function FavoritesBar({

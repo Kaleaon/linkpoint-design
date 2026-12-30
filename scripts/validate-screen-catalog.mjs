@@ -295,9 +295,9 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     return { ok: false, errors };
   }
 
-  if (taxonomy.wideRailIds.length !== 6) {
+  if (taxonomy.wideRailIds.length !== 5) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 6 wideRailIds, found ${taxonomy.wideRailIds.length}`
+      `navigation-taxonomy.v1.json: expected 5 wideRailIds, found ${taxonomy.wideRailIds.length}`
     );
   }
   if (!arraysEqual(taxonomy.wideRailIds, taxonomy.compactTabIds)) {
@@ -316,14 +316,14 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       )})`
     );
   }
-  if (taxonomy.compactTabIds.length !== 6) {
+  if (taxonomy.compactTabIds.length !== 5) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 6 compactTabIds, found ${taxonomy.compactTabIds.length}`
+      `navigation-taxonomy.v1.json: expected 5 compactTabIds, found ${taxonomy.compactTabIds.length}`
     );
   }
-  if (taxonomy.compactPivotSections.length !== 5) {
+  if (taxonomy.compactPivotSections.length !== 4) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 5 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
+      `navigation-taxonomy.v1.json: expected 4 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
     );
   }
   const expectedMoreCategoryIds = [
@@ -362,9 +362,9 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       }
     }
   }
-  if (taxonomy.moreHubDestinations.length !== 28) {
+  if (taxonomy.moreHubDestinations.length !== 27) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 28 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
+      `navigation-taxonomy.v1.json: expected 27 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
     );
   }
   for (const dest of taxonomy.moreHubDestinations) {

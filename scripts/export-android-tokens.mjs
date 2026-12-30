@@ -76,16 +76,6 @@ export const PALETTE_COLOR_KEYS = [
   "gnd2",
 ];
 
-export const SURFACE_TOKEN_KEYS = [
-  "surfaceDim",
-  "surfaceContainerLowest",
-  "surfaceContainerLow",
-  "surfaceContainer",
-  "surfaceContainerHigh",
-  "surfaceContainerHighest",
-  "surfaceBright",
-];
-
 export const COLOR_SCHEME_OVERRIDE_KEYS = [
   "secondaryContainer",
   "onSecondaryContainer",
@@ -95,6 +85,16 @@ export const COLOR_SCHEME_OVERRIDE_KEYS = [
   "onErrorContainer",
   "surfaceVariant",
   "outline",
+];
+
+export const SURFACE_TOKEN_KEYS = [
+  "surfaceDim",
+  "surfaceContainerLowest",
+  "surfaceContainerLow",
+  "surfaceContainer",
+  "surfaceContainerHigh",
+  "surfaceContainerHighest",
+  "surfaceBright",
 ];
 
 export const VALID_FONT_TOKENS = Object.freeze([

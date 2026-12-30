@@ -8,6 +8,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import Radar from "./Radar.jsx";
 
 const INITIAL_FRIENDS = [
   {
@@ -104,6 +105,10 @@ export default function Friends() {
     .filter(
       (f) => !query.trim() || f.name.toLowerCase().includes(query.toLowerCase())
     );
+
+  if (curSub === "NEARBY") {
+    return <Radar />;
+  }
 
   return (
     <ScreenContainer>

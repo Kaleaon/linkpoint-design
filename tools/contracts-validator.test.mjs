@@ -183,7 +183,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.equal(result.valid, false);
       assert.ok(
         result.errors.some((e) => e.includes("splitPane.defaultVisible")),
-        `Expected splitPane.defaultVisible error, got: ${result.errors.join("; ")}`
+        `Expected splitPane.defaultVisible error, got: ${result.errors.join(
+          "; "
+        )}`
       );
       assert.ok(
         result.errors.some((e) =>

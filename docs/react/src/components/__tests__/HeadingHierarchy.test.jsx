@@ -41,13 +41,13 @@ describe("Heading Hierarchy Integration Tests", () => {
     render(
       <AppProvider>
         <ThemeContext.Provider value={mockThemeValue}>
-          <SplitDetail />
+          <SplitDetail sidePaneVisible={true} />
         </ThemeContext.Provider>
       </AppProvider>
     );
 
     // SplitDetail starts collapsed by default per declutter-contracts.v1.json
-    fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
+    fireEvent.click(screen.getByTestId("chat-side-pane-toggle"));
 
     const h2Elements = screen.getAllByRole("heading", { level: 2 });
     expect(h2Elements.length).toBeGreaterThanOrEqual(1);

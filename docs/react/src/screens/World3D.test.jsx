@@ -25,6 +25,7 @@ function TestWrapper({ children }) {
       onbdg: "#ffffff",
       sec: "#ff00ff",
       sec2: "#880088",
+      touchTargetMinDesktop: "24px",
     },
     t: { font: "sans-serif", dfont: "monospace" },
     ink: (bg, candidates) => (candidates && candidates[0]) || "#000000",
@@ -256,5 +257,144 @@ describe("World3D - Progressive Disclosure HUD Integration", () => {
     expect(screen.getByTestId("worn-hud-visibility-ao")).toBeTruthy();
     expect(screen.getByTestId("worn-hud-adjust-ao")).toBeTruthy();
     expect(screen.getByTestId("worn-hud-detach-ao")).toBeTruthy();
+  });
+});
+
+describe("World3D - Opt-in Collapsible CAM/GFX Strip", () => {
+  it("hides the inline CAM/GFX strip by default and reveals it via the CAM/GFX toggle button", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    const toggle = screen.getByTestId("world-cam-gfx-toggle");
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    expect(screen.queryByLabelText("Camera ORBIT")).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+    expect(screen.getByLabelText("Camera ORBIT")).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("GFX"));
+    expect(screen.getByText("SHADOWS")).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+  });
+
+  it("opens the CAM strip from tool-camera-presets in WorldToolsMenu", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    expect(screen.getByTestId("world-tools-menu")).toBeTruthy();
+
+    // Camera Presets lives in the collapsed Camera & Photo accordion.
+    fireEvent.click(screen.getByTestId("tools-accordion-toggle-camera_photo"));
+    fireEvent.click(screen.getByTestId("tool-camera-presets"));
+    expect(screen.queryByTestId("world-tools-menu")).toBeNull();
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+    expect(screen.getByLabelText("Camera FRONT")).toBeTruthy();
+    expect(
+      screen.getByTestId("world-cam-gfx-toggle").getAttribute("aria-pressed")
+    ).toBe("true");
+  });
+
+  it("collapses the strip via the Hide button on click and keyboard activation", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    const toggle = screen.getByTestId("world-cam-gfx-toggle");
+    fireEvent.click(toggle);
+
+    const hideBtn = screen.getByTestId("world-cam-gfx-hide");
+    expect(hideBtn.style.minHeight).toBe("24px");
+
+    fireEvent.click(hideBtn);
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+
+    // Re-open and dismiss with Enter key
+    fireEvent.click(toggle);
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+    fireEvent.keyDown(screen.getByTestId("world-cam-gfx-hide"), {
+      key: "Enter",
+    });
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+
+    // Re-open and dismiss with Space key
+    fireEvent.click(toggle);
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+    fireEvent.keyDown(screen.getByTestId("world-cam-gfx-hide"), {
+      key: " ",
+    });
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("hides the strip while blocking overlays are open and restores it when they close", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    // Reveal the strip
+    fireEvent.click(screen.getByTestId("world-cam-gfx-toggle"));
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+
+    // 1. HUD picker
+    fireEvent.click(screen.getByLabelText("Open HUD picker"));
+    expect(screen.getByTestId("worn-hud-panel")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByTestId("worn-hud-panel-done"));
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+
+    // 2. Target picker
+    fireEvent.click(screen.getByLabelText("Open target picker"));
+    expect(screen.getByLabelText("Close target picker")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Close target picker"));
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+
+    // 3. WorldToolsMenu + activeDrawer
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    expect(screen.getByTestId("world-tools-menu")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByTestId("tool-phototools"));
+    expect(screen.getByTestId("hud-drawer-Phototools")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByTestId("hud-drawer-close-Phototools"));
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+
+    // 4. RadialPieMenu + WorldActionSheet
+    fireEvent.click(screen.getByLabelText("Open pie menu for Sunset Lamp v3"));
+    expect(screen.getByTestId("radial-pie-menu")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByTestId("radial-pie-more-actions"));
+    expect(screen.getByTestId("world-action-sheet")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Close action sheet"));
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+
+    // 5. Navigation peek drawer
+    fireEvent.click(screen.getByLabelText("Open navigation menu"));
+    expect(screen.getByLabelText("Close navigation menu")).toBeTruthy();
+    expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Close navigation menu"));
+    expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
   });
 });

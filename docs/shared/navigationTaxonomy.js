@@ -6,12 +6,11 @@
 export const NAVIGATION_TAXONOMY = {
   schemaVersion: 1,
   id: "linkpoint-navigation-taxonomy-v1",
-  wideRailIds: ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
-  compactTabIds: ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
+  wideRailIds: ["Chat", "Friends", "Map", "3D View", "More"],
+  compactTabIds: ["Chat", "Friends", "Map", "3D View", "More"],
   compactPivotSections: [
     { id: "3d", screen: "3D View" },
     { id: "chat", screen: "Chat" },
-    { id: "radar", screen: "Radar" },
     { id: "people", screen: "Friends" },
     { id: "inventory", screen: "Inventory" },
   ],
@@ -29,8 +28,8 @@ export const NAVIGATION_TAXONOMY = {
       requiresDeveloperMode: false,
     },
     {
-      id: "Teleport",
-      label: "Teleport",
+      id: "Places",
+      label: "Places",
       category: "World and Assets",
       platforms: ["android", "design"],
       requiresDeveloperMode: false,
@@ -159,13 +158,6 @@ export const NAVIGATION_TAXONOMY = {
       label: "Controls",
       category: "World and Assets",
       platforms: ["android", "apple"],
-      requiresDeveloperMode: false,
-    },
-    {
-      id: "DESTINATIONS",
-      label: "Destinations",
-      category: "World and Assets",
-      platforms: ["android"],
       requiresDeveloperMode: false,
     },
     {
