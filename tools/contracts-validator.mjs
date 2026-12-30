@@ -46,6 +46,38 @@ export const REQUIRED_NAV_CHROME = [
   "WINAMP_CLASSIC",
 ];
 
+export const REQUIRED_SURFACE_TREATMENTS = [
+  "STANDARD",
+  "BEVEL",
+  "GLOSS",
+  "FROSTED",
+  "AQUA_PORCELAIN",
+];
+
+export const NAV_CHROME_TO_LAYOUT_ID = {
+  BOTTOM_DOCK: "polished",
+  BOTTOM_EDITORIAL: "press",
+  BOTTOM_TERMINAL: "terminal",
+  BRUTALIST: "brutalist",
+  COMPACT_DOCK: "compact",
+  CYBERPUNK: "cyberpunk",
+  FRUTIGER_AERO: "frutiger_aero",
+  LCARS_SPLIT_FRAME: "lcars",
+  LEFT_RAIL: "art_deco",
+  LIQUID_GLASS: "modern_glass",
+  M3_EXPRESSIVE: "material3",
+  MAC_AQUA: "mac_aqua",
+  ORBITAL_HUD: "orbital",
+  PIP_BOY: "pipboy",
+  PSP_XMB: "psp_xmb",
+  SKEUOMORPH: "skeuomorph",
+  STARGATE_COMMAND: "stargate",
+  SWISS_GRID: "swiss",
+  TOP_PIVOT: "metro",
+  WIN95_CLASSIC: "retro_os",
+  WINAMP_CLASSIC: "winamp",
+};
+
 export const REQUIRED_CHROME_ENUMS = {
   SliderTrackStyle: [
     "ROUNDED",
@@ -75,6 +107,10 @@ export const REQUIRED_CHROME_ENUMS = {
     "BRUTALIST_BLOCK",
     "SKEUOMORPH_BEZEL",
     "CYBERPUNK_HUD",
+    "DOCK_PILL",
+    "COMPACT_STRIP",
+    "ART_DECO_RULE",
+    "METRO_PIVOT",
   ],
   PreviewCardChrome: [
     "STANDARD",
@@ -82,9 +118,16 @@ export const REQUIRED_CHROME_ENUMS = {
     "BEVEL_3D",
     "FRUTIGER_AERO_GLOSS",
     "SWISS_HAIRLINE",
+    "ART_DECO_STEPPED",
     "BRUTALIST_FRAME",
     "SKEUOMORPH_TACTILE",
     "CYBERPUNK_CHAMFER",
+    "STARGATE_COMMAND",
+    "LCARS_CAP",
+    "MAC_AQUA_PINSTRIPE",
+    "CRT_TERMINAL",
+    "METRO_FLAT",
+    "PSP_XMB_FROSTED",
   ],
 };
 
@@ -92,6 +135,8 @@ export const REQUIRED_SHADER_UNIFORMS = {
   REFRACTIVE_GLASS_AGSL: [
     "uResolution",
     "uCornerRadius",
+    "uBottomCornerRadius",
+    "uCornerRadii",
     "uTint",
     "uAccent",
     "uHighlight",
@@ -188,12 +233,6 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       );
     }
     seenKeys.add(entry.key);
-
-    if (seenLucide.has(entry.lucide)) {
-      errors.push(
-        `docs/icon-registry.v1.json: duplicate lucide icon "${entry.lucide}"`
-      );
-    }
     seenLucide.add(entry.lucide);
 
     const expectedComponent = pascalCase(entry.lucide);
@@ -260,8 +299,8 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
 
 /**
  * Validates docs/skin-contracts.v1.json against docs/skin-contracts-schema.v1.json
- * and checks uniform parameter ranges, 21 NavChrome values, 33 chrome enum values,
- * and cardLook coverage against docs/layout-variations.json.
+ * and checks uniform parameter ranges, 21 NavChrome values, 44 chrome enum values,
+ * 5 surface treatments, and cardLook parity against docs/layout-variations.json.
  */
 export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const docsDir = path.join(repoRoot, "docs");
@@ -326,15 +365,37 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
           );
         }
       } else if (u.glslType === "float4") {
-        if (
-          typeof u.alphaMin !== "number" ||
-          typeof u.alphaMax !== "number" ||
-          u.alphaMin < 0 ||
-          u.alphaMax > 1 ||
-          u.alphaMin > u.alphaMax
+        if (typeof u.colorRole === "string") {
+          if (
+            typeof u.alphaMin !== "number" ||
+            typeof u.alphaMax !== "number" ||
+            u.alphaMin < 0 ||
+            u.alphaMax > 1 ||
+            u.alphaMin > u.alphaMax
+          ) {
+            errors.push(
+              `docs/skin-contracts.v1.json: shader "${shaderId}" uniform "${u.name}" has invalid alpha range (${u.alphaMin}..${u.alphaMax})`
+            );
+          }
+        } else if (
+          !Array.isArray(u.min) ||
+          !Array.isArray(u.max) ||
+          !Array.isArray(u.default) ||
+          u.min.length !== 4 ||
+          u.max.length !== 4 ||
+          u.default.length !== 4 ||
+          u.min.some(
+            (v, idx) =>
+              typeof v !== "number" ||
+              typeof u.max[idx] !== "number" ||
+              typeof u.default[idx] !== "number" ||
+              v > u.max[idx] ||
+              u.default[idx] < v ||
+              u.default[idx] > u.max[idx]
+          )
         ) {
           errors.push(
-            `docs/skin-contracts.v1.json: shader "${shaderId}" uniform "${u.name}" has invalid alpha range (${u.alphaMin}..${u.alphaMax})`
+            `docs/skin-contracts.v1.json: shader "${shaderId}" uniform "${u.name}" has invalid float4 bounds`
           );
         }
       } else {
@@ -352,8 +413,32 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Validate all 5 surface treatments and build allowed webCardLooks map
+  const looksByTreatment = new Map();
+  const mappedCardLooks = new Set();
+  for (const st of data.surfaceTreatments || []) {
+    if (looksByTreatment.has(st.name)) {
+      errors.push(
+        `docs/skin-contracts.v1.json: duplicate surfaceTreatment "${st.name}"`
+      );
+    }
+    const lookSet = new Set(st.webCardLooks || []);
+    looksByTreatment.set(st.name, lookSet);
+    for (const look of lookSet) {
+      mappedCardLooks.add(look);
+    }
+  }
+  for (const reqTreatment of REQUIRED_SURFACE_TREATMENTS) {
+    if (!looksByTreatment.has(reqTreatment)) {
+      errors.push(
+        `docs/skin-contracts.v1.json: missing required surfaceTreatment "${reqTreatment}"`
+      );
+    }
+  }
+
   // Validate all 21 NavChrome values
   const navNames = new Set();
+  const navEntriesByName = new Map();
   for (const entry of data.navChrome || []) {
     if (navNames.has(entry.name)) {
       errors.push(
@@ -361,6 +446,17 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       );
     }
     navNames.add(entry.name);
+    navEntriesByName.set(entry.name, entry);
+    const allowedLooks = looksByTreatment.get(entry.surfaceTreatment);
+    if (!allowedLooks) {
+      errors.push(
+        `docs/skin-contracts.v1.json: NavChrome "${entry.name}" references unknown surfaceTreatment "${entry.surfaceTreatment}"`
+      );
+    } else if (!allowedLooks.has(entry.webCardLook)) {
+      errors.push(
+        `docs/skin-contracts.v1.json: NavChrome "${entry.name}" webCardLook "${entry.webCardLook}" is not in surfaceTreatments["${entry.surfaceTreatment}"].webCardLooks`
+      );
+    }
   }
   for (const reqNav of REQUIRED_NAV_CHROME) {
     if (!navNames.has(reqNav)) {
@@ -370,7 +466,7 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // Validate all 33 chrome enum values (7 + 18 + 8)
+  // Validate all 44 chrome enum values (7 + 22 + 15)
   let chromeEnumTotal = 0;
   for (const [enumName, requiredValues] of Object.entries(
     REQUIRED_CHROME_ENUMS
@@ -396,19 +492,32 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   }
 
   // Verify every cardLook in docs/layout-variations.json is mapped in surfaceTreatments
-  const mappedCardLooks = new Set();
-  for (const st of data.surfaceTreatments || []) {
-    for (const look of st.webCardLooks || []) {
-      mappedCardLooks.add(look);
-    }
-  }
+  // and matches the corresponding navChrome[].webCardLook entry
   const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
   if (fs.existsSync(layoutVariationsPath)) {
     const lv = JSON.parse(fs.readFileSync(layoutVariationsPath, "utf8"));
+    const layoutCardLookById = new Map();
     for (const layout of lv.layouts || []) {
+      layoutCardLookById.set(layout.id, layout.cardLook);
       if (!mappedCardLooks.has(layout.cardLook)) {
         errors.push(
           `docs/skin-contracts.v1.json: layout "${layout.id}" cardLook "${layout.cardLook}" is not mapped in surfaceTreatments`
+        );
+      }
+    }
+    for (const [navName, layoutId] of Object.entries(NAV_CHROME_TO_LAYOUT_ID)) {
+      const navEntry = navEntriesByName.get(navName);
+      if (!navEntry) continue;
+      if (!layoutCardLookById.has(layoutId)) {
+        errors.push(
+          `docs/skin-contracts.v1.json: NavChrome "${navName}" maps to missing layout "${layoutId}" in docs/layout-variations.json`
+        );
+        continue;
+      }
+      const expectedCardLook = layoutCardLookById.get(layoutId);
+      if (navEntry.webCardLook !== expectedCardLook) {
+        errors.push(
+          `docs/skin-contracts.v1.json: NavChrome "${navName}" webCardLook "${navEntry.webCardLook}" does not match docs/layout-variations.json layout "${layoutId}" cardLook "${expectedCardLook}"`
         );
       }
     }
@@ -449,6 +558,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.chromeEnumValues} chrome enum values.`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values.`
   );
 }

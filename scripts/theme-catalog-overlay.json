@@ -55,7 +55,7 @@
         "surfaceContainer": "#0A381C",
         "surfaceContainerHigh": "#0E4524",
         "surfaceContainerHighest": "#12522C",
-        "surfaceBright": "#1A6B3C"
+        "surfaceBright": "#14552F"
       }
     },
     {
@@ -412,7 +412,7 @@
       "name": "Frutiger Aero",
       "note": "sky and nature, light-first",
       "extra": {
-        "muted": "#467393",
+        "muted": "#3A607B",
         "bdg": "#1D8BFF",
         "onbdg": "#0B2543",
         "info": "#006CDF",
@@ -499,7 +499,7 @@
       "name": "Art Deco",
       "note": "gold hairlines on ivory-black",
       "extra": {
-        "muted": "#8B7951",
+        "muted": "#A8956A",
         "bdg": "#F7E4B5",
         "onbdg": "#1E1608",
         "info": "#92B4D4",
@@ -513,13 +513,13 @@
         "gnd2": "#0b0a0a"
       },
       "surfaceContainers": {
-        "surfaceDim": "#0B0A0A",
-        "surfaceContainerLowest": "#0F0E0F",
-        "surfaceContainerLow": "#141314",
-        "surfaceContainer": "#1B191C",
-        "surfaceContainerHigh": "#232124",
-        "surfaceContainerHighest": "#2C2A2D",
-        "surfaceBright": "#353336"
+        "surfaceDim": "#0B0805",
+        "surfaceContainerLowest": "#0D0A06",
+        "surfaceContainerLow": "#140F09",
+        "surfaceContainer": "#1A140C",
+        "surfaceContainerHigh": "#231B11",
+        "surfaceContainerHighest": "#2B2114",
+        "surfaceBright": "#362A1A"
       }
     },
     {
@@ -673,7 +673,7 @@
       "name": "Aurora Glass Night",
       "note": "night-first glass aesthetic with aurora accents and disciplined blur",
       "extra": {
-        "muted": "#547DCC",
+        "muted": "#A3B9E3",
         "bdg": "#8C7CFF",
         "onbdg": "#1A133C",
         "info": "#7CFFD8",
@@ -1211,10 +1211,10 @@
       "surfaceContainers": {
         "surfaceDim": "#E7E0EC",
         "surfaceContainerLowest": "#FFFFFF",
-        "surfaceContainerLow": "#FEF7FF",
-        "surfaceContainer": "#FEF7FF",
-        "surfaceContainerHigh": "#E7E0EC",
-        "surfaceContainerHighest": "#E7E0EC",
+        "surfaceContainerLow": "#F7F2FA",
+        "surfaceContainer": "#F3EDF7",
+        "surfaceContainerHigh": "#ECE6F0",
+        "surfaceContainerHighest": "#E6E0E9",
         "surfaceBright": "#FEF7FF"
       }
     },
@@ -1239,11 +1239,11 @@
       },
       "surfaceContainers": {
         "surfaceDim": "#141218",
-        "surfaceContainerLowest": "#141218",
-        "surfaceContainerLow": "#141218",
-        "surfaceContainer": "#141218",
-        "surfaceContainerHigh": "#49454F",
-        "surfaceContainerHighest": "#49454F",
+        "surfaceContainerLowest": "#0F0D13",
+        "surfaceContainerLow": "#1D1B20",
+        "surfaceContainer": "#211F26",
+        "surfaceContainerHigh": "#2B2930",
+        "surfaceContainerHighest": "#36343B",
         "surfaceBright": "#49454F"
       }
     },
@@ -1746,7 +1746,7 @@
       "name": "Aero Aurora Glass",
       "note": "luminous Vista/7 aurora cyan and spring-leaf highlights over midnight glass",
       "extra": {
-        "muted": "#81A4BB",
+        "muted": "#B1C7D5",
         "bdg": "#56DCFF",
         "onbdg": "#041420",
         "info": "#56DCFF",
