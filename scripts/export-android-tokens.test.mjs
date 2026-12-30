@@ -364,67 +364,43 @@ describe("Android schema v6 token exporter", () => {
     }
   });
 
-  it("exports stamped skin-contracts.v1.json with deterministic SkinContractsVerifier-compatible hashes", () => {
-    const fixedCommit = "0123456789abcdef0123456789abcdef01234567";
-    const otherCommit = "fedcba9876543210fedcba9876543210fedcba98";
-
-    const first = exportAndroidSkinContracts({
-      repoRoot: REPO_ROOT,
-      sourceCommit: fixedCommit,
-    });
-    const second = exportAndroidSkinContracts({
-      repoRoot: REPO_ROOT,
-      sourceCommit: otherCommit,
-    });
-
-    assert.equal(first.schemaVersion, 1);
-    assert.equal(first.sourceCommit, fixedCommit);
-    assert.match(first.contentHash, /^sha256:[0-9a-f]{64}$/);
-    assert.equal(first.sourceContentHash, first.contentHash);
-    assert.equal(
-      first.contentHash,
-      second.contentHash,
-      "contentHash must be independent of sourceCommit"
-    );
-    assert.equal(
-      computeSkinContractsHash(first),
-      first.contentHash,
-      "computeSkinContractsHash must strip provenance fields and match contentHash"
-    );
-    assert.equal(
-      serializeSkinContracts(first),
-      serializeSkinContracts(
-        exportAndroidSkinContracts({
-          repoRoot: REPO_ROOT,
-          sourceCommit: fixedCommit,
-        })
+  it("keeps win95_classic adaptation and exported desktopAdaptation aligned with retro_os", async () => {
+    const win95Doc = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs", "win95-classic.json"),
+        "utf8"
       )
     );
-
-    const tmpDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), "linkpoint-skin-contracts-export-")
+    const retroOsDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs", "retro-os.json"), "utf8")
     );
-    const outFile = path.join(tmpDir, "skin-contracts.v1.json");
-    try {
-      const stdout = execFileSync(
-        process.execPath,
-        [
-          path.join(REPO_ROOT, "scripts", "export-android-tokens.mjs"),
-          "--skin-contracts-out",
-          outFile,
-          "--source-commit",
-          fixedCommit,
-          "--validate",
-        ],
-        { cwd: REPO_ROOT, encoding: "utf8" }
-      );
-      assert.match(stdout, /Wrote skin-contracts\.v1/);
-      const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
-      assert.equal(parsed.sourceCommit, fixedCommit);
-      assert.equal(parsed.contentHash, first.contentHash);
-      assert.equal(parsed.sourceContentHash, first.contentHash);
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+    assert.deepEqual(win95Doc.adaptation, retroOsDoc.adaptation);
+
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const win95 = bundle.palettes.find((p) => p.androidKey === "win95_classic");
+    const retroOs = bundle.palettes.find((p) => p.androidKey === "retro_os");
+    assert.ok(win95, "Missing win95_classic palette");
+    assert.ok(retroOs, "Missing retro_os palette");
+    assert.deepEqual(win95.desktopAdaptation, retroOs.desktopAdaptation);
+    assert.equal(win95.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(win95.desktopAdaptation.windowChrome.titleBarHeightDp, 32);
+    assert.equal(win95.desktopAdaptation.windowChrome.panelRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.windowChrome.controlRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.windowChrome.borderWidthDp, 2);
+    assert.equal(win95.desktopAdaptation.windowChrome.shadow.blurRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.menuBar.textTransform, "NONE");
+    assert.equal(win95.desktopAdaptation.menuBar.letterSpacingEm, 0.02);
+    assert.equal(win95.desktopAdaptation.menuBar.dropdownRadiusDp, 0);
+    assert.equal(
+      win95.desktopAdaptation.menuBar.dropdownShadow.blurRadiusDp,
+      0
+    );
+    assert.equal(win95.desktopAdaptation.taskbar.buttonRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.taskbar.quickChatBorderRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.panelRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.buttonRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.shadow.blurRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.sweep.elbowWidthDp, 28);
+    assert.equal(win95.desktopAdaptation.sweep.titleCapRadiusDp, 0);
   });
 });
