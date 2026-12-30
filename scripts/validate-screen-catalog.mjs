@@ -159,9 +159,9 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
       `docs/screen-catalog.json: expected 14 androidUnmodeledScreens, found ${catalog.androidUnmodeledScreens.length}`
     );
   }
-  if (catalog.overlayArchetypes.length !== 4) {
+  if (catalog.overlayArchetypes.length !== 5) {
     errors.push(
-      `docs/screen-catalog.json: expected 4 overlayArchetypes, found ${catalog.overlayArchetypes.length}`
+      `docs/screen-catalog.json: expected 5 overlayArchetypes, found ${catalog.overlayArchetypes.length}`
     );
   }
   if (catalog.androidOverlays.length !== 22) {
@@ -170,7 +170,7 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     );
   }
 
-  // Verify all 4 overlay archetype reference components exist
+  // Verify all 5 overlay archetype reference components exist
   const archetypeIds = new Set(catalog.overlayArchetypes.map((a) => a.id));
   for (const archetype of catalog.overlayArchetypes) {
     const absRef = path.join(rootDir, archetype.referenceComponent);

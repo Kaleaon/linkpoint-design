@@ -15,6 +15,10 @@ import CommerceConfirmationModal, {
 import ContentReaderSheet, {
   CONTENT_READER_SHEETS,
 } from "../ContentReaderSheet.jsx";
+import TopOverlayStack, {
+  RegionRestartCountdownBadge,
+  TOP_OVERLAY_SPEC,
+} from "../TopOverlayStack.jsx";
 
 function ThemeHarness({ layout = "terminal", palette = "ink", children }) {
   return (
@@ -129,5 +133,101 @@ describe("Overlay Archetype Reference Views", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "TELEPORT HERE" }));
     expect(onAction).toHaveBeenCalledWith("landmark-detail-sheet");
+  });
+
+  it("renders TopOverlayStack with sticky restart banner, unified capsule badge, and collapsed-first quick reply", () => {
+    const onTeleportHome = vi.fn();
+    const onStay = vi.fn();
+    const onOpenConversation = vi.fn();
+    let shouldSendSucceed = false;
+    const onSendQuickReply = vi.fn(() => shouldSendSucceed);
+
+    render(
+      <ThemeHarness layout="terminal" palette="ink">
+        <TopOverlayStack
+          inline={true}
+          onTeleportHome={onTeleportHome}
+          onStay={onStay}
+          onOpenConversation={onOpenConversation}
+          onSendQuickReply={onSendQuickReply}
+        />
+      </ThemeHarness>
+    );
+
+    expect(TOP_OVERLAY_SPEC.maxWidthPx).toBe(460);
+    expect(TOP_OVERLAY_SPEC.horizontalInsetPx).toBe(16);
+
+    const banner = screen.getByTestId("sticky-restart-banner");
+    const toastStack = screen.getByTestId("unified-toast-stack");
+    expect(banner).toBeInTheDocument();
+    expect(toastStack).toBeInTheDocument();
+    expect(
+      banner.compareDocumentPosition(toastStack) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    const badge = screen.getByTestId("region-restart-countdown-badge");
+    expect(badge).toHaveTextContent("04:32");
+    expect(badge).not.toHaveAttribute("aria-live", "assertive");
+
+    // Quick-reply card starts collapsed with tap-body-to-open
+    expect(
+      screen.queryByTestId("top-overlay-reply-row-toast-dm-1")
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("top-overlay-toast-toast-dm-1")).toHaveAttribute(
+      "data-auto-dismiss-paused",
+      "false"
+    );
+
+    // Expanding quick reply pauses auto-dismiss
+    fireEvent.click(screen.getByTestId("top-overlay-reply-toggle-toast-dm-1"));
+    expect(
+      screen.getByTestId("top-overlay-reply-row-toast-dm-1")
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("top-overlay-toast-toast-dm-1")).toHaveAttribute(
+      "data-auto-dismiss-paused",
+      "true"
+    );
+
+    // Failed send preserves draft and surfaces polite error
+    const input = screen.getByRole("textbox", {
+      name: /Reply to Ada Resident/i,
+    });
+    fireEvent.change(input, { target: { value: "On my way" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(onSendQuickReply).toHaveBeenCalledTimes(1);
+    expect(input).toHaveValue("On my way");
+    expect(screen.getByText(/Could not send reply/i)).toBeInTheDocument();
+
+    // Retry succeeds and dismisses toast
+    shouldSendSucceed = true;
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(
+      screen.queryByTestId("top-overlay-toast-toast-dm-1")
+    ).not.toBeInTheDocument();
+
+    // Tap body of group toast opens conversation
+    fireEvent.click(screen.getByTestId("top-overlay-open-toast-group-1"));
+    expect(onOpenConversation).toHaveBeenCalledTimes(1);
+
+    // Sticky restart banner actions work
+    fireEvent.click(screen.getByRole("button", { name: "Teleport Home" }));
+    expect(onTeleportHome).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Stay" }));
+    expect(onStay).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByTestId("sticky-restart-banner")
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders standalone RegionRestartCountdownBadge with tabular numerals and fallback", () => {
+    render(
+      <ThemeHarness layout="terminal" palette="ink">
+        <RegionRestartCountdownBadge remainingSeconds={65} />
+      </ThemeHarness>
+    );
+    const badge = screen.getByTestId("region-restart-countdown-badge");
+    expect(badge).toHaveTextContent("01:05");
+    expect(badge).toHaveStyle({ fontVariantNumeric: "tabular-nums" });
   });
 });
