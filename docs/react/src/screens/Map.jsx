@@ -889,7 +889,7 @@ export default function Map() {
               }}
               label="Scan QR"
             >
-              <Icon name="scan" size={13} />
+              <Icon name="scan-line" size={13} />
               <span>SCAN QR</span>
             </ActionButton>
           </div>

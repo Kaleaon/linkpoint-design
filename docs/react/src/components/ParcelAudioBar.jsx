@@ -33,16 +33,23 @@ export function validateStreamUrl(url) {
   }
 }
 
+export function shouldShowParcelAudioBar(parcelAudio) {
+  const status = parcelAudio?.status;
+  return status === "playing" || status === "loading" || status === "error";
+}
+
 export default function ParcelAudioBar({
   compact = false,
   streamUrl: streamUrlProp,
   streamTitle: streamTitleProp,
   initialVolume = 70,
+  initialExpanded = false,
 }) {
   const { state, actions } = useApp();
   const { V, t } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const audioRef = useRef(null);
+  const [expanded, setExpanded] = useState(Boolean(initialExpanded));
 
   const hasSharedAudio =
     Boolean(state?.parcelAudio) &&
@@ -240,244 +247,296 @@ export default function ParcelAudioBar({
       data-testid="parcel-audio-bar"
       style={{
         display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: compact ? "6px" : "8px",
+        flexDirection: "column",
+        gap: expanded ? "6px" : "0px",
         padding: compact ? "4px 8px" : "5px 10px",
         background: V.surf,
         border: "1px solid " + (hasError ? V.err : isPlaying ? V.pri : V.outv),
         borderRadius: V.rs,
-        minHeight: "44px",
+        minHeight: "48px",
         boxSizing: "border-box",
         minWidth: 0,
       }}
     >
-      <audio
-        ref={audioRef}
-        preload="none"
-        data-testid="parcel-audio-element"
-        onError={handleAudioError}
-        style={{ display: "none" }}
-      />
-
-      {/* Left: Play / Pause control */}
-      <KInteractive
-        as="button"
-        onClick={handleTogglePlay}
-        aria-pressed={isPlaying}
-        label={
-          isPlaying
-            ? "Pause parcel audio stream"
-            : hasError
-              ? "Retry parcel audio stream"
-              : "Play parcel audio stream"
-        }
-        data-testid="parcel-audio-play-btn"
-        style={{
-          flex: "none",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "5px",
-          minHeight: "36px",
-          padding: "0 8px",
-          background: isPlaying ? V.priC : V.surf2,
-          color: isPlaying ? V.onpriC : V.ink,
-          border: "1px solid " + (isPlaying ? V.pri : V.outv),
-          borderRadius: V.rs,
-          cursor: "pointer",
-        }}
-      >
-        <Icon
-          name={isPlaying ? "pause" : "play"}
-          size={14}
-          style={{ color: isPlaying ? V.onpriC : V.pri }}
-        />
-        <span
-          style={{
-            ...createTypographyStyle({
-              weight: "700",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.dfont,
-            }),
-            letterSpacing: ".08em",
-          }}
-        >
-          {isPlaying ? "PAUSE" : hasError ? "RETRY" : "PLAY"}
-        </span>
-      </KInteractive>
-
-      {/* Center: Stream Title & Status */}
       <div
         style={{
-          flex: 1,
-          minWidth: 0,
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          gap: "3px",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: compact ? "6px" : "8px",
+          minWidth: 0,
         }}
       >
-        <div
+        <audio
+          ref={audioRef}
+          preload="none"
+          data-testid="parcel-audio-element"
+          onError={handleAudioError}
+          style={{ display: "none" }}
+        />
+
+        {/* Left: Play / Pause control */}
+        <KInteractive
+          as="button"
+          onClick={handleTogglePlay}
+          aria-pressed={isPlaying}
+          label={
+            isPlaying
+              ? "Pause parcel audio stream"
+              : hasError
+                ? "Retry parcel audio stream"
+                : "Play parcel audio stream"
+          }
+          data-testid="parcel-audio-play-btn"
           style={{
+            flex: "none",
             display: "flex",
             alignItems: "center",
+            justifyContent: "center",
             gap: "5px",
-            minWidth: 0,
+            minHeight: "36px",
+            padding: "0 8px",
+            background: isPlaying ? V.priC : V.surf2,
+            color: isPlaying ? V.onpriC : V.ink,
+            border: "1px solid " + (isPlaying ? V.pri : V.outv),
+            borderRadius: V.rs,
+            cursor: "pointer",
           }}
         >
           <Icon
-            name={hasError ? "alert-circle" : "radio"}
-            size={13}
-            style={{ color: statusColor, flex: "none" }}
+            name={isPlaying ? "pause" : "play"}
+            size={14}
+            style={{ color: isPlaying ? V.onpriC : V.pri }}
           />
           <span
-            data-testid="parcel-audio-title"
-            title={title}
             style={{
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-micro, 11px)",
-                lineHeight: "1.2",
-                family: t.font,
-              }),
-              color: V.ink,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              minWidth: 0,
-            }}
-          >
-            {title}
-          </span>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            minWidth: 0,
-          }}
-        >
-          <span
-            data-testid="parcel-audio-status"
-            style={{
-              flex: "none",
-              padding: "1px 5px",
-              borderRadius: V.rs,
-              background: V.surf2,
-              color: statusColor,
               ...createTypographyStyle({
                 weight: "700",
-                size: "var(--ktheme-font-size-micro, 9px)",
-                lineHeight: "1.1",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
                 family: t.dfont,
               }),
               letterSpacing: ".08em",
-              transition: reducedMotion ? "none" : "color .15s ease",
             }}
           >
-            {statusBadge}
+            {isPlaying ? "PAUSE" : hasError ? "RETRY" : "PLAY"}
           </span>
-          {hasError && error ? (
+        </KInteractive>
+
+        {/* Center: Stream Title & Status */}
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: "3px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
+              minWidth: 0,
+            }}
+          >
+            <Icon
+              name={hasError ? "alert-circle" : "radio"}
+              size={13}
+              style={{ color: statusColor, flex: "none" }}
+            />
             <span
-              role="alert"
-              data-testid="parcel-audio-error"
+              data-testid="parcel-audio-title"
+              title={title}
               style={{
                 ...createTypographyStyle({
-                  weight: "500",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.1",
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 11px)",
+                  lineHeight: "1.2",
                   family: t.font,
                 }),
-                color: V.err,
+                color: V.ink,
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
                 minWidth: 0,
               }}
             >
-              {error}
+              {title}
             </span>
-          ) : null}
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              minWidth: 0,
+            }}
+          >
+            <span
+              data-testid="parcel-audio-status"
+              style={{
+                flex: "none",
+                padding: "1px 5px",
+                borderRadius: V.rs,
+                background: V.surf2,
+                color: statusColor,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 9px)",
+                  lineHeight: "1.1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".08em",
+                transition: reducedMotion ? "none" : "color .15s ease",
+              }}
+            >
+              {statusBadge}
+            </span>
+            {hasError && error ? (
+              <span
+                role="alert"
+                data-testid="parcel-audio-error"
+                style={{
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.1",
+                    family: t.font,
+                  }),
+                  color: V.err,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  minWidth: 0,
+                }}
+              >
+                {error}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Right: Mute toggle + Expand volume slider button */}
+        <div
+          style={{
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+          }}
+        >
+          <KInteractive
+            as="button"
+            onClick={handleToggleMute}
+            aria-pressed={effectiveVolume === 0}
+            label={
+              effectiveVolume === 0
+                ? "Unmute parcel audio"
+                : "Mute parcel audio"
+            }
+            data-testid="parcel-audio-mute-btn"
+            style={{
+              flex: "none",
+              minWidth: "48px",
+              minHeight: "48px",
+              padding: "0 6px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "transparent",
+              color: effectiveVolume === 0 ? V.err : V.ink2,
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              cursor: "pointer",
+            }}
+          >
+            <Icon name={volumeIcon} size={14} />
+          </KInteractive>
+
+          <KInteractive
+            as="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            label={
+              expanded
+                ? "Hide parcel audio volume slider"
+                : "Show parcel audio volume slider"
+            }
+            data-testid="parcel-audio-expand-btn"
+            style={{
+              flex: "none",
+              minWidth: "48px",
+              minHeight: "48px",
+              padding: "0 6px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: expanded ? V.surf2 : "transparent",
+              color: V.ink2,
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              cursor: "pointer",
+            }}
+          >
+            <Icon name={expanded ? "chevron-up" : "chevron-down"} size={14} />
+          </KInteractive>
         </div>
       </div>
 
-      {/* Right: Mute toggle + Volume slider + readout */}
-      <div
-        style={{
-          flex: "none",
-          display: "flex",
-          alignItems: "center",
-          gap: "5px",
-        }}
-      >
-        <KInteractive
-          as="button"
-          onClick={handleToggleMute}
-          aria-pressed={effectiveVolume === 0}
-          label={
-            effectiveVolume === 0 ? "Unmute parcel audio" : "Mute parcel audio"
-          }
-          data-testid="parcel-audio-mute-btn"
+      {expanded ? (
+        <div
+          data-testid="parcel-audio-volume-row"
           style={{
-            flex: "none",
-            minWidth: "32px",
-            minHeight: "36px",
-            padding: "0 6px",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            background: "transparent",
-            color: effectiveVolume === 0 ? V.err : V.ink2,
-            border: "1px solid " + V.outv,
-            borderRadius: V.rs,
-            cursor: "pointer",
+            gap: "8px",
+            paddingTop: "4px",
+            borderTop: "1px solid " + V.outv,
           }}
         >
-          <Icon name={volumeIcon} size={14} />
-        </KInteractive>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={effectiveVolume}
+            onChange={(e) => updateVolume(Number(e.target.value))}
+            aria-label="Parcel audio volume"
+            aria-valuetext={
+              effectiveVolume === 0 ? "Muted" : `${effectiveVolume}%`
+            }
+            data-testid="parcel-audio-volume-slider"
+            style={{
+              flex: 1,
+              accentColor: V.pri,
+              cursor: "pointer",
+              margin: 0,
+            }}
+          />
 
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={effectiveVolume}
-          onChange={(e) => updateVolume(Number(e.target.value))}
-          aria-label="Parcel audio volume"
-          aria-valuetext={
-            effectiveVolume === 0 ? "Muted" : `${effectiveVolume}%`
-          }
-          data-testid="parcel-audio-volume-slider"
-          style={{
-            width: compact ? "48px" : "60px",
-            accentColor: V.pri,
-            cursor: "pointer",
-            margin: 0,
-          }}
-        />
-
-        <span
-          data-testid="parcel-audio-volume-label"
-          style={{
-            minWidth: "30px",
-            textAlign: "right",
-            ...createTypographyStyle({
-              weight: "600",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.dfont,
-            }),
-            color: V.ink2,
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          {effectiveVolume === 0 ? "MUTE" : `${effectiveVolume}%`}
-        </span>
-      </div>
+          <span
+            data-testid="parcel-audio-volume-label"
+            style={{
+              minWidth: "34px",
+              textAlign: "right",
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              color: V.ink2,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {effectiveVolume === 0 ? "MUTE" : `${effectiveVolume}%`}
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Header, {
   FavoritesBar,
   HEADER_COLLAPSE_FONT_SCALE,
   HEADER_COLLAPSE_WIDTH_PX,
+  resolveHeaderSoundIndicator,
   shouldCollapseHeaderActions,
 } from "../Header.jsx";
 import ScreenBody from "../ScreenBody.jsx";
@@ -135,7 +136,7 @@ describe("Header & HEAD Balance Formatting", () => {
     const buttons = [
       screen.getByRole("button", { name: "ADD FRIEND" }),
       screen.getByRole("button", { name: "SEARCH" }),
-      screen.getByTestId("topbar_action_sound"),
+      screen.getByTestId("topbar_sound_button"),
       screen.getByTestId("topbar_action_notifications"),
       screen.getByTestId("topbar_action_account"),
     ];
@@ -187,7 +188,7 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    expect(screen.getByTestId("topbar_action_sound")).toBeTruthy();
+    expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
     expect(screen.queryByTestId("topbar_action_audio-mute")).toBeNull();
@@ -195,14 +196,16 @@ describe("Header unified action slot contract and sub-screen back affordance", (
     expect(screen.queryByTestId("topbar_action_linden-balance")).toBeNull();
     expect(screen.queryByTestId("topbar_more_actions_button")).toBeNull();
 
-    // Sound control opens unified audio & voice menu
-    fireEvent.click(screen.getByTestId("topbar_action_sound"));
-    expect(screen.getByTestId("topbar_sound_menu")).toBeTruthy();
-    expect(screen.getByTestId("topbar_sound_voice-status")).toBeTruthy();
+    // Sound control opens unified SoundSheet with Master, Parcel Music, and Voice
+    fireEvent.click(screen.getByTestId("topbar_sound_button"));
+    expect(screen.getByTestId("sound-sheet")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-voice-section")).toBeTruthy();
 
-    fireEvent.click(screen.getByTestId("topbar_sound_audio-mute"));
+    fireEvent.click(screen.getByTestId("sound-sheet-master-mute"));
     expect(toggleSetting).toHaveBeenCalledWith("audioMuted");
-    expect(screen.queryByTestId("topbar_sound_menu")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("sound-sheet-close"));
+    expect(screen.queryByTestId("sound-sheet")).toBeNull();
 
     // Large font scale (>1.3x) on wide viewport still renders the same 3 global slots
     rerender(
@@ -215,7 +218,7 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    expect(screen.getByTestId("topbar_action_sound")).toBeTruthy();
+    expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
   });
@@ -242,7 +245,7 @@ describe("Header unified action slot contract and sub-screen back affordance", (
     );
 
     // At most 3 global controls on wide viewports
-    expect(screen.getByTestId("topbar_action_sound")).toBeTruthy();
+    expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
     expect(screen.queryByTestId("topbar_action_linden-balance")).toBeNull();
@@ -261,6 +264,64 @@ describe("Header unified action slot contract and sub-screen back affordance", (
 
     fireEvent.click(screen.getByTestId("topbar_account_teleport"));
     expect(setScreen).toHaveBeenCalledWith("Teleport");
+  });
+
+  it("resolves combined Sound header indicator state and opens unified SoundSheet with Master, Parcel Music, and Voice", () => {
+    expect(resolveHeaderSoundIndicator({}).state).toBe("idle");
+    expect(resolveHeaderSoundIndicator({ audioMuted: true }).state).toBe(
+      "muted"
+    );
+    expect(
+      resolveHeaderSoundIndicator({ parcelAudioStatus: "playing" }).state
+    ).toBe("music");
+    expect(
+      resolveHeaderSoundIndicator({ voiceStatus: "connected" }).state
+    ).toBe("voice");
+    expect(
+      resolveHeaderSoundIndicator({
+        parcelAudioStatus: "error",
+        voiceStatus: "connected",
+      }).state
+    ).toBe("error");
+
+    render(
+      <AppProvider>
+        <ThemeProvider>
+          <ScreenBody />
+        </ThemeProvider>
+      </AppProvider>
+    );
+
+    // Idle Chat: one Sound button, zero audio or voice bars
+    const soundBtn = screen.getByTestId("topbar_sound_button");
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("idle");
+    expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
+    expect(screen.queryByTestId("voice-chat-bar")).toBeNull();
+
+    // Open unified Sound sheet
+    fireEvent.click(soundBtn);
+    expect(screen.getByTestId("sound-sheet")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-master-section")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-music-section")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-voice-section")).toBeTruthy();
+
+    // Starting parcel music mounts ParcelAudioBar
+    fireEvent.click(screen.getByTestId("sound-sheet-music-play"));
+    expect(screen.getByTestId("parcel-audio-bar")).toBeTruthy();
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("music");
+
+    // Joining voice mounts VoiceChatBar and updates indicator
+    fireEvent.click(screen.getByTestId("sound-sheet-voice-connect"));
+    expect(screen.getByTestId("voice-chat-bar")).toBeTruthy();
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("voice");
+
+    // Master mute updates indicator
+    fireEvent.click(screen.getByTestId("sound-sheet-master-mute"));
+    expect(soundBtn.getAttribute("data-sound-state")).toBe("muted");
+
+    // Close sheet
+    fireEvent.click(screen.getByTestId("sound-sheet-close"));
+    expect(screen.queryByTestId("sound-sheet")).toBeNull();
   });
 
   it("renders a single-row sub-screen back affordance and optional return-tab chip inside ScreenBody without stacked back bars", () => {

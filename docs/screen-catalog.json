@@ -454,13 +454,18 @@
       "label": "Sound",
       "sourceKind": "more-route",
       "androidRoute": "MoreScreen.SOUND",
-      "androidSource": "MoreScreens.kt",
+      "androidSource": "SoundScreen.kt",
       "tier": "secondary",
       "category": "World and Assets",
       "platforms": ["android"],
-      "status": "android-only",
-      "subViews": [],
-      "summary": "Manage parcel audio streams, voice volume, ambient SFX, and media channels."
+      "status": "spec-registered",
+      "referenceComponent": "docs/react/src/components/SoundMixerReference.jsx",
+      "subViews": [
+        { "label": "Mixer", "code": "mixer" },
+        { "label": "UI Sounds", "code": "ui_sounds" },
+        { "label": "Alerts", "code": "alerts" }
+      ],
+      "summary": "Manage parcel audio streams, voice volume, ambient SFX, and media channels. Modeled in docs/react/src/components/SoundMixerReference.jsx with Voice and Master Audio expanded by default, seven secondary panels collapsed with live subtitles (auto-expanding on deep-link), and single-primary plus overflow menu rows for bookmarks and recent tracks."
     },
     {
       "id": "ASSET_BLACKLIST",

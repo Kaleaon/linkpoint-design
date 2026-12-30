@@ -10,7 +10,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("Hosted PreviewHost & Production Boundary", () => {
   it("preserves the production boundary: App.jsx and DeviceFrame.jsx never import preview chrome", () => {
-    const appSrc = fs.readFileSync(path.resolve(__dirname, "../App.jsx"), "utf8");
+    const appSrc = fs.readFileSync(
+      path.resolve(__dirname, "../App.jsx"),
+      "utf8"
+    );
     const frameSrc = fs.readFileSync(
       path.resolve(__dirname, "../components/DeviceFrame.jsx"),
       "utf8"
