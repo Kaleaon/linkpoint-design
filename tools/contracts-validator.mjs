@@ -535,14 +535,101 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+/**
+ * Validates docs/declutter-contracts.v1.json against
+ * docs/declutter-contracts-schema.v1.json and verifies semantic invariants.
+ */
+export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "declutter-contracts-schema.v1.json");
+  const dataPath = path.join(docsDir, "declutter-contracts.v1.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/declutter-contracts.v1.json: $schema (${data.$schema}) does not match declutter-contracts-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/declutter-contracts.v1.json: ${err}`);
+  }
+
+  // Voice bar visible and hidden session states must be disjoint
+  const visibleVoice = new Set(data.voiceBar?.visibleSessionStates || []);
+  for (const hidden of data.voiceBar?.hiddenSessionStates || []) {
+    if (visibleVoice.has(hidden)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: voiceBar state "${hidden}" cannot be both visible and hidden`
+      );
+    }
+  }
+
+  // More hub expanded + collapsed categories must partition all 3 canonical categories
+  const expandedMore = new Set(data.moreHub?.defaultExpandedCategories || []);
+  const collapsedMore = new Set(data.moreHub?.defaultCollapsedCategories || []);
+  for (const cat of collapsedMore) {
+    if (expandedMore.has(cat)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: moreHub category "${cat}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allMore = new Set([...expandedMore, ...collapsedMore]);
+  for (const canonical of [
+    "World and Assets",
+    "Social and Grid",
+    "System and Account",
+  ]) {
+    if (!allMore.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: moreHub missing canonical category "${canonical}"`
+      );
+    }
+  }
+
+  // Settings nonCollapsiblePanelIds must be included in defaultExpandedPanelIds
+  const expandedPanels = new Set(
+    data.settingsPanels?.defaultExpandedPanelIds || []
+  );
+  for (const panelId of data.settingsPanels?.nonCollapsiblePanelIds || []) {
+    if (!expandedPanels.has(panelId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: settingsPanels non-collapsible panel "${panelId}" must be in defaultExpandedPanelIds`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      contracts: 6,
+      parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
+      voiceVisibleStates: visibleVoice.size,
+      moreHubCategories: allMore.size,
+      defaultExpandedSettingsPanels: expandedPanels.size,
+      chatOverflowActions: (data.chatChrome?.overflowMenuActions || []).length,
+      worldHudCompactEssentials: (
+        data.worldHud?.defaultTopEssentialsCompact || []
+      ).length,
+    },
+  };
+}
+
 export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const icons = validateIconRegistry(repoRoot);
   const skins = validateSkinContracts(repoRoot);
+  const declutter = validateDeclutterContracts(repoRoot);
   return {
-    valid: icons.valid && skins.valid,
-    errors: [...icons.errors, ...skins.errors],
+    valid: icons.valid && skins.valid && declutter.valid,
+    errors: [...icons.errors, ...skins.errors, ...declutter.errors],
     icons,
     skins,
+    declutter,
   };
 }
 
@@ -558,6 +645,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values.`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts.`
   );
 }

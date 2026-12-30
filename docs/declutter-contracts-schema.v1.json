@@ -1,0 +1,360 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/declutter-contracts-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical UI declutter defaults contract schema (v1)",
+  "description": "Schema for docs/declutter-contracts.v1.json: defines cross-platform default visibility, collapse, overflow, and progressive-disclosure contracts shared by linkpoint-design and Linkpoint-Android.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "id",
+    "description",
+    "parcelAudioBar",
+    "voiceBar",
+    "splitPane",
+    "moreHub",
+    "settingsPanels",
+    "chatChrome",
+    "worldHud"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/declutter-contracts-schema.v1.json"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "const": "linkpoint-declutter-contracts-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parcelAudioBar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultVisibleWhenIdle",
+        "showWhen",
+        "hideOnConstrainedIme",
+        "imeVisibleMinHeightDp"
+      ],
+      "properties": {
+        "defaultVisibleWhenIdle": {
+          "type": "boolean",
+          "const": false
+        },
+        "showWhen": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["configuredUrl", "activeStream", "meteredPaused", "error"]
+          }
+        },
+        "hideOnConstrainedIme": {
+          "type": "boolean"
+        },
+        "imeVisibleMinHeightDp": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 1200
+        }
+      }
+    },
+    "voiceBar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultVisibleWhenIdle",
+        "visibleSessionStates",
+        "hiddenSessionStates",
+        "visibleWhenPttActive"
+      ],
+      "properties": {
+        "defaultVisibleWhenIdle": {
+          "type": "boolean",
+          "const": false
+        },
+        "visibleSessionStates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "connecting",
+              "connected",
+              "closing",
+              "closed",
+              "failed"
+            ]
+          }
+        },
+        "hiddenSessionStates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "connecting",
+              "connected",
+              "closing",
+              "closed",
+              "failed"
+            ]
+          }
+        },
+        "visibleWhenPttActive": {
+          "type": "boolean"
+        }
+      }
+    },
+    "splitPane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultVisible",
+        "optInToggleControl",
+        "preserveKeyboardShortcutsWhenOpen"
+      ],
+      "properties": {
+        "defaultVisible": {
+          "type": "boolean",
+          "const": false
+        },
+        "optInToggleControl": {
+          "type": "boolean",
+          "const": true
+        },
+        "preserveKeyboardShortcutsWhenOpen": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "moreHub": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedCategories",
+        "defaultCollapsedCategories",
+        "allCategoriesToggleable"
+      ],
+      "properties": {
+        "defaultExpandedCategories": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "World and Assets",
+              "Social and Grid",
+              "System and Account"
+            ]
+          }
+        },
+        "defaultCollapsedCategories": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "World and Assets",
+              "Social and Grid",
+              "System and Account"
+            ]
+          }
+        },
+        "allCategoriesToggleable": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "settingsPanels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonCollapsiblePanelIds",
+        "defaultExpandedPanelIds",
+        "defaultCollapsedOtherPanels",
+        "singleRowCategoryPills",
+        "autoExpandOnCategoryFilter",
+        "autoExpandOnSearchQuery",
+        "manualToggleOverridesFilterAutoExpand"
+      ],
+      "properties": {
+        "nonCollapsiblePanelIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultExpandedPanelIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultCollapsedOtherPanels": {
+          "type": "boolean",
+          "const": true
+        },
+        "singleRowCategoryPills": {
+          "type": "boolean",
+          "const": true
+        },
+        "autoExpandOnCategoryFilter": {
+          "type": "boolean",
+          "const": true
+        },
+        "autoExpandOnSearchQuery": {
+          "type": "boolean",
+          "const": true
+        },
+        "manualToggleOverridesFilterAutoExpand": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "chatChrome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visibleTopBarControls",
+        "overflowMenuActions",
+        "assistStripCollapsedWhenIdle",
+        "assistStripShowTriggers"
+      ],
+      "properties": {
+        "visibleTopBarControls": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overflowMenuActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "assistStripCollapsedWhenIdle": {
+          "type": "boolean",
+          "const": true
+        },
+        "assistStripShowTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "worldHud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "progressiveDisclosureClusters",
+        "defaultTopEssentialsCompact",
+        "defaultTopEssentialsTablet",
+        "defaultTransientOverlaysCollapsed",
+        "transientOverlayDefaults"
+      ],
+      "properties": {
+        "progressiveDisclosureClusters": {
+          "type": "boolean",
+          "const": true
+        },
+        "defaultTopEssentialsCompact": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+          }
+        },
+        "defaultTopEssentialsTablet": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+          }
+        },
+        "defaultTransientOverlaysCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "transientOverlayDefaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "activeTool",
+            "camControlsExpanded",
+            "showHoverPopover",
+            "hudMenuOpen",
+            "chatMiniFeedExpanded"
+          ],
+          "properties": {
+            "activeTool": {
+              "type": "string",
+              "const": "NONE"
+            },
+            "camControlsExpanded": {
+              "type": "boolean",
+              "const": false
+            },
+            "showHoverPopover": {
+              "type": "boolean",
+              "const": false
+            },
+            "hudMenuOpen": {
+              "type": "boolean",
+              "const": false
+            },
+            "chatMiniFeedExpanded": {
+              "type": "boolean",
+              "const": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -464,11 +464,11 @@
       "reactComponent": "docs/react/src/screens/Destinations.jsx",
       "inIndexHtml": false,
       "presentationModel": {
-        "mobile": "full-screen browseable guide reachable from More hub or World Map Places trigger, with category chips, maturity filter, search, and Teleport/Map actions",
+        "mobile": "full-screen browseable guide reachable from the World Map Places hub, with category chips, maturity filter, search, and Teleport/Map actions",
         "tablet": "two-column destination card grid with persistent category and maturity filters",
         "desktop": "searchable Destinations Guide floater with direct Teleport and Show on Map actions",
         "canonicalLayout": "Curated destination guide screen with category filter chips (Editors' Picks, Music, Roleplay, Art, Shopping), G/M/A maturity selector, region cards showing coordinates + active avatar count + rating badge, and primary Teleport + secondary View on Map actions.",
-        "divergenceNotes": "Android MoreScreens.kt:L480 routes MoreScreen.DESTINATIONS into PlacesDrawer (PlacesTab.DESTINATIONS); Apple WorldMapView.swift:L836 embeds MapDestinationGuideSectionView inside World Map. Canonical contract defines one shared Destinations Guide layout usable both as a More destination and embedded inside World Map/Places."
+        "divergenceNotes": "Android MoreScreens.kt:L480 routes MoreScreen.DESTINATIONS into PlacesDrawer (PlacesTab.DESTINATIONS); Apple WorldMapView.swift:L836 embeds MapDestinationGuideSectionView inside World Map. Canonical contract defines one shared Destinations Guide layout embedded inside World Map/Places (no longer a separate More hub destination after the People/Radar/Places/Map consolidation)."
       },
       "subViews": [
         { "label": "FEATURED", "code": "· 01" },

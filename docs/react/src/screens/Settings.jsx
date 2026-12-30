@@ -13,16 +13,60 @@ import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import FormSelect from "../components/FormSelect.jsx";
 import FormSwitch from "../components/FormSwitch.jsx";
+import { isSettingsPanelExpanded } from "../theme/declutterContracts.js";
 
-export const SETTINGS_PANEL_DEFAULTS = {
-  appearance: true,
-  graphics: false,
-  audio: false,
-  network: false,
-  general: false,
-  developer: false,
-  ui_density: false,
-};
+const SETTINGS_PANELS = [
+  {
+    id: "appearance",
+    category: "THEMES",
+    title: "APPEARANCE & THEMES",
+    keywords: "appearance themes theme studio palette colors skin",
+  },
+  {
+    id: "graphics",
+    category: "GRAPHICS",
+    title: "RENDER QUALITY & DRAW DISTANCE",
+    keywords:
+      "graphics draw distance quality preset framerate fps complexity shadows battery",
+  },
+  {
+    id: "audio",
+    category: "AUDIO & VOICE",
+    title: "VOLUME & SPATIAL AUDIO",
+    keywords: "audio voice volume spatial vivox media autoplay parcel music",
+  },
+  {
+    id: "network",
+    category: "NETWORK",
+    title: "BANDWIDTH & CONNECTION LIMITS",
+    keywords: "network bandwidth disk cache capacity storage",
+  },
+  {
+    id: "general",
+    category: "GENERAL",
+    title: "CONTENT RATINGS & PRIVACY",
+    keywords: "general maturity rating privacy rlv restrainedlove",
+  },
+  {
+    id: "developer",
+    category: "GENERAL",
+    title: "DEVELOPER MODE",
+    keywords: "developer mode diagnostics beacons grid console debug",
+  },
+  {
+    id: "ui_density",
+    category: "UI & DENSITY",
+    title: "LAYOUT PACK & THEME DENSITY",
+    keywords: "ui density compact large type high contrast accessibility",
+  },
+];
+
+export const SETTINGS_PANEL_DEFAULTS = Object.fromEntries(
+  SETTINGS_PANELS.map((panel) => [
+    panel.id,
+    isSettingsPanelExpanded({ panelId: panel.id }),
+  ])
+);
 
 function SettingsAccordionPanel({
   id,
@@ -143,18 +187,46 @@ export default function Settings() {
 
   const { prefs, toggles, dense } = state;
   const [activeCategory, setActiveCategory] = useState("ALL");
-  const [expandedPanels, setExpandedPanels] = useState(() => ({
-    ...SETTINGS_PANEL_DEFAULTS,
-  }));
+  const [searchQuery, setSearchQuery] = useState("");
+  const [manualOverrides, setManualOverrides] = useState({});
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
+  const selectedCategory = activeCategory === "ALL" ? null : activeCategory;
+
+  const panelExpanded = (panelId) =>
+    isSettingsPanelExpanded({
+      panelId,
+      selectedCategory,
+      searchQuery,
+      manualOverrides,
+    });
+
   const togglePanel = (panelId) => {
-    setExpandedPanels((prev) => ({
+    const currentlyExpanded = panelExpanded(panelId);
+    setManualOverrides((prev) => ({
       ...prev,
-      [panelId]: !prev[panelId],
+      [panelId]: !currentlyExpanded,
     }));
   };
+
+  const selectCategory = (cat) => {
+    setActiveCategory(cat);
+    setManualOverrides({});
+  };
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visiblePanels = SETTINGS_PANELS.filter((panel) => {
+    if (selectedCategory && panel.category !== selectedCategory) return false;
+    if (!normalizedQuery) return true;
+    const haystack =
+      `${panel.title} ${panel.category} ${panel.keywords}`.toLowerCase();
+    return normalizedQuery
+      .split(/\s+/)
+      .every((token) => haystack.includes(token));
+  });
+  const isPanelVisible = (panelId) =>
+    visiblePanels.some((p) => p.id === panelId);
 
   const handleSavePreferences = () => {
     const ok = actions.savePreferences();
@@ -186,9 +258,6 @@ export default function Settings() {
     "GENERAL",
     "UI & DENSITY",
   ];
-
-  const showCategory = (category) =>
-    activeCategory === "ALL" || activeCategory === category;
 
   return (
     <ScreenContainer>
@@ -296,55 +365,79 @@ export default function Settings() {
         </div>
       )}
 
-      {/* Category Pills */}
+      {/* Search + Single-row Category Pills */}
       <div
+        data-testid="settings-filter-header"
         style={{
           display: "flex",
+          flexDirection: "column",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          overflowX: "auto",
           flexShrink: 0,
-          paddingBottom: "2px",
         }}
       >
-        {categories.map((cat) => {
-          const active = activeCategory === cat;
-          return (
-            <ActionButton
-              compact
-              primary={active}
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              style={{
-                minHeight: "36px",
-                padding: `0 ${pad}`,
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf2,
-                color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
-                border: "1px solid " + (active ? V.pri : V.outv),
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                letterSpacing: ".08em",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {cat}
-            </ActionButton>
-          );
-        })}
+        <FormInput
+          type="text"
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setManualOverrides({});
+          }}
+          placeholder="Search settings…"
+          aria-label="Search settings"
+          data-testid="settings-search-input"
+          style={{ width: "100%" }}
+        />
+        <div
+          data-testid="settings-category-pills"
+          style={{
+            display: "flex",
+            flexWrap: "nowrap",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            overflowX: "auto",
+            flexShrink: 0,
+            paddingBottom: "2px",
+          }}
+        >
+          {categories.map((cat) => {
+            const active = activeCategory === cat;
+            return (
+              <ActionButton
+                compact
+                primary={active}
+                key={cat}
+                onClick={() => selectCategory(cat)}
+                style={{
+                  minHeight: "36px",
+                  padding: `0 ${pad}`,
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf2,
+                  color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".08em",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {cat}
+              </ActionButton>
+            );
+          })}
+        </div>
       </div>
 
       {/* APPEARANCE / THEMES (starts expanded by default) */}
-      {showCategory("THEMES") && (
+      {isPanelVisible("appearance") && (
         <SettingsAccordionPanel
           id="appearance"
           title="APPEARANCE"
           subtitle={state.customTheme?.name || "Current theme"}
-          expanded={expandedPanels.appearance}
+          expanded={panelExpanded("appearance")}
           onToggle={() => togglePanel("appearance")}
           V={V}
           t={t}
@@ -386,11 +479,11 @@ export default function Settings() {
       )}
 
       {/* GRAPHICS PREFERENCES */}
-      {showCategory("GRAPHICS") && (
+      {isPanelVisible("graphics") && (
         <SettingsAccordionPanel
           id="graphics"
           title="RENDER QUALITY & DRAW DISTANCE"
-          expanded={expandedPanels.graphics}
+          expanded={panelExpanded("graphics")}
           onToggle={() => togglePanel("graphics")}
           V={V}
           t={t}
@@ -578,11 +671,11 @@ export default function Settings() {
       )}
 
       {/* AUDIO & VOICE PREFERENCES */}
-      {showCategory("AUDIO & VOICE") && (
+      {isPanelVisible("audio") && (
         <SettingsAccordionPanel
           id="audio"
           title="VOLUME & SPATIAL AUDIO"
-          expanded={expandedPanels.audio}
+          expanded={panelExpanded("audio")}
           onToggle={() => togglePanel("audio")}
           V={V}
           t={t}
@@ -716,11 +809,11 @@ export default function Settings() {
       )}
 
       {/* NETWORK PREFERENCES */}
-      {showCategory("NETWORK") && (
+      {isPanelVisible("network") && (
         <SettingsAccordionPanel
           id="network"
           title="BANDWIDTH & CONNECTION LIMITS"
-          expanded={expandedPanels.network}
+          expanded={panelExpanded("network")}
           onToggle={() => togglePanel("network")}
           V={V}
           t={t}
@@ -809,164 +902,164 @@ export default function Settings() {
       )}
 
       {/* GENERAL PREFERENCES */}
-      {showCategory("GENERAL") && (
-        <>
-          <SettingsAccordionPanel
-            id="general"
-            title="CONTENT RATINGS & PRIVACY"
-            expanded={expandedPanels.general}
-            onToggle={() => togglePanel("general")}
-            V={V}
-            t={t}
-            LK={LK}
+      {isPanelVisible("general") && (
+        <SettingsAccordionPanel
+          id="general"
+          title="CONTENT RATINGS & PRIVACY"
+          expanded={panelExpanded("general")}
+          onToggle={() => togglePanel("general")}
+          V={V}
+          t={t}
+          LK={LK}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
           >
+            <FormField
+              id="pref-maturity"
+              label="Maturity Rating Access"
+              labelStyle={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.2",
+                  family: t.font,
+                }),
+                letterSpacing: "normal",
+                color: V.ink,
+                margin: 0,
+              }}
+            >
+              <FormSelect
+                id="pref-maturity"
+                value={prefs.maturity}
+                onChange={(e) => actions.setPref("maturity", e.target.value)}
+                style={selectStyle}
+              >
+                <option value="General">General (PG only)</option>
+                <option value="Moderate">General & Moderate (PG/M)</option>
+                <option value="Adult">
+                  General, Moderate & Adult (PG/M/A)
+                </option>
+              </FormSelect>
+            </FormField>
+
             <div
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                display: "flex",
+                flexDirection: "column",
                 gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
-              <FormField
-                id="pref-maturity"
-                label="Maturity Rating Access"
-                labelStyle={{
+              <div
+                style={{
                   ...createTypographyStyle({
                     weight: "600",
                     size: "var(--ktheme-font-size-small, 12px)",
                     lineHeight: "1.2",
                     family: t.font,
                   }),
-                  letterSpacing: "normal",
                   color: V.ink,
-                  margin: 0,
                 }}
               >
-                <FormSelect
-                  id="pref-maturity"
-                  value={prefs.maturity}
-                  onChange={(e) => actions.setPref("maturity", e.target.value)}
-                  style={selectStyle}
-                >
-                  <option value="General">General (PG only)</option>
-                  <option value="Moderate">General & Moderate (PG/M)</option>
-                  <option value="Adult">
-                    General, Moderate & Adult (PG/M/A)
-                  </option>
-                </FormSelect>
-              </FormField>
-
+                RestrainedLove (RLV) Protocol
+              </div>
               <div
                 style={{
                   display: "flex",
-                  flexDirection: "column",
+                  alignItems: "center",
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  minHeight: "44px",
                 }}
               >
-                <div
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  RestrainedLove (RLV) Protocol
-                </div>
-                <div
+                <FormSwitch
+                  id="pref-rlv"
+                  checked={toggles.rlv}
+                  onChange={() => actions.toggleSetting("rlv")}
+                  aria-label="RestrainedLove Viewer (RLV) API"
+                />
+                <label
+                  htmlFor="pref-rlv"
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     minHeight: "44px",
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                    cursor: "pointer",
                   }}
                 >
-                  <FormSwitch
-                    id="pref-rlv"
-                    checked={toggles.rlv}
-                    onChange={() => actions.toggleSetting("rlv")}
-                    aria-label="RestrainedLove Viewer (RLV) API"
-                  />
-                  <label
-                    htmlFor="pref-rlv"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      minHeight: "44px",
-                      ...createTypographyStyle({
-                        weight: "500",
-                        size: "var(--ktheme-font-size-small, 12px)",
-                        lineHeight: "1",
-                        family: t.font,
-                      }),
-                      color: V.ink,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Enable RLV Script API Extensions
-                  </label>
-                </div>
+                  Enable RLV Script API Extensions
+                </label>
               </div>
             </div>
-          </SettingsAccordionPanel>
+          </div>
+        </SettingsAccordionPanel>
+      )}
 
-          <SettingsAccordionPanel
-            id="developer"
-            title="DEVELOPER MODE"
-            subtitle="Reveal diagnostics in World Tools, Quick Prefs beacons, and More hub"
-            expanded={expandedPanels.developer}
-            onToggle={() => togglePanel("developer")}
-            V={V}
-            t={t}
-            LK={LK}
+      {isPanelVisible("developer") && (
+        <SettingsAccordionPanel
+          id="developer"
+          title="DEVELOPER MODE"
+          subtitle="Reveal diagnostics in World Tools, Quick Prefs beacons, and More hub"
+          expanded={panelExpanded("developer")}
+          onToggle={() => togglePanel("developer")}
+          V={V}
+          t={t}
+          LK={LK}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              minHeight: "48px",
+            }}
           >
-            <div
+            <FormSwitch
+              id="pref-developer-mode"
+              data-testid="settings-developer-mode-toggle"
+              checked={Boolean(toggles.developerMode)}
+              onChange={() => actions.toggleSetting("developerMode")}
+              aria-label="Developer Mode"
+            />
+            <label
+              htmlFor="pref-developer-mode"
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 minHeight: "48px",
+                ...createTypographyStyle({
+                  weight: "500",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.25",
+                  family: t.font,
+                }),
+                color: V.ink,
+                cursor: "pointer",
               }}
             >
-              <FormSwitch
-                id="pref-developer-mode"
-                data-testid="settings-developer-mode-toggle"
-                checked={Boolean(toggles.developerMode)}
-                onChange={() => actions.toggleSetting("developerMode")}
-                aria-label="Developer Mode"
-              />
-              <label
-                htmlFor="pref-developer-mode"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  minHeight: "48px",
-                  ...createTypographyStyle({
-                    weight: "500",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.25",
-                    family: t.font,
-                  }),
-                  color: V.ink,
-                  cursor: "pointer",
-                }}
-              >
-                Enable Developer Mode (Diagnostics, Beacons, and Grid Console)
-              </label>
-            </div>
-          </SettingsAccordionPanel>
-        </>
+              Enable Developer Mode (Diagnostics, Beacons, and Grid Console)
+            </label>
+          </div>
+        </SettingsAccordionPanel>
       )}
 
       {/* UI & DENSITY PREFERENCES */}
-      {showCategory("UI & DENSITY") && (
+      {isPanelVisible("ui_density") && (
         <SettingsAccordionPanel
           id="ui_density"
           title="LAYOUT PACK & THEME DENSITY"
-          expanded={expandedPanels.ui_density}
+          expanded={panelExpanded("ui_density")}
           onToggle={() => togglePanel("ui_density")}
           V={V}
           t={t}

@@ -73,14 +73,22 @@ export default function SoundSheet({ open, onClose }) {
       actions?.notify?.("Parcel audio stopped");
       return;
     }
-    const check = validateStreamUrl(parcelAudio.url);
+    const configuredUrl = String(parcelAudio.url ?? "").trim();
+    const effectiveUrl = configuredUrl || DEFAULT_PARCEL_AUDIO_URL;
+    const effectiveTitle = configuredUrl
+      ? parcelAudio.title
+      : DEFAULT_PARCEL_AUDIO_TITLE;
+    const check = validateStreamUrl(effectiveUrl);
     if (!check.valid) {
       actions?.setParcelAudioStatus?.("error", check.reason);
       actions?.notify?.(`Parcel audio error: ${check.reason}`);
       return;
     }
+    if (!configuredUrl) {
+      actions?.setParcelAudioUrl?.(DEFAULT_PARCEL_AUDIO_URL);
+    }
     actions?.setParcelAudioStatus?.("playing", null);
-    actions?.notify?.(`Playing parcel audio: ${parcelAudio.title}`);
+    actions?.notify?.(`Playing parcel audio: ${effectiveTitle}`);
   };
 
   const handleToggleVoiceConnection = () => {

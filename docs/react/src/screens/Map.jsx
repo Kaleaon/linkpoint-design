@@ -167,7 +167,9 @@ export default function Map() {
     actions.notify(`Panned map ${direction}`);
   };
 
-  const currentSlurl = `secondlife://${encodeURIComponent(selectedRegion)}/128/128/26`;
+  const currentSlurl = `secondlife://${encodeURIComponent(
+    selectedRegion
+  )}/128/128/26`;
 
   // Viewport drag pan handlers
   const handleMouseDown = (e) => {

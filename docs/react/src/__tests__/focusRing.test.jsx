@@ -276,8 +276,8 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
   });
 
   it("does not apply inline outline: none on Settings Draw Distance select", () => {
-    // Graphics panel starts collapsed by default; expand it to inspect the
-    // Draw Distance select which stands in for the shared selectStyle.
+    // Settings collapses non-Appearance panels by default per declutter-contracts.v1.json;
+    // expand GRAPHICS to inspect the Draw Distance select styling.
     render(
       <AppProvider>
         <ThemeProvider>

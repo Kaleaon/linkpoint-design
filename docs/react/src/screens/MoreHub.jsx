@@ -4,13 +4,13 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import {
   EXTENDED_SCREEN_REGISTRY,
   MORE_CATEGORIES,
-  MORE_CATEGORY_DEFAULTS,
   SCREEN_REGISTRY,
 } from "../theme/constants.js";
 import {
   DESIGN_MORE_HUB_IDS,
   DEVELOPER_MORE_HUB_IDS,
 } from "../../../shared/navigationTaxonomy.js";
+import { isMoreCategoryDefaultExpanded } from "../theme/declutterContracts.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
 import KInteractive from "../components/KInteractive.jsx";
@@ -32,9 +32,14 @@ export default function MoreHub() {
   const isSharp = V.rs === "0px";
   const gap = LK?.gap || "12px";
   const developerMode = Boolean(state.toggles?.developerMode);
-  const [expandedCategories, setExpandedCategories] = useState(() => ({
-    ...MORE_CATEGORY_DEFAULTS,
-  }));
+  const [expandedCategories, setExpandedCategories] = useState(() =>
+    Object.fromEntries(
+      MORE_CATEGORIES.map((category) => [
+        category,
+        isMoreCategoryDefaultExpanded(category),
+      ])
+    )
+  );
 
   const hubScreens = SCREEN_REGISTRY.filter(
     (s) =>

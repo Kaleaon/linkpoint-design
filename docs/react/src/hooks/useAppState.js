@@ -39,6 +39,7 @@ import {
   themeFromPalette,
   THEME_STORAGE_KEY,
 } from "../theme/customTheme.js";
+import { DECLUTTER_CONTRACTS } from "../theme/declutterContracts.js";
 
 const SYSTEM_INVENTORY_FOLDER_SET = new Set(INVENTORY_FOLDERS);
 
@@ -396,15 +397,27 @@ export function useAppState() {
   const [parcelAudio, setParcelAudio] = useState(() => {
     const initialVol = parseVolumePref(prefs.volume);
     return {
-      url: DEFAULT_PARCEL_AUDIO_URL,
-      title: DEFAULT_PARCEL_AUDIO_TITLE,
+      url: DECLUTTER_CONTRACTS.parcelAudioBar.defaultVisibleWhenIdle
+        ? DEFAULT_PARCEL_AUDIO_URL
+        : "",
+      title: DECLUTTER_CONTRACTS.parcelAudioBar.defaultVisibleWhenIdle
+        ? DEFAULT_PARCEL_AUDIO_TITLE
+        : deriveStreamTitle(""),
       status: "stopped",
+      meteredPaused: false,
       error: null,
       volume: initialVol,
       muted: initialVol === 0,
       lastNonZeroVolume: initialVol > 0 ? initialVol : 70,
     };
   });
+  const [splitPaneVisible, setSplitPaneVisible] = useState(
+    () => DECLUTTER_CONTRACTS.splitPane.defaultVisible
+  );
+  const toggleSplitPaneVisible = useCallback(
+    () => setSplitPaneVisible((prev) => !prev),
+    []
+  );
   const [masterVolume, setMasterVolumeState] = useState(80);
   const [voice, setVoice] = useState(() => ({
     status: "idle",
@@ -412,6 +425,12 @@ export function useAppState() {
     pttActive: false,
     error: null,
   }));
+  const setVoiceSessionState = useCallback((status) => {
+    setVoice((prev) => ({
+      ...prev,
+      status: status || "idle",
+    }));
+  }, []);
   const [soundSheetOpen, setSoundSheetOpen] = useState(false);
   const [cacheCleared, setCacheCleared] = useState({});
   const [camPreset, setCamPreset] = useState("ORBIT");
@@ -2830,6 +2849,9 @@ export function useAppState() {
       setParcelAudioStatus,
       setParcelAudioVolume,
       toggleParcelAudioMute,
+      setVoiceSessionState,
+      setSplitPaneVisible,
+      toggleSplitPaneVisible,
       setMasterVolume,
       setVoiceStatus,
       setVoiceMode,
@@ -2976,6 +2998,7 @@ export function useAppState() {
       setParcelAudioVolume,
       toggleParcelAudioMute,
       setMasterVolume,
+      setVoiceSessionState,
       setVoiceStatus,
       setVoiceMode,
       setVoicePttActive,
@@ -3004,6 +3027,7 @@ export function useAppState() {
       addDiagnosticLog,
       emitRecoveryEvent,
       subscribeRecoveryEvent,
+      toggleSplitPaneVisible,
       setDeviceOverride,
     ]
   );
@@ -3110,6 +3134,8 @@ export function useAppState() {
       consoleLogs,
       prefs,
       parcelAudio,
+      voiceSessionState: voice.status,
+      splitPaneVisible,
       masterVolume,
       voice,
       soundSheetOpen,

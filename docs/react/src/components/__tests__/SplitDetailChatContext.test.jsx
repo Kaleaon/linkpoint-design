@@ -89,7 +89,12 @@ describe("SplitDetail Chat Thread Context", () => {
     render(
       <AppContext.Provider
         value={{
-          state: { cond: "normal", screen: "Chat", sidePaneVisible: true },
+          state: {
+            cond: "normal",
+            screen: "Chat",
+            sidePaneVisible: true,
+            splitPaneVisible: true,
+          },
           actions: { screenPick, toggleSidePaneVisible: vi.fn() },
         }}
       >
@@ -103,7 +108,7 @@ describe("SplitDetail Chat Thread Context", () => {
     expect(screenPick).toHaveBeenCalledWith("Profile");
   });
 
-  it("keeps non-Chat detail panes unchanged and visible by default", () => {
+  it("collapses non-Chat detail panes by default per declutter contracts and expands via the split-pane toggle", () => {
     render(
       <AppProvider>
         <ThemeContext.Provider value={{ ...splitThemeValue, scr: "Inventory" }}>
@@ -112,12 +117,20 @@ describe("SplitDetail Chat Thread Context", () => {
       </AppProvider>
     );
 
+    // declutter-contracts.v1.json: split pane starts collapsed on every
+    // screen; Chat uses its thread-context toggle, other screens the
+    // split-pane toggle.
     expect(
-      screen.getByRole("heading", { level: 2, name: "Sunset Lamp v3" })
-    ).toBeInTheDocument();
+      screen.queryByRole("heading", { level: 2, name: "Sunset Lamp v3" })
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("chat-side-pane-toggle")
     ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
   });
 
   it("does not render split pane or toggle on phone (non-split) layouts", () => {

@@ -188,6 +188,11 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
         fireEvent.click(sysHeader);
       }
       const meta = getScreenMeta(screenId);
+      if (!screen.queryByRole("button", { name: meta.label })) {
+        fireEvent.click(
+          screen.getByTestId("more-section-toggle-system-and-account")
+        );
+      }
       const hubBtn = screen.getByRole("button", { name: meta.label });
       fireEvent.click(hubBtn);
 
@@ -243,7 +248,6 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const moreBtn = within(nav).getByRole("button", { name: "MORE" });
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
-
     fireEvent.click(
       screen.getByTestId("more-section-toggle-system-and-account")
     );
@@ -432,6 +436,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const designOnly = taxonomyJson.moreHubDestinations.filter(
       (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
+    // DESTINATIONS is an extended screen (tiered catalog) but no longer a
+    // More hub destination after the People/Radar/Places/Map consolidation.
     expect(sharedWithDesign).toHaveLength(26);
     expect(crossPlatformMobile).toHaveLength(19);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
