@@ -62,9 +62,9 @@ describe("shouldShowVoiceChatBar", () => {
     expect(
       shouldShowVoiceChatBar({ status: "connected", pttActive: false })
     ).toBe(true);
-    expect(
-      shouldShowVoiceChatBar({ status: "failed", pttActive: false })
-    ).toBe(true);
+    expect(shouldShowVoiceChatBar({ status: "failed", pttActive: false })).toBe(
+      true
+    );
     expect(shouldShowVoiceChatBar({ status: "idle", pttActive: true })).toBe(
       true
     );

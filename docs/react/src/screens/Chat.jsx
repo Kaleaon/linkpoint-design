@@ -596,58 +596,58 @@ export default function Chat() {
             </div>
           ) : null}
           {curTab === "GROUP" && (
-          <ActionButton
-            compact
-            type="button"
-            data-testid="toggle-roster-btn"
-            onClick={() => setRosterOpen((prev) => !prev)}
-            aria-label={
-              rosterOpen
-                ? "Close participant roster drawer"
-                : "Open participant roster drawer"
-            }
-            aria-expanded={rosterOpen}
-            style={{
-              flex: "none",
-              height: "36px",
-              padding: `0 ${pad}`,
-              display: "flex",
-              alignItems: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              borderRadius: V.rs,
-              border: "1px solid " + (rosterOpen ? V.pri : V.outv),
-              background: rosterOpen ? V.priC : V.surf,
-              color: rosterOpen ? V.pri : V.ink,
-              cursor: "pointer",
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.dfont,
-              }),
-              letterSpacing: ".06em",
-            }}
-          >
-            <Icon name="users" size={14} />
-            <span>ROSTER</span>
-            <span
+            <ActionButton
+              compact
+              type="button"
+              data-testid="toggle-roster-btn"
+              onClick={() => setRosterOpen((prev) => !prev)}
+              aria-label={
+                rosterOpen
+                  ? "Close participant roster drawer"
+                  : "Open participant roster drawer"
+              }
+              aria-expanded={rosterOpen}
               style={{
+                flex: "none",
+                height: "36px",
+                padding: `0 ${pad}`,
+                display: "flex",
+                alignItems: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                borderRadius: V.rs,
+                border: "1px solid " + (rosterOpen ? V.pri : V.outv),
+                background: rosterOpen ? V.priC : V.surf,
+                color: rosterOpen ? V.pri : V.ink,
+                cursor: "pointer",
                 ...createTypographyStyle({
-                  weight: "600",
+                  weight: "700",
                   size: "var(--ktheme-font-size-micro, 10px)",
                   lineHeight: "1",
-                  family: t.mfont,
+                  family: t.dfont,
                 }),
-                padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
-                borderRadius: V.rs,
-                background: rosterOpen ? V.pri : V.surf2,
-                color: rosterOpen ? V.onpri : V.ink2,
+                letterSpacing: ".06em",
               }}
             >
-              {onlineCount}
-            </span>
-          </ActionButton>
-        )}
+              <Icon name="users" size={14} />
+              <span>ROSTER</span>
+              <span
+                style={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.mfont,
+                  }),
+                  padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
+                  borderRadius: V.rs,
+                  background: rosterOpen ? V.pri : V.surf2,
+                  color: rosterOpen ? V.onpri : V.ink2,
+                }}
+              >
+                {onlineCount}
+              </span>
+            </ActionButton>
+          )}
         </div>
       ) : null}
 

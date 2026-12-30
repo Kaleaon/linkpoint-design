@@ -223,7 +223,9 @@ export default function AccessibleDialogPortal({
         aria-labelledby={ariaLabelledby}
         aria-describedby={ariaDescribedby}
         tabIndex={-1}
-        style={isModal ? { position: "fixed", inset: 0, zIndex: 999 } : undefined}
+        style={
+          isModal ? { position: "fixed", inset: 0, zIndex: 999 } : undefined
+        }
       >
         {children}
       </div>
