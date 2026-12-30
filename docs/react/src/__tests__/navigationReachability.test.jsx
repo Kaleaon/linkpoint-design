@@ -188,6 +188,11 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
         fireEvent.click(sysHeader);
       }
       const meta = getScreenMeta(screenId);
+      if (!screen.queryByRole("button", { name: meta.label })) {
+        fireEvent.click(
+          screen.getByTestId("more-section-toggle-system-and-account")
+        );
+      }
       const hubBtn = screen.getByRole("button", { name: meta.label });
       fireEvent.click(hubBtn);
 
@@ -243,7 +248,6 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const moreBtn = within(nav).getByRole("button", { name: "MORE" });
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
-
     fireEvent.click(
       screen.getByTestId("more-section-toggle-system-and-account")
     );

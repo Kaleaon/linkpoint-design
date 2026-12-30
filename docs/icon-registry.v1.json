@@ -40,6 +40,25 @@
       "androidDrawable": null
     },
     {
+      "key": "status.alert_circle",
+      "lucide": "alert-circle",
+      "lucideComponent": "AlertCircle",
+      "semanticRole": "status",
+      "usage": "direct",
+      "description": "Error or critical status alert indicator",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "ErrorOutline",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
       "key": "status.warning",
       "lucide": "alert-triangle",
       "lucideComponent": "AlertTriangle",
@@ -1840,6 +1859,25 @@
       "androidMaterial": {
         "family": "Filled",
         "name": "Palette",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "action.edit_pencil",
+      "lucide": "pencil",
+      "lucideComponent": "Pencil",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Edit or modify object or settings",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Edit",
         "autoMirrored": false
       },
       "androidDrawable": null
@@ -6039,25 +6077,6 @@
       "androidMaterial": {
         "family": "Filled",
         "name": "ZoomOut",
-        "autoMirrored": false
-      },
-      "androidDrawable": null
-    },
-    {
-      "key": "status.alert_circle",
-      "lucide": "alert-circle",
-      "lucideComponent": "AlertCircle",
-      "semanticRole": "status",
-      "usage": "direct",
-      "description": "Parcel audio or header error alert indicator",
-      "strokeGuidance": {
-        "defaultStrokeWidth": 2,
-        "opticalSizeDp": 24,
-        "mirrorInRtl": false
-      },
-      "androidMaterial": {
-        "family": "Filled",
-        "name": "ErrorOutline",
         "autoMirrored": false
       },
       "androidDrawable": null

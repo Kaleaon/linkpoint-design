@@ -7,15 +7,18 @@ import RadarScope from "./RadarScope.jsx";
 import { SkeletonDetail } from "./Skeletons.jsx";
 import Heading from "./Heading.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { DECLUTTER_CONTRACTS } from "../theme/declutterContracts.js";
 
 // Ported from the `isSplit` <sc-if> block — the 44% detail pane shown next to
-// the main screen on split (tablet/foldable) devices. D221 (W12 piece 1):
-// the pane is persistent — every screen except Login (no grid session yet)
-// gets it. Screens with detail data keep their detail rows; the rest get
-// the radar/map pane (shared RadarScope + MINI position readout).
+// the main screen on split (tablet/foldable) devices. Per
+// docs/declutter-contracts.v1.json the pane starts collapsed behind a toggle
+// rail on every screen (Chat's Thread Context included); screens with detail
+// data keep their detail rows, the rest get the radar/map pane (shared
+// RadarScope + MINI position readout).
 // D222 (W12 piece 2): the radar/map pane has a scope switch — the header's
 // ⌘K chip and the ⌘K / Ctrl+K shortcut cycle both → radar → map → both.
 export default function SplitDetail({
+  defaultOpen,
   sidePaneVisible: sidePaneVisibleProp,
   onToggleSidePane,
 } = {}) {
@@ -26,14 +29,33 @@ export default function SplitDetail({
   const isLoading = state?.cond === "loading";
   const dd = DETAIL[scr];
   const isChatScreen = scr === "Chat";
-  const isSidePaneOpen = isChatScreen
-    ? Boolean(
-        sidePaneVisibleProp !== undefined
-          ? sidePaneVisibleProp
-          : state?.sidePaneVisible
-      )
-    : true;
-  const toggleSidePane = onToggleSidePane || actions?.toggleSidePaneVisible;
+  // One pane, one visibility: the declutter split-pane state and Chat's
+  // side-pane state are kept in sync by togglePane so either toggle (rail,
+  // header, ScreenBody prop) drives the same open/collapsed pane.
+  const isOpen =
+    defaultOpen !== undefined
+      ? Boolean(defaultOpen)
+      : state?.splitPaneVisible !== undefined
+        ? Boolean(state.splitPaneVisible)
+        : Boolean(DECLUTTER_CONTRACTS.splitPane.defaultVisible);
+  const sidePaneVisible =
+    sidePaneVisibleProp !== undefined
+      ? Boolean(sidePaneVisibleProp)
+      : Boolean(state?.sidePaneVisible);
+  const togglePane = () => {
+    const next = !isOpen;
+    if (typeof actions?.setSplitPaneVisible === "function") {
+      actions.setSplitPaneVisible(next);
+    } else if (typeof actions?.toggleSplitPaneVisible === "function") {
+      actions.toggleSplitPaneVisible();
+    }
+    if (typeof actions?.setSidePaneVisible === "function") {
+      actions.setSidePaneVisible(next);
+    } else if (sidePaneVisible !== next) {
+      const flip = onToggleSidePane || actions?.toggleSidePaneVisible;
+      if (flip) flip();
+    }
+  };
   const paneMode = state?.paneMode || "both";
   const cyclePaneMode = actions.cyclePaneMode;
   const paneTitle =
@@ -52,7 +74,7 @@ export default function SplitDetail({
   // effect lives here, not in App, so the shortcut only exists when the
   // pane does — the RadialPieMenu window-keydown pattern (D42).
   useEffect(() => {
-    if (!isSplit || isLoading || dd || !cyclePaneMode) return;
+    if (!isSplit || !isOpen || isLoading || dd || !cyclePaneMode) return;
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
         const tg = e.target;
@@ -70,13 +92,14 @@ export default function SplitDetail({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isSplit, isLoading, dd, cyclePaneMode]);
+  }, [isSplit, isOpen, isLoading, dd, cyclePaneMode]);
 
   if (!isSplit) return null;
 
-  if (isChatScreen && !isSidePaneOpen) {
+  if (!isOpen) {
     return (
       <div
+        data-testid="split-pane-collapsed-rail"
         style={{
           flex: "none",
           width: "48px",
@@ -89,31 +112,55 @@ export default function SplitDetail({
           paddingTop: "12px",
         }}
       >
-        <div
-          role="button"
-          tabIndex={0}
-          data-testid="chat-side-pane-toggle"
-          aria-expanded={false}
-          aria-label="Expand chat thread context"
-          onClick={() => toggleSidePane && toggleSidePane()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              if (toggleSidePane) toggleSidePane();
-            }
-          }}
-          style={{
-            minWidth: "48px",
-            minHeight: "48px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: V.ink,
-            cursor: "pointer",
-          }}
-        >
-          <Icon name="chevron-left" size={20} />
-        </div>
+        {isChatScreen ? (
+          <div
+            role="button"
+            tabIndex={0}
+            data-testid="chat-side-pane-toggle"
+            aria-expanded={false}
+            aria-label="Expand chat thread context"
+            onClick={togglePane}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                togglePane();
+              }
+            }}
+            style={{
+              minWidth: "48px",
+              minHeight: "48px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: V.ink,
+              cursor: "pointer",
+            }}
+          >
+            <Icon name="chevron-left" size={20} />
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-testid="split-pane-toggle-btn"
+            aria-expanded={false}
+            aria-label="Expand split detail pane"
+            onClick={togglePane}
+            style={{
+              minWidth: "40px",
+              minHeight: "44px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
+              background: V.bg,
+              color: V.pri,
+              cursor: "pointer",
+            }}
+          >
+            <Icon name="chevron-left" size={18} />
+          </button>
+        )}
       </div>
     );
   }
@@ -357,18 +404,18 @@ export default function SplitDetail({
           >
             {dd.title}
           </Heading>
-          {isChatScreen && (
+          {isChatScreen ? (
             <div
               role="button"
               tabIndex={0}
               data-testid="chat-side-pane-toggle"
               aria-expanded={true}
               aria-label="Collapse chat thread context"
-              onClick={() => toggleSidePane && toggleSidePane()}
+              onClick={togglePane}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  if (toggleSidePane) toggleSidePane();
+                  togglePane();
                 }
               }}
               style={{
@@ -387,6 +434,29 @@ export default function SplitDetail({
             >
               <Icon name="chevron-right" size={18} />
             </div>
+          ) : (
+            <button
+              type="button"
+              data-testid="split-pane-toggle-btn"
+              aria-expanded={true}
+              aria-label="Collapse split detail pane"
+              onClick={togglePane}
+              style={{
+                flex: "none",
+                minHeight: "44px",
+                minWidth: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                background: V.bg,
+                color: V.ink2,
+                cursor: "pointer",
+              }}
+            >
+              <Icon name="chevron-right" size={16} />
+            </button>
           )}
         </div>
         <div

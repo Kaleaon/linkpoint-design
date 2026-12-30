@@ -560,8 +560,8 @@ async function runTestSuite() {
       "screen-catalog.json",
       "screen-catalog.schema.json",
       "navigation-taxonomy.v1.json",
-      "icon-registry.v1.json",
-      "skin-contracts.v1.json",
+      "declutter-contracts.v1.json",
+      "declutter-contracts-schema.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)

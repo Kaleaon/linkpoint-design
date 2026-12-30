@@ -298,6 +298,8 @@ describe("World3D - Opt-in Collapsible CAM/GFX Strip", () => {
     fireEvent.click(screen.getByTestId("world-tools-trigger"));
     expect(screen.getByTestId("world-tools-menu")).toBeTruthy();
 
+    // Camera Presets lives in the collapsed Camera & Photo accordion.
+    fireEvent.click(screen.getByTestId("tools-accordion-toggle-camera_photo"));
     fireEvent.click(screen.getByTestId("tool-camera-presets"));
     expect(screen.queryByTestId("world-tools-menu")).toBeNull();
     expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();

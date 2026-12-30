@@ -68,7 +68,9 @@ export default function Teleport() {
 
   const activeRegionName = state.currentRegion?.name || "Da Boom";
   const activeRegionCoords = state.currentRegion?.coords || "<128, 128, 26>";
-  const activeSlurl = `secondlife://${encodeURIComponent(activeRegionName)}/128/128/26`;
+  const activeSlurl = `secondlife://${encodeURIComponent(
+    activeRegionName
+  )}/128/128/26`;
 
   const handleSlurlTeleport = (e) => {
     e?.preventDefault();

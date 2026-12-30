@@ -277,17 +277,20 @@ describe("ParcelAudioBar", () => {
       </AppProvider>
     );
 
+    // Idle parcel audio (empty URL) hides the bar until a stream URL is configured
+    expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("change-url-btn"));
+    expect(screen.getByTestId("parcel-audio-title")).toHaveTextContent(
+      "radio.baycity.example/jazz"
+    );
+
     fireEvent.click(screen.getByTestId("parcel-audio-expand-btn"));
     const slider = screen.getByRole("slider", {
       name: "Parcel audio volume",
     });
     fireEvent.change(slider, { target: { value: "50" } });
     expect(screen.getByTestId("shared-volume")).toHaveTextContent("50%");
-
-    fireEvent.click(screen.getByTestId("change-url-btn"));
-    expect(screen.getByTestId("parcel-audio-title")).toHaveTextContent(
-      "radio.baycity.example/jazz"
-    );
   });
 
   it("gates ParcelAudioBar and VoiceChatBar on active states in ScreenBody", () => {
@@ -305,7 +308,7 @@ describe("ParcelAudioBar", () => {
       </AppProvider>
     );
 
-    // Idle Chat hides both ParcelAudioBar and VoiceChatBar
+    // Idle Chat hides both ParcelAudioBar and VoiceChatBar per declutter-contracts.v1.json
     expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
     expect(screen.queryByTestId("voice-chat-bar")).toBeNull();
 

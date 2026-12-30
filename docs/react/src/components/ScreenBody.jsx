@@ -7,7 +7,8 @@ import {
   setSub,
 } from "../theme/constants.js";
 import Header from "./Header.jsx";
-import ParcelAudioBar, { shouldShowParcelAudioBar } from "./ParcelAudioBar.jsx";
+import ParcelAudioBar from "./ParcelAudioBar.jsx";
+import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChatTabUtilityActions from "./ChatTabUtilityActions.jsx";
 import ChipRow from "./ChipRow.jsx";
