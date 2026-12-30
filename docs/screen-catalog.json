@@ -809,6 +809,74 @@
         "V.rp",
         "V.rs"
       ]
+    },
+    {
+      "id": "top-overlay-notifications",
+      "name": "Top Overlay Notifications",
+      "summary": "Non-layout-shifting top-center foreground notification stack over the 3D viewport combining a sticky region-restart countdown banner, unified alert and collapsed-first quick-reply toast stack, and one shared error-accented capsule countdown badge with tabular numerals.",
+      "referenceComponent": "docs/react/src/components/TopOverlayStack.jsx",
+      "slots": [
+        "sticky-restart-banner",
+        "countdown-capsule-badge",
+        "unified-toast-stack",
+        "collapsed-quick-reply-card",
+        "inline-reply-composer"
+      ],
+      "dismissal": {
+        "backdropTap": false,
+        "escapeKey": true,
+        "swipeDownOnPhone": false,
+        "explicitActionRequired": false,
+        "closeButton": true,
+        "swipeToDismissToast": true,
+        "autoDismissToastsMs": 6000,
+        "pauseAutoDismissOnReplyExpandOrDraft": true,
+        "stickyRestartBannerDismissible": true
+      },
+      "zOrder": {
+        "containerZIndex": "var(--ktheme-z-toast, 400)",
+        "stickyBannerAboveToasts": true,
+        "belowBlockingModals": true
+      },
+      "breakpoints": {
+        "phone": {
+          "presentation": "top-center non-layout-shifting overlay stack above 3D viewport",
+          "width": "min(100%, 460px)",
+          "maxHeight": "70vh",
+          "scrim": false,
+          "horizontalInset": "16px",
+          "minTouchTarget": "48px"
+        },
+        "tablet": {
+          "presentation": "top-center non-layout-shifting overlay stack above 3D viewport",
+          "width": "min(100%, 460px)",
+          "maxHeight": "65vh",
+          "scrim": false,
+          "horizontalInset": "16px",
+          "minTouchTarget": "48px"
+        },
+        "desktop": {
+          "presentation": "top-center non-layout-shifting overlay stack above 3D viewport",
+          "width": "460px",
+          "maxHeight": "60vh",
+          "scrim": false,
+          "horizontalInset": "16px",
+          "minTouchTarget": "48px"
+        }
+      },
+      "tokens": [
+        "V.surf",
+        "V.surf2",
+        "V.ink",
+        "V.ink2",
+        "V.pri",
+        "V.onpri",
+        "V.err",
+        "V.onerr",
+        "V.outv",
+        "V.rp",
+        "V.rs"
+      ]
     }
   ],
   "androidOverlays": [
@@ -820,7 +888,12 @@
       "parentScreen": "3D View",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["header-title", "live-viewport-peek", "control-strip", "preset-footer"],
+      "slots": [
+        "header-title",
+        "live-viewport-peek",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet over 3D viewport",
@@ -852,7 +925,12 @@
       "parentScreen": "3D View",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["header-title", "live-viewport-peek", "control-strip", "preset-footer"],
+      "slots": [
+        "header-title",
+        "live-viewport-peek",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet with joint sliders",
@@ -900,7 +978,13 @@
       "parentScreen": "Objects",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["studio-header", "mode-tabs", "inspector-body", "preview-canvas", "commit-toolbar"],
+      "slots": [
+        "studio-header",
+        "mode-tabs",
+        "inspector-body",
+        "preview-canvas",
+        "commit-toolbar"
+      ],
       "dismissal": "Explicit close/save action or Escape key with unsaved-changes guard",
       "breakpointBehavior": {
         "phone": "Full-height modal sheet with prim transform tabs",
@@ -916,7 +1000,13 @@
       "parentScreen": "Outfits",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["studio-header", "mode-tabs", "inspector-body", "preview-canvas", "commit-toolbar"],
+      "slots": [
+        "studio-header",
+        "mode-tabs",
+        "inspector-body",
+        "preview-canvas",
+        "commit-toolbar"
+      ],
       "dismissal": "Explicit close/save action or Escape key with unsaved-changes guard",
       "breakpointBehavior": {
         "phone": "Full-height modal sheet with avatar parameter sliders",
@@ -932,7 +1022,12 @@
       "parentScreen": "Outfits",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["studio-header", "mode-tabs", "inspector-body", "commit-toolbar"],
+      "slots": [
+        "studio-header",
+        "mode-tabs",
+        "inspector-body",
+        "commit-toolbar"
+      ],
       "dismissal": "Explicit close/save action or Escape key",
       "breakpointBehavior": {
         "phone": "Full-height modal sheet for Bakes-on-Mesh composite layers",
@@ -948,7 +1043,12 @@
       "parentScreen": "Objects",
       "tier": "tooling",
       "platforms": ["android"],
-      "slots": ["studio-header", "mode-tabs", "inspector-body", "commit-toolbar"],
+      "slots": [
+        "studio-header",
+        "mode-tabs",
+        "inspector-body",
+        "commit-toolbar"
+      ],
       "dismissal": "Explicit close/compile action or Escape key with unsaved-changes guard",
       "breakpointBehavior": {
         "phone": "Full-height monospace code editor sheet",
@@ -964,7 +1064,13 @@
       "parentScreen": "3D View",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["studio-header", "mode-tabs", "inspector-body", "preview-canvas", "commit-toolbar"],
+      "slots": [
+        "studio-header",
+        "mode-tabs",
+        "inspector-body",
+        "preview-canvas",
+        "commit-toolbar"
+      ],
       "dismissal": "Explicit close/apply action or Escape key",
       "breakpointBehavior": {
         "phone": "Full-height modal sheet for sky, water, and day-cycle tracks",
@@ -980,7 +1086,13 @@
       "parentScreen": "Settings",
       "tier": "secondary",
       "platforms": ["android", "design"],
-      "slots": ["studio-header", "mode-tabs", "inspector-body", "preview-canvas", "commit-toolbar"],
+      "slots": [
+        "studio-header",
+        "mode-tabs",
+        "inspector-body",
+        "preview-canvas",
+        "commit-toolbar"
+      ],
       "dismissal": "Explicit close/apply action or Escape key",
       "breakpointBehavior": {
         "phone": "Full-height modal sheet for palette and layout customization",
@@ -996,7 +1108,12 @@
       "parentScreen": "Parcel",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["risk-header", "item-summary", "ledger-breakdown", "confirmation-actions"],
+      "slots": [
+        "risk-header",
+        "item-summary",
+        "ledger-breakdown",
+        "confirmation-actions"
+      ],
       "dismissal": "Explicit Cancel or Confirm Purchase button, or Escape key",
       "breakpointBehavior": {
         "phone": "Modal confirmation sheet with scrim and itemized tier impact",
@@ -1012,7 +1129,12 @@
       "parentScreen": "Parcel",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["risk-header", "item-summary", "ledger-breakdown", "confirmation-actions"],
+      "slots": [
+        "risk-header",
+        "item-summary",
+        "ledger-breakdown",
+        "confirmation-actions"
+      ],
       "dismissal": "Explicit Cancel or List for Sale button, or Escape key",
       "breakpointBehavior": {
         "phone": "Modal confirmation sheet with buyer and price summary",
@@ -1028,7 +1150,12 @@
       "parentScreen": "Transactions",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["risk-header", "item-summary", "ledger-breakdown", "confirmation-actions"],
+      "slots": [
+        "risk-header",
+        "item-summary",
+        "ledger-breakdown",
+        "confirmation-actions"
+      ],
       "dismissal": "Explicit Cancel or Pay L$ button, or Escape key",
       "breakpointBehavior": {
         "phone": "Modal confirmation sheet with recipient and balance delta",
@@ -1044,7 +1171,12 @@
       "parentScreen": "Objects",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["risk-header", "item-summary", "ledger-breakdown", "confirmation-actions"],
+      "slots": [
+        "risk-header",
+        "item-summary",
+        "ledger-breakdown",
+        "confirmation-actions"
+      ],
       "dismissal": "Explicit Cancel or Buy Object button, or Escape key",
       "breakpointBehavior": {
         "phone": "Modal confirmation sheet with item contents preview and L$ price",
@@ -1060,7 +1192,12 @@
       "parentScreen": "Inventory",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet",
@@ -1076,7 +1213,12 @@
       "parentScreen": "Inventory",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet with pinch-zoom viewport",
@@ -1092,7 +1234,12 @@
       "parentScreen": "Teleport",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet with SLURL and Teleport action",
@@ -1108,7 +1255,12 @@
       "parentScreen": "Objects",
       "tier": "tooling",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh monospace log sheet",
@@ -1124,7 +1276,12 @@
       "parentScreen": "Objects",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet for creator, owner, and land impact",
@@ -1140,7 +1297,12 @@
       "parentScreen": "Notices",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet with attachment claim action",
@@ -1156,7 +1318,12 @@
       "parentScreen": "Parcel",
       "tier": "secondary",
       "platforms": ["android"],
-      "slots": ["reader-header", "metadata-bar", "scrollable-content", "utility-actions"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet with covenant and media stream URL",

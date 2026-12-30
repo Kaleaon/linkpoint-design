@@ -109,6 +109,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     );
 
     const expectedZeroShadow = new Set(["brutalist", "metro", "lcars"]);
+    const expectedBevelShadow = new Set(["retro_os", "winamp"]);
     for (const id of PRIMARY_LAYOUT_KEYS) {
       const jsonDef = lv.layouts.find((item) => item.id === id);
       const reactDef = LAYOUTS[id];
@@ -116,7 +117,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
 
       const expectedPolicy = expectedZeroShadow.has(id)
         ? "none"
-        : id === "retro_os"
+        : expectedBevelShadow.has(id)
           ? "bevel"
           : "elevated";
 

@@ -135,6 +135,29 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       ).toBeInTheDocument();
     }
 
+    // System and Account starts collapsed by default; Diagnostics & Grid Console require Developer Mode
+    const sysToggle = screen.getByTestId(
+      "more-section-toggle-system-and-account"
+    );
+    expect(sysToggle).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("button", { name: "Settings" })
+    ).not.toBeInTheDocument();
+
+    // Expand System and Account, open Settings, enable Developer Mode, and return to MoreHub
+    fireEvent.click(sysToggle);
+    expect(sysToggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.queryByRole("button", { name: "Diagnostics" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Grid Console" })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-developer"));
+    fireEvent.click(screen.getByLabelText("Developer Mode"));
+
     // Verify all 17 hub screens are listed in the More hub and opening key secondary screens keeps MORE active
     const hubScreensToTest = [
       "Inventory",
@@ -157,6 +180,12 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     for (const screenId of hubScreensToTest) {
       // Ensure we are on More hub first
       fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+      const sysHeader = screen.getByTestId(
+        "more-section-toggle-system-and-account"
+      );
+      if (sysHeader.getAttribute("aria-expanded") !== "true") {
+        fireEvent.click(sysHeader);
+      }
       const meta = getScreenMeta(screenId);
       const hubBtn = screen.getByRole("button", { name: meta.label });
       fireEvent.click(hubBtn);
@@ -168,8 +197,14 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     // Verify Settings preserves its direct link to Cache
     fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+    const sysHeaderForCache = screen.getByTestId(
+      "more-section-toggle-system-and-account"
+    );
+    if (sysHeaderForCache.getAttribute("aria-expanded") !== "true") {
+      fireEvent.click(sysHeaderForCache);
+    }
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: /NETWORK/i }));
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-network"));
     const cacheBtn = screen.getByRole("button", {
       name: /OPEN ADVANCED CACHE MANAGER/i,
     });
@@ -196,10 +231,21 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       within(nav).getByRole("button", { name: "MORE" })
     ).not.toHaveAttribute("aria-current", "page");
 
-    // Clicking MORE opens the categorized hub with Diagnostics, Teleport, Groups, Notices, Offline Grid, Grid Console, Login
+    // Clicking MORE opens the categorized hub; expand System and Account and enable Developer Mode for dev tools
     const moreBtn = within(nav).getByRole("button", { name: "MORE" });
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
+
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-developer"));
+    fireEvent.click(screen.getByLabelText("Developer Mode"));
+    fireEvent.click(within(nav).getByRole("button", { name: "MORE" }));
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
 
     for (const label of [
       "Diagnostics",
@@ -244,6 +290,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(
       screen.getByRole("heading", { name: "System and Account" })
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
     fireEvent.click(screen.getByRole("button", { name: "Offline Grid" }));
     expect(navActive("Offline Grid", "More", NAV_ALL_IDS)).toBe(true);
   });
@@ -319,38 +368,45 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const docsDir = path.resolve(here, "../../..");
     const taxonomyJson = JSON.parse(
-      fs.readFileSync(
-        path.join(docsDir, "navigation-taxonomy.v1.json"),
-        "utf8"
-      )
+      fs.readFileSync(path.join(docsDir, "navigation-taxonomy.v1.json"), "utf8")
     );
     const catalogJson = JSON.parse(
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
     );
 
-    // 11 wide-rail IDs, 5 compact tabs, 4 Metro pivots, 3 More hub categories
+    // 11 wide-rail IDs, 5 compact tabs, 4 Metro pivots, 3 More hub categories with defaultExpanded
     expect(taxonomyJson.wideRailIds).toHaveLength(11);
     expect(taxonomyJson.compactTabIds).toHaveLength(5);
     expect(taxonomyJson.compactPivotSections).toHaveLength(4);
     expect(taxonomyJson.moreCategories).toEqual([
-      "World and Assets",
-      "Social and Grid",
-      "System and Account",
+      { id: "World and Assets", defaultExpanded: true },
+      { id: "Social and Grid", defaultExpanded: true },
+      { id: "System and Account", defaultExpanded: false },
     ]);
 
-    // All 27 combined More hub destinations with platform visibility flags
+    // All 27 combined More hub destinations with platform visibility & developer-mode flags
     expect(taxonomyJson.moreHubDestinations).toHaveLength(27);
+    for (const dest of taxonomyJson.moreHubDestinations) {
+      expect(typeof dest.requiresDeveloperMode).toBe("boolean");
+    }
+    expect(
+      taxonomyJson.moreHubDestinations
+        .filter((d) => d.requiresDeveloperMode)
+        .map((d) => d.id)
+    ).toEqual([
+      "Diagnostics",
+      "Grid Console",
+      "MCP_AGENT",
+      "DEVELOPER_SETTINGS",
+    ]);
     const shared = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        d.platforms.includes("android") && d.platforms.includes("design")
+      (d) => d.platforms.includes("android") && d.platforms.includes("design")
     );
     const androidOnly = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        d.platforms.includes("android") && !d.platforms.includes("design")
+      (d) => d.platforms.includes("android") && !d.platforms.includes("design")
     );
     const designOnly = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        !d.platforms.includes("android") && d.platforms.includes("design")
+      (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
     expect(shared).toHaveLength(16);
     expect(androidOnly).toHaveLength(10);
@@ -360,7 +416,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(NAV_ALL_IDS).toEqual(taxonomyJson.wideRailIds);
     expect(TABS_NAV_IDS).toEqual(taxonomyJson.compactTabIds);
     expect(PIVOT_SECTIONS).toEqual(taxonomyJson.compactPivotSections);
-    expect(MORE_CATEGORIES).toEqual(taxonomyJson.moreCategories);
+    expect(MORE_CATEGORIES).toEqual(
+      taxonomyJson.moreCategories.map((c) => c.id)
+    );
     expect(NAVIGATION_TAXONOMY.moreHubDestinations).toEqual(
       taxonomyJson.moreHubDestinations
     );
@@ -370,7 +428,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
     expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
     expect(catalogJson.androidUnmodeledScreens).toHaveLength(14);
-    expect(catalogJson.overlayArchetypes).toHaveLength(4);
+    expect(catalogJson.overlayArchetypes).toHaveLength(5);
     expect(catalogJson.androidOverlays).toHaveLength(22);
   });
 });

@@ -129,6 +129,7 @@ const DEFAULT_TOGGLES = {
   typingSent: true,
   cacheOnExit: false,
   audioMuted: false,
+  developerMode: false,
 };
 
 const DEFAULT_PREFS = {
@@ -2969,6 +2970,7 @@ export function useAppState() {
       chatTyping,
       chatTypingWho,
       toggles,
+      developerMode: Boolean(toggles.developerMode),
       cond,
       hudOn,
       hudPos,
