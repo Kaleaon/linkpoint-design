@@ -38,7 +38,8 @@ export default function MoreHub() {
   const hubScreens = SCREEN_REGISTRY.filter(
     (s) =>
       s.inMoreHub &&
-      DESIGN_MORE_HUB_SET.has(s.id) &&
+      (DESIGN_MORE_HUB_SET.has(s.id) ||
+        (s.id === "Teleport" && DESIGN_MORE_HUB_SET.has("Places"))) &&
       (developerMode || !DEVELOPER_MORE_HUB_SET.has(s.id))
   );
 

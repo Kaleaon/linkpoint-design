@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { RADAR_AVATARS, RADAR_OBJECTS, COMPASS } from "../data/content.js";
@@ -18,6 +19,7 @@ const bandTone = (V, dm) =>
 export default function Radar() {
   const { state, actions } = useApp();
   const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
+  const [overflowTarget, setOverflowTarget] = useState(null);
 
   const objMode = state.rMode === "OBJ";
   const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)
@@ -92,8 +94,19 @@ export default function Radar() {
             open = state.rOpen === name,
             menu = state.rMenu === name;
           const acts = objMode
-            ? ["INSPECT", "TOUCH", "DERENDER", "TRACK"]
+            ? ["INSPECT", "TOUCH", "TRACK", "FOCUS"]
             : ["PROFILE", "IM", "TRACK", "TELEPORT TO", "OFFER TELEPORT"];
+          const secondaryActs = objMode
+            ? ["DERENDER"]
+            : [
+                "REQUEST TELEPORT",
+                "FOLLOW",
+                "LOOK AT",
+                "WALK TO",
+                "ADD FRIEND",
+                "PAY L$",
+                "MARK COLOR",
+              ];
           const mods = objMode
             ? ["RETURN", "MUTE OWNER", "BLOCK", "REPORT"]
             : ["MUTE", "DERENDER", "FREEZE", "EJECT", "BAN", "REPORT"];
@@ -111,6 +124,9 @@ export default function Radar() {
                   break;
                 case "TRACK":
                   actions.notify("Tracking object: " + name);
+                  break;
+                case "FOCUS":
+                  actions.notify("Focused camera on: " + name);
                   break;
                 default:
                   actions.notify(label + " — " + name);
@@ -272,6 +288,11 @@ export default function Radar() {
               </KInteractive>
               {open ? (
                 <div
+                  data-testid={
+                    objMode
+                      ? "radar-object-action-bar"
+                      : "radar-avatar-action-bar"
+                  }
                   style={{
                     display: "flex",
                     flexWrap: "wrap",
@@ -288,19 +309,92 @@ export default function Radar() {
                       {label}
                     </ActionButton>
                   ))}
+                  <ActionButton
+                    data-testid="radar-action-more"
+                    onClick={() =>
+                      setOverflowTarget({
+                        name,
+                        objMode,
+                        secondaryActs,
+                        mods,
+                        handleAction,
+                        handleModeration,
+                      })
+                    }
+                    label={`More actions for ${name}`}
+                  >
+                    MORE
+                  </ActionButton>
                 </div>
               ) : null}
-              {menu ? (
+              {menu || overflowTarget?.name === name ? (
                 <div
+                  role="dialog"
+                  aria-label={`More actions for ${name}`}
+                  data-testid="radar-overflow-sheet"
                   style={{
                     display: "flex",
                     flexDirection: "column",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    margin: "0 " + pad,
+                    padding: pad,
+                    borderRadius: V.rs,
+                    background: V.surf2,
+                    border: "1px solid " + V.outv,
                   }}
                 >
                   <div
                     style={{
-                      padding: "0 " + pad,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.dfont,
+                        }),
+                        letterSpacing: ".16em",
+                        color: V.pri,
+                      }}
+                    >
+                      {objMode ? "MORE OBJECT ACTIONS" : "MORE ACTIONS"} —{" "}
+                      {name}
+                    </span>
+                    <ActionButton
+                      compact
+                      onClick={() => setOverflowTarget(null)}
+                      label="Close more actions sheet"
+                    >
+                      <Icon name="x" size={13} />
+                    </ActionButton>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
+                  >
+                    {secondaryActs.map((label, i) => (
+                      <ActionButton
+                        key={i}
+                        onClick={() => {
+                          handleAction(label);
+                          setOverflowTarget(null);
+                        }}
+                        label={label}
+                      >
+                        {label}
+                      </ActionButton>
+                    ))}
+                  </div>
+                  <div
+                    style={{
                       ...createTypographyStyle({
                         weight: "600",
                         size: "var(--ktheme-font-size-micro, 10px)",
@@ -309,23 +403,27 @@ export default function Radar() {
                       }),
                       letterSpacing: ".18em",
                       color: V.err,
+                      paddingTop: "4px",
+                      borderTop: "1px solid " + V.outv,
                     }}
                   >
-                    {(objMode ? "OBJECT" : "MODERATOR") + " — LONG PRESS"}
+                    {objMode ? "OBJECT MODERATION" : "MODERATION"}
                   </div>
                   <div
                     style={{
                       display: "flex",
                       flexWrap: "wrap",
                       gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      padding: "0 " + pad,
                     }}
                   >
                     {mods.map((label, i) => (
                       <ActionButton
                         key={i}
                         danger
-                        onClick={() => handleModeration(label)}
+                        onClick={() => {
+                          handleModeration(label);
+                          setOverflowTarget(null);
+                        }}
                         label={label}
                       >
                         {label}

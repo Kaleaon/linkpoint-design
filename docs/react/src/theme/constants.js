@@ -357,8 +357,8 @@ export const SCREEN_REGISTRY = [
     icon: "radar",
     description: "Nearby avatars and distances",
     category: "World and Assets",
-    inTabs: true,
-    inRail: true,
+    inTabs: false,
+    inRail: false,
     inMoreHub: false,
     desktopMode: "floater",
   },
@@ -442,11 +442,11 @@ export const SCREEN_REGISTRY = [
   },
   {
     id: "Teleport",
-    label: "Teleport",
-    navLabel: "TELEPORT",
+    label: "Places",
+    navLabel: "PLACES",
     tile: "teleport",
     icon: "zap",
-    description: "Landmarks, home, and recent destinations",
+    description: "Favorites, landmarks, history, and destinations",
     category: "World and Assets",
     inTabs: false,
     inRail: false,
@@ -667,6 +667,7 @@ export const CSUB = {
   Friends: [
     ["ALL", "· 01"],
     ["ONLINE", "· 02"],
+    ["NEARBY", "· 03"],
   ],
   Radar: [
     ["AVATAR", "· 01"],
