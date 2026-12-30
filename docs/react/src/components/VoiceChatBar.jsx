@@ -29,7 +29,9 @@ export default function VoiceChatBar({
   const [localPttHeld, setLocalPttHeld] = useState(false);
 
   const voiceMode = hasSharedVoice ? state.voice.mode : localVoiceMode;
-  const isPttHeld = hasSharedVoice ? Boolean(state.voice.pttActive) : localPttHeld;
+  const isPttHeld = hasSharedVoice
+    ? Boolean(state.voice.pttActive)
+    : localPttHeld;
 
   const setVoiceMode = (nextMode) => {
     if (hasSharedVoice) {
