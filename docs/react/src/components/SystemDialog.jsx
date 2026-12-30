@@ -52,7 +52,9 @@ export function validateCustomPaymentAmount(rawValue, availableBalance) {
       valid: false,
       amount,
       exceedsBalance: true,
-      error: `Exceeds available balance (L$ ${availableBalance.toLocaleString("en-US")}).`,
+      error: `Exceeds available balance (L$ ${availableBalance.toLocaleString(
+        "en-US"
+      )}).`,
     };
   }
   return {
@@ -174,7 +176,11 @@ export default function SystemDialog() {
   };
 
   const customHelperText = liveValidation?.valid
-    ? `Available: L$ ${availableBalance.toLocaleString("en-US")} · Balance after: L$ ${(availableBalance - liveValidation.amount).toLocaleString("en-US")}`
+    ? `Available: L$ ${availableBalance.toLocaleString(
+        "en-US"
+      )} · Balance after: L$ ${(
+        availableBalance - liveValidation.amount
+      ).toLocaleString("en-US")}`
     : `Available balance: L$ ${availableBalance.toLocaleString("en-US")}`;
 
   return (
