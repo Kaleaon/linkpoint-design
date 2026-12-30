@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import Header from "../Header.jsx";
 import SplitDetail from "../SplitDetail.jsx";
 import Profile from "../../screens/Profile.jsx";
@@ -41,13 +41,10 @@ describe("Heading Hierarchy Integration Tests", () => {
     render(
       <AppProvider>
         <ThemeContext.Provider value={mockThemeValue}>
-          <SplitDetail />
+          <SplitDetail sidePaneVisible={true} />
         </ThemeContext.Provider>
       </AppProvider>
     );
-
-    // SplitDetail starts collapsed by default per declutter-contracts.v1.json
-    fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
 
     const h2Elements = screen.getAllByRole("heading", { level: 2 });
     expect(h2Elements.length).toBeGreaterThanOrEqual(1);

@@ -456,6 +456,8 @@ export function useAppState() {
   // D222 (W12 piece 2): the persistent pane's scope — "both" | "radar" |
   // "map". Cycled by the pane header's ⌘K chip and by the ⌘K shortcut.
   const [paneMode, setPaneMode] = useState("both");
+  // D221 amendment: Chat split context pane is opt-in and collapsed by default.
+  const [sidePaneVisible, setSidePaneVisible] = useState(false);
   const [rOpen, setROpen] = useState(null);
   const [rMenu, setRMenu] = useState(null);
   const [cDock, setCDock] = useState([
@@ -1040,6 +1042,9 @@ export function useAppState() {
     setPaneMode((m) =>
       m === "radar" ? "map" : m === "map" ? "both" : "radar"
     );
+  }, []);
+  const toggleSidePaneVisible = useCallback(() => {
+    setSidePaneVisible((visible) => !visible);
   }, []);
   const setPref = useCallback(
     (key, v) => {
@@ -2820,6 +2825,8 @@ export function useAppState() {
       radarBlipPick,
       setRMode,
       cyclePaneMode,
+      setSidePaneVisible,
+      toggleSidePaneVisible,
       setLoginMode,
       setLoginGrid,
       connectLogin,
@@ -2974,6 +2981,7 @@ export function useAppState() {
       radarRelease,
       radarBlipPick,
       cyclePaneMode,
+      toggleSidePaneVisible,
       connectLogin,
       openSearch,
       searchAdd,
@@ -3076,6 +3084,7 @@ export function useAppState() {
       joystickVector,
       rMode,
       paneMode,
+      sidePaneVisible,
       rOpen,
       rMenu,
       cDock,

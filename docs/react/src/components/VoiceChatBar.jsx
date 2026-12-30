@@ -29,7 +29,9 @@ export default function VoiceChatBar({
   const [localPttHeld, setLocalPttHeld] = useState(false);
 
   const voiceMode = hasSharedVoice ? state.voice.mode : localVoiceMode;
-  const isPttHeld = hasSharedVoice ? Boolean(state.voice.pttActive) : localPttHeld;
+  const isPttHeld = hasSharedVoice
+    ? Boolean(state.voice.pttActive)
+    : localPttHeld;
 
   const setVoiceMode = (nextMode) => {
     if (hasSharedVoice) {
@@ -117,14 +119,18 @@ export default function VoiceChatBar({
       data-testid="voice-chat-bar"
       style={{
         display: "flex",
+        flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: "10px",
+        rowGap: compact ? "6px" : "8px",
+        columnGap: "10px",
         padding: compact ? "4px 8px" : "6px 12px",
         background: V.surf,
         border: "1px solid " + V.outv,
         borderRadius: V.rs,
         minHeight: "44px",
+        width: "100%",
+        minWidth: 0,
         boxSizing: "border-box",
       }}
     >
@@ -133,16 +139,18 @@ export default function VoiceChatBar({
         onClick={cycleMode}
         label={`Toggle voice mode: currently ${modeLabel}`}
         style={{
+          flex: "0 0 auto",
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          minHeight: "40px",
+          minHeight: "44px",
           padding: "0 10px",
           background: isSpeaking ? V.priC : V.surf2,
           color: isSpeaking ? V.onpriC : V.ink,
           borderRadius: V.rs,
           cursor: "pointer",
           border: "1px solid " + (isSpeaking ? V.pri : V.outv),
+          whiteSpace: "nowrap",
         }}
       >
         <Icon
@@ -167,9 +175,12 @@ export default function VoiceChatBar({
 
       {/* Middle: Channel & Speaking wave bars */}
       <div
+        data-testid="voice-chat-bar-channel"
         style={{
-          flex: 1,
-          minWidth: 0,
+          flex: "1 1 140px",
+          minWidth: "120px",
+          maxWidth: "100%",
+          minHeight: "44px",
           display: "flex",
           alignItems: "center",
           gap: "8px",
@@ -187,6 +198,8 @@ export default function VoiceChatBar({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
+            minWidth: 0,
+            flex: "1 1 auto",
           }}
         >
           {channelName}
@@ -253,7 +266,8 @@ export default function VoiceChatBar({
           onBlur={() => setIsPttHeld(false)}
           label="Push to talk button"
           style={{
-            minHeight: "40px",
+            flex: "0 0 auto",
+            minHeight: "44px",
             padding: "0 14px",
             background: isPttHeld ? V.pri : V.surf2,
             color: isPttHeld ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
@@ -268,6 +282,7 @@ export default function VoiceChatBar({
             letterSpacing: ".14em",
             cursor: "pointer",
             userSelect: "none",
+            whiteSpace: "nowrap",
           }}
         >
           HOLD TO TALK
@@ -279,6 +294,7 @@ export default function VoiceChatBar({
             voiceMode === "muted" ? "Unmute microphone" : "Mute microphone"
           }
           style={{
+            flex: "0 0 auto",
             minHeight: "44px",
             minWidth: "44px",
             padding: "0 10px",
@@ -297,6 +313,7 @@ export default function VoiceChatBar({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            whiteSpace: "nowrap",
           }}
         >
           {voiceMode === "muted" ? "UNMUTE" : "MUTE"}

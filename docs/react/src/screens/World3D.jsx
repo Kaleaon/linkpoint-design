@@ -111,11 +111,11 @@ export default function World3D() {
   const [toolsMenuOpen, setToolsMenuOpen] = useState(
     () => DECLUTTER_CONTRACTS.worldHud.transientOverlayDefaults.hudMenuOpen
   );
-  const [camControlsExpanded, setCamControlsExpanded] = useState(
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const [showCamGfxStrip, setShowCamGfxStrip] = useState(
     () =>
       DECLUTTER_CONTRACTS.worldHud.transientOverlayDefaults.camControlsExpanded
   );
-  const [activeDrawer, setActiveDrawer] = useState(null);
   const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
   const isTabletViewport =
@@ -125,6 +125,16 @@ export default function World3D() {
   const topEssentialsChips = getDefaultWorldHudTopEssentials(isTabletViewport);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
+  const hasBlockingOverlay = Boolean(
+    state.hudPicker ||
+      state.targetPicker ||
+      toolsMenuOpen ||
+      activeDrawer ||
+      actionSheetTarget ||
+      pieMenu ||
+      state.navPeek
+  );
+  const isCamGfxStripVisible = showCamGfxStrip && !hasBlockingOverlay;
   const overlayBtn = {
     width: "46px",
     height: "46px",
@@ -221,6 +231,8 @@ export default function World3D() {
     if (tool.id === "snapshot") {
       actions.notify("Snapshot captured to inventory");
     } else if (tool.id === "camera_presets") {
+      setActiveDrawer(null);
+      setShowCamGfxStrip(true);
       setSub(actions, "3D View", "CAM");
       actions.notify("Camera presets focused");
     } else if (tool.id === "outfits") {
@@ -812,11 +824,9 @@ export default function World3D() {
                 if (isTools) {
                   actions.setHudPicker(false);
                   setActionSheetTarget(null);
-                  setCamControlsExpanded(false);
                   setToolsMenuOpen((prev) => !prev);
                 } else if (isQuickPrefs) {
                   setToolsMenuOpen(false);
-                  setCamControlsExpanded(false);
                   setActiveDrawer((prev) =>
                     prev === "quick_prefs" ? null : "quick_prefs"
                   );
@@ -859,12 +869,12 @@ export default function World3D() {
         <KInteractive
           as="button"
           data-testid="world-cam-controls-toggle"
-          aria-expanded={camControlsExpanded}
+          aria-expanded={showCamGfxStrip}
           label="Toggle camera and graphics controls"
           onClick={() => {
             setToolsMenuOpen(false);
             setActiveDrawer(null);
-            setCamControlsExpanded((prev) => !prev);
+            setShowCamGfxStrip((prev) => !prev);
           }}
           style={{
             display: "inline-flex",
@@ -873,9 +883,9 @@ export default function World3D() {
             minHeight: "34px",
             padding: `0 calc(${pad} * 0.85)`,
             borderRadius: V.rs,
-            border: "1px solid " + (camControlsExpanded ? V.pri : V.outv),
-            background: camControlsExpanded ? V.priC : V.surf,
-            color: camControlsExpanded ? V.onpriC : V.ink,
+            border: "1px solid " + (showCamGfxStrip ? V.pri : V.outv),
+            background: showCamGfxStrip ? V.priC : V.surf,
+            color: showCamGfxStrip ? V.onpriC : V.ink,
             cursor: "pointer",
             ...createTypographyStyle({
               weight: "700",
@@ -891,10 +901,12 @@ export default function World3D() {
         </KInteractive>
       </div>
 
-      {/* 3D View inline CAM/GFX cluster: collapsed by default per declutter-contracts.v1.json */}
-      {camControlsExpanded && (
+      {/* 3D View is immersive: there is no header to hang a tab strip under, so
+          its CAM/GFX sub-views are opt-in and collapsible inside the scene, right
+          above the strip they control. The LCARS rail drives the same state. */}
+      {isCamGfxStripVisible ? (
         <div
-          data-testid="world-inline-cam-gfx-cluster"
+          data-testid="world-cam-gfx-strip"
           style={{
             position: "absolute",
             left: 0,
@@ -909,6 +921,7 @@ export default function World3D() {
           <div
             style={{
               display: "flex",
+              alignItems: "center",
               gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
             }}
           >
@@ -940,6 +953,36 @@ export default function World3D() {
                 {label}
               </KInteractive>
             ))}
+            <KInteractive
+              data-testid="world-cam-gfx-hide"
+              onClick={() => setShowCamGfxStrip(false)}
+              label="Hide CAM/GFX strip"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.35)`,
+                minHeight:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                padding: `calc(${pad} * 0.5) calc(${pad} * 0.75)`,
+                borderRadius: V.rs,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".14em",
+                background: "rgba(0, 0, 0, .42)",
+                color: V.ink2,
+                border: "1px solid " + V.outv,
+              }}
+            >
+              <Icon name="x" size={12} />
+              <span>Hide</span>
+            </KInteractive>
           </div>
           {curSub === "GFX" ? (
             <div
@@ -1055,7 +1098,7 @@ export default function World3D() {
             </div>
           )}
         </div>
-      )}
+      ) : null}
 
       {hudPanels.map((h) => {
         const p = state.hudPos[h.id] || { x: h.x, y: h.y };
@@ -1235,6 +1278,38 @@ export default function World3D() {
         }}
       >
         <Icon name="wrench" size={20} />
+      </KInteractive>
+
+      <KInteractive
+        label="Toggle CAM/GFX strip"
+        data-testid="world-cam-gfx-toggle"
+        aria-pressed={showCamGfxStrip}
+        onClick={() => setShowCamGfxStrip((prev) => !prev)}
+        style={{
+          ...overlayBtn,
+          width: "auto",
+          minWidth: "46px",
+          padding: `0 calc(${pad} * 0.75)`,
+          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.35)`,
+          position: "absolute",
+          left: "122px",
+          bottom: "14px",
+          zIndex: 7,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
+          letterSpacing: ".12em",
+          whiteSpace: "nowrap",
+          ...(showCamGfxStrip
+            ? { background: V.pri, color: V.onpri, borderColor: V.pri }
+            : null),
+        }}
+      >
+        <Icon name="sliders-horizontal" size={14} />
+        <span>CAM/GFX</span>
       </KInteractive>
 
       <VirtualJoystick />

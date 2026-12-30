@@ -6080,6 +6080,25 @@
         "autoMirrored": false
       },
       "androidDrawable": null
+    },
+    {
+      "key": "action.pencil",
+      "lucide": "pencil",
+      "lucideComponent": "Pencil",
+      "semanticRole": "action",
+      "usage": "direct",
+      "description": "Edit sound mixer preset or label",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "Edit",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
     }
   ],
   "androidSystemDrawables": [

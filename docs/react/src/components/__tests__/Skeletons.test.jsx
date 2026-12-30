@@ -171,7 +171,7 @@ describe("Modular Contextual Skeletons & Reserved Layout Geometry", () => {
     };
 
     const mockAppContext = {
-      state: { cond: "loading", screen: "Chat", splitPaneVisible: true },
+      state: { cond: "loading", screen: "Chat", sidePaneVisible: true },
       actions: {},
     };
 
