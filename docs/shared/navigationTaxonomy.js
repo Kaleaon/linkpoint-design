@@ -28,11 +28,7 @@ export const NAVIGATION_TAXONOMY = {
     { id: "people", screen: "Friends" },
     { id: "inventory", screen: "Inventory" },
   ],
-  moreCategories: [
-    "World and Assets",
-    "Social and Grid",
-    "System and Account",
-  ],
+  moreCategories: ["World and Assets", "Social and Grid", "System and Account"],
   moreHubDestinations: [
     {
       id: "Inventory",

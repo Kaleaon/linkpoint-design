@@ -19,11 +19,14 @@ import {
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
   computeContentHash,
+  computeSkinContractsHash,
+  exportAndroidSkinContracts,
   exportAndroidTokens,
   parseCornerRadiiDp,
   parseMeasureToDp,
   parsePxToDp,
   serializeAndroidTokenBundle,
+  serializeSkinContracts,
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 
@@ -356,6 +359,70 @@ describe("Android schema v6 token exporter", () => {
       delete payloadCore.sourceCommit;
       delete payloadCore.contentHash;
       assert.equal(parsed.contentHash, computeContentHash(payloadCore));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("exports stamped skin-contracts.v1.json with deterministic SkinContractsVerifier-compatible hashes", () => {
+    const fixedCommit = "0123456789abcdef0123456789abcdef01234567";
+    const otherCommit = "fedcba9876543210fedcba9876543210fedcba98";
+
+    const first = exportAndroidSkinContracts({
+      repoRoot: REPO_ROOT,
+      sourceCommit: fixedCommit,
+    });
+    const second = exportAndroidSkinContracts({
+      repoRoot: REPO_ROOT,
+      sourceCommit: otherCommit,
+    });
+
+    assert.equal(first.schemaVersion, 1);
+    assert.equal(first.sourceCommit, fixedCommit);
+    assert.match(first.contentHash, /^sha256:[0-9a-f]{64}$/);
+    assert.equal(first.sourceContentHash, first.contentHash);
+    assert.equal(
+      first.contentHash,
+      second.contentHash,
+      "contentHash must be independent of sourceCommit"
+    );
+    assert.equal(
+      computeSkinContractsHash(first),
+      first.contentHash,
+      "computeSkinContractsHash must strip provenance fields and match contentHash"
+    );
+    assert.equal(
+      serializeSkinContracts(first),
+      serializeSkinContracts(
+        exportAndroidSkinContracts({
+          repoRoot: REPO_ROOT,
+          sourceCommit: fixedCommit,
+        })
+      )
+    );
+
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-skin-contracts-export-")
+    );
+    const outFile = path.join(tmpDir, "skin-contracts.v1.json");
+    try {
+      const stdout = execFileSync(
+        process.execPath,
+        [
+          path.join(REPO_ROOT, "scripts", "export-android-tokens.mjs"),
+          "--skin-contracts-out",
+          outFile,
+          "--source-commit",
+          fixedCommit,
+          "--validate",
+        ],
+        { cwd: REPO_ROOT, encoding: "utf8" }
+      );
+      assert.match(stdout, /Wrote skin-contracts\.v1/);
+      const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
+      assert.equal(parsed.sourceCommit, fixedCommit);
+      assert.equal(parsed.contentHash, first.contentHash);
+      assert.equal(parsed.sourceContentHash, first.contentHash);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

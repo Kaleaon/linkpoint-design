@@ -123,7 +123,9 @@ describe("Overlay Archetype Reference Views", () => {
 
     const textScaleBtn = screen.getByRole("button", { name: "Aa NORMAL" });
     fireEvent.click(textScaleBtn);
-    expect(screen.getByRole("button", { name: "Aa LARGE" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Aa LARGE" })
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "TELEPORT HERE" }));
     expect(onAction).toHaveBeenCalledWith("landmark-detail-sheet");

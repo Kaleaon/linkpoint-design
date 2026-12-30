@@ -35,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { applyOverrides } from "./android-overrides.mjs";
 import { formatJsonDeterministic } from "./sync-community-themes.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
+import { validateSkinContracts } from "../tools/contracts-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -608,6 +609,101 @@ export function computeContentHash(payloadWithoutProvenance) {
 }
 
 /**
+ * Serialize a JSON value in compact canonical form (sorted object keys, no
+ * whitespace, trailing-zero-stripped numbers) matching Android's
+ * `SkinContractsVerifier.computeContentHash` byte-for-byte.
+ */
+export function canonicalizeJsonForContentHash(value) {
+  if (value === null) return "null";
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw new Error(`Unsupported non-finite number in JSON: ${value}`);
+    }
+    return Object.is(value, -0) ? "0" : JSON.stringify(value);
+  }
+  if (typeof value === "string") return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    return `[${value
+      .map((item) => canonicalizeJsonForContentHash(item))
+      .join(",")}]`;
+  }
+  if (typeof value === "object") {
+    const keys = Object.keys(value).sort();
+    return `{${keys
+      .map(
+        (key) =>
+          `${JSON.stringify(key)}:${canonicalizeJsonForContentHash(value[key])}`
+      )
+      .join(",")}}`;
+  }
+  throw new Error(`Unsupported JSON value type: ${typeof value}`);
+}
+
+/**
+ * Compute the canonical SHA-256 content hash for docs/skin-contracts.v1.json,
+ * stripping provenance fields (`sourceCommit`, `contentHash`,
+ * `sourceContentHash`) so the digest matches Android's
+ * `SkinContractsVerifier.computeContentHash` verbatim.
+ */
+export function computeSkinContractsHash(parsed) {
+  const payload = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (
+      key === "sourceCommit" ||
+      key === "contentHash" ||
+      key === "sourceContentHash"
+    ) {
+      continue;
+    }
+    payload[key] = value;
+  }
+  const canonicalJson = canonicalizeJsonForContentHash(payload);
+  const digest = crypto
+    .createHash("sha256")
+    .update(canonicalJson, "utf8")
+    .digest("hex");
+  return `sha256:${digest}`;
+}
+
+/**
+ * Export docs/skin-contracts.v1.json stamped with deterministic Android
+ * provenance fields (`sourceCommit`, `contentHash`, `sourceContentHash`).
+ */
+export function exportAndroidSkinContracts({
+  repoRoot = DEFAULT_REPO_ROOT,
+  sourceCommit,
+} = {}) {
+  const skinContractsPath = path.join(
+    repoRoot,
+    "docs",
+    "skin-contracts.v1.json"
+  );
+  const raw = JSON.parse(fs.readFileSync(skinContractsPath, "utf8"));
+  const resolvedCommit =
+    typeof sourceCommit === "string" && sourceCommit.trim() !== ""
+      ? sourceCommit.trim()
+      : resolveSourceCommit(repoRoot);
+  const hash = computeSkinContractsHash(raw);
+  const { $schema, schemaVersion, ...rest } = raw;
+  delete rest.sourceCommit;
+  delete rest.contentHash;
+  delete rest.sourceContentHash;
+  return {
+    $schema,
+    schemaVersion,
+    sourceCommit: resolvedCommit,
+    contentHash: hash,
+    sourceContentHash: hash,
+    ...rest,
+  };
+}
+
+export function serializeSkinContracts(contracts) {
+  return `${JSON.stringify(contracts, null, 2)}\n`;
+}
+
+/**
  * Convert a CSS/kebab-case token (e.g. "terminal-bar") to the Android enum
  * token form ("TERMINAL_BAR").
  */
@@ -1135,6 +1231,7 @@ export function serializeAndroidTokenBundle(bundle) {
 function parseCliArgs(argv) {
   const options = {
     outPath: null,
+    skinContractsOutPath: null,
     validate: false,
     sourceCommit: null,
     help: false,
@@ -1152,6 +1249,15 @@ function parseCliArgs(argv) {
         throw new Error("--out requires a destination file path");
       }
       options.outPath = next;
+      i += 1;
+    } else if (arg === "--skin-contracts-out") {
+      const next = argv[i + 1];
+      if (!next) {
+        throw new Error(
+          "--skin-contracts-out requires a destination file path"
+        );
+      }
+      options.skinContractsOutPath = next;
       i += 1;
     } else if (arg === "--source-commit") {
       const next = argv[i + 1];
@@ -1175,13 +1281,49 @@ async function main() {
         "Usage: node scripts/export-android-tokens.mjs [options]",
         "",
         "Options:",
-        "  --out <path>           Write canonical-tokens.json to <path> instead of stdout",
-        "  --validate             Validate exported bundle against schemas/android-canonical-tokens.schema.v6.json",
-        "  --source-commit <sha>  Override git commit SHA in provenance metadata",
-        "  -h, --help             Show this help message",
+        "  --out <path>                 Write canonical-tokens.json to <path> instead of stdout",
+        "  --skin-contracts-out <path>  Write stamped skin-contracts.v1.json to <path>",
+        "  --validate                   Validate exported bundle(s) against canonical schemas",
+        "  --source-commit <sha>        Override git commit SHA in provenance metadata",
+        "  -h, --help                   Show this help message",
       ].join("\n")
     );
     return;
+  }
+
+  if (options.skinContractsOutPath) {
+    if (options.validate) {
+      const skinValidation = validateSkinContracts(DEFAULT_REPO_ROOT);
+      if (!skinValidation.valid) {
+        console.error(
+          `[export-android-tokens] skin-contracts.v1.json validation failed (${skinValidation.errors.length} error(s)):`
+        );
+        for (const err of skinValidation.errors) {
+          console.error(`  - ${err}`);
+        }
+        process.exit(1);
+      }
+    }
+    const stampedSkinContracts = exportAndroidSkinContracts({
+      repoRoot: DEFAULT_REPO_ROOT,
+      sourceCommit: options.sourceCommit ?? undefined,
+    });
+    const resolvedSkinOut = path.resolve(
+      process.cwd(),
+      options.skinContractsOutPath
+    );
+    fs.mkdirSync(path.dirname(resolvedSkinOut), { recursive: true });
+    fs.writeFileSync(
+      resolvedSkinOut,
+      serializeSkinContracts(stampedSkinContracts),
+      "utf8"
+    );
+    console.log(
+      `[export-android-tokens] Wrote skin-contracts.v${stampedSkinContracts.schemaVersion} to ${options.skinContractsOutPath} (commit=${stampedSkinContracts.sourceCommit}, hash=${stampedSkinContracts.contentHash}).`
+    );
+    if (!options.outPath) {
+      return;
+    }
   }
 
   const bundle = await exportAndroidTokens({
