@@ -127,9 +127,13 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     }
   });
 
-  it("removes LIQUID_GLASS_PALETTES gate and uses shared builders in both BottomTabs.jsx and docs/index.html", () => {
+  it("removes LIQUID_GLASS_PALETTES gate and uses shared builders in React BottomTabs.jsx and FloaterWindow.jsx", () => {
     const bottomTabsSrc = fs.readFileSync(
       path.join(DOCS_DIR, "react/src/components/BottomTabs.jsx"),
+      "utf8"
+    );
+    const floaterWinSrc = fs.readFileSync(
+      path.join(DOCS_DIR, "react/src/components/FloaterWindow.jsx"),
       "utf8"
     );
     const indexHtmlSrc = fs.readFileSync(
@@ -140,12 +144,12 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     expect(bottomTabsSrc).not.toContain("LIQUID_GLASS_PALETTES");
     expect(bottomTabsSrc).toContain("bottomTabBarStyle");
     expect(bottomTabsSrc).toContain("bottomTabItemStyle");
+    expect(floaterWinSrc).toContain("floaterWindowChromeStyle");
 
+    // Retired vanilla <x-dc> mockup is replaced by the hosted React entry
     expect(indexHtmlSrc).not.toContain("LIQUID_GLASS_PALETTES");
-    expect(indexHtmlSrc).not.toMatch(/isCapsuleTabs\s*=/);
-    expect(indexHtmlSrc).toContain("bottomTabBarStyle(V, LK, s.layout)");
-    expect(indexHtmlSrc).toContain("bottomTabItemStyle(V, LK,");
-    expect(indexHtmlSrc).toContain("floaterWindowChromeStyle(V, LK,");
+    expect(indexHtmlSrc).not.toMatch(/<x-dc[\s>]/i);
+    expect(indexHtmlSrc).toContain("./app/assets/app.js");
   });
 
   it("covers all TABS layouts with contract-compliant bottom tab chrome", () => {
