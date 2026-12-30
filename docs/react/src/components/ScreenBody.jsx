@@ -114,15 +114,15 @@ export default function ScreenBody() {
           {norm &&
             scr !== "Login" &&
             shouldShowParcelAudioBar(state?.parcelAudio) && (
-            <div
-              style={{
-                flex: "none",
-                padding: "4px 12px 4px",
-              }}
-            >
-              <ParcelAudioBar compact={state?.device === "flip"} />
-            </div>
-          )}
+              <div
+                style={{
+                  flex: "none",
+                  padding: "4px 12px 4px",
+                }}
+              >
+                <ParcelAudioBar compact={state?.device === "flip"} />
+              </div>
+            )}
           <TabPanel
             index={activeSubIndex >= 0 ? activeSubIndex : 0}
             style={{

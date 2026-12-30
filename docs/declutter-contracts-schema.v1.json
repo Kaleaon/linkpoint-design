@@ -55,12 +55,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": [
-              "configuredUrl",
-              "activeStream",
-              "meteredPaused",
-              "error"
-            ]
+            "enum": ["configuredUrl", "activeStream", "meteredPaused", "error"]
           }
         },
         "hideOnConstrainedIme": {
@@ -310,12 +305,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": [
-              "AUDIO_MUTE",
-              "VOICE",
-              "QUICK_PREFS",
-              "TOOLS_MENU"
-            ]
+            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTopEssentialsTablet": {
@@ -324,12 +314,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": [
-              "AUDIO_MUTE",
-              "VOICE",
-              "QUICK_PREFS",
-              "TOOLS_MENU"
-            ]
+            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTransientOverlaysCollapsed": {

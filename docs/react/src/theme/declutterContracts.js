@@ -16,7 +16,8 @@ export function shouldShowParcelAudioBar({
 } = {}) {
   const cfg = DECLUTTER_CONTRACTS.parcelAudioBar;
   const triggers = new Set(cfg.showWhen || []);
-  const hasUrl = triggers.has("configuredUrl") && String(url ?? "").trim().length > 0;
+  const hasUrl =
+    triggers.has("configuredUrl") && String(url ?? "").trim().length > 0;
   const isActive =
     triggers.has("activeStream") &&
     (status === "playing" || status === "loading");

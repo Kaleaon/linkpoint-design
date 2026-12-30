@@ -119,7 +119,9 @@ export default function World3D() {
   const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
   const isTabletViewport =
-    state.device === "tab" || state.device === "desk" || state.device === "fold";
+    state.device === "tab" ||
+    state.device === "desk" ||
+    state.device === "fold";
   const topEssentialsChips = getDefaultWorldHudTopEssentials(isTabletViewport);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
@@ -891,166 +893,168 @@ export default function World3D() {
 
       {/* 3D View inline CAM/GFX cluster: collapsed by default per declutter-contracts.v1.json */}
       {camControlsExpanded && (
-      <div
-        data-testid="world-inline-cam-gfx-cluster"
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: "214px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-        }}
-      >
         <div
+          data-testid="world-inline-cam-gfx-cluster"
           style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: "214px",
             display: "flex",
-            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            flexDirection: "column",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
-          {(CSUB["3D View"] || []).map(([label]) => (
-            <KInteractive
-              key={label}
-              onClick={() => setSub(actions, "3D View", label)}
-              label={label}
+          <div
+            style={{
+              display: "flex",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
+            {(CSUB["3D View"] || []).map(([label]) => (
+              <KInteractive
+                key={label}
+                onClick={() => setSub(actions, "3D View", label)}
+                label={label}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minHeight: V.touchTargetMinDesktop,
+                  padding: `calc(${pad} * 0.5) ${pad}`,
+                  borderRadius: V.rs,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                  letterSpacing: ".18em",
+                  background: curSub === label ? V.pri : "rgba(0, 0, 0, .42)",
+                  color: curSub === label ? V.onpri : V.ink,
+                  border: "1px solid " + (curSub === label ? V.pri : V.outv),
+                }}
+              >
+                {label}
+              </KInteractive>
+            ))}
+          </div>
+          {curSub === "GFX" ? (
+            <div
               style={{
-                display: "inline-flex",
-                alignItems: "center",
+                display: "flex",
                 justifyContent: "center",
-                minHeight: V.touchTargetMinDesktop,
-                padding: `calc(${pad} * 0.5) ${pad}`,
-                borderRadius: V.rs,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".18em",
-                background: curSub === label ? V.pri : "rgba(0, 0, 0, .42)",
-                color: curSub === label ? V.onpri : V.ink,
-                border: "1px solid " + (curSub === label ? V.pri : V.outv),
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                flexWrap: "wrap",
+                maxWidth: "88%",
               }}
             >
-              {label}
-            </KInteractive>
-          ))}
+              {GFX_STRIP.map(([label, key, opts]) => {
+                const displayLabel = !isAdvanced
+                  ? label === "DRAW"
+                    ? "VIEW DISTANCE"
+                    : label === "QUALITY"
+                      ? "GRAPHICS"
+                      : label === "FPS"
+                        ? "FRAME RATE"
+                        : label
+                  : label;
+                return (
+                  <Readout
+                    key={label}
+                    V={V}
+                    t={t}
+                    label={displayLabel}
+                    value={state.prefs[key]}
+                    onClick={() => {
+                      const next =
+                        opts[
+                          (opts.indexOf(state.prefs[key]) + 1) % opts.length
+                        ];
+                      actions.setPref(key, next);
+                      actions.notify(displayLabel + " \u2014 " + next);
+                    }}
+                  />
+                );
+              })}
+              <Readout
+                V={V}
+                t={t}
+                label="SHADOWS"
+                value={
+                  state.toggles.shadows
+                    ? isAdvanced
+                      ? "ON"
+                      : "Enabled"
+                    : isAdvanced
+                      ? "OFF"
+                      : "Disabled"
+                }
+                onClick={() => actions.toggleSetting("shadows")}
+              />
+              <Readout
+                V={V}
+                t={t}
+                label="BATTERY"
+                value={
+                  state.toggles.battery
+                    ? isAdvanced
+                      ? "SAVER"
+                      : "Saver Mode"
+                    : isAdvanced
+                      ? "FULL"
+                      : "Full Power"
+                }
+                onClick={() => actions.toggleSetting("battery")}
+              />
+            </div>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
+                const on = state.camPreset === cp;
+                return (
+                  <KInteractive
+                    key={cp}
+                    onClick={() => {
+                      actions.setCamPreset(cp);
+                      actions.notify("Camera \u2014 " + cp);
+                    }}
+                    label={`Camera ${cp}`}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minHeight: V.touchTargetMinDesktop,
+                      padding: `calc(${pad} * 0.5) ${pad}`,
+                      background: on ? V.priC : V.surf,
+                      border: "1px solid " + (on ? V.pri : V.outv),
+                      borderRadius: V.rs,
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
+                      letterSpacing: ".14em",
+                      color: on ? V.onpriC : V.ink2,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {cp}
+                  </KInteractive>
+                );
+              })}
+            </div>
+          )}
         </div>
-        {curSub === "GFX" ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              flexWrap: "wrap",
-              maxWidth: "88%",
-            }}
-          >
-            {GFX_STRIP.map(([label, key, opts]) => {
-              const displayLabel = !isAdvanced
-                ? label === "DRAW"
-                  ? "VIEW DISTANCE"
-                  : label === "QUALITY"
-                    ? "GRAPHICS"
-                    : label === "FPS"
-                      ? "FRAME RATE"
-                      : label
-                : label;
-              return (
-                <Readout
-                  key={label}
-                  V={V}
-                  t={t}
-                  label={displayLabel}
-                  value={state.prefs[key]}
-                  onClick={() => {
-                    const next =
-                      opts[(opts.indexOf(state.prefs[key]) + 1) % opts.length];
-                    actions.setPref(key, next);
-                    actions.notify(displayLabel + " \u2014 " + next);
-                  }}
-                />
-              );
-            })}
-            <Readout
-              V={V}
-              t={t}
-              label="SHADOWS"
-              value={
-                state.toggles.shadows
-                  ? isAdvanced
-                    ? "ON"
-                    : "Enabled"
-                  : isAdvanced
-                    ? "OFF"
-                    : "Disabled"
-              }
-              onClick={() => actions.toggleSetting("shadows")}
-            />
-            <Readout
-              V={V}
-              t={t}
-              label="BATTERY"
-              value={
-                state.toggles.battery
-                  ? isAdvanced
-                    ? "SAVER"
-                    : "Saver Mode"
-                  : isAdvanced
-                    ? "FULL"
-                    : "Full Power"
-              }
-              onClick={() => actions.toggleSetting("battery")}
-            />
-          </div>
-        ) : (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
-              const on = state.camPreset === cp;
-              return (
-                <KInteractive
-                  key={cp}
-                  onClick={() => {
-                    actions.setCamPreset(cp);
-                    actions.notify("Camera \u2014 " + cp);
-                  }}
-                  label={`Camera ${cp}`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: V.touchTargetMinDesktop,
-                    padding: `calc(${pad} * 0.5) ${pad}`,
-                    background: on ? V.priC : V.surf,
-                    border: "1px solid " + (on ? V.pri : V.outv),
-                    borderRadius: V.rs,
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                    letterSpacing: ".14em",
-                    color: on ? V.onpriC : V.ink2,
-                    cursor: "pointer",
-                  }}
-                >
-                  {cp}
-                </KInteractive>
-              );
-            })}
-          </div>
-        )}
-      </div>
       )}
 
       {hudPanels.map((h) => {

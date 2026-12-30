@@ -5,55 +5,29 @@
   "description": "Canonical cross-platform UI declutter defaults governing parcel audio bar gating, voice bar gating, opt-in split pane visibility, More hub category collapse defaults, Settings panel collapse and filter auto-expand rules, chat chrome overflow with idle assist strip collapse, and progressive-disclosure 3D World HUD clusters.",
   "parcelAudioBar": {
     "defaultVisibleWhenIdle": false,
-    "showWhen": [
-      "configuredUrl",
-      "activeStream",
-      "meteredPaused",
-      "error"
-    ],
+    "showWhen": ["configuredUrl", "activeStream", "meteredPaused", "error"],
     "hideOnConstrainedIme": true,
     "imeVisibleMinHeightDp": 720
   },
   "voiceBar": {
     "defaultVisibleWhenIdle": false,
-    "visibleSessionStates": [
-      "connecting",
-      "connected",
-      "failed"
-    ],
-    "hiddenSessionStates": [
-      "idle",
-      "closing",
-      "closed"
-    ],
+    "visibleSessionStates": ["connecting", "connected", "failed"],
+    "hiddenSessionStates": ["idle", "closing", "closed"],
     "visibleWhenPttActive": true
   },
   "splitPane": {
     "defaultVisible": false,
     "optInToggleControl": true,
-    "preserveKeyboardShortcutsWhenOpen": [
-      "Ctrl+K",
-      "Cmd+K"
-    ]
+    "preserveKeyboardShortcutsWhenOpen": ["Ctrl+K", "Cmd+K"]
   },
   "moreHub": {
-    "defaultExpandedCategories": [
-      "World and Assets",
-      "Social and Grid"
-    ],
-    "defaultCollapsedCategories": [
-      "System and Account"
-    ],
+    "defaultExpandedCategories": ["World and Assets", "Social and Grid"],
+    "defaultCollapsedCategories": ["System and Account"],
     "allCategoriesToggleable": true
   },
   "settingsPanels": {
-    "nonCollapsiblePanelIds": [
-      "brand_header"
-    ],
-    "defaultExpandedPanelIds": [
-      "brand_header",
-      "appearance"
-    ],
+    "nonCollapsiblePanelIds": ["brand_header"],
+    "defaultExpandedPanelIds": ["brand_header", "appearance"],
     "defaultCollapsedOtherPanels": true,
     "singleRowCategoryPills": true,
     "autoExpandOnCategoryFilter": true,
@@ -61,15 +35,8 @@
     "manualToggleOverridesFilterAutoExpand": true
   },
   "chatChrome": {
-    "visibleTopBarControls": [
-      "presence",
-      "search",
-      "overflowMenu"
-    ],
-    "overflowMenuActions": [
-      "autoTranslate",
-      "chatLogs"
-    ],
+    "visibleTopBarControls": ["presence", "search", "overflowMenu"],
+    "overflowMenuActions": ["autoTranslate", "chatLogs"],
     "assistStripCollapsedWhenIdle": true,
     "assistStripShowTriggers": [
       "mentionSuggestions",
@@ -80,11 +47,7 @@
   },
   "worldHud": {
     "progressiveDisclosureClusters": true,
-    "defaultTopEssentialsCompact": [
-      "VOICE",
-      "QUICK_PREFS",
-      "TOOLS_MENU"
-    ],
+    "defaultTopEssentialsCompact": ["VOICE", "QUICK_PREFS", "TOOLS_MENU"],
     "defaultTopEssentialsTablet": [
       "AUDIO_MUTE",
       "VOICE",

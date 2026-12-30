@@ -84,7 +84,9 @@ describe("Declutter Contracts v1 React Parity", () => {
               type="button"
               data-testid="start-stream"
               onClick={() =>
-                actions.setParcelAudioUrl("https://radio.baycity.example/jazz.mp3")
+                actions.setParcelAudioUrl(
+                  "https://radio.baycity.example/jazz.mp3"
+                )
               }
             >
               Start Stream
@@ -145,15 +147,21 @@ describe("Declutter Contracts v1 React Parity", () => {
         </AppProvider>
       );
 
-      expect(screen.getByTestId("split-pane-collapsed-rail")).toBeInTheDocument();
-      expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("split-pane-collapsed-rail")
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { level: 2 })
+      ).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
       expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
 
       // Collapse again
       fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
-      expect(screen.getByTestId("split-pane-collapsed-rail")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("split-pane-collapsed-rail")
+      ).toBeInTheDocument();
     });
   });
 
@@ -178,11 +186,15 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(worldToggle).toHaveAttribute("aria-expanded", "true");
       expect(socialToggle).toHaveAttribute("aria-expanded", "true");
       expect(systemToggle).toHaveAttribute("aria-expanded", "false");
-      expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Settings" })
+      ).not.toBeInTheDocument();
 
       fireEvent.click(systemToggle);
       expect(systemToggle).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Settings" })
+      ).toBeInTheDocument();
     });
   });
 
@@ -239,19 +251,29 @@ describe("Declutter Contracts v1 React Parity", () => {
 
       expect(screen.getByTestId("chat-presence-pill")).toBeInTheDocument();
       expect(screen.getByTestId("chat-search-btn")).toBeInTheDocument();
-      expect(screen.queryByTestId("chat-overflow-auto-translate")).not.toBeInTheDocument();
-      expect(screen.queryByTestId("chat-overflow-logs")).not.toBeInTheDocument();
-      expect(screen.queryByTestId("chat-composer-assist-strip")).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("chat-overflow-auto-translate")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("chat-overflow-logs")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("chat-composer-assist-strip")
+      ).not.toBeInTheDocument();
 
       // Overflow menu reveals secondary controls
       fireEvent.click(screen.getByTestId("chat-chrome-overflow-btn"));
-      expect(screen.getByTestId("chat-overflow-auto-translate")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("chat-overflow-auto-translate")
+      ).toBeInTheDocument();
       expect(screen.getByTestId("chat-overflow-logs")).toBeInTheDocument();
 
       // Typing '@' reveals the composer assist strip
       const composer = screen.getByLabelText("Chat message");
       fireEvent.change(composer, { target: { value: "@ny" } });
-      expect(screen.getByTestId("chat-composer-assist-strip")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("chat-composer-assist-strip")
+      ).toBeInTheDocument();
     });
   });
 
@@ -271,8 +293,12 @@ describe("Declutter Contracts v1 React Parity", () => {
 
       render(withProviders(<World3D />));
 
-      expect(screen.getByTestId("world-hud-top-essentials")).toBeInTheDocument();
-      expect(screen.getByTestId("world-hud-essential-voice")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("world-hud-top-essentials")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("world-hud-essential-voice")
+      ).toBeInTheDocument();
       expect(
         screen.getByTestId("world-hud-essential-quick_prefs")
       ).toBeInTheDocument();
