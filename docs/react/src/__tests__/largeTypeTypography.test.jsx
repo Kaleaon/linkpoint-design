@@ -129,8 +129,8 @@ describe("Large type typography scale, CSS vars, contrast, and persistence", () 
       document.documentElement.style.getPropertyValue("--ktheme-font-family")
     ).toBeTruthy();
 
-    // Switch to UI & DENSITY category to inspect the Settings checkbox
-    const uiTab = screen.getByRole("button", { name: /UI & DENSITY/i });
+    // Expand UI & DENSITY panel to inspect the Settings checkbox
+    const uiTab = screen.getByTestId("settings-panel-toggle-ui_density");
     fireEvent.click(uiTab);
 
     // Unified Settings copy

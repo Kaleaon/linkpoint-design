@@ -136,7 +136,9 @@ describe("Header & HEAD Balance Formatting", () => {
     const buttons = [
       screen.getByRole("button", { name: "ADD FRIEND" }),
       screen.getByRole("button", { name: "SEARCH" }),
-      screen.getByRole("button", { name: "Open Theme Studio" }),
+      screen.getByTestId("topbar_sound_button"),
+      screen.getByTestId("topbar_action_notifications"),
+      screen.getByTestId("topbar_action_account"),
     ];
 
     for (const btn of buttons) {
@@ -162,7 +164,7 @@ describe("Header unified action slot contract and sub-screen back affordance", (
     expect(shouldCollapseHeaderActions(840, 1.31)).toBe(true);
   });
 
-  it("collapses secondary global actions into topbar_more_actions_button below 420px or above 1.3x font scale", () => {
+  it("renders exactly three global top-bar controls (Sound, Notifications, Account) across all widths and font scales", () => {
     const toggleSetting = vi.fn();
     const setScreen = vi.fn();
     const mockState = {
@@ -186,22 +188,26 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    const overflowBtn = screen.getByTestId("topbar_more_actions_button");
-    expect(overflowBtn).toBeTruthy();
     expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
     expect(screen.queryByTestId("topbar_action_audio-mute")).toBeNull();
     expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_linden-balance")).toBeNull();
+    expect(screen.queryByTestId("topbar_more_actions_button")).toBeNull();
 
-    fireEvent.click(overflowBtn);
-    expect(screen.getByTestId("topbar_overflow_menu")).toBeTruthy();
-    expect(screen.queryByTestId("topbar_overflow_audio-mute")).toBeNull();
-    expect(screen.queryByTestId("topbar_overflow_voice-status")).toBeNull();
+    // Sound control opens unified SoundSheet with Master, Parcel Music, and Voice
+    fireEvent.click(screen.getByTestId("topbar_sound_button"));
+    expect(screen.getByTestId("sound-sheet")).toBeTruthy();
+    expect(screen.getByTestId("sound-sheet-voice-section")).toBeTruthy();
 
-    fireEvent.click(screen.getByTestId("topbar_overflow_notifications"));
-    expect(setScreen).toHaveBeenCalledWith("Notices");
-    expect(screen.queryByTestId("topbar_overflow_menu")).toBeNull();
+    fireEvent.click(screen.getByTestId("sound-sheet-master-mute"));
+    expect(toggleSetting).toHaveBeenCalledWith("audioMuted");
 
-    // Large font scale (>1.3x) on wide viewport also collapses secondary actions
+    fireEvent.click(screen.getByTestId("sound-sheet-close"));
+    expect(screen.queryByTestId("sound-sheet")).toBeNull();
+
+    // Large font scale (>1.3x) on wide viewport still renders the same 3 global slots
     rerender(
       <AppContext.Provider
         value={{ state: mockState, actions: { toggleSetting, setScreen } }}
@@ -212,11 +218,12 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    expect(screen.getByTestId("topbar_more_actions_button")).toBeTruthy();
-    expect(screen.queryByTestId("topbar_action_notifications")).toBeNull();
+    expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
   });
 
-  it("renders secondary global actions inline at >=420px and <=1.3x font scale", () => {
+  it("exposes L$ balance, Appearance, and Teleport history inside Account menu at wide viewports", () => {
     const setScreen = vi.fn();
     const mockState = {
       layout: "terminal",
@@ -237,23 +244,33 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    expect(screen.queryByTestId("topbar_more_actions_button")).toBeNull();
+    // At most 3 global controls on wide viewports
     expect(screen.getByTestId("topbar_sound_button")).toBeTruthy();
-    expect(screen.queryByTestId("topbar_action_audio-mute")).toBeNull();
-    expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
-    expect(screen.getByTestId("topbar_action_linden-balance")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
-    expect(screen.getByTestId("topbar_action_account-hub")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
+    expect(screen.queryByTestId("topbar_action_linden-balance")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
 
     fireEvent.click(screen.getByTestId("topbar_action_notifications"));
     expect(setScreen).toHaveBeenCalledWith("Notices");
+
+    fireEvent.click(screen.getByTestId("topbar_action_account"));
+    expect(screen.getByTestId("topbar_account_menu")).toBeTruthy();
+    expect(
+      screen.getByTestId("topbar_account_linden-balance").textContent
+    ).toContain("L$ 4,250");
+    expect(screen.getByTestId("topbar_account_appearance")).toBeTruthy();
+    expect(screen.getByTestId("topbar_account_teleport")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("topbar_account_teleport"));
+    expect(setScreen).toHaveBeenCalledWith("Teleport");
   });
 
   it("resolves combined Sound header indicator state and opens unified SoundSheet with Master, Parcel Music, and Voice", () => {
     expect(resolveHeaderSoundIndicator({}).state).toBe("idle");
-    expect(
-      resolveHeaderSoundIndicator({ audioMuted: true }).state
-    ).toBe("muted");
+    expect(resolveHeaderSoundIndicator({ audioMuted: true }).state).toBe(
+      "muted"
+    );
     expect(
       resolveHeaderSoundIndicator({ parcelAudioStatus: "playing" }).state
     ).toBe("music");

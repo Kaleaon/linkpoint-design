@@ -65,8 +65,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.icons.counts.androidDrawables, 10);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
-    assert.equal(result.skins.counts.chromeEnumValues, 33);
-    assert.equal(result.skins.counts.surfaceTreatments, 4);
+    assert.equal(result.skins.counts.chromeEnumValues, 44);
+    assert.equal(result.skins.counts.surfaceTreatments, 5);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -154,6 +154,66 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes("LIQUID_GLASS")),
         `Expected missing LIQUID_GLASS error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when MAC_AQUA_PINSTRIPE or AQUA_PORCELAIN is removed", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.chromeEnums.PreviewCardChrome =
+        skin.chromeEnums.PreviewCardChrome.filter(
+          (c) => c.name !== "MAC_AQUA_PINSTRIPE"
+        );
+      skin.surfaceTreatments = skin.surfaceTreatments.filter(
+        (st) => st.name !== "AQUA_PORCELAIN"
+      );
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("MAC_AQUA_PINSTRIPE")),
+        `Expected missing MAC_AQUA_PINSTRIPE error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("AQUA_PORCELAIN")),
+        `Expected missing AQUA_PORCELAIN error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a navChrome entry webCardLook disagrees with docs/layout-variations.json", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      const macAqua = skin.navChrome.find((n) => n.name === "MAC_AQUA");
+      macAqua.surfaceTreatment = "GLOSS";
+      macAqua.webCardLook = "gloss";
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('NavChrome "MAC_AQUA"') &&
+            e.includes('layout "mac_aqua"')
+        ),
+        `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
