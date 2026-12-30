@@ -387,4 +387,65 @@ describe("TabGroup Compound Component System", () => {
     expect(panel.id).toContain("chat-threads-panel");
     expect(panel.getAttribute("aria-labelledby")).toContain("chat-threads-tab");
   });
+
+  it("SegmentedTabs renders an optional trailingSlot alongside TabList without clipping tab labels", () => {
+    renderWithProviders(
+      <SegmentedTabs
+        trailingSlot={
+          <button type="button" data-testid="custom-trailing-action">
+            More
+          </button>
+        }
+      />
+    );
+
+    const row = screen.getByTestId("segmented-tabs-row");
+    const tablist = screen.getByRole("tablist", { name: "View Filters" });
+    const trailingSlot = screen.getByTestId("segmented-tabs-trailing-slot");
+    expect(row.contains(tablist)).toBe(true);
+    expect(row.contains(trailingSlot)).toBe(true);
+    expect(screen.getByTestId("custom-trailing-action")).toBeTruthy();
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["LOCAL", "IM3", "GROUP1"]);
+  });
+
+  it("ScreenBody merges Chat utility actions into SegmentedTabs and collapses presence/search on narrow phones", () => {
+    renderWithProviders(<ScreenBody />, {
+      appState: {
+        device: "ios",
+        tabs: { Chat: "LOCAL" },
+      },
+    });
+
+    // Narrow phone (393px): FavoritesBar is hidden on Chat, presence and search collapse into overflow
+    expect(screen.queryByTestId("header-favorites-bar")).toBeNull();
+    expect(screen.getByTestId("segmented-tabs-trailing-slot")).toBeTruthy();
+    expect(screen.queryByTestId("presence-status-chip")).toBeNull();
+    expect(screen.queryByTestId("local-chat-search-button")).toBeNull();
+
+    const moreBtn = screen.getByTestId("chat-chrome-more-button");
+    expect(moreBtn.style.minWidth).toBe("44px");
+    expect(moreBtn.style.minHeight).toBe("44px");
+
+    fireEvent.click(moreBtn);
+    expect(screen.getByTestId("chat-chrome-menu-presence")).toBeTruthy();
+    expect(screen.getByTestId("chat-chrome-menu-search")).toBeTruthy();
+    expect(screen.getByTestId("local-chat-auto-translate-chip")).toBeTruthy();
+    expect(screen.getByTestId("chat-open-logs-chip")).toBeTruthy();
+  });
+
+  it("ScreenBody renders inline presence, search, and overflow on foldable widths for Local Chat", () => {
+    renderWithProviders(<ScreenBody />, {
+      appState: {
+        device: "fold",
+        tabs: { Chat: "LOCAL" },
+      },
+    });
+
+    expect(screen.queryByTestId("header-favorites-bar")).toBeNull();
+    expect(screen.getByTestId("presence-status-chip")).toBeTruthy();
+    expect(screen.getByTestId("local-chat-search-button")).toBeTruthy();
+    expect(screen.getByTestId("chat-chrome-more-button")).toBeTruthy();
+  });
 });

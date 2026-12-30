@@ -170,17 +170,17 @@ describe("Semantic HTML5 Landmark Region Wrappers", () => {
     });
 
     const chatBtn = within(nav).getByRole("button", { name: "CHAT" });
-    const radarBtn = within(nav).getByRole("button", { name: "RADAR" });
+    const mapBtn = within(nav).getByRole("button", { name: "MAP" });
 
     expect(chatBtn.getAttribute("aria-current")).toBe("page");
     expect(chatBtn.style.background).toBe(railTokens.V.priC);
-    expect(radarBtn.getAttribute("aria-current")).toBeNull();
-    expect(radarBtn.style.background).toBe("transparent");
+    expect(mapBtn.getAttribute("aria-current")).toBeNull();
+    expect(mapBtn.style.background).toBe("transparent");
 
-    radarBtn.focus();
-    expect(document.activeElement).toBe(radarBtn);
-    fireEvent.keyDown(radarBtn, { key: "Enter" });
-    expect(setScreen).toHaveBeenCalledWith("Radar");
+    mapBtn.focus();
+    expect(document.activeElement).toBe(mapBtn);
+    fireEvent.keyDown(mapBtn, { key: "Enter" });
+    expect(setScreen).toHaveBeenCalledWith("Map");
 
     fireEvent.keyDown(chatBtn, { key: " " });
     expect(setScreen).toHaveBeenCalledWith("Chat");

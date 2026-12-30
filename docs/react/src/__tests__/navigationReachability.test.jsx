@@ -84,10 +84,10 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(getScreenMeta("3D View").desktopMode).toBe("scene");
   });
 
-  it("keeps BottomTabs and NAV_ALL unified at 6 items within LCARS rail height budget", () => {
-    expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(6);
+  it("keeps BottomTabs and NAV_ALL unified at 5 items within LCARS rail height budget", () => {
+    expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(5);
     expect(TABS_NAV_IDS).toContain(MORE_HUB_ID);
-    expect(NAV_ALL).toHaveLength(6);
+    expect(NAV_ALL).toHaveLength(5);
     expect(NAV_ALL_IDS).toEqual(TABS_NAV_IDS);
     expect(NAV_ALL_IDS).toContain(MORE_HUB_ID);
 
@@ -118,7 +118,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       name: "Bottom Tabs Navigation",
     });
     const tabs = within(nav).getAllByRole("tab");
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(5);
 
     // Every bottom tab has at least 44px touch target height
     for (const tab of tabs) {
@@ -175,7 +175,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     ];
 
     const hubEntries = SCREEN_REGISTRY.filter((s) => s.inMoreHub);
-    expect(hubEntries.length + (TABS_NAV_IDS.length - 1)).toBe(22);
+    // 17 More hub screens + 4 direct bottom tabs + Radar hosted under People Nearby = 22
+    expect(hubEntries.length + (TABS_NAV_IDS.length - 1) + 1).toBe(22);
 
     for (const screenId of hubScreensToTest) {
       // Ensure we are on More hub first
@@ -216,25 +217,24 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     );
   });
 
-  it("tablet RailNav renders 6 full-label primary destinations and reaches all 22 screens via More hub without double-highlighting", () => {
+  it("tablet RailNav renders 5 full-label primary destinations and reaches all 22 screens via More hub without double-highlighting", () => {
     render(<ConfiguredApp device="tab" layout="terminal" />);
 
     const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
     const railButtons = within(nav).getAllByRole("button");
-    expect(railButtons).toHaveLength(6);
+    expect(railButtons).toHaveLength(5);
     expect(railButtons.map((b) => b.textContent.trim())).toEqual([
       "CHAT",
       "FRIENDS",
-      "RADAR",
       "MAP",
       "3D WORLD",
       "MORE",
     ]);
 
     // Direct rail item highlights itself and NOT MORE
-    const radarBtn = within(nav).getByRole("button", { name: "RADAR" });
-    fireEvent.click(radarBtn);
-    expect(radarBtn).toHaveAttribute("aria-current", "page");
+    const mapBtn = within(nav).getByRole("button", { name: "MAP" });
+    fireEvent.click(mapBtn);
+    expect(mapBtn).toHaveAttribute("aria-current", "page");
     expect(
       within(nav).getByRole("button", { name: "MORE" })
     ).not.toHaveAttribute("aria-current", "page");
@@ -263,7 +263,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       "Transactions",
       "Mute List",
       "Diagnostics",
-      "Teleport",
+      "Places",
       "Groups",
       "Notices",
       "Offline Grid",
@@ -293,7 +293,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(
       screen.getByRole("heading", { name: "System and Account" })
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Teleport" }));
+    fireEvent.click(screen.getByRole("button", { name: "Places" }));
     expect(moreTile).toHaveAttribute("aria-current", "page");
     unmount();
 
@@ -388,9 +388,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
     );
 
-    // 6 wide-rail IDs matching 6 compact tabs (zero overlap with More hub), 5 Metro pivots, 3 More hub categories with defaultExpanded
-    expect(taxonomyJson.wideRailIds).toHaveLength(6);
-    expect(taxonomyJson.compactTabIds).toHaveLength(6);
+    // 5 wide-rail IDs matching 5 compact tabs (zero overlap with More hub), 4 Metro pivots, 3 More hub categories with defaultExpanded
+    expect(taxonomyJson.wideRailIds).toHaveLength(5);
+    expect(taxonomyJson.compactTabIds).toHaveLength(5);
     expect(taxonomyJson.wideRailIds).toEqual(taxonomyJson.compactTabIds);
     const moreHubIdSet = new Set(
       taxonomyJson.moreHubDestinations.map((d) => d.id)
@@ -398,15 +398,15 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     for (const railId of taxonomyJson.wideRailIds) {
       expect(moreHubIdSet.has(railId)).toBe(false);
     }
-    expect(taxonomyJson.compactPivotSections).toHaveLength(5);
+    expect(taxonomyJson.compactPivotSections).toHaveLength(4);
     expect(taxonomyJson.moreCategories).toEqual([
       { id: "World and Assets", defaultExpanded: true },
       { id: "Social and Grid", defaultExpanded: true },
       { id: "System and Account", defaultExpanded: false },
     ]);
 
-    // All 28 combined More hub destinations with platform visibility & developer-mode flags
-    expect(taxonomyJson.moreHubDestinations).toHaveLength(28);
+    // All 27 combined More hub destinations with platform visibility & developer-mode flags
+    expect(taxonomyJson.moreHubDestinations).toHaveLength(27);
     for (const dest of taxonomyJson.moreHubDestinations) {
       expect(typeof dest.requiresDeveloperMode).toBe("boolean");
     }
@@ -432,8 +432,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const designOnly = taxonomyJson.moreHubDestinations.filter(
       (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
-    expect(sharedWithDesign).toHaveLength(27);
-    expect(crossPlatformMobile).toHaveLength(20);
+    expect(sharedWithDesign).toHaveLength(26);
+    expect(crossPlatformMobile).toHaveLength(19);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly

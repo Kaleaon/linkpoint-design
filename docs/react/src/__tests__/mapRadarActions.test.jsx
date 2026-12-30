@@ -182,16 +182,24 @@ describe("Map and Radar Action Handlers", () => {
         "Touched Vendor — Sunset Lamp v3"
       );
 
-      const derenderChip = getByLabelText("DERENDER");
-      fireEvent.click(derenderChip);
-      expect(getByTestId("toast").textContent).toContain(
-        "Derendered object: Vendor — Sunset Lamp v3"
-      );
-
       const trackChip = getByLabelText("TRACK");
       fireEvent.click(trackChip);
       expect(getByTestId("toast").textContent).toContain(
         "Tracking object: Vendor — Sunset Lamp v3"
+      );
+
+      const focusChip = getByLabelText("FOCUS");
+      fireEvent.click(focusChip);
+      expect(getByTestId("toast").textContent).toContain(
+        "Focused camera on: Vendor — Sunset Lamp v3"
+      );
+
+      const moreChip = getByTestId("radar-action-more");
+      fireEvent.click(moreChip);
+      const derenderChip = getByLabelText("DERENDER");
+      fireEvent.click(derenderChip);
+      expect(getByTestId("toast").textContent).toContain(
+        "Derendered object: Vendor — Sunset Lamp v3"
       );
     });
 
