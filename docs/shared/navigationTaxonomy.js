@@ -6,20 +6,7 @@
 export const NAVIGATION_TAXONOMY = {
   schemaVersion: 1,
   id: "linkpoint-navigation-taxonomy-v1",
-  wideRailIds: [
-    "Chat",
-    "Friends",
-    "Radar",
-    "Map",
-    "3D View",
-    "Inventory",
-    "Outfits",
-    "Objects",
-    "Parcel",
-    "Transactions",
-    "Mute List",
-    "More",
-  ],
+  wideRailIds: ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
   compactTabIds: ["Chat", "Friends", "Radar", "Map", "3D View", "More"],
   compactPivotSections: [
     { id: "3d", screen: "3D View" },

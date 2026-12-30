@@ -97,7 +97,7 @@
       "reactComponent": "docs/react/src/screens/Inventory.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
-      "inRail": true,
+      "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
@@ -183,7 +183,7 @@
       "reactComponent": "docs/react/src/screens/Outfits.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
-      "inRail": true,
+      "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
@@ -200,7 +200,7 @@
       "reactComponent": "docs/react/src/screens/Objects.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
-      "inRail": true,
+      "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
@@ -217,7 +217,7 @@
       "reactComponent": "docs/react/src/screens/Parcel.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
-      "inRail": true,
+      "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
@@ -234,7 +234,7 @@
       "reactComponent": "docs/react/src/screens/Transactions.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
-      "inRail": true,
+      "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
@@ -251,7 +251,7 @@
       "reactComponent": "docs/react/src/screens/MuteList.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
-      "inRail": true,
+      "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [

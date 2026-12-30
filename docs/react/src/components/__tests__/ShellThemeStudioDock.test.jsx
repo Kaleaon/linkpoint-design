@@ -121,23 +121,26 @@ describe("Docked Theme Studio Trigger & Target Size Compliance", () => {
         </AppContext.Provider>
       );
 
-      const themeBtn = screen.getByRole("button", {
-        name: "Open Theme Studio",
-      });
+      const accountBtn = screen.getByTestId("topbar_action_account");
       const addFriendBtn = screen.getByRole("button", { name: "ADD FRIEND" });
       const searchBtn = screen.getByRole("button", { name: "SEARCH" });
 
-      for (const btn of [themeBtn, addFriendBtn, searchBtn]) {
+      for (const btn of [accountBtn, addFriendBtn, searchBtn]) {
         expect(btn.tagName).toBe("BUTTON");
         expect(btn.style.minWidth).toBe("44px");
         expect(btn.style.minHeight).toBe("44px");
         expect(btn.style.position).not.toBe("absolute");
       }
 
+      fireEvent.click(accountBtn);
+      const themeBtn = screen.getByTestId("topbar_account_appearance");
+      expect(themeBtn.style.minHeight).toBe("44px");
       fireEvent.click(themeBtn);
       expect(openThemeStudio).toHaveBeenCalledTimes(1);
 
-      fireEvent.keyDown(themeBtn, { key: "Enter" });
+      fireEvent.click(accountBtn);
+      const themeBtnAgain = screen.getByTestId("topbar_account_appearance");
+      fireEvent.keyDown(themeBtnAgain, { key: "Enter" });
       expect(openThemeStudio).toHaveBeenCalledTimes(2);
     }
   );
@@ -364,12 +367,12 @@ describe("Docked Theme Studio Trigger & Target Size Compliance", () => {
       </AppContext.Provider>
     );
 
-    const themeButtons = screen.getAllByRole("button", {
-      name: "Open Theme Studio",
-    });
-    expect(themeButtons).toHaveLength(1);
-    expect(themeButtons[0].style.position).not.toBe("absolute");
-    expect(themeButtons[0].style.zIndex).not.toBe("1800");
+    const accountBtn = screen.getByTestId("topbar_action_account");
+    expect(accountBtn.style.position).not.toBe("absolute");
+    expect(accountBtn.style.zIndex).not.toBe("1800");
+    expect(
+      screen.queryByRole("button", { name: "Open Theme Studio" })
+    ).toBeNull();
 
     const tabpanel = container.querySelector('[role="tabpanel"]');
     expect(tabpanel).toBeTruthy();

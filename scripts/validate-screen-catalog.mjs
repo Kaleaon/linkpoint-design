@@ -295,9 +295,25 @@ export async function validateScreenCatalog({ rootDir = DEFAULT_ROOT } = {}) {
     return { ok: false, errors };
   }
 
-  if (taxonomy.wideRailIds.length !== 12) {
+  if (taxonomy.wideRailIds.length !== 6) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 12 wideRailIds, found ${taxonomy.wideRailIds.length}`
+      `navigation-taxonomy.v1.json: expected 6 wideRailIds, found ${taxonomy.wideRailIds.length}`
+    );
+  }
+  if (!arraysEqual(taxonomy.wideRailIds, taxonomy.compactTabIds)) {
+    errors.push(
+      "navigation-taxonomy.v1.json: wideRailIds must match compactTabIds"
+    );
+  }
+  const wideRailIdSet = new Set(taxonomy.wideRailIds);
+  const overlappingMoreIds = taxonomy.moreHubDestinations
+    .filter((d) => wideRailIdSet.has(d.id))
+    .map((d) => d.id);
+  if (overlappingMoreIds.length > 0) {
+    errors.push(
+      `navigation-taxonomy.v1.json: wideRailIds must not overlap with moreHubDestinations (${overlappingMoreIds.join(
+        ", "
+      )})`
     );
   }
   if (taxonomy.compactTabIds.length !== 6) {

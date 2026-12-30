@@ -84,10 +84,11 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(getScreenMeta("3D View").desktopMode).toBe("scene");
   });
 
-  it("keeps BottomTabs at <= 6 items and NAV_ALL at 12 items within LCARS rail height budget", () => {
+  it("keeps BottomTabs and NAV_ALL unified at 6 items within LCARS rail height budget", () => {
     expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(6);
     expect(TABS_NAV_IDS).toContain(MORE_HUB_ID);
-    expect(NAV_ALL).toHaveLength(12);
+    expect(NAV_ALL).toHaveLength(6);
+    expect(NAV_ALL_IDS).toEqual(TABS_NAV_IDS);
     expect(NAV_ALL_IDS).toContain(MORE_HUB_ID);
 
     // Verify LCARS fitRailHeights stays within tablet & phone budgets
@@ -215,22 +216,30 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     );
   });
 
-  it("tablet RailNav reaches all 22 screens via direct rail items + More hub without double-highlighting", () => {
+  it("tablet RailNav renders 6 full-label primary destinations and reaches all 22 screens via More hub without double-highlighting", () => {
     render(<ConfiguredApp device="tab" layout="terminal" />);
 
     const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
     const railButtons = within(nav).getAllByRole("button");
-    expect(railButtons).toHaveLength(12);
+    expect(railButtons).toHaveLength(6);
+    expect(railButtons.map((b) => b.textContent.trim())).toEqual([
+      "CHAT",
+      "FRIENDS",
+      "RADAR",
+      "MAP",
+      "3D WORLD",
+      "MORE",
+    ]);
 
     // Direct rail item highlights itself and NOT MORE
-    const invBtn = within(nav).getByRole("button", { name: "INV" });
-    fireEvent.click(invBtn);
-    expect(invBtn).toHaveAttribute("aria-current", "page");
+    const radarBtn = within(nav).getByRole("button", { name: "RADAR" });
+    fireEvent.click(radarBtn);
+    expect(radarBtn).toHaveAttribute("aria-current", "page");
     expect(
       within(nav).getByRole("button", { name: "MORE" })
     ).not.toHaveAttribute("aria-current", "page");
 
-    // Clicking MORE opens the categorized hub; expand System and Account and enable Developer Mode for dev tools
+    // Clicking MORE opens the categorized hub with Inventory, Outfits, Objects, Parcel, Transactions, Mute List, and other secondary screens; expand System and Account and enable Developer Mode for dev tools
     const moreBtn = within(nav).getByRole("button", { name: "MORE" });
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
@@ -247,6 +256,12 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     );
 
     for (const label of [
+      "Inventory",
+      "Outfits",
+      "Objects",
+      "Parcel",
+      "Transactions",
+      "Mute List",
       "Diagnostics",
       "Teleport",
       "Groups",
@@ -258,8 +273,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     }
 
-    // Opening Diagnostics from More hub keeps MORE active
-    fireEvent.click(screen.getByRole("button", { name: "Diagnostics" }));
+    // Opening Inventory from More hub keeps MORE active
+    fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
     expect(within(nav).getByRole("button", { name: "MORE" })).toHaveAttribute(
       "aria-current",
       "page"
@@ -373,9 +388,16 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
     );
 
-    // 12 wide-rail IDs, 6 compact tabs, 5 Metro pivots, 3 More hub categories with defaultExpanded
-    expect(taxonomyJson.wideRailIds).toHaveLength(12);
+    // 6 wide-rail IDs matching 6 compact tabs (zero overlap with More hub), 5 Metro pivots, 3 More hub categories with defaultExpanded
+    expect(taxonomyJson.wideRailIds).toHaveLength(6);
     expect(taxonomyJson.compactTabIds).toHaveLength(6);
+    expect(taxonomyJson.wideRailIds).toEqual(taxonomyJson.compactTabIds);
+    const moreHubIdSet = new Set(
+      taxonomyJson.moreHubDestinations.map((d) => d.id)
+    );
+    for (const railId of taxonomyJson.wideRailIds) {
+      expect(moreHubIdSet.has(railId)).toBe(false);
+    }
     expect(taxonomyJson.compactPivotSections).toHaveLength(5);
     expect(taxonomyJson.moreCategories).toEqual([
       { id: "World and Assets", defaultExpanded: true },

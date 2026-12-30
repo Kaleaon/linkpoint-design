@@ -180,14 +180,14 @@ function HeaderActionSlots({
   collapseSecondary,
   variant = "stack",
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
   const menuContainerRef = useRef(null);
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!openMenu) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setMenuOpen(false);
+        setOpenMenu(null);
       }
     };
     const handlePointerDown = (event) => {
@@ -195,7 +195,7 @@ function HeaderActionSlots({
         menuContainerRef.current &&
         !menuContainerRef.current.contains(event.target)
       ) {
-        setMenuOpen(false);
+        setOpenMenu(null);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -204,7 +204,7 @@ function HeaderActionSlots({
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mousedown", handlePointerDown);
     };
-  }, [menuOpen]);
+  }, [openMenu]);
 
   const isRetro = variant === "retro";
   const isSweep = variant === "sweep";
@@ -222,7 +222,7 @@ function HeaderActionSlots({
   const radius =
     isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
 
-  const secondaryActions = [
+  const soundMenuActions = [
     {
       id: "audio-mute",
       icon: audioMuted ? "volume-x" : "volume-2",
@@ -237,26 +237,35 @@ function HeaderActionSlots({
       shortText: voiceOn ? "Voice active" : "Voice muted",
       onClick: () => actions?.toggleSetting?.("voice"),
     },
+  ];
+
+  const accountMenuActions = [
     {
       id: "linden-balance",
       icon: "wallet",
       label: `Open L$ Transactions (${balanceText})`,
       shortText: balanceText,
-      isBalance: true,
       onClick: () => actions?.setScreen?.("Transactions"),
     },
     {
-      id: "notifications",
-      icon: "bell",
-      label: "Open Notifications",
-      shortText: "Notifications",
-      onClick: () => actions?.setScreen?.("Notices"),
+      id: "appearance",
+      icon: "palette",
+      label: "Open Theme Studio",
+      shortText: "Appearance",
+      onClick: () => openThemeStudio?.(),
+    },
+    {
+      id: "teleport",
+      icon: "zap",
+      label: "Open Teleport History",
+      shortText: "Teleport history",
+      onClick: () => actions?.setScreen?.("Teleport"),
     },
     {
       id: "account-hub",
       icon: "user",
-      label: "Open Account Hub",
-      shortText: "Account Hub",
+      label: "Open Account Profile",
+      shortText: "Profile",
       onClick: () => actions?.setScreen?.("Profile"),
     },
   ];
@@ -489,6 +498,45 @@ function HeaderActionSlots({
 
   const iconSize = isSweep || isRule || isEditorial ? 16 : 18;
 
+  const popoverMenuStyle = {
+    position: "absolute",
+    top: "calc(100% + 4px)",
+    right: 0,
+    zIndex: 40,
+    minWidth: "184px",
+    padding: "4px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+    background: V.surf,
+    color: V.ink,
+    border: isRetro ? undefined : "1px solid " + V.outv,
+    borderRadius: isRetro || isRule ? "0px" : V.rs,
+    boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
+    ...(isRetro ? retroBevelRaised() : {}),
+  };
+
+  const menuItemStyle = {
+    width: "100%",
+    minHeight: targetMin,
+    padding: "6px 10px",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    background: "transparent",
+    color: V.ink,
+    border: "none",
+    borderRadius: isRetro || isRule ? "0px" : V.rs,
+    textAlign: "left",
+    cursor: "pointer",
+    ...createTypographyStyle({
+      weight: "500",
+      size: "var(--ktheme-font-size-small, 12px)",
+      lineHeight: "1.2",
+      family: t.font,
+    }),
+  };
+
   return (
     <div
       ref={menuContainerRef}
@@ -519,147 +567,104 @@ function HeaderActionSlots({
             </KInteractive>
           ))
         : null}
-      {!collapseSecondary
-        ? secondaryActions.map((item) =>
-            item.isBalance ? (
-              <KInteractive
-                as="button"
-                key={item.id}
-                data-testid={`topbar_action_${item.id}`}
-                onClick={item.onClick}
-                label={item.label}
-                title={item.label}
-                className={isRetro ? "retro-bevel-btn" : undefined}
-                style={{
-                  flex: "none",
-                  minHeight: targetMin,
-                  padding: "0 8px",
-                  borderRadius: radius,
-                  border: isRetro ? undefined : "1px solid " + V.outv,
-                  background: isRetro ? V.surf : V.surf,
-                  color: isRetro ? V.ink : V.pri,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  ...(isRetro ? retroBevelRaised() : {}),
-                }}
-              >
-                <span>{item.shortText}</span>
-              </KInteractive>
-            ) : (
-              <KInteractive
-                as="button"
-                key={item.id}
-                data-testid={`topbar_action_${item.id}`}
-                onClick={item.onClick}
-                label={item.label}
-                title={item.label}
-                className={isRetro ? "retro-bevel-btn" : undefined}
-                style={iconBtnStyle(false)}
-              >
-                <Icon name={item.icon} size={16} />
-              </KInteractive>
-            )
-          )
-        : null}
+      {/* Slot 1: Unified Sound & Voice control */}
       <KInteractive
         as="button"
-        onClick={openThemeStudio}
-        label="Open Theme Studio"
-        title="Theme Studio"
+        data-testid="topbar_action_sound"
+        aria-haspopup="menu"
+        aria-expanded={openMenu === "sound"}
+        onClick={() =>
+          setOpenMenu((prev) => (prev === "sound" ? null : "sound"))
+        }
+        label={audioMuted ? "Sound & Voice (muted)" : "Sound & Voice"}
+        title="Sound & Voice"
         className={isRetro ? "retro-bevel-btn" : undefined}
-        style={{
-          ...iconBtnStyle(true),
-          fontSize: "var(--ktheme-font-size-large, 18px)",
-        }}
+        style={iconBtnStyle(false)}
       >
-        <span aria-hidden="true">◈</span>
+        <Icon name={audioMuted ? "volume-x" : "volume-2"} size={16} />
       </KInteractive>
-      {collapseSecondary ? (
-        <>
-          <KInteractive
-            as="button"
-            data-testid="topbar_more_actions_button"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            label="More actions"
-            title="More actions"
-            className={isRetro ? "retro-bevel-btn" : undefined}
-            style={iconBtnStyle(false)}
-          >
-            <Icon name="more-vertical" size={16} />
-          </KInteractive>
-          {menuOpen ? (
-            <div
-              role="menu"
-              data-testid="topbar_overflow_menu"
-              aria-label="Global header actions"
-              style={{
-                position: "absolute",
-                top: "calc(100% + 4px)",
-                right: 0,
-                zIndex: 40,
-                minWidth: "184px",
-                padding: "4px",
-                display: "flex",
-                flexDirection: "column",
-                gap: "4px",
-                background: V.surf,
-                color: V.ink,
-                border: isRetro ? undefined : "1px solid " + V.outv,
-                borderRadius: isRetro || isRule ? "0px" : V.rs,
-                boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
-                ...(isRetro ? retroBevelRaised() : {}),
+      {/* Slot 2: Notifications */}
+      <KInteractive
+        as="button"
+        data-testid="topbar_action_notifications"
+        onClick={() => {
+          setOpenMenu(null);
+          actions?.setScreen?.("Notices");
+        }}
+        label="Open Notifications"
+        title="Notifications"
+        className={isRetro ? "retro-bevel-btn" : undefined}
+        style={iconBtnStyle(false)}
+      >
+        <Icon name="bell" size={16} />
+      </KInteractive>
+      {/* Slot 3: Account & Overflow (L$ balance, Appearance, Teleport history, Profile) */}
+      <KInteractive
+        as="button"
+        data-testid="topbar_action_account"
+        aria-haspopup="menu"
+        aria-expanded={openMenu === "account"}
+        onClick={() =>
+          setOpenMenu((prev) => (prev === "account" ? null : "account"))
+        }
+        label="Account & More"
+        title="Account & More"
+        className={isRetro ? "retro-bevel-btn" : undefined}
+        style={iconBtnStyle(true)}
+      >
+        <Icon name="user" size={16} />
+      </KInteractive>
+      {openMenu === "sound" ? (
+        <div
+          role="menu"
+          data-testid="topbar_sound_menu"
+          aria-label="Sound and voice controls"
+          style={popoverMenuStyle}
+        >
+          {soundMenuActions.map((item) => (
+            <KInteractive
+              as="button"
+              key={item.id}
+              role="menuitem"
+              data-testid={`topbar_sound_${item.id}`}
+              label={item.label}
+              onClick={() => {
+                item.onClick();
+                setOpenMenu(null);
               }}
+              style={menuItemStyle}
             >
-              {secondaryActions.map((item) => (
-                <KInteractive
-                  as="button"
-                  key={item.id}
-                  role="menuitem"
-                  data-testid={`topbar_overflow_${item.id}`}
-                  label={item.label}
-                  onClick={() => {
-                    item.onClick();
-                    setMenuOpen(false);
-                  }}
-                  style={{
-                    width: "100%",
-                    minHeight: targetMin,
-                    padding: "6px 10px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    background: "transparent",
-                    color: V.ink,
-                    border: "none",
-                    borderRadius: isRetro || isRule ? "0px" : V.rs,
-                    textAlign: "left",
-                    cursor: "pointer",
-                    ...createTypographyStyle({
-                      weight: "500",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                  }}
-                >
-                  <Icon name={item.icon} size={15} />
-                  <span>{item.shortText}</span>
-                </KInteractive>
-              ))}
-            </div>
-          ) : null}
-        </>
+              <Icon name={item.icon} size={15} />
+              <span>{item.shortText}</span>
+            </KInteractive>
+          ))}
+        </div>
+      ) : null}
+      {openMenu === "account" ? (
+        <div
+          role="menu"
+          data-testid="topbar_account_menu"
+          aria-label="Account and appearance menu"
+          style={popoverMenuStyle}
+        >
+          {accountMenuActions.map((item) => (
+            <KInteractive
+              as="button"
+              key={item.id}
+              role="menuitem"
+              data-testid={`topbar_account_${item.id}`}
+              label={item.label}
+              onClick={() => {
+                item.onClick();
+                setOpenMenu(null);
+              }}
+              style={menuItemStyle}
+            >
+              <Icon name={item.icon} size={15} />
+              <span>{item.shortText}</span>
+            </KInteractive>
+          ))}
+        </div>
       ) : null}
     </div>
   );

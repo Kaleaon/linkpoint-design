@@ -168,11 +168,11 @@ describe("computeThemeRuntime and navMode on keypad flip devices", () => {
 });
 
 describe("TileNav scrollable container, scrollIntoView, and roving focus", () => {
-  it("enables horizontal scroll snap and 68px minimum width on all 12 tiles with aria-current", () => {
+  it("enables horizontal scroll snap and 68px minimum width on all 6 primary tiles with aria-current", () => {
     render(
       <AppContext.Provider
         value={{
-          state: { screen: "Inventory" },
+          state: { screen: "Radar" },
           actions: { setScreen: vi.fn() },
         }}
       >
@@ -198,9 +198,9 @@ describe("TileNav scrollable container, scrollIntoView, and roving focus", () =>
       expect(btn.style.borderRadius).toBe("0px");
     });
 
-    const invBtn = within(nav).getByRole("button", { name: "Go to Inventory" });
+    const radarBtn = within(nav).getByRole("button", { name: "Go to Radar" });
     const chatBtn = within(nav).getByRole("button", { name: "Go to Chat" });
-    expect(invBtn.getAttribute("aria-current")).toBe("page");
+    expect(radarBtn.getAttribute("aria-current")).toBe("page");
     expect(chatBtn.getAttribute("aria-current")).toBeNull();
   });
 
