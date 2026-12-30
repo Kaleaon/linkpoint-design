@@ -2,10 +2,14 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { MORE_CATEGORIES, SCREEN_REGISTRY } from "../theme/constants.js";
-import { DESIGN_MORE_HUB_IDS } from "../../../shared/navigationTaxonomy.js";
+import {
+  DESIGN_MORE_HUB_IDS,
+  DEVELOPER_MORE_HUB_IDS,
+} from "../../../shared/navigationTaxonomy.js";
 import { isMoreCategoryDefaultExpanded } from "../theme/declutterContracts.js";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
+import KInteractive from "../components/KInteractive.jsx";
 import FocusableScrollRegion from "../components/FocusableScrollRegion.jsx";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -13,6 +17,7 @@ import ActionButton from "../components/ActionButton.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const DESIGN_MORE_HUB_SET = new Set(DESIGN_MORE_HUB_IDS);
+const DEVELOPER_MORE_HUB_SET = new Set(DEVELOPER_MORE_HUB_IDS);
 
 // Categorized More hub exposing all secondary and system workflows under
 // plain-language headings while inheriting active theme tokens (V, t, LK).
@@ -22,8 +27,8 @@ export default function MoreHub() {
   const isRetroOs = state.layout === "retro_os";
   const isSharp = V.rs === "0px";
   const gap = LK?.gap || "12px";
-
-  const [expandedByCategory, setExpandedByCategory] = useState(() =>
+  const developerMode = Boolean(state.toggles?.developerMode);
+  const [expandedCategories, setExpandedCategories] = useState(() =>
     Object.fromEntries(
       MORE_CATEGORIES.map((category) => [
         category,
@@ -32,16 +37,19 @@ export default function MoreHub() {
     )
   );
 
+  const hubScreens = SCREEN_REGISTRY.filter(
+    (s) =>
+      s.inMoreHub &&
+      DESIGN_MORE_HUB_SET.has(s.id) &&
+      (developerMode || !DEVELOPER_MORE_HUB_SET.has(s.id))
+  );
+
   const toggleCategory = (category) => {
-    setExpandedByCategory((prev) => ({
+    setExpandedCategories((prev) => ({
       ...prev,
-      [category]: !prev[category],
+      [category]: !(prev[category] ?? true),
     }));
   };
-
-  const hubScreens = SCREEN_REGISTRY.filter(
-    (s) => s.inMoreHub && DESIGN_MORE_HUB_SET.has(s.id)
-  );
 
   const handleOpen = (entry) => {
     if (entry.id === "Search") {
@@ -64,39 +72,42 @@ export default function MoreHub() {
       {MORE_CATEGORIES.map((category) => {
         const entries = hubScreens.filter((s) => s.category === category);
         if (!entries.length) return null;
-        const headingId =
-          "more-cat-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        const isExpanded = Boolean(expandedByCategory[category]);
+        const slug = category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const headingId = "more-cat-" + slug;
+        const panelId = "more-panel-" + slug;
+        const isExpanded = expandedCategories[category] ?? true;
         return (
           <SurfacePanel
             as="section"
             key={category}
             aria-labelledby={headingId}
-            data-testid={`more-section-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+            data-testid={`more-section-${slug}`}
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              gap: isExpanded ? LK?.gap || "var(--ktheme-gap, 8px)" : 0,
             }}
           >
-            <ActionButton
+            <KInteractive
               as="button"
-              compact
+              type="button"
               aria-expanded={isExpanded}
-              data-testid={`more-section-toggle-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+              aria-controls={panelId}
+              data-testid={`more-section-toggle-${slug}`}
               onClick={() => toggleCategory(category)}
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 width: "100%",
-                minHeight: "44px",
-                padding: `0 0 calc(${pad} * 0.35) 0`,
+                minHeight: "48px",
+                padding: `${pad} 0`,
                 background: "transparent",
                 border: "none",
                 borderBottom: isExpanded ? "1px solid " + V.outv : "none",
                 cursor: "pointer",
                 textAlign: "left",
+                color: V.pri,
               }}
             >
               <Heading
@@ -121,25 +132,33 @@ export default function MoreHub() {
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
-                  ...createTypographyStyle({
-                    weight: "500",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
-                <span>{entries.length}</span>
+                <span
+                  data-testid={`more-section-count-${slug}`}
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
+                  {entries.length}
+                </span>
                 <Icon
-                  name={isExpanded ? "chevron-down" : "chevron-right"}
+                  name={isExpanded ? "chevron-up" : "chevron-down"}
                   size={14}
+                  style={{ color: V.ink2 }}
                 />
               </span>
-            </ActionButton>
-            {isExpanded && (
+            </KInteractive>
+            {isExpanded ? (
               <div
+                id={panelId}
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))",
@@ -188,7 +207,9 @@ export default function MoreHub() {
                         minWidth: 0,
                         display: "flex",
                         flexDirection: "column",
-                        gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                        gap: `calc(${
+                          LK?.gap || "var(--ktheme-gap, 8px)"
+                        } * 0.5)`,
                       }}
                     >
                       <span
@@ -227,7 +248,7 @@ export default function MoreHub() {
                   </ActionButton>
                 ))}
               </div>
-            )}
+            ) : null}
           </SurfacePanel>
         );
       })}

@@ -1479,6 +1479,7 @@ export default function World3D() {
       {toolsMenuOpen ? (
         <WorldToolsMenu
           activeDrawer={activeDrawer}
+          developerMode={Boolean(state.toggles?.developerMode)}
           onSelectTool={handleToolSelect}
           onTeleport={(entry) => {
             setToolsMenuOpen(false);

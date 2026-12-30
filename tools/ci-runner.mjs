@@ -705,28 +705,6 @@ function derivePaletteFamilyFromJson(paletteJson) {
   return "TERMINAL & NEON";
 }
 
-function parseIndexHtmlFamilies(htmlContent) {
-  const match = htmlContent.match(
-    /const\s+FAMILIES\s*=\s*(\[[\s\S]*?\n\s*\]);/
-  );
-  if (!match) {
-    return {
-      error: "Could not locate `const FAMILIES = [...]` in docs/index.html.",
-    };
-  }
-  try {
-    const families = new Function(`return (${match[1]});`)();
-    if (!Array.isArray(families)) {
-      return { error: "`FAMILIES` in docs/index.html is not an array." };
-    }
-    return { families };
-  } catch (err) {
-    return {
-      error: `Failed to parse FAMILIES in docs/index.html: ${err.message}`,
-    };
-  }
-}
-
 function parseGuidelinesFamilies(mdContent) {
   const startIdx = mdContent.indexOf("## 1. Unified Color Palettes");
   const endIdx = mdContent.indexOf("## 2.", startIdx === -1 ? 0 : startIdx);
@@ -921,48 +899,37 @@ async function verifyDesignPaletteCatalogParity() {
     }
   }
 
-  // 2. Validate docs/index.html FAMILIES parity with palettes.js
-  const indexHtmlPath = path.join(cwd, "docs/index.html");
-  if (fs.existsSync(indexHtmlPath)) {
-    const htmlContent = fs.readFileSync(indexHtmlPath, "utf8");
-    const sharedPalettesPath = path.join(cwd, "docs/shared/palettes.js");
-    const loadsSharedPalettes =
-      /<script[^>]+src=["']\.\/shared\/palettes\.js["']/.test(htmlContent) &&
-      fs.existsSync(sharedPalettesPath);
-    let parsed;
-    if (loadsSharedPalettes) {
-      const sharedMod = await import(pathToFileURL(sharedPalettesPath).href);
-      parsed = Array.isArray(sharedMod.FAMILIES)
-        ? { families: sharedMod.FAMILIES }
-        : { error: "`FAMILIES` in docs/shared/palettes.js is not an array." };
-    } else {
-      parsed = parseIndexHtmlFamilies(htmlContent);
-    }
-    if (parsed.error) {
-      errors.push(parsed.error);
+  // 2. Validate docs/shared/palettes.js FAMILIES parity with React palettes.js
+  const sharedPalettesPath = path.join(cwd, "docs/shared/palettes.js");
+  if (fs.existsSync(sharedPalettesPath)) {
+    const sharedMod = await import(pathToFileURL(sharedPalettesPath).href);
+    if (!Array.isArray(sharedMod.FAMILIES)) {
+      errors.push("`FAMILIES` in docs/shared/palettes.js is not an array.");
     } else {
       const reactByName = new Map(FAMILIES.map((f) => [f.name, f.keys]));
-      const htmlByName = new Map(parsed.families.map((f) => [f.name, f.keys]));
-      if (reactByName.size !== htmlByName.size) {
+      const sharedByName = new Map(
+        sharedMod.FAMILIES.map((f) => [f.name, f.keys])
+      );
+      if (reactByName.size !== sharedByName.size) {
         errors.push(
-          `docs/index.html: Family count mismatch (${htmlByName.size} vs ${reactByName.size} in palettes.js)`
+          `docs/shared/palettes.js: Family count mismatch (${sharedByName.size} vs ${reactByName.size} in palettes.js)`
         );
       }
       for (const [name, reactKeys] of reactByName.entries()) {
-        const htmlKeys = htmlByName.get(name);
-        if (!htmlKeys) {
-          errors.push(`docs/index.html: Missing family "${name}"`);
+        const sharedKeys = sharedByName.get(name);
+        if (!sharedKeys) {
+          errors.push(`docs/shared/palettes.js: Missing family "${name}"`);
           continue;
         }
         const reactSet = new Set(reactKeys);
-        const htmlSet = new Set(htmlKeys);
+        const sharedSet = new Set(sharedKeys);
         if (
-          reactKeys.length !== htmlKeys.length ||
-          reactSet.size !== htmlSet.size ||
-          [...reactSet].some((k) => !htmlSet.has(k))
+          reactKeys.length !== sharedKeys.length ||
+          reactSet.size !== sharedSet.size ||
+          [...reactSet].some((k) => !sharedSet.has(k))
         ) {
           errors.push(
-            `docs/index.html: Family "${name}" keys drift from palettes.js (html=[${htmlKeys.join(
+            `docs/shared/palettes.js: Family "${name}" keys drift from palettes.js (shared=[${sharedKeys.join(
               ", "
             )}] vs react=[${reactKeys.join(", ")}])`
           );
@@ -1089,7 +1056,7 @@ async function verifyDesignPaletteCatalogParity() {
       jsonById.size
     } JSON palettes, ${
       Object.keys(PALETTES).length
-    } runtime palettes (palettes.js & docs/index.html), DESIGN_SYSTEM_GUIDELINES.md, and DESIGN_LANGUAGE.md.`,
+    } runtime palettes (docs/shared/palettes.js & docs/react/src/theme/palettes.js), DESIGN_SYSTEM_GUIDELINES.md, and DESIGN_LANGUAGE.md.`,
     "success"
   );
   return { applicable: true, ok: true };

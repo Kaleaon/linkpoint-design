@@ -447,7 +447,7 @@ async function runTestSuite() {
   }
 
   // -------------------------------------------------------------
-  // TEST 6: STATIC CANVAS (index.html) PARITY
+  // TEST 6: HOSTED REACT ENTRY (docs/index.html) & RETRO OS SURFACES
   // -------------------------------------------------------------
   try {
     const indexHtml = fs.readFileSync(
@@ -455,144 +455,78 @@ async function runTestSuite() {
       "utf8"
     );
 
-    // Check HEAD entries for new screens
-    for (const h of [
-      "Outfits",
-      "Objects",
-      "Parcel",
-      "Transactions",
-      "Mute List",
-    ]) {
-      const hasHead =
-        indexHtml.includes(`"${h}": [`) || indexHtml.includes(`${h}: [`);
-      assert(hasHead, `docs/index.html must have HEAD entry for "${h}"`);
-    }
-
-    // Check FLOATERS in index.html
-    for (const fid of [
-      "Outfits",
-      "Objects",
-      "Parcel",
-      "Transactions",
-      "Mute List",
-    ]) {
-      assert(
-        indexHtml.includes(`id:"${fid}"`) || indexHtml.includes(`id: "${fid}"`),
-        `docs/index.html FLOATERS must contain ${fid}`
-      );
-    }
-
-    // Verify no duplicate IDs in FLOATERS
-    const floaterSection = indexHtml
-      .split("const FLOATERS = [")[1]
-      .split("];")[0];
-    const sectionIds = [...floaterSection.matchAll(/id:\s*"([^"]+)"/g)].map(
-      (m) => m[1]
+    assert(
+      !/<x-dc[\s>]/i.test(indexHtml),
+      "docs/index.html must not contain retired <x-dc> mockup markup"
     );
-    const floaterSet = new Set();
-    const floaterDups = [];
-    for (const id of sectionIds) {
-      if (floaterSet.has(id)) floaterDups.push(id);
-      floaterSet.add(id);
-    }
-    assert.strictEqual(
-      floaterDups.length,
-      0,
-      `Duplicate floater IDs found in docs/index.html: ${floaterDups.join(
-        ", "
-      )}`
+    assert(
+      !indexHtml.includes("support.js"),
+      "docs/index.html must not load retired ./support.js runtime"
+    );
+    assert(
+      indexHtml.includes('id="root"'),
+      'docs/index.html must mount React via <div id="root">'
+    );
+    assert(
+      indexHtml.includes('src="./app/assets/app.js"'),
+      "docs/index.html must load built React bundle ./app/assets/app.js"
+    );
+    assert(
+      indexHtml.includes('href="./app/assets/index.css"'),
+      "docs/index.html must load built React stylesheet ./app/assets/index.css"
     );
 
-    // Verify docs/index.html loads shared theme modules before support.js and removes inline duplicates
-    const palettesScriptIdx = indexHtml.indexOf('src="./shared/palettes.js"');
-    const lookScriptIdx = indexHtml.indexOf('src="./shared/look.js"');
-    const typographyScriptIdx = indexHtml.indexOf(
-      'src="./shared/typography.js"'
-    );
-    const supportScriptIdx = indexHtml.indexOf('src="./support.js"');
-    assert(
-      palettesScriptIdx !== -1,
-      "docs/index.html must load ./shared/palettes.js"
-    );
-    assert(lookScriptIdx !== -1, "docs/index.html must load ./shared/look.js");
-    assert(
-      typographyScriptIdx !== -1,
-      "docs/index.html must load ./shared/typography.js"
-    );
-    assert(
-      supportScriptIdx !== -1 &&
-        palettesScriptIdx < supportScriptIdx &&
-        lookScriptIdx < supportScriptIdx &&
-        typographyScriptIdx < supportScriptIdx,
-      "docs/index.html must load shared theme modules before ./support.js"
-    );
-    assert(
-      indexHtml.includes("globalThis.LinkpointTypography"),
-      "docs/index.html must consume shared LinkpointTypography from docs/shared/typography.js"
-    );
-    assert(
-      !indexHtml.includes("const typeScale = isLargeType"),
-      "docs/index.html must not define inline typeScale (use docs/shared/typography.js)"
-    );
-    assert(
-      !indexHtml.includes("const PALETTES = {"),
-      "docs/index.html must not define inline PALETTES (use docs/shared/palettes.js)"
-    );
-    assert(
-      !indexHtml.includes("const CARD_LOOKS = {"),
-      "docs/index.html must not define inline CARD_LOOKS (use docs/shared/look.js)"
-    );
-    assert(
-      !indexHtml.includes("const SEG_LOOKS = {"),
-      "docs/index.html must not define inline SEG_LOOKS (use docs/shared/look.js)"
-    );
-
-    // Verify all 6 Retro OS in-app surfaces are wired in docs/index.html
+    // Verify all 6 Retro OS in-app surfaces are wired in canonical React components
+    const readReact = (rel) =>
+      fs.readFileSync(path.join(cwd, "docs/react/src", rel), "utf8");
     const retroSurfaceChecks = [
       [
         "BottomTabs",
-        indexHtml.includes("bottomTabBarStyle(V, LK, s.layout)") &&
-          indexHtml.includes("bottomTabItemStyle(V, LK,"),
+        readReact("components/BottomTabs.jsx").includes("bottomTabBarStyle") &&
+          readReact("components/BottomTabs.jsx").includes("bottomTabItemStyle"),
       ],
       [
         "Header",
-        indexHtml.includes("hasRetroHeader") &&
-          indexHtml.includes('data-testid="retro-os-titlebar"'),
+        readReact("components/Header.jsx").includes(
+          'data-testid="retro-os-titlebar"'
+        ),
       ],
       [
         "Card",
-        indexHtml.includes("cardLooks(V, pad)") &&
-          indexHtml.includes("cardAccentStyle("),
+        readReact("components/SurfacePanel.jsx").includes("cardLooks") ||
+          readReact("theme/look.js").includes("cardLooks"),
       ],
       [
         "ActionButtons",
-        indexHtml.includes("actionButtonStyle(V, t.font, a, LK.card)"),
+        readReact("components/ActionButton.jsx").includes("actionButtonStyle"),
       ],
       [
         "SegmentedTabs",
-        indexHtml.includes("segLooks(V, t.font)") &&
-          indexHtml.includes("...retroInset"),
+        readReact("components/SegmentedTabs.jsx").includes("segLooks"),
       ],
       [
         "FloatersDesktop",
-        indexHtml.includes(
-          "const retroTitleBarH = isTitlebarBevel ? 32 : FBAR;"
-        ) && indexHtml.includes("height: retroTitleBarH +"),
+        readReact("components/FloatersDesktop.jsx").includes(
+          "floaterWindowChromeStyle"
+        ) ||
+          readReact("components/FloaterWindow.jsx").includes(
+            "floaterWindowChromeStyle"
+          ),
       ],
     ];
     for (const [surfaceName, wired] of retroSurfaceChecks) {
       assert(
         wired,
-        `docs/index.html must wire Retro OS chrome for ${surfaceName}`
+        `Canonical React source must wire Retro OS chrome for ${surfaceName}`
       );
     }
 
     pass(
-      "Static Canvas Parity",
-      "docs/index.html loads shared theme modules, removes inline duplicates, and wires all 6 Retro OS surfaces"
+      "Hosted React Entry & Retro OS Surfaces",
+      "docs/index.html serves the built React app with zero <x-dc> markup, and all 6 Retro OS surfaces are wired in docs/react/src/"
     );
   } catch (err) {
-    fail("Static Canvas Parity", err);
+    fail("Hosted React Entry & Retro OS Surfaces", err);
   }
 
   // -------------------------------------------------------------
@@ -898,12 +832,19 @@ async function runTestSuite() {
       "docs/index.html must contain Linkpoint title"
     );
     assert(
-      indexRes.body.includes("SCREENS"),
-      "docs/index.html must contain SCREENS array"
+      indexRes.body.includes('id="root"'),
+      "docs/index.html must contain React root mount div"
     );
     assert(
-      indexRes.body.includes("CSUB"),
-      "docs/index.html must contain CSUB array"
+      indexRes.body.includes("./app/assets/app.js"),
+      "docs/index.html must load ./app/assets/app.js"
+    );
+
+    const hostedBundle = await fetchUrl("/docs/app/assets/app.js");
+    assert.strictEqual(
+      hostedBundle.status,
+      200,
+      "docs/app/assets/app.js must return 200 OK"
     );
 
     const reactIndex = await fetchUrl("/docs/react/index.html");
@@ -927,26 +868,18 @@ async function runTestSuite() {
   }
 
   // -------------------------------------------------------------
-  // TEST 9: VANILLA LARGE-TYPE TYPOGRAPHY AUDIT
+  // TEST 9: REACT LARGE-TYPE TYPOGRAPHY AUDIT
   // -------------------------------------------------------------
   try {
-    const indexHtml = fs.readFileSync(
-      path.join(cwd, "docs/index.html"),
+    const reactCss = fs.readFileSync(
+      path.join(cwd, "docs/react/src/index.css"),
       "utf8"
-    );
-
-    // Ensure [data-large-type="true"] animation suppression remains intact
-    assert(
-      /\[data-large-type="true"\]\s+\.skeleton-shimmer\s*\{[^}]*animation:\s*none\s*!important/.test(
-        indexHtml
-      ),
-      'docs/index.html must preserve [data-large-type="true"] .skeleton-shimmer animation suppression'
     );
 
     // Block any [data-large-type="true"] CSS block with !important on font-size or line-height
     const largeTypeRuleRegex = /\[data-large-type="true"\][^{]*\{[^}]*\}/g;
     const importantFontViolations = [];
-    for (const match of indexHtml.matchAll(largeTypeRuleRegex)) {
+    for (const match of reactCss.matchAll(largeTypeRuleRegex)) {
       const ruleBlock = match[0];
       if (/(?:font-size|line-height)\s*:[^;]*!important/i.test(ruleBlock)) {
         importantFontViolations.push(ruleBlock.slice(0, 120));
@@ -955,69 +888,17 @@ async function runTestSuite() {
     assert.strictEqual(
       importantFontViolations.length,
       0,
-      `docs/index.html must not contain [data-large-type="true"] !important font-size/line-height overrides: ${importantFontViolations.join(
+      `docs/react/src/index.css must not contain [data-large-type="true"] !important font-size/line-height overrides: ${importantFontViolations.join(
         " | "
       )}`
     );
 
-    // Scan docs/index.html for hardcoded pixel font or font-size declarations outside token fallbacks
-    const stripTokenFallbacks = (s) =>
-      s
-        .replace(/var\(--ktheme-font-size-[a-zA-Z0-9_-]+,\s*[^)]+\)/g, "")
-        .replace(/var\(--ktheme-line-height,\s*[^)]+\)/g, "");
-
-    const lines = indexHtml.split("\n");
-    const fontViolations = [];
-    for (let i = 0; i < lines.length; i++) {
-      const cleaned = stripTokenFallbacks(lines[i]);
-      const nextCleaned = stripTokenFallbacks(lines[i + 1] || "");
-
-      const fsMatch = cleaned.match(
-        /(?:font-size|fontSize)\s*:\s*([^;},\n]+)/i
-      );
-      if (
-        fsMatch &&
-        (/\d+(?:\.\d+)?px/.test(fsMatch[1]) || /\+\s*["']px/.test(fsMatch[1]))
-      ) {
-        fontViolations.push(`docs/index.html:${i + 1} (${lines[i].trim()})`);
-        continue;
-      }
-
-      if (/font-size="\d/i.test(cleaned)) {
-        fontViolations.push(`docs/index.html:${i + 1} (${lines[i].trim()})`);
-        continue;
-      }
-
-      const fMatch = cleaned.match(/(?<![-\w])font\s*:\s*([^;}\n]+)/i);
-      if (fMatch) {
-        const val = fMatch[1].split(/,\s*[a-zA-Z_$][\w$]*\s*:/)[0];
-        if (/\d+(?:\.\d+)?px/.test(val) || /\+\s*["']px/.test(val)) {
-          fontViolations.push(
-            `docs/index.html:${i + 1} (${lines[i].trim().slice(0, 100)})`
-          );
-        } else if (/^\s*$/.test(val) && /\d+(?:\.\d+)?px/.test(nextCleaned)) {
-          const nextTrimmed = (lines[i + 1] || "").trim();
-          fontViolations.push(
-            `docs/index.html:${i + 1} (${lines[i].trim()} ${nextTrimmed})`
-          );
-        }
-      }
-    }
-
-    assert.strictEqual(
-      fontViolations.length,
-      0,
-      `Hardcoded pixel font declarations found in docs/index.html (${
-        fontViolations.length
-      }): ${fontViolations.slice(0, 10).join("; ")}`
-    );
-
     pass(
-      "Vanilla Large-Type Typography Audit",
-      "Zero hardcoded pixel font declarations and zero [data-large-type] !important font-size/line-height overrides in docs/index.html"
+      "React Large-Type Typography Audit",
+      "Zero [data-large-type] !important font-size/line-height overrides in docs/react/src/index.css"
     );
   } catch (err) {
-    fail("Vanilla Large-Type Typography Audit", err);
+    fail("React Large-Type Typography Audit", err);
   }
 
   // -------------------------------------------------------------
