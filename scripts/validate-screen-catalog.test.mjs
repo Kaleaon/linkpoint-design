@@ -45,6 +45,8 @@ function createTempRepoCopy() {
     "docs/react/src/components/CreativeStudioSheet.jsx",
     "docs/react/src/components/CommerceConfirmationModal.jsx",
     "docs/react/src/components/ContentReaderSheet.jsx",
+    "docs/react/src/components/TopOverlayStack.jsx",
+    "docs/react/src/screens/MoreHub.jsx",
     "docs/react/src/theme/constants.js",
     "docs/react/src/theme/layouts.js",
     "docs/react/src/theme/palettes.js",
@@ -69,7 +71,7 @@ describe("validate-screen-catalog parity validator", () => {
     );
   });
 
-  it("fails when a route is added to ScreenBody.jsx without matching catalog, index.html, and inventory entries", async () => {
+  it("fails when a route is added to ScreenBody.jsx without matching catalog, yaml, and inventory entries", async () => {
     const tmpRoot = createTempRepoCopy();
     try {
       const sbPath = path.join(
@@ -100,9 +102,9 @@ describe("validate-screen-catalog parity validator", () => {
         result.errors.some(
           (e) =>
             e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-            e.includes("docs/index.html")
+            e.includes("docs/mockup-to-react.yaml")
         ),
-        "Expected missing index.html entry error"
+        "Expected missing mockup-to-react.yaml entry error"
       );
       assert.ok(
         result.errors.some(
@@ -117,28 +119,36 @@ describe("validate-screen-catalog parity validator", () => {
     }
   });
 
-  it("fails when an inIndexHtml:false extended screen is added to docs/index.html", async () => {
+  it("fails when taxonomy omits defaultExpanded, expands System and Account by default, or omits requiresDeveloperMode", async () => {
     const tmpRoot = createTempRepoCopy();
     try {
-      const htmlPath = path.join(tmpRoot, "docs/index.html");
-      const orig = fs.readFileSync(htmlPath, "utf8");
-      fs.writeFileSync(
-        htmlPath,
-        orig.replace('"More"]', '"More","ContactsScreen"]'),
-        "utf8"
-      );
+      const taxPath = path.join(tmpRoot, "docs/navigation-taxonomy.v1.json");
+      const tax = JSON.parse(fs.readFileSync(taxPath, "utf8"));
+      tax.moreCategories[2].defaultExpanded = true;
+      delete tax.moreHubDestinations[0].requiresDeveloperMode;
+      fs.writeFileSync(taxPath, JSON.stringify(tax, null, 2), "utf8");
 
       const result = await validateScreenCatalog({ rootDir: tmpRoot });
       assert.equal(result.ok, false);
       assert.ok(
         result.errors.some((e) =>
+          e.includes('"System and Account" must specify defaultExpanded: false')
+        ),
+        "Expected System and Account defaultExpanded error"
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('must specify boolean "requiresDeveloperMode"')
+        ),
+        "Expected missing requiresDeveloperMode error"
+      );
+      assert.ok(
+        result.errors.some((e) =>
           e.includes(
-            'must not include React-only extended route "ContactsScreen"'
+            'docs/shared/navigationTaxonomy.js "moreCategories" drifts'
           )
         ),
-        `Expected lightweight index.html guardrail error, got: ${result.errors.join(
-          "\n"
-        )}`
+        "Expected JS/JSON parity drift error"
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

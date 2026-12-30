@@ -483,7 +483,7 @@ export const LAYOUTS = {
       chips: true,
       gap: "8px",
       measure: null,
-      shadowPolicy: "elevated",
+      shadowPolicy: "bevel",
     },
     note: "3D beveled audio chassis with compact monospaced readout and transport dock.",
   },

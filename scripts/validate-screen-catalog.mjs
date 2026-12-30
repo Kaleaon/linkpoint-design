@@ -5,10 +5,10 @@
  * Validates:
  *   1. docs/screen-catalog.json against docs/screen-catalog.schema.json
  *   2. Schema-driven tiered parity between docs/screen-catalog.json (screens + extendedScreens),
- *      docs/index.html (SCREENS, scoped strictly to inIndexHtml: true entries),
  *      docs/react/src/theme/constants.js (SCREEN_REGISTRY, CANONICAL_ROUTES, CSUB),
  *      docs/react/src/components/ScreenBody.jsx (rendered routes),
- *      docs/screen-inventory.md, docs/mockup-to-react.yaml, and React screen files on disk
+ *      docs/screen-inventory.md, docs/mockup-to-react.yaml, React screen files on disk,
+ *      and the hosted React entry in docs/index.html (no legacy <x-dc> markup)
  *   3. Parity between docs/navigation-taxonomy.v1.json, docs/shared/navigationTaxonomy.js,
  *      constants.js, content.js, PivotHeader.jsx, MoreHub.jsx, and extendedScreens platforms
  *   4. Presence of all overlay archetype reference views under docs/react/src/components/
@@ -39,17 +39,6 @@ function arraysEqual(a, b) {
 function sortedCopy(arr) {
   return [...arr].sort();
 }
-
-function extractIndexHtmlScreens(indexHtml) {
-  const match = indexHtml.match(/const\s+SCREENS\s*=\s*(\[[^\]]*\])\s*;/);
-  if (!match) return null;
-  try {
-    return JSON.parse(match[1]);
-  } catch {
-    return null;
-  }
-}
-
 function extractScreenBodyRoutes(screenBodySrc) {
   const routes = new Set();
   const re = /\bscr\s*===\s*["']([^"']+)["']/g;
@@ -302,9 +291,6 @@ export async function validateScreenCatalog({
 
   const coreScreenIds = coreScreens.map((s) => s.id);
   const reactScreenById = new Map(allReactScreens.map((s) => [s.id, s]));
-  const indexHtmlCatalogIds = new Set(
-    allReactScreens.filter((s) => s.inIndexHtml).map((s) => s.id)
-  );
 
   // Verify overlay archetypes and overlays
   const archetypeIds = new Set(
@@ -326,32 +312,17 @@ export async function validateScreenCatalog({
     }
   }
 
-  // 2. Check parity with docs/index.html SCREENS based on each entry's inIndexHtml flag
+  // 2. Verify docs/index.html is a clean React host entry (no legacy <x-dc> mockup)
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
-  const indexScreens = extractIndexHtmlScreens(indexHtml);
-  if (!indexScreens) {
-    errors.push("docs/index.html: unable to parse const SCREENS array");
-  } else {
-    const indexScreenSet = new Set(indexScreens);
-    for (const s of allReactScreens) {
-      if (s.inIndexHtml && !indexScreenSet.has(s.id)) {
-        errors.push(
-          `docs/index.html SCREENS is missing inIndexHtml route "${s.id}"`
-        );
-      }
-      if (!s.inIndexHtml && indexScreenSet.has(s.id)) {
-        errors.push(
-          `docs/index.html SCREENS must not include React-only extended route "${s.id}" (inIndexHtml: false)`
-        );
-      }
-    }
-    for (const id of indexScreens) {
-      if (!indexHtmlCatalogIds.has(id)) {
-        errors.push(
-          `docs/index.html SCREENS contains undocumented or non-indexHtml route "${id}"`
-        );
-      }
-    }
+  if (/<x-dc[\s>]/i.test(indexHtml) || indexHtml.includes("support.js")) {
+    errors.push(
+      "docs/index.html: legacy <x-dc> / support.js mockup markup must not remain in the hosted React entry"
+    );
+  }
+  if (!indexHtml.includes('id="root"')) {
+    errors.push(
+      'docs/index.html: hosted React entry must contain <div id="root">'
+    );
   }
 
   // 3. Check schema-driven parity with ScreenBody.jsx, React screen files,
@@ -370,15 +341,6 @@ export async function validateScreenCatalog({
     if (!catalogEntry) {
       errors.push(
         `ScreenBody.jsx renders route "${route}" which is missing from docs/screen-catalog.json`
-      );
-    }
-    if (
-      indexScreens &&
-      (!catalogEntry || catalogEntry.inIndexHtml) &&
-      !indexScreens.includes(route)
-    ) {
-      errors.push(
-        `ScreenBody.jsx renders route "${route}" which is missing from docs/index.html SCREENS`
       );
     }
     if (!inventoryScreens.has(route)) {
@@ -477,15 +439,76 @@ export async function validateScreenCatalog({
     return { ok: false, errors };
   }
 
-  if (
-    !arraysEqual(taxonomy.moreCategories, [
-      "World and Assets",
-      "Social and Grid",
-      "System and Account",
-    ])
-  ) {
+  if (taxonomy.wideRailIds.length !== 6) {
+    errors.push(
+      `navigation-taxonomy.v1.json: expected 6 wideRailIds, found ${taxonomy.wideRailIds.length}`
+    );
+  }
+  if (!arraysEqual(taxonomy.wideRailIds, taxonomy.compactTabIds)) {
+    errors.push(
+      "navigation-taxonomy.v1.json: wideRailIds must match compactTabIds"
+    );
+  }
+  const wideRailIdSet = new Set(taxonomy.wideRailIds);
+  const overlappingMoreIds = taxonomy.moreHubDestinations
+    .filter((d) => wideRailIdSet.has(d.id))
+    .map((d) => d.id);
+  if (overlappingMoreIds.length > 0) {
+    errors.push(
+      `navigation-taxonomy.v1.json: wideRailIds must not overlap with moreHubDestinations (${overlappingMoreIds.join(
+        ", "
+      )})`
+    );
+  }
+  if (taxonomy.compactTabIds.length !== 6) {
+    errors.push(
+      `navigation-taxonomy.v1.json: expected 6 compactTabIds, found ${taxonomy.compactTabIds.length}`
+    );
+  }
+  if (taxonomy.compactPivotSections.length !== 5) {
+    errors.push(
+      `navigation-taxonomy.v1.json: expected 5 compactPivotSections, found ${taxonomy.compactPivotSections.length}`
+    );
+  }
+  const expectedMoreCategoryIds = [
+    "World and Assets",
+    "Social and Grid",
+    "System and Account",
+  ];
+  const taxonomyCategoryIds = Array.isArray(taxonomy.moreCategories)
+    ? taxonomy.moreCategories.map((c) => (typeof c === "string" ? c : c?.id))
+    : [];
+  if (!arraysEqual(taxonomyCategoryIds, expectedMoreCategoryIds)) {
     errors.push(
       "navigation-taxonomy.v1.json: moreCategories must match the 3 canonical headings"
+    );
+  }
+  if (Array.isArray(taxonomy.moreCategories)) {
+    for (const cat of taxonomy.moreCategories) {
+      if (
+        !cat ||
+        typeof cat !== "object" ||
+        typeof cat.id !== "string" ||
+        typeof cat.defaultExpanded !== "boolean"
+      ) {
+        errors.push(
+          `navigation-taxonomy.v1.json: moreCategories entry must be an object with string "id" and boolean "defaultExpanded" (found ${JSON.stringify(
+            cat
+          )})`
+        );
+      } else if (
+        cat.id === "System and Account" &&
+        cat.defaultExpanded !== false
+      ) {
+        errors.push(
+          'navigation-taxonomy.v1.json: moreCategories "System and Account" must specify defaultExpanded: false'
+        );
+      }
+    }
+  }
+  if (taxonomy.moreHubDestinations.length !== 28) {
+    errors.push(
+      `navigation-taxonomy.v1.json: expected 28 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
     );
   }
 
@@ -513,6 +536,13 @@ export async function validateScreenCatalog({
       );
     }
   }
+  for (const dest of taxonomy.moreHubDestinations) {
+    if (typeof dest.requiresDeveloperMode !== "boolean") {
+      errors.push(
+        `navigation-taxonomy.v1.json: destination "${dest.id}" must specify boolean "requiresDeveloperMode"`
+      );
+    }
+  }
 
   const sharedTaxModule = await import(
     `${pathToFileURL(sharedTaxonomyPath).href}?t=${Date.now()}`
@@ -534,7 +564,7 @@ export async function validateScreenCatalog({
     }
   }
 
-  if (!arraysEqual(MORE_CATEGORIES, taxonomy.moreCategories)) {
+  if (!arraysEqual(MORE_CATEGORIES, taxonomyCategoryIds)) {
     errors.push(
       "constants.js MORE_CATEGORIES does not match docs/navigation-taxonomy.v1.json"
     );

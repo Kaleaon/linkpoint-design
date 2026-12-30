@@ -86,16 +86,50 @@ export const SURFACE_TOKEN_KEYS = [
   "surfaceBright",
 ];
 
-export const COLOR_SCHEME_OVERRIDE_KEYS = [
-  "secondaryContainer",
-  "onSecondaryContainer",
-  "tertiaryContainer",
-  "onTertiaryContainer",
-  "errorContainer",
-  "onErrorContainer",
-  "surfaceVariant",
-  "outline",
-];
+export const VALID_FONT_TOKENS = Object.freeze([
+  "ANTONIO",
+  "INTER",
+  "JETBRAINS_MONO",
+  "JOST",
+  "MONOSPACE",
+  "NUNITO_SANS",
+  "OPEN_SANS",
+  "ROBOTO",
+  "SANS_SERIF",
+  "SERIF",
+  "SHARE_TECH_MONO",
+  "SOURCE_SERIF_4",
+]);
+
+export const VALID_SHADOW_POLICIES = Object.freeze([
+  "BEVEL",
+  "ELEVATED",
+  "NONE",
+]);
+
+export const VALID_NAV_CHROMES = Object.freeze([
+  "BOTTOM_DOCK",
+  "BOTTOM_EDITORIAL",
+  "BOTTOM_TERMINAL",
+  "BRUTALIST",
+  "COMPACT_DOCK",
+  "CYBERPUNK",
+  "FRUTIGER_AERO",
+  "LCARS_SPLIT_FRAME",
+  "LEFT_RAIL",
+  "LIQUID_GLASS",
+  "M3_EXPRESSIVE",
+  "MAC_AQUA",
+  "ORBITAL_HUD",
+  "PIP_BOY",
+  "PSP_XMB",
+  "SKEUOMORPH",
+  "STARGATE_COMMAND",
+  "SWISS_GRID",
+  "TOP_PIVOT",
+  "WIN95_CLASSIC",
+  "WINAMP_CLASSIC",
+]);
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
 
@@ -353,7 +387,7 @@ const ANDROID_LAYOUT_METADATA = {
     constName: "POLISHED",
     name: "Polished / Glass",
     subtitle: "Rounded glass dock, soft surfaces, and airy comfortable spacing",
-    navChrome: "POLISHED",
+    navChrome: "BOTTOM_DOCK",
     borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,

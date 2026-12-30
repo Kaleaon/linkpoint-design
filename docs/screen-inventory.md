@@ -8,42 +8,42 @@ and the new-version design doc is stale.
 ## Canonical list: 23 routes (22 screens + More hub)
 
 Source of truth: `docs/screen-catalog.json` (validated against
-`docs/screen-catalog.schema.json`), the mockup's `SCREENS` table in
-`docs/index.html`, and `docs/react/src/theme/constants.js`
-(`SCREEN_REGISTRY` + `MORE_HUB_ENTRY` / `CANONICAL_ROUTES`):
+`docs/screen-catalog.schema.json`) and `docs/react/src/theme/constants.js`
+(`SCREEN_REGISTRY` + `MORE_HUB_ENTRY` / `CANONICAL_ROUTES`), rendered by
+`docs/react/src/components/ScreenBody.jsx`:
 
 Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices,
 Teleport, Outfits, Objects, Parcel, Transactions, Mute List, Settings,
 Cache, Diagnostics, Offline Grid, Grid Console, Login, Search, **More**
 (`MoreHub.jsx`).
 
-## Mockup ↔ React port: 1:1 (23 ↔ 23)
+## Canonical screen routes (23)
 
-| Mockup screen | React component (`docs/react/src/screens/`) |
-| ------------- | ------------------------------------------- |
-| Cache         | `Cache.jsx`                                 |
-| Chat          | `Chat.jsx`                                  |
-| Diagnostics   | `Diagnostics.jsx`                           |
-| Friends       | `Friends.jsx`                               |
-| Grid Console  | `GridConsole.jsx`                           |
-| Groups        | `Groups.jsx`                                |
-| Inventory     | `Inventory.jsx`                             |
-| Login         | `Login.jsx`                                 |
-| Map           | `Map.jsx`                                   |
-| More          | `MoreHub.jsx`                               |
-| Mute List     | `MuteList.jsx`                              |
-| Notices       | `Notices.jsx`                               |
-| Objects       | `Objects.jsx`                               |
-| Offline Grid  | `OfflineGrid.jsx`                           |
-| Outfits       | `Outfits.jsx`                               |
-| Parcel        | `Parcel.jsx`                                |
-| Profile       | `Profile.jsx`                               |
-| Radar         | `Radar.jsx`                                 |
-| Search        | `Search.jsx`                                |
-| Settings      | `Settings.jsx`                              |
-| Teleport      | `Teleport.jsx`                              |
-| Transactions  | `Transactions.jsx`                          |
-| 3D View       | `World3D.jsx`                               |
+| Canonical route | React component (`docs/react/src/screens/`) |
+| --------------- | ------------------------------------------- |
+| Cache           | `Cache.jsx`                                 |
+| Chat            | `Chat.jsx`                                  |
+| Diagnostics     | `Diagnostics.jsx`                           |
+| Friends         | `Friends.jsx`                               |
+| Grid Console    | `GridConsole.jsx`                           |
+| Groups          | `Groups.jsx`                                |
+| Inventory       | `Inventory.jsx`                             |
+| Login           | `Login.jsx`                                 |
+| Map             | `Map.jsx`                                   |
+| More            | `MoreHub.jsx`                               |
+| Mute List       | `MuteList.jsx`                              |
+| Notices         | `Notices.jsx`                               |
+| Objects         | `Objects.jsx`                               |
+| Offline Grid    | `OfflineGrid.jsx`                           |
+| Outfits         | `Outfits.jsx`                               |
+| Parcel          | `Parcel.jsx`                                |
+| Profile         | `Profile.jsx`                               |
+| Radar           | `Radar.jsx`                                 |
+| Search          | `Search.jsx`                                |
+| Settings        | `Settings.jsx`                              |
+| Teleport        | `Teleport.jsx`                              |
+| Transactions    | `Transactions.jsx`                          |
+| 3D View         | `World3D.jsx`                               |
 
 ## Tiered cross-platform catalog & overlay archetypes (`docs/screen-catalog.json`)
 
@@ -112,14 +112,23 @@ routes) while maintaining a single cross-platform source of truth across
 
 ### Reusable overlay archetypes & navigation taxonomy
 
-- **4 reusable overlay archetypes** documented in `docs/DESIGN_LANGUAGE.md`
+- **Sound (`SOUND`, `SoundScreen.kt`)** is modeled via both its screen route
+  (`docs/react/src/screens/Sound.jsx`) and the interactive reference component
+  `docs/react/src/components/SoundMixerReference.jsx`: `VoiceControlsSheet` and
+  `master_mixer` stay expanded by default, the other seven panels start
+  collapsed with live summary subtitles (and auto-expand on deep-link such as
+  `sound_notifications_panel`), and bookmark / recent-track rows use one
+  primary action button plus one overflow menu trigger (`>= 44px` web /
+  `>= 48dp` Android).
+- **5 reusable overlay archetypes** documented in `docs/DESIGN_LANGUAGE.md`
   with interactive reference components under `docs/react/src/components/`:
   - **World HUD Drawer** (`WorldHudDrawer.jsx`) — 5 drawers (`PhototoolsDrawer.kt`, `PlacesDrawer.kt`, `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`)
   - **Creative Studio Sheet** (`CreativeStudioSheet.jsx`) — 6 studios (`BuildStudioSheet.kt`, `BodyShapeStudio.kt`, `BomLayerManagerTab.kt`, `LslScriptEditorDialog.kt`, `EepEditorDialog.kt`, `CustomThemeStudioSection.kt`)
   - **Commerce Confirmation Modal** (`CommerceConfirmationModal.jsx`) — 4 modals (`BuyLandModal.kt`, `SellLandModal.kt`, `LindenPaymentModal.kt`, `ObjectBuySheet.kt`)
   - **Content Reader Sheet** (`ContentReaderSheet.jsx`) — 7 content sheets (`NotecardViewerSheet.kt`, `TexturePreviewSheet.kt`, `LandmarkDetailSheet.kt`, `ScriptOutputSheet.kt`, `ObjectInspectSheet.kt`, `GroupNoticeReaderSheet.kt`, `ParcelInfoSheet.kt`)
+  - **Top Overlay Notifications** (`TopOverlayStack.jsx`) — stacked top-of-viewport transient toasts, quick-reply cards, and sticky restart banners
 - **Shared navigation taxonomy** (`docs/navigation-taxonomy.v1.json`): governs
-  the 12 wide-rail IDs, 6 compact bottom tabs, 5 compact Metro pivot sections,
+  the 6 wide-rail IDs, 6 compact bottom tabs, 5 compact Metro pivot sections,
   3 More hub categories (`World and Assets`, `Social and Grid`,
   `System and Account`), and all 28 combined More hub destinations with
   explicit platform visibility flags (including `["android", "apple", "design"]`

@@ -6,11 +6,14 @@ repos:
     rev: v4.6.0
     hooks:
       - id: trailing-whitespace
+        exclude: ^docs/app/
       - id: end-of-file-fixer
+        exclude: ^docs/app/
       - id: check-yaml
       - id: check-json
         exclude: tsconfig.*\.json$
       - id: check-added-large-files
+        exclude: ^docs/app/
 
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: v3.1.0
@@ -18,7 +21,7 @@ repos:
       - id: prettier
         types_or:
           [javascript, jsx, ts, tsx, css, scss, json, yaml, markdown, html]
-        exclude: ^(dist/|node_modules/|build/|docs/vendor/|docs/index\.html|docs/support\.js|.*-lock\.yaml|package-lock\.json)
+        exclude: ^(dist/|node_modules/|build/|docs/app/|.*-lock\.yaml|package-lock\.json)
 
   - repo: local
     hooks:
@@ -28,7 +31,7 @@ repos:
         language: system
         files: \.(js|jsx|ts|tsx|mjs)$
         types: [file]
-        exclude: ^(dist/|node_modules/|build/|docs/vendor/|docs/support\.js)
+        exclude: ^(dist/|node_modules/|build/|docs/app/)
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.28.0
@@ -72,6 +75,6 @@ repos:
         name: ktheme-style-lint
         entry: python3 scripts/ktheme-style-lint.py
         language: python
-        files: ^docs/react/src/((screens|components)/.*|.*\.css)$
-        types_or: [javascript, jsx, ts, tsx, css]
-        exclude: ^(dist/|node_modules/|build/|ktheme-pr/|.*\.test\.(js|jsx|ts|tsx)$|__tests__/|docs/react/src/theme/|docs/react/src/data/)
+        files: ^docs/(index\.html|react/src/((screens|components|preview)/.*|.*\.css))$
+        types_or: [javascript, jsx, ts, tsx, css, html]
+        exclude: ^(dist/|node_modules/|build/|docs/app/|ktheme-pr/|.*\.test\.(js|jsx|ts|tsx)$|__tests__/|docs/react/src/theme/|docs/react/src/data/)

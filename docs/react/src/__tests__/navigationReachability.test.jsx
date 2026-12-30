@@ -84,10 +84,11 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(getScreenMeta("3D View").desktopMode).toBe("scene");
   });
 
-  it("keeps BottomTabs at <= 6 items and NAV_ALL at 12 items within LCARS rail height budget", () => {
+  it("keeps BottomTabs and NAV_ALL unified at 6 items within LCARS rail height budget", () => {
     expect(TABS_NAV_IDS.length).toBeLessThanOrEqual(6);
     expect(TABS_NAV_IDS).toContain(MORE_HUB_ID);
-    expect(NAV_ALL).toHaveLength(12);
+    expect(NAV_ALL).toHaveLength(6);
+    expect(NAV_ALL_IDS).toEqual(TABS_NAV_IDS);
     expect(NAV_ALL_IDS).toContain(MORE_HUB_ID);
 
     // Verify LCARS fitRailHeights stays within tablet & phone budgets
@@ -135,6 +136,29 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       ).toBeInTheDocument();
     }
 
+    // System and Account starts collapsed by default; Diagnostics & Grid Console require Developer Mode
+    const sysToggle = screen.getByTestId(
+      "more-section-toggle-system-and-account"
+    );
+    expect(sysToggle).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("button", { name: "Settings" })
+    ).not.toBeInTheDocument();
+
+    // Expand System and Account, open Settings, enable Developer Mode, and return to MoreHub
+    fireEvent.click(sysToggle);
+    expect(sysToggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.queryByRole("button", { name: "Diagnostics" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Grid Console" })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-developer"));
+    fireEvent.click(screen.getByLabelText("Developer Mode"));
+
     // Verify all 17 hub screens are listed in the More hub and opening key secondary screens keeps MORE active
     const hubScreensToTest = [
       "Inventory",
@@ -156,6 +180,12 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     for (const screenId of hubScreensToTest) {
       // Ensure we are on More hub first
       fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+      const sysHeader = screen.getByTestId(
+        "more-section-toggle-system-and-account"
+      );
+      if (sysHeader.getAttribute("aria-expanded") !== "true") {
+        fireEvent.click(sysHeader);
+      }
       const meta = getScreenMeta(screenId);
       const hubBtn = screen.getByRole("button", { name: meta.label });
       fireEvent.click(hubBtn);
@@ -167,8 +197,14 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     // Verify Settings preserves its direct link to Cache
     fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+    const sysHeaderForCache = screen.getByTestId(
+      "more-section-toggle-system-and-account"
+    );
+    if (sysHeaderForCache.getAttribute("aria-expanded") !== "true") {
+      fireEvent.click(sysHeaderForCache);
+    }
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: /NETWORK/i }));
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-network"));
     const cacheBtn = screen.getByRole("button", {
       name: /OPEN ADVANCED CACHE MANAGER/i,
     });
@@ -180,27 +216,52 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     );
   });
 
-  it("tablet RailNav reaches all 22 screens via direct rail items + More hub without double-highlighting", () => {
+  it("tablet RailNav renders 6 full-label primary destinations and reaches all 22 screens via More hub without double-highlighting", () => {
     render(<ConfiguredApp device="tab" layout="terminal" />);
 
     const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
     const railButtons = within(nav).getAllByRole("button");
-    expect(railButtons).toHaveLength(12);
+    expect(railButtons).toHaveLength(6);
+    expect(railButtons.map((b) => b.textContent.trim())).toEqual([
+      "CHAT",
+      "FRIENDS",
+      "RADAR",
+      "MAP",
+      "3D WORLD",
+      "MORE",
+    ]);
 
     // Direct rail item highlights itself and NOT MORE
-    const invBtn = within(nav).getByRole("button", { name: "INV" });
-    fireEvent.click(invBtn);
-    expect(invBtn).toHaveAttribute("aria-current", "page");
+    const radarBtn = within(nav).getByRole("button", { name: "RADAR" });
+    fireEvent.click(radarBtn);
+    expect(radarBtn).toHaveAttribute("aria-current", "page");
     expect(
       within(nav).getByRole("button", { name: "MORE" })
     ).not.toHaveAttribute("aria-current", "page");
 
-    // Clicking MORE opens the categorized hub with Diagnostics, Teleport, Groups, Notices, Offline Grid, Grid Console, Login
+    // Clicking MORE opens the categorized hub with Inventory, Outfits, Objects, Parcel, Transactions, Mute List, and other secondary screens; expand System and Account and enable Developer Mode for dev tools
     const moreBtn = within(nav).getByRole("button", { name: "MORE" });
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
 
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-developer"));
+    fireEvent.click(screen.getByLabelText("Developer Mode"));
+    fireEvent.click(within(nav).getByRole("button", { name: "MORE" }));
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
+
     for (const label of [
+      "Inventory",
+      "Outfits",
+      "Objects",
+      "Parcel",
+      "Transactions",
+      "Mute List",
       "Diagnostics",
       "Teleport",
       "Groups",
@@ -212,8 +273,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     }
 
-    // Opening Diagnostics from More hub keeps MORE active
-    fireEvent.click(screen.getByRole("button", { name: "Diagnostics" }));
+    // Opening Inventory from More hub keeps MORE active
+    fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
     expect(within(nav).getByRole("button", { name: "MORE" })).toHaveAttribute(
       "aria-current",
       "page"
@@ -243,6 +304,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(
       screen.getByRole("heading", { name: "System and Account" })
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByTestId("more-section-toggle-system-and-account")
+    );
     fireEvent.click(screen.getByRole("button", { name: "Offline Grid" }));
     expect(navActive("Offline Grid", "More", NAV_ALL_IDS)).toBe(true);
   });
@@ -324,18 +388,38 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
     );
 
-    // 12 wide-rail IDs, 6 compact tabs, 5 Metro pivots, 3 More hub categories
-    expect(taxonomyJson.wideRailIds).toHaveLength(12);
+    // 6 wide-rail IDs matching 6 compact tabs (zero overlap with More hub), 5 Metro pivots, 3 More hub categories with defaultExpanded
+    expect(taxonomyJson.wideRailIds).toHaveLength(6);
     expect(taxonomyJson.compactTabIds).toHaveLength(6);
+    expect(taxonomyJson.wideRailIds).toEqual(taxonomyJson.compactTabIds);
+    const moreHubIdSet = new Set(
+      taxonomyJson.moreHubDestinations.map((d) => d.id)
+    );
+    for (const railId of taxonomyJson.wideRailIds) {
+      expect(moreHubIdSet.has(railId)).toBe(false);
+    }
     expect(taxonomyJson.compactPivotSections).toHaveLength(5);
     expect(taxonomyJson.moreCategories).toEqual([
-      "World and Assets",
-      "Social and Grid",
-      "System and Account",
+      { id: "World and Assets", defaultExpanded: true },
+      { id: "Social and Grid", defaultExpanded: true },
+      { id: "System and Account", defaultExpanded: false },
     ]);
 
-    // All 28 combined More hub destinations with platform visibility flags
+    // All 28 combined More hub destinations with platform visibility & developer-mode flags
     expect(taxonomyJson.moreHubDestinations).toHaveLength(28);
+    for (const dest of taxonomyJson.moreHubDestinations) {
+      expect(typeof dest.requiresDeveloperMode).toBe("boolean");
+    }
+    expect(
+      taxonomyJson.moreHubDestinations
+        .filter((d) => d.requiresDeveloperMode)
+        .map((d) => d.id)
+    ).toEqual([
+      "Diagnostics",
+      "Grid Console",
+      "MCP_AGENT",
+      "DEVELOPER_SETTINGS",
+    ]);
     const sharedWithDesign = taxonomyJson.moreHubDestinations.filter(
       (d) => d.platforms.includes("android") && d.platforms.includes("design")
     );
@@ -356,7 +440,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(NAV_ALL_IDS).toEqual(taxonomyJson.wideRailIds);
     expect(TABS_NAV_IDS).toEqual(taxonomyJson.compactTabIds);
     expect(PIVOT_SECTIONS).toEqual(taxonomyJson.compactPivotSections);
-    expect(MORE_CATEGORIES).toEqual(taxonomyJson.moreCategories);
+    expect(MORE_CATEGORIES).toEqual(
+      taxonomyJson.moreCategories.map((c) => c.id)
+    );
     expect(NAVIGATION_TAXONOMY.moreHubDestinations).toEqual(
       taxonomyJson.moreHubDestinations
     );
@@ -369,7 +455,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(catalogJson.androidUnmodeledScreens.map((s) => s.id)).toEqual([
       "PlanetScreen",
     ]);
-    expect(catalogJson.overlayArchetypes).toHaveLength(4);
+    expect(catalogJson.overlayArchetypes).toHaveLength(5);
     expect(catalogJson.androidOverlays).toHaveLength(22);
   });
 });
