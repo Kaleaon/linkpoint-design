@@ -23,7 +23,9 @@ describe("validate-screen-catalog parity validator", () => {
     assert.equal(
       result.ok,
       true,
-      `Expected live repo to pass parity validation, got:\n${result.errors.join("\n")}`
+      `Expected live repo to pass parity validation, got:\n${result.errors.join(
+        "\n"
+      )}`
     );
   });
 
@@ -76,23 +78,26 @@ describe("validate-screen-catalog parity validator", () => {
       const result = await validateScreenCatalog({ rootDir: tmpRoot });
       assert.equal(result.ok, false);
       assert.ok(
-        result.errors.some((e) =>
-          e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-          e.includes("docs/screen-catalog.json")
+        result.errors.some(
+          (e) =>
+            e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
+            e.includes("docs/screen-catalog.json")
         ),
         "Expected missing catalog entry error"
       );
       assert.ok(
-        result.errors.some((e) =>
-          e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-          e.includes("docs/index.html")
+        result.errors.some(
+          (e) =>
+            e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
+            e.includes("docs/index.html")
         ),
         "Expected missing index.html entry error"
       );
       assert.ok(
-        result.errors.some((e) =>
-          e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-          e.includes("docs/screen-inventory.md")
+        result.errors.some(
+          (e) =>
+            e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
+            e.includes("docs/screen-inventory.md")
         ),
         "Expected missing screen-inventory.md entry error"
       );
@@ -155,7 +160,9 @@ describe("validate-screen-catalog parity validator", () => {
       );
       assert.ok(
         result.errors.some((e) =>
-          e.includes('docs/shared/navigationTaxonomy.js "moreCategories" drifts')
+          e.includes(
+            'docs/shared/navigationTaxonomy.js "moreCategories" drifts'
+          )
         ),
         "Expected JS/JSON parity drift error"
       );

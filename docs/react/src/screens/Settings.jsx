@@ -756,9 +756,7 @@ export default function Settings() {
               >
                 <option value="500 kbps">500 kbps (Mobile Hotspot)</option>
                 <option value="1 500 kbps">1,500 kbps (Standard Cable)</option>
-                <option value="3 000 kbps">
-                  3,000 kbps (Broadband Fiber)
-                </option>
+                <option value="3 000 kbps">3,000 kbps (Broadband Fiber)</option>
                 <option value="10 000 kbps">10,000 kbps (Uncapped LAN)</option>
               </FormSelect>
             </FormField>

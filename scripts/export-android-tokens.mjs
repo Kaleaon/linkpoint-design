@@ -32,8 +32,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { applyOverrides } from "./android-overrides.mjs";
 import { formatJsonDeterministic } from "./sync-community-themes.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
+import { validateSkinContracts } from "../tools/contracts-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -82,6 +84,17 @@ export const SURFACE_TOKEN_KEYS = [
   "surfaceContainerHigh",
   "surfaceContainerHighest",
   "surfaceBright",
+];
+
+export const COLOR_SCHEME_OVERRIDE_KEYS = [
+  "secondaryContainer",
+  "onSecondaryContainer",
+  "tertiaryContainer",
+  "onTertiaryContainer",
+  "errorContainer",
+  "onErrorContainer",
+  "surfaceVariant",
+  "outline",
 ];
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -143,7 +156,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "swiss",
     constName: "SWISS",
     name: "Swiss Grid",
-    subtitle: "Strict left rail, zero corner radius, grotesque type & hairline rules",
+    subtitle:
+      "Strict left rail, zero corner radius, grotesque type & hairline rules",
     navChrome: "SWISS_GRID",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -159,7 +173,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "brutalist",
     constName: "BRUTALIST",
     name: "Brutalist",
-    subtitle: "Raw 1dp sharp grid, hard borders, mono display & exposed structure",
+    subtitle:
+      "Raw 1dp sharp grid, hard borders, mono display & exposed structure",
     navChrome: "BRUTALIST",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -175,7 +190,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "skeuomorph",
     constName: "SKEUOMORPH",
     name: "Skeuomorph",
-    subtitle: "Soft tactile rounded chrome, filled segmented controls & physical depth",
+    subtitle:
+      "Soft tactile rounded chrome, filled segmented controls & physical depth",
     navChrome: "SKEUOMORPH",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -271,7 +287,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "liquid_glass",
     constName: "LIQUID_GLASS",
     name: "Liquid Glass",
-    subtitle: "Frosted refractive AGSL glass capsules, specular rims & HUD lenses",
+    subtitle:
+      "Frosted refractive AGSL glass capsules, specular rims & HUD lenses",
     navChrome: "LIQUID_GLASS",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -351,7 +368,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "orbital",
     constName: "ORBITAL",
     name: "Orbital HUD",
-    subtitle: "Floating translucent canopy, capsule chips, and wide 3D viewport",
+    subtitle:
+      "Floating translucent canopy, capsule chips, and wide 3D viewport",
     navChrome: "ORBITAL_HUD",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -367,7 +385,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "compact",
     constName: "COMPACT",
     name: "Compact Dock",
-    subtitle: "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
+    subtitle:
+      "Ultra-slim spatial dock and rail with tight chrome for maximum world area",
     navChrome: "COMPACT_DOCK",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -383,7 +402,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "stargate",
     constName: "STARGATE",
     name: "Stargate Command",
-    subtitle: "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
+    subtitle:
+      "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock",
     navChrome: "STARGATE_COMMAND",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -399,7 +419,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "winamp",
     constName: "WINAMP",
     name: "Winamp Classic",
-    subtitle: "3D beveled audio chassis with compact monospaced readout and transport dock",
+    subtitle:
+      "3D beveled audio chassis with compact monospaced readout and transport dock",
     navChrome: "WINAMP_CLASSIC",
     borderWidthDp: 1.5,
     useVoidBackground: false,
@@ -415,7 +436,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "psp_xmb",
     constName: "PSP_XMB",
     name: "PSP XMB",
-    subtitle: "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
+    subtitle:
+      "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
     navChrome: "PSP_XMB",
     borderWidthDp: 0,
     useVoidBackground: false,
@@ -431,7 +453,8 @@ const ANDROID_LAYOUT_METADATA = {
     androidKey: "mac_aqua",
     constName: "MAC_AQUA",
     name: "Mac OS Aqua",
-    subtitle: "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
+    subtitle:
+      "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock",
     navChrome: "MAC_AQUA",
     borderWidthDp: 1,
     useVoidBackground: false,
@@ -596,6 +619,100 @@ export function computeContentHash(payloadWithoutProvenance) {
   return `sha256:${digest}`;
 }
 
+/**
+ * Serialize a JSON value in compact canonical form (sorted object keys, no
+ * whitespace, trailing-zero-stripped numbers) matching Android's
+ * `SkinContractsVerifier.computeContentHash` byte-for-byte.
+ */
+export function canonicalizeJsonForContentHash(value) {
+  if (value === null) return "null";
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw new Error(`Unsupported non-finite number in JSON: ${value}`);
+    }
+    return Object.is(value, -0) ? "0" : JSON.stringify(value);
+  }
+  if (typeof value === "string") return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    return `[${value
+      .map((item) => canonicalizeJsonForContentHash(item))
+      .join(",")}]`;
+  }
+  if (typeof value === "object") {
+    const keys = Object.keys(value).sort();
+    return `{${keys
+      .map(
+        (key) =>
+          `${JSON.stringify(key)}:${canonicalizeJsonForContentHash(value[key])}`
+      )
+      .join(",")}}`;
+  }
+  throw new Error(`Unsupported JSON value type: ${typeof value}`);
+}
+
+/**
+ * Compute the canonical SHA-256 content hash for docs/skin-contracts.v1.json,
+ * stripping provenance fields (`sourceCommit`, `contentHash`,
+ * `sourceContentHash`) so the digest matches Android's
+ * `SkinContractsVerifier.computeContentHash` verbatim.
+ */
+export function computeSkinContractsHash(parsed) {
+  const payload = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (
+      key === "sourceCommit" ||
+      key === "contentHash" ||
+      key === "sourceContentHash"
+    ) {
+      continue;
+    }
+    payload[key] = value;
+  }
+  const canonicalJson = canonicalizeJsonForContentHash(payload);
+  const digest = crypto
+    .createHash("sha256")
+    .update(canonicalJson, "utf8")
+    .digest("hex");
+  return `sha256:${digest}`;
+}
+
+/**
+ * Export docs/skin-contracts.v1.json stamped with deterministic Android
+ * provenance fields (`sourceCommit`, `contentHash`, `sourceContentHash`).
+ */
+export function exportAndroidSkinContracts({
+  repoRoot = DEFAULT_REPO_ROOT,
+  sourceCommit,
+} = {}) {
+  const skinContractsPath = path.join(
+    repoRoot,
+    "docs",
+    "skin-contracts.v1.json"
+  );
+  const raw = JSON.parse(fs.readFileSync(skinContractsPath, "utf8"));
+  const resolvedCommit =
+    typeof sourceCommit === "string" && sourceCommit.trim() !== ""
+      ? sourceCommit.trim()
+      : resolveSourceCommit(repoRoot);
+  const hash = computeSkinContractsHash(raw);
+  const { $schema, schemaVersion, ...rest } = raw;
+  delete rest.sourceCommit;
+  delete rest.contentHash;
+  delete rest.sourceContentHash;
+  return {
+    $schema,
+    schemaVersion,
+    sourceCommit: resolvedCommit,
+    contentHash: hash,
+    sourceContentHash: hash,
+    ...rest,
+  };
+}
+
+export function serializeSkinContracts(contracts) {
+  return `${JSON.stringify(contracts, null, 2)}\n`;
+}
 
 /**
  * Convert a CSS/kebab-case token (e.g. "terminal-bar") to the Android enum
@@ -616,9 +733,7 @@ export function toEnumToken(rawValue, label = "token") {
 
 function requireFiniteNumber(rawValue, label) {
   if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
-    throw new Error(
-      `Invalid number for ${label}: ${JSON.stringify(rawValue)}`
-    );
+    throw new Error(`Invalid number for ${label}: ${JSON.stringify(rawValue)}`);
   }
   return rawValue;
 }
@@ -667,9 +782,7 @@ export function parseCssShadow(rawValue, label = "shadow") {
   } else if (/^#[0-9A-Fa-f]{8}$/.test(colorToken)) {
     color = colorToken.toUpperCase();
   } else {
-    throw new Error(
-      `Unsupported CSS shadow color for ${label}: "${rawColor}"`
-    );
+    throw new Error(`Unsupported CSS shadow color for ${label}: "${rawColor}"`);
   }
   return {
     enabled: true,
@@ -685,7 +798,8 @@ function parseEmToNumber(rawValue, label) {
     return rawValue;
   }
   const match =
-    typeof rawValue === "string" && rawValue.trim().match(/^(-?\d+(?:\.\d+)?)em$/i);
+    typeof rawValue === "string" &&
+    rawValue.trim().match(/^(-?\d+(?:\.\d+)?)em$/i);
   if (!match) {
     throw new Error(
       `Invalid CSS em value for ${label}: ${JSON.stringify(rawValue)}`
@@ -700,7 +814,10 @@ function parseEmToNumber(rawValue, label) {
  * Android desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
  * shadow colors).
  */
-export function convertDesktopAdaptation(rawAdaptation, label = "desktopAdaptation") {
+export function convertDesktopAdaptation(
+  rawAdaptation,
+  label = "desktopAdaptation"
+) {
   if (!rawAdaptation || typeof rawAdaptation !== "object") {
     throw new Error(`Missing ${label} block in canonical design sources`);
   }
@@ -822,6 +939,31 @@ function buildPaletteJsonMap(docsDir, paletteAliases) {
   return keyToJsonId;
 }
 
+function extractColorSchemeOverrides(canonicalJson, canonicalId) {
+  const raw = canonicalJson?.colorScheme;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+
+  const overrides = {};
+  for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
+    const val = raw[roleKey];
+    if (val === undefined || val === null) {
+      continue;
+    }
+    if (typeof val !== "string" || !HEX6_RE.test(val)) {
+      throw new Error(
+        `Palette "${canonicalId}" invalid colorScheme.${roleKey} hex color: ${JSON.stringify(
+          val
+        )}`
+      );
+    }
+    overrides[roleKey] = val;
+  }
+
+  return Object.keys(overrides).length > 0 ? overrides : null;
+}
+
 function loadCanonicalPaletteJson(docsDir, canonicalKey, keyToJsonId) {
   const jsonId =
     keyToJsonId.get(canonicalKey) || canonicalKey.replace(/_/g, "-");
@@ -872,6 +1014,7 @@ function buildPaletteAliases(registryPaletteAliases) {
 export async function exportAndroidTokens({
   repoRoot = DEFAULT_REPO_ROOT,
   sourceCommit,
+  includeAndroidOverrides = true,
 } = {}) {
   const docsDir = path.join(repoRoot, "docs");
   const palettesUrl = pathToFileURL(
@@ -1022,6 +1165,7 @@ export async function exportAndroidTokens({
       canonicalId,
       keyToJsonId
     );
+    const colorScheme = extractColorSchemeOverrides(canonicalJson, canonicalId);
     const effects =
       canonicalJson.effects && typeof canonicalJson.effects === "object"
         ? structuredClone(canonicalJson.effects)
@@ -1031,7 +1175,7 @@ export async function exportAndroidTokens({
       `palettes.${canonicalId}.desktopAdaptation`
     );
 
-    return {
+    const entry = {
       canonicalId,
       androidKey: ANDROID_PALETTE_KEY_OVERRIDES[canonicalId] || canonicalId,
       name: pal.name,
@@ -1043,6 +1187,10 @@ export async function exportAndroidTokens({
       effects,
       desktopAdaptation,
     };
+    if (colorScheme) {
+      entry.colorScheme = colorScheme;
+    }
+    return entry;
   });
 
   const layoutAliases = buildLayoutAliases(registry.LAYOUT_ALIASES);
@@ -1058,7 +1206,7 @@ export async function exportAndroidTokens({
     "desktopAdaptation"
   );
 
-  const payloadCore = {
+  let payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
@@ -1068,19 +1216,32 @@ export async function exportAndroidTokens({
     layouts,
     palettes,
   };
+
+  if (includeAndroidOverrides) {
+    const overridesPath = path.join(
+      docsDir,
+      "shared",
+      "android-overrides.json"
+    );
+    if (fs.existsSync(overridesPath)) {
+      const overrides = JSON.parse(fs.readFileSync(overridesPath, "utf8"));
+      payloadCore = applyOverrides(payloadCore, overrides);
+    }
+  }
+
   const contentHash = computeContentHash(payloadCore);
 
   return {
-    $schema: SCHEMA_ID,
-    source: SOURCE_URL,
-    schemaVersion: SCHEMA_VERSION,
+    $schema: payloadCore.$schema,
+    source: payloadCore.source,
+    schemaVersion: payloadCore.schemaVersion,
     sourceCommit: resolvedCommit,
     contentHash,
-    desktopAdaptation,
-    layoutAliases,
-    paletteAliases,
-    layouts,
-    palettes,
+    desktopAdaptation: payloadCore.desktopAdaptation,
+    layoutAliases: payloadCore.layoutAliases,
+    paletteAliases: payloadCore.paletteAliases,
+    layouts: payloadCore.layouts,
+    palettes: payloadCore.palettes,
   };
 }
 
@@ -1111,6 +1272,7 @@ export function serializeAndroidTokenBundle(bundle) {
 function parseCliArgs(argv) {
   const options = {
     outPath: null,
+    skinContractsOutPath: null,
     validate: false,
     sourceCommit: null,
     help: false,
@@ -1128,6 +1290,15 @@ function parseCliArgs(argv) {
         throw new Error("--out requires a destination file path");
       }
       options.outPath = next;
+      i += 1;
+    } else if (arg === "--skin-contracts-out") {
+      const next = argv[i + 1];
+      if (!next) {
+        throw new Error(
+          "--skin-contracts-out requires a destination file path"
+        );
+      }
+      options.skinContractsOutPath = next;
       i += 1;
     } else if (arg === "--source-commit") {
       const next = argv[i + 1];
@@ -1151,13 +1322,49 @@ async function main() {
         "Usage: node scripts/export-android-tokens.mjs [options]",
         "",
         "Options:",
-        "  --out <path>           Write canonical-tokens.json to <path> instead of stdout",
-        "  --validate             Validate exported bundle against schemas/android-canonical-tokens.schema.v6.json",
-        "  --source-commit <sha>  Override git commit SHA in provenance metadata",
-        "  -h, --help             Show this help message",
+        "  --out <path>                 Write canonical-tokens.json to <path> instead of stdout",
+        "  --skin-contracts-out <path>  Write stamped skin-contracts.v1.json to <path>",
+        "  --validate                   Validate exported bundle(s) against canonical schemas",
+        "  --source-commit <sha>        Override git commit SHA in provenance metadata",
+        "  -h, --help                   Show this help message",
       ].join("\n")
     );
     return;
+  }
+
+  if (options.skinContractsOutPath) {
+    if (options.validate) {
+      const skinValidation = validateSkinContracts(DEFAULT_REPO_ROOT);
+      if (!skinValidation.valid) {
+        console.error(
+          `[export-android-tokens] skin-contracts.v1.json validation failed (${skinValidation.errors.length} error(s)):`
+        );
+        for (const err of skinValidation.errors) {
+          console.error(`  - ${err}`);
+        }
+        process.exit(1);
+      }
+    }
+    const stampedSkinContracts = exportAndroidSkinContracts({
+      repoRoot: DEFAULT_REPO_ROOT,
+      sourceCommit: options.sourceCommit ?? undefined,
+    });
+    const resolvedSkinOut = path.resolve(
+      process.cwd(),
+      options.skinContractsOutPath
+    );
+    fs.mkdirSync(path.dirname(resolvedSkinOut), { recursive: true });
+    fs.writeFileSync(
+      resolvedSkinOut,
+      serializeSkinContracts(stampedSkinContracts),
+      "utf8"
+    );
+    console.log(
+      `[export-android-tokens] Wrote skin-contracts.v${stampedSkinContracts.schemaVersion} to ${options.skinContractsOutPath} (commit=${stampedSkinContracts.sourceCommit}, hash=${stampedSkinContracts.contentHash}).`
+    );
+    if (!options.outPath) {
+      return;
+    }
   }
 
   const bundle = await exportAndroidTokens({

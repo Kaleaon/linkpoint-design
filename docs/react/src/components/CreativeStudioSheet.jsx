@@ -105,8 +105,8 @@ export default function CreativeStudioSheet({
     width: isPhone
       ? "100%"
       : isTablet
-      ? "min(720px, 92vw)"
-      : "min(860px, 90vw)",
+        ? "min(720px, 92vw)"
+        : "min(860px, 90vw)",
     maxWidth: "100%",
     maxHeight: isPhone ? "94vh" : isTablet ? "88vh" : "84vh",
     background: V.surf,
@@ -499,7 +499,8 @@ export default function CreativeStudioSheet({
           position: "fixed",
           inset: 0,
           zIndex: 980,
-          background: formFactor === "desktop" ? "transparent" : V.scrim || V.bg,
+          background:
+            formFactor === "desktop" ? "transparent" : V.scrim || V.bg,
           display: "flex",
           alignItems: isPhone ? "flex-end" : "center",
           justifyContent: "center",

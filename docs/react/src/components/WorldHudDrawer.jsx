@@ -10,10 +10,25 @@ export const WORLD_HUD_DRAWERS = [
     label: "Phototools",
     androidSource: "PhototoolsDrawer.kt",
     icon: "camera",
-    summary: "Depth of field, exposure, and sun angle controls over the 3D scene.",
+    summary:
+      "Depth of field, exposure, and sun angle controls over the 3D scene.",
     sliders: [
-      { key: "fov", label: "Field of View", min: 25, max: 95, defaultVal: 60, unit: "°" },
-      { key: "sun", label: "Sun Elevation", min: 0, max: 90, defaultVal: 38, unit: "°" },
+      {
+        key: "fov",
+        label: "Field of View",
+        min: 25,
+        max: 95,
+        defaultVal: 60,
+        unit: "°",
+      },
+      {
+        key: "sun",
+        label: "Sun Elevation",
+        min: 0,
+        max: 90,
+        defaultVal: 38,
+        unit: "°",
+      },
     ],
     toggles: [
       { key: "dof", label: "Depth of Field", defaultOn: true },
@@ -27,7 +42,14 @@ export const WORLD_HUD_DRAWERS = [
     icon: "map-pin",
     summary: "Quick teleport favorites, landmarks, and recent regions.",
     sliders: [
-      { key: "draw", label: "Parcel Radar Radius", min: 32, max: 256, defaultVal: 96, unit: "m" },
+      {
+        key: "draw",
+        label: "Parcel Radar Radius",
+        min: 32,
+        max: 256,
+        defaultVal: 96,
+        unit: "m",
+      },
     ],
     toggles: [
       { key: "favorites", label: "Pin Favorites Strip", defaultOn: true },
@@ -39,10 +61,25 @@ export const WORLD_HUD_DRAWERS = [
     label: "Poser",
     androidSource: "PoserDrawer.kt",
     icon: "person-standing",
-    summary: "Live avatar bone rotation and expression presets over the 3D view.",
+    summary:
+      "Live avatar bone rotation and expression presets over the 3D view.",
     sliders: [
-      { key: "headYaw", label: "Head Yaw", min: -45, max: 45, defaultVal: 12, unit: "°" },
-      { key: "torsoTilt", label: "Torso Tilt", min: -30, max: 30, defaultVal: 0, unit: "°" },
+      {
+        key: "headYaw",
+        label: "Head Yaw",
+        min: -45,
+        max: 45,
+        defaultVal: 12,
+        unit: "°",
+      },
+      {
+        key: "torsoTilt",
+        label: "Torso Tilt",
+        min: -30,
+        max: 30,
+        defaultVal: 0,
+        unit: "°",
+      },
     ],
     toggles: [
       { key: "mirror", label: "Mirror Left/Right Joints", defaultOn: false },
@@ -54,10 +91,25 @@ export const WORLD_HUD_DRAWERS = [
     label: "Quick Prefs",
     androidSource: "QuickPrefsDrawer.kt",
     icon: "sliders-horizontal",
-    summary: "Fast graphics, LOD factor, and bandwidth tweaks without leaving 3D.",
+    summary:
+      "Fast graphics, LOD factor, and bandwidth tweaks without leaving 3D.",
     sliders: [
-      { key: "drawDist", label: "Draw Distance", min: 32, max: 512, defaultVal: 128, unit: "m" },
-      { key: "lod", label: "Mesh LOD Factor", min: 1, max: 4, defaultVal: 2, unit: "x" },
+      {
+        key: "drawDist",
+        label: "Draw Distance",
+        min: 32,
+        max: 512,
+        defaultVal: 128,
+        unit: "m",
+      },
+      {
+        key: "lod",
+        label: "Mesh LOD Factor",
+        min: 1,
+        max: 4,
+        defaultVal: 2,
+        unit: "x",
+      },
     ],
     toggles: [
       { key: "alm", label: "PBR Materials", defaultOn: true },
@@ -69,13 +121,25 @@ export const WORLD_HUD_DRAWERS = [
     label: "World AO",
     androidSource: "WorldAoDrawer.kt",
     icon: "activity",
-    summary: "Animation Overrider sets, stand cycling, and sit override toggles.",
+    summary:
+      "Animation Overrider sets, stand cycling, and sit override toggles.",
     sliders: [
-      { key: "cycle", label: "Stand Cycle Interval", min: 10, max: 120, defaultVal: 35, unit: "s" },
+      {
+        key: "cycle",
+        label: "Stand Cycle Interval",
+        min: 10,
+        max: 120,
+        defaultVal: 35,
+        unit: "s",
+      },
     ],
     toggles: [
       { key: "aoActive", label: "Animation Overrider", defaultOn: true },
-      { key: "sitOverride", label: "Override Sit Animations", defaultOn: false },
+      {
+        key: "sitOverride",
+        label: "Override Sit Animations",
+        defaultOn: false,
+      },
     ],
   },
 ];

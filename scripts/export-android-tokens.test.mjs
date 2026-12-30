@@ -12,6 +12,7 @@ import {
   PRIMARY_LAYOUT_KEYS,
 } from "../docs/react/src/theme/layouts.js";
 import {
+  COLOR_SCHEME_OVERRIDE_KEYS,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SCHEMA_ID,
@@ -19,11 +20,14 @@ import {
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
   computeContentHash,
+  computeSkinContractsHash,
+  exportAndroidSkinContracts,
   exportAndroidTokens,
   parseCornerRadiiDp,
   parseMeasureToDp,
   parsePxToDp,
   serializeAndroidTokenBundle,
+  serializeSkinContracts,
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 
@@ -180,7 +184,46 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(exported.note, canonicalPalette.note);
       assert.equal(typeof exported.effects, "object");
       assert.notEqual(exported.effects, null);
+      assert.equal(typeof exported.colorScheme, "object");
+      assert.notEqual(exported.colorScheme, null);
+      assert.deepEqual(
+        Object.keys(exported.colorScheme),
+        COLOR_SCHEME_OVERRIDE_KEYS,
+        `Palette "${paletteKey}" must export all 8 canonical colorScheme override keys`
+      );
+      for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
+        assert.match(
+          exported.colorScheme[roleKey],
+          /^#[0-9A-Fa-f]{6}$/,
+          `Palette "${paletteKey}" invalid colorScheme.${roleKey}`
+        );
+      }
     }
+
+    // Verify exact canonical M3 light & dark colorScheme overrides from docs/*.json
+    const materialLight = exportedByKey.get("material_design");
+    assert.deepEqual(materialLight.colorScheme, {
+      secondaryContainer: "#CAC7D2",
+      onSecondaryContainer: "#21005D",
+      tertiaryContainer: "#DBC8CE",
+      onTertiaryContainer: "#21005D",
+      errorContainer: "#FFDAD6",
+      onErrorContainer: "#410002",
+      surfaceVariant: "#E7E0EC",
+      outline: "#877A93",
+    });
+
+    const materialDark = exportedByKey.get("material_design_dark");
+    assert.deepEqual(materialDark.colorScheme, {
+      secondaryContainer: "#4C3B68",
+      onSecondaryContainer: "#FFFFFF",
+      tertiaryContainer: "#B8305B",
+      onTertiaryContainer: "#FFFFFF",
+      errorContainer: "#93000A",
+      onErrorContainer: "#FFDAD6",
+      surfaceVariant: "#49454F",
+      outline: "#A7A3AE",
+    });
   });
 
   it("exports all 21 layouts with four-corner navIndicatorRadiusDp and preserves asymmetric lcars radii", async () => {
@@ -326,6 +369,25 @@ describe("Android schema v6 token exporter", () => {
         "; "
       )}`
     );
+
+    // 8. Optional colorScheme: omitting colorScheme remains valid, while invalid hex or unknown key fails
+    const withoutColorScheme = structuredClone(validBundle);
+    delete withoutColorScheme.palettes[0].colorScheme;
+    assert.equal(validateAndroidTokenBundle(withoutColorScheme).valid, true);
+
+    const invalidColorSchemeHex = structuredClone(validBundle);
+    invalidColorSchemeHex.palettes[0].colorScheme.outline = "not-a-hex";
+    assert.equal(
+      validateAndroidTokenBundle(invalidColorSchemeHex).valid,
+      false
+    );
+
+    const unknownColorSchemeKey = structuredClone(validBundle);
+    unknownColorSchemeKey.palettes[0].colorScheme.unexpectedRole = "#123456";
+    assert.equal(
+      validateAndroidTokenBundle(unknownColorSchemeKey).valid,
+      false
+    );
   });
 
   it("supports CLI --out and --validate end-to-end", () => {
@@ -359,5 +421,45 @@ describe("Android schema v6 token exporter", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("keeps win95_classic adaptation and exported desktopAdaptation aligned with retro_os", async () => {
+    const win95Doc = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs", "win95-classic.json"),
+        "utf8"
+      )
+    );
+    const retroOsDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs", "retro-os.json"), "utf8")
+    );
+    assert.deepEqual(win95Doc.adaptation, retroOsDoc.adaptation);
+
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const win95 = bundle.palettes.find((p) => p.androidKey === "win95_classic");
+    const retroOs = bundle.palettes.find((p) => p.androidKey === "retro_os");
+    assert.ok(win95, "Missing win95_classic palette");
+    assert.ok(retroOs, "Missing retro_os palette");
+    assert.deepEqual(win95.desktopAdaptation, retroOs.desktopAdaptation);
+    assert.equal(win95.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(win95.desktopAdaptation.windowChrome.titleBarHeightDp, 32);
+    assert.equal(win95.desktopAdaptation.windowChrome.panelRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.windowChrome.controlRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.windowChrome.borderWidthDp, 2);
+    assert.equal(win95.desktopAdaptation.windowChrome.shadow.blurRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.menuBar.textTransform, "NONE");
+    assert.equal(win95.desktopAdaptation.menuBar.letterSpacingEm, 0.02);
+    assert.equal(win95.desktopAdaptation.menuBar.dropdownRadiusDp, 0);
+    assert.equal(
+      win95.desktopAdaptation.menuBar.dropdownShadow.blurRadiusDp,
+      0
+    );
+    assert.equal(win95.desktopAdaptation.taskbar.buttonRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.taskbar.quickChatBorderRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.panelRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.buttonRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.shadow.blurRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.sweep.elbowWidthDp, 28);
+    assert.equal(win95.desktopAdaptation.sweep.titleCapRadiusDp, 0);
   });
 });

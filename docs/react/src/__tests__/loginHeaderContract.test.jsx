@@ -9,7 +9,10 @@ import { KthemeProvider } from "@ktheme/react";
 import Login, { PRE_LOGIN_HEADER_CONTRACT } from "../screens/Login.jsx";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const guidelinesPath = resolve(__dirname, "../../../DESIGN_SYSTEM_GUIDELINES.md");
+const guidelinesPath = resolve(
+  __dirname,
+  "../../../DESIGN_SYSTEM_GUIDELINES.md"
+);
 
 function renderLogin() {
   return render(
@@ -43,12 +46,18 @@ describe("Pre-login header audio control contract", () => {
       const text = (el.textContent || "").trim();
       const label = (el.getAttribute("aria-label") || "").trim();
       const title = (el.getAttribute("title") || "").trim();
-      return /^sound$/i.test(text) || /\bopen sound\b/i.test(label) || /^sound$/i.test(title);
+      return (
+        /^sound$/i.test(text) ||
+        /\bopen sound\b/i.test(label) ||
+        /^sound$/i.test(title)
+      );
     });
     expect(soundButtons).toHaveLength(0);
 
     const audioControls = interactiveControls.filter((el) => {
-      const text = `${el.textContent || ""} ${el.getAttribute("aria-label") || ""} ${el.getAttribute("title") || ""}`;
+      const text = `${el.textContent || ""} ${
+        el.getAttribute("aria-label") || ""
+      } ${el.getAttribute("title") || ""}`;
       return /\b(mute|audio|sound|volume)\b/i.test(text);
     });
     expect(audioControls.length).toBeLessThanOrEqual(

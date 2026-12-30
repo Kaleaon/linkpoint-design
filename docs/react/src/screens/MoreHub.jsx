@@ -205,7 +205,9 @@ export default function MoreHub() {
                         minWidth: 0,
                         display: "flex",
                         flexDirection: "column",
-                        gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                        gap: `calc(${
+                          LK?.gap || "var(--ktheme-gap, 8px)"
+                        } * 0.5)`,
                       }}
                     >
                       <span

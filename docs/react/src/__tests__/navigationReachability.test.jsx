@@ -367,10 +367,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const docsDir = path.resolve(here, "../../..");
     const taxonomyJson = JSON.parse(
-      fs.readFileSync(
-        path.join(docsDir, "navigation-taxonomy.v1.json"),
-        "utf8"
-      )
+      fs.readFileSync(path.join(docsDir, "navigation-taxonomy.v1.json"), "utf8")
     );
     const catalogJson = JSON.parse(
       fs.readFileSync(path.join(docsDir, "screen-catalog.json"), "utf8")
@@ -395,18 +392,20 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       taxonomyJson.moreHubDestinations
         .filter((d) => d.requiresDeveloperMode)
         .map((d) => d.id)
-    ).toEqual(["Diagnostics", "Grid Console", "MCP_AGENT", "DEVELOPER_SETTINGS"]);
+    ).toEqual([
+      "Diagnostics",
+      "Grid Console",
+      "MCP_AGENT",
+      "DEVELOPER_SETTINGS",
+    ]);
     const shared = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        d.platforms.includes("android") && d.platforms.includes("design")
+      (d) => d.platforms.includes("android") && d.platforms.includes("design")
     );
     const androidOnly = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        d.platforms.includes("android") && !d.platforms.includes("design")
+      (d) => d.platforms.includes("android") && !d.platforms.includes("design")
     );
     const designOnly = taxonomyJson.moreHubDestinations.filter(
-      (d) =>
-        !d.platforms.includes("android") && d.platforms.includes("design")
+      (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
     expect(shared).toHaveLength(16);
     expect(androidOnly).toHaveLength(11);

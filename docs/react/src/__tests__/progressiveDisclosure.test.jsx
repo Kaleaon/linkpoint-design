@@ -44,9 +44,9 @@ describe("Progressive Disclosure & Developer Mode", () => {
     expect(sysToggle).toHaveAttribute("aria-expanded", "false");
 
     for (const toggle of [worldToggle, socialToggle, sysToggle]) {
-      expect(parseInt(toggle.style.minHeight || "0", 10)).toBeGreaterThanOrEqual(
-        48
-      );
+      expect(
+        parseInt(toggle.style.minHeight || "0", 10)
+      ).toBeGreaterThanOrEqual(48);
     }
 
     // Item count badge reflects non-developer count (4: Offline Grid, Login, Settings, Cache)
@@ -60,7 +60,9 @@ describe("Progressive Disclosure & Developer Mode", () => {
     // Expanding System and Account shows user-facing items, still hiding Diagnostics and Grid Console
     fireEvent.click(sysToggle);
     expect(sysToggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Settings" })
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Diagnostics" })
     ).not.toBeInTheDocument();
@@ -113,9 +115,9 @@ describe("Progressive Disclosure & Developer Mode", () => {
       uiToggle,
       devToggle,
     ]) {
-      expect(parseInt(toggle.style.minHeight || "0", 10)).toBeGreaterThanOrEqual(
-        48
-      );
+      expect(
+        parseInt(toggle.style.minHeight || "0", 10)
+      ).toBeGreaterThanOrEqual(48);
     }
 
     // Graphics controls are not mounted until expanded
