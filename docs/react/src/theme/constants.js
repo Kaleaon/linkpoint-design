@@ -295,7 +295,15 @@ export const FMENU = [
 
 export const MORE_HUB_ID = "More";
 
-export const MORE_CATEGORIES = [...NAVIGATION_TAXONOMY.moreCategories];
+export const MORE_CATEGORIES = NAVIGATION_TAXONOMY.moreCategories.map((c) =>
+  typeof c === "string" ? c : c.id
+);
+
+export const MORE_CATEGORY_DEFAULTS = Object.fromEntries(
+  NAVIGATION_TAXONOMY.moreCategories.map((c) =>
+    typeof c === "string" ? [c, true] : [c.id, c.defaultExpanded]
+  )
+);
 
 export const MORE_HUB_ENTRY = {
   id: MORE_HUB_ID,
@@ -383,13 +391,13 @@ export const SCREEN_REGISTRY = [
   {
     id: "Inventory",
     label: "Inventory",
-    navLabel: "INV",
+    navLabel: "INVENTORY",
     tile: "inventory",
     icon: "folder",
     description: "Items, folders, and wearable assets",
     category: "World and Assets",
     inTabs: false,
-    inRail: true,
+    inRail: false,
     inMoreHub: true,
     desktopMode: "floater",
   },
@@ -454,7 +462,7 @@ export const SCREEN_REGISTRY = [
     description: "Saved looks and worn attachments",
     category: "World and Assets",
     inTabs: false,
-    inRail: true,
+    inRail: false,
     inMoreHub: true,
     desktopMode: "floater",
   },
@@ -467,7 +475,7 @@ export const SCREEN_REGISTRY = [
     description: "Nearby prims and object inspector",
     category: "World and Assets",
     inTabs: false,
-    inRail: true,
+    inRail: false,
     inMoreHub: true,
     desktopMode: "floater",
   },
@@ -480,33 +488,33 @@ export const SCREEN_REGISTRY = [
     description: "Land details, media, and access",
     category: "World and Assets",
     inTabs: false,
-    inRail: true,
+    inRail: false,
     inMoreHub: true,
     desktopMode: "floater",
   },
   {
     id: "Transactions",
     label: "Transactions",
-    navLabel: "L$",
+    navLabel: "TRANSACTIONS",
     tile: "money",
     icon: "banknote",
     description: "L$ balance and transfer ledger",
     category: "Social and Grid",
     inTabs: false,
-    inRail: true,
+    inRail: false,
     inMoreHub: true,
     desktopMode: "floater",
   },
   {
     id: "Mute List",
     label: "Mute List",
-    navLabel: "MUTED",
+    navLabel: "MUTE LIST",
     tile: "muted",
     icon: "volume-x",
     description: "Blocked residents and objects",
     category: "Social and Grid",
     inTabs: false,
-    inRail: true,
+    inRail: false,
     inMoreHub: true,
     desktopMode: "floater",
   },

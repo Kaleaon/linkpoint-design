@@ -14,8 +14,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-28T06:18:23Z — upstream read through [`8caaa42`](https://github.com/Kaleaon/react-linkpoint/commit/8caaa4233115b4650e2929f55138a36b2035bae3)
-- **Open:** 598 · **Completed:** 3
+- **Last change:** 2026-12-29T06:27:00Z — upstream read through [`ba1f753`](https://github.com/Kaleaon/react-linkpoint/commit/ba1f75365fd6c35861685331498e09207c0ec366)
+- **Open:** 602 · **Completed:** 3
 
 ## Open
 
@@ -813,6 +813,14 @@ Mirror into: `docs/ROADMAP.md` — decide whether the mockup has to model this s
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/b32ba8d0773becaef61678f41fd2e86ccd6bff8e)
   - 13 files: `core/serializers.cjs`, `core/sl-appearance.cjs`, `core/sl-outfit.cjs`, `core/viewer-session.cjs`, `scripts/patch-metaverse.cjs`, `src/linkpoint/__tests__/appearance-manager.test.ts` _(+7 more)_
   - also touches: Build & platform, Unclassified
+- [ ] **`adee6f7`** Resolve teleport targets and stream simulator teleport packets
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/adee6f7037f7fb77785228b247f54083ed23f5a4)
+  - 14 files: `core/sl-interactions.cjs`, `core/viewer-api.cjs`, `core/viewer-session.cjs`, `src/components/SystemDialog.jsx`, `src/linkpoint/__tests__/grid-directory-search.test.tsx`, `src/linkpoint/__tests__/system-dialog-teleport.test.tsx` _(+8 more)_
+  - also touches: Screens, Components, Unclassified
+- [ ] **`17dfe82`** Enforce RLVa through central SLBridge transport interceptor and reactive UI state
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/17dfe822827f52ece40c68f198ab0fc4f86f13eb)
+  - 25 files: `docs/rlv.md`, `src/components/DesktopChrome.jsx`, `src/components/FloatersDesktop.jsx`, `src/components/LandmarkFloater.jsx`, `src/components/NotecardFloater.jsx`, `src/components/ObjectInspector.tsx` _(+19 more)_
+  - also touches: Screens, Components, State & data, Docs & specs, Unclassified
 - [ ] **`635bb3e`** fix(protocol): align SL login, capabilities, proxy guardrails, and UDP serializers with official specs
   - 2026-12-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/635bb3e34ccd3f8c7206790d040fc2cbe15cc7e6)
   - 35 files: `core/sl-actions.cjs`, `core/sl-interactions.cjs`, `core/viewer-api.cjs`, `core/viewer-session.cjs`, `package.json`, `scripts/patch-metaverse.cjs` _(+29 more)_
@@ -1956,6 +1964,14 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e2c2442193f80565361df552736ddda319a95e3a)
   - 29 files: `android-kotlin/app/src/main/assets/materials/sky.filamat`, `android-kotlin/app/src/main/assets/materials/terrain.filamat`, `android-kotlin/app/src/main/assets/materials/water.filamat`, `android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/ChatScreen.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/model/Models.kt` _(+23 more)_
   - also touches: Screens, Viewer & protocol features, Build & platform, Docs & specs
+- [ ] **`5fa3bb4`** Pin Android Filament 1.53.4 and align WebGL2 shaders & rendering parity
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/5fa3bb433d82837ef0e2308a1fa10ebeb0c059ce)
+  - 50 files: `android-kotlin/app/src/main/assets/materials/flat.filamat`, `android-kotlin/app/src/main/assets/materials/particle.filamat`, `android-kotlin/app/src/main/assets/materials/particle_add.filamat`, `android-kotlin/app/src/main/assets/materials/prim.filamat`, `android-kotlin/app/src/main/assets/materials/prim_blend.filamat`, `android-kotlin/app/src/main/assets/materials/prim_mask.filamat` _(+44 more)_
+  - also touches: Viewer & protocol features, Build & platform
+- [ ] **`43ff261`** Enforce centralized fail-closed permissions and AISv3-first inventory writes
+  - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/43ff2611f7c6f66c82d76f26467297a8536d3b3b)
+  - 36 files: `android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/InventoryRepository.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/UdpInventoryDataSource.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/model/Models.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Messages.kt` _(+30 more)_
+  - also touches: Screens, Components, State & data, Viewer & protocol features
 - [ ] **`0ffd47c`** Fix native Kotlin protocol, inventory transport, LLSD codecs, and fake-data scanner
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/0ffd47cca1d2cd812b2fb53e87a3839572295bcd)
   - 22 files: `android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/InventoryRepository.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/UdpInventoryDataSource.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/llsd/LlsdBinary.kt`, `android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Caps.kt` _(+16 more)_
@@ -2214,7 +2230,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-12-28T06:18:23Z",
+ "generated": "2026-12-29T06:27:00Z",
  "items": [
   {
    "also": [
@@ -15717,9 +15733,204 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
    "short": "eca1baa",
    "subject": "feat(scripting): implement LSL/SLua workbench, runtime permissions, debug console, and control flags",
    "url": "https://github.com/Kaleaon/react-linkpoint/commit/eca1baaee20cc4c3ee0bd581b4e26d716a39087a"
+  },
+  {
+   "also": [
+    "screens",
+    "components",
+    "state",
+    "docs",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "docs/rlv.md",
+    "src/components/DesktopChrome.jsx",
+    "src/components/FloatersDesktop.jsx",
+    "src/components/LandmarkFloater.jsx",
+    "src/components/NotecardFloater.jsx",
+    "src/components/ObjectInspector.tsx",
+    "src/components/TeleportHistoryFloater.jsx",
+    "src/config/featureCapabilities.js",
+    "src/hooks/useRlvState.ts",
+    "src/linkpoint/__tests__/feature-capabilities.test.tsx",
+    "src/linkpoint/__tests__/rlv-enforcement.test.ts",
+    "src/linkpoint/__tests__/rlv-transport-policy.test.ts",
+    "src/linkpoint/__tests__/rlv-ui-enforcement.test.tsx",
+    "src/linkpoint/app.ts",
+    "src/linkpoint/chat.ts",
+    "src/linkpoint/economy-manager.ts",
+    "src/linkpoint/gesture-runtime-engine.ts",
+    "src/linkpoint/rlv-transport-policy.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/world.ts",
+    "src/screens/Inventory.jsx",
+    "src/screens/Map.jsx",
+    "src/screens/OutfitViewer.jsx",
+    "src/screens/Radar.jsx",
+    "src/screens/World3D.jsx"
+   ],
+   "sha": "17dfe822827f52ece40c68f198ab0fc4f86f13eb",
+   "short": "17dfe82",
+   "subject": "Enforce RLVa through central SLBridge transport interceptor and reactive UI state",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/17dfe822827f52ece40c68f198ab0fc4f86f13eb"
+  },
+  {
+   "also": [
+    "screens",
+    "components",
+    "state",
+    "viewer"
+   ],
+   "area": "other",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/ViewerSession.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/AisClient.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/InventoryRepository.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/inventory/UdpInventoryDataSource.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/model/Models.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Messages.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Wire.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/ObjectDecoder.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/Objects.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/SceneStore.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/PermissionsAndHydrationTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/inventory/InventoryRepositoryTest.kt",
+    "core/permissions.cjs",
+    "core/serializers.cjs",
+    "core/viewer-api.cjs",
+    "core/viewer-session.cjs",
+    "src/components/BuildingToolbar.tsx",
+    "src/components/InventoryTree.tsx",
+    "src/components/NotecardFloater.jsx",
+    "src/components/ObjectInspector.tsx",
+    "src/components/__tests__/BuildingToolbar.test.tsx",
+    "src/components/__tests__/NotecardFloater.test.tsx",
+    "src/components/__tests__/ObjectInspector-edit.test.tsx",
+    "src/hooks/useAppState.js",
+    "src/linkpoint/__tests__/centralized-permissions-aisv3.test.ts",
+    "src/linkpoint/__tests__/inventory-soft-delete.test.tsx",
+    "src/linkpoint/__tests__/inventory-tree.test.tsx",
+    "src/linkpoint/__tests__/objects-extended-building.test.ts",
+    "src/linkpoint/__tests__/viewer-session.test.ts",
+    "src/linkpoint/inventory.ts",
+    "src/linkpoint/permissions.ts",
+    "src/linkpoint/phase2/objects-extended.ts",
+    "src/linkpoint/services/inventory-properties-service.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/world.ts",
+    "src/screens/LumiyaTools.jsx"
+   ],
+   "sha": "43ff2611f7c6f66c82d76f26467297a8536d3b3b",
+   "short": "43ff261",
+   "subject": "Enforce centralized fail-closed permissions and AISv3-first inventory writes",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/43ff2611f7c6f66c82d76f26467297a8536d3b3b"
+  },
+  {
+   "also": [
+    "screens",
+    "components",
+    "other"
+   ],
+   "area": "viewer",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "core/sl-interactions.cjs",
+    "core/viewer-api.cjs",
+    "core/viewer-session.cjs",
+    "src/components/SystemDialog.jsx",
+    "src/linkpoint/__tests__/grid-directory-search.test.tsx",
+    "src/linkpoint/__tests__/system-dialog-teleport.test.tsx",
+    "src/linkpoint/__tests__/viewer-session-landmark.test.ts",
+    "src/linkpoint/interactions.ts",
+    "src/linkpoint/sl-bridge.ts",
+    "src/linkpoint/sl-connection-full.ts",
+    "src/screens/Inventory.jsx",
+    "src/screens/LiveScreens.jsx",
+    "src/screens/Search.jsx",
+    "src/screens/__tests__/NoticeAttachmentBanner.test.tsx"
+   ],
+   "sha": "adee6f7037f7fb77785228b247f54083ed23f5a4",
+   "short": "adee6f7",
+   "subject": "Resolve teleport targets and stream simulator teleport packets",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/adee6f7037f7fb77785228b247f54083ed23f5a4"
+  },
+  {
+   "also": [
+    "viewer",
+    "platform"
+   ],
+   "area": "other",
+   "author": "google-labs-stitch[bot]",
+   "date": "2026-12-26",
+   "done": false,
+   "files": [
+    "android-kotlin/app/src/main/assets/materials/flat.filamat",
+    "android-kotlin/app/src/main/assets/materials/particle.filamat",
+    "android-kotlin/app/src/main/assets/materials/particle_add.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim_blend.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim_mask.filamat",
+    "android-kotlin/app/src/main/assets/materials/prim_pbr.filamat",
+    "android-kotlin/app/src/main/assets/materials/sky.filamat",
+    "android-kotlin/app/src/main/assets/materials/terrain.filamat",
+    "android-kotlin/app/src/main/assets/materials/water.filamat",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ViewerHost.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/ui/WorldScreen.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/EnvironmentRenderer.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Geometry.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Materials.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Particles.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/Terrain.kt",
+    "android-kotlin/app/src/main/kotlin/app/linkpoint/viewer/world/WorldRenderer.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/net/Messages.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/AvatarSkeleton.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/LlMesh.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/ObjectDecoder.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/Objects.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/PrimVolume.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/RenderMaterial.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/scene/TextureEntry.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/terrain/TerrainComposition.kt",
+    "android-kotlin/core/src/main/kotlin/app/linkpoint/core/terrain/TerrainDecoder.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/MeshAndSceneTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/PrimVolumeTest.kt",
+    "android-kotlin/core/src/test/kotlin/app/linkpoint/core/TerrainTest.kt",
+    "android-kotlin/gradle/libs.versions.toml",
+    "android-kotlin/materials/prim.mat",
+    "android-kotlin/materials/prim_blend.mat",
+    "android-kotlin/materials/prim_mask.mat",
+    "android-kotlin/materials/prim_pbr.mat",
+    "core/serializers.cjs",
+    "core/sl-terrain.cjs",
+    "core/viewer-session.cjs",
+    "scripts/build-materials.mjs",
+    "src/linkpoint/__tests__/renderer-materials.test.ts",
+    "src/linkpoint/__tests__/rendering-parity.test.ts",
+    "src/linkpoint/__tests__/viewer-session.test.ts",
+    "src/linkpoint/graphics-3d.ts",
+    "src/linkpoint/renderer/materials.ts",
+    "src/linkpoint/renderer/materials/sky.filamat",
+    "src/linkpoint/renderer/materials/terrain.filamat",
+    "src/linkpoint/renderer/materials/water.filamat",
+    "src/linkpoint/scene-3d.ts",
+    "src/linkpoint/world.ts"
+   ],
+   "sha": "5fa3bb433d82837ef0e2308a1fa10ebeb0c059ce",
+   "short": "5fa3bb4",
+   "subject": "Pin Android Filament 1.53.4 and align WebGL2 shaders & rendering parity",
+   "url": "https://github.com/Kaleaon/react-linkpoint/commit/5fa3bb433d82837ef0e2308a1fa10ebeb0c059ce"
   }
  ],
- "last_sha": "8caaa4233115b4650e2929f55138a36b2035bae3",
+ "last_sha": "ba1f75365fd6c35861685331498e09207c0ec366",
  "upstream": {
   "branch": "main",
   "url": "https://github.com/Kaleaon/react-linkpoint"
