@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import StateBlock from "../components/StateBlock.jsx";
 import FloatersDesktop from "../components/FloatersDesktop.jsx";
@@ -276,8 +276,8 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
   });
 
   it("does not apply inline outline: none on Settings Draw Distance select", () => {
-    // GRAPHICS is the default category, so its four selects render with no
-    // interaction; Draw Distance stands in for the shared selectStyle.
+    // Graphics panel starts collapsed by default; expand it to inspect the
+    // Draw Distance select which stands in for the shared selectStyle.
     render(
       <AppProvider>
         <ThemeProvider>
@@ -286,6 +286,7 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
       </AppProvider>
     );
 
+    fireEvent.click(screen.getByTestId("settings-panel-toggle-graphics"));
     const select = screen.getByLabelText("Draw Distance");
     expect(select).toBeDefined();
     expect(select.style.outline).not.toBe("none");

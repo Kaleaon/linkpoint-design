@@ -53,13 +53,25 @@ describe("WorldToolsMenu", () => {
 
     const onSelectTool = vi.fn();
     const onTeleport = vi.fn();
-    renderWithTheme(
+    const { rerender } = renderWithTheme(
       <WorldToolsMenu onSelectTool={onSelectTool} onTeleport={onTeleport} />
     );
 
     expect(screen.getByTestId("tools-category-camera_photo")).toBeTruthy();
     expect(screen.getByTestId("tools-category-avatar_appearance")).toBeTruthy();
     expect(screen.getByTestId("tools-category-navigation_world")).toBeTruthy();
+    expect(screen.queryByTestId("tools-category-diagnostics")).toBeNull();
+
+    // Enabling Developer Mode reveals the Diagnostics category
+    rerender(
+      <ThemeContext.Provider value={mockTheme}>
+        <WorldToolsMenu
+          onSelectTool={onSelectTool}
+          onTeleport={onTeleport}
+          developerMode={true}
+        />
+      </ThemeContext.Provider>
+    );
     expect(screen.getByTestId("tools-category-diagnostics")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("tool-phototools"));
