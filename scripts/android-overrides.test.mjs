@@ -44,7 +44,7 @@ describe("Android design token overrides", () => {
     );
     const merged = overlay({ safe: 1 }, malicious);
     assert.equal(merged.safe, 42);
-    assert.equal(({}).polluted, undefined);
+    assert.equal({}.polluted, undefined);
     assert.equal(merged.polluted, undefined);
     assert.equal(
       Object.prototype.hasOwnProperty.call(merged, "__proto__"),

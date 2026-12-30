@@ -133,7 +133,9 @@ export function validateWithSchema(data, schemaPath, label) {
   const jsErrors = validateJsonAgainstSchema(data, schema);
   if (jsErrors.length > 0) {
     throw new Error(
-      `Schema validation failed for ${label} (${jsErrors.length} error(s)):\n  - ${jsErrors.join("\n  - ")}`
+      `Schema validation failed for ${label} (${
+        jsErrors.length
+      } error(s)):\n  - ${jsErrors.join("\n  - ")}`
     );
   }
 
@@ -187,7 +189,11 @@ export function computeOverridesFromBundles(baseBundle, androidBundle) {
       "Reviewed Android-side design token overrides layered on top of canonical Linkpoint Design exports.",
   };
 
-  for (const topKey of ["desktopAdaptation", "layoutAliases", "paletteAliases"]) {
+  for (const topKey of [
+    "desktopAdaptation",
+    "layoutAliases",
+    "paletteAliases",
+  ]) {
     const diff = difference(baseBundle[topKey], androidBundle[topKey]);
     if (diff !== undefined) {
       overrides[topKey] = diff;
@@ -314,7 +320,9 @@ export async function promoteFromAndroid(
   );
   if (!androidBundleValidation.valid) {
     throw new Error(
-      `Android canonical-tokens.json failed schema v6 validation:\n  - ${androidBundleValidation.errors.join("\n  - ")}`
+      `Android canonical-tokens.json failed schema v6 validation:\n  - ${androidBundleValidation.errors.join(
+        "\n  - "
+      )}`
     );
   }
   validateWithSchema(
@@ -336,7 +344,9 @@ export async function promoteFromAndroid(
   );
   if (!roundTripValidation.valid) {
     throw new Error(
-      `Exported bundle with promoted overrides failed schema v6 validation:\n  - ${roundTripValidation.errors.join("\n  - ")}`
+      `Exported bundle with promoted overrides failed schema v6 validation:\n  - ${roundTripValidation.errors.join(
+        "\n  - "
+      )}`
     );
   }
   validateWithSchema(
@@ -410,7 +420,9 @@ export async function pullToAndroid(
   );
   if (!tokenValidation.valid) {
     throw new Error(
-      `Exported canonical-tokens.json failed schema v6 validation:\n  - ${tokenValidation.errors.join("\n  - ")}`
+      `Exported canonical-tokens.json failed schema v6 validation:\n  - ${tokenValidation.errors.join(
+        "\n  - "
+      )}`
     );
   }
   validateWithSchema(
@@ -501,7 +513,9 @@ export async function checkAgainstAndroid(
   );
   if (!expectedTokenValidation.valid) {
     throw new Error(
-      `Design exported canonical-tokens.json failed schema v6 validation:\n  - ${expectedTokenValidation.errors.join("\n  - ")}`
+      `Design exported canonical-tokens.json failed schema v6 validation:\n  - ${expectedTokenValidation.errors.join(
+        "\n  - "
+      )}`
     );
   }
   const androidTokenValidation = validateAndroidTokenBundle(
@@ -510,7 +524,9 @@ export async function checkAgainstAndroid(
   );
   if (!androidTokenValidation.valid) {
     throw new Error(
-      `Android canonical-tokens.json failed schema v6 validation:\n  - ${androidTokenValidation.errors.join("\n  - ")}`
+      `Android canonical-tokens.json failed schema v6 validation:\n  - ${androidTokenValidation.errors.join(
+        "\n  - "
+      )}`
     );
   }
   validateWithSchema(
@@ -586,7 +602,10 @@ export async function checkAgainstAndroid(
     inSync: diffs.length === 0,
     diffs,
     hashes: {
-      canonicalTokens: { design: expectedTokensHash, android: androidTokensHash },
+      canonicalTokens: {
+        design: expectedTokensHash,
+        android: androidTokensHash,
+      },
       skinContracts: { design: designSkinsHash, android: androidSkinsHash },
       iconRegistry: { design: designIconsHash, android: androidIconsHash },
     },

@@ -108,7 +108,11 @@ export function applyOverrides(payload, overrides) {
 
   const result = structuredClone(payload);
 
-  for (const topKey of ["desktopAdaptation", "layoutAliases", "paletteAliases"]) {
+  for (const topKey of [
+    "desktopAdaptation",
+    "layoutAliases",
+    "paletteAliases",
+  ]) {
     if (
       Object.prototype.hasOwnProperty.call(overrides, topKey) &&
       overrides[topKey] !== undefined
