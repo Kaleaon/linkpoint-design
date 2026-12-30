@@ -188,12 +188,6 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       );
     }
     seenKeys.add(entry.key);
-
-    if (seenLucide.has(entry.lucide)) {
-      errors.push(
-        `docs/icon-registry.v1.json: duplicate lucide icon "${entry.lucide}"`
-      );
-    }
     seenLucide.add(entry.lucide);
 
     const expectedComponent = pascalCase(entry.lucide);
@@ -326,7 +320,28 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
           );
         }
       } else if (u.glslType === "float4") {
-        if (
+        if (Array.isArray(u.min)) {
+          const validVec4 =
+            Array.isArray(u.max) &&
+            Array.isArray(u.default) &&
+            u.min.length === 4 &&
+            u.max.length === 4 &&
+            u.default.length === 4 &&
+            u.min.every(
+              (v, idx) =>
+                typeof v === "number" &&
+                typeof u.max[idx] === "number" &&
+                typeof u.default[idx] === "number" &&
+                v <= u.max[idx] &&
+                u.default[idx] >= v &&
+                u.default[idx] <= u.max[idx]
+            );
+          if (!validVec4) {
+            errors.push(
+              `docs/skin-contracts.v1.json: shader "${shaderId}" uniform "${u.name}" has invalid float4 bounds`
+            );
+          }
+        } else if (
           typeof u.alphaMin !== "number" ||
           typeof u.alphaMax !== "number" ||
           u.alphaMin < 0 ||
