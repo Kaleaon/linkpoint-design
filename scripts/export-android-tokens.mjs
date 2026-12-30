@@ -32,6 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { applyOverrides } from "./android-overrides.mjs";
 import { formatJsonDeterministic } from "./sync-community-themes.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
 
@@ -926,6 +927,7 @@ function buildPaletteAliases(registryPaletteAliases) {
 export async function exportAndroidTokens({
   repoRoot = DEFAULT_REPO_ROOT,
   sourceCommit,
+  includeAndroidOverrides = true,
 } = {}) {
   const docsDir = path.join(repoRoot, "docs");
   const palettesUrl = pathToFileURL(
@@ -1112,7 +1114,7 @@ export async function exportAndroidTokens({
     "desktopAdaptation"
   );
 
-  const payloadCore = {
+  let payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
@@ -1122,19 +1124,32 @@ export async function exportAndroidTokens({
     layouts,
     palettes,
   };
+
+  if (includeAndroidOverrides) {
+    const overridesPath = path.join(
+      docsDir,
+      "shared",
+      "android-overrides.json"
+    );
+    if (fs.existsSync(overridesPath)) {
+      const overrides = JSON.parse(fs.readFileSync(overridesPath, "utf8"));
+      payloadCore = applyOverrides(payloadCore, overrides);
+    }
+  }
+
   const contentHash = computeContentHash(payloadCore);
 
   return {
-    $schema: SCHEMA_ID,
-    source: SOURCE_URL,
-    schemaVersion: SCHEMA_VERSION,
+    $schema: payloadCore.$schema,
+    source: payloadCore.source,
+    schemaVersion: payloadCore.schemaVersion,
     sourceCommit: resolvedCommit,
     contentHash,
-    desktopAdaptation,
-    layoutAliases,
-    paletteAliases,
-    layouts,
-    palettes,
+    desktopAdaptation: payloadCore.desktopAdaptation,
+    layoutAliases: payloadCore.layoutAliases,
+    paletteAliases: payloadCore.paletteAliases,
+    layouts: payloadCore.layouts,
+    palettes: payloadCore.palettes,
   };
 }
 
