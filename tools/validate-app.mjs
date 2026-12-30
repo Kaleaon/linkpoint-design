@@ -972,7 +972,9 @@ async function runTestSuite() {
       const cleaned = stripTokenFallbacks(lines[i]);
       const nextCleaned = stripTokenFallbacks(lines[i + 1] || "");
 
-      const fsMatch = cleaned.match(/(?:font-size|fontSize)\s*:\s*([^;},\n]+)/i);
+      const fsMatch = cleaned.match(
+        /(?:font-size|fontSize)\s*:\s*([^;},\n]+)/i
+      );
       if (
         fsMatch &&
         (/\d+(?:\.\d+)?px/.test(fsMatch[1]) || /\+\s*["']px/.test(fsMatch[1]))
@@ -1005,9 +1007,9 @@ async function runTestSuite() {
     assert.strictEqual(
       fontViolations.length,
       0,
-      `Hardcoded pixel font declarations found in docs/index.html (${fontViolations.length}): ${fontViolations
-        .slice(0, 10)
-        .join("; ")}`
+      `Hardcoded pixel font declarations found in docs/index.html (${
+        fontViolations.length
+      }): ${fontViolations.slice(0, 10).join("; ")}`
     );
 
     pass(
