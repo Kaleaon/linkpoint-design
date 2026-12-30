@@ -775,7 +775,7 @@
           "controlRadiusDp": 0,
           "borderWidthDp": 2,
           "shadow": {
-            "offsetXDp": 1,
+            "offsetXDp": 2,
             "offsetYDp": 2,
             "blurRadiusDp": 0,
             "color": "#00000073"

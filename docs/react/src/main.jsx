@@ -14,5 +14,7 @@ const usePreviewHost =
   (rootEl?.dataset?.previewHost === "true" || params.get("preview") === "1");
 
 ReactDOM.createRoot(rootEl).render(
-  <React.StrictMode>{usePreviewHost ? <PreviewHost /> : <App />}</React.StrictMode>
+  <React.StrictMode>
+    {usePreviewHost ? <PreviewHost /> : <App />}
+  </React.StrictMode>
 );
