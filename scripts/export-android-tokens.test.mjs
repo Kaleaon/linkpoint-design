@@ -19,11 +19,14 @@ import {
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
   computeContentHash,
+  computeSkinContractsHash,
+  exportAndroidSkinContracts,
   exportAndroidTokens,
   parseCornerRadiiDp,
   parseMeasureToDp,
   parsePxToDp,
   serializeAndroidTokenBundle,
+  serializeSkinContracts,
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 
@@ -359,5 +362,45 @@ describe("Android schema v6 token exporter", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("keeps win95_classic adaptation and exported desktopAdaptation aligned with retro_os", async () => {
+    const win95Doc = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs", "win95-classic.json"),
+        "utf8"
+      )
+    );
+    const retroOsDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs", "retro-os.json"), "utf8")
+    );
+    assert.deepEqual(win95Doc.adaptation, retroOsDoc.adaptation);
+
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const win95 = bundle.palettes.find((p) => p.androidKey === "win95_classic");
+    const retroOs = bundle.palettes.find((p) => p.androidKey === "retro_os");
+    assert.ok(win95, "Missing win95_classic palette");
+    assert.ok(retroOs, "Missing retro_os palette");
+    assert.deepEqual(win95.desktopAdaptation, retroOs.desktopAdaptation);
+    assert.equal(win95.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(win95.desktopAdaptation.windowChrome.titleBarHeightDp, 32);
+    assert.equal(win95.desktopAdaptation.windowChrome.panelRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.windowChrome.controlRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.windowChrome.borderWidthDp, 2);
+    assert.equal(win95.desktopAdaptation.windowChrome.shadow.blurRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.menuBar.textTransform, "NONE");
+    assert.equal(win95.desktopAdaptation.menuBar.letterSpacingEm, 0.02);
+    assert.equal(win95.desktopAdaptation.menuBar.dropdownRadiusDp, 0);
+    assert.equal(
+      win95.desktopAdaptation.menuBar.dropdownShadow.blurRadiusDp,
+      0
+    );
+    assert.equal(win95.desktopAdaptation.taskbar.buttonRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.taskbar.quickChatBorderRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.panelRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.buttonRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.cameraHud.shadow.blurRadiusDp, 0);
+    assert.equal(win95.desktopAdaptation.sweep.elbowWidthDp, 28);
+    assert.equal(win95.desktopAdaptation.sweep.titleCapRadiusDp, 0);
   });
 });

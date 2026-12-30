@@ -215,8 +215,8 @@ export function discoverCatalogThemes(
         (Object.prototype.hasOwnProperty.call(palettes, slug)
           ? slug
           : Object.prototype.hasOwnProperty.call(palettes, snakeSlug)
-          ? snakeSlug
-          : null);
+            ? snakeSlug
+            : null);
       const paletteJsEntry = paletteKey ? palettes[paletteKey] || null : null;
       if (paletteKey) matchedPaletteKeys.add(paletteKey);
 

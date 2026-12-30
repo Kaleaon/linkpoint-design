@@ -23,7 +23,9 @@ describe("validate-screen-catalog parity validator", () => {
     assert.equal(
       result.ok,
       true,
-      `Expected live repo to pass parity validation, got:\n${result.errors.join("\n")}`
+      `Expected live repo to pass parity validation, got:\n${result.errors.join(
+        "\n"
+      )}`
     );
   });
 

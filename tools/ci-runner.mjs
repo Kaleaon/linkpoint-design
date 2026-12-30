@@ -254,12 +254,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -1342,9 +1339,9 @@ async function taskPaletteCheck() {
           if (r !== null && r < 4.5) {
             totalErrors++;
             log(
-              `Palette "${key}" (${
-                p.name
-              }): secondary fill text "onsec" (${c.onsec}) vs "sec" (${c.sec}) contrast is ${r.toFixed(
+              `Palette "${key}" (${p.name}): secondary fill text "onsec" (${
+                c.onsec
+              }) vs "sec" (${c.sec}) contrast is ${r.toFixed(
                 2
               )}:1 (required >= 4.5:1)`,
               "error"
