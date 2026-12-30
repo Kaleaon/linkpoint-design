@@ -176,6 +176,26 @@ export function validateJsonAgainstSchema(
     );
   }
 
+  if (Array.isArray(activeSchema.oneOf)) {
+    let matchCount = 0;
+    for (const subSchema of activeSchema.oneOf) {
+      const subErrors = validateJsonAgainstSchema(
+        data,
+        subSchema,
+        rootSchema,
+        instancePath
+      );
+      if (subErrors.length === 0) {
+        matchCount += 1;
+      }
+    }
+    if (matchCount !== 1) {
+      errors.push(
+        `${instancePath}: expected to match exactly 1 schema in oneOf, matched ${matchCount}`
+      );
+    }
+  }
+
   if (typeof data === "string") {
     if (
       typeof activeSchema.minLength === "number" &&

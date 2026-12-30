@@ -43,3 +43,20 @@ Run the React production bundle build and dialog keyboard accessibility checks l
 npm run build
 npm run test:dialog
 ```
+
+## Two-Way Android Design Token Sync
+
+Canonical Android design artifacts (`canonical-tokens.json`, `skin-contracts.v1.json`, and `icon-registry.v1.json`) are synchronized with [`Kaleaon/Linkpoint-Android`](https://github.com/Kaleaon/Linkpoint-Android) via `scripts/sync-android.mjs` and `docs/shared/android-overrides.json`:
+
+- **Promote** reviewed Android changes back into `linkpoint-design` (captures minimal diffs into `docs/shared/android-overrides.json`, updates `docs/skin-contracts.v1.json`, and merges `docs/icon-registry.v1.json` while retaining Design-only icons):
+  ```bash
+  node scripts/sync-android.mjs promote /path/to/Linkpoint-Android
+  ```
+- **Pull** fresh canonical exports (with `docs/shared/android-overrides.json` layered on top) plus updated contracts and icons into `Linkpoint-Android`:
+  ```bash
+  node scripts/sync-android.mjs pull /path/to/Linkpoint-Android
+  ```
+- **Check** schema validity and deterministic `sha256:` content-hash parity between both repositories without modifying files:
+  ```bash
+  node scripts/sync-android.mjs check /path/to/Linkpoint-Android
+  ```

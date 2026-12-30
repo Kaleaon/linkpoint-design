@@ -38,6 +38,8 @@ const NON_PALETTE_JSONS = new Set([
   "screen-catalog.json",
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
+  "declutter-contracts.v1.json",
+  "declutter-contracts-schema.v1.json",
 ]);
 
 const REQUIRED_COLOR_ROLES = [
