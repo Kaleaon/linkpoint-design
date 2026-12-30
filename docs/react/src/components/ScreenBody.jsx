@@ -9,6 +9,7 @@ import {
 import Header from "./Header.jsx";
 import ParcelAudioBar, { shouldShowParcelAudioBar } from "./ParcelAudioBar.jsx";
 import SegmentedTabs from "./SegmentedTabs.jsx";
+import ChatTabUtilityActions from "./ChatTabUtilityActions.jsx";
 import ChipRow from "./ChipRow.jsx";
 import StateBlock, { GlobalErrorBoundary } from "./StateBlock.jsx";
 import SplitDetail from "./SplitDetail.jsx";
@@ -108,7 +109,13 @@ export default function ScreenBody() {
           }}
         >
           <Header subScreenBack={subScreenBack} />
-          <SegmentedTabs />
+          <SegmentedTabs
+            trailingSlot={
+              norm && scr === "Chat" ? (
+                <ChatTabUtilityActions curSub={curSub} />
+              ) : null
+            }
+          />
           <ChipRow />
           {norm &&
             scr !== "Login" &&

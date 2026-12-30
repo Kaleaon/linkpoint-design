@@ -8,7 +8,11 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // Ported from `segTabs`/`segWrap`/`hasSeg`. The labels come from CSUB — the one
 // sub-view table the LCARS rail also renders — so a screen gains a tab strip by
 // appearing there, not by being named here.
-export default function SegmentedTabs({ children, style: containerStyle }) {
+export default function SegmentedTabs({
+  children,
+  style: containerStyle,
+  trailingSlot = null,
+}) {
   const { state, actions } = useApp();
   const { V, t, LK, nav, isFloat, norm, scr } = useTheme();
   const parentTabContext = useTabContext();
@@ -103,13 +107,56 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
           ...containerStyle,
         };
 
-  const tabListContent = (
-    <TabList aria-label="View Filters" style={wrap}>
+  const hasTrailing = Boolean(trailingSlot);
+  const tabListStyle = hasTrailing
+    ? {
+        ...wrap,
+        flex: 1,
+        minWidth: 0,
+        margin: 0,
+        ...(segLook === "text" || isFloat ? { borderBottom: "none" } : null),
+      }
+    : wrap;
+
+  const rowContainerStyle = isFloat
+    ? {
+        flex: "none",
+        display: "flex",
+        alignItems: "center",
+        gap: "4px",
+        margin: 0,
+        paddingRight: "8px",
+        borderBottom: "1px solid " + V.outv,
+        background: V.surf,
+        ...containerStyle,
+      }
+    : segLook === "fill"
+      ? {
+          flex: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          margin: nav === "sweep" ? "12px 12px 10px 16px" : "2px 16px 10px",
+          ...containerStyle,
+        }
+      : {
+          flex: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          margin: "0 16px 8px",
+          borderBottom: segLook === "text" ? "1px solid " + V.outv : "none",
+          ...containerStyle,
+        };
+
+  const tabListElement = (
+    <TabList aria-label="View Filters" style={tabListStyle}>
       {tabs.map((x, index) => {
         const active = x.label === curSub;
         const style = {
           ...base,
           ...(active ? onLook : null),
+          whiteSpace: "nowrap",
           ...(isFloat
             ? {
                 minHeight: "28px",
@@ -129,7 +176,13 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
         };
         return (
           <Tab key={x.label} index={index} style={style}>
-            <span style={{ font: "inherit", letterSpacing: "inherit" }}>
+            <span
+              style={{
+                font: "inherit",
+                letterSpacing: "inherit",
+                whiteSpace: "nowrap",
+              }}
+            >
               {x.label}
             </span>
             {x.badge ? (
@@ -159,6 +212,25 @@ export default function SegmentedTabs({ children, style: containerStyle }) {
         );
       })}
     </TabList>
+  );
+
+  const tabListContent = hasTrailing ? (
+    <div data-testid="segmented-tabs-row" style={rowContainerStyle}>
+      {tabListElement}
+      <div
+        data-testid="segmented-tabs-trailing-slot"
+        style={{
+          flex: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "4px",
+        }}
+      >
+        {trailingSlot}
+      </div>
+    </div>
+  ) : (
+    tabListElement
   );
 
   if (parentTabContext) {
