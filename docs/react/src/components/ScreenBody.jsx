@@ -7,7 +7,7 @@ import {
   setSub,
 } from "../theme/constants.js";
 import Header from "./Header.jsx";
-import ParcelAudioBar from "./ParcelAudioBar.jsx";
+import ParcelAudioBar, { shouldShowParcelAudioBar } from "./ParcelAudioBar.jsx";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChatTabUtilityActions from "./ChatTabUtilityActions.jsx";
 import ChipRow from "./ChipRow.jsx";
@@ -117,16 +117,18 @@ export default function ScreenBody() {
             }
           />
           <ChipRow />
-          {norm && scr !== "Login" && (
-            <div
-              style={{
-                flex: "none",
-                padding: "4px 12px 4px",
-              }}
-            >
-              <ParcelAudioBar compact={state?.device === "flip"} />
-            </div>
-          )}
+          {norm &&
+            scr !== "Login" &&
+            shouldShowParcelAudioBar(state?.parcelAudio) && (
+              <div
+                style={{
+                  flex: "none",
+                  padding: "4px 12px 4px",
+                }}
+              >
+                <ParcelAudioBar compact={state?.device === "flip"} />
+              </div>
+            )}
           <TabPanel
             index={activeSubIndex >= 0 ? activeSubIndex : 0}
             style={{

@@ -51,19 +51,13 @@
         "App.tsx",
         "src/App.tsx"
       ],
-      "targets": [
-        "`docs/index.html` — screen templates + `SCREENS`/`CSUB`",
-        "`docs/react/src/screens/`"
-      ]
+      "targets": ["`docs/react/src/screens/`", "`docs/screen-catalog.json`"]
     },
     {
       "id": "components",
       "title": "Components",
       "match": ["src/components/**", "src/ui/**"],
-      "targets": [
-        "`docs/index.html` — shared renderers (cards, header, tabs)",
-        "`docs/react/src/components/`"
-      ]
+      "targets": ["`docs/react/src/components/`"]
     },
     {
       "id": "theme",
@@ -75,8 +69,8 @@
         "public/manifest.webmanifest"
       ],
       "targets": [
-        "`docs/index.html` — `PALETTES` / `LAYOUTS`",
         "`docs/react/src/theme/`",
+        "`docs/shared/`",
         "the `docs/*.json` colour packs"
       ]
     },
@@ -89,10 +83,7 @@
         "src/data/**",
         "src/store/**"
       ],
-      "targets": [
-        "`docs/index.html` — the `render()` view-model",
-        "`docs/react/src/{context,hooks,data}/`"
-      ]
+      "targets": ["`docs/react/src/{context,hooks,data}/`"]
     },
     {
       "id": "viewer",
@@ -120,7 +111,7 @@
         "vitest.setup.ts"
       ],
       "targets": [
-        "the headless verification pass over `docs/index.html` + `docs/react/` (see `docs/ROADMAP.md`)"
+        "the headless verification pass over `docs/react/` and the hosted `docs/index.html` build (see `docs/ROADMAP.md`)"
       ]
     },
     {
