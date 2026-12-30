@@ -26,12 +26,7 @@
     "cornerRadiiDp": {
       "type": "object",
       "description": "Explicit four-corner radius specification in dp preserving asymmetric corner radii.",
-      "required": [
-        "topStart",
-        "topEnd",
-        "bottomEnd",
-        "bottomStart"
-      ],
+      "required": ["topStart", "topEnd", "bottomEnd", "bottomStart"],
       "additionalProperties": false,
       "properties": {
         "topStart": {
@@ -86,13 +81,7 @@
     "desktopAdaptation": {
       "type": "object",
       "description": "Desktop window/menu/taskbar/camera-HUD/sweep adaptation tokens (dp/sp numbers, enum tokens, RGBA shadow colors).",
-      "required": [
-        "windowChrome",
-        "menuBar",
-        "taskbar",
-        "cameraHud",
-        "sweep"
-      ],
+      "required": ["windowChrome", "menuBar", "taskbar", "cameraHud", "sweep"],
       "additionalProperties": false,
       "properties": {
         "windowChrome": {
@@ -127,12 +116,7 @@
             },
             "cornerStyle": {
               "type": "string",
-              "enum": [
-                "PILL",
-                "QUIET",
-                "ROUNDED",
-                "SHARP"
-              ]
+              "enum": ["PILL", "QUIET", "ROUNDED", "SHARP"]
             },
             "panelRadiusDp": {
               "type": "number",
@@ -176,11 +160,7 @@
             },
             "textTransform": {
               "type": "string",
-              "enum": [
-                "LOWERCASE",
-                "NONE",
-                "UPPERCASE"
-              ]
+              "enum": ["LOWERCASE", "NONE", "UPPERCASE"]
             },
             "dropdownRadiusDp": {
               "type": "number",
@@ -211,9 +191,7 @@
             },
             "dockAlignment": {
               "type": "string",
-              "enum": [
-                "LEFT"
-              ]
+              "enum": ["LEFT"]
             },
             "quickChatBorderRadiusDp": {
               "type": "number",
@@ -223,11 +201,7 @@
         },
         "cameraHud": {
           "type": "object",
-          "required": [
-            "panelRadiusDp",
-            "buttonRadiusDp",
-            "shadow"
-          ],
+          "required": ["panelRadiusDp", "buttonRadiusDp", "shadow"],
           "additionalProperties": false,
           "properties": {
             "panelRadiusDp": {
@@ -263,10 +237,7 @@
             },
             "accentBand": {
               "type": "string",
-              "enum": [
-                "PRIMARY",
-                "SECONDARY"
-              ]
+              "enum": ["PRIMARY", "SECONDARY"]
             },
             "showElbowBar": {
               "type": "boolean"
@@ -277,25 +248,12 @@
     },
     "layoutLook": {
       "type": "object",
-      "required": [
-        "head",
-        "card",
-        "seg",
-        "chips",
-        "gapDp"
-      ],
+      "required": ["head", "card", "seg", "chips", "gapDp"],
       "additionalProperties": false,
       "properties": {
         "head": {
           "type": "string",
-          "enum": [
-            "STACK",
-            "SWEEP",
-            "PIVOT",
-            "RULE",
-            "EDITORIAL",
-            "TITLEBAR"
-          ]
+          "enum": ["STACK", "SWEEP", "PIVOT", "RULE", "EDITORIAL", "TITLEBAR"]
         },
         "card": {
           "type": "string",
@@ -316,11 +274,7 @@
         },
         "seg": {
           "type": "string",
-          "enum": [
-            "FILL",
-            "TEXT",
-            "PIVOT"
-          ]
+          "enum": ["FILL", "TEXT", "PIVOT"]
         },
         "chips": {
           "type": "boolean"
@@ -421,19 +375,11 @@
         },
         "displayFontFamily": {
           "type": "string",
-          "enum": [
-            "Monospace",
-            "SansSerif",
-            "Serif"
-          ]
+          "enum": ["Monospace", "SansSerif", "Serif"]
         },
         "bodyFontFamily": {
           "type": "string",
-          "enum": [
-            "Monospace",
-            "SansSerif",
-            "Serif"
-          ]
+          "enum": ["Monospace", "SansSerif", "Serif"]
         },
         "displayFontToken": {
           "type": "string",
@@ -479,35 +425,19 @@
         },
         "cornerProfile": {
           "type": "string",
-          "enum": [
-            "SHARP",
-            "ROUNDED",
-            "PILLED"
-          ]
+          "enum": ["SHARP", "ROUNDED", "PILLED"]
         },
         "densityProfile": {
           "type": "string",
-          "enum": [
-            "COMPACT",
-            "STANDARD",
-            "COMFORTABLE"
-          ]
+          "enum": ["COMPACT", "STANDARD", "COMFORTABLE"]
         },
         "motionProfile": {
           "type": "string",
-          "enum": [
-            "REDUCED",
-            "STANDARD",
-            "EXPRESSIVE"
-          ]
+          "enum": ["REDUCED", "STANDARD", "EXPRESSIVE"]
         },
         "shadowPolicy": {
           "type": "string",
-          "enum": [
-            "BEVEL",
-            "ELEVATED",
-            "NONE"
-          ]
+          "enum": ["BEVEL", "ELEVATED", "NONE"]
         }
       }
     },
@@ -667,7 +597,7 @@
     },
     "paletteColorScheme": {
       "type": "object",
-      "description": "Optional canonical Material 3 colorScheme role overrides sourced from docs/*.json.",
+      "description": "Optional canonical Material 3 colorScheme container, surfaceVariant, and outline role overrides.",
       "additionalProperties": false,
       "properties": {
         "secondaryContainer": {
@@ -733,12 +663,7 @@
         },
         "family": {
           "type": "string",
-          "enum": [
-            "TERMINAL_NEON",
-            "CONSOLE_AMBER",
-            "METAL_JEWEL",
-            "DAYLIGHT"
-          ]
+          "enum": ["TERMINAL_NEON", "CONSOLE_AMBER", "METAL_JEWEL", "DAYLIGHT"]
         },
         "colors": {
           "$ref": "#/$defs/paletteColors"
