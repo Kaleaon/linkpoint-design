@@ -86,6 +86,17 @@ export const SURFACE_TOKEN_KEYS = [
   "surfaceBright",
 ];
 
+export const COLOR_SCHEME_OVERRIDE_KEYS = [
+  "secondaryContainer",
+  "onSecondaryContainer",
+  "tertiaryContainer",
+  "onTertiaryContainer",
+  "errorContainer",
+  "onErrorContainer",
+  "surfaceVariant",
+  "outline",
+];
+
 export const VALID_FONT_TOKENS = Object.freeze([
   "ANTONIO",
   "INTER",

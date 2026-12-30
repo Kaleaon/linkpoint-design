@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import WorldToolsMenu, { TOOLS_MENU_CATEGORIES } from "./WorldToolsMenu.jsx";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import WorldToolsMenu, {
+  MAX_PRIMARY_ACTIONS,
+  TOOLS_MENU_CATEGORIES,
+} from "./WorldToolsMenu.jsx";
 import WornHudPanel from "./WornHudPanel.jsx";
 import {
   WORLD_HUD_DRAWER_CONTRACT,
@@ -37,7 +40,7 @@ function renderWithTheme(ui) {
 }
 
 describe("WorldToolsMenu", () => {
-  it("groups all 12 tools into 4 workflow categories and opens dedicated Teleport History sub-panel", () => {
+  it("caps Quick Tools at 6 actions, collapses all 4 workflow categories by default, and opens Teleport History sub-panel", () => {
     expect(TOOLS_MENU_CATEGORIES).toHaveLength(4);
     expect(TOOLS_MENU_CATEGORIES.map((c) => c.label)).toEqual([
       "Camera & Photo",
@@ -54,8 +57,17 @@ describe("WorldToolsMenu", () => {
     const onSelectTool = vi.fn();
     const onTeleport = vi.fn();
     const { rerender } = renderWithTheme(
-      <WorldToolsMenu onSelectTool={onSelectTool} onTeleport={onTeleport} />
+      <WorldToolsMenu
+        activeDrawer="Phototools"
+        onSelectTool={onSelectTool}
+        onTeleport={onTeleport}
+      />
     );
+
+    const quickToolsSection = screen.getByTestId("world-tools-quick-tools");
+    const quickButtons = within(quickToolsSection).getAllByRole("button");
+    expect(quickButtons.length).toBeLessThanOrEqual(MAX_PRIMARY_ACTIONS);
+    expect(quickButtons.length).toBe(6);
 
     expect(screen.getByTestId("tools-category-camera_photo")).toBeTruthy();
     expect(screen.getByTestId("tools-category-avatar_appearance")).toBeTruthy();
@@ -66,6 +78,7 @@ describe("WorldToolsMenu", () => {
     rerender(
       <ThemeContext.Provider value={mockTheme}>
         <WorldToolsMenu
+          activeDrawer="Phototools"
           onSelectTool={onSelectTool}
           onTeleport={onTeleport}
           developerMode={true}
@@ -74,10 +87,42 @@ describe("WorldToolsMenu", () => {
     );
     expect(screen.getByTestId("tools-category-diagnostics")).toBeTruthy();
 
+    // All 4 category accordions start collapsed with accurate counts
+    for (const category of TOOLS_MENU_CATEGORIES) {
+      const toggle = screen.getByTestId(
+        `tools-accordion-toggle-${category.id}`
+      );
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.style.minHeight).toBe("44px");
+      expect(
+        screen.getByTestId(`tools-accordion-count-${category.id}`).textContent
+      ).toBe(String(category.tools.length));
+    }
+
+    // Active drawer category shows active-override badge while collapsed
+    expect(
+      screen.getByTestId("tools-accordion-active-camera_photo")
+    ).toBeTruthy();
+    expect(
+      screen.queryByTestId("tools-accordion-active-diagnostics")
+    ).toBeNull();
+
+    // Quick Tools Phototools button works immediately without expanding accordion
     fireEvent.click(screen.getByTestId("tool-phototools"));
     expect(onSelectTool).toHaveBeenCalledWith(
       expect.objectContaining({ id: "phototools", drawerId: "Phototools" })
     );
+
+    // Teleport History is hidden until Navigation & World is expanded
+    expect(screen.queryByTestId("tool-teleport-history")).toBeNull();
+    fireEvent.click(
+      screen.getByTestId("tools-accordion-toggle-navigation_world")
+    );
+    expect(
+      screen
+        .getByTestId("tools-accordion-toggle-navigation_world")
+        .getAttribute("aria-expanded")
+    ).toBe("true");
 
     fireEvent.click(screen.getByTestId("tool-teleport-history"));
     expect(screen.getByTestId("tools-teleport-history-panel")).toBeTruthy();
@@ -183,4 +228,41 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     }
   );
+
+  it("PhototoolsDrawer folds advanced groups into collapsed-by-default accordions with active-override indicators", () => {
+    const onAction = vi.fn();
+    renderWithTheme(<PhototoolsDrawer onAction={onAction} />);
+
+    // Primary controls remain visible on initial open
+    expect(screen.getByLabelText("Sky preset Sunset")).toBeTruthy();
+    expect(screen.getByLabelText("Capture Snapshot")).toBeTruthy();
+
+    // Advanced accordions start collapsed with no active-override indicator
+    const atmosphereToggle = screen.getByTestId(
+      "phototools-accordion-toggle-atmosphere"
+    );
+    const gradingToggle = screen.getByTestId(
+      "phototools-accordion-toggle-grading"
+    );
+    expect(atmosphereToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(gradingToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(atmosphereToggle.style.minHeight).toBe("44px");
+    expect(gradingToggle.style.minHeight).toBe("44px");
+    expect(screen.queryByTestId("phototools-weather-rain")).toBeNull();
+    expect(
+      screen.queryByTestId("phototools-accordion-active-atmosphere")
+    ).toBeNull();
+
+    // Expand Atmosphere & Weather, pick non-default Rain, collapse, and verify active badge
+    fireEvent.click(atmosphereToggle);
+    expect(atmosphereToggle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByTestId("phototools-weather-rain"));
+    expect(onAction).toHaveBeenCalledWith("Weather set to Rain");
+
+    fireEvent.click(atmosphereToggle);
+    expect(atmosphereToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen.getByTestId("phototools-accordion-active-atmosphere")
+    ).toBeTruthy();
+  });
 });

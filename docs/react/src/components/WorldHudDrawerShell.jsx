@@ -5,6 +5,7 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
+import AccordionSection from "./AccordionSection.jsx";
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -31,12 +32,64 @@ export const WORLD_HUD_DRAWER_CONTRACT = {
   minTouchTarget: "44px",
 };
 
-export function HudDrawerSection({ title, children }) {
+export function HudDrawerSection({
+  title,
+  collapsible = false,
+  id,
+  icon,
+  expanded: controlledExpanded,
+  defaultExpanded = false,
+  onToggle,
+  count,
+  hasActiveOverride = false,
+  activeBadgeText = "Active",
+  testIdPrefix = "hud-drawer-accordion",
+  children,
+}) {
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
   const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
+  const [uncontrolledExpanded, setUncontrolledExpanded] =
+    useState(defaultExpanded);
+
+  if (collapsible) {
+    const isExpanded =
+      controlledExpanded !== undefined
+        ? controlledExpanded
+        : uncontrolledExpanded;
+    const sectionId =
+      id ||
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    const handleToggle = () => {
+      if (onToggle) {
+        onToggle(!isExpanded);
+      } else {
+        setUncontrolledExpanded((prev) => !prev);
+      }
+    };
+    return (
+      <AccordionSection
+        id={sectionId}
+        title={title}
+        icon={icon}
+        expanded={isExpanded}
+        onToggle={handleToggle}
+        count={count}
+        hasActiveOverride={hasActiveOverride}
+        activeBadgeText={activeBadgeText}
+        testIdPrefix={testIdPrefix}
+        V={V}
+        t={t}
+      >
+        {children}
+      </AccordionSection>
+    );
+  }
 
   return (
     <section
@@ -356,6 +409,10 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
 export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
   const [sky, setSky] = useState("Sunset");
   const [dof, setDof] = useState(false);
+  const [weather, setWeather] = useState("Clear");
+  const [aurora, setAurora] = useState(false);
+  const [grade, setGrade] = useState("Natural");
+  const [backdrop, setBackdrop] = useState("None");
 
   return (
     <WorldHudDrawerShell
@@ -408,6 +465,90 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
             <Icon name="camera" size={15} />
             <span>Snapshot</span>
           </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="atmosphere"
+        title="Atmosphere & Weather"
+        icon="sparkles"
+        count={2}
+        hasActiveOverride={weather !== "Clear" || aurora}
+        testIdPrefix="phototools-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Clear", "Rain", "Snow", "Fog"].map((preset) => (
+            <ActionButton
+              key={preset}
+              data-testid={`phototools-weather-${preset.toLowerCase()}`}
+              variant={weather === preset ? "primary" : "default"}
+              label={`Weather ${preset}`}
+              onClick={() => {
+                setWeather(preset);
+                onAction(`Weather set to ${preset}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {preset}
+            </ActionButton>
+          ))}
+          <ActionButton
+            data-testid="phototools-aurora-toggle"
+            variant={aurora ? "primary" : "default"}
+            label="Toggle Sky Aurora"
+            onClick={() => {
+              const next = !aurora;
+              setAurora(next);
+              onAction(`Sky Aurora ${next ? "enabled" : "disabled"}`);
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            Aurora: {aurora ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="grading"
+        title="Color Grading & Studio"
+        icon="sliders"
+        count={2}
+        hasActiveOverride={grade !== "Natural" || backdrop !== "None"}
+        testIdPrefix="phototools-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Natural", "Cinematic", "Noir"].map((look) => (
+            <ActionButton
+              key={look}
+              data-testid={`phototools-grade-${look.toLowerCase()}`}
+              variant={grade === look ? "primary" : "default"}
+              label={`Color grade ${look}`}
+              onClick={() => {
+                setGrade(look);
+                onAction(`Color grade set to ${look}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {look}
+            </ActionButton>
+          ))}
+          {["None", "Studio Gray", "Green Screen"].map((mode) => (
+            <ActionButton
+              key={mode}
+              data-testid={`phototools-backdrop-${mode
+                .toLowerCase()
+                .replace(/\s+/g, "-")}`}
+              variant={backdrop === mode ? "primary" : "default"}
+              label={`Backdrop ${mode}`}
+              onClick={() => {
+                setBackdrop(mode);
+                onAction(`Backdrop set to ${mode}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {mode}
+            </ActionButton>
+          ))}
         </div>
       </HudDrawerSection>
     </WorldHudDrawerShell>

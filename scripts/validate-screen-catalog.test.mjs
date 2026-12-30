@@ -29,7 +29,7 @@ describe("validate-screen-catalog parity validator", () => {
     );
   });
 
-  it("fails when a route is added to ScreenBody.jsx without matching catalog, index.html, and inventory entries", async () => {
+  it("fails when a route is added to ScreenBody.jsx without matching catalog, yaml, and inventory entries", async () => {
     const tmpRoot = fs.mkdtempSync(
       path.join(os.tmpdir(), "linkpoint-catalog-parity-")
     );
@@ -90,9 +90,9 @@ describe("validate-screen-catalog parity validator", () => {
         result.errors.some(
           (e) =>
             e.includes('ScreenBody.jsx renders route "UndocumentedRoute"') &&
-            e.includes("docs/index.html")
+            e.includes("docs/mockup-to-react.yaml")
         ),
-        "Expected missing index.html entry error"
+        "Expected missing mockup-to-react.yaml entry error"
       );
       assert.ok(
         result.errors.some(

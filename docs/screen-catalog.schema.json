@@ -91,7 +91,6 @@
         "category",
         "platforms",
         "reactComponent",
-        "inIndexHtml",
         "inScreenRegistry",
         "inTabs",
         "inRail",
@@ -125,9 +124,6 @@
         "reactComponent": {
           "type": "string",
           "pattern": "^docs/react/src/screens/[A-Za-z0-9_]+\\.jsx$"
-        },
-        "inIndexHtml": {
-          "type": "boolean"
         },
         "inScreenRegistry": {
           "type": "boolean"

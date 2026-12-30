@@ -200,26 +200,33 @@ describe("Android design token overrides", () => {
       0
     );
 
-    // Base export without Android overrides omits Android-side desktopAdaptation overrides
+    // Base export without Android overrides still passes schema v6 validation
+    // and preserves canonical aero_aurora GLASS and win95_classic 32dp values
     const baseBundle = await exportAndroidTokens({
       repoRoot: REPO_ROOT,
       includeAndroidOverrides: false,
     });
+    const baseValidation = validateAndroidTokenBundle(baseBundle);
+    assert.equal(
+      baseValidation.valid,
+      true,
+      `Base schema v6 validation errors:\n${baseValidation.errors.join("\n")}`
+    );
     const baseAeroAurora = baseBundle.palettes.find(
       (p) => p.canonicalId === "aero_aurora"
     );
-    assert.notEqual(
+    assert.equal(
       baseAeroAurora.desktopAdaptation.windowChrome.headerStyle,
       "GLASS",
-      "Base export without overrides must not include Android-side aero_aurora GLASS override"
+      "Canonical aero_aurora palette must preserve promoted GLASS headerStyle"
     );
     const baseWin95Classic = baseBundle.palettes.find(
       (p) => p.canonicalId === "win95_classic"
     );
-    assert.notEqual(
+    assert.equal(
       baseWin95Classic.desktopAdaptation.windowChrome.titleBarHeightDp,
       32,
-      "Base export without overrides must not include Android-side win95_classic 32dp titleBarHeightDp override"
+      "Canonical win95_classic palette must preserve promoted 32dp titleBarHeightDp"
     );
 
     // Invalid hex color in colorScheme must be rejected by schema v6
