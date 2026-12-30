@@ -76,6 +76,17 @@ export const PALETTE_COLOR_KEYS = [
   "gnd2",
 ];
 
+export const COLOR_SCHEME_OVERRIDE_KEYS = [
+  "secondaryContainer",
+  "onSecondaryContainer",
+  "tertiaryContainer",
+  "onTertiaryContainer",
+  "errorContainer",
+  "onErrorContainer",
+  "surfaceVariant",
+  "outline",
+];
+
 export const SURFACE_TOKEN_KEYS = [
   "surfaceDim",
   "surfaceContainerLowest",

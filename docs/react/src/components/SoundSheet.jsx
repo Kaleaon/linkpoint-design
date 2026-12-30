@@ -492,10 +492,7 @@ export default function SoundSheet({ open, onClose }) {
               }
               style={controlBtnStyle(voiceConnected, voiceFailed)}
             >
-              <Icon
-                name={voiceConnected ? "mic" : "mic-off"}
-                size={15}
-              />
+              <Icon name={voiceConnected ? "mic" : "mic-off"} size={15} />
               <span>
                 {voiceConnected || voiceConnecting
                   ? "LEAVE VOICE"
