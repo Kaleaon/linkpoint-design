@@ -200,15 +200,26 @@ describe("Android design token overrides", () => {
       0
     );
 
-    // Base export without overrides omits colorScheme
+    // Base export without Android overrides omits Android-side desktopAdaptation overrides
     const baseBundle = await exportAndroidTokens({
       repoRoot: REPO_ROOT,
       includeAndroidOverrides: false,
     });
-    assert.equal(
-      baseBundle.palettes.some((p) => "colorScheme" in p),
-      false,
-      "Base export without overrides must not include colorScheme"
+    const baseAeroAurora = baseBundle.palettes.find(
+      (p) => p.canonicalId === "aero_aurora"
+    );
+    assert.notEqual(
+      baseAeroAurora.desktopAdaptation.windowChrome.headerStyle,
+      "GLASS",
+      "Base export without overrides must not include Android-side aero_aurora GLASS override"
+    );
+    const baseWin95Classic = baseBundle.palettes.find(
+      (p) => p.canonicalId === "win95_classic"
+    );
+    assert.notEqual(
+      baseWin95Classic.desktopAdaptation.windowChrome.titleBarHeightDp,
+      32,
+      "Base export without overrides must not include Android-side win95_classic 32dp titleBarHeightDp override"
     );
 
     // Invalid hex color in colorScheme must be rejected by schema v6

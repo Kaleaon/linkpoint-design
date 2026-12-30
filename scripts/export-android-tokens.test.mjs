@@ -12,6 +12,7 @@ import {
   PRIMARY_LAYOUT_KEYS,
 } from "../docs/react/src/theme/layouts.js";
 import {
+  COLOR_SCHEME_OVERRIDE_KEYS,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SCHEMA_ID,
@@ -183,7 +184,46 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(exported.note, canonicalPalette.note);
       assert.equal(typeof exported.effects, "object");
       assert.notEqual(exported.effects, null);
+      assert.equal(typeof exported.colorScheme, "object");
+      assert.notEqual(exported.colorScheme, null);
+      assert.deepEqual(
+        Object.keys(exported.colorScheme),
+        COLOR_SCHEME_OVERRIDE_KEYS,
+        `Palette "${paletteKey}" must export all 8 canonical colorScheme override keys`
+      );
+      for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
+        assert.match(
+          exported.colorScheme[roleKey],
+          /^#[0-9A-Fa-f]{6}$/,
+          `Palette "${paletteKey}" invalid colorScheme.${roleKey}`
+        );
+      }
     }
+
+    // Verify exact canonical M3 light & dark colorScheme overrides from docs/*.json
+    const materialLight = exportedByKey.get("material_design");
+    assert.deepEqual(materialLight.colorScheme, {
+      secondaryContainer: "#CAC7D2",
+      onSecondaryContainer: "#21005D",
+      tertiaryContainer: "#DBC8CE",
+      onTertiaryContainer: "#21005D",
+      errorContainer: "#FFDAD6",
+      onErrorContainer: "#410002",
+      surfaceVariant: "#E7E0EC",
+      outline: "#877A93",
+    });
+
+    const materialDark = exportedByKey.get("material_design_dark");
+    assert.deepEqual(materialDark.colorScheme, {
+      secondaryContainer: "#4C3B68",
+      onSecondaryContainer: "#FFFFFF",
+      tertiaryContainer: "#B8305B",
+      onTertiaryContainer: "#FFFFFF",
+      errorContainer: "#93000A",
+      onErrorContainer: "#FFDAD6",
+      surfaceVariant: "#49454F",
+      outline: "#A7A3AE",
+    });
   });
 
   it("exports all 21 layouts with four-corner navIndicatorRadiusDp and preserves asymmetric lcars radii", async () => {
@@ -328,6 +368,25 @@ describe("Android schema v6 token exporter", () => {
       `Expected maxItems error for oversized palettes, got: ${oversizedPalettesRes.errors.join(
         "; "
       )}`
+    );
+
+    // 8. Optional colorScheme: omitting colorScheme remains valid, while invalid hex or unknown key fails
+    const withoutColorScheme = structuredClone(validBundle);
+    delete withoutColorScheme.palettes[0].colorScheme;
+    assert.equal(validateAndroidTokenBundle(withoutColorScheme).valid, true);
+
+    const invalidColorSchemeHex = structuredClone(validBundle);
+    invalidColorSchemeHex.palettes[0].colorScheme.outline = "not-a-hex";
+    assert.equal(
+      validateAndroidTokenBundle(invalidColorSchemeHex).valid,
+      false
+    );
+
+    const unknownColorSchemeKey = structuredClone(validBundle);
+    unknownColorSchemeKey.palettes[0].colorScheme.unexpectedRole = "#123456";
+    assert.equal(
+      validateAndroidTokenBundle(unknownColorSchemeKey).valid,
+      false
     );
   });
 
