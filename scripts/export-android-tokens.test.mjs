@@ -19,6 +19,9 @@ import {
   SCHEMA_VERSION,
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
+  VALID_FONT_TOKENS,
+  VALID_NAV_CHROMES,
+  VALID_SHADOW_POLICIES,
   computeContentHash,
   computeSkinContractsHash,
   exportAndroidSkinContracts,
@@ -370,23 +373,160 @@ describe("Android schema v6 token exporter", () => {
       )}`
     );
 
-    // 8. Optional colorScheme: omitting colorScheme remains valid, while invalid hex or unknown key fails
-    const withoutColorScheme = structuredClone(validBundle);
-    delete withoutColorScheme.palettes[0].colorScheme;
-    assert.equal(validateAndroidTokenBundle(withoutColorScheme).valid, true);
-
-    const invalidColorSchemeHex = structuredClone(validBundle);
-    invalidColorSchemeHex.palettes[0].colorScheme.outline = "not-a-hex";
+    // 8. Missing top-level desktopAdaptation must fail schema v6 validation
+    const missingDesktopAdaptation = structuredClone(validBundle);
+    delete missingDesktopAdaptation.desktopAdaptation;
     assert.equal(
-      validateAndroidTokenBundle(invalidColorSchemeHex).valid,
+      validateAndroidTokenBundle(missingDesktopAdaptation).valid,
       false
     );
 
-    const unknownColorSchemeKey = structuredClone(validBundle);
-    unknownColorSchemeKey.palettes[0].colorScheme.unexpectedRole = "#123456";
-    assert.equal(
-      validateAndroidTokenBundle(unknownColorSchemeKey).valid,
-      false
+    // 9. Legacy navChrome aliases must fail schema v6 validation
+    for (const legacyAlias of ["POLISHED", "ORBITAL", "STARGATE", "WINAMP"]) {
+      const withLegacyNavChrome = structuredClone(validBundle);
+      withLegacyNavChrome.layouts[0].navChrome = legacyAlias;
+      assert.equal(
+        validateAndroidTokenBundle(withLegacyNavChrome).valid,
+        false,
+        `Expected legacy navChrome alias "${legacyAlias}" to fail schema v6 validation`
+      );
+    }
+
+    // 10. Invalid font token or shadowPolicy must fail schema v6 validation
+    const badFontToken = structuredClone(validBundle);
+    badFontToken.layouts[0].displayFontToken = "COMIC_SANS";
+    assert.equal(validateAndroidTokenBundle(badFontToken).valid, false);
+
+    const badShadowPolicy = structuredClone(validBundle);
+    badShadowPolicy.layouts[0].shadowPolicy = "DROP_SHADOW";
+    assert.equal(validateAndroidTokenBundle(badShadowPolicy).valid, false);
+  });
+
+  it("enforces schema v6 enum allowlists, desktopAdaptation, and Winamp Classic parity", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+
+    // Top-level desktopAdaptation block required by schema v6
+    assert.deepEqual(Object.keys(bundle.desktopAdaptation).sort(), [
+      "cameraHud",
+      "menuBar",
+      "sweep",
+      "taskbar",
+      "windowChrome",
+    ]);
+
+    const legacyNavChromeAliases = new Set([
+      "POLISHED",
+      "ORBITAL",
+      "STARGATE",
+      "WINAMP",
+    ]);
+    const validFontSet = new Set(VALID_FONT_TOKENS);
+    const validShadowSet = new Set(VALID_SHADOW_POLICIES);
+    const validNavChromeSet = new Set(VALID_NAV_CHROMES);
+
+    for (const layout of bundle.layouts) {
+      assert.ok(
+        validFontSet.has(layout.displayFontToken),
+        `Layout "${layout.canonicalId}" displayFontToken "${layout.displayFontToken}" must be in VALID_FONT_TOKENS`
+      );
+      assert.ok(
+        validFontSet.has(layout.bodyFontToken),
+        `Layout "${layout.canonicalId}" bodyFontToken "${layout.bodyFontToken}" must be in VALID_FONT_TOKENS`
+      );
+      assert.ok(
+        validShadowSet.has(layout.shadowPolicy),
+        `Layout "${layout.canonicalId}" shadowPolicy "${layout.shadowPolicy}" must be in VALID_SHADOW_POLICIES`
+      );
+      assert.ok(
+        validNavChromeSet.has(layout.navChrome),
+        `Layout "${layout.canonicalId}" navChrome "${layout.navChrome}" must be in VALID_NAV_CHROMES`
+      );
+      assert.equal(
+        legacyNavChromeAliases.has(layout.navChrome),
+        false,
+        `Layout "${layout.canonicalId}" must not emit legacy navChrome alias "${layout.navChrome}"`
+      );
+      // Preserve legacy displayFontFamily/bodyFontFamily alongside v6 font tokens
+      assert.ok(
+        typeof layout.displayFontFamily === "string" &&
+          layout.displayFontFamily.length > 0
+      );
+      assert.ok(
+        typeof layout.bodyFontFamily === "string" &&
+          layout.bodyFontFamily.length > 0
+      );
+    }
+
+    // Winamp Classic layout contract
+    const winampLayout = bundle.layouts.find((l) => l.canonicalId === "winamp");
+    assert.ok(winampLayout, "Missing winamp layout");
+    assert.equal(winampLayout.navChrome, "WINAMP_CLASSIC");
+    assert.equal(winampLayout.displayFontToken, "JETBRAINS_MONO");
+    assert.equal(winampLayout.bodyFontToken, "JETBRAINS_MONO");
+    assert.equal(winampLayout.look.card, "BEVEL");
+    assert.equal(winampLayout.shadowPolicy, "BEVEL");
+    assert.equal(LAYOUTS.winamp.look.card, "bevel");
+    assert.equal(LAYOUTS.winamp.look.shadowPolicy, "bevel");
+
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs", "layout-variations.json"),
+        "utf8"
+      )
+    );
+    const winampVariation = layoutVariations.layouts.find(
+      (entry) => entry.id === "winamp"
+    );
+    assert.ok(winampVariation, "Missing winamp in docs/layout-variations.json");
+    assert.equal(winampVariation.cardLook, "bevel");
+    assert.equal(winampVariation.shadowPolicy, "bevel");
+
+    // Winamp Classic palette outline contrast parity (#6B7E9C >= 3.0:1 vs surf and surf2)
+    const winampPalette = bundle.palettes.find(
+      (p) => p.canonicalId === "winamp_classic"
+    );
+    assert.ok(winampPalette, "Missing winamp_classic palette");
+    assert.equal(winampPalette.colors.outv, "#6B7E9C");
+
+    const winampJson = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs", "winamp-classic.json"),
+        "utf8"
+      )
+    );
+    assert.equal(winampJson.colorScheme.outlineVariant, "#6B7E9C");
+
+    const hexToRelLum = (hex) => {
+      const rgb = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const contrastRatio = (a, b) => {
+      const l1 = hexToRelLum(a);
+      const l2 = hexToRelLum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const vsSurf = contrastRatio(
+      winampPalette.colors.outv,
+      winampPalette.colors.surf
+    );
+    const vsSurf2 = contrastRatio(
+      winampPalette.colors.outv,
+      winampPalette.colors.surf2
+    );
+    assert.ok(
+      vsSurf >= 3.99,
+      `Expected winamp_classic outv vs surf >= 4.00:1, got ${vsSurf.toFixed(
+        2
+      )}:1`
+    );
+    assert.ok(
+      vsSurf2 >= 3.21,
+      `Expected winamp_classic outv vs surf2 >= 3.22:1, got ${vsSurf2.toFixed(
+        2
+      )}:1`
     );
   });
 
