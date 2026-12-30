@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kaleaon.github.io/linkpoint-design/screen-catalog.schema.json",
   "title": "Linkpoint Canonical Screen and Overlay Archetype Catalog",
-  "description": "Schema for docs/screen-catalog.json declaring all canonical screens (23 existing routes including MoreHub), 14 unmodeled Android full screens, 4 reusable overlay archetypes, and 22 mapped Android overlays.",
+  "description": "Schema for docs/screen-catalog.json declaring all canonical screens (23 existing routes including MoreHub), 14 unmodeled Android full screens, 5 reusable overlay archetypes, and 22 mapped Android overlays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -32,7 +32,8 @@
         "world-hud-drawer",
         "creative-studio-sheet",
         "commerce-confirmation-modal",
-        "content-reader-sheet"
+        "content-reader-sheet",
+        "top-overlay-notifications"
       ]
     },
     "subView": {
@@ -69,6 +70,14 @@
         },
         "scrim": {
           "type": "boolean"
+        },
+        "horizontalInset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minTouchTarget": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -82,7 +91,6 @@
         "category",
         "platforms",
         "reactComponent",
-        "inIndexHtml",
         "inScreenRegistry",
         "inTabs",
         "inRail",
@@ -116,9 +124,6 @@
         "reactComponent": {
           "type": "string",
           "pattern": "^docs/react/src/screens/[A-Za-z0-9_]+\\.jsx$"
-        },
-        "inIndexHtml": {
-          "type": "boolean"
         },
         "inScreenRegistry": {
           "type": "boolean"
@@ -269,7 +274,25 @@
             "escapeKey": { "type": "boolean" },
             "swipeDownOnPhone": { "type": "boolean" },
             "explicitActionRequired": { "type": "boolean" },
-            "closeButton": { "type": "boolean" }
+            "closeButton": { "type": "boolean" },
+            "swipeToDismissToast": { "type": "boolean" },
+            "autoDismissToastsMs": { "type": "integer", "minimum": 0 },
+            "pauseAutoDismissOnReplyExpandOrDraft": { "type": "boolean" },
+            "stickyRestartBannerDismissible": { "type": "boolean" }
+          }
+        },
+        "zOrder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "containerZIndex",
+            "stickyBannerAboveToasts",
+            "belowBlockingModals"
+          ],
+          "properties": {
+            "containerZIndex": { "type": "string", "minLength": 1 },
+            "stickyBannerAboveToasts": { "type": "boolean" },
+            "belowBlockingModals": { "type": "boolean" }
           }
         },
         "breakpoints": {
@@ -390,8 +413,8 @@
     },
     "overlayArchetypes": {
       "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
+      "minItems": 5,
+      "maxItems": 5,
       "items": {
         "$ref": "#/$defs/overlayArchetype"
       }

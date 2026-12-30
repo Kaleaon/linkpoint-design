@@ -206,7 +206,9 @@ describe("v2 schema and density parity validator", () => {
             e.includes("manifestCoherence[glass-effects]") &&
             e.includes("effects.overlays")
         ),
-        `Expected missing glass overlays error, got: ${result.errors.join("; ")}`
+        `Expected missing glass overlays error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -230,7 +232,9 @@ describe("v2 schema and density parity validator", () => {
             e.includes("docs/bauhaus.json") &&
             e.includes("manifestCoherence[terminal-bar]")
         ),
-        `Expected terminal-bar coherence error, got: ${result.errors.join("; ")}`
+        `Expected terminal-bar coherence error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -253,7 +257,9 @@ describe("v2 schema and density parity validator", () => {
             e.includes("docs/paper-ink.json") &&
             e.includes("manifestCoherence[showElbowBar]")
         ),
-        `Expected showElbowBar coherence error, got: ${result.errors.join("; ")}`
+        `Expected showElbowBar coherence error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

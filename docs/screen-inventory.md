@@ -8,42 +8,42 @@ and the new-version design doc is stale.
 ## Canonical list: 23 routes (22 screens + More hub)
 
 Source of truth: `docs/screen-catalog.json` (validated against
-`docs/screen-catalog.schema.json`), the mockup's `SCREENS` table in
-`docs/index.html`, and `docs/react/src/theme/constants.js`
-(`SCREEN_REGISTRY` + `MORE_HUB_ENTRY` / `CANONICAL_ROUTES`):
+`docs/screen-catalog.schema.json`) and `docs/react/src/theme/constants.js`
+(`SCREEN_REGISTRY` + `MORE_HUB_ENTRY` / `CANONICAL_ROUTES`), rendered by
+`docs/react/src/components/ScreenBody.jsx`:
 
 Chat, Friends, Radar, Map, 3D View, Inventory, Profile, Groups, Notices,
 Teleport, Outfits, Objects, Parcel, Transactions, Mute List, Settings,
 Cache, Diagnostics, Offline Grid, Grid Console, Login, Search, **More**
 (`MoreHub.jsx`).
 
-## Mockup ↔ React port: 1:1 (23 ↔ 23)
+## Canonical screen routes (23)
 
-| Mockup screen | React component (`docs/react/src/screens/`) |
-| ------------- | ------------------------------------------- |
-| Cache         | `Cache.jsx`                                 |
-| Chat          | `Chat.jsx`                                  |
-| Diagnostics   | `Diagnostics.jsx`                           |
-| Friends       | `Friends.jsx`                               |
-| Grid Console  | `GridConsole.jsx`                           |
-| Groups        | `Groups.jsx`                                |
-| Inventory     | `Inventory.jsx`                             |
-| Login         | `Login.jsx`                                 |
-| Map           | `Map.jsx`                                   |
-| More          | `MoreHub.jsx`                               |
-| Mute List     | `MuteList.jsx`                              |
-| Notices       | `Notices.jsx`                               |
-| Objects       | `Objects.jsx`                               |
-| Offline Grid  | `OfflineGrid.jsx`                           |
-| Outfits       | `Outfits.jsx`                               |
-| Parcel        | `Parcel.jsx`                                |
-| Profile       | `Profile.jsx`                               |
-| Radar         | `Radar.jsx`                                 |
-| Search        | `Search.jsx`                                |
-| Settings      | `Settings.jsx`                              |
-| Teleport      | `Teleport.jsx`                              |
-| Transactions  | `Transactions.jsx`                          |
-| 3D View       | `World3D.jsx`                               |
+| Canonical route | React component (`docs/react/src/screens/`) |
+| --------------- | ------------------------------------------- |
+| Cache           | `Cache.jsx`                                 |
+| Chat            | `Chat.jsx`                                  |
+| Diagnostics     | `Diagnostics.jsx`                           |
+| Friends         | `Friends.jsx`                               |
+| Grid Console    | `GridConsole.jsx`                           |
+| Groups          | `Groups.jsx`                                |
+| Inventory       | `Inventory.jsx`                             |
+| Login           | `Login.jsx`                                 |
+| Map             | `Map.jsx`                                   |
+| More            | `MoreHub.jsx`                               |
+| Mute List       | `MuteList.jsx`                              |
+| Notices         | `Notices.jsx`                               |
+| Objects         | `Objects.jsx`                               |
+| Offline Grid    | `OfflineGrid.jsx`                           |
+| Outfits         | `Outfits.jsx`                               |
+| Parcel          | `Parcel.jsx`                                |
+| Profile         | `Profile.jsx`                               |
+| Radar           | `Radar.jsx`                                 |
+| Search          | `Search.jsx`                                |
+| Settings        | `Settings.jsx`                              |
+| Teleport        | `Teleport.jsx`                              |
+| Transactions    | `Transactions.jsx`                          |
+| 3D View         | `World3D.jsx`                               |
 
 ## Android unmodeled full screens & overlay archetypes (`docs/screen-catalog.json`)
 

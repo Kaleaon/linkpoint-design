@@ -129,6 +129,7 @@ const DEFAULT_TOGGLES = {
   typingSent: true,
   cacheOnExit: false,
   audioMuted: false,
+  developerMode: false,
 };
 
 const DEFAULT_PREFS = {
@@ -281,7 +282,19 @@ export function useAppState() {
     );
     return shared || readSavedTheme() || themeFromPalette(PALETTES.ink);
   });
+  const [deviceOverride, setDeviceOverrideState] = useState(null);
   const [device, setDevice] = useState(() => deviceForViewport());
+  const setDeviceOverride = useCallback((nextDevice) => {
+    if (!nextDevice || nextDevice === "auto") {
+      setDeviceOverrideState(null);
+      setDevice(deviceForViewport());
+      return;
+    }
+    if (DEVICES[nextDevice]) {
+      setDeviceOverrideState(nextDevice);
+      setDevice(nextDevice);
+    }
+  }, []);
   const [screen, setScreen] = useState("Chat");
   const [lastPrimaryTab, setLastPrimaryTab] = useState("Chat");
   const lastWorkspaceScreenRef = useRef("Chat");
@@ -581,14 +594,15 @@ export function useAppState() {
       String(Math.floor(Math.random() * 899 + 100));
     setConsoleLogs((prev) => [...prev, { ts, level, tag, msg }]);
   }, []);
-  // Form factor is an implementation concern in the real app. The design
-  // canvas exposes a manual device picker, but the React port follows its host
-  // viewport and changes navigation/layout at the same breakpoints instead.
+  // Form factor is an implementation concern in the real app. When embedded
+  // directly via App.jsx, the app follows its host viewport automatically;
+  // hosted preview mode can lock a form factor via setDeviceOverride().
   useEffect(() => {
+    if (deviceOverride) return undefined;
     const syncDevice = () => setDevice(deviceForViewport());
     window.addEventListener("resize", syncDevice);
     return () => window.removeEventListener("resize", syncDevice);
-  }, []);
+  }, [deviceOverride]);
 
   // ---- timers / drag refs (were plain `this.x` fields on the class) -----
   const eventBusRef = useRef(null);
@@ -2664,6 +2678,7 @@ export function useAppState() {
       downloadTheme,
       shareTheme,
       setDevice,
+      setDeviceOverride,
       setScreen: screenPick,
       returnFromOverlay,
       setDialog,
@@ -2937,6 +2952,7 @@ export function useAppState() {
       addDiagnosticLog,
       emitRecoveryEvent,
       subscribeRecoveryEvent,
+      setDeviceOverride,
     ]
   );
 
@@ -2946,6 +2962,7 @@ export function useAppState() {
       palette,
       customTheme,
       device,
+      deviceOverride,
       screen,
       lastPrimaryTab,
       dialog,
@@ -2969,6 +2986,7 @@ export function useAppState() {
       chatTyping,
       chatTypingWho,
       toggles,
+      developerMode: Boolean(toggles.developerMode),
       cond,
       hudOn,
       hudPos,

@@ -13,6 +13,19 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 
+/**
+ * Pre-login header audio control contract (see docs/DESIGN_SYSTEM_GUIDELINES.md §3.7):
+ * - Expose at most one audio control (master mute toggle for WCAG 2.2 SC 1.4.2 / G170).
+ * - Never render a separate Sound button in the pre-login header.
+ * - Route full audio mixer and notification sound settings through Settings.
+ */
+export const PRE_LOGIN_HEADER_CONTRACT = Object.freeze({
+  maxAudioControls: 1,
+  allowedAudioControl: "master-mute",
+  allowSeparateSoundButton: false,
+  fullAudioSettingsRoute: "Settings",
+});
+
 // Refined Login / Splash Page component using LinkpointCanvasLogo
 export default function Login() {
   const { state, actions } = useApp();
@@ -72,8 +85,12 @@ export default function Login() {
           alignItems: "center",
         }}
       >
+        {/* Pre-login header (PRE_LOGIN_HEADER_CONTRACT): no separate Sound button; at most one master mute control, full audio via Settings */}
         {showBareThemeTrigger ? (
           <div
+            data-prelogin-header-audio-contract={
+              PRE_LOGIN_HEADER_CONTRACT.allowedAudioControl
+            }
             style={{
               width: "100%",
               display: "flex",

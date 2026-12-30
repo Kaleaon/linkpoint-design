@@ -135,7 +135,9 @@ describe("Header & HEAD Balance Formatting", () => {
     const buttons = [
       screen.getByRole("button", { name: "ADD FRIEND" }),
       screen.getByRole("button", { name: "SEARCH" }),
-      screen.getByRole("button", { name: "Open Theme Studio" }),
+      screen.getByTestId("topbar_action_sound"),
+      screen.getByTestId("topbar_action_notifications"),
+      screen.getByTestId("topbar_action_account"),
     ];
 
     for (const btn of buttons) {
@@ -161,7 +163,7 @@ describe("Header unified action slot contract and sub-screen back affordance", (
     expect(shouldCollapseHeaderActions(840, 1.31)).toBe(true);
   });
 
-  it("collapses secondary global actions into topbar_more_actions_button below 420px or above 1.3x font scale", () => {
+  it("renders exactly three global top-bar controls (Sound, Notifications, Account) across all widths and font scales", () => {
     const toggleSetting = vi.fn();
     const setScreen = vi.fn();
     const mockState = {
@@ -185,18 +187,24 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    const overflowBtn = screen.getByTestId("topbar_more_actions_button");
-    expect(overflowBtn).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_sound")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
     expect(screen.queryByTestId("topbar_action_audio-mute")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_linden-balance")).toBeNull();
+    expect(screen.queryByTestId("topbar_more_actions_button")).toBeNull();
 
-    fireEvent.click(overflowBtn);
-    expect(screen.getByTestId("topbar_overflow_menu")).toBeTruthy();
+    // Sound control opens unified audio & voice menu
+    fireEvent.click(screen.getByTestId("topbar_action_sound"));
+    expect(screen.getByTestId("topbar_sound_menu")).toBeTruthy();
+    expect(screen.getByTestId("topbar_sound_voice-status")).toBeTruthy();
 
-    fireEvent.click(screen.getByTestId("topbar_overflow_audio-mute"));
+    fireEvent.click(screen.getByTestId("topbar_sound_audio-mute"));
     expect(toggleSetting).toHaveBeenCalledWith("audioMuted");
-    expect(screen.queryByTestId("topbar_overflow_menu")).toBeNull();
+    expect(screen.queryByTestId("topbar_sound_menu")).toBeNull();
 
-    // Large font scale (>1.3x) on wide viewport also collapses secondary actions
+    // Large font scale (>1.3x) on wide viewport still renders the same 3 global slots
     rerender(
       <AppContext.Provider
         value={{ state: mockState, actions: { toggleSetting, setScreen } }}
@@ -207,11 +215,12 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    expect(screen.getByTestId("topbar_more_actions_button")).toBeTruthy();
-    expect(screen.queryByTestId("topbar_action_notifications")).toBeNull();
+    expect(screen.getByTestId("topbar_action_sound")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
   });
 
-  it("renders secondary global actions inline at >=420px and <=1.3x font scale", () => {
+  it("exposes L$ balance, Appearance, and Teleport history inside Account menu at wide viewports", () => {
     const setScreen = vi.fn();
     const mockState = {
       layout: "terminal",
@@ -232,15 +241,26 @@ describe("Header unified action slot contract and sub-screen back affordance", (
       </AppContext.Provider>
     );
 
-    expect(screen.queryByTestId("topbar_more_actions_button")).toBeNull();
-    expect(screen.getByTestId("topbar_action_audio-mute")).toBeTruthy();
-    expect(screen.getByTestId("topbar_action_voice-status")).toBeTruthy();
-    expect(screen.getByTestId("topbar_action_linden-balance")).toBeTruthy();
+    // At most 3 global controls on wide viewports
+    expect(screen.getByTestId("topbar_action_sound")).toBeTruthy();
     expect(screen.getByTestId("topbar_action_notifications")).toBeTruthy();
-    expect(screen.getByTestId("topbar_action_account-hub")).toBeTruthy();
+    expect(screen.getByTestId("topbar_action_account")).toBeTruthy();
+    expect(screen.queryByTestId("topbar_action_linden-balance")).toBeNull();
+    expect(screen.queryByTestId("topbar_action_voice-status")).toBeNull();
 
     fireEvent.click(screen.getByTestId("topbar_action_notifications"));
     expect(setScreen).toHaveBeenCalledWith("Notices");
+
+    fireEvent.click(screen.getByTestId("topbar_action_account"));
+    expect(screen.getByTestId("topbar_account_menu")).toBeTruthy();
+    expect(
+      screen.getByTestId("topbar_account_linden-balance").textContent
+    ).toContain("L$ 4,250");
+    expect(screen.getByTestId("topbar_account_appearance")).toBeTruthy();
+    expect(screen.getByTestId("topbar_account_teleport")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("topbar_account_teleport"));
+    expect(setScreen).toHaveBeenCalledWith("Teleport");
   });
 
   it("renders a single-row sub-screen back affordance and optional return-tab chip inside ScreenBody without stacked back bars", () => {

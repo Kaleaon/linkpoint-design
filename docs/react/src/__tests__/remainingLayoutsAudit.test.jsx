@@ -312,12 +312,12 @@ describe("Remaining Layout Variations & Cross-Cutting Standards Audit", () => {
     }
   });
 
-  it("enforces global prefers-reduced-motion and focus-visible rules in both React CSS and vanilla index.html", () => {
+  it("enforces global prefers-reduced-motion and focus-visible rules in canonical React CSS served by docs/index.html", () => {
     const reactCss = fs.readFileSync(
       path.resolve(__dirname, "../index.css"),
       "utf8"
     );
-    const vanillaHtml = fs.readFileSync(
+    const hostedHtml = fs.readFileSync(
       path.join(DOCS_DIR, "index.html"),
       "utf8"
     );
@@ -325,12 +325,11 @@ describe("Remaining Layout Variations & Cross-Cutting Standards Audit", () => {
     expect(reactCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(reactCss).toContain("animation: none !important;");
     expect(reactCss).toContain("transition: none !important;");
+    expect(reactCss).toContain('[role="tab"]:focus-visible');
+    expect(reactCss).toContain('[role="tabpanel"]:focus-visible');
+    expect(reactCss).toContain('[role="region"]:focus-visible');
 
-    expect(vanillaHtml).toContain(
-      "@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}"
-    );
-    expect(vanillaHtml).toContain('[role="tab"]:focus-visible');
-    expect(vanillaHtml).toContain('[role="tabpanel"]:focus-visible');
-    expect(vanillaHtml).toContain('[role="region"]:focus-visible');
+    expect(hostedHtml).not.toMatch(/<x-dc[\s>]/i);
+    expect(hostedHtml).toContain("./app/assets/index.css");
   });
 });
