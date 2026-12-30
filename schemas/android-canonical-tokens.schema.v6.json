@@ -597,7 +597,7 @@
     },
     "paletteColorScheme": {
       "type": "object",
-      "description": "Optional Material 3 ColorScheme container, surfaceVariant, and outline overrides.",
+      "description": "Optional canonical Material 3 colorScheme container, surfaceVariant, and outline role overrides.",
       "additionalProperties": false,
       "properties": {
         "secondaryContainer": {

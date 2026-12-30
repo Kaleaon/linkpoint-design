@@ -1007,9 +1007,9 @@ async function runTestSuite() {
     assert.strictEqual(
       fontViolations.length,
       0,
-      `Hardcoded pixel font declarations found in docs/index.html (${fontViolations.length}): ${fontViolations
-        .slice(0, 10)
-        .join("; ")}`
+      `Hardcoded pixel font declarations found in docs/index.html (${
+        fontViolations.length
+      }): ${fontViolations.slice(0, 10).join("; ")}`
     );
 
     pass(
