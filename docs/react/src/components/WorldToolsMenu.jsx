@@ -121,6 +121,7 @@ export const TOOLS_MENU_CATEGORIES = [
     id: "diagnostics",
     label: "Diagnostics",
     icon: "activity",
+    requiresDeveloperMode: true,
     tools: [
       {
         id: "quick_prefs",
@@ -159,6 +160,7 @@ export const DEFAULT_TELEPORT_HISTORY = [
 
 export default function WorldToolsMenu({
   activeDrawer = null,
+  developerMode = false,
   teleportHistory = DEFAULT_TELEPORT_HISTORY,
   onSelectTool = () => {},
   onTeleport = () => {},
@@ -443,7 +445,9 @@ export default function WorldToolsMenu({
             </section>
 
             {/* Collapsible Category Accordions */}
-            {TOOLS_MENU_CATEGORIES.map((category) => {
+            {TOOLS_MENU_CATEGORIES.filter(
+              (category) => !category.requiresDeveloperMode || developerMode
+            ).map((category) => {
               const hasActiveTool = category.tools.some(
                 (tool) => !!tool.drawerId && activeDrawer === tool.drawerId
               );

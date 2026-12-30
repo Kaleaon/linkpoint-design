@@ -486,7 +486,9 @@ export default function Outfits() {
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                        gap: `calc(${
+                          LK?.gap || "var(--ktheme-gap, 8px)"
+                        } * 0.5)`,
                         flex: "none",
                       }}
                     >

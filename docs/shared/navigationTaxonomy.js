@@ -29,182 +29,222 @@ export const NAVIGATION_TAXONOMY = {
     { id: "inventory", screen: "Inventory" },
   ],
   moreCategories: [
-    "World and Assets",
-    "Social and Grid",
-    "System and Account",
+    { id: "World and Assets", defaultExpanded: true },
+    { id: "Social and Grid", defaultExpanded: true },
+    { id: "System and Account", defaultExpanded: false },
   ],
   moreHubDestinations: [
     {
       id: "Inventory",
       label: "Inventory",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Teleport",
       label: "Teleport",
       category: "World and Assets",
       platforms: ["android", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Outfits",
       label: "Outfits",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Objects",
       label: "Objects",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Parcel",
       label: "Parcel",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Profile",
       label: "Profile",
       category: "Social and Grid",
       platforms: ["android", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Groups",
       label: "Groups",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Notices",
       label: "Notices",
       category: "Social and Grid",
       platforms: ["android", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Transactions",
       label: "Transactions",
       category: "Social and Grid",
       platforms: ["android", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Mute List",
       label: "Mute List",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Search",
       label: "Search",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Settings",
       label: "Settings",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Cache",
       label: "Cache",
       category: "System and Account",
       platforms: ["android", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Diagnostics",
       label: "Diagnostics",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: true,
     },
     {
       id: "Offline Grid",
       label: "Offline Grid",
       category: "System and Account",
       platforms: ["android", "design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "Grid Console",
       label: "Grid Console",
       category: "System and Account",
       platforms: ["android", "design"],
+      requiresDeveloperMode: true,
     },
     {
       id: "Login",
       label: "Login",
       category: "System and Account",
       platforms: ["design"],
+      requiresDeveloperMode: false,
     },
     {
       id: "GESTURES",
       label: "Gestures",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
+      requiresDeveloperMode: false,
     },
     {
       id: "ASSET_UPLOAD",
       label: "Asset Upload",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
+      requiresDeveloperMode: false,
     },
     {
       id: "CONTROLS",
       label: "Controls",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
+      requiresDeveloperMode: false,
     },
     {
       id: "DESTINATIONS",
       label: "Destinations",
       category: "World and Assets",
       platforms: ["android"],
+      requiresDeveloperMode: false,
     },
     {
       id: "SOUND",
       label: "Sound",
       category: "World and Assets",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
+      requiresDeveloperMode: false,
     },
     {
       id: "ASSET_BLACKLIST",
       label: "Asset Blacklist",
       category: "World and Assets",
       platforms: ["android"],
+      requiresDeveloperMode: false,
     },
     {
       id: "CALENDAR",
       label: "Calendar",
       category: "Social and Grid",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
+      requiresDeveloperMode: false,
     },
     {
       id: "MCP_AGENT",
       label: "MCP Agent",
       category: "System and Account",
       platforms: ["android"],
+      requiresDeveloperMode: true,
     },
     {
       id: "HELP_GRID_STATUS",
       label: "Help & Grid Status",
       category: "System and Account",
       platforms: ["android"],
+      requiresDeveloperMode: false,
     },
     {
       id: "REPORT_ABUSE",
       label: "Report Abuse",
       category: "Social and Grid",
       platforms: ["android"],
+      requiresDeveloperMode: false,
     },
     {
       id: "DEVELOPER_SETTINGS",
       label: "Developer Settings",
       category: "System and Account",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
+      requiresDeveloperMode: true,
     },
   ],
 };
 
+export const MORE_CATEGORY_IDS = NAVIGATION_TAXONOMY.moreCategories.map(
+  (c) => c.id
+);
+
+export const MORE_CATEGORY_DEFAULTS = Object.fromEntries(
+  NAVIGATION_TAXONOMY.moreCategories.map((c) => [c.id, c.defaultExpanded])
+);
+
 export const DESIGN_MORE_HUB_IDS = NAVIGATION_TAXONOMY.moreHubDestinations
   .filter((d) => d.platforms.includes("design"))
+  .map((d) => d.id);
+
+export const DEVELOPER_MORE_HUB_IDS = NAVIGATION_TAXONOMY.moreHubDestinations
+  .filter((d) => d.requiresDeveloperMode)
   .map((d) => d.id);

@@ -295,7 +295,15 @@ export const FMENU = [
 
 export const MORE_HUB_ID = "More";
 
-export const MORE_CATEGORIES = [...NAVIGATION_TAXONOMY.moreCategories];
+export const MORE_CATEGORIES = NAVIGATION_TAXONOMY.moreCategories.map((c) =>
+  typeof c === "string" ? c : c.id
+);
+
+export const MORE_CATEGORY_DEFAULTS = Object.fromEntries(
+  NAVIGATION_TAXONOMY.moreCategories.map((c) =>
+    typeof c === "string" ? [c, true] : [c.id, c.defaultExpanded]
+  )
+);
 
 export const MORE_HUB_ENTRY = {
   id: MORE_HUB_ID,
