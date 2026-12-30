@@ -179,7 +179,10 @@ export default function ScreenBody() {
           </TabPanel>
         </TabGroup>
       </main>
-      <SplitDetail />
+      <SplitDetail
+        sidePaneVisible={Boolean(state?.sidePaneVisible)}
+        onToggleSidePane={actions?.toggleSidePaneVisible}
+      />
     </div>
   );
 }

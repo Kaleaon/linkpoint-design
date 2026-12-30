@@ -1037,13 +1037,17 @@ export const HEAD = (
 
 export const DETAIL = {
   Chat: {
-    title: "Nyx Vaher · IM",
-    sub: "online · Da Boom · voice off",
+    title: "Thread Context",
+    sub: "Nyx Vaher · IM · online · Da Boom",
     rows: [
-      ["14:21 Nyx", "the roof build is up — teleport when you're free"],
-      ["14:22 you", "on my way, just rezzing the last sculpt"],
-      ["14:25 Nyx", "bring the light rig if you have it"],
-      ["14:26 you", "packing it now"],
+      ["THREAD STATUS", "Online · voice off · typing idle"],
+      ["PARTICIPANTS", "Nyx Vaher (14m · Da Boom) · Ruth Resident (you)"],
+      ["REGION", "Da Boom <128, 128, 26> · general · 6 avatars nearby"],
+    ],
+    quickActions: [
+      { id: "profile", label: "Profile", screen: "Profile" },
+      { id: "mute", label: "Mute", screen: "Mute List" },
+      { id: "teleport", label: "Teleport", screen: "Teleport" },
     ],
   },
   Outfits: {
