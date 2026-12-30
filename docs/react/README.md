@@ -1,18 +1,13 @@
-# Linkpoint Mobile — React port
+# Linkpoint Mobile — Canonical React Design Reference
 
-This is a real, buildable React 18 + Vite app that mechanically translates
-[`../index.html`](../index.html) — a "Design Canvas" artifact whose UI is
-defined with a Mustache-like `x-dc` DSL (`{{ vm.x }}`, `<sc-for>`,
-`<sc-if>`, `sc-camel-on-click`) fed by a ~1300-line `render()` that builds
-a giant view-model object — into ordinary JSX components with
-`useState`/Context. It is **not** a redesign: every in-app palette token,
-layout token, screen, piece of copy, and interaction in `index.html` has a 1:1
-counterpart here. The GitHub Pages presentation canvas (device bezel, fake OS
-status bar, title, notes and the layout/palette/device picker sidebar) is
-intentionally excluded from the application build. See
-`../mockup-to-react.yaml` for the translation rules this port follows (and
-that any future edit to `index.html` should follow too, to keep the two in
-sync).
+This React 18 + Vite application under `docs/react/src/` is the **single
+canonical UI source of truth** for the Linkpoint design system. The legacy
+hand-authored `<x-dc>` mockup in `docs/index.html` has been retired; `docs/index.html`
+now serves the Vite-built React application with optional presentation-only
+preview chrome (`src/preview/PreviewHost.jsx`). The embeddable application root
+(`src/App.jsx` + `src/components/DeviceFrame.jsx`) intentionally excludes
+preview bezels and picker sidebars so it fills its host viewport directly. See
+`../mockup-to-react.yaml` for the module map, production boundary, and workflow.
 
 This port was originally built against an older snapshot of the mockup
 (`GridLink Mobile.dc.html`, since removed — the project has one HTML

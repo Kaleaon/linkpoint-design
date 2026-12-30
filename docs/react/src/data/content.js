@@ -15,14 +15,15 @@ import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
 
 const SCREEN_BY_ID = new Map(SCREEN_REGISTRY.map((s) => [s.id, s]));
 
-// Primary 12-item navigation model derived from docs/navigation-taxonomy.v1.json
-// (11 direct rail/tile/console screens + the categorized More hub).
+// Primary 6-item navigation model derived from docs/navigation-taxonomy.v1.json
+// (5 core destinations + the categorized More hub), matching compactTabIds.
 export const NAV_ALL = NAVIGATION_TAXONOMY.wideRailIds.map((id) => {
   if (id === MORE_HUB_ID) return MORE_HUB_ENTRY;
   const s = SCREEN_BY_ID.get(id);
   return {
     id: s.id,
     label: s.navLabel,
+    fullLabel: s.label,
     tile: s.tile,
     icon: s.icon,
     ...(s.badge ? { badge: s.badge } : null),

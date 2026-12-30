@@ -5,6 +5,7 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
+import AccordionSection from "./AccordionSection.jsx";
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -31,16 +32,87 @@ export const WORLD_HUD_DRAWER_CONTRACT = {
   minTouchTarget: "44px",
 };
 
-export function HudDrawerSection({ title, children }) {
+function slugifySectionId(title) {
+  return String(title || "section")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function HudDrawerSection({
+  title,
+  summary,
+  collapsible = false,
+  id,
+  sectionId,
+  icon,
+  expanded: controlledExpanded,
+  defaultExpanded = false,
+  onToggle,
+  count,
+  hasActiveOverride = false,
+  activeBadgeText = "Active",
+  testId,
+  testIdPrefix,
+  children,
+}) {
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
   const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
+  const [uncontrolledExpanded, setUncontrolledExpanded] =
+    useState(defaultExpanded);
+  const isControlled = typeof controlledExpanded === "boolean";
+  const isExpanded = collapsible
+    ? isControlled
+      ? controlledExpanded
+      : uncontrolledExpanded
+    : true;
+  const resolvedId = sectionId || id || slugifySectionId(title);
+  const bodyId = `hud-drawer-section-body-${resolvedId}`;
+  const handleToggle = () => {
+    const next = !isExpanded;
+    if (!isControlled) {
+      setUncontrolledExpanded(next);
+    }
+    if (onToggle) {
+      onToggle(next);
+    }
+  };
+
+  if (
+    collapsible &&
+    (testIdPrefix ||
+      icon !== undefined ||
+      count !== undefined ||
+      hasActiveOverride)
+  ) {
+    return (
+      <AccordionSection
+        id={resolvedId}
+        title={title}
+        icon={icon}
+        expanded={isExpanded}
+        onToggle={handleToggle}
+        count={count}
+        hasActiveOverride={hasActiveOverride}
+        activeBadgeText={activeBadgeText}
+        testIdPrefix={testIdPrefix || "hud-drawer-accordion"}
+        V={V}
+        t={t}
+      >
+        {children}
+      </AccordionSection>
+    );
+  }
 
   return (
     <section
       aria-label={title}
+      data-testid={testId || `hud-drawer-section-${resolvedId}`}
+      data-collapsible={collapsible ? "true" : "false"}
+      data-expanded={isExpanded ? "true" : "false"}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -49,22 +121,105 @@ export function HudDrawerSection({ title, children }) {
         borderBottom: "1px solid " + V.outv,
       }}
     >
-      <div
-        style={{
-          ...createTypographyStyle({
-            weight: "700",
-            size: "var(--ktheme-font-size-micro, 10px)",
-            lineHeight: "1.2",
-            family: t.font,
-          }),
-          letterSpacing: ".14em",
-          textTransform: "uppercase",
-          color: V.ink2,
-        }}
-      >
-        {title}
-      </div>
-      {children}
+      {collapsible ? (
+        <KInteractive
+          as="button"
+          onClick={handleToggle}
+          aria-expanded={isExpanded}
+          aria-controls={bodyId}
+          data-testid={`hud-drawer-section-toggle-${resolvedId}`}
+          label={`${title}${summary ? `, ${summary}` : ""}`}
+          style={{
+            minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+            width: "100%",
+            padding: "6px 10px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+            borderRadius: V.rs,
+            background: V.surf2,
+            border: "1px solid " + V.outv,
+            color: V.ink,
+            cursor: "pointer",
+            textAlign: "left",
+          }}
+        >
+          <span
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "2px",
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.2",
+                  family: t.font,
+                }),
+                letterSpacing: ".14em",
+                textTransform: "uppercase",
+                color: V.ink,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {title}
+            </span>
+            {summary ? (
+              <span
+                data-testid={`hud-drawer-section-summary-${resolvedId}`}
+                style={{
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  color: V.ink2,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {summary}
+              </span>
+            ) : null}
+          </span>
+          <Icon name={isExpanded ? "chevron-up" : "chevron-down"} size={16} />
+        </KInteractive>
+      ) : (
+        <div
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.2",
+              family: t.font,
+            }),
+            letterSpacing: ".14em",
+            textTransform: "uppercase",
+            color: V.ink2,
+          }}
+        >
+          {title}
+        </div>
+      )}
+      {isExpanded ? (
+        <div
+          id={bodyId}
+          data-testid={`hud-drawer-section-body-${resolvedId}`}
+          style={{ display: "flex", flexDirection: "column", gap: "8px" }}
+        >
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -231,22 +386,105 @@ export function WorldHudDrawerShell({
   );
 }
 
+export const QUICK_PREFS_SECONDARY_SECTIONS = [
+  "lookat-privacy",
+  "audio-chimes-radar",
+  "sky-presets",
+  "quality-power",
+  "camera-motion",
+  "touch-input",
+  "labels",
+  "parcel-ban-lines",
+  "beacons-highlights",
+];
+
 export function QuickPrefsDrawer({
-  prefs = { draw: "96 m", quality: "Balanced", fps: "60 fps" },
-  toggles = { shadows: false, battery: true },
+  prefs = {
+    draw: "96 m",
+    quality: "Balanced",
+    fps: "60 fps",
+    presence: "Online",
+    sky: "Region",
+  },
+  toggles = {
+    shadows: false,
+    battery: true,
+    privacyShield: false,
+    masterMuted: false,
+    uiChimes: true,
+    hideLookAt: false,
+    gyroLook: false,
+    alwaysRun: false,
+    hoverText: true,
+    propertyLines: false,
+    highlightTransparent: false,
+  },
   onChangePref = () => {},
   onToggle = () => {},
+  onOpenHudLayout = () => {},
   onClose = () => {},
 }) {
   return (
     <WorldHudDrawerShell
       drawerId="QuickPrefs"
       title="QUICK PREFS"
-      subtitle="Graphics & Performance"
+      subtitle="Routines, Essentials & Collapsible Controls"
       icon="sliders"
       onClose={onClose}
     >
-      <HudDrawerSection title="Draw Distance">
+      <HudDrawerSection title="Quick Routines" sectionId="quick-routines">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Club Mode", "Quiet Focus", "Photo Session"].map((routine) => (
+            <ActionButton
+              key={routine}
+              variant={prefs.routine === routine ? "primary" : "default"}
+              label={`Run routine ${routine}`}
+              onClick={() => onChangePref("routine", routine)}
+              style={{ minHeight: "44px" }}
+            >
+              {routine}
+            </ActionButton>
+          ))}
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection title="Essentials" sectionId="essentials">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.privacyShield ? "primary" : "default"}
+            label="Toggle Privacy Shield"
+            onClick={() => onToggle("privacyShield")}
+            style={{ minHeight: "44px" }}
+          >
+            Privacy Shield: {toggles.privacyShield ? "ON" : "OFF"}
+          </ActionButton>
+          <ActionButton
+            variant={toggles.masterMuted ? "primary" : "default"}
+            label="Toggle Master Mute"
+            onClick={() => onToggle("masterMuted")}
+            style={{ minHeight: "44px" }}
+          >
+            Master Audio: {toggles.masterMuted ? "Muted" : "On"}
+          </ActionButton>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Online", "Away", "Busy"].map((status) => (
+            <ActionButton
+              key={status}
+              variant={
+                (prefs.presence || "Online") === status ? "primary" : "default"
+              }
+              label={`Presence ${status}`}
+              onClick={() => onChangePref("presence", status)}
+              style={{ minHeight: "44px" }}
+            >
+              {status}
+            </ActionButton>
+          ))}
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection title="Draw Distance" sectionId="draw-distance">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           {["64 m", "96 m", "128 m", "256 m"].map((opt) => (
             <ActionButton
@@ -261,7 +499,80 @@ export function QuickPrefsDrawer({
           ))}
         </div>
       </HudDrawerSection>
-      <HudDrawerSection title="Quality & Power">
+
+      <HudDrawerSection
+        title="LookAt Privacy"
+        sectionId="lookat-privacy"
+        summary={
+          toggles.hideLookAt ? "Hidden from others" : "Standard broadcast"
+        }
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.hideLookAt ? "primary" : "default"}
+            label="Hide LookAt from others"
+            onClick={() => onToggle("hideLookAt")}
+            style={{ minHeight: "44px" }}
+          >
+            Hide LookAt: {toggles.hideLookAt ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Audio Chimes & Radar"
+        sectionId="audio-chimes-radar"
+        summary={toggles.uiChimes === false ? "UI chimes off" : "UI chimes on"}
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.uiChimes === false ? "default" : "primary"}
+            label="Toggle UI Chimes"
+            onClick={() => onToggle("uiChimes")}
+            style={{ minHeight: "44px" }}
+          >
+            UI Chimes: {toggles.uiChimes === false ? "OFF" : "ON"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Sky Presets"
+        sectionId="sky-presets"
+        summary={prefs.sky || "Region"}
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Region", "Midday", "Sunset", "Midnight"].map((preset) => (
+            <ActionButton
+              key={preset}
+              variant={
+                (prefs.sky || "Region") === preset ? "primary" : "default"
+              }
+              label={`Sky preset ${preset}`}
+              onClick={() => onChangePref("sky", preset)}
+              style={{ minHeight: "44px" }}
+            >
+              {preset}
+            </ActionButton>
+          ))}
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Quality & Power"
+        sectionId="quality-power"
+        summary={`${prefs.quality || "Balanced"} · ${
+          toggles.battery ? "Battery Saver" : "Full"
+        }`}
+        collapsible
+        defaultExpanded={false}
+      >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           {["Low", "Balanced", "High", "Ultra"].map((q) => (
             <ActionButton
@@ -291,6 +602,120 @@ export function QuickPrefsDrawer({
             Battery: {toggles.battery ? "Saver" : "Full"}
           </ActionButton>
         </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Camera Motion"
+        sectionId="camera-motion"
+        summary={toggles.gyroLook ? "Gyro Look on" : "Standard"}
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.gyroLook ? "primary" : "default"}
+            label="Toggle Gyro Look"
+            onClick={() => onToggle("gyroLook")}
+            style={{ minHeight: "44px" }}
+          >
+            Gyro Look: {toggles.gyroLook ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Touch Input"
+        sectionId="touch-input"
+        summary={toggles.alwaysRun ? "Always Run on" : "Walk default"}
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.alwaysRun ? "primary" : "default"}
+            label="Toggle Always Run"
+            onClick={() => onToggle("alwaysRun")}
+            style={{ minHeight: "44px" }}
+          >
+            Always Run: {toggles.alwaysRun ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Labels"
+        sectionId="labels"
+        summary={
+          toggles.hoverText === false ? "Hover text off" : "Hover text on"
+        }
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.hoverText === false ? "default" : "primary"}
+            label="Toggle Hover Text"
+            onClick={() => onToggle("hoverText")}
+            style={{ minHeight: "44px" }}
+          >
+            Hover Text: {toggles.hoverText === false ? "OFF" : "ON"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Parcel & Ban Lines"
+        sectionId="parcel-ban-lines"
+        summary={toggles.propertyLines ? "Property lines on" : "Hidden"}
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.propertyLines ? "primary" : "default"}
+            label="Toggle Property Lines"
+            onClick={() => onToggle("propertyLines")}
+            style={{ minHeight: "44px" }}
+          >
+            Property Lines: {toggles.propertyLines ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection
+        title="Beacons & Highlights"
+        sectionId="beacons-highlights"
+        summary={
+          toggles.highlightTransparent
+            ? "Transparent highlighted"
+            : "None active"
+        }
+        collapsible
+        defaultExpanded={false}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            variant={toggles.highlightTransparent ? "primary" : "default"}
+            label="Toggle Highlight Transparent"
+            onClick={() => onToggle("highlightTransparent")}
+            style={{ minHeight: "44px" }}
+          >
+            Highlight Transparent: {toggles.highlightTransparent ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+
+      <HudDrawerSection title="HUD Layout" sectionId="hud-layout">
+        <ActionButton
+          fullWidth
+          label="Open HUD Overlay Layout Settings"
+          onClick={onOpenHudLayout}
+          data-testid="quick-prefs-hud-layout-row"
+          style={{ minHeight: "44px", justifyContent: "space-between" }}
+        >
+          <span>HUD Overlay Layout</span>
+          <Icon name="chevron-right" size={16} />
+        </ActionButton>
       </HudDrawerSection>
     </WorldHudDrawerShell>
   );
@@ -356,6 +781,10 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
 export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
   const [sky, setSky] = useState("Sunset");
   const [dof, setDof] = useState(false);
+  const [weather, setWeather] = useState("Clear");
+  const [aurora, setAurora] = useState(false);
+  const [grade, setGrade] = useState("Natural");
+  const [backdrop, setBackdrop] = useState("None");
 
   return (
     <WorldHudDrawerShell
@@ -408,6 +837,90 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
             <Icon name="camera" size={15} />
             <span>Snapshot</span>
           </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="atmosphere"
+        title="Atmosphere & Weather"
+        icon="sparkles"
+        count={2}
+        hasActiveOverride={weather !== "Clear" || aurora}
+        testIdPrefix="phototools-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Clear", "Rain", "Snow", "Fog"].map((preset) => (
+            <ActionButton
+              key={preset}
+              data-testid={`phototools-weather-${preset.toLowerCase()}`}
+              variant={weather === preset ? "primary" : "default"}
+              label={`Weather ${preset}`}
+              onClick={() => {
+                setWeather(preset);
+                onAction(`Weather set to ${preset}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {preset}
+            </ActionButton>
+          ))}
+          <ActionButton
+            data-testid="phototools-aurora-toggle"
+            variant={aurora ? "primary" : "default"}
+            label="Toggle Sky Aurora"
+            onClick={() => {
+              const next = !aurora;
+              setAurora(next);
+              onAction(`Sky Aurora ${next ? "enabled" : "disabled"}`);
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            Aurora: {aurora ? "ON" : "OFF"}
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="grading"
+        title="Color Grading & Studio"
+        icon="sliders"
+        count={2}
+        hasActiveOverride={grade !== "Natural" || backdrop !== "None"}
+        testIdPrefix="phototools-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Natural", "Cinematic", "Noir"].map((look) => (
+            <ActionButton
+              key={look}
+              data-testid={`phototools-grade-${look.toLowerCase()}`}
+              variant={grade === look ? "primary" : "default"}
+              label={`Color grade ${look}`}
+              onClick={() => {
+                setGrade(look);
+                onAction(`Color grade set to ${look}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {look}
+            </ActionButton>
+          ))}
+          {["None", "Studio Gray", "Green Screen"].map((mode) => (
+            <ActionButton
+              key={mode}
+              data-testid={`phototools-backdrop-${mode
+                .toLowerCase()
+                .replace(/\s+/g, "-")}`}
+              variant={backdrop === mode ? "primary" : "default"}
+              label={`Backdrop ${mode}`}
+              onClick={() => {
+                setBackdrop(mode);
+                onAction(`Backdrop set to ${mode}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {mode}
+            </ActionButton>
+          ))}
         </div>
       </HudDrawerSection>
     </WorldHudDrawerShell>

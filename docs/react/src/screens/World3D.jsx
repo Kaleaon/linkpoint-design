@@ -106,10 +106,21 @@ export default function World3D() {
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [activeDrawer, setActiveDrawer] = useState(null);
+  const [showCamGfxStrip, setShowCamGfxStrip] = useState(false);
   const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const curSub = subView(state, "3D View");
+  const hasBlockingOverlay = Boolean(
+    state.hudPicker ||
+      state.targetPicker ||
+      toolsMenuOpen ||
+      activeDrawer ||
+      actionSheetTarget ||
+      pieMenu ||
+      state.navPeek
+  );
+  const isCamGfxStripVisible = showCamGfxStrip && !hasBlockingOverlay;
   const overlayBtn = {
     width: "46px",
     height: "46px",
@@ -206,6 +217,8 @@ export default function World3D() {
     if (tool.id === "snapshot") {
       actions.notify("Snapshot captured to inventory");
     } else if (tool.id === "camera_presets") {
+      setActiveDrawer(null);
+      setShowCamGfxStrip(true);
       setSub(actions, "3D View", "CAM");
       actions.notify("Camera presets focused");
     } else if (tool.id === "outfits") {
@@ -752,37 +765,70 @@ export default function World3D() {
         />
       </SurfacePanel>
       {/* 3D View is immersive: there is no header to hang a tab strip under, so
-          its CAM/GFX sub-views switch from a pill inside the scene, right above
-          the strip they control. The LCARS rail drives the same state. */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: "214px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-        }}
-      >
+          its CAM/GFX sub-views are opt-in and collapsible inside the scene, right
+          above the strip they control. The LCARS rail drives the same state. */}
+      {isCamGfxStripVisible ? (
         <div
+          data-testid="world-cam-gfx-strip"
           style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: "214px",
             display: "flex",
-            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            flexDirection: "column",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
-          {(CSUB["3D View"] || []).map(([label]) => (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
+            {(CSUB["3D View"] || []).map(([label]) => (
+              <KInteractive
+                key={label}
+                onClick={() => setSub(actions, "3D View", label)}
+                label={label}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minHeight: V.touchTargetMinDesktop,
+                  padding: `calc(${pad} * 0.5) ${pad}`,
+                  borderRadius: V.rs,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                  letterSpacing: ".18em",
+                  background: curSub === label ? V.pri : "rgba(0, 0, 0, .42)",
+                  color: curSub === label ? V.onpri : V.ink,
+                  border: "1px solid " + (curSub === label ? V.pri : V.outv),
+                }}
+              >
+                {label}
+              </KInteractive>
+            ))}
             <KInteractive
-              key={label}
-              onClick={() => setSub(actions, "3D View", label)}
-              label={label}
+              data-testid="world-cam-gfx-hide"
+              onClick={() => setShowCamGfxStrip(false)}
+              label="Hide CAM/GFX strip"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                minHeight: V.touchTargetMinDesktop,
-                padding: `calc(${pad} * 0.5) ${pad}`,
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.35)`,
+                minHeight:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                padding: `calc(${pad} * 0.5) calc(${pad} * 0.75)`,
                 borderRadius: V.rs,
                 cursor: "pointer",
                 ...createTypographyStyle({
@@ -791,128 +837,131 @@ export default function World3D() {
                   lineHeight: "1",
                   family: t.font,
                 }),
-                letterSpacing: ".18em",
-                background: curSub === label ? V.pri : "rgba(0, 0, 0, .42)",
-                color: curSub === label ? V.onpri : V.ink,
-                border: "1px solid " + (curSub === label ? V.pri : V.outv),
+                letterSpacing: ".14em",
+                background: "rgba(0, 0, 0, .42)",
+                color: V.ink2,
+                border: "1px solid " + V.outv,
               }}
             >
-              {label}
+              <Icon name="x" size={12} />
+              <span>Hide</span>
             </KInteractive>
-          ))}
+          </div>
+          {curSub === "GFX" ? (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                flexWrap: "wrap",
+                maxWidth: "88%",
+              }}
+            >
+              {GFX_STRIP.map(([label, key, opts]) => {
+                const displayLabel = !isAdvanced
+                  ? label === "DRAW"
+                    ? "VIEW DISTANCE"
+                    : label === "QUALITY"
+                      ? "GRAPHICS"
+                      : label === "FPS"
+                        ? "FRAME RATE"
+                        : label
+                  : label;
+                return (
+                  <Readout
+                    key={label}
+                    V={V}
+                    t={t}
+                    label={displayLabel}
+                    value={state.prefs[key]}
+                    onClick={() => {
+                      const next =
+                        opts[
+                          (opts.indexOf(state.prefs[key]) + 1) % opts.length
+                        ];
+                      actions.setPref(key, next);
+                      actions.notify(displayLabel + " \u2014 " + next);
+                    }}
+                  />
+                );
+              })}
+              <Readout
+                V={V}
+                t={t}
+                label="SHADOWS"
+                value={
+                  state.toggles.shadows
+                    ? isAdvanced
+                      ? "ON"
+                      : "Enabled"
+                    : isAdvanced
+                      ? "OFF"
+                      : "Disabled"
+                }
+                onClick={() => actions.toggleSetting("shadows")}
+              />
+              <Readout
+                V={V}
+                t={t}
+                label="BATTERY"
+                value={
+                  state.toggles.battery
+                    ? isAdvanced
+                      ? "SAVER"
+                      : "Saver Mode"
+                    : isAdvanced
+                      ? "FULL"
+                      : "Full Power"
+                }
+                onClick={() => actions.toggleSetting("battery")}
+              />
+            </div>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
+                const on = state.camPreset === cp;
+                return (
+                  <KInteractive
+                    key={cp}
+                    onClick={() => {
+                      actions.setCamPreset(cp);
+                      actions.notify("Camera \u2014 " + cp);
+                    }}
+                    label={`Camera ${cp}`}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minHeight: V.touchTargetMinDesktop,
+                      padding: `calc(${pad} * 0.5) ${pad}`,
+                      background: on ? V.priC : V.surf,
+                      border: "1px solid " + (on ? V.pri : V.outv),
+                      borderRadius: V.rs,
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
+                      letterSpacing: ".14em",
+                      color: on ? V.onpriC : V.ink2,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {cp}
+                  </KInteractive>
+                );
+              })}
+            </div>
+          )}
         </div>
-        {curSub === "GFX" ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              flexWrap: "wrap",
-              maxWidth: "88%",
-            }}
-          >
-            {GFX_STRIP.map(([label, key, opts]) => {
-              const displayLabel = !isAdvanced
-                ? label === "DRAW"
-                  ? "VIEW DISTANCE"
-                  : label === "QUALITY"
-                    ? "GRAPHICS"
-                    : label === "FPS"
-                      ? "FRAME RATE"
-                      : label
-                : label;
-              return (
-                <Readout
-                  key={label}
-                  V={V}
-                  t={t}
-                  label={displayLabel}
-                  value={state.prefs[key]}
-                  onClick={() => {
-                    const next =
-                      opts[(opts.indexOf(state.prefs[key]) + 1) % opts.length];
-                    actions.setPref(key, next);
-                    actions.notify(displayLabel + " \u2014 " + next);
-                  }}
-                />
-              );
-            })}
-            <Readout
-              V={V}
-              t={t}
-              label="SHADOWS"
-              value={
-                state.toggles.shadows
-                  ? isAdvanced
-                    ? "ON"
-                    : "Enabled"
-                  : isAdvanced
-                    ? "OFF"
-                    : "Disabled"
-              }
-              onClick={() => actions.toggleSetting("shadows")}
-            />
-            <Readout
-              V={V}
-              t={t}
-              label="BATTERY"
-              value={
-                state.toggles.battery
-                  ? isAdvanced
-                    ? "SAVER"
-                    : "Saver Mode"
-                  : isAdvanced
-                    ? "FULL"
-                    : "Full Power"
-              }
-              onClick={() => actions.toggleSetting("battery")}
-            />
-          </div>
-        ) : (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
-              const on = state.camPreset === cp;
-              return (
-                <KInteractive
-                  key={cp}
-                  onClick={() => {
-                    actions.setCamPreset(cp);
-                    actions.notify("Camera \u2014 " + cp);
-                  }}
-                  label={`Camera ${cp}`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: V.touchTargetMinDesktop,
-                    padding: `calc(${pad} * 0.5) ${pad}`,
-                    background: on ? V.priC : V.surf,
-                    border: "1px solid " + (on ? V.pri : V.outv),
-                    borderRadius: V.rs,
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                    letterSpacing: ".14em",
-                    color: on ? V.onpriC : V.ink2,
-                    cursor: "pointer",
-                  }}
-                >
-                  {cp}
-                </KInteractive>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      ) : null}
 
       {hudPanels.map((h) => {
         const p = state.hudPos[h.id] || { x: h.x, y: h.y };
@@ -1092,6 +1141,38 @@ export default function World3D() {
         }}
       >
         <Icon name="wrench" size={20} />
+      </KInteractive>
+
+      <KInteractive
+        label="Toggle CAM/GFX strip"
+        data-testid="world-cam-gfx-toggle"
+        aria-pressed={showCamGfxStrip}
+        onClick={() => setShowCamGfxStrip((prev) => !prev)}
+        style={{
+          ...overlayBtn,
+          width: "auto",
+          minWidth: "46px",
+          padding: `0 calc(${pad} * 0.75)`,
+          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.35)`,
+          position: "absolute",
+          left: "122px",
+          bottom: "14px",
+          zIndex: 7,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
+          letterSpacing: ".12em",
+          whiteSpace: "nowrap",
+          ...(showCamGfxStrip
+            ? { background: V.pri, color: V.onpri, borderColor: V.pri }
+            : null),
+        }}
+      >
+        <Icon name="sliders-horizontal" size={14} />
+        <span>CAM/GFX</span>
       </KInteractive>
 
       <VirtualJoystick />
@@ -1336,6 +1417,7 @@ export default function World3D() {
       {toolsMenuOpen ? (
         <WorldToolsMenu
           activeDrawer={activeDrawer}
+          developerMode={Boolean(state.toggles?.developerMode)}
           onSelectTool={handleToolSelect}
           onTeleport={(entry) => {
             setToolsMenuOpen(false);

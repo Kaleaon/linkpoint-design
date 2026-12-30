@@ -25,14 +25,41 @@ const kthemeAliases = kthemeReactDir
     }
   : {};
 
-// This app is a standalone dev/build sandbox that lives under docs/react in the
-// linkpoint-design repo. It is not currently wired into any parent site's base
-// path, so base is left at the default "/". Adjust if you deploy it elsewhere.
+function manualChunks(id) {
+  if (
+    id.includes("node_modules/react/") ||
+    id.includes("node_modules/react-dom/") ||
+    id.includes("node_modules/scheduler/")
+  ) {
+    return "react-vendor";
+  }
+  if (id.includes("node_modules/lucide-react/")) {
+    return "lucide-vendor";
+  }
+  if (id.includes("/docs/shared/") || id.includes("/src/theme/")) {
+    return "theme-data";
+  }
+  if (id.includes("/src/screens/")) {
+    return "screens";
+  }
+  return undefined;
+}
+
 export default defineConfig({
   base: "./",
   plugins: [react()],
   resolve: {
     alias: kthemeAliases,
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        entryFileNames: "assets/app.js",
+        chunkFileNames: "assets/[name].js",
+        assetFileNames: "assets/[name][extname]",
+        manualChunks,
+      },
+    },
   },
   test: {
     environment: "jsdom",

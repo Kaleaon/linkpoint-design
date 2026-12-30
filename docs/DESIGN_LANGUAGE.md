@@ -563,7 +563,7 @@ The pane has two contents, picked by screen:
   Objects, Parcel, Transactions, Mute List) keep their existing detail rows,
   header and footer unchanged. **Chat** is an exception: on split devices the
   Chat side pane is **opt-in and collapsed by default** (`sidePaneVisible:
-  false`) so the primary conversation fills the viewport beside a compact
+false`) so the primary conversation fills the viewport beside a compact
   48dp keyboard-accessible toggle rail. When expanded, the 44% Chat pane
   renders a **Chat Thread Context** panel (thread status, participants,
   region metadata, and quick actions) with an explicit collapse control — it

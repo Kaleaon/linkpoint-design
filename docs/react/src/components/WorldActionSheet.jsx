@@ -5,6 +5,9 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
+import AccordionSection from "./AccordionSection.jsx";
+
+export { AccordionSection };
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -164,104 +167,6 @@ export const OBJECT_DANGER_MODERATION_ACTIONS = [
     testTag: "action-report-abuse",
   },
 ];
-
-function AccordionSection({
-  id,
-  title,
-  icon,
-  expanded,
-  onToggle,
-  danger = false,
-  count,
-  V,
-  t,
-  children,
-}) {
-  const panelId = `world-action-section-${id}`;
-  const accentColor = danger ? V.err || V.pri : V.ink;
-
-  return (
-    <div
-      data-testid={`action-accordion-${id}`}
-      style={{
-        borderTop: "1px solid " + (V.outv || "var(--ktheme-outv)"),
-        paddingTop: "4px",
-      }}
-    >
-      <KInteractive
-        as="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        aria-controls={panelId}
-        data-testid={`action-accordion-toggle-${id}`}
-        label={`${expanded ? "Collapse" : "Expand"} ${title}`}
-        style={{
-          width: "100%",
-          minHeight: "44px",
-          padding: "6px 4px",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          background: "transparent",
-          border: "none",
-          color: accentColor,
-          cursor: "pointer",
-          textAlign: "left",
-        }}
-      >
-        <Icon
-          name={icon}
-          size={16}
-          style={{ color: danger ? V.err || V.pri : V.pri }}
-        />
-        <span
-          style={{
-            flex: 1,
-            ...createTypographyStyle({
-              weight: "600",
-              size: "var(--ktheme-font-size-small, 12px)",
-              lineHeight: "1.2",
-              family: t.font,
-            }),
-            letterSpacing: ".08em",
-          }}
-        >
-          {title}
-        </span>
-        {typeof count === "number" ? (
-          <span
-            style={{
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-              color: V.ink2,
-            }}
-          >
-            {count}
-          </span>
-        ) : null}
-        <Icon
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={16}
-          style={{ color: V.ink2 }}
-        />
-      </KInteractive>
-      {expanded ? (
-        <div
-          id={panelId}
-          role="region"
-          aria-label={title}
-          style={{ padding: "6px 0 10px" }}
-        >
-          {children}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 /**
  * Canonical WorldActionSheet component spec using progressive disclosure:
@@ -643,6 +548,7 @@ export default function WorldActionSheet({
               onToggle={() => toggleSection("moderation")}
               danger
               count={AVATAR_MODERATION_ACTIONS.length}
+              testIdPrefix="action-accordion"
               V={V}
               t={t}
             >
@@ -680,6 +586,8 @@ export default function WorldActionSheet({
               expanded={!!expandedSections.arc}
               onToggle={() => toggleSection("arc")}
               count={AVATAR_ARC_OVERRIDES.length}
+              hasActiveOverride={arcOverride !== "arc_normal"}
+              testIdPrefix="action-accordion"
               V={V}
               t={t}
             >
@@ -725,6 +633,7 @@ export default function WorldActionSheet({
               expanded={!!expandedSections.build_inventory}
               onToggle={() => toggleSection("build_inventory")}
               count={OBJECT_BUILD_INVENTORY_ACTIONS.length}
+              testIdPrefix="action-accordion"
               V={V}
               t={t}
             >
@@ -780,6 +689,7 @@ export default function WorldActionSheet({
               onToggle={() => toggleSection("danger_moderation")}
               danger
               count={OBJECT_DANGER_MODERATION_ACTIONS.length}
+              testIdPrefix="action-accordion"
               V={V}
               t={t}
             >
@@ -818,6 +728,7 @@ export default function WorldActionSheet({
           icon="info"
           expanded={!!expandedSections.details}
           onToggle={() => toggleSection("details")}
+          testIdPrefix="action-accordion"
           V={V}
           t={t}
         >

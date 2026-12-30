@@ -280,10 +280,10 @@
       "motionProfile": "STANDARD",
       "font": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
       "displayFont": "\"JetBrains Mono\", monospace",
-      "cardLook": "box",
+      "cardLook": "bevel",
       "headLook": "stack",
       "segLook": "fill",
-      "shadowPolicy": "elevated",
+      "shadowPolicy": "bevel",
       "description": "3D beveled audio chassis with compact monospaced readout, sharp micro-corners, and transport dock."
     },
     {
