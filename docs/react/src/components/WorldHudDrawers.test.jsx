@@ -8,6 +8,8 @@ import WornHudPanel from "./WornHudPanel.jsx";
 import {
   WORLD_HUD_DRAWER_CONTRACT,
   WORLD_HUD_DRAWERS,
+  QUICK_PREFS_SECONDARY_SECTIONS,
+  HudDrawerSection,
   QuickPrefsDrawer,
   PlacesDrawer,
   PhototoolsDrawer,
@@ -228,6 +230,71 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     }
   );
+
+  it("supports collapsible HudDrawerSection accordions with aria-expanded, aria-controls, and 44px touch targets", () => {
+    const onToggle = vi.fn();
+    renderWithTheme(
+      <HudDrawerSection
+        title="LookAt Privacy"
+        sectionId="lookat-test"
+        summary="Standard broadcast"
+        collapsible
+        defaultExpanded={false}
+        onToggle={onToggle}
+      >
+        <div data-testid="lookat-test-body">LookAt controls</div>
+      </HudDrawerSection>
+    );
+
+    const toggleBtn = screen.getByTestId(
+      "hud-drawer-section-toggle-lookat-test"
+    );
+    expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
+    expect(toggleBtn.getAttribute("aria-controls")).toBe(
+      "hud-drawer-section-body-lookat-test"
+    );
+    expect(toggleBtn.style.minHeight).toBe("44px");
+    expect(screen.queryByTestId("lookat-test-body")).toBeNull();
+
+    fireEvent.click(toggleBtn);
+    expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
+    expect(onToggle).toHaveBeenCalledWith(true);
+    expect(screen.getByTestId("lookat-test-body")).toBeTruthy();
+  });
+
+  it("pins QuickPrefsDrawer essentials open and collapses secondary groups by default", () => {
+    const onToggle = vi.fn();
+    const onOpenHudLayout = vi.fn();
+    renderWithTheme(
+      <QuickPrefsDrawer onToggle={onToggle} onOpenHudLayout={onOpenHudLayout} />
+    );
+
+    // Pinned essentials and HUD layout row are immediately visible
+    expect(screen.getByLabelText("Toggle Privacy Shield")).toBeTruthy();
+    expect(screen.getByLabelText("Toggle Master Mute")).toBeTruthy();
+    expect(screen.getByLabelText("Draw distance 96 m")).toBeTruthy();
+    expect(screen.getByTestId("quick-prefs-hud-layout-row")).toBeTruthy();
+
+    // All secondary sections start collapsed with 44px headers
+    for (const id of QUICK_PREFS_SECONDARY_SECTIONS) {
+      const toggle = screen.getByTestId(`hud-drawer-section-toggle-${id}`);
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.style.minHeight).toBe("44px");
+      expect(screen.queryByTestId(`hud-drawer-section-body-${id}`)).toBeNull();
+    }
+
+    // Expanding LookAt Privacy reveals its controls and wires callbacks
+    fireEvent.click(
+      screen.getByTestId("hud-drawer-section-toggle-lookat-privacy")
+    );
+    const hideLookAtBtn = screen.getByLabelText("Hide LookAt from others");
+    fireEvent.click(hideLookAtBtn);
+    expect(onToggle).toHaveBeenCalledWith("hideLookAt");
+
+    // HUD Layout row triggers callback
+    fireEvent.click(screen.getByTestId("quick-prefs-hud-layout-row"));
+    expect(onOpenHudLayout).toHaveBeenCalledTimes(1);
+  });
 
   it("PhototoolsDrawer folds advanced groups into collapsed-by-default accordions with active-override indicators", () => {
     const onAction = vi.fn();
