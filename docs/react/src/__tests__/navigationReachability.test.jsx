@@ -424,17 +424,22 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       "MCP_AGENT",
       "DEVELOPER_SETTINGS",
     ]);
-    const shared = taxonomyJson.moreHubDestinations.filter(
+    const sharedWithDesign = taxonomyJson.moreHubDestinations.filter(
       (d) => d.platforms.includes("android") && d.platforms.includes("design")
     );
-    const androidOnly = taxonomyJson.moreHubDestinations.filter(
-      (d) => d.platforms.includes("android") && !d.platforms.includes("design")
+    const crossPlatformMobile = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") &&
+        d.platforms.includes("apple") &&
+        d.platforms.includes("design")
     );
     const designOnly = taxonomyJson.moreHubDestinations.filter(
       (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
-    expect(shared).toHaveLength(16);
-    expect(androidOnly).toHaveLength(10);
+    // DESTINATIONS is an extended screen (tiered catalog) but no longer a
+    // More hub destination after the People/Radar/Places/Map consolidation.
+    expect(sharedWithDesign).toHaveLength(26);
+    expect(crossPlatformMobile).toHaveLength(19);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly
@@ -448,11 +453,14 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       taxonomyJson.moreHubDestinations
     );
 
-    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) match screen-catalog.json
+    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) + 13 extended cross-platform routes + 1 Android-only screen
     expect(CANONICAL_ROUTES).toHaveLength(23);
     expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
     expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
-    expect(catalogJson.androidUnmodeledScreens).toHaveLength(14);
+    expect(catalogJson.extendedScreens).toHaveLength(13);
+    expect(catalogJson.androidUnmodeledScreens.map((s) => s.id)).toEqual([
+      "PlanetScreen",
+    ]);
     expect(catalogJson.overlayArchetypes).toHaveLength(5);
     expect(catalogJson.androidOverlays).toHaveLength(22);
   });

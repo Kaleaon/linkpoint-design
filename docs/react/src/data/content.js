@@ -1030,6 +1030,46 @@ export const HEAD = (
     "Grid Console": ["GRID CONSOLE", "> simulator telemetry & command log"],
     Search: ["SEARCH", "> friends, nearby & grid directory"],
     More: ["MORE", "> all screens · world, social & system"],
+    ContactsScreen: [
+      "CONTACTS",
+      "> unified grid friends, on-device contacts & groups",
+    ],
+    ASSET_BLACKLIST: [
+      "ASSET BLACKLIST",
+      "> local derendered objects, avatars, textures & sounds",
+    ],
+    DESTINATIONS: [
+      "DESTINATIONS",
+      "> curated Second Life & OpenSim destination guide",
+    ],
+    RoutinesAndRulesScreen: [
+      "ROUTINES & RULES",
+      "> automation studio, triggers & kill-switch",
+    ],
+    GESTURES: ["GESTURES", "> avatar animation & chat gesture triggers"],
+    ASSET_UPLOAD: [
+      "ASSET UPLOAD",
+      "> textures, sounds, animations & mesh with L$ fee preview",
+    ],
+    CONTROLS: ["CONTROLS", "> touch joystick, camera orbit & gamepad presets"],
+    SOUND: ["SOUND", "> parcel audio stream, voice & ambient mixer"],
+    CALENDAR: ["CALENDAR", "> upcoming in-world events & teleport reminders"],
+    MCP_AGENT: [
+      "MCP AGENT",
+      "> local Model Context Protocol bridge & permissions",
+    ],
+    HELP_GRID_STATUS: [
+      "HELP & GRID STATUS",
+      "> live grid notices, support docs & diagnostics",
+    ],
+    REPORT_ABUSE: [
+      "REPORT ABUSE",
+      "> moderation incident report · Da Boom <128, 128, 25>",
+    ],
+    DEVELOPER_SETTINGS: [
+      "DEVELOPER SETTINGS",
+      "> renderer debug flags & packet traces",
+    ],
     "3D View": ["", ""],
     Login: ["", ""],
   };

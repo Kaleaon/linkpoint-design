@@ -620,8 +620,122 @@ export const MORE_HUB_SCREEN_IDS = SCREEN_REGISTRY.filter(
   (s) => s.inMoreHub
 ).map((s) => s.id);
 
+// Extended React-only cross-platform reference prototypes (inIndexHtml: false).
+// Preserves SCREEN_REGISTRY (22) and CANONICAL_ROUTES (23) while allowing
+// MoreHub and ScreenBody to launch all 13 shared mobile screens.
+export const EXTENDED_SCREEN_REGISTRY = [
+  {
+    id: "ContactsScreen",
+    label: "Contacts",
+    icon: "users",
+    description: "Unified grid friends, on-device contacts, groups & blocked",
+    category: "Social and Grid",
+    sourceKind: "standalone-screen",
+  },
+  {
+    id: "ASSET_BLACKLIST",
+    label: "Asset Blacklist",
+    icon: "eye-off",
+    description: "Temporarily derendered & permanently blacklisted assets",
+    category: "World and Assets",
+    sourceKind: "more-route",
+  },
+  {
+    id: "DESTINATIONS",
+    label: "Destinations",
+    icon: "compass",
+    description: "Curated destination guide regions & one-tap teleport",
+    category: "World and Assets",
+    sourceKind: "standalone-screen",
+  },
+  {
+    id: "RoutinesAndRulesScreen",
+    label: "Routines & Rules",
+    icon: "zap",
+    description: "Automation rules, quick routines & kill-switch studio",
+    category: "System and Account",
+    sourceKind: "standalone-screen",
+  },
+  {
+    id: "GESTURES",
+    label: "Gestures",
+    icon: "sparkles",
+    description: "Activate, preview, and bind avatar animation gestures",
+    category: "World and Assets",
+    sourceKind: "more-route",
+  },
+  {
+    id: "ASSET_UPLOAD",
+    label: "Asset Upload",
+    icon: "file-up",
+    description: "Upload textures, sounds, animations & mesh with L$ fee",
+    category: "World and Assets",
+    sourceKind: "more-route",
+  },
+  {
+    id: "CONTROLS",
+    label: "Controls",
+    icon: "sliders",
+    description: "Touch joystick, camera sensitivity & gamepad presets",
+    category: "World and Assets",
+    sourceKind: "more-route",
+  },
+  {
+    id: "SOUND",
+    label: "Sound",
+    icon: "volume-2",
+    description: "Parcel audio streams, voice & ambient channel mixer",
+    category: "World and Assets",
+    sourceKind: "more-route",
+  },
+  {
+    id: "CALENDAR",
+    label: "Calendar",
+    icon: "clock",
+    description: "Upcoming in-world events, maturity filters & reminders",
+    category: "Social and Grid",
+    sourceKind: "more-route",
+  },
+  {
+    id: "MCP_AGENT",
+    label: "MCP Agent",
+    icon: "terminal",
+    description: "Local MCP bridge endpoints, permissions & kill-switch",
+    category: "System and Account",
+    sourceKind: "more-route",
+  },
+  {
+    id: "HELP_GRID_STATUS",
+    label: "Help & Grid Status",
+    icon: "info",
+    description: "Live grid status notices, docs & version diagnostics",
+    category: "System and Account",
+    sourceKind: "more-route",
+  },
+  {
+    id: "REPORT_ABUSE",
+    label: "Report Abuse",
+    icon: "flag",
+    description: "Moderation abuse report with region coords & snapshot",
+    category: "Social and Grid",
+    sourceKind: "more-route",
+  },
+  {
+    id: "DEVELOPER_SETTINGS",
+    label: "Developer Settings",
+    icon: "wrench",
+    description: "Renderer debug flags, packet traces & experimental tools",
+    category: "System and Account",
+    sourceKind: "more-route",
+  },
+];
+
+export const EXTENDED_SCREEN_IDS = EXTENDED_SCREEN_REGISTRY.map((s) => s.id);
+
 export const getScreenMeta = (id) =>
-  SCREEN_REGISTRY.find((s) => s.id === id) || null;
+  SCREEN_REGISTRY.find((s) => s.id === id) ||
+  EXTENDED_SCREEN_REGISTRY.find((s) => s.id === id) ||
+  null;
 // Grid picker for Login: Second Life's own two (Agni/Aditi) plus a few
 // well-known OpenSim grids, so the login screen isn't LL-only.
 export const GRIDS = [

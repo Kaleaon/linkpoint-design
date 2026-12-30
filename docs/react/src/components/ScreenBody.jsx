@@ -2,6 +2,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
 import {
   CSUB,
+  EXTENDED_SCREEN_IDS,
   MORE_HUB_SCREEN_IDS,
   subView,
   setSub,
@@ -39,6 +40,19 @@ import Settings from "../screens/Settings.jsx";
 import Cache from "../screens/Cache.jsx";
 import Diagnostics from "../screens/Diagnostics.jsx";
 import MoreHub from "../screens/MoreHub.jsx";
+import ContactsScreen from "../screens/ContactsScreen.jsx";
+import AssetBlacklist from "../screens/AssetBlacklist.jsx";
+import Destinations from "../screens/Destinations.jsx";
+import RoutinesAndRules from "../screens/RoutinesAndRules.jsx";
+import Gestures from "../screens/Gestures.jsx";
+import AssetUpload from "../screens/AssetUpload.jsx";
+import Controls from "../screens/Controls.jsx";
+import Sound from "../screens/Sound.jsx";
+import Calendar from "../screens/Calendar.jsx";
+import McpAgent from "../screens/McpAgent.jsx";
+import HelpGridStatus from "../screens/HelpGridStatus.jsx";
+import ReportAbuse from "../screens/ReportAbuse.jsx";
+import DeveloperSettings from "../screens/DeveloperSettings.jsx";
 
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
@@ -62,7 +76,8 @@ export default function ScreenBody() {
     }
   };
 
-  const isMoreSubScreen = MORE_HUB_SCREEN_IDS.includes(scr);
+  const isMoreSubScreen =
+    MORE_HUB_SCREEN_IDS.includes(scr) || EXTENDED_SCREEN_IDS.includes(scr);
   const returnTab =
     state?.lastPrimaryTab && state.lastPrimaryTab !== scr
       ? state.lastPrimaryTab
@@ -173,6 +188,29 @@ export default function ScreenBody() {
               {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
               {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
               {!isLoading && norm && scr === "More" && <MoreHub />}
+              {!isLoading && norm && scr === "ContactsScreen" && (
+                <ContactsScreen />
+              )}
+              {!isLoading && norm && scr === "ASSET_BLACKLIST" && (
+                <AssetBlacklist />
+              )}
+              {!isLoading && norm && scr === "DESTINATIONS" && <Destinations />}
+              {!isLoading && norm && scr === "RoutinesAndRulesScreen" && (
+                <RoutinesAndRules />
+              )}
+              {!isLoading && norm && scr === "GESTURES" && <Gestures />}
+              {!isLoading && norm && scr === "ASSET_UPLOAD" && <AssetUpload />}
+              {!isLoading && norm && scr === "CONTROLS" && <Controls />}
+              {!isLoading && norm && scr === "SOUND" && <Sound />}
+              {!isLoading && norm && scr === "CALENDAR" && <Calendar />}
+              {!isLoading && norm && scr === "MCP_AGENT" && <McpAgent />}
+              {!isLoading && norm && scr === "HELP_GRID_STATUS" && (
+                <HelpGridStatus />
+              )}
+              {!isLoading && norm && scr === "REPORT_ABUSE" && <ReportAbuse />}
+              {!isLoading && norm && scr === "DEVELOPER_SETTINGS" && (
+                <DeveloperSettings />
+              )}
               {scr === "Login" && <Login />}
               {norm && scr === "Search" && <Search />}
               {!norm && <StateBlock />}
