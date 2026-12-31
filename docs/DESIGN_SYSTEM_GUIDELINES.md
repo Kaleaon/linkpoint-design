@@ -165,3 +165,5 @@ Every theme JSON (`docs/*.json`, `docs/layout-variations.json`) and layout imple
 ## 4. Cross-Platform Contract
 
 Both **Linkpoint (Android/Kotlin)** and **React-Linkpoint (Web/React)** map their respective theme state to these Ktheme token schemas, allowing theme files and presets to be interchanged across platforms without loss of visual fidelity.
+
+For wearable companion surfaces (**Wear OS** Compose Material 3 screens and Wear ProtoLayout Tiles), see [`docs/WEAR_COMPANION_DESIGN.md`](./WEAR_COMPANION_DESIGN.md) and the schema-validated contract [`docs/wear-companion-tokens.v1.json`](./wear-companion-tokens.v1.json) (`docs/wear-companion-tokens-schema.v1.json`), which define the OLED-safe 27-property `WearResolvedPalette` resolution model, WCAG 2.1 AA contrast floors, named spacing and tile-pill geometry tokens, accessibility primitives, and glanceable companion patterns.
