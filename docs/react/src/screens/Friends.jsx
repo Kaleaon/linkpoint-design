@@ -93,6 +93,10 @@ export default function Friends() {
     actions.notify(`Teleport offer sent to ${friend.name}`);
   };
 
+  const requestTeleport = (friend) => {
+    actions.notify(`Teleport request sent to ${friend.name}`);
+  };
+
   const startIM = (friend) => {
     actions.setTab("Chat", "IM");
     actions.setChip(friend.name);
@@ -101,7 +105,15 @@ export default function Friends() {
 
   const onlineFriends = friends.filter((f) => f.online);
   const displayFriends = friends
-    .filter((f) => curSub === "ALL" || f.online)
+    .filter((f) =>
+      curSub === "ALL"
+        ? true
+        : curSub === "ONLINE"
+          ? f.online
+          : curSub === "OFFLINE"
+            ? !f.online
+            : true
+    )
     .filter(
       (f) => !query.trim() || f.name.toLowerCase().includes(query.toLowerCase())
     );
@@ -621,16 +633,14 @@ export default function Friends() {
                   justifyContent: "flex-end",
                 }}
               >
-                {f.online && (
-                  <ActionButton
-                    primary
-                    onClick={() => startIM(f)}
-                    aria-label={`Instant Message ${f.name}`}
-                  >
-                    <Icon name="message-square" size={13} />
-                    <span>IM</span>
-                  </ActionButton>
-                )}
+                <ActionButton
+                  primary={f.online}
+                  onClick={() => startIM(f)}
+                  aria-label={`Instant Message ${f.name}`}
+                >
+                  <Icon name="message-square" size={13} />
+                  <span>IM</span>
+                </ActionButton>
 
                 {f.online && (
                   <ActionButton
@@ -639,6 +649,16 @@ export default function Friends() {
                   >
                     <Icon name="send" size={13} />
                     <span>OFFER TELEPORT</span>
+                  </ActionButton>
+                )}
+
+                {f.online && (
+                  <ActionButton
+                    onClick={() => requestTeleport(f)}
+                    aria-label={`Request teleport from ${f.name}`}
+                  >
+                    <Icon name="map-pin" size={13} />
+                    <span>REQUEST TELEPORT</span>
                   </ActionButton>
                 )}
 
@@ -654,27 +674,43 @@ export default function Friends() {
                 </ActionButton>
 
                 <ActionButton
-                  onClick={() =>
+                  onClick={() => {
+                    const currentBalance =
+                      typeof state.lindenBalance === "number"
+                        ? state.lindenBalance
+                        : 4250;
+                    const payFriend = (amount) => {
+                      if (currentBalance >= amount) {
+                        actions.setLindenBalance((b) =>
+                          Math.max(0, b - amount)
+                        );
+                        actions.notify(`Paid L$ ${amount} to ${f.name}`);
+                      } else {
+                        actions.notify("Insufficient L$ balance");
+                      }
+                    };
                     actions.setDialog({
                       icon: "banknote",
                       kind: "PAY RESIDENT",
                       title: `Pay ${f.name}`,
                       body: "Send Linden Dollars directly to this resident:",
+                      meta: `Current Balance: L$ ${currentBalance.toLocaleString(
+                        "en-US"
+                      )}`,
                       buttons: [
                         {
                           label: "PAY L$ 50",
-                          pick: () => actions.notify(`Paid L$ 50 to ${f.name}`),
+                          pick: () => payFriend(50),
                         },
                         {
                           label: "PAY L$ 100",
                           primary: true,
-                          pick: () =>
-                            actions.notify(`Paid L$ 100 to ${f.name}`),
+                          pick: () => payFriend(100),
                         },
                         { label: "CANCEL", dim: true },
                       ],
-                    })
-                  }
+                    });
+                  }}
                   aria-label={`Pay ${f.name}`}
                 >
                   <Icon name="banknote" size={13} />

@@ -28,6 +28,7 @@ import {
   DECLUTTER_CONTRACTS,
   getDefaultWorldHudTopEssentials,
 } from "../theme/declutterContracts.js";
+import { resolveHeaderSoundIndicator } from "../components/Header.jsx";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -101,11 +102,13 @@ export default function World3D() {
     headLook,
     isFloat,
     isConsole,
+    isStargateConsole,
     LK = {},
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
-  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const showBareThemeTrigger =
+    headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const [pieMenu, setPieMenu] = useState(null);
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(
@@ -185,17 +188,37 @@ export default function World3D() {
     });
   };
 
+  const openPayDialog = (target) => {
+    const currentBalance =
+      typeof state.lindenBalance === "number" ? state.lindenBalance : 4250;
+    actions.setDialog({
+      icon: "banknote",
+      kind: "PAY L$",
+      title: `Pay ${target.name}`,
+      body: `Enter L$ amount to transfer to ${target.name}.`,
+      meta: `Current Balance: L$ ${currentBalance.toLocaleString("en-US")}`,
+      buttons: [
+        { label: "CANCEL" },
+        {
+          label: "PAY L$ 50",
+          primary: true,
+          pick: () => {
+            if (currentBalance >= 50) {
+              actions.setLindenBalance((b) => Math.max(0, b - 50));
+              actions.notify(`Paid L$ 50 to ${target.name}`);
+            } else {
+              actions.notify("Insufficient L$ balance");
+            }
+          },
+        },
+      ],
+    });
+  };
+
   const handleActionSheetAction = (actionId, target, meta = {}) => {
     if (actionId === "pay") {
       setActionSheetTarget(null);
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4,250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+      openPayDialog(target);
       return;
     }
     if (actionId === "profile") {
@@ -249,15 +272,7 @@ export default function World3D() {
   const handlePieSelect = (actionId, target) => {
     setPieMenu(null);
     if (actionId === "touch") actions.notify(`Touched ${target.name}`);
-    else if (actionId === "pay")
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4, 250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+    else if (actionId === "pay") openPayDialog(target);
     else if (actionId === "profile") {
       actions.setScreen("Profile");
       actions.notify(`Opened profile: ${target.name}`);
@@ -795,31 +810,37 @@ export default function World3D() {
         {topEssentialsChips.map((chipId) => {
           const isQuickPrefs = chipId === "QUICK_PREFS";
           const isTools = chipId === "TOOLS_MENU";
-          const isVoice = chipId === "VOICE";
-          const isAudioMute = chipId === "AUDIO_MUTE";
+          const isSound = chipId === "SOUND";
+          const soundIndicator = isSound
+            ? resolveHeaderSoundIndicator({
+                audioMuted: Boolean(state?.toggles?.audioMuted),
+                parcelAudioStatus: state?.parcelAudio?.status || "stopped",
+                voiceStatus:
+                  state?.voice?.status || state?.voiceSessionState || "idle",
+                voicePttActive: Boolean(state?.voice?.pttActive),
+              })
+            : null;
           const active =
             (isQuickPrefs && activeDrawer === "quick_prefs") ||
-            (isTools && toolsMenuOpen);
-          const label = isAudioMute
-            ? "MUTE"
-            : isVoice
-              ? "VOICE"
-              : isQuickPrefs
-                ? "QUICK"
-                : "TOOLS";
-          const iconName = isAudioMute
-            ? "volume-x"
-            : isVoice
-              ? "mic"
-              : isQuickPrefs
-                ? "sliders-horizontal"
-                : "wrench";
+            (isTools && toolsMenuOpen) ||
+            (isSound && soundIndicator.state !== "idle");
+          const label = isSound
+            ? soundIndicator.shortText.toUpperCase()
+            : isQuickPrefs
+              ? "QUICK"
+              : "TOOLS";
+          const iconName = isSound
+            ? soundIndicator.icon
+            : isQuickPrefs
+              ? "sliders-horizontal"
+              : "wrench";
           return (
             <KInteractive
               key={chipId}
               as="button"
               data-testid={`world-hud-essential-${chipId.toLowerCase()}`}
-              label={label}
+              data-sound-state={isSound ? soundIndicator.state : undefined}
+              label={isSound ? soundIndicator.label : label}
               onClick={() => {
                 if (isTools) {
                   actions.setHudPicker(false);
@@ -832,15 +853,8 @@ export default function World3D() {
                   setActiveDrawer((prev) =>
                     prev === "quick_prefs" ? null : "quick_prefs"
                   );
-                } else if (isVoice) {
-                  actions?.setVoiceSessionState?.(
-                    state?.voiceSessionState === "connected"
-                      ? "idle"
-                      : "connected"
-                  );
-                  actions.notify("Toggled spatial voice session");
-                } else if (isAudioMute) {
-                  actions.toggleSetting("audioMuted");
+                } else if (isSound) {
+                  actions?.setSoundSheetOpen?.(true);
                 }
               }}
               style={{
