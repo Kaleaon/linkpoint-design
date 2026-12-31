@@ -74,7 +74,7 @@ const FormSwitch = forwardRef(function FormSwitch(
       style={{
         width: "42px",
         height: "24px",
-        borderRadius: "12px",
+        borderRadius: V.rSwitchTrack ?? "var(--ktheme-r-switch-track, 12px)",
         position: "relative",
         display: "inline-block",
         flex: "none",
@@ -92,7 +92,7 @@ const FormSwitch = forwardRef(function FormSwitch(
           top: "3px",
           width: "18px",
           height: "18px",
-          borderRadius: "9px",
+          borderRadius: V.rSwitchThumb ?? "var(--ktheme-r-switch-thumb, 9px)",
           left: "3px",
           transform: isOn === false ? "translateX(0)" : "translateX(18px)",
           background: defaultKnobBg,

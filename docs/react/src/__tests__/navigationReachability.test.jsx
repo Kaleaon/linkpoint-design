@@ -117,7 +117,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const nav = screen.getByRole("navigation", {
       name: "Bottom Tabs Navigation",
     });
-    const tabs = within(nav).getAllByRole("tab");
+    const tabs = within(nav).getAllByRole("button");
     expect(tabs).toHaveLength(5);
 
     // Every bottom tab has at least 44px touch target height
@@ -127,7 +127,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     }
 
     // Tapping MORE opens the categorized More hub (NOT Settings directly)
-    const moreTab = within(nav).getByRole("tab", { name: /MORE/i });
+    const moreTab = within(nav).getByRole("button", { name: /MORE/i });
     fireEvent.click(moreTab);
 
     for (const category of MORE_CATEGORIES) {
@@ -180,7 +180,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     for (const screenId of hubScreensToTest) {
       // Ensure we are on More hub first
-      fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+      fireEvent.click(within(nav).getByRole("button", { name: /MORE/i }));
       const sysHeader = screen.getByTestId(
         "more-section-toggle-system-and-account"
       );
@@ -196,13 +196,13 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       const hubBtn = screen.getByRole("button", { name: meta.label });
       fireEvent.click(hubBtn);
 
-      // MORE tab remains active when viewing any secondary screen
-      const activeMoreTab = within(nav).getByRole("tab", { name: /MORE/i });
-      expect(activeMoreTab).toHaveAttribute("aria-selected", "true");
+      // MORE button remains active when viewing any secondary screen
+      const activeMoreTab = within(nav).getByRole("button", { name: /MORE/i });
+      expect(activeMoreTab).toHaveAttribute("aria-current", "page");
     }
 
     // Verify Settings preserves its direct link to Cache
-    fireEvent.click(within(nav).getByRole("tab", { name: /MORE/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /MORE/i }));
     const sysHeaderForCache = screen.getByTestId(
       "more-section-toggle-system-and-account"
     );
@@ -216,9 +216,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     });
     expect(cacheBtn).toBeInTheDocument();
     fireEvent.click(cacheBtn);
-    expect(within(nav).getByRole("tab", { name: /MORE/i })).toHaveAttribute(
-      "aria-selected",
-      "true"
+    expect(within(nav).getByRole("button", { name: /MORE/i })).toHaveAttribute(
+      "aria-current",
+      "page"
     );
   });
 
@@ -409,8 +409,10 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       { id: "System and Account", defaultExpanded: false },
     ]);
 
-    // All 27 combined More hub destinations with platform visibility & developer-mode flags
-    expect(taxonomyJson.moreHubDestinations).toHaveLength(27);
+    // All 31 combined More hub destinations with platform visibility & developer-mode flags
+    expect(taxonomyJson.moreHubDestinations).toHaveLength(31);
+    expect(taxonomyJson.androidWideRailIds).toHaveLength(12);
+    expect(taxonomyJson.androidCompactTabIds).toHaveLength(6);
     for (const dest of taxonomyJson.moreHubDestinations) {
       expect(typeof dest.requiresDeveloperMode).toBe("boolean");
     }
@@ -453,13 +455,22 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       taxonomyJson.moreHubDestinations
     );
 
-    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) + 13 extended cross-platform routes + 1 Android-only screen
+    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) + 13 extended cross-platform routes + 10 Android-only unmodeled screens
     expect(CANONICAL_ROUTES).toHaveLength(23);
     expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
     expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
     expect(catalogJson.extendedScreens).toHaveLength(13);
     expect(catalogJson.androidUnmodeledScreens.map((s) => s.id)).toEqual([
       "PlanetScreen",
+      "MY_LAND",
+      "PERFORMANCE_DECK",
+      "AVATAR_RENDER_SETTINGS",
+      "EXPERIENCES",
+      "DEBUG_SETTINGS",
+      "AutoReplaceSettingsScreen",
+      "OfflineBuildStudioScreen",
+      "OfflineCompanionHubScreen",
+      "RecentPeopleScreen",
     ]);
     expect(catalogJson.overlayArchetypes).toHaveLength(5);
     expect(catalogJson.androidOverlays).toHaveLength(22);

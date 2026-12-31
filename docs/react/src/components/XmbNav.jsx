@@ -157,7 +157,7 @@ export default function XmbNav() {
                     minWidth: "16px",
                     height: "16px",
                     padding: "0 4px",
-                    borderRadius: "999px",
+                    borderRadius: V.rBadge ?? "var(--ktheme-r-badge, 8px)",
                     background: V.bdg || V.pri,
                     color: V.onbdg || V.onpri,
                     ...createTypographyStyle({
@@ -195,7 +195,7 @@ export default function XmbNav() {
               style={{
                 width: active ? "14px" : "5px",
                 height: "5px",
-                borderRadius: "999px",
+                borderRadius: V.rIndicator ?? "var(--ktheme-r-indicator, 4px)",
                 background: active ? V.pri : V.outv,
                 transition: reducedMotion ? "none" : "width 180ms ease",
               }}

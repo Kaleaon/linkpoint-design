@@ -163,8 +163,8 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         "Chat"
       );
       const nav = container.querySelector("nav");
-      const activeTab = screen.getByRole("tab", { name: /CHAT/i });
-      const inactiveTab = screen.getByRole("tab", { name: /FRIENDS/i });
+      const activeTab = screen.getByRole("button", { name: /CHAT/i });
+      const inactiveTab = screen.getByRole("button", { name: /FRIENDS/i });
 
       expect(nav).toBeTruthy();
       expect(nav.style.paddingBottom).toContain("env(safe-area-inset-bottom");
@@ -243,7 +243,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         palette,
         "Chat"
       );
-      const activeTab = screen.getByRole("tab", { name: /CHAT/i });
+      const activeTab = screen.getByRole("button", { name: /CHAT/i });
       const itemStyle = bottomTabItemStyle(
         tokens.V,
         tokens.LK,
